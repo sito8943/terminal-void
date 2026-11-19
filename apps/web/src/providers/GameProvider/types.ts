@@ -1,10 +1,15 @@
-import type { GameState, Message } from "@terminal-void/engine";
+import type { GameState, Message, Tone } from "@terminal-void/engine";
+import type { FeedbackKey, FeedbackParams } from "../../lang";
 import type { Option, ScreenView } from "../../views";
 
-/** A history line: engine/UI message, or an echo of what the player chose/typed. */
-export interface HistoryLine extends Message {
-  echo?: boolean;
-}
+/**
+ * A history line, stored as data so it re-translates if the language changes:
+ * an engine message, a UI feedback line, or an echo of what the player chose/typed.
+ */
+export type HistoryLine =
+  | { type: "engine"; message: Message }
+  | { [K in FeedbackKey]: { type: "feedback"; key: K; params: FeedbackParams[K]; tone: Tone } }[FeedbackKey]
+  | { type: "echo"; text: string };
 
 export interface GameContextValue {
   game: GameState;

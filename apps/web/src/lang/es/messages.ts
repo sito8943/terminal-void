@@ -1,0 +1,52 @@
+import type { MessageTexts } from "../types";
+
+export const messages: MessageTexts = {
+  "game.welcome": ({ hero, class: cls }) => `Bienvenido, ${hero}, ${cls}...`,
+  "game.waiting": () => "El vacío de la terminal te estaba esperando.",
+  "game.carry": ({ weapon, potions }) => `Llevas: ${weapon} y ${potions} pociones. Úsalas bien.`,
+  "game.begins": () => "Tu aventura empieza ahora.",
+
+  "error.noCharacter": () => "Aún no hay personaje. Empieza una partida nueva.",
+  "error.inBattle": () => "¡No puedes hacer eso en mitad de un combate!",
+  "error.notInBattle": () => "Aquí no hay nada contra lo que luchar.",
+  "error.unknownClass": ({ class: cls }) => `Clase desconocida: ${cls}`,
+  "error.nameEmpty": () => "Tu personaje necesita un nombre. ¡Venga, no seas tímido!",
+  "error.nameShort": ({ min }) => `¡Muy corto! El nombre necesita al menos ${min} letras.`,
+  "error.nameLetters": () => "El nombre solo puede tener letras y espacios. ¡Nada de símbolos raros!",
+  "error.noSuchItem": () => "Ese objeto no está en tu bolsa.",
+  "error.notForSale": () => "La tienda no te vende eso.",
+  "error.notEnoughGold": ({ price }) => `No tienes oro suficiente. Necesitas ${price} de oro.`,
+
+  "explore.battle.1": () => "Una sombra se mueve entre las líneas de código...",
+  "explore.battle.2": () => "Algo hostil te bloquea el paso.",
+  "explore.battle.appears": ({ enemy }) => `¡Aparece un ${enemy} salvaje! ¡Prepárate para luchar!`,
+  "explore.treasure.1": () => "Tu pie golpea algo duro en el vacío...",
+  "explore.treasure.2": () => "¡Es un cofre del tesoro escondido!",
+  "explore.treasure.found": ({ gold, total }) => `¡Encuentras ${gold} de oro! Total: ${total}`,
+  "explore.nothing.1": () => "Caminas hacia el vacío de la terminal...",
+  "explore.nothing.2": () => "El aire huele a circuitos quemados.",
+  "explore.nothing.3": () => "No pasa nada. Por ahora.",
+
+  "battle.hit": ({ attacker, target, damage }) => `${attacker} golpea a ${target}: ${damage} de daño.`,
+  "battle.potion": ({ hero, item, hp }) => `${hero} usa ${item} y recupera ${hp} PV.`,
+  "battle.noPotions": () => "¡No te quedan pociones!",
+  "battle.fleeFailed": () => "¡No consigues escapar!",
+  "battle.flee.1": () => "Corres tan rápido como puedes...",
+  "battle.flee.2": () => "¡Has escapado!",
+  "battle.victory": ({ enemy }) => `¡${enemy} ha sido derrotado!`,
+  "battle.rewards": ({ xp, gold }) => `Ganas ${xp} XP y ${gold} de oro.`,
+  "battle.recover": ({ hp }) => `Recuperas el aliento y ${hp} PV.`,
+  "battle.levelUp": ({ level }) => `¡Subes de nivel! Ahora eres nivel ${level}.`,
+  "battle.defeat.1": ({ enemy }) => `${enemy} era demasiado fuerte...`,
+  "battle.defeat.2": () => "Despiertas al borde del vacío, totalmente curado.",
+
+  "log.started": ({ hero, enemy, level }) => `Combate: ${hero} contra ${enemy} (nivel ${level})`,
+  "log.fleeFailed": ({ hero, enemy }) => `${hero} no pudo huir de ${enemy}`,
+  "log.fled": ({ hero, enemy }) => `${hero} huyó de ${enemy}`,
+  "log.victory": ({ hero, enemy, xp, gold }) => `${hero} derrotó a ${enemy} (+${xp} XP, +${gold} de oro)`,
+  "log.defeat": ({ hero, enemy }) => `${hero} fue derrotado por ${enemy}`,
+
+  "inventory.hpFull": () => "Ya tienes los PV al máximo.",
+  "inventory.used": ({ item, hp }) => `Usas ${item} y recuperas ${hp} PV.`,
+  "shop.bought": ({ item, price }) => `Compras ${item} por ${price} de oro.`,
+};

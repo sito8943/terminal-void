@@ -1,19 +1,19 @@
 import { maxHp, type Character, type Enemy } from "@terminal-void/engine";
-import { t } from "../lang";
+import { resolveName, type Locale } from "../lang";
 import type { ScreenView } from "./types";
 
-export function battleView(c: Character, e: Enemy): ScreenView {
+export function battleView(t: Locale, c: Character, e: Enemy): ScreenView {
   return {
-    title: t.titles.battle,
+    title: t.ui.titles.battle,
     tone: "bad",
     lines: [
-      t.sheet.fighterHp(c.name, c.hp, maxHp(c.stats, c.level)),
-      t.sheet.fighterHp(e.name, e.hp, maxHp(e.stats, e.level)),
+      t.ui.sheet.fighterHp(c.name, c.hp, maxHp(c.stats, c.level)),
+      t.ui.sheet.fighterHp(resolveName(t, { ref: "enemy", id: e.id }), e.hp, maxHp(e.stats, e.level)),
     ],
     options: [
-      { label: t.options.attack, effect: { kind: "action", action: { type: "attack" } } },
-      { label: t.options.usePotion, effect: { kind: "action", action: { type: "usePotion" } } },
-      { label: t.options.flee, effect: { kind: "action", action: { type: "flee" } } },
+      { label: t.ui.options.attack, effect: { kind: "action", action: { type: "attack" } } },
+      { label: t.ui.options.usePotion, effect: { kind: "action", action: { type: "usePotion" } } },
+      { label: t.ui.options.flee, effect: { kind: "action", action: { type: "flee" } } },
     ],
   };
 }

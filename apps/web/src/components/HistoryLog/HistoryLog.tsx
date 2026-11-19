@@ -1,14 +1,19 @@
-import { TONE_TEXT } from "../../lib/tones";
+import { useLocale } from "../../providers";
 import type { HistoryLogProps } from "./types";
+import { renderLine } from "./utils";
 
 export function HistoryLog({ lines }: HistoryLogProps) {
+  const { t } = useLocale();
   return (
     <section aria-live="polite">
-      {lines.map((l, i) => (
-        <pre key={i} className={`mb-1 whitespace-pre-wrap font-mono ${l.echo ? "mt-3 text-dim" : TONE_TEXT[l.tone]}`}>
-          {l.text}
-        </pre>
-      ))}
+      {lines.map((l, i) => {
+        const { text, className } = renderLine(t, l);
+        return (
+          <pre key={i} className={`mb-1 whitespace-pre-wrap font-mono ${className}`}>
+            {text}
+          </pre>
+        );
+      })}
     </section>
   );
 }

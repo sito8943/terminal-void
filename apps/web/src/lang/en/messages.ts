@@ -1,0 +1,52 @@
+import type { MessageTexts } from "../types";
+
+export const messages: MessageTexts = {
+  "game.welcome": ({ hero, class: cls }) => `Welcome, ${hero} the ${cls}...`,
+  "game.waiting": () => "The terminal void has been waiting for you.",
+  "game.carry": ({ weapon, potions }) => `You carry a ${weapon} and ${potions} potions. Use them wisely.`,
+  "game.begins": () => "Your adventure begins now.",
+
+  "error.noCharacter": () => "No character yet. Start a new game first.",
+  "error.inBattle": () => "You can't do that in the middle of a battle!",
+  "error.notInBattle": () => "There is nothing to fight here.",
+  "error.unknownClass": ({ class: cls }) => `Unknown class: ${cls}`,
+  "error.nameEmpty": () => "Characters can't have an empty name. Come on, don't be shy!",
+  "error.nameShort": ({ min }) => `Too short! Your name needs at least ${min} letters.`,
+  "error.nameLetters": () => "Names can only contain letters and spaces. No funny symbols, please!",
+  "error.noSuchItem": () => "There is no such item in your bag.",
+  "error.notForSale": () => "The shop doesn't sell that to you.",
+  "error.notEnoughGold": ({ price }) => `Not enough gold. You need ${price} gold.`,
+
+  "explore.battle.1": () => "A shadow moves between the lines of code...",
+  "explore.battle.2": () => "Something hostile blocks your path.",
+  "explore.battle.appears": ({ enemy }) => `A wild ${enemy} appears! Prepare for battle!`,
+  "explore.treasure.1": () => "Your foot hits something hard in the void...",
+  "explore.treasure.2": () => "It's a hidden treasure chest!",
+  "explore.treasure.found": ({ gold, total }) => `You found ${gold} gold! Total: ${total}`,
+  "explore.nothing.1": () => "You walk into the terminal void...",
+  "explore.nothing.2": () => "The air smells like burnt circuits.",
+  "explore.nothing.3": () => "Nothing happens. For now.",
+
+  "battle.hit": ({ attacker, target, damage }) => `${attacker} hits ${target} for ${damage} damage.`,
+  "battle.potion": ({ hero, item, hp }) => `${hero} used ${item} and recovered ${hp} HP.`,
+  "battle.noPotions": () => "You have no potions!",
+  "battle.fleeFailed": () => "You failed to escape!",
+  "battle.flee.1": () => "You run as fast as you can...",
+  "battle.flee.2": () => "You escaped!",
+  "battle.victory": ({ enemy }) => `${enemy} has been defeated!`,
+  "battle.rewards": ({ xp, gold }) => `You gain ${xp} XP and ${gold} gold.`,
+  "battle.recover": ({ hp }) => `You catch your breath and recover ${hp} HP.`,
+  "battle.levelUp": ({ level }) => `Level up! You are now level ${level}!`,
+  "battle.defeat.1": ({ enemy }) => `${enemy} was too strong...`,
+  "battle.defeat.2": () => "You wake up at the edge of the void, fully healed.",
+
+  "log.started": ({ hero, enemy, level }) => `Battle started: ${hero} vs ${enemy} (level ${level})`,
+  "log.fleeFailed": ({ hero, enemy }) => `${hero} failed to flee from ${enemy}`,
+  "log.fled": ({ hero, enemy }) => `${hero} fled from ${enemy}`,
+  "log.victory": ({ hero, enemy, xp, gold }) => `${hero} defeated ${enemy} (+${xp} XP, +${gold} gold)`,
+  "log.defeat": ({ hero, enemy }) => `${hero} was defeated by ${enemy}`,
+
+  "inventory.hpFull": () => "Your HP is already full.",
+  "inventory.used": ({ item, hp }) => `You used ${item} and recovered ${hp} HP.`,
+  "shop.bought": ({ item, price }) => `You bought ${item} for ${price} gold.`,
+};
