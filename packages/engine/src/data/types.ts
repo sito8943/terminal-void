@@ -8,4 +8,4 @@ export interface EnemyTemplate {
   stats: ClassStats;
 }
 
-export type EventKind = "battle" | "nothing" | "treasure";
+export type EventKind = "surprise" | "battle" | "nothing" | "treasure";

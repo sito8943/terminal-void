@@ -54,7 +54,8 @@ export interface Enemy {
   goldReward: number;
 }
 
-export type Phase = { kind: "explore" } | { kind: "battle"; enemy: Enemy };
+/** `heroFirst`: initiative result — who acts first every round. */
+export type Phase = { kind: "explore" } | { kind: "battle"; enemy: Enemy; heroFirst: boolean };
 
 export interface GameState {
   character: Character | null;

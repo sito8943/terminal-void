@@ -29,10 +29,16 @@ export const withHero = (overrides: Partial<Character> = {}): GameState => ({
 });
 
 /** withHero, mid-battle against a level-1 enemy. */
-export const inBattle = (enemyKey: "slime" | "orc", hero: Partial<Character> = {}): GameState => ({
+export const inBattle = (enemyKey: "slime" | "orc", hero: Partial<Character> = {}, heroFirst = true): GameState => ({
   ...withHero(hero),
-  phase: { kind: "battle", enemy: createEnemy(enemyKey, 1) },
+  phase: { kind: "battle", enemy: createEnemy(enemyKey, 1), heroFirst },
 });
+
+/** rng value that makes d20 roll `n` (1–20). */
+export const d = (n: number): number => (n - 1) / 20 + 0.01;
+
+/** Every strike lands as a normal hit: attack roll 11, dodge roll 1. */
+export const hits = (): Rng => seq(d(11), d(1));
 
 /** RNG for actions that must not roll. */
 export const never: Rng = () => {

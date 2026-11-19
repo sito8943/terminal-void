@@ -34,6 +34,9 @@ export interface MessageParams {
   "error.notEnoughGold": { price: number };
 
   // explore
+  "explore.roll": { roll: number };
+  "explore.surprise.1": None;
+  "explore.surprise.appears": { enemy: Name };
   "explore.battle.1": None;
   "explore.battle.2": None;
   "explore.battle.appears": { enemy: Name };
@@ -45,11 +48,16 @@ export interface MessageParams {
   "explore.nothing.3": None;
 
   // battle
-  "battle.hit": { attacker: Name; target: Name; damage: number };
+  "battle.initiative": { hero: string; heroRoll: number; enemy: Name; enemyRoll: number };
+  "battle.first": { name: Name };
+  "battle.hit": { attacker: Name; target: Name; damage: number; roll: number };
+  "battle.crit": { attacker: Name; target: Name; damage: number; roll: number };
+  "battle.miss": { attacker: Name; roll: number };
+  "battle.dodge": { attacker: Name; target: Name; roll: number };
   "battle.potion": { hero: string; item: Name; hp: number };
   "battle.noPotions": None;
-  "battle.fleeFailed": None;
-  "battle.flee.1": None;
+  "battle.fleeFailed": { roll: number };
+  "battle.flee.1": { roll: number };
   "battle.flee.2": None;
   "battle.victory": { enemy: Name };
   "battle.rewards": { xp: number; gold: number };

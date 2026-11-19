@@ -4,6 +4,7 @@
 export * from "./types";
 export * from "./rng";
 export * from "./stats";
+export * from "./dice";
 export * from "./data";
 export * from "./character";
 export * from "./game";

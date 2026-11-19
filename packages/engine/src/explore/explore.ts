@@ -1,39 +1,35 @@
+import { startBattle } from "../battle";
 import { createEnemy } from "../character";
-import { ENEMY_KEYS, TREASURE_GOLD } from "../data";
-import { appendLog } from "../log";
+import { ENEMY_KEYS, TREASURE_DICE } from "../data";
+import { rollDice } from "../dice";
 import { line, msg, ref } from "../messages";
-import { pick, randInt, type Rng } from "../rng";
+import { pick, type Rng } from "../rng";
 import type { StepResult } from "../step/types";
 import type { Character, GameState } from "../types";
 import { rollEvent } from "./utils";
 
-/** Random exploration event: battle, treasure or nothing. */
+/** d20 decides: surprise attack, battle, nothing or treasure. */
 export function explore(state: GameState, c: Character, rng: Rng): StepResult {
-  const kind = rollEvent(rng);
+  const { kind, roll } = rollEvent(rng);
+  const rolled = msg("explore.roll", { roll });
 
-  if (kind === "battle") {
+  if (kind === "battle" || kind === "surprise") {
     const enemy = createEnemy(pick(rng, ENEMY_KEYS), c.level);
-    const enemyName = ref("enemy", enemy.id);
-    return {
-      state: {
-        ...state,
-        phase: { kind: "battle", enemy },
-        log: appendLog(state.log, msg("log.started", { hero: c.name, enemy: enemyName, level: enemy.level })),
-      },
-      messages: [
-        line("explore.battle.1", "bad"),
-        line("explore.battle.2", "bad"),
-        msg("explore.battle.appears", { enemy: enemyName }, "bad"),
-      ],
-    };
+    const name = ref("enemy", enemy.id);
+    const intro =
+      kind === "surprise"
+        ? [rolled, line("explore.surprise.1", "bad"), msg("explore.surprise.appears", { enemy: name }, "bad")]
+        : [rolled, line("explore.battle.1", "bad"), line("explore.battle.2", "bad"), msg("explore.battle.appears", { enemy: name }, "bad")];
+    return startBattle(state, c, enemy, rng, { surprise: kind === "surprise", intro });
   }
 
   if (kind === "treasure") {
-    const gold = randInt(rng, TREASURE_GOLD[0], TREASURE_GOLD[1]);
+    const gold = rollDice(rng, TREASURE_DICE.count, TREASURE_DICE.sides, TREASURE_DICE.bonus);
     const character = { ...c, gold: c.gold + gold };
     return {
       state: { ...state, character },
       messages: [
+        rolled,
         line("explore.treasure.1", "warn"),
         line("explore.treasure.2", "warn"),
         msg("explore.treasure.found", { gold, total: character.gold }, "warn"),
@@ -43,6 +39,6 @@ export function explore(state: GameState, c: Character, rng: Rng): StepResult {
 
   return {
     state,
-    messages: [line("explore.nothing.1", "story"), line("explore.nothing.2", "story"), line("explore.nothing.3", "story")],
+    messages: [rolled, line("explore.nothing.1", "story"), line("explore.nothing.2", "story"), line("explore.nothing.3", "story")],
   };
 }

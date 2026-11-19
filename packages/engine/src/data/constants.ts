@@ -92,18 +92,30 @@ export const SHOP_WEAPONS: Partial<Record<WeaponKey, number>> = {
   war_hammer: 150,
 };
 
-// --- Exploration events ---
+// --- Dice 🎲 (roadmap step 1) ---
 
-/** Chance (in %) of each event when exploring. Must add up to 100. Order matters for the roll. */
-export const EVENT_CHANCES: ReadonlyArray<[EventKind, number]> = [
-  ["battle", 65],
-  ["nothing", 25],
-  ["treasure", 10],
+/** Explore: one d20, each event covers rolls up to its max (inclusive). Keeps ~65% fights like the Python game. */
+export const EXPLORE_TABLE: ReadonlyArray<readonly [EventKind, number]> = [
+  ["surprise", 1], // 5%: ambush, the enemy strikes before initiative
+  ["battle", 13], // 60%
+  ["nothing", 18], // 25%
+  ["treasure", 20], // 10%
 ];
 
-export const TREASURE_GOLD: readonly [number, number] = [5, 20];
+/** Treasure gold: 3d6+2 → 5–20, same range as the Python game but centered. */
+export const TREASURE_DICE = { count: 3, sides: 6, bonus: 2 } as const;
+
+/** Attack d20: 1 always misses, 20 is a critical hit (can't be dodged). */
+export const FUMBLE_ROLL = 1;
+export const CRIT_ROLL = 20;
+export const CRIT_MULTIPLIER = 2;
+
+/** Dodge: target rolls d20 + DEF; dodges at this total or more (DEF 0 → 5%, DEF 2 → 15%, DEF 6 → 35%). */
+export const DODGE_TARGET = 20;
+
+/** Flee: d20 at this or more escapes (50%, same as the Python game). */
+export const FLEE_TARGET = 11;
 
 // --- Battle ---
 
-export const FLEE_CHANCE = 0.5;
 export const VICTORY_HEAL = 0.1;
