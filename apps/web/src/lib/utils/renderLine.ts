@@ -1,12 +1,12 @@
 import { formatMessage, type Locale } from "../../lang";
-import { TONE_TEXT } from "../../lib/tones";
+import { TONE_TEXT } from "../tones";
 import type { HistoryLine } from "../../providers";
 
-/** Text + Tailwind classes of a history line in the given locale. */
-export function renderLine(t: Locale, l: HistoryLine): { text: string; className: string } {
+/** Text + Tailwind classes of a history line in the given locale. Echoes (player input) show instantly. */
+export function renderLine(t: Locale, l: HistoryLine): { text: string; className: string; instant?: boolean } {
   switch (l.type) {
     case "echo":
-      return { text: l.text, className: "mt-3 text-dim" };
+      return { text: l.text, className: "mt-3 text-dim", instant: true };
     case "engine":
       return { text: formatMessage(t, l.message), className: TONE_TEXT[l.message.tone] };
     case "feedback": {

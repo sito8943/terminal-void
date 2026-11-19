@@ -1,19 +1,13 @@
-import { useLocale } from "../../providers";
 import type { HistoryLogProps } from "./types";
-import { renderLine } from "./utils";
 
-export function HistoryLog({ lines }: HistoryLogProps) {
-  const { t } = useLocale();
+export function HistoryLog({ lines, onClick }: HistoryLogProps) {
   return (
-    <section aria-live="polite">
-      {lines.map((l, i) => {
-        const { text, className } = renderLine(t, l);
-        return (
-          <pre key={i} className={`mb-1 whitespace-pre-wrap font-mono ${className}`}>
-            {text}
-          </pre>
-        );
-      })}
+    <section aria-live="polite" onClick={onClick}>
+      {lines.map((l) => (
+        <pre key={l.id} className={`mb-1 min-h-[1lh] whitespace-pre-wrap font-mono ${l.className}`}>
+          {l.text}
+        </pre>
+      ))}
     </section>
   );
 }
