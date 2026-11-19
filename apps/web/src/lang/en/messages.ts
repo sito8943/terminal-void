@@ -15,6 +15,8 @@ export const messages: MessageTexts = {
   "error.nameShort": ({ min }) => `Too short! Your name needs at least ${min} letters.`,
   "error.nameLetters": () => "Names can only contain letters and spaces. No funny symbols, please!",
   "error.noSuchItem": () => "There is no such item in your bag.",
+  "error.inCamp": () => "You're camping. Break camp first.",
+  "error.notCamping": () => "You need to set up camp first.",
   "error.notForSale": () => "The shop doesn't sell that to you.",
   "error.notEnoughGold": ({ price }) => `Not enough gold. You need ${price} gold.`,
 
@@ -58,8 +60,10 @@ export const messages: MessageTexts = {
   "log.victory": ({ hero, enemy, xp, gold }) => `${hero} defeated ${enemy} (+${xp} XP, +${gold} gold)`,
   "log.defeat": ({ hero, enemy }) => `${hero} was defeated by ${enemy}`,
 
-  "rest.start": () => "You set up camp and close your eyes...",
-  "rest.watch": ({ roll }) => `🎲 Watch roll: ${roll}`,
+  "camp.made": () => "You set up camp. The fire crackles in the void.",
+  "camp.broken": ({ turns }) => `You pack up your camp after ${turns} rest${turns === 1 ? "" : "s"} and move on.`,
+  "rest.start": ({ turn }) => `Rest #${turn}: you close your eyes...`,
+  "rest.watch": ({ roll, ambushMax }) => `🎲 Watch roll: ${roll} (ambush on 1–${ambushMax})`,
   "rest.ambush.1": () => "Something creeps into your camp while you sleep!",
   "rest.ambush.appears": ({ enemy }) => `A ${enemy} attacks!`,
   "rest.heal": ({ hp, dice, diceRoll }) => `${diceLead(dice, diceRoll)}You wake up rested and recover ${hp} HP.`,

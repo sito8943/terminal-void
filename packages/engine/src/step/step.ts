@@ -5,7 +5,7 @@ import { attack, battlePotion, flee } from "../battle";
 import { explore } from "../explore";
 import { newGame } from "../game";
 import { useItem } from "../inventory";
-import { rest } from "../rest";
+import { breakCamp, makeCamp, rest } from "../camp";
 import { fail, line } from "../messages";
 import type { Rng } from "../rng";
 import { buy } from "../shop";
@@ -32,15 +32,32 @@ export function step(state: GameState, action: Action, rng: Rng): StepResult {
     }
   }
 
+  if (state.phase.kind === "camp") {
+    const { turns } = state.phase;
+    switch (action.type) {
+      case "rest":
+        return rest(state, c, turns, rng);
+      case "breakCamp":
+        return breakCamp(state, turns);
+      case "useItem":
+        return useItem(state, c, action.index, rng);
+      default:
+        return fail(state, line("error.inCamp", "error"));
+    }
+  }
+
   switch (action.type) {
     case "explore":
       return explore(state, c, rng);
-    case "rest":
-      return rest(state, c, rng);
+    case "makeCamp":
+      return makeCamp(state);
     case "useItem":
       return useItem(state, c, action.index, rng);
     case "buy":
       return buy(state, c, action.kind, action.key);
+    case "rest":
+    case "breakCamp":
+      return fail(state, line("error.notCamping", "error"));
     default:
       return fail(state, line("error.notInBattle", "error"));
   }

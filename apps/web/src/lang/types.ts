@@ -29,12 +29,12 @@ export type FeedbackTexts = { [K in FeedbackKey]: (p: FeedbackParams[K]) => stri
 
 export interface UiTexts {
   titles: Record<
-    "title" | "confirmNew" | "name" | "class" | "character" | "inventory" | "shop" | "log" | "menu" | "battle",
+    "title" | "confirmNew" | "name" | "class" | "character" | "inventory" | "shop" | "log" | "menu" | "battle" | "camp",
     string
   >;
   options: Record<
     | "continueGame" | "startGame" | "newGame" | "confirmYes" | "confirmNo" | "back" | "explore"
-    | "rest" | "character" | "inventory" | "shop" | "log" | "save" | "mainMenu" | "attack" | "usePotion" | "flee",
+    | "makeCamp" | "breakCamp" | "rest" | "character" | "inventory" | "shop" | "log" | "save" | "mainMenu" | "attack" | "usePotion" | "flee",
     string
   >;
   lines: {
@@ -59,6 +59,8 @@ export interface UiTexts {
     goldWeapon: (gold: number, weapon: string, dice: string) => string;
     fighterHp: (name: string, hp: number, max: number) => string;
     actsFirst: (name: string) => string;
+    campTurns: (turns: number) => string;
+    ambushRisk: (percent: number) => string;
     classOption: (name: string, hp: number, atk: number, def: number, weapon: string) => string;
     shopOption: (name: string, detail: string, price: number) => string;
     damage: (dice: string) => string;

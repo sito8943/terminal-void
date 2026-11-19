@@ -12,6 +12,7 @@ export const ui: UiTexts = {
     log: "Registro de combate",
     menu: "Menú de juego",
     battle: "Combate",
+    camp: "Campamento",
   },
   options: {
     continueGame: "Continuar partida",
@@ -22,6 +23,8 @@ export const ui: UiTexts = {
     back: "Volver",
     explore: "Explorar",
     rest: "Descansar",
+    makeCamp: "Acampar",
+    breakCamp: "Recoger campamento",
     character: "Personaje",
     inventory: "Inventario",
     shop: "Tienda",
@@ -54,6 +57,8 @@ export const ui: UiTexts = {
     goldWeapon: (gold, weapon, dice) => `Oro ${gold}   Arma: ${weapon} (${dice})`,
     fighterHp: (name, hp, max) => `${name}  PV ${hp}/${max}`,
     actsFirst: (name) => `Iniciativa: ${name} actúa primero`,
+    campTurns: (turns) => `Descansos: ${turns}`,
+    ambushRisk: (percent) => `Riesgo de emboscada en el próximo descanso: ${percent}%`,
     classOption: (name, hp, atk, def, weapon) =>
       `${name.padEnd(9)} PV ${String(hp).padEnd(4)} ATQ ${String(atk).padEnd(3)} DEF ${String(def).padEnd(2)} ${weapon}`,
     shopOption: (name, detail, price) => `${name.padEnd(18)} ${detail.padEnd(16)} ${price} o`,

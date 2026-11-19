@@ -120,8 +120,12 @@ export const FLEE_TARGET = 11;
 
 // --- Rest (roadmap step 2) ---
 
-/** Watch roll d20 while resting: this or lower → ambushed (20%), no healing. */
-export const REST_AMBUSH_MAX = 4;
+/**
+ * Watch roll d20 each rest turn: ambushed at or below REST_AMBUSH_BASE + turns already rested,
+ * capped at REST_AMBUSH_CAP. 1st turn 1–3 (15%), 2nd 1–4 (20%) … up to 1–10 (50%).
+ */
+export const REST_AMBUSH_BASE = 3;
+export const REST_AMBUSH_CAP = 10;
 
 /** Natural 20 on the watch roll: perfect sleep, full HP. */
 export const REST_PERFECT_ROLL = 20;
