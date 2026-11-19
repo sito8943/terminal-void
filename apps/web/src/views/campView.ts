@@ -1,0 +1,25 @@
+import { ambushMax, maxHp, type Character } from "@terminal-void/engine";
+import type { Locale } from "../lang";
+import { SCREENS } from "../lib/screens";
+import { WATCH_DIE_PERCENT } from "./constants";
+import type { ScreenView } from "./types";
+
+export function campView(t: Locale, c: Character, turns: number): ScreenView {
+  return {
+    title: t.ui.titles.camp,
+    tone: "story",
+    lines: [
+      t.ui.sheet.hp(c.hp, maxHp(c.stats, c.level)),
+      t.ui.sheet.campTurns(turns),
+      t.ui.sheet.ambushRisk(ambushMax(turns) * WATCH_DIE_PERCENT),
+    ],
+    options: [
+      { label: t.ui.options.rest, effect: { kind: "action", action: { type: "rest" } } },
+      { label: t.ui.options.inventory, effect: { kind: "go", screen: SCREENS.inventory } },
+      { label: t.ui.options.character, effect: { kind: "go", screen: SCREENS.character } },
+      { label: t.ui.options.log, effect: { kind: "go", screen: SCREENS.log } },
+      { label: t.ui.options.save, effect: { kind: "save" } },
+      { label: t.ui.options.breakCamp, effect: { kind: "action", action: { type: "breakCamp" } } },
+    ],
+  };
+}

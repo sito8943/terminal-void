@@ -2,6 +2,7 @@ import type { GameState } from "@terminal-void/engine";
 import type { Locale } from "../lang";
 import { SCREENS, type Screen } from "../lib/screens";
 import { battleView } from "./battleView";
+import { campView } from "./campView";
 import { characterView } from "./characterView";
 import { classView } from "./classView";
 import { confirmNewView } from "./confirmNewView";
@@ -17,6 +18,10 @@ import type { ScreenView } from "./types";
 export function buildView(t: Locale, game: GameState, screen: Screen): ScreenView {
   const c = game.character;
   if (c && game.phase.kind === "battle") return battleView(t, c, game.phase.enemy, game.phase.heroFirst);
+  // Camping replaces the game menu; character/inventory/log screens stay reachable from it.
+  if (c && game.phase.kind === "camp" && (screen === SCREENS.menu || screen === SCREENS.shop)) {
+    return campView(t, c, game.phase.turns);
+  }
 
   switch (screen) {
     case SCREENS.title:

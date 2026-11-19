@@ -12,6 +12,7 @@ export const ui: UiTexts = {
     log: "Battle Log",
     menu: "Game Menu",
     battle: "Battle",
+    camp: "Camp",
   },
   options: {
     continueGame: "Continue Game",
@@ -22,6 +23,8 @@ export const ui: UiTexts = {
     back: "Back",
     explore: "Explore",
     rest: "Rest",
+    makeCamp: "Make camp",
+    breakCamp: "Break camp",
     character: "Character",
     inventory: "Inventory",
     shop: "Shop",
@@ -54,6 +57,8 @@ export const ui: UiTexts = {
     goldWeapon: (gold, weapon, dice) => `Gold ${gold}   Weapon: ${weapon} (${dice})`,
     fighterHp: (name, hp, max) => `${name}  HP ${hp}/${max}`,
     actsFirst: (name) => `Initiative: ${name} acts first`,
+    campTurns: (turns) => `Rests taken: ${turns}`,
+    ambushRisk: (percent) => `Ambush risk next rest: ${percent}%`,
     classOption: (name, hp, atk, def, weapon) =>
       `${name.padEnd(8)} HP ${String(hp).padEnd(4)} ATK ${String(atk).padEnd(3)} DEF ${String(def).padEnd(2)} ${weapon}`,
     shopOption: (name, detail, price) => `${name.padEnd(11)} ${detail.padEnd(16)} ${price} g`,

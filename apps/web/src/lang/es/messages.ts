@@ -15,6 +15,8 @@ export const messages: MessageTexts = {
   "error.nameShort": ({ min }) => `¡Muy corto! El nombre necesita al menos ${min} letras.`,
   "error.nameLetters": () => "El nombre solo puede tener letras y espacios. ¡Nada de símbolos raros!",
   "error.noSuchItem": () => "Ese objeto no está en tu bolsa.",
+  "error.inCamp": () => "Estás acampado. Recoge el campamento primero.",
+  "error.notCamping": () => "Primero tienes que acampar.",
   "error.notForSale": () => "La tienda no te vende eso.",
   "error.notEnoughGold": ({ price }) => `No tienes oro suficiente. Necesitas ${price} de oro.`,
 
@@ -58,8 +60,10 @@ export const messages: MessageTexts = {
   "log.victory": ({ hero, enemy, xp, gold }) => `${hero} derrotó a ${enemy} (+${xp} XP, +${gold} de oro)`,
   "log.defeat": ({ hero, enemy }) => `${hero} fue derrotado por ${enemy}`,
 
-  "rest.start": () => "Montas el campamento y cierras los ojos...",
-  "rest.watch": ({ roll }) => `🎲 Tirada de guardia: ${roll}`,
+  "camp.made": () => "Montas el campamento. El fuego crepita en el vacío.",
+  "camp.broken": ({ turns }) => `Recoges el campamento tras ${turns} descanso${turns === 1 ? "" : "s"} y sigues adelante.`,
+  "rest.start": ({ turn }) => `Descanso #${turn}: cierras los ojos...`,
+  "rest.watch": ({ roll, ambushMax }) => `🎲 Tirada de guardia: ${roll} (emboscada con 1–${ambushMax})`,
   "rest.ambush.1": () => "¡Algo se cuela en tu campamento mientras duermes!",
   "rest.ambush.appears": ({ enemy }) => `¡Te ataca un ${enemy}!`,
   "rest.heal": ({ hp, dice, diceRoll }) => `${diceLead(dice, diceRoll)}Despiertas descansado y recuperas ${hp} PV.`,
