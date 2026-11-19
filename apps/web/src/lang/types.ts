@@ -34,7 +34,7 @@ export interface UiTexts {
   >;
   options: Record<
     | "continueGame" | "startGame" | "newGame" | "confirmYes" | "confirmNo" | "back" | "explore"
-    | "character" | "inventory" | "shop" | "log" | "save" | "mainMenu" | "attack" | "usePotion" | "flee",
+    | "rest" | "character" | "inventory" | "shop" | "log" | "save" | "mainMenu" | "attack" | "usePotion" | "flee",
     string
   >;
   lines: {

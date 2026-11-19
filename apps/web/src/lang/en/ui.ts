@@ -21,6 +21,7 @@ export const ui: UiTexts = {
     confirmNo: "No, go back",
     back: "Back",
     explore: "Explore",
+    rest: "Rest",
     character: "Character",
     inventory: "Inventory",
     shop: "Shop",

@@ -48,7 +48,6 @@ export const messages: MessageTexts = {
   "battle.flee.2": () => "¡Has escapado!",
   "battle.victory": ({ enemy }) => `¡${enemy} ha sido derrotado!`,
   "battle.rewards": ({ xp, gold }) => `Ganas ${xp} XP y ${gold} de oro.`,
-  "battle.recover": ({ hp }) => `Recuperas el aliento y ${hp} PV.`,
   "battle.levelUp": ({ level }) => `¡Subes de nivel! Ahora eres nivel ${level}.`,
   "battle.defeat.1": ({ enemy }) => `${enemy} era demasiado fuerte...`,
   "battle.defeat.2": () => "Despiertas al borde del vacío, totalmente curado.",
@@ -58,6 +57,14 @@ export const messages: MessageTexts = {
   "log.fled": ({ hero, enemy }) => `${hero} huyó de ${enemy}`,
   "log.victory": ({ hero, enemy, xp, gold }) => `${hero} derrotó a ${enemy} (+${xp} XP, +${gold} de oro)`,
   "log.defeat": ({ hero, enemy }) => `${hero} fue derrotado por ${enemy}`,
+
+  "rest.start": () => "Montas el campamento y cierras los ojos...",
+  "rest.watch": ({ roll }) => `🎲 Tirada de guardia: ${roll}`,
+  "rest.ambush.1": () => "¡Algo se cuela en tu campamento mientras duermes!",
+  "rest.ambush.appears": ({ enemy }) => `¡Te ataca un ${enemy}!`,
+  "rest.heal": ({ hp, dice, diceRoll }) => `${diceLead(dice, diceRoll)}Despiertas descansado y recuperas ${hp} PV.`,
+  "rest.perfect": ({ hp }) => `Una noche perfecta. Recuperas ${hp} PV y te sientes como nuevo.`,
+  "rest.notNeeded": () => "No estás cansado. Ya tienes los PV al máximo.",
 
   "inventory.hpFull": () => "Ya tienes los PV al máximo.",
   "inventory.used": ({ item, hp, dice, diceRoll }) =>

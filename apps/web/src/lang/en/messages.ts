@@ -48,7 +48,6 @@ export const messages: MessageTexts = {
   "battle.flee.2": () => "You escaped!",
   "battle.victory": ({ enemy }) => `${enemy} has been defeated!`,
   "battle.rewards": ({ xp, gold }) => `You gain ${xp} XP and ${gold} gold.`,
-  "battle.recover": ({ hp }) => `You catch your breath and recover ${hp} HP.`,
   "battle.levelUp": ({ level }) => `Level up! You are now level ${level}!`,
   "battle.defeat.1": ({ enemy }) => `${enemy} was too strong...`,
   "battle.defeat.2": () => "You wake up at the edge of the void, fully healed.",
@@ -58,6 +57,14 @@ export const messages: MessageTexts = {
   "log.fled": ({ hero, enemy }) => `${hero} fled from ${enemy}`,
   "log.victory": ({ hero, enemy, xp, gold }) => `${hero} defeated ${enemy} (+${xp} XP, +${gold} gold)`,
   "log.defeat": ({ hero, enemy }) => `${hero} was defeated by ${enemy}`,
+
+  "rest.start": () => "You set up camp and close your eyes...",
+  "rest.watch": ({ roll }) => `🎲 Watch roll: ${roll}`,
+  "rest.ambush.1": () => "Something creeps into your camp while you sleep!",
+  "rest.ambush.appears": ({ enemy }) => `A ${enemy} attacks!`,
+  "rest.heal": ({ hp, dice, diceRoll }) => `${diceLead(dice, diceRoll)}You wake up rested and recover ${hp} HP.`,
+  "rest.perfect": ({ hp }) => `A perfect night's sleep. You recover ${hp} HP and feel brand new!`,
+  "rest.notNeeded": () => "You're not tired. Your HP is already full.",
 
   "inventory.hpFull": () => "Your HP is already full.",
   "inventory.used": ({ item, hp, dice, diceRoll }) =>
