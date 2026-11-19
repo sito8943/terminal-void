@@ -34,7 +34,7 @@ export const ui: UiTexts = {
   lines: {
     willBeLost: (name, level) => `Se perderá ${name} (nivel ${level}).`,
     areYouSure: "¿Seguro?",
-    nameStory: ["Una nueva alma entra en el vacío de la terminal...", "¿Cómo te llamas?"],
+    nameStory: ["Un nuevo héroe entra en el vacío de la terminal...", "¿Cómo te llamas?"],
     classStory: ["Cada héroe recorre un camino distinto...", "Elige bien: tu clase define cómo creces."],
     bagEmpty: "Tu bolsa está vacía.",
     logEmpty: "El registro está vacío.",
