@@ -1,4 +1,4 @@
-import type { Action, ShopOffer } from "@terminal-void/engine";
+import { formatDice, type Action, type ShopOffer } from "@terminal-void/engine";
 import type { Locale } from "../lang";
 import { SCREENS } from "../lib/screens";
 import type { Option } from "./types";
@@ -32,5 +32,5 @@ export function itemLabel(t: Locale, id: string): string {
 export function offerText(t: Locale, o: ShopOffer): [string, string] {
   return o.kind === "item"
     ? [t.content.items[o.key].name, t.content.items[o.key].description]
-    : [t.content.weapons[o.key], t.ui.sheet.damage(o.damage)];
+    : [t.content.weapons[o.key], t.ui.sheet.damage(formatDice(o.damage))];
 }

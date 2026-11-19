@@ -11,6 +11,6 @@ export const content: ContentTexts = {
     axe: "Axe",
     war_hammer: "War Hammer",
   },
-  items: { potion: { name: "Potion", description: "Restores 30 HP." } },
+  items: { potion: { name: "Potion", description: "Restores 4d6+16 HP." } },
   classes: { warrior: "Warrior", hunter: "Hunter", rogue: "Rogue" },
 };
