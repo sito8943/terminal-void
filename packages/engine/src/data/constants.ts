@@ -118,6 +118,11 @@ export const DODGE_TARGET = 20;
 /** Flee: d20 at this or more escapes (50%, same as the Python game). */
 export const FLEE_TARGET = 11;
 
+// --- Defeat ---
+
+/** Share of the gold lost when defeated (rounded down). The hero still wakes up fully healed. */
+export const DEFEAT_GOLD_LOSS = 0.5;
+
 // --- Rest (roadmap step 2) ---
 
 /**

@@ -55,12 +55,13 @@ export const messages: MessageTexts = {
   "battle.levelUp": ({ level }) => `Level up! You are now level ${level}!`,
   "battle.defeat.1": ({ enemy }) => `${enemy} was too strong...`,
   "battle.defeat.2": () => "You wake up at the edge of the void, fully healed.",
+  "battle.goldLost": ({ gold, total }) => `Your purse feels lighter: you lost ${gold} gold. Total: ${total}`,
 
   "log.started": ({ hero, enemy, level }) => `Battle started: ${hero} vs ${enemy} (level ${level})`,
   "log.fleeFailed": ({ hero, enemy }) => `${hero} failed to flee from ${enemy}`,
   "log.fled": ({ hero, enemy }) => `${hero} fled from ${enemy}`,
   "log.victory": ({ hero, enemy, xp, gold }) => `${hero} defeated ${enemy} (+${xp} XP, +${gold} gold)`,
-  "log.defeat": ({ hero, enemy }) => `${hero} was defeated by ${enemy}`,
+  "log.defeat": ({ hero, enemy, gold }) => `${hero} was defeated by ${enemy}${gold ? ` (-${gold} gold)` : ""}`,
 
   "camp.made": () => "You set up camp. The fire crackles in the void.",
   "camp.broken": ({ turns }) => `You pack up your camp after ${turns} rest${turns === 1 ? "" : "s"} and move on.`,
