@@ -9,7 +9,7 @@ export * from "./data";
 export * from "./character";
 export * from "./game";
 export * from "./explore";
-export * from "./rest";
+export * from "./camp";
 export * from "./shop";
 export * from "./log";
 export * from "./step";

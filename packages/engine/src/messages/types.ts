@@ -30,6 +30,8 @@ export interface MessageParams {
   "error.nameShort": { min: number };
   "error.nameLetters": None;
   "error.noSuchItem": None;
+  "error.inCamp": None;
+  "error.notCamping": None;
   "error.notForSale": None;
   "error.notEnoughGold": { price: number };
 
@@ -74,9 +76,12 @@ export interface MessageParams {
   "log.victory": { hero: string; enemy: Name; xp: number; gold: number };
   "log.defeat": { hero: string; enemy: Name };
 
-  // rest
-  "rest.start": None;
-  "rest.watch": { roll: number };
+  // camp & rest
+  "camp.made": None;
+  "camp.broken": { turns: number };
+  "rest.start": { turn: number };
+  /** `ambushMax`: the watch roll at or below which the camp is ambushed this turn. */
+  "rest.watch": { roll: number; ambushMax: number };
   "rest.ambush.1": None;
   "rest.ambush.appears": { enemy: Name };
   "rest.heal": { hp: number; dice: string; diceRoll: number };

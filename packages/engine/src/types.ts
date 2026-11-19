@@ -63,7 +63,11 @@ export interface Enemy {
 }
 
 /** `heroFirst`: initiative result — who acts first every round. */
-export type Phase = { kind: "explore" } | { kind: "battle"; enemy: Enemy; heroFirst: boolean };
+/** `turns`: rest turns taken in the current camp (ambush risk grows with it). */
+export type Phase =
+  | { kind: "explore" }
+  | { kind: "battle"; enemy: Enemy; heroFirst: boolean }
+  | { kind: "camp"; turns: number };
 
 export interface GameState {
   character: Character | null;
