@@ -1,8 +1,8 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type KeyboardEvent } from "react";
 import { useLocale } from "../../providers";
 import type { CommandPromptProps } from "./types";
 
-export function CommandPrompt({ askName, onSubmit, inputRef }: CommandPromptProps) {
+export function CommandPrompt({ askName, onSubmit, onArrow, inputRef }: CommandPromptProps) {
   const { t } = useLocale();
   const [text, setText] = useState("");
 
@@ -12,6 +12,12 @@ export function CommandPrompt({ askName, onSubmit, inputRef }: CommandPromptProp
     setText("");
   };
 
+  const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (!onArrow || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+    e.preventDefault();
+    onArrow(e.key === "ArrowUp" ? -1 : 1);
+  };
+
   return (
     <form onSubmit={submit} className="flex items-center gap-2 text-accent">
       <span aria-hidden>{">"}</span>
@@ -19,6 +25,7 @@ export function CommandPrompt({ askName, onSubmit, inputRef }: CommandPromptProp
         ref={inputRef}
         value={text}
         onChange={(e) => setText(e.target.value)}
+        onKeyDown={onKeyDown}
         placeholder={askName ? t.ui.prompt.name : t.ui.prompt.command}
         aria-label={askName ? t.ui.prompt.nameLabel : t.ui.prompt.commandLabel}
         autoFocus
