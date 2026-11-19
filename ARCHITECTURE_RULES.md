@@ -121,6 +121,8 @@ FeatureName/
 - Translations live in `apps/web/src/lang/<code>/` (`ui.ts`, `messages.ts`, `content.ts`).
   `Locale` types make TS fail if a language misses a key — add the key to every locale in the same change.
 - History and log are stored as data (keys/params), never as rendered text, so they re-translate on language change.
+- Dice details: messages carry every roll and its thresholds; the web decides what to show via
+  `settings.dice` (per category). A message that is only a roll renders "" when hidden and is skipped.
 - Current languages: `en`, `es`. Active language comes from `LocaleProvider` (browser language for now;
   selector in roadmap step 8).
 
