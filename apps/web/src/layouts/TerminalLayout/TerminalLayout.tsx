@@ -2,7 +2,7 @@ import { useMemo, useRef } from "react";
 import { CommandPrompt, HistoryLog, ScreenPanel, type HistoryLogLine } from "../../components";
 import { useAutoScroll, useOptionCursor, useTypewriter } from "../../hooks";
 import { renderLine } from "../../lib/utils";
-import { useGame, useLocale } from "../../providers";
+import { useGame, useLocale, useSettings } from "../../providers";
 import type { Option } from "../../views";
 import { hasFinePointer } from "./utils";
 
@@ -14,9 +14,14 @@ import { hasFinePointer } from "./utils";
 export function TerminalLayout() {
   const { view, history, choose, submit } = useGame();
   const { t } = useLocale();
+  const { settings } = useSettings();
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const rendered = useMemo(() => history.map((l) => ({ id: l.id, ...renderLine(t, l) })), [history, t]);
+  // Lines that are only a hidden roll render as "" and are skipped.
+  const rendered = useMemo(
+    () => history.map((l) => ({ id: l.id, ...renderLine(t, l, settings.dice) })).filter((l) => l.text.length > 0),
+    [history, t, settings.dice],
+  );
   const typewriter = useTypewriter(rendered);
   const cursor = useOptionCursor(view.options.length, `${view.title}|${view.options.map((o) => o.label).join("|")}`);
   const bottomRef = useAutoScroll<HTMLDivElement>([history, view.title, typewriter.progress, typewriter.done]);

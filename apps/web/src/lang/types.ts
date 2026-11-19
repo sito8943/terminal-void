@@ -1,12 +1,28 @@
 import type { ClassKey, EnemyKey, ItemKey, MessageKey, MessageParams, WeaponKey } from "@terminal-void/engine";
+import type { DiceVisibility } from "../lib/settings";
 
 export type LangCode = "en" | "es";
 
 /** Message params after names are resolved to text. */
 type Resolved<P> = { [K in keyof P]: P[K] extends number ? number : string };
 
-/** One translation per engine message key — TS fails if a locale misses one. */
-export type MessageTexts = { [K in MessageKey]: (p: Resolved<MessageParams[K]>) => string };
+/**
+ * One translation per engine message key — TS fails if a locale misses one. `show` says which dice
+ * details the player wants to see; a message that is only a roll returns "" when hidden.
+ */
+export type MessageTexts = { [K in MessageKey]: (p: Resolved<MessageParams[K]>, show: DiceVisibility) => string };
+
+/**
+ * Dice detail fragments per locale. Each returns "" when a value is missing (old log entries).
+ */
+export interface DiceTexts {
+  explore: (p: { roll: number; surpriseMax: number; battleMax: number; nothingMax: number }) => string;
+  initiative: (p: { hero: string; heroRoll: number; enemy: string; enemyRoll: number }) => string;
+  attack: (p: { roll: number; fumble: number; crit: number }) => string;
+  dodge: (p: { dodgeRoll: number; defense: number; dodgeTarget: number }) => string;
+  watch: (p: { roll: number; ambushMax: number; perfect: number }) => string;
+  flee: (p: { roll: number; target: number }) => string;
+}
 
 export interface ContentTexts {
   enemies: Record<EnemyKey, string>;

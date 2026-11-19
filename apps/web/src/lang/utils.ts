@@ -1,4 +1,5 @@
 import type { Message, Name } from "@terminal-void/engine";
+import type { DiceVisibility } from "../lib/settings";
 import { DEFAULT_LANG, LOCALES } from "./constants";
 import type { LangCode, Locale } from "./types";
 
@@ -19,13 +20,13 @@ export function resolveName(t: Locale, name: Name): string {
   }
 }
 
-/** Engine message → text in the given locale. */
-export function formatMessage(t: Locale, message: Message): string {
+/** Engine message → text in the given locale, with the dice details `show` allows ("" if nothing to show). */
+export function formatMessage(t: Locale, message: Message, show: DiceVisibility): string {
   const params = Object.fromEntries(
     Object.entries(message.params).map(([k, v]) => [k, typeof v === "number" ? v : resolveName(t, v as Name)]),
   );
-  const render = t.messages[message.key] as (p: typeof params) => string;
-  return render(params);
+  const render = t.messages[message.key] as (p: typeof params, s: DiceVisibility) => string;
+  return render(params, show);
 }
 
 /** First supported language in the browser's preferences, else the default. */

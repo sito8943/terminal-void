@@ -1,0 +1,30 @@
+import { parseSettings, type Settings } from "../../settings";
+import { safeLocalStorage } from "../SaveManager/utils";
+import { SETTINGS_KEY } from "./constants";
+
+/** Persists player preferences in browser storage (separate from the save game). */
+export class SettingsManager {
+  private readonly key: string;
+  private readonly storage: Storage | null;
+
+  constructor(key: string = SETTINGS_KEY, storage: Storage | null = safeLocalStorage()) {
+    this.key = key;
+    this.storage = storage;
+  }
+
+  load(): Settings {
+    try {
+      return parseSettings(this.storage?.getItem(this.key));
+    } catch {
+      return parseSettings(null);
+    }
+  }
+
+  save(settings: Settings): void {
+    try {
+      this.storage?.setItem(this.key, JSON.stringify(settings));
+    } catch {
+      // storage blocked: settings just won't persist
+    }
+  }
+}
