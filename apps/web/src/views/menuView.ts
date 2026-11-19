@@ -9,6 +9,7 @@ export function menuView(t: Locale): ScreenView {
     lines: [],
     options: [
       { label: t.ui.options.explore, effect: { kind: "action", action: { type: "explore" } } },
+      { label: t.ui.options.rest, effect: { kind: "action", action: { type: "rest" } } },
       { label: t.ui.options.character, effect: { kind: "go", screen: SCREENS.character } },
       { label: t.ui.options.inventory, effect: { kind: "go", screen: SCREENS.inventory } },
       { label: t.ui.options.shop, effect: { kind: "go", screen: SCREENS.shop } },

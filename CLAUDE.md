@@ -54,5 +54,7 @@ Step 0 done (2026-11-19): Python game ported 1:1 (balance included).
 - Step 1.7 done: `Dice` type (`dice/`), weapons dagger/staff 1d4+1, bow 1d6+1, sword 1d8+1, axe 1d10+2,
   war hammer 2d8+1, unarmed flat 1; potion 4d6+16. Shop compares dice averages. Save v3 (flat numbers migrate
   to current dice). Engine tests use flat bow/potions via `withHero` so older tests stay exact.
+- Step 2 done: no heal after victory. `rest` action: d20 watch (1–4 ambush → surprise battle, 20 full HP),
+  else heal (level+3)d8. Defeat still fully heals with no penalty (Python behavior) — pending decision.
 - Web: `GameProvider` + `useGame`, `SaveManager` (localStorage), one view builder per screen in `views/`,
   Tailwind v4 with tokens in `styles/global.css`, UI strings in `lang/`. Options = buttons = typed commands.

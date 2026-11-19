@@ -5,6 +5,7 @@ import { attack, battlePotion, flee } from "../battle";
 import { explore } from "../explore";
 import { newGame } from "../game";
 import { useItem } from "../inventory";
+import { rest } from "../rest";
 import { fail, line } from "../messages";
 import type { Rng } from "../rng";
 import { buy } from "../shop";
@@ -34,6 +35,8 @@ export function step(state: GameState, action: Action, rng: Rng): StepResult {
   switch (action.type) {
     case "explore":
       return explore(state, c, rng);
+    case "rest":
+      return rest(state, c, rng);
     case "useItem":
       return useItem(state, c, action.index, rng);
     case "buy":

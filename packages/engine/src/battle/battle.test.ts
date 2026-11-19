@@ -63,13 +63,13 @@ describe("battle: strikes", () => {
 });
 
 describe("battle: outcomes", () => {
-  it("victory gives XP, gold, records the enemy and heals 10%", () => {
+  it("victory gives XP and gold, records the enemy, no healing", () => {
     let state = inBattle("slime");
     const rng = hits();
     for (let i = 0; i < 3; i++) state = step(state, { type: "attack" }, rng).state;
     const c = state.character!;
     expect(state.phase.kind).toBe("explore");
-    expect(c.hp).toBe(70 + 8); // two enemy hits, then +10% of 80
+    expect(c.hp).toBe(70); // two enemy hits, no heal after battle (rest instead)
     expect(c.xp).toBe(21);
     expect(c.gold).toBe(2);
     expect(c.defeatedEnemies).toEqual(["slime"]);

@@ -118,6 +118,14 @@ export const DODGE_TARGET = 20;
 /** Flee: d20 at this or more escapes (50%, same as the Python game). */
 export const FLEE_TARGET = 11;
 
-// --- Battle ---
+// --- Rest (roadmap step 2) ---
 
-export const VICTORY_HEAL = 0.1;
+/** Watch roll d20 while resting: this or lower → ambushed (20%), no healing. */
+export const REST_AMBUSH_MAX = 4;
+
+/** Natural 20 on the watch roll: perfect sleep, full HP. */
+export const REST_PERFECT_ROLL = 20;
+
+/** Healing after a calm rest: (level + REST_HEAL_EXTRA_DICE) d REST_HEAL_SIDES. Level 1 → 4d8 (4–32). */
+export const REST_HEAL_EXTRA_DICE = 3;
+export const REST_HEAL_SIDES = 8;
