@@ -5,6 +5,8 @@ TS port + continuation of the Python midterm RPG
 
 ## Architecture (non-negotiable)
 
+Read `ARCHITECTURE_RULES.md` before any code change (adapted from `../../apps/ARCHITECTURE_RULES.md`).
+
 - `packages/engine` is pure: no DOM, no `console`, no `Math.random`, no timers, no fetch.
 - Single entry: `step(state, action, rng) → { state, messages }`. Immutable state. RNG injected (seedable → testable, replayable, server-authoritative later).
 - UI (`apps/web`) only renders state/messages and sends actions. Same action from typed command or tapped button.
