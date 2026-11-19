@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { createCharacter, createEnemy, damageOf, gainXp, heal, takeDamage, validateName } from "./character";
-import { maxHp, maxMp } from "./stats";
-import type { Character } from "./types";
+import { createCharacter, createEnemy, damageOf, gainXp, heal, takeDamage, validateName } from ".";
+import { maxHp, maxMp } from "../stats";
+import type { Character } from "../types";
 
 const defaultHero = (): Character => ({
   ...createCharacter("Test", "warrior"),

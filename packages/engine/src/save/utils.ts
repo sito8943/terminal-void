@@ -1,64 +1,25 @@
-// Save / load as JSON text. The engine only (de)serializes; the UI decides where to store it.
-// Saves keep the character and the battle log. Loading always lands in the explore phase.
+// Validation of external save data. Every parser returns null on invalid input.
 
-import { maxHp, maxMp } from "./stats";
-import type { Character, ClassStats, GameState, Item, Weapon } from "./types";
+import { maxHp, maxMp } from "../stats";
+import type { Character, ClassStats, Item, Weapon } from "../types";
+import { STAT_KEYS } from "./constants";
+import type { Obj } from "./types";
 
-export const SAVE_VERSION = 1;
+export const isObject = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
+export const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+export const isStr = (v: unknown): v is string => typeof v === "string";
 
-interface SaveFileV1 {
-  version: 1;
-  character: Character;
-  log: string[];
-}
-
-export function serialize(state: GameState): string {
-  if (!state.character) throw new Error("Nothing to save: no character.");
-  const save: SaveFileV1 = { version: SAVE_VERSION, character: state.character, log: state.log };
-  return JSON.stringify(save);
-}
-
-/** Parses a save (this engine's format or the Python midterm's game_data.json). Null if invalid. */
-export function deserialize(text: string): GameState | null {
-  let data: unknown;
-  try {
-    data = JSON.parse(text);
-  } catch {
-    return null;
-  }
-  if (!isObject(data)) return null;
-
-  const character =
-    data.version === SAVE_VERSION ? parseCharacter(data.character) : fromPythonSave(data);
-  if (!character) return null;
-
-  const log = Array.isArray(data.log) ? data.log.filter((l): l is string => typeof l === "string") : [];
-  return { character, phase: { kind: "explore" }, log };
-}
-
-// --- Validation of this engine's format ---
-
-type Obj = Record<string, unknown>;
-
-const isObject = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
-const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
-const isStr = (v: unknown): v is string => typeof v === "string";
-
-const STAT_KEYS = [
-  "hp", "mp", "atk", "defense", "hpMultiplier", "mpMultiplier", "atkMultiplier", "defenseMultiplier",
-] as const;
-
-function parseStats(v: unknown): ClassStats | null {
+export function parseStats(v: unknown): ClassStats | null {
   if (!isObject(v) || !isStr(v.name)) return null;
   if (!STAT_KEYS.every((k) => isNum(v[k]))) return null;
   return v as unknown as ClassStats;
 }
 
-function parseWeapon(v: unknown): Weapon | null {
+export function parseWeapon(v: unknown): Weapon | null {
   return isObject(v) && isStr(v.name) && isNum(v.damage) ? { name: v.name, damage: v.damage } : null;
 }
 
-function parseItem(v: unknown): Item | null {
+export function parseItem(v: unknown): Item | null {
   if (!isObject(v) || !isStr(v.name) || v.type !== "potion" || !isObject(v.effect)) return null;
   const { hp, mp } = v.effect;
   return {
@@ -69,7 +30,7 @@ function parseItem(v: unknown): Item | null {
   };
 }
 
-function parseCharacter(v: unknown): Character | null {
+export function parseCharacter(v: unknown): Character | null {
   if (!isObject(v) || !isStr(v.name)) return null;
   const stats = parseStats(v.stats);
   const weapon = parseWeapon(v.weapon);
@@ -94,7 +55,7 @@ function parseCharacter(v: unknown): Character | null {
 
 // --- Python midterm save (snake_case, Character.to_dict) ---
 
-function fromPythonSave(d: Obj): Character | null {
+export function fromPythonSave(d: Obj): Character | null {
   const c = d.cclass;
   if (!isObject(c) || !isObject(d.inventory)) return null;
   const level = isNum(d.level) ? d.level : 1;

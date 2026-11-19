@@ -1,0 +1,17 @@
+import type { ClassKey, ItemKey, WeaponKey } from "../data";
+import type { GameState, Message } from "../types";
+
+export type Action =
+  | { type: "newGame"; name: string; classKey: ClassKey }
+  | { type: "explore" }
+  | { type: "attack" }
+  | { type: "usePotion" }
+  | { type: "flee" }
+  | { type: "useItem"; index: number }
+  | { type: "buy"; kind: "item"; key: ItemKey }
+  | { type: "buy"; kind: "weapon"; key: WeaponKey };
+
+export interface StepResult {
+  state: GameState;
+  messages: Message[];
+}

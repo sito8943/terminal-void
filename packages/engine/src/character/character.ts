@@ -9,15 +9,16 @@ import {
   WEAPONS,
   type ClassKey,
   type EnemyKey,
-} from "./data";
-import { attackPower, maxHp, maxMp, xpToNextLevel } from "./stats";
-import type { Character, ClassStats, Enemy, Item, Weapon } from "./types";
+} from "../data";
+import { NAME_ERRORS, NAME_MIN_LENGTH, NAME_PATTERN } from "./constants";
+import { attackPower, maxHp, maxMp, xpToNextLevel } from "../stats";
+import type { Character, ClassStats, Enemy, Item, Weapon } from "../types";
 
 /** Returns the first validation error for a character name, or null when valid. */
 export function validateName(name: string): string | null {
-  if (!name) return "Characters can't have an empty name. Come on, don't be shy!";
-  if (name.length < 3) return "Too short! Your name needs at least 3 letters.";
-  if (!/^[a-zA-Z ]+$/.test(name)) return "Names can only contain letters and spaces. No funny symbols, please!";
+  if (!name) return NAME_ERRORS.empty;
+  if (name.length < NAME_MIN_LENGTH) return NAME_ERRORS.short;
+  if (!NAME_PATTERN.test(name)) return NAME_ERRORS.letters;
   return null;
 }
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { createCharacter } from "./character";
-import { deserialize, serialize } from "./save";
-import { createGame } from "./step";
+import { createCharacter } from "../character";
+import { deserialize, serialize } from ".";
+import { createGame } from "../game";
 
 // game_data.json written by the Python midterm
 const PYTHON_SAVE = JSON.stringify({
