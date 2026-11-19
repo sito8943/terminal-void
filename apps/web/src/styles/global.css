@@ -10,6 +10,8 @@
   --color-bad: #ff5d6c;
   --color-warn: #ffd65d;
   --color-story: #8fd3ff;
+  /* Dice details (rolls, thresholds), apart from the story text. */
+  --color-dice: #c4a7e7;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 

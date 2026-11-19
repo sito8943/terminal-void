@@ -63,5 +63,7 @@ Step 0 done (2026-11-19): Python game ported 1:1 (balance included).
 - Step 2.6 done: messages carry thresholds (attack fumble/crit, dodge roll+DEF vs target, flee target, explore
   table, watch ambush/perfect, treasure dice). Web: `lang/<code>/dice.ts` fragments + `lead()`; `SettingsProvider`
   (+ `SettingsManager`, localStorage `terminal-void:settings`) holds `dice` visibility for 9 categories.
+- Text styles: dice details marked in `lang/format` (`mark`/`lead`, private-use markers) and colored `text-dice`;
+  narrative message keys (`lib/narrative.ts`) in italics; mechanics upright.
 - Web: `GameProvider` + `useGame`, `SaveManager` (localStorage), one view builder per screen in `views/`,
   Tailwind v4 with tokens in `styles/global.css`, UI strings in `lang/`. Options = buttons = typed commands.

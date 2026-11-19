@@ -1,0 +1,7 @@
+import type { RichLine } from "../../lib/utils";
+
+export interface RichTextProps {
+  line: RichLine;
+  /** Characters to show (typewriter); all by default. */
+  length?: number;
+}

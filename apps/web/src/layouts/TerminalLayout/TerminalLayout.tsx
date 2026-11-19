@@ -28,7 +28,7 @@ export function TerminalLayout() {
 
   const visible: HistoryLogLine[] = rendered.flatMap((l) => {
     const text = typewriter.reveal(l);
-    return text === null ? [] : [{ id: l.id, text, className: l.className }];
+    return text === null ? [] : [{ id: l.id, line: l, length: text.length, className: l.className }];
   });
 
   const chooseAndRefocus = (option: Option) => {

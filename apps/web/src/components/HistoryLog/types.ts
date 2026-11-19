@@ -1,7 +1,10 @@
+import type { RichLine } from "../../lib/utils";
+
 export interface HistoryLogLine {
   id: number;
-  /** Visible text (may be partial while typing). */
-  text: string;
+  line: RichLine;
+  /** Visible characters (partial while typing). */
+  length: number;
   className: string;
 }
 

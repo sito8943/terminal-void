@@ -1,5 +1,15 @@
 // Formatting helpers shared by every locale (no translations here).
 
+/**
+ * Invisible markers around dice details, so the UI can color them apart from the story text.
+ * Private-use characters: never typed by players, stripped before display (lib/utils/richText).
+ */
+export const DICE_START = "\uE000";
+export const DICE_END = "\uE001";
+
+/** Marks text as a dice detail ("" stays ""). */
+export const mark = (text: string): string => (text ? `${DICE_START}${text}${DICE_END}` : "");
+
 /** True when every value is present (old log entries may lack newer params). */
 export const known = (...values: unknown[]): boolean => values.every((v) => v !== undefined);
 
@@ -11,8 +21,8 @@ export function rolled(dice: string | undefined, result: number | undefined): st
   return dice && dice.includes("d") && result !== undefined ? `${dice}=${result}` : "";
 }
 
-/** Joins the visible dice fragments in front of a line: "🎲 14 · 1d8+1=7 · ". Hidden/empty ones are dropped. */
+/** Joins the visible dice fragments in front of a line: "🎲 14 · 1d8+1=7 · " (marked). Hidden/empty ones are dropped. */
 export function lead(...parts: (string | false | undefined)[]): string {
   const visible = parts.filter((p): p is string => typeof p === "string" && p.length > 0);
-  return visible.length ? `${visible.join(" · ")} · ` : "";
+  return visible.length ? mark(`${visible.join(" · ")} · `) : "";
 }
