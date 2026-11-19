@@ -1,5 +1,11 @@
 import type { Cursor, TypewriterLine } from "./types";
 
+/** 2 for an emoji/astral character (surrogate pair), so it never shows half of it; else 1. */
+const charWidth = (text: string, at: number): number => {
+  const code = text.charCodeAt(at);
+  return code >= 0xd800 && code <= 0xdbff ? 2 : 1;
+};
+
 /** First line not fully revealed yet (the one under the cursor or the next one). */
 const currentLine = (lines: TypewriterLine[], cursor: Cursor) => lines.find((l) => l.id >= cursor.id);
 
@@ -20,7 +26,7 @@ export function advance(lines: TypewriterLine[], cursor: Cursor): Cursor {
     if (!next) return { id: line.id, char: line.text.length };
     return { id: next.id, char: next.instant ? next.text.length : 0 };
   }
-  return { id: line.id, char: cursor.char + 1 };
+  return { id: line.id, char: cursor.char + charWidth(line.text, cursor.char) };
 }
 
 export function reveal(line: TypewriterLine, cursor: Cursor): string | null {

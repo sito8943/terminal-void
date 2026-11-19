@@ -1,3 +1,4 @@
+import { RichText } from "../RichText";
 import type { HistoryLogProps } from "./types";
 
 export function HistoryLog({ lines, onClick }: HistoryLogProps) {
@@ -5,7 +6,7 @@ export function HistoryLog({ lines, onClick }: HistoryLogProps) {
     <section aria-live="polite" onClick={onClick}>
       {lines.map((l) => (
         <pre key={l.id} className={`mb-1 min-h-[1lh] whitespace-pre-wrap font-mono ${l.className}`}>
-          {l.text}
+          <RichText line={l.line} length={l.length} />
         </pre>
       ))}
     </section>

@@ -1,4 +1,4 @@
-import { lead, rolled } from "../format";
+import { lead, mark, rolled } from "../format";
 import { dice } from "./dice";
 import type { MessageTexts } from "../types";
 
@@ -21,7 +21,7 @@ export const messages: MessageTexts = {
   "error.notForSale": () => "The shop doesn't sell that to you.",
   "error.notEnoughGold": ({ price }) => `Not enough gold. You need ${price} gold.`,
 
-  "explore.roll": (p, show) => (show.explore ? dice.explore(p) : ""),
+  "explore.roll": (p, show) => (show.explore ? mark(dice.explore(p)) : ""),
   "explore.surprise.1": () => "Something leaps at you from the dark!",
   "explore.surprise.appears": ({ enemy }) => `A ${enemy} ambushes you!`,
   "explore.battle.1": () => "A shadow moves between the lines of code...",
@@ -35,7 +35,7 @@ export const messages: MessageTexts = {
   "explore.nothing.2": () => "The air smells like burnt circuits.",
   "explore.nothing.3": () => "Nothing happens. For now.",
 
-  "battle.initiative": (p, show) => (show.initiative ? dice.initiative(p) : ""),
+  "battle.initiative": (p, show) => (show.initiative ? mark(dice.initiative(p)) : ""),
   "battle.first": ({ name }) => `${name} acts first.`,
   "battle.hit": (p, show) =>
     `${lead(show.attack && dice.attack(p), show.dodge && dice.dodge(p), show.damage && rolled(p.dice, p.diceRoll))}${p.attacker} hits ${p.target} for ${p.damage} damage.`,
@@ -65,7 +65,7 @@ export const messages: MessageTexts = {
   "camp.made": () => "You set up camp. The fire crackles in the void.",
   "camp.broken": ({ turns }) => `You pack up your camp after ${turns} rest${turns === 1 ? "" : "s"} and move on.`,
   "rest.start": ({ turn }) => `Rest #${turn}: you close your eyes...`,
-  "rest.watch": (p, show) => (show.watch ? dice.watch(p) : ""),
+  "rest.watch": (p, show) => (show.watch ? mark(dice.watch(p)) : ""),
   "rest.ambush.1": () => "Something creeps into your camp while you sleep!",
   "rest.ambush.appears": ({ enemy }) => `A ${enemy} attacks!`,
   "rest.heal": ({ hp, dice: d, diceRoll }, show) =>

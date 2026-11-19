@@ -1,4 +1,4 @@
-import { lead, rolled } from "../format";
+import { lead, mark, rolled } from "../format";
 import { dice } from "./dice";
 import type { MessageTexts } from "../types";
 
@@ -21,7 +21,7 @@ export const messages: MessageTexts = {
   "error.notForSale": () => "La tienda no te vende eso.",
   "error.notEnoughGold": ({ price }) => `No tienes oro suficiente. Necesitas ${price} de oro.`,
 
-  "explore.roll": (p, show) => (show.explore ? dice.explore(p) : ""),
+  "explore.roll": (p, show) => (show.explore ? mark(dice.explore(p)) : ""),
   "explore.surprise.1": () => "¡Algo salta sobre ti desde la oscuridad!",
   "explore.surprise.appears": ({ enemy }) => `¡Un ${enemy} te embosca!`,
   "explore.battle.1": () => "Una sombra se mueve entre las líneas de código...",
@@ -35,7 +35,7 @@ export const messages: MessageTexts = {
   "explore.nothing.2": () => "El aire huele a circuitos quemados.",
   "explore.nothing.3": () => "No pasa nada. Por ahora.",
 
-  "battle.initiative": (p, show) => (show.initiative ? dice.initiative(p) : ""),
+  "battle.initiative": (p, show) => (show.initiative ? mark(dice.initiative(p)) : ""),
   "battle.first": ({ name }) => `${name} actúa primero.`,
   "battle.hit": (p, show) =>
     `${lead(show.attack && dice.attack(p), show.dodge && dice.dodge(p), show.damage && rolled(p.dice, p.diceRoll))}${p.attacker} golpea a ${p.target}: ${p.damage} de daño.`,
@@ -65,7 +65,7 @@ export const messages: MessageTexts = {
   "camp.made": () => "Montas el campamento. El fuego crepita en el vacío.",
   "camp.broken": ({ turns }) => `Recoges el campamento tras ${turns} descanso${turns === 1 ? "" : "s"} y sigues adelante.`,
   "rest.start": ({ turn }) => `Descanso #${turn}: cierras los ojos...`,
-  "rest.watch": (p, show) => (show.watch ? dice.watch(p) : ""),
+  "rest.watch": (p, show) => (show.watch ? mark(dice.watch(p)) : ""),
   "rest.ambush.1": () => "¡Algo se cuela en tu campamento mientras duermes!",
   "rest.ambush.appears": ({ enemy }) => `¡Te ataca un ${enemy}!`,
   "rest.heal": ({ hp, dice: d, diceRoll }, show) =>

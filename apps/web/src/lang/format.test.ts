@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lead, range, rolled } from "./format";
+import { DICE_END, DICE_START, lead, mark, range, rolled } from "./format";
 
 describe("format", () => {
   it("rolled: dice and result, nothing for flat or missing", () => {
@@ -9,8 +9,13 @@ describe("format", () => {
   });
 
   it("lead: joins visible fragments, drops hidden ones", () => {
-    expect(lead("🎲 14", false, "1d8+1=7")).toBe("🎲 14 · 1d8+1=7 · ");
+    expect(lead("🎲 14", false, "1d8+1=7")).toBe(`${DICE_START}🎲 14 · 1d8+1=7 · ${DICE_END}`);
     expect(lead(false, "")).toBe("");
+  });
+
+  it("mark wraps non-empty text only", () => {
+    expect(mark("x")).toBe(`${DICE_START}x${DICE_END}`);
+    expect(mark("")).toBe("");
   });
 
   it("range", () => {

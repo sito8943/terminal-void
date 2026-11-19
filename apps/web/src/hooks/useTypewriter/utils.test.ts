@@ -47,6 +47,12 @@ describe("typewriter", () => {
     expect(advance(lines, { id: 1, char: 9 })).toEqual({ id: 3, char: 0 });
   });
 
+  it("steps over emoji in one go (no half characters)", () => {
+    const emoji: TypewriterLine[] = [{ id: 0, text: "🎲 7" }];
+    expect(advance(emoji, { id: 0, char: 0 })).toEqual({ id: 0, char: 2 });
+    expect(advance(emoji, { id: 0, char: 2 })).toEqual({ id: 0, char: 3 });
+  });
+
   it("empty history is done", () => {
     expect(isDone([], { id: 0, char: 0 })).toBe(true);
   });
