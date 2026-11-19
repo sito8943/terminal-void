@@ -1,19 +1,25 @@
 import type { OptionListProps } from "./types";
 
-export function OptionList({ options, onChoose }: OptionListProps) {
+export function OptionList({ options, selected, onChoose, onHover }: OptionListProps) {
   return (
     <ol className="mt-2 list-none p-0">
-      {options.map((option, i) => (
-        <li key={i}>
-          <button
-            type="button"
-            onClick={() => onChoose(option)}
-            className="block w-full cursor-pointer overflow-x-auto whitespace-pre py-1 text-left font-mono text-fg hover:text-accent focus-visible:text-accent focus-visible:outline-none"
-          >
-            [{i + 1}] {option.label}
-          </button>
-        </li>
-      ))}
+      {options.map((option, i) => {
+        const active = i === selected;
+        return (
+          <li key={i}>
+            <button
+              type="button"
+              tabIndex={-1}
+              aria-current={active || undefined}
+              onClick={() => onChoose(option)}
+              onMouseEnter={() => onHover(i)}
+              className={`block w-full cursor-pointer overflow-x-auto whitespace-pre py-1 text-left font-mono focus-visible:outline-none ${active ? "text-accent" : "text-fg"}`}
+            >
+              {active ? ">" : " "} [{i + 1}] {option.label}
+            </button>
+          </li>
+        );
+      })}
     </ol>
   );
 }
