@@ -58,6 +58,7 @@ export interface UiTexts {
     hpGold: (hp: number, max: number, gold: number) => string;
     goldWeapon: (gold: number, weapon: string, damage: number) => string;
     fighterHp: (name: string, hp: number, max: number) => string;
+    actsFirst: (name: string) => string;
     classOption: (name: string, hp: number, atk: number, def: number, weapon: string) => string;
     shopOption: (name: string, detail: string, price: number) => string;
     damage: (damage: number) => string;

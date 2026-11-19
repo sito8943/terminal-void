@@ -16,7 +16,7 @@ import type { ScreenView } from "./types";
 /** Current screen. Battle overrides everything while the engine is in the battle phase. */
 export function buildView(t: Locale, game: GameState, screen: Screen): ScreenView {
   const c = game.character;
-  if (c && game.phase.kind === "battle") return battleView(t, c, game.phase.enemy);
+  if (c && game.phase.kind === "battle") return battleView(t, c, game.phase.enemy, game.phase.heroFirst);
 
   switch (screen) {
     case SCREENS.title:
