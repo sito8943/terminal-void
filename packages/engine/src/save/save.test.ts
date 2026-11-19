@@ -23,7 +23,7 @@ const PYTHON_SAVE = JSON.stringify({
 
 describe("save", () => {
   it("round-trips character and log", () => {
-    const state = { ...createGame(), character: createCharacter("Sito", "rogue"), log: [msg("battle.hit", { attacker: "Sito", target: ref("enemy", "slime"), damage: 3, roll: 11, dice: "1d4+1", diceRoll: 3 })] };
+    const state = { ...createGame(), character: createCharacter("Sito", "rogue"), log: [msg("battle.hit", { attacker: "Sito", target: ref("enemy", "slime"), damage: 3, roll: 11, fumble: 1, crit: 20, dodgeRoll: 1, defense: 0, dodgeTarget: 20, dice: "1d4+1", diceRoll: 3 })] };
     expect(deserialize(serialize(state))).toEqual(state);
   });
 

@@ -28,7 +28,7 @@ export function rest(state: GameState, c: Character, turns: number, rng: Rng): S
 
   const roll = d20(rng);
   const risk = ambushMax(turns);
-  const intro = [msg("rest.start", { turn: turns + 1 }, "story"), msg("rest.watch", { roll, ambushMax: risk })];
+  const intro = [msg("rest.start", { turn: turns + 1 }, "story"), msg("rest.watch", { roll, ambushMax: risk, perfect: REST_PERFECT_ROLL })];
 
   if (roll <= risk) {
     const enemy = createEnemy(pick(rng, ENEMY_KEYS), c.level);

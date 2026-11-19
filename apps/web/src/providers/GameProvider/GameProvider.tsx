@@ -4,6 +4,7 @@ import { SaveManager } from "../../lib/managers";
 import { SCREENS, type Screen } from "../../lib/screens";
 import { buildView, matchOption, type Effect, type Option } from "../../views";
 import { useLocale } from "../LocaleProvider";
+import { useSettings } from "../SettingsProvider";
 import { GameContext } from "./GameContext";
 import type { GameContextValue, HistoryEntry, HistoryLine } from "./types";
 import { appendHistory, echo, engineLine, feedbackLine, randomSeed } from "./utils";
@@ -11,6 +12,7 @@ import { appendHistory, echo, engineLine, feedbackLine, randomSeed } from "./uti
 /** Owns the game session: engine state, RNG, UI screen, history and saving. */
 export function GameProvider({ children }: { children: ReactNode }) {
   const { t } = useLocale();
+  const { settings } = useSettings();
   const [saveManager] = useState(() => new SaveManager());
   const [rng] = useState(() => createRng(randomSeed()));
   const [game, setGame] = useState<GameState>(() => saveManager.load() ?? createGame());
@@ -20,7 +22,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     appendHistory([], game.character ? [feedbackLine("loaded", { name: game.character.name }, "good")] : []),
   );
 
-  const view = buildView(t, game, screen);
+  const view = buildView(t, game, screen, settings.dice);
   const print = (...entries: HistoryEntry[]) => setHistory((h) => appendHistory(h, entries));
 
   // Uses the current render's `game`, not a state updater: StrictMode would run updaters twice

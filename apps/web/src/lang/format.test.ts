@@ -1,18 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { diceLead, diceText } from "./format";
+import { lead, range, rolled } from "./format";
 
-describe("diceText", () => {
-  it("shows rolled dice", () => {
-    expect(diceText("1d8+1", 7)).toBe(" · 1d8+1=7");
+describe("format", () => {
+  it("rolled: dice and result, nothing for flat or missing", () => {
+    expect(rolled("1d8+1", 7)).toBe("1d8+1=7");
+    expect(rolled("4", 4)).toBe("");
+    expect(rolled(undefined, undefined)).toBe("");
   });
 
-  it("leads a line with the roll", () => {
-    expect(diceLead("4d6+16", 32)).toBe("🎲 4d6+16=32 · ");
-    expect(diceLead("30", 30)).toBe("");
+  it("lead: joins visible fragments, drops hidden ones", () => {
+    expect(lead("🎲 14", false, "1d8+1=7")).toBe("🎲 14 · 1d8+1=7 · ");
+    expect(lead(false, "")).toBe("");
   });
 
-  it("hides flat values and old log entries without dice", () => {
-    expect(diceText("4", 4)).toBe("");
-    expect(diceText(undefined, undefined)).toBe("");
+  it("range", () => {
+    expect(range(1, 1)).toBe("1");
+    expect(range(2, 13)).toBe("2–13");
   });
 });
