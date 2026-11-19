@@ -1,0 +1,24 @@
+:root {
+  color-scheme: dark;
+  --bg: #0b0f0c;
+  --fg: #b6f5c0;
+  --accent: #5dff7a;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+.terminal { padding: 16px; max-width: 80ch; }
+.terminal pre { margin: 0 0 4px; white-space: pre-wrap; }
+.terminal button {
+  margin-top: 12px;
+  background: none;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font: inherit;
+  padding: 6px 12px;
+  cursor: pointer;
+}

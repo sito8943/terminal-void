@@ -1,0 +1,34 @@
+# Terminal Void — project rules
+
+TS port + continuation of the Python midterm RPG
+(`~/Documents/HSCode/HS Ecole/Introduction to Python 2/midterm`). Read it for current mechanics/balance before porting.
+
+## Architecture (non-negotiable)
+
+- `packages/engine` is pure: no DOM, no `console`, no `Math.random`, no timers, no fetch.
+- Single entry: `step(state, action, rng) → { state, messages }`. Immutable state. RNG injected (seedable → testable, replayable, server-authoritative later).
+- UI (`apps/web`) only renders state/messages and sends actions. Same action from typed command or tapped button.
+- Online server (`apps/server`) reuses the engine; it is the authority. Build last.
+- Every engine feature ships with vitest tests (use a fixed RNG).
+
+## Stack
+
+pnpm workspaces · TypeScript strict · Vite + React 19 · vitest. Node 22.
+
+## Roadmap (in order)
+
+0. Port the current Python game to the engine (character, enemies, combat, explore, level up, save).
+1. Dice 🎲 for explore (treasure / combat / surprise attack), attack, dodge, miss, turn order.
+2. Rest: no heal after battle; rolls during and after rest.
+3. Areas → scenarios → rooms; player picks where to walk from the scenario's options.
+4. Monster groups, mixed types.
+5. Remove classes: pick a skill on level up, build your own character.
+6. More weapons. Casters (MP finally used).
+7. ASCII portrait builder for the character; ASCII portraits for monsters.
+8. Settings: text speed. UI sound (consider `sito-sound-provider` in `../sito-sound-provider`).
+9. Online mode: players in the same scenario can meet.
+10. Android: wrap web build (PWA or WebView like the midterm APK).
+
+## Status
+
+Scaffold only (2026-11-19). Engine has a `noop` action stub + 1 test; web shows a terminal-style placeholder.
