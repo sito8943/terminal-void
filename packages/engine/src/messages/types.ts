@@ -63,7 +63,6 @@ export interface MessageParams {
   "battle.flee.2": None;
   "battle.victory": { enemy: Name };
   "battle.rewards": { xp: number; gold: number };
-  "battle.recover": { hp: number };
   "battle.levelUp": { level: number };
   "battle.defeat.1": { enemy: Name };
   "battle.defeat.2": None;
@@ -74,6 +73,15 @@ export interface MessageParams {
   "log.fled": { hero: string; enemy: Name };
   "log.victory": { hero: string; enemy: Name; xp: number; gold: number };
   "log.defeat": { hero: string; enemy: Name };
+
+  // rest
+  "rest.start": None;
+  "rest.watch": { roll: number };
+  "rest.ambush.1": None;
+  "rest.ambush.appears": { enemy: Name };
+  "rest.heal": { hp: number; dice: string; diceRoll: number };
+  "rest.perfect": { hp: number };
+  "rest.notNeeded": None;
 
   // inventory & shop
   "inventory.hpFull": None;

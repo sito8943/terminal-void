@@ -4,6 +4,7 @@ import type { GameState, Message } from "../types";
 export type Action =
   | { type: "newGame"; name: string; classKey: ClassKey }
   | { type: "explore" }
+  | { type: "rest" }
   | { type: "attack" }
   | { type: "usePotion" }
   | { type: "flee" }

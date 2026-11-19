@@ -1,5 +1,5 @@
-import { addDefeated, gainXp, heal, rollDamage, takeDamage } from "../character";
-import { CRIT_MULTIPLIER, CRIT_ROLL, DODGE_TARGET, FUMBLE_ROLL, VICTORY_HEAL } from "../data";
+import { addDefeated, gainXp, rollDamage, takeDamage } from "../character";
+import { CRIT_MULTIPLIER, CRIT_ROLL, DODGE_TARGET, FUMBLE_ROLL } from "../data";
 import { d20, formatDice } from "../dice";
 import { appendLog } from "../log";
 import { line, msg, nameOf } from "../messages";
@@ -93,7 +93,7 @@ export function resolve(state: GameState, t: Turn, heroFirst: boolean): StepResu
   };
 }
 
-/** XP, gold, records the enemy and heals VICTORY_HEAL of max HP. */
+/** XP and gold, records the enemy. No healing: rest for that (roadmap step 2). */
 export function victory(
   state: GameState,
   c: Character,
@@ -102,16 +102,13 @@ export function victory(
   log: Message[],
 ): StepResult {
   const oldLevel = c.level;
-  let character = gainXp(c, enemy.xpReward);
-  character = addDefeated({ ...character, gold: character.gold + enemy.goldReward }, enemy.id);
-  const beforeHeal = character.hp;
-  character = heal(character, Math.trunc(maxHp(character.stats, character.level) * VICTORY_HEAL));
+  const leveled = gainXp(c, enemy.xpReward);
+  const character = addDefeated({ ...leveled, gold: leveled.gold + enemy.goldReward }, enemy.id);
 
   const enemyName = nameOf(enemy);
   const result = [
     msg("battle.victory", { enemy: enemyName }, "good"),
     msg("battle.rewards", { xp: enemy.xpReward, gold: enemy.goldReward }, "good"),
-    msg("battle.recover", { hp: character.hp - beforeHeal }, "good"),
   ];
   if (character.level > oldLevel) result.push(msg("battle.levelUp", { level: character.level }, "good"));
 
