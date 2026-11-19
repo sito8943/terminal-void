@@ -100,12 +100,20 @@ describe("battle: outcomes", () => {
     expect(keys).toContain("battle.levelUp");
   });
 
-  it("defeat fully heals and returns to explore", () => {
-    const { state, messages } = step(inBattle("orc", { hp: 1 }), { type: "attack" }, hits());
+  it("defeat: full heal, lose half the gold (rounded down), back to explore", () => {
+    const { state, messages } = step(inBattle("orc", { hp: 1, gold: 25 }), { type: "attack" }, hits());
     expect(state.phase.kind).toBe("explore");
     expect(state.character?.hp).toBe(80);
+    expect(state.character?.gold).toBe(13);
+    expect(messages.slice(-2).map((m) => m.key)).toEqual(["battle.defeat.2", "battle.goldLost"]);
+    expect(messages.at(-1)).toMatchObject({ params: { gold: 12, total: 13 } });
+    expect(state.log.at(-1)).toMatchObject({ key: "log.defeat", params: { gold: 12 } });
+  });
+
+  it("defeat with no gold: no gold message", () => {
+    const { state, messages } = step(inBattle("orc", { hp: 1, gold: 1 }), { type: "attack" }, hits());
+    expect(state.character?.gold).toBe(1);
     expect(messages.at(-1)?.key).toBe("battle.defeat.2");
-    expect(state.log.at(-1)).toMatchObject({ key: "log.defeat" });
   });
 });
 

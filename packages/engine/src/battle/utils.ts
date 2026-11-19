@@ -1,5 +1,5 @@
 import { addDefeated, gainXp, rollDamage, takeDamage } from "../character";
-import { CRIT_MULTIPLIER, CRIT_ROLL, DODGE_TARGET, FUMBLE_ROLL } from "../data";
+import { CRIT_MULTIPLIER, CRIT_ROLL, DEFEAT_GOLD_LOSS, DODGE_TARGET, FUMBLE_ROLL } from "../data";
 import { d20, formatDice } from "../dice";
 import { appendLog } from "../log";
 import { line, msg, nameOf } from "../messages";
@@ -129,7 +129,7 @@ export function victory(
   };
 }
 
-/** Full heal and back to exploring. */
+/** Wake up fully healed but lose DEFEAT_GOLD_LOSS of the gold, then back to exploring. */
 export function defeat(
   state: GameState,
   c: Character,
@@ -137,15 +137,22 @@ export function defeat(
   messages: Message[],
   log: Message[],
 ): StepResult {
-  const character = { ...c, hp: maxHp(c.stats, c.level) };
+  const lost = Math.floor(c.gold * DEFEAT_GOLD_LOSS);
+  const character = { ...c, hp: maxHp(c.stats, c.level), gold: c.gold - lost };
   const enemyName = nameOf(enemy);
+  const penalty = lost > 0 ? [msg("battle.goldLost", { gold: lost, total: character.gold }, "bad")] : [];
   return {
     state: {
       ...state,
       character,
       phase: { kind: "explore" },
-      log: appendLog(log, msg("log.defeat", { hero: c.name, enemy: enemyName })),
+      log: appendLog(log, msg("log.defeat", { hero: c.name, enemy: enemyName, gold: lost })),
     },
-    messages: [...messages, msg("battle.defeat.1", { enemy: enemyName }, "bad"), line("battle.defeat.2", "bad")],
+    messages: [
+      ...messages,
+      msg("battle.defeat.1", { enemy: enemyName }, "bad"),
+      line("battle.defeat.2", "bad"),
+      ...penalty,
+    ],
   };
 }

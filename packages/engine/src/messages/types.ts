@@ -92,13 +92,14 @@ export interface MessageParams {
   "battle.levelUp": { level: number };
   "battle.defeat.1": { enemy: Name };
   "battle.defeat.2": None;
+  "battle.goldLost": { gold: number; total: number };
 
   // battle log only
   "log.started": { hero: string; enemy: Name; level: number };
   "log.fleeFailed": { hero: string; enemy: Name };
   "log.fled": { hero: string; enemy: Name };
   "log.victory": { hero: string; enemy: Name; xp: number; gold: number };
-  "log.defeat": { hero: string; enemy: Name };
+  "log.defeat": { hero: string; enemy: Name; gold: number };
 
   // camp & rest
   "camp.made": None;

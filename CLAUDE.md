@@ -59,7 +59,7 @@ Step 0 done (2026-11-19): Python game ported 1:1 (balance included).
   to current dice). Engine tests use flat bow/potions via `withHero` so older tests stay exact.
 - Steps 2 + 2.5 done: no heal after victory. Phase `camp { turns }`: `makeCamp` → `rest` (d20 watch: ambush on
   ≤ 3 + turns, cap 10 → surprise battle, camp lost; 20 full HP; else heal (level+3)d8) → `breakCamp`. Items usable
-  in camp; explore/shop are not. Defeat still fully heals with no penalty (Python behavior) — pending decision.
+  in camp; explore/shop are not. Defeat: full heal but lose half the gold (`DEFEAT_GOLD_LOSS`).
 - Step 2.6 done: messages carry thresholds (attack fumble/crit, dodge roll+DEF vs target, flee target, explore
   table, watch ambush/perfect, treasure dice). Web: `lang/<code>/dice.ts` fragments + `lead()`; `SettingsProvider`
   (+ `SettingsManager`, localStorage `terminal-void:settings`) holds `dice` visibility for 9 categories.
