@@ -22,13 +22,14 @@ pnpm workspaces · TypeScript strict · Vite + React 19 · vitest. Node 22.
 0. Port the current Python game to the engine (character, enemies, combat, explore, level up, save).
 0.5. i18n: engine emits message keys + content ids; web translates (en, es).
 1. Dice 🎲 for explore (treasure / combat / surprise attack), attack, dodge, miss, turn order.
+1.5. Slow print: history types out like the Python `slow_print` (30 ms/char); Enter/click skips.
 2. Rest: no heal after battle; rolls during and after rest.
 3. Areas → scenarios → rooms; player picks where to walk from the scenario's options.
 4. Monster groups, mixed types.
 5. Remove classes: pick a skill on level up, build your own character.
 6. More weapons. Casters (MP finally used).
 7. ASCII portrait builder for the character; ASCII portraits for monsters.
-8. Settings: language selector (i18n en/es already in place), text speed. UI sound (consider `sito-sound-provider` in `../sito-sound-provider`).
+8. Settings: language selector (i18n en/es already in place), text speed (slow print already in place). UI sound (consider `sito-sound-provider` in `../sito-sound-provider`).
 9. Online mode: players in the same scenario can meet.
 10. Android: wrap web build (PWA or WebView like the midterm APK).
 
@@ -44,5 +45,7 @@ Step 0 done (2026-11-19): Python game ported 1:1 (balance included).
 - Step 1 done: d20 explore table (surprise 1 / battle 2–13 / nothing 14–18 / treasure 19–20), treasure 3d6+2,
   initiative d20 each (tie → hero), attack d20 (1 miss, 20 crit ×2), dodge d20+DEF ≥ 20 (DEF finally matters),
   flee d20 ≥ 11. Tunables in `engine/src/data/constants.ts`. Wolf got harder (rogue L1 ~37% win, attack-only).
+- Step 1.5 done: `useTypewriter` reveals new history lines; screen panel waits for the text; Enter skips and still
+  runs a typed command; respects prefers-reduced-motion. Web has vitest for pure UI utils.
 - Web: `GameProvider` + `useGame`, `SaveManager` (localStorage), one view builder per screen in `views/`,
   Tailwind v4 with tokens in `styles/global.css`, UI strings in `lang/`. Options = buttons = typed commands.

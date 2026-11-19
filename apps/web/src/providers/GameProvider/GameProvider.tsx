@@ -5,7 +5,7 @@ import { SCREENS, type Screen } from "../../lib/screens";
 import { buildView, matchOption, type Effect, type Option } from "../../views";
 import { useLocale } from "../LocaleProvider";
 import { GameContext } from "./GameContext";
-import type { GameContextValue, HistoryLine } from "./types";
+import type { GameContextValue, HistoryEntry, HistoryLine } from "./types";
 import { appendHistory, echo, engineLine, feedbackLine, randomSeed } from "./utils";
 
 /** Owns the game session: engine state, RNG, UI screen, history and saving. */
@@ -17,11 +17,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [screen, setScreen] = useState<Screen>(SCREENS.title);
   const [draftName, setDraftName] = useState("");
   const [history, setHistory] = useState<HistoryLine[]>(() =>
-    game.character ? [feedbackLine("loaded", { name: game.character.name }, "good")] : [],
+    appendHistory([], game.character ? [feedbackLine("loaded", { name: game.character.name }, "good")] : []),
   );
 
   const view = buildView(t, game, screen);
-  const print = (...lines: HistoryLine[]) => setHistory((h) => appendHistory(h, lines));
+  const print = (...entries: HistoryEntry[]) => setHistory((h) => appendHistory(h, entries));
 
   // Uses the current render's `game`, not a state updater: StrictMode would run updaters twice
   // and consume the RNG twice.
