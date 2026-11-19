@@ -115,9 +115,14 @@ FeatureName/
 
 ## 10) i18n
 
-- UI strings (menus, labels, prompts) live in `apps/web/src/lang/`.
-- Engine messages: **pending decision** — today the engine emits English text. Before adding a second
-  language, change `Message` to `{ key, params, tone }` and translate in the web layer.
+- The engine holds **no user-facing text**. Content has ids (`{ id: "war_hammer" }`), messages are
+  `{ key, params, tone }` with names as `Ref`s (`{ ref: "enemy", id: "orc" }`); the player's name is a plain string.
+- Every message key and its params are declared in `packages/engine/src/messages/types.ts`.
+- Translations live in `apps/web/src/lang/<code>/` (`ui.ts`, `messages.ts`, `content.ts`).
+  `Locale` types make TS fail if a language misses a key — add the key to every locale in the same change.
+- History and log are stored as data (keys/params), never as rendered text, so they re-translate on language change.
+- Current languages: `en`, `es`. Active language comes from `LocaleProvider` (browser language for now;
+  selector in roadmap step 8).
 
 ## 11) Implementation discipline
 
