@@ -1,10 +1,12 @@
 import { TerminalLayout } from "./layouts";
-import { GameProvider } from "./providers";
+import { GameProvider, LocaleProvider } from "./providers";
 
 export function App() {
   return (
-    <GameProvider>
-      <TerminalLayout />
-    </GameProvider>
+    <LocaleProvider>
+      <GameProvider>
+        <TerminalLayout />
+      </GameProvider>
+    </LocaleProvider>
   );
 }

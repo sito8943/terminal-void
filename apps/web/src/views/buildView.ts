@@ -1,4 +1,5 @@
 import type { GameState } from "@terminal-void/engine";
+import type { Locale } from "../lang";
 import { SCREENS, type Screen } from "../lib/screens";
 import { battleView } from "./battleView";
 import { characterView } from "./characterView";
@@ -13,28 +14,28 @@ import { titleView } from "./titleView";
 import type { ScreenView } from "./types";
 
 /** Current screen. Battle overrides everything while the engine is in the battle phase. */
-export function buildView(game: GameState, screen: Screen): ScreenView {
+export function buildView(t: Locale, game: GameState, screen: Screen): ScreenView {
   const c = game.character;
-  if (c && game.phase.kind === "battle") return battleView(c, game.phase.enemy);
+  if (c && game.phase.kind === "battle") return battleView(t, c, game.phase.enemy);
 
   switch (screen) {
     case SCREENS.title:
-      return titleView(game);
+      return titleView(t, game);
     case SCREENS.confirmNew:
-      return confirmNewView(game);
+      return confirmNewView(t, game);
     case SCREENS.name:
-      return nameView();
+      return nameView(t);
     case SCREENS.class:
-      return classView();
+      return classView(t);
     case SCREENS.log:
-      return logView(game);
+      return logView(t, game);
     case SCREENS.character:
-      return c ? characterView(c) : menuView();
+      return c ? characterView(t, c) : menuView(t);
     case SCREENS.inventory:
-      return c ? inventoryView(c) : menuView();
+      return c ? inventoryView(t, c) : menuView(t);
     case SCREENS.shop:
-      return c ? shopView(c) : menuView();
+      return c ? shopView(t, c) : menuView(t);
     case SCREENS.menu:
-      return menuView();
+      return menuView(t);
   }
 }

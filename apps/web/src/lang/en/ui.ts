@@ -1,0 +1,73 @@
+import type { FeedbackTexts, UiTexts } from "../types";
+
+export const ui: UiTexts = {
+  titles: {
+    title: "Welcome to the Terminal Void",
+    confirmNew: "New Game",
+    name: "Create Your Character",
+    class: "Choose Your Class",
+    character: "Character",
+    inventory: "Inventory",
+    shop: "Shop",
+    log: "Battle Log",
+    menu: "Game Menu",
+    battle: "Battle",
+  },
+  options: {
+    continueGame: "Continue Game",
+    startGame: "Start Game",
+    newGame: "New Game",
+    confirmYes: "Yes, start over",
+    confirmNo: "No, go back",
+    back: "Back",
+    explore: "Explore",
+    character: "Character",
+    inventory: "Inventory",
+    shop: "Shop",
+    log: "Log",
+    save: "Save",
+    mainMenu: "Main Menu",
+    attack: "Attack",
+    usePotion: "Use potion",
+    flee: "Flee",
+  },
+  lines: {
+    willBeLost: (name, level) => `${name} (level ${level}) will be lost.`,
+    areYouSure: "Are you sure?",
+    nameStory: ["A new soul enters the terminal void...", "What is your name?"],
+    classStory: ["Every hero walks a different path...", "Choose wisely: your class shapes how you grow."],
+    bagEmpty: "Your bag is empty.",
+    logEmpty: "The log is empty.",
+  },
+  sheet: {
+    character: (name, level) => `Character: ${name} (level ${level})`,
+    class: (name) => `Class: ${name}`,
+    hp: (hp, max) => `HP: ${hp}/${max}`,
+    atk: (atk) => `ATK: ${atk}`,
+    def: (def) => `DEF: ${def}`,
+    xp: (xp, next) => `XP: ${xp}/${next}`,
+    gold: (gold) => `Gold: ${gold}`,
+    defeated: (names) => `Defeated: ${names || "None"}`,
+    weapon: (name, damage) => `Weapon: ${name}, Damage: ${damage}`,
+    hpGold: (hp, max, gold) => `HP ${hp}/${max}   Gold ${gold}`,
+    goldWeapon: (gold, weapon, damage) => `Gold ${gold}   Weapon: ${weapon} (${damage})`,
+    fighterHp: (name, hp, max) => `${name}  HP ${hp}/${max}`,
+    classOption: (name, hp, atk, def, weapon) =>
+      `${name.padEnd(8)} HP ${String(hp).padEnd(4)} ATK ${String(atk).padEnd(3)} DEF ${String(def).padEnd(2)} ${weapon}`,
+    shopOption: (name, detail, price) => `${name.padEnd(11)} ${detail.padEnd(16)} ${price} g`,
+    damage: (damage) => `Damage ${damage}`,
+  },
+  prompt: {
+    name: "Your name",
+    command: "Number or command",
+    nameLabel: "Character name",
+    commandLabel: "Command",
+  },
+};
+
+export const feedback: FeedbackTexts = {
+  loaded: ({ name }) => `Game data loaded: character name is ${name}`,
+  saved: () => "Game data saved.",
+  saveFailed: () => "Could not save (storage unavailable).",
+  invalidChoice: () => "Invalid choice.",
+};

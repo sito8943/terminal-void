@@ -1,18 +1,17 @@
 import { shopOffers, type Character } from "@terminal-void/engine";
-import { t } from "../lang";
-import { BACK_OPTION } from "./constants";
+import { resolveName, type Locale } from "../lang";
 import type { Option, ScreenView } from "./types";
-import { buyAction } from "./utils";
+import { backOption, buyAction, offerText } from "./utils";
 
-export function shopView(c: Character): ScreenView {
+export function shopView(t: Locale, c: Character): ScreenView {
   const offers: Option[] = shopOffers(c).map((o) => ({
-    label: `${o.name.padEnd(11)} ${o.detail.padEnd(16)} ${o.price} g`,
+    label: t.ui.sheet.shopOption(...offerText(t, o), o.price),
     effect: { kind: "action", action: buyAction(o) },
   }));
   return {
-    title: t.titles.shop,
+    title: t.ui.titles.shop,
     tone: "warn",
-    lines: [t.sheet.goldWeapon(c.gold, c.weapon.name, c.weapon.damage)],
-    options: [...offers, BACK_OPTION],
+    lines: [t.ui.sheet.goldWeapon(c.gold, resolveName(t, { ref: "weapon", id: c.weapon.id }), c.weapon.damage)],
+    options: [...offers, backOption(t)],
   };
 }

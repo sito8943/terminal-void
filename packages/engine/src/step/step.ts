@@ -5,7 +5,7 @@ import { attack, battlePotion, flee } from "../battle";
 import { explore } from "../explore";
 import { newGame } from "../game";
 import { useItem } from "../inventory";
-import { fail } from "../messages";
+import { fail, line } from "../messages";
 import type { Rng } from "../rng";
 import { buy } from "../shop";
 import type { GameState } from "../types";
@@ -15,7 +15,7 @@ export function step(state: GameState, action: Action, rng: Rng): StepResult {
   if (action.type === "newGame") return newGame(state, action.name, action.classKey);
 
   const c = state.character;
-  if (!c) return fail(state, "No character yet. Start a new game first.");
+  if (!c) return fail(state, line("error.noCharacter", "error"));
 
   if (state.phase.kind === "battle") {
     const enemy = state.phase.enemy;
@@ -27,7 +27,7 @@ export function step(state: GameState, action: Action, rng: Rng): StepResult {
       case "flee":
         return flee(state, c, enemy, rng);
       default:
-        return fail(state, "You can't do that in the middle of a battle!");
+        return fail(state, line("error.inBattle", "error"));
     }
   }
 
@@ -39,6 +39,6 @@ export function step(state: GameState, action: Action, rng: Rng): StepResult {
     case "buy":
       return buy(state, c, action.kind, action.key);
     default:
-      return fail(state, "There is nothing to fight here.");
+      return fail(state, line("error.notInBattle", "error"));
   }
 }

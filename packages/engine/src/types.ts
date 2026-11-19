@@ -1,8 +1,13 @@
 // Shared engine types. Everything is plain data (JSON-serializable) and treated as immutable.
+// The engine holds no user-facing text: content has ids, messages have keys (see messages/types.ts).
 
-/** Base stats of a class and how they grow per level. */
+import type { Message } from "./messages/types";
+
+export type { Message, MessageKey, MessageParams, Name, Ref, RefKind } from "./messages/types";
+
+/** Base stats of a class and how they grow per level. `id` names it (translated by the UI). */
 export interface ClassStats {
-  name: string;
+  id: string;
   hp: number;
   mp: number;
   atk: number;
@@ -14,18 +19,18 @@ export interface ClassStats {
 }
 
 export interface Weapon {
-  name: string;
+  id: string;
   damage: number;
 }
 
 export interface Item {
-  name: string;
-  description: string;
+  id: string;
   type: "potion";
   effect: { hp?: number; mp?: number };
 }
 
 export interface Character {
+  /** Player-chosen name (never translated). */
   name: string;
   stats: ClassStats;
   weapon: Weapon;
@@ -35,12 +40,12 @@ export interface Character {
   mp: number;
   xp: number;
   gold: number;
-  /** Sorted, unique enemy names. */
+  /** Sorted, unique enemy ids (or raw names imported from the Python game). */
   defeatedEnemies: string[];
 }
 
 export interface Enemy {
-  name: string;
+  id: string;
   stats: ClassStats;
   weapon: Weapon;
   level: number;
@@ -55,12 +60,7 @@ export interface GameState {
   character: Character | null;
   phase: Phase;
   /** Battle log, oldest first, capped at LOG_LIMIT entries. */
-  log: string[];
+  log: Message[];
 }
 
 export type Tone = "info" | "story" | "good" | "bad" | "warn" | "error";
-
-export interface Message {
-  text: string;
-  tone: Tone;
-}

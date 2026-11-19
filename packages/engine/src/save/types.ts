@@ -1,9 +1,9 @@
-import type { Character } from "../types";
+import type { Character, Message } from "../types";
 
 export type Obj = Record<string, unknown>;
 
-export interface SaveFileV1 {
-  version: 1;
+export interface SaveFileV2 {
+  version: 2;
   character: Character;
-  log: string[];
+  log: Message[];
 }

@@ -1,6 +1,6 @@
 import { createCharacter, validateName } from "../character";
 import { CLASSES, type ClassKey } from "../data";
-import { fail, story } from "../messages";
+import { fail, line, msg, ref } from "../messages";
 import type { StepResult } from "../step/types";
 import type { GameState } from "../types";
 
@@ -13,19 +13,16 @@ export function newGame(state: GameState, rawName: string, classKey: ClassKey): 
   const name = rawName.trim();
   const error = validateName(name);
   if (error) return fail(state, error);
-  if (!(classKey in CLASSES)) return fail(state, `Unknown class: ${classKey}`);
+  if (!(classKey in CLASSES)) return fail(state, msg("error.unknownClass", { class: classKey }, "error"));
 
   const character = createCharacter(name, classKey);
   return {
     state: { ...state, character, phase: { kind: "explore" } },
-    messages: story(
-      [
-        `Welcome, ${name} the ${character.stats.name}...`,
-        "The terminal void has been waiting for you.",
-        `You carry a ${character.weapon.name} and ${character.inventory.length} potions. Use them wisely.`,
-        "Your adventure begins now.",
-      ],
-      "good",
-    ),
+    messages: [
+      msg("game.welcome", { hero: name, class: ref("class", character.stats.id) }, "good"),
+      line("game.waiting", "good"),
+      msg("game.carry", { weapon: ref("weapon", character.weapon.id), potions: character.inventory.length }, "good"),
+      line("game.begins", "good"),
+    ],
   };
 }

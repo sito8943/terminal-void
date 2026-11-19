@@ -13,7 +13,7 @@ describe("engine properties", () => {
       const action: Action = state.phase.kind === "battle" ? { type: "attack" } : { type: "explore" };
       const r = step(deepFreeze(state), action, rng);
       state = r.state;
-      all.push(...r.messages.map((m) => m.text));
+      all.push(...r.messages.map((m) => JSON.stringify(m)));
     }
     return { state, all };
   };

@@ -1,17 +1,17 @@
-import { CLASS_KEYS, CLASSES, STARTER_WEAPONS, WEAPONS } from "@terminal-void/engine";
-import { t } from "../lang";
+import { CLASS_KEYS, CLASSES, STARTER_WEAPONS } from "@terminal-void/engine";
+import type { Locale } from "../lang";
 import type { ScreenView } from "./types";
 
-export function classView(): ScreenView {
+export function classView(t: Locale): ScreenView {
   return {
-    title: t.titles.class,
+    title: t.ui.titles.class,
     tone: "good",
-    lines: [...t.lines.classStory],
+    lines: [...t.ui.lines.classStory],
     options: CLASS_KEYS.map((key) => {
       const s = CLASSES[key];
-      const weapon = WEAPONS[STARTER_WEAPONS[key]].name;
+      const weapon = t.content.weapons[STARTER_WEAPONS[key]];
       return {
-        label: `${s.name.padEnd(8)} HP ${String(s.hp).padEnd(4)} ATK ${String(s.atk).padEnd(3)} DEF ${String(s.defense).padEnd(2)} ${weapon}`,
+        label: t.ui.sheet.classOption(t.content.classes[key], s.hp, s.atk, s.defense, weapon),
         effect: { kind: "create", classKey: key },
       };
     }),

@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { createCharacter } from "../character";
 import { deserialize, serialize } from ".";
 import { createGame } from "../game";
+import { CLASSES } from "../data";
+import { msg, ref } from "../messages";
 
 // game_data.json written by the Python midterm
 const PYTHON_SAVE = JSON.stringify({
@@ -14,12 +16,12 @@ const PYTHON_SAVE = JSON.stringify({
   inventory: {
     items: [{ name: "Potion", description: "Restores 30 HP.", item_type: "potion", effect: { hp: 30 } }],
   },
-  defeated_enemies: ["Boar", "Bandit"],
+  defeated_enemies: ["Boar", "Slime", "Bandit"],
 });
 
 describe("save", () => {
   it("round-trips character and log", () => {
-    const state = { ...createGame(), character: createCharacter("Sito", "rogue"), log: ["a", "b"] };
+    const state = { ...createGame(), character: createCharacter("Sito", "rogue"), log: [msg("battle.hit", { attacker: "Sito", target: ref("enemy", "slime"), damage: 3 })] };
     expect(deserialize(serialize(state))).toEqual(state);
   });
 
@@ -37,14 +39,42 @@ describe("save", () => {
     expect(state?.character).toEqual({
       name: "Sito",
       stats: {
-        name: "Hunter", hp: 80, mp: 30, atk: 11, defense: 1,
+        id: "hunter", hp: 80, mp: 30, atk: 11, defense: 1,
         hpMultiplier: 1.2, mpMultiplier: 0.8, atkMultiplier: 1.2, defenseMultiplier: 0.4,
       },
-      weapon: { name: "Bow", damage: 4 },
-      inventory: [{ name: "Potion", description: "Restores 30 HP.", type: "potion", effect: { hp: 30 } }],
+      weapon: { id: "bow", damage: 4 },
+      inventory: [{ id: "potion", type: "potion", effect: { hp: 30 } }],
       level: 3, hp: 73, mp: 38, xp: 64, gold: 105,
-      defeatedEnemies: ["Bandit", "Boar"],
+      // known prefab enemies become ids; unknown (D&D API) names stay as they were
+      defeatedEnemies: ["Bandit", "Boar", "slime"],
     });
+  });
+
+  it("migrates a v1 save (names → ids, string log dropped)", () => {
+    const v1 = JSON.stringify({
+      version: 1,
+      character: {
+        name: "Sito",
+        stats: { ...CLASSES.warrior, id: undefined, name: "Warrior" },
+        weapon: { name: "War Hammer", damage: 10 },
+        inventory: [{ name: "Potion", description: "Restores 30 HP.", type: "potion", effect: { hp: 30 } }],
+        level: 1, hp: 100, mp: 20, xp: 0, gold: 0,
+        defeatedEnemies: ["Orc"],
+      },
+      log: ["Sito defeated Orc (+41 XP, +15 gold)"],
+    });
+    const state = deserialize(v1);
+    expect(state?.character?.stats.id).toBe("warrior");
+    expect(state?.character?.weapon).toEqual({ id: "war_hammer", damage: 10 });
+    expect(state?.character?.inventory).toEqual([{ id: "potion", type: "potion", effect: { hp: 30 } }]);
+    expect(state?.character?.defeatedEnemies).toEqual(["orc"]);
+    expect(state?.log).toEqual([]);
+  });
+
+  it("drops malformed log entries", () => {
+    const save = JSON.parse(serialize({ ...createGame(), character: createCharacter("Sito", "rogue") }));
+    save.log = [{ key: "battle.noPotions", params: {}, tone: "warn" }, "old string", { key: 1 }];
+    expect(deserialize(JSON.stringify(save))?.log).toEqual([{ key: "battle.noPotions", params: {}, tone: "warn" }]);
   });
 
   it.each([["not json"], ["null"], ["{}"], [JSON.stringify({ version: 1, character: { name: "x" } })]])(

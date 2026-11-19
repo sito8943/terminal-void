@@ -1,25 +1,26 @@
 import { useState, type ReactNode } from "react";
 import { createGame, createRng, step, validateName, type Action, type GameState } from "@terminal-void/engine";
-import { t } from "../../lang";
 import { SaveManager } from "../../lib/managers";
 import { SCREENS, type Screen } from "../../lib/screens";
 import { buildView, matchOption, type Effect, type Option } from "../../views";
+import { useLocale } from "../LocaleProvider";
 import { GameContext } from "./GameContext";
 import type { GameContextValue, HistoryLine } from "./types";
-import { appendHistory, echo, line, randomSeed } from "./utils";
+import { appendHistory, echo, engineLine, feedbackLine, randomSeed } from "./utils";
 
 /** Owns the game session: engine state, RNG, UI screen, history and saving. */
 export function GameProvider({ children }: { children: ReactNode }) {
+  const { t } = useLocale();
   const [saveManager] = useState(() => new SaveManager());
   const [rng] = useState(() => createRng(randomSeed()));
   const [game, setGame] = useState<GameState>(() => saveManager.load() ?? createGame());
   const [screen, setScreen] = useState<Screen>(SCREENS.title);
   const [draftName, setDraftName] = useState("");
   const [history, setHistory] = useState<HistoryLine[]>(() =>
-    game.character ? [line(t.feedback.loaded(game.character.name), "good")] : [],
+    game.character ? [feedbackLine("loaded", { name: game.character.name }, "good")] : [],
   );
 
-  const view = buildView(game, screen);
+  const view = buildView(t, game, screen);
   const print = (...lines: HistoryLine[]) => setHistory((h) => appendHistory(h, lines));
 
   // Uses the current render's `game`, not a state updater: StrictMode would run updaters twice
@@ -27,12 +28,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const dispatch = (action: Action): GameState => {
     const result = step(game, action, rng);
     setGame(result.state);
-    print(...result.messages);
+    print(...result.messages.map(engineLine));
     return result.state;
   };
 
   const save = (state: GameState) => {
-    print(saveManager.save(state) ? line(t.feedback.saved, "good") : line(t.feedback.saveFailed, "error"));
+    print(saveManager.save(state) ? feedbackLine("saved", {}, "good") : feedbackLine("saveFailed", {}, "error"));
   };
 
   const run = (effect: Effect) => {
@@ -67,7 +68,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     const name = text.trim();
     print(echo(name));
     const error = validateName(name);
-    if (error) return print(line(error, "error"));
+    if (error) return print(engineLine(error));
     setDraftName(name);
     setScreen(SCREENS.class);
   };
@@ -77,7 +78,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     if (!text.trim()) return;
     const option = matchOption(view.options, text);
     if (option) choose(option);
-    else print(echo(text.trim()), line(t.feedback.invalidChoice, "error"));
+    else print(echo(text.trim()), feedbackLine("invalidChoice", {}, "error"));
   };
 
   const value: GameContextValue = { game, view, history, choose, submit };

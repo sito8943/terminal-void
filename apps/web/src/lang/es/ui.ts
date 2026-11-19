@@ -1,0 +1,73 @@
+import type { FeedbackTexts, UiTexts } from "../types";
+
+export const ui: UiTexts = {
+  titles: {
+    title: "Bienvenido al Vacío de la Terminal",
+    confirmNew: "Nueva partida",
+    name: "Crea tu personaje",
+    class: "Elige tu clase",
+    character: "Personaje",
+    inventory: "Inventario",
+    shop: "Tienda",
+    log: "Registro de combate",
+    menu: "Menú de juego",
+    battle: "Combate",
+  },
+  options: {
+    continueGame: "Continuar partida",
+    startGame: "Empezar partida",
+    newGame: "Nueva partida",
+    confirmYes: "Sí, empezar de cero",
+    confirmNo: "No, volver",
+    back: "Volver",
+    explore: "Explorar",
+    character: "Personaje",
+    inventory: "Inventario",
+    shop: "Tienda",
+    log: "Registro",
+    save: "Guardar",
+    mainMenu: "Menú principal",
+    attack: "Atacar",
+    usePotion: "Usar poción",
+    flee: "Huir",
+  },
+  lines: {
+    willBeLost: (name, level) => `Se perderá ${name} (nivel ${level}).`,
+    areYouSure: "¿Seguro?",
+    nameStory: ["Una nueva alma entra en el vacío de la terminal...", "¿Cómo te llamas?"],
+    classStory: ["Cada héroe recorre un camino distinto...", "Elige bien: tu clase define cómo creces."],
+    bagEmpty: "Tu bolsa está vacía.",
+    logEmpty: "El registro está vacío.",
+  },
+  sheet: {
+    character: (name, level) => `Personaje: ${name} (nivel ${level})`,
+    class: (name) => `Clase: ${name}`,
+    hp: (hp, max) => `PV: ${hp}/${max}`,
+    atk: (atk) => `ATQ: ${atk}`,
+    def: (def) => `DEF: ${def}`,
+    xp: (xp, next) => `XP: ${xp}/${next}`,
+    gold: (gold) => `Oro: ${gold}`,
+    defeated: (names) => `Derrotados: ${names || "Ninguno"}`,
+    weapon: (name, damage) => `Arma: ${name}, Daño: ${damage}`,
+    hpGold: (hp, max, gold) => `PV ${hp}/${max}   Oro ${gold}`,
+    goldWeapon: (gold, weapon, damage) => `Oro ${gold}   Arma: ${weapon} (${damage})`,
+    fighterHp: (name, hp, max) => `${name}  PV ${hp}/${max}`,
+    classOption: (name, hp, atk, def, weapon) =>
+      `${name.padEnd(9)} PV ${String(hp).padEnd(4)} ATQ ${String(atk).padEnd(3)} DEF ${String(def).padEnd(2)} ${weapon}`,
+    shopOption: (name, detail, price) => `${name.padEnd(18)} ${detail.padEnd(16)} ${price} o`,
+    damage: (damage) => `Daño ${damage}`,
+  },
+  prompt: {
+    name: "Tu nombre",
+    command: "Número o comando",
+    nameLabel: "Nombre del personaje",
+    commandLabel: "Comando",
+  },
+};
+
+export const feedback: FeedbackTexts = {
+  loaded: ({ name }) => `Partida cargada: tu personaje es ${name}`,
+  saved: () => "Partida guardada.",
+  saveFailed: () => "No se pudo guardar (almacenamiento no disponible).",
+  invalidChoice: () => "Opción no válida.",
+};

@@ -10,15 +10,16 @@ import {
   type ClassKey,
   type EnemyKey,
 } from "../data";
-import { NAME_ERRORS, NAME_MIN_LENGTH, NAME_PATTERN } from "./constants";
+import { line, msg } from "../messages/utils";
+import { NAME_MIN_LENGTH, NAME_PATTERN } from "./constants";
 import { attackPower, maxHp, maxMp, xpToNextLevel } from "../stats";
-import type { Character, ClassStats, Enemy, Item, Weapon } from "../types";
+import type { Character, ClassStats, Enemy, Item, Message, Weapon } from "../types";
 
 /** Returns the first validation error for a character name, or null when valid. */
-export function validateName(name: string): string | null {
-  if (!name) return NAME_ERRORS.empty;
-  if (name.length < NAME_MIN_LENGTH) return NAME_ERRORS.short;
-  if (!NAME_PATTERN.test(name)) return NAME_ERRORS.letters;
+export function validateName(name: string): Message | null {
+  if (!name) return line("error.nameEmpty", "error");
+  if (name.length < NAME_MIN_LENGTH) return msg("error.nameShort", { min: NAME_MIN_LENGTH }, "error");
+  if (!NAME_PATTERN.test(name)) return line("error.nameLetters", "error");
   return null;
 }
 
@@ -51,7 +52,7 @@ export function createCharacter(name: string, classKey: ClassKey): Character {
 export function createEnemy(key: EnemyKey, level = 1): Enemy {
   const t = ENEMIES[key];
   return {
-    name: t.name,
+    id: key,
     stats: { ...t.stats },
     weapon: createWeapon(t.weapon),
     level,
@@ -102,7 +103,7 @@ export function gainXp(c: Character, amount: number): Character {
   return { ...c, level, xp, hp, mp };
 }
 
-export function addDefeated(c: Character, enemyName: string): Character {
-  if (c.defeatedEnemies.includes(enemyName)) return c;
-  return { ...c, defeatedEnemies: [...c.defeatedEnemies, enemyName].sort() };
+export function addDefeated(c: Character, enemyId: string): Character {
+  if (c.defeatedEnemies.includes(enemyId)) return c;
+  return { ...c, defeatedEnemies: [...c.defeatedEnemies, enemyId].sort() };
 }

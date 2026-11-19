@@ -1,15 +1,15 @@
 import type { GameState } from "@terminal-void/engine";
-import { t } from "../lang";
+import type { Locale } from "../lang";
 import type { ScreenView } from "./types";
 
-export function titleView(game: GameState): ScreenView {
+export function titleView(t: Locale, game: GameState): ScreenView {
   return {
-    title: t.titles.title,
+    title: t.ui.titles.title,
     tone: "info",
     lines: [],
     options: [
-      { label: game.character ? t.options.continueGame : t.options.startGame, effect: { kind: "continue" } },
-      { label: t.options.newGame, effect: { kind: "newGame" } },
+      { label: game.character ? t.ui.options.continueGame : t.ui.options.startGame, effect: { kind: "continue" } },
+      { label: t.ui.options.newGame, effect: { kind: "newGame" } },
     ],
   };
 }

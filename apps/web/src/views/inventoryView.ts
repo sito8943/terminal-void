@@ -1,17 +1,17 @@
 import { maxHp, type Character } from "@terminal-void/engine";
-import { t } from "../lang";
-import { BACK_OPTION } from "./constants";
+import type { Locale } from "../lang";
+import { backOption, itemLabel } from "./utils";
 import type { Option, ScreenView } from "./types";
 
-export function inventoryView(c: Character): ScreenView {
+export function inventoryView(t: Locale, c: Character): ScreenView {
   const items: Option[] = c.inventory.map((item, index) => ({
-    label: `${item.name}  (${item.description})`,
+    label: itemLabel(t, item.id),
     effect: { kind: "action", action: { type: "useItem", index } },
   }));
   return {
-    title: t.titles.inventory,
+    title: t.ui.titles.inventory,
     tone: "info",
-    lines: [t.sheet.hpGold(c.hp, maxHp(c.stats, c.level), c.gold), ...(items.length ? [] : [t.lines.bagEmpty])],
-    options: [...items, BACK_OPTION],
+    lines: [t.ui.sheet.hpGold(c.hp, maxHp(c.stats, c.level), c.gold), ...(items.length ? [] : [t.ui.lines.bagEmpty])],
+    options: [...items, backOption(t)],
   };
 }
