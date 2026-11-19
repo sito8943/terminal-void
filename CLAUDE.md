@@ -5,6 +5,8 @@ TS port + continuation of the Python midterm RPG
 
 ## Architecture (non-negotiable)
 
+Read `ARCHITECTURE_RULES.md` before any code change (adapted from `../../apps/ARCHITECTURE_RULES.md`).
+
 - `packages/engine` is pure: no DOM, no `console`, no `Math.random`, no timers, no fetch.
 - Single entry: `step(state, action, rng) → { state, messages }`. Immutable state. RNG injected (seedable → testable, replayable, server-authoritative later).
 - UI (`apps/web`) only renders state/messages and sends actions. Same action from typed command or tapped button.
@@ -33,8 +35,9 @@ pnpm workspaces · TypeScript strict · Vite + React 19 · vitest. Node 22.
 
 Step 0 done (2026-11-19): Python game ported 1:1 (balance included).
 
-- Engine: `src/data` (prefabs), `character.ts` (models), `step.ts` (explore/battle/inventory/shop), `save.ts`
-  (own JSON format v1 + imports Python `game_data.json`). 49 tests.
+- Engine: one folder per domain (`character`, `game`, `explore`, `battle`, `inventory`, `shop`, `save`, `step`…),
+  balance in `src/data`. Save = own JSON v1 + imports Python `game_data.json`. 49 tests.
 - Not ported: D&D 5e API monsters (engine can't fetch; prefab enemies only), "Exit" option.
 - Known Python quirk kept: DEF is shown but never reduces damage → address in step 1 (dice/dodge).
-- Web: terminal UI, numbered options = buttons = typed commands (number or label prefix). Save in localStorage.
+- Web: `GameProvider` + `useGame`, `SaveManager` (localStorage), one view builder per screen in `views/`,
+  Tailwind v4 with tokens in `styles/global.css`, UI strings in `lang/`. Options = buttons = typed commands.

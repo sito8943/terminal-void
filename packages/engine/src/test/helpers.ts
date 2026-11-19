@@ -1,4 +1,7 @@
+import { createCharacter, createEnemy } from "../character";
+import { createGame } from "../game";
 import type { Rng } from "../rng";
+import type { Character, GameState } from "../types";
 
 /** RNG that returns the given values in order, cycling. */
 export function seq(...values: number[]): Rng {
@@ -18,3 +21,20 @@ export function deepFreeze<T>(value: T): T {
   }
   return value;
 }
+
+/** Game with a level-1 hunter "Sito" (80 HP, 15 damage). */
+export const withHero = (overrides: Partial<Character> = {}): GameState => ({
+  ...createGame(),
+  character: { ...createCharacter("Sito", "hunter"), ...overrides },
+});
+
+/** withHero, mid-battle against a level-1 enemy. */
+export const inBattle = (enemyKey: "slime" | "orc", hero: Partial<Character> = {}): GameState => ({
+  ...withHero(hero),
+  phase: { kind: "battle", enemy: createEnemy(enemyKey, 1) },
+});
+
+/** RNG for actions that must not roll. */
+export const never: Rng = () => {
+  throw new Error("rng should not be used");
+};

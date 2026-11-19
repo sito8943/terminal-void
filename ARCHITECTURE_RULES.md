@@ -1,0 +1,125 @@
+# ARCHITECTURE_RULES
+
+Adapted from `sito-app/apps/ARCHITECTURE_RULES.md` for this monorepo.
+All coding agents **must read this file before making any code change**.
+Exceptions must be documented in the commit/PR notes.
+
+Two layers, two rule sets:
+
+- `packages/engine` — pure domain logic (sections 1–3).
+- `apps/web` (and later `apps/server`) — UI / I/O shell (sections 4–9).
+
+---
+
+## 1) Engine purity (non-negotiable)
+
+- No DOM, no `console`, no `Math.random`, no timers, no `fetch`, no `Date`.
+- Single entry: `step(state, action, rng) → { state, messages }`. State is immutable, plain JSON data.
+- RNG is always injected. Every feature ships with vitest tests using a fixed RNG.
+- **Exception to "manager classes"**: the engine uses pure functions, not classes. Domain operations are
+  functions that take data and return new data. Classes with internal state would break replay and
+  server authority.
+
+## 2) Models and domain design
+
+- Typed models for every domain entity, centralized in `packages/engine/src/types.ts`
+  (or a domain's own `types.ts`). No ad-hoc object shapes in UI code — import engine types.
+- Game balance/content lives in `packages/engine/src/data/` (constants only).
+- Validate all external data (localStorage, imported saves, server messages) before use.
+  Saves go through `deserialize`; it returns `null` on invalid input.
+
+## 3) Engine file structure
+
+One folder per domain once it grows past a single small file:
+
+```txt
+packages/engine/src/
+  types.ts           # shared models
+  data/              # balance & content constants
+  rng.ts  stats.ts   # shared utils
+  battle/            # one folder per domain
+    battle.ts        # logic
+    constants.ts     # constants only
+    types.ts         # types only
+    utils.ts         # helpers only
+    battle.test.ts
+    index.ts         # public exports
+  step.ts            # action router → domain functions
+  index.ts           # package public API
+```
+
+- Do not declare reusable types/constants/helpers inside logic files; move them to siblings.
+- Public API only through `index.ts`. The web imports from `@terminal-void/engine`, never deep paths.
+
+---
+
+## 4) State management and data flow (web)
+
+- Game state lives in a `GameProvider` (Context + Provider) with a typed hook (`useGame`).
+- No prop-drilling of shared state. Strictly local UI state (input text, focus) may stay in the component.
+- Business logic stays in the engine. Orchestration (calling `step`, RNG, saving) stays in providers/managers,
+  never in leaf components.
+
+## 5) Managers (web)
+
+- Side effects are wrapped in manager classes under `src/lib/managers/` (e.g. `SaveManager` for
+  localStorage, later `SoundManager`, `NetworkManager`).
+- Managers are instantiated and exposed through providers. No global singletons imported by components.
+- Managers never contain game rules — they call the engine.
+
+## 6) Styling (Tailwind + global theme)
+
+- Tailwind CSS for component styling (`className` utilities).
+- Theme tokens (colors per message tone, font, spacing) as CSS variables in `src/styles/global.css`.
+- Global CSS stays minimal and token-oriented.
+
+## 7) Web folder structure
+
+```txt
+apps/web/src/
+  providers/    # GameProvider, SettingsProvider…
+  components/   # reusable UI (Panel, OptionList, Prompt, MessageLine…)
+  views/        # one per screen (Title, CreateName, ChooseClass, GameMenu, Battle, Character, Inventory, Shop, Log)
+  layouts/      # TerminalLayout (history + panel + prompt)
+  hooks/        # reusable hooks
+  lib/
+    managers/   # SaveManager…
+    utils/
+    screens.ts  # screen ids (see 9)
+  lang/         # i18n resources
+  styles/       # global.css
+```
+
+## 8) Component / hook file structure
+
+```txt
+FeatureName/
+  FeatureName.tsx|ts   # one component or one hook per file
+  constants.ts         # constants only
+  utils.ts             # helpers only
+  types.ts             # types only
+  index.ts             # public exports
+```
+
+- One hook per file (`useSomething.ts`), one component per file (`Something.tsx`).
+- No helpers/constants/types declared inside component or hook files.
+- Preserve public imports by re-exporting from `index.ts`.
+
+## 9) Screens (replaces "routing conventions")
+
+- There is no URL router: screens are a UI state machine. Screen ids are centralized in one
+  `as const` object (`src/lib/screens.ts`); never hardcode screen strings in views.
+- Every option resolves to one typed effect, so a tapped button, a typed number and a typed command
+  run the exact same code path.
+- If a router is added later (e.g. PWA deep links), centralize routes the same way.
+
+## 10) i18n
+
+- UI strings (menus, labels, prompts) live in `apps/web/src/lang/`.
+- Engine messages: **pending decision** — today the engine emits English text. Before adding a second
+  language, change `Message` to `{ key, params, tone }` and translate in the web layer.
+
+## 11) Implementation discipline
+
+- Clear boundaries: UI → provider/manager → engine.
+- Small, composable modules over monolithic files. Typed, explicit APIs.

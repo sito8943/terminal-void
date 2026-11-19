@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+/* Design tokens. Components style themselves with Tailwind utilities built on these. */
+@theme {
+  --color-bg: #0b0f0c;
+  --color-fg: #b6f5c0;
+  --color-dim: #5f7d65;
+  --color-accent: #5dff7a;
+  --color-good: #5dff7a;
+  --color-bad: #ff5d6c;
+  --color-warn: #ffd65d;
+  --color-story: #8fd3ff;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  @apply m-0 bg-bg font-mono text-fg;
+}

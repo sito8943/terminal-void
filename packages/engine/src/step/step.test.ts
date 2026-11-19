@@ -1,0 +1,29 @@
+import { describe, expect, it } from "vitest";
+import { step, type Action } from ".";
+import { createGame } from "../game";
+import { createRng } from "../rng";
+import { deepFreeze } from "../test/helpers";
+
+describe("engine properties", () => {
+  const play = (seed: number) => {
+    const rng = createRng(seed);
+    let state = step(createGame(), { type: "newGame", name: "Sito", classKey: "warrior" }, rng).state;
+    const all: string[] = [];
+    for (let i = 0; i < 200; i++) {
+      const action: Action = state.phase.kind === "battle" ? { type: "attack" } : { type: "explore" };
+      const r = step(deepFreeze(state), action, rng);
+      state = r.state;
+      all.push(...r.messages.map((m) => m.text));
+    }
+    return { state, all };
+  };
+
+  it("never mutates the input state", () => {
+    expect(() => play(1)).not.toThrow();
+  });
+
+  it("same seed → same game (replayable)", () => {
+    expect(play(42)).toEqual(play(42));
+    expect(play(42).all).not.toEqual(play(43).all);
+  });
+});
