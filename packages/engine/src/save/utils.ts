@@ -1,9 +1,10 @@
 // Validation of external save data. Every parser returns null on invalid input.
 // Older formats name content ("War Hammer"); they are migrated to ids ("war_hammer").
 
-import { ENEMIES } from "../data";
+import { ENEMIES, ITEMS, WEAPONS } from "../data";
+import { flat } from "../dice";
 import { maxHp, maxMp } from "../stats";
-import type { Character, ClassStats, Item, Message, Weapon } from "../types";
+import type { Character, ClassStats, Dice, Item, Message, Weapon } from "../types";
 import { STAT_KEYS, TONES } from "./constants";
 import type { Obj } from "./types";
 
@@ -25,18 +26,35 @@ export function parseStats(v: unknown): ClassStats | null {
   return { id, ...stats };
 }
 
+export function parseDice(v: unknown): Dice | null {
+  if (!isObject(v) || !isNum(v.count) || !isNum(v.sides) || !isNum(v.bonus)) return null;
+  return { count: v.count, sides: v.sides, bonus: v.bonus };
+}
+
+/**
+ * Dice, or a legacy flat number: known content gets its current dice (bow 4 → 1d6+1),
+ * unknown content keeps the flat value.
+ */
+function parseAmount(v: unknown, current: Dice | undefined): Dice | null {
+  if (isNum(v)) return current ? { ...current } : flat(v);
+  return parseDice(v);
+}
+
 export function parseWeapon(v: unknown): Weapon | null {
   if (!isObject(v)) return null;
   const id = idOf(v);
-  return id && isNum(v.damage) ? { id, damage: v.damage } : null;
+  const damage = parseAmount(v.damage, (WEAPONS as Record<string, Weapon>)[id ?? ""]?.damage);
+  return id && damage ? { id, damage } : null;
 }
 
 export function parseItem(v: unknown): Item | null {
   if (!isObject(v) || v.type !== "potion" || !isObject(v.effect)) return null;
   const id = idOf(v);
   if (!id) return null;
-  const { hp, mp } = v.effect;
-  return { id, type: "potion", effect: { ...(isNum(hp) && { hp }), ...(isNum(mp) && { mp }) } };
+  const known = (ITEMS as Record<string, Item>)[id]?.effect;
+  const hp = v.effect.hp === undefined ? null : parseAmount(v.effect.hp, known?.hp);
+  const mp = v.effect.mp === undefined ? null : parseAmount(v.effect.mp, known?.mp);
+  return { id, type: "potion", effect: { ...(hp && { hp }), ...(mp && { mp }) } };
 }
 
 /** Known prefab enemies become ids; unknown names (e.g. D&D API monsters) are kept as-is. */

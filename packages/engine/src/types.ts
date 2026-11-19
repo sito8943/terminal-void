@@ -18,15 +18,23 @@ export interface ClassStats {
   defenseMultiplier: number;
 }
 
+/** Dice notation NdS+B. `count: 0` means a flat value (`bonus`). */
+export interface Dice {
+  count: number;
+  sides: number;
+  bonus: number;
+}
+
 export interface Weapon {
   id: string;
-  damage: number;
+  /** Rolled on every hit and added to attack power. */
+  damage: Dice;
 }
 
 export interface Item {
   id: string;
   type: "potion";
-  effect: { hp?: number; mp?: number };
+  effect: { hp?: Dice; mp?: Dice };
 }
 
 export interface Character {

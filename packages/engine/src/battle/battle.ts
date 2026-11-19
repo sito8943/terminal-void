@@ -1,6 +1,6 @@
 import { applyItem } from "../character";
 import { FLEE_TARGET } from "../data";
-import { d20 } from "../dice";
+import { d20, formatDice } from "../dice";
 import { line, msg, nameOf, ref } from "../messages";
 import type { Rng } from "../rng";
 import type { StepResult } from "../step/types";
@@ -37,14 +37,16 @@ export function attack(state: GameState, c: Character, enemy: Enemy, heroFirst: 
 export function battlePotion(state: GameState, c: Character, enemy: Enemy, heroFirst: boolean, rng: Rng): StepResult {
   if (!c.inventory.some((i) => i.type === "potion")) return { state, messages: [line("battle.noPotions", "warn")] };
 
-  const drink = (t: Turn): Turn => {
+  const drink = (t: Turn, r: Rng): Turn => {
     const index = t.character.inventory.findIndex((i) => i.type === "potion");
     const potion = t.character.inventory[index];
     if (!potion) return t;
-    const healed = applyItem(t.character, potion);
+    const { character: healed, hpRoll } = applyItem(t.character, potion, r);
     const character = { ...healed, inventory: t.character.inventory.filter((_, i) => i !== index) };
     const hp = character.hp - t.character.hp;
-    return say({ ...t, character }, msg("battle.potion", { hero: c.name, item: ref("item", potion.id), hp }));
+    const dice = potion.effect.hp ? formatDice(potion.effect.hp) : "";
+    const message = msg("battle.potion", { hero: c.name, item: ref("item", potion.id), hp, dice, diceRoll: hpRoll });
+    return say({ ...t, character }, message);
   };
   return playRound(state, newTurn(c, enemy), heroFirst, drink, rng);
 }
