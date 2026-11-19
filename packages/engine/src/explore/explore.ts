@@ -1,17 +1,17 @@
 import { startBattle } from "../battle";
 import { createEnemy } from "../character";
 import { ENEMY_KEYS, TREASURE_DICE } from "../data";
-import { rollDice } from "../dice";
+import { formatDice, rollDice } from "../dice";
 import { line, msg, ref } from "../messages";
 import { pick, type Rng } from "../rng";
 import type { StepResult } from "../step/types";
 import type { Character, GameState } from "../types";
-import { rollEvent } from "./utils";
+import { exploreThresholds, rollEvent } from "./utils";
 
 /** d20 decides: surprise attack, battle, nothing or treasure. */
 export function explore(state: GameState, c: Character, rng: Rng): StepResult {
   const { kind, roll } = rollEvent(rng);
-  const rolled = msg("explore.roll", { roll });
+  const rolled = msg("explore.roll", { roll, ...exploreThresholds() });
 
   if (kind === "battle" || kind === "surprise") {
     const enemy = createEnemy(pick(rng, ENEMY_KEYS), c.level);
@@ -32,7 +32,7 @@ export function explore(state: GameState, c: Character, rng: Rng): StepResult {
         rolled,
         line("explore.treasure.1", "warn"),
         line("explore.treasure.2", "warn"),
-        msg("explore.treasure.found", { gold, total: character.gold }, "warn"),
+        msg("explore.treasure.found", { gold, total: character.gold, dice: formatDice(TREASURE_DICE), diceRoll: gold }, "warn"),
       ],
     };
   }

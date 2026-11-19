@@ -31,22 +31,25 @@ export const record = (turn: Turn, entry: Message): Turn => ({ ...turn, log: [..
  */
 export function strike<T extends Fighter>(attacker: Fighter, target: T, rng: Rng): { target: T; message: Message } {
   const names = { attacker: nameOf(attacker), target: nameOf(target) };
-  const roll = d20(rng);
-  if (roll === FUMBLE_ROLL) return { target, message: msg("battle.miss", { attacker: names.attacker, roll }, "warn") };
+  const attack = { roll: d20(rng), fumble: FUMBLE_ROLL, crit: CRIT_ROLL };
+  if (attack.roll === FUMBLE_ROLL) return { target, message: msg("battle.miss", { attacker: names.attacker, ...attack }, "warn") };
 
   const dice = formatDice(attacker.weapon.damage);
 
-  if (roll === CRIT_ROLL) {
+  if (attack.roll === CRIT_ROLL) {
     const { damage, weaponRoll } = rollDamage(attacker, rng, CRIT_MULTIPLIER);
-    const message = msg("battle.crit", { ...names, damage, roll, dice, diceRoll: weaponRoll }, "warn");
+    const message = msg("battle.crit", { ...names, damage, ...attack, dice, diceRoll: weaponRoll }, "warn");
     return { target: takeDamage(target, damage), message };
   }
 
-  const dodge = d20(rng) + defensePower(target.stats, target.level);
-  if (dodge >= DODGE_TARGET) return { target, message: msg("battle.dodge", { ...names, roll: dodge }, "warn") };
+  const dodge = { dodgeRoll: d20(rng), defense: defensePower(target.stats, target.level), dodgeTarget: DODGE_TARGET };
+  if (dodge.dodgeRoll + dodge.defense >= DODGE_TARGET) {
+    return { target, message: msg("battle.dodge", { ...names, ...attack, ...dodge }, "warn") };
+  }
 
   const { damage, weaponRoll } = rollDamage(attacker, rng);
-  return { target: takeDamage(target, damage), message: msg("battle.hit", { ...names, damage, roll, dice, diceRoll: weaponRoll }) };
+  const message = msg("battle.hit", { ...names, damage, ...attack, ...dodge, dice, diceRoll: weaponRoll });
+  return { target: takeDamage(target, damage), message };
 }
 
 export function heroStrike(turn: Turn, rng: Rng): Turn {

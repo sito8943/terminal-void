@@ -56,8 +56,10 @@ export function flee(state: GameState, c: Character, enemy: Enemy, heroFirst: bo
   const names = { hero: c.name, enemy: nameOf(enemy) };
   const run = (t: Turn, r: Rng): Turn => {
     const roll = d20(r);
-    if (roll < FLEE_TARGET) return record(show(t, msg("battle.fleeFailed", { roll })), msg("log.fleeFailed", names));
-    const escaped = show(t, msg("battle.flee.1", { roll }, "warn"), line("battle.flee.2", "warn"));
+    if (roll < FLEE_TARGET) {
+      return record(show(t, msg("battle.fleeFailed", { roll, target: FLEE_TARGET })), msg("log.fleeFailed", names));
+    }
+    const escaped = show(t, msg("battle.flee.1", { roll, target: FLEE_TARGET }, "warn"), line("battle.flee.2", "warn"));
     return { ...record(escaped, msg("log.fled", names)), escaped: true };
   };
   return playRound(state, newTurn(c, enemy), heroFirst, run, rng);

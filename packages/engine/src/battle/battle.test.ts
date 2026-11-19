@@ -3,6 +3,7 @@ import { step } from "../step";
 import { d, hits, inBattle, never, seq } from "../test/helpers";
 
 const SLIME = { ref: "enemy", id: "slime" };
+const ROLL_11 = { roll: 11, fumble: 1, crit: 20 };
 
 describe("battle: strikes", () => {
   it("hero first: hero hits, enemy hits back", () => {
@@ -10,12 +11,12 @@ describe("battle: strikes", () => {
     expect(messages).toEqual([
       {
         key: "battle.hit",
-        params: { attacker: "Sito", target: SLIME, damage: 15, roll: 11, dice: "4", diceRoll: 4 },
+        params: { attacker: "Sito", target: SLIME, damage: 15, ...ROLL_11, dodgeRoll: 1, defense: 1, dodgeTarget: 20, dice: "4", diceRoll: 4 },
         tone: "info",
       },
       {
         key: "battle.hit",
-        params: { attacker: SLIME, target: "Sito", damage: 5, roll: 11, dice: "1", diceRoll: 1 },
+        params: { attacker: SLIME, target: "Sito", damage: 5, ...ROLL_11, dodgeRoll: 1, defense: 1, dodgeTarget: 20, dice: "1", diceRoll: 1 },
         tone: "info",
       },
     ]);
@@ -52,7 +53,10 @@ describe("battle: strikes", () => {
   it("dodge: d20 + DEF reaching the target avoids the hit", () => {
     // slime DEF 1: dodge roll 19 + 1 = 20
     const { state, messages } = step(inBattle("slime"), { type: "attack" }, seq(d(11), d(19), d(11), d(1)));
-    expect(messages[0]).toMatchObject({ key: "battle.dodge", params: { attacker: "Sito", target: SLIME, roll: 20 } });
+    expect(messages[0]).toMatchObject({
+      key: "battle.dodge",
+      params: { attacker: "Sito", target: SLIME, roll: 11, dodgeRoll: 19, defense: 1, dodgeTarget: 20 },
+    });
     expect(state.phase).toMatchObject({ enemy: { hp: 40 } });
   });
 

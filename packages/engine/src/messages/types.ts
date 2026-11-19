@@ -13,6 +13,28 @@ export type Name = string | Ref;
 
 type None = Record<string, never>;
 
+/**
+ * Every roll travels with the numbers that decide it (thresholds), so the UI can explain it —
+ * or hide it, per category, in settings.
+ */
+/** Attack d20 and its thresholds: `fumble` always misses, `crit` is a critical hit. */
+interface AttackRoll {
+  roll: number;
+  fumble: number;
+  crit: number;
+}
+/** Defender's d20 + DEF against `dodgeTarget`. */
+interface DodgeRoll {
+  dodgeRoll: number;
+  defense: number;
+  dodgeTarget: number;
+}
+/** A dice expression ("1d8+1") and what it rolled. */
+interface DiceRoll {
+  dice: string;
+  diceRoll: number;
+}
+
 /** Every message the engine can emit, with its params. The UI must translate all of them. */
 export interface MessageParams {
   // new game
@@ -36,7 +58,8 @@ export interface MessageParams {
   "error.notEnoughGold": { price: number };
 
   // explore
-  "explore.roll": { roll: number };
+  /** d20 against the explore table: 1–surpriseMax ambush, …battleMax battle, …nothingMax nothing, rest treasure. */
+  "explore.roll": { roll: number; surpriseMax: number; battleMax: number; nothingMax: number };
   "explore.surprise.1": None;
   "explore.surprise.appears": { enemy: Name };
   "explore.battle.1": None;
@@ -44,7 +67,7 @@ export interface MessageParams {
   "explore.battle.appears": { enemy: Name };
   "explore.treasure.1": None;
   "explore.treasure.2": None;
-  "explore.treasure.found": { gold: number; total: number };
+  "explore.treasure.found": { gold: number; total: number } & DiceRoll;
   "explore.nothing.1": None;
   "explore.nothing.2": None;
   "explore.nothing.3": None;
@@ -52,16 +75,17 @@ export interface MessageParams {
   // battle
   "battle.initiative": { hero: string; heroRoll: number; enemy: Name; enemyRoll: number };
   "battle.first": { name: Name };
-  /** `dice`: weapon notation ("1d8+1"), `diceRoll`: what it rolled. */
-  "battle.hit": { attacker: Name; target: Name; damage: number; roll: number; dice: string; diceRoll: number };
-  "battle.crit": { attacker: Name; target: Name; damage: number; roll: number; dice: string; diceRoll: number };
-  "battle.miss": { attacker: Name; roll: number };
-  "battle.dodge": { attacker: Name; target: Name; roll: number };
+  /** `dice`/`diceRoll`: weapon damage roll. A hit also carries the failed dodge attempt. */
+  "battle.hit": { attacker: Name; target: Name; damage: number } & AttackRoll & DodgeRoll & DiceRoll;
+  "battle.crit": { attacker: Name; target: Name; damage: number } & AttackRoll & DiceRoll;
+  "battle.miss": { attacker: Name } & AttackRoll;
+  "battle.dodge": { attacker: Name; target: Name } & AttackRoll & DodgeRoll;
   /** `hp`: actually healed (capped at max HP), `diceRoll`: what the potion rolled. */
-  "battle.potion": { hero: string; item: Name; hp: number; dice: string; diceRoll: number };
+  "battle.potion": { hero: string; item: Name; hp: number } & DiceRoll;
   "battle.noPotions": None;
-  "battle.fleeFailed": { roll: number };
-  "battle.flee.1": { roll: number };
+  /** d20 escapes at `target` or more. */
+  "battle.fleeFailed": { roll: number; target: number };
+  "battle.flee.1": { roll: number; target: number };
   "battle.flee.2": None;
   "battle.victory": { enemy: Name };
   "battle.rewards": { xp: number; gold: number };
@@ -81,16 +105,16 @@ export interface MessageParams {
   "camp.broken": { turns: number };
   "rest.start": { turn: number };
   /** `ambushMax`: the watch roll at or below which the camp is ambushed this turn. */
-  "rest.watch": { roll: number; ambushMax: number };
+  "rest.watch": { roll: number; ambushMax: number; perfect: number };
   "rest.ambush.1": None;
   "rest.ambush.appears": { enemy: Name };
-  "rest.heal": { hp: number; dice: string; diceRoll: number };
+  "rest.heal": { hp: number } & DiceRoll;
   "rest.perfect": { hp: number };
   "rest.notNeeded": None;
 
   // inventory & shop
   "inventory.hpFull": None;
-  "inventory.used": { item: Name; hp: number; dice: string; diceRoll: number };
+  "inventory.used": { item: Name; hp: number } & DiceRoll;
   "shop.bought": { item: Name; price: number };
 }
 

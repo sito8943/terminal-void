@@ -24,7 +24,11 @@ describe("explore", () => {
     // event 5 → battle, pick 0.99 → orc, initiative hero 15 vs orc 9
     const { state, messages } = step(withHero({ level: 2 }), { type: "explore" }, seq(d(5), 0.99, d(15), d(9)));
     expect(state.phase).toMatchObject({ kind: "battle", enemy: { id: "orc", level: 2 }, heroFirst: true });
-    expect(messages[0]).toMatchObject({ key: "explore.roll", params: { roll: 5 } });
+    expect(messages[0]).toEqual({
+      key: "explore.roll",
+      params: { roll: 5, surpriseMax: 1, battleMax: 13, nothingMax: 18 },
+      tone: "info",
+    });
     expect(messages.slice(-2)).toEqual([
       { key: "battle.initiative", params: { hero: "Sito", heroRoll: 15, enemy: ORC, enemyRoll: 9 }, tone: "info" },
       { key: "battle.first", params: { name: "Sito" }, tone: "info" },
