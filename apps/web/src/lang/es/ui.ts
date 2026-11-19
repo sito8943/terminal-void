@@ -52,6 +52,7 @@ export const ui: UiTexts = {
     hpGold: (hp, max, gold) => `PV ${hp}/${max}   Oro ${gold}`,
     goldWeapon: (gold, weapon, damage) => `Oro ${gold}   Arma: ${weapon} (${damage})`,
     fighterHp: (name, hp, max) => `${name}  PV ${hp}/${max}`,
+    actsFirst: (name) => `Iniciativa: ${name} actúa primero`,
     classOption: (name, hp, atk, def, weapon) =>
       `${name.padEnd(9)} PV ${String(hp).padEnd(4)} ATQ ${String(atk).padEnd(3)} DEF ${String(def).padEnd(2)} ${weapon}`,
     shopOption: (name, detail, price) => `${name.padEnd(18)} ${detail.padEnd(16)} ${price} o`,

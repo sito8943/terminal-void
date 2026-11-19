@@ -17,6 +17,9 @@ export const messages: MessageTexts = {
   "error.notForSale": () => "La tienda no te vende eso.",
   "error.notEnoughGold": ({ price }) => `No tienes oro suficiente. Necesitas ${price} de oro.`,
 
+  "explore.roll": ({ roll }) => `🎲 Tirada de exploración: ${roll}`,
+  "explore.surprise.1": () => "¡Algo salta sobre ti desde la oscuridad!",
+  "explore.surprise.appears": ({ enemy }) => `¡Un ${enemy} te embosca!`,
   "explore.battle.1": () => "Una sombra se mueve entre las líneas de código...",
   "explore.battle.2": () => "Algo hostil te bloquea el paso.",
   "explore.battle.appears": ({ enemy }) => `¡Aparece un ${enemy} salvaje! ¡Prepárate para luchar!`,
@@ -27,11 +30,18 @@ export const messages: MessageTexts = {
   "explore.nothing.2": () => "El aire huele a circuitos quemados.",
   "explore.nothing.3": () => "No pasa nada. Por ahora.",
 
-  "battle.hit": ({ attacker, target, damage }) => `${attacker} golpea a ${target}: ${damage} de daño.`,
+  "battle.initiative": ({ hero, heroRoll, enemy, enemyRoll }) =>
+    `🎲 Iniciativa: ${hero} ${heroRoll} contra ${enemy} ${enemyRoll}`,
+  "battle.first": ({ name }) => `${name} actúa primero.`,
+  "battle.hit": ({ attacker, target, damage, roll }) => `🎲 ${roll} · ${attacker} golpea a ${target}: ${damage} de daño.`,
+  "battle.crit": ({ attacker, target, damage, roll }) =>
+    `🎲 ${roll} · ¡Golpe crítico! ${attacker} golpea a ${target}: ${damage} de daño.`,
+  "battle.miss": ({ attacker, roll }) => `🎲 ${roll} · ¡${attacker} falla!`,
+  "battle.dodge": ({ attacker, target, roll }) => `🎲 ${roll} · ¡${target} esquiva el ataque de ${attacker}!`,
   "battle.potion": ({ hero, item, hp }) => `${hero} usa ${item} y recupera ${hp} PV.`,
   "battle.noPotions": () => "¡No te quedan pociones!",
-  "battle.fleeFailed": () => "¡No consigues escapar!",
-  "battle.flee.1": () => "Corres tan rápido como puedes...",
+  "battle.fleeFailed": ({ roll }) => `🎲 ${roll} · ¡No consigues escapar!`,
+  "battle.flee.1": ({ roll }) => `🎲 ${roll} · Corres tan rápido como puedes...`,
   "battle.flee.2": () => "¡Has escapado!",
   "battle.victory": ({ enemy }) => `¡${enemy} ha sido derrotado!`,
   "battle.rewards": ({ xp, gold }) => `Ganas ${xp} XP y ${gold} de oro.`,

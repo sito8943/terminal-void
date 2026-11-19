@@ -18,14 +18,14 @@ export function step(state: GameState, action: Action, rng: Rng): StepResult {
   if (!c) return fail(state, line("error.noCharacter", "error"));
 
   if (state.phase.kind === "battle") {
-    const enemy = state.phase.enemy;
+    const { enemy, heroFirst } = state.phase;
     switch (action.type) {
       case "attack":
-        return attack(state, c, enemy);
+        return attack(state, c, enemy, heroFirst, rng);
       case "usePotion":
-        return battlePotion(state, c, enemy);
+        return battlePotion(state, c, enemy, heroFirst, rng);
       case "flee":
-        return flee(state, c, enemy, rng);
+        return flee(state, c, enemy, heroFirst, rng);
       default:
         return fail(state, line("error.inBattle", "error"));
     }

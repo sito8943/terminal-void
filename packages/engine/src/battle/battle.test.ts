@@ -1,35 +1,78 @@
 import { describe, expect, it } from "vitest";
 import { step } from "../step";
-import { inBattle, never, seq } from "../test/helpers";
+import { d, hits, inBattle, never, seq } from "../test/helpers";
 
-describe("battle", () => {
-  it("attack: hero hits, enemy hits back", () => {
-    const { state, messages } = step(inBattle("slime"), { type: "attack" }, never);
+const SLIME = { ref: "enemy", id: "slime" };
+
+describe("battle: strikes", () => {
+  it("hero first: hero hits, enemy hits back", () => {
+    const { state, messages } = step(inBattle("slime"), { type: "attack" }, hits());
     expect(messages).toEqual([
-      { key: "battle.hit", params: { attacker: "Sito", target: { ref: "enemy", id: "slime" }, damage: 15 }, tone: "info" },
-      { key: "battle.hit", params: { attacker: { ref: "enemy", id: "slime" }, target: "Sito", damage: 5 }, tone: "info" },
+      { key: "battle.hit", params: { attacker: "Sito", target: SLIME, damage: 15, roll: 11 }, tone: "info" },
+      { key: "battle.hit", params: { attacker: SLIME, target: "Sito", damage: 5, roll: 11 }, tone: "info" },
     ]);
     expect(state.character?.hp).toBe(75);
-    expect(state.phase).toMatchObject({ kind: "battle", enemy: { hp: 25 } });
+    expect(state.phase).toMatchObject({ kind: "battle", enemy: { hp: 25 }, heroFirst: true });
   });
 
+  it("enemy first: enemy strikes before the hero", () => {
+    const { messages } = step(inBattle("slime", {}, false), { type: "attack" }, hits());
+    expect(messages.map((m) => m.params)).toMatchObject([{ attacker: SLIME }, { attacker: "Sito" }]);
+  });
+
+  it("natural 1 misses", () => {
+    // hero rolls 1 (miss, no dodge roll), slime hits normally
+    const { state, messages } = step(inBattle("slime"), { type: "attack" }, seq(d(1), d(11), d(1)));
+    expect(messages[0]).toMatchObject({ key: "battle.miss", params: { attacker: "Sito", roll: 1 } });
+    expect(state.phase).toMatchObject({ enemy: { hp: 40 } });
+  });
+
+  it("natural 20 is a critical hit for double damage", () => {
+    const { state, messages } = step(inBattle("slime"), { type: "attack" }, seq(d(20), d(11), d(1)));
+    expect(messages[0]).toMatchObject({ key: "battle.crit", params: { damage: 30, roll: 20 } });
+    expect(state.phase).toMatchObject({ enemy: { hp: 10 } });
+  });
+
+  it("dodge: d20 + DEF reaching the target avoids the hit", () => {
+    // slime DEF 1: dodge roll 19 + 1 = 20
+    const { state, messages } = step(inBattle("slime"), { type: "attack" }, seq(d(11), d(19), d(11), d(1)));
+    expect(messages[0]).toMatchObject({ key: "battle.dodge", params: { attacker: "Sito", target: SLIME, roll: 20 } });
+    expect(state.phase).toMatchObject({ enemy: { hp: 40 } });
+  });
+
+  it("dodge: one short of the target still gets hit", () => {
+    const { messages } = step(inBattle("slime"), { type: "attack" }, seq(d(11), d(18), d(11), d(1)));
+    expect(messages[0]?.key).toBe("battle.hit");
+  });
+});
+
+describe("battle: outcomes", () => {
   it("victory gives XP, gold, records the enemy and heals 10%", () => {
     let state = inBattle("slime");
-    for (let i = 0; i < 3; i++) state = step(state, { type: "attack" }, never).state;
+    const rng = hits();
+    for (let i = 0; i < 3; i++) state = step(state, { type: "attack" }, rng).state;
     const c = state.character!;
     expect(state.phase.kind).toBe("explore");
     expect(c.hp).toBe(70 + 8); // two enemy hits, then +10% of 80
     expect(c.xp).toBe(21);
     expect(c.gold).toBe(2);
     expect(c.defeatedEnemies).toEqual(["slime"]);
-    expect(state.log.at(-1)).toMatchObject({ key: "log.victory", params: { hero: "Sito", enemy: { ref: "enemy", id: "slime" }, xp: 21, gold: 2 } });
+    expect(state.log.at(-1)).toMatchObject({ key: "log.victory", params: { hero: "Sito", enemy: SLIME, xp: 21, gold: 2 } });
+  });
+
+  it("enemy first can win before the hero acts", () => {
+    const { state, messages } = step(inBattle("orc", { hp: 1 }, false), { type: "attack" }, hits());
+    expect(state.phase.kind).toBe("explore");
+    expect(state.character?.hp).toBe(80);
+    expect(messages.map((m) => m.key)).toEqual(["battle.hit", "battle.defeat.1", "battle.defeat.2"]);
   });
 
   it("victory can level up", () => {
     let state = inBattle("slime", { xp: 40 });
+    const rng = hits();
     let keys: string[] = [];
     for (let i = 0; i < 3; i++) {
-      const r = step(state, { type: "attack" }, never);
+      const r = step(state, { type: "attack" }, rng);
       state = r.state;
       keys = r.messages.map((m) => m.key);
     }
@@ -38,38 +81,50 @@ describe("battle", () => {
   });
 
   it("defeat fully heals and returns to explore", () => {
-    const { state, messages } = step(inBattle("orc", { hp: 1 }), { type: "attack" }, never);
+    const { state, messages } = step(inBattle("orc", { hp: 1 }), { type: "attack" }, hits());
     expect(state.phase.kind).toBe("explore");
     expect(state.character?.hp).toBe(80);
     expect(messages.at(-1)?.key).toBe("battle.defeat.2");
-    expect(state.log.at(-1)).toMatchObject({ key: "log.defeat", params: { hero: "Sito", enemy: { ref: "enemy", id: "orc" } } });
+    expect(state.log.at(-1)).toMatchObject({ key: "log.defeat" });
   });
+});
 
-  it("potion heals, is consumed, enemy still attacks", () => {
-    const { state } = step(inBattle("slime", { hp: 40 }), { type: "usePotion" }, never);
+describe("battle: potion", () => {
+  it("heals, is consumed, enemy still attacks", () => {
+    const { state } = step(inBattle("slime", { hp: 40 }), { type: "usePotion" }, hits());
     expect(state.character?.hp).toBe(40 + 30 - 5);
     expect(state.character?.inventory).toHaveLength(1);
   });
 
-  it("no potions: no enemy turn", () => {
+  it("no potions: no round is played", () => {
     const s0 = inBattle("slime", { inventory: [] });
     const { state, messages } = step(s0, { type: "usePotion" }, never);
     expect(state).toBe(s0);
     expect(messages[0]?.key).toBe("battle.noPotions");
   });
+});
 
-  it("flee succeeds below 50%", () => {
-    const { state } = step(inBattle("slime"), { type: "flee" }, seq(0.49));
+describe("battle: flee", () => {
+  it("d20 ≥ 11 escapes", () => {
+    const { state, messages } = step(inBattle("slime"), { type: "flee" }, seq(d(11)));
     expect(state.phase.kind).toBe("explore");
-    expect(state.log.at(-1)).toMatchObject({ key: "log.fled", params: { hero: "Sito", enemy: { ref: "enemy", id: "slime" } } });
+    expect(messages[0]).toMatchObject({ key: "battle.flee.1", params: { roll: 11 } });
+    expect(state.log.at(-1)).toMatchObject({ key: "log.fled" });
   });
 
-  it("failed flee lets the enemy attack", () => {
-    const { state, messages } = step(inBattle("slime"), { type: "flee" }, seq(0.5));
+  it("d20 ≤ 10 fails and the enemy attacks", () => {
+    const { state, messages } = step(inBattle("slime"), { type: "flee" }, seq(d(10), d(11), d(1)));
     expect(state.phase.kind).toBe("battle");
     expect(state.character?.hp).toBe(75);
-    expect(messages[0]?.key).toBe("battle.fleeFailed");
+    expect(messages[0]).toMatchObject({ key: "battle.fleeFailed", params: { roll: 10 } });
     expect(state.log.map((m) => m.key)).toEqual(["log.fleeFailed", "battle.hit"]);
+  });
+
+  it("enemy first: the enemy strikes before the escape", () => {
+    const { state, messages } = step(inBattle("slime", {}, false), { type: "flee" }, seq(d(11), d(1), d(11)));
+    expect(messages.map((m) => m.key)).toEqual(["battle.hit", "battle.flee.1", "battle.flee.2"]);
+    expect(state.phase.kind).toBe("explore");
+    expect(state.character?.hp).toBe(75);
   });
 
   it("blocks non-battle actions mid-battle", () => {

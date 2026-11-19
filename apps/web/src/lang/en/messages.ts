@@ -17,6 +17,9 @@ export const messages: MessageTexts = {
   "error.notForSale": () => "The shop doesn't sell that to you.",
   "error.notEnoughGold": ({ price }) => `Not enough gold. You need ${price} gold.`,
 
+  "explore.roll": ({ roll }) => `🎲 Exploration roll: ${roll}`,
+  "explore.surprise.1": () => "Something leaps at you from the dark!",
+  "explore.surprise.appears": ({ enemy }) => `A ${enemy} ambushes you!`,
   "explore.battle.1": () => "A shadow moves between the lines of code...",
   "explore.battle.2": () => "Something hostile blocks your path.",
   "explore.battle.appears": ({ enemy }) => `A wild ${enemy} appears! Prepare for battle!`,
@@ -27,11 +30,18 @@ export const messages: MessageTexts = {
   "explore.nothing.2": () => "The air smells like burnt circuits.",
   "explore.nothing.3": () => "Nothing happens. For now.",
 
-  "battle.hit": ({ attacker, target, damage }) => `${attacker} hits ${target} for ${damage} damage.`,
+  "battle.initiative": ({ hero, heroRoll, enemy, enemyRoll }) =>
+    `🎲 Initiative: ${hero} ${heroRoll} vs ${enemy} ${enemyRoll}`,
+  "battle.first": ({ name }) => `${name} acts first.`,
+  "battle.hit": ({ attacker, target, damage, roll }) => `🎲 ${roll} · ${attacker} hits ${target} for ${damage} damage.`,
+  "battle.crit": ({ attacker, target, damage, roll }) =>
+    `🎲 ${roll} · Critical hit! ${attacker} hits ${target} for ${damage} damage.`,
+  "battle.miss": ({ attacker, roll }) => `🎲 ${roll} · ${attacker} misses!`,
+  "battle.dodge": ({ attacker, target, roll }) => `🎲 ${roll} · ${target} dodges ${attacker}'s attack!`,
   "battle.potion": ({ hero, item, hp }) => `${hero} used ${item} and recovered ${hp} HP.`,
   "battle.noPotions": () => "You have no potions!",
-  "battle.fleeFailed": () => "You failed to escape!",
-  "battle.flee.1": () => "You run as fast as you can...",
+  "battle.fleeFailed": ({ roll }) => `🎲 ${roll} · You failed to escape!`,
+  "battle.flee.1": ({ roll }) => `🎲 ${roll} · You run as fast as you can...`,
   "battle.flee.2": () => "You escaped!",
   "battle.victory": ({ enemy }) => `${enemy} has been defeated!`,
   "battle.rewards": ({ xp, gold }) => `You gain ${xp} XP and ${gold} gold.`,

@@ -39,8 +39,10 @@ Step 0 done (2026-11-19): Python game ported 1:1 (balance included).
 - Engine: one folder per domain (`character`, `game`, `explore`, `battle`, `inventory`, `shop`, `save`, `step`…),
   balance in `src/data`. Save = own JSON v1 + imports Python `game_data.json`. 49 tests.
 - Not ported: D&D 5e API monsters (engine can't fetch; prefab enemies only), "Exit" option.
-- Known Python quirk kept: DEF is shown but never reduces damage → address in step 1 (dice/dodge).
 - Step 0.5 done: engine has no text (keys + ids, save v2 migrates v1/Python), web `lang/en` + `lang/es`,
   `LocaleProvider` picks the browser language. Names accept any Unicode letter.
+- Step 1 done: d20 explore table (surprise 1 / battle 2–13 / nothing 14–18 / treasure 19–20), treasure 3d6+2,
+  initiative d20 each (tie → hero), attack d20 (1 miss, 20 crit ×2), dodge d20+DEF ≥ 20 (DEF finally matters),
+  flee d20 ≥ 11. Tunables in `engine/src/data/constants.ts`. Wolf got harder (rogue L1 ~37% win, attack-only).
 - Web: `GameProvider` + `useGame`, `SaveManager` (localStorage), one view builder per screen in `views/`,
   Tailwind v4 with tokens in `styles/global.css`, UI strings in `lang/`. Options = buttons = typed commands.

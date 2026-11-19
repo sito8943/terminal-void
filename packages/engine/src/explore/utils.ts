@@ -1,12 +1,10 @@
-import { EVENT_CHANCES, type EventKind } from "../data";
-import { randInt, type Rng } from "../rng";
+import { EXPLORE_TABLE, type EventKind } from "../data";
+import { d20 } from "../dice";
+import type { Rng } from "../rng";
 
-/** Roll 1–100 against EVENT_CHANCES (bigger chance → more often). */
-export function rollEvent(rng: Rng): EventKind {
-  let roll = randInt(rng, 1, 100);
-  for (const [kind, chance] of EVENT_CHANCES) {
-    if (roll <= chance) return kind;
-    roll -= chance;
-  }
-  return "nothing";
+/** d20 against EXPLORE_TABLE. */
+export function rollEvent(rng: Rng): { kind: EventKind; roll: number } {
+  const roll = d20(rng);
+  const kind = EXPLORE_TABLE.find(([, max]) => roll <= max)?.[0] ?? "nothing";
+  return { kind, roll };
 }

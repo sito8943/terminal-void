@@ -1,39 +1,93 @@
 import { addDefeated, damageOf, gainXp, heal, takeDamage } from "../character";
-import { VICTORY_HEAL } from "../data";
+import { CRIT_MULTIPLIER, CRIT_ROLL, DODGE_TARGET, FUMBLE_ROLL, VICTORY_HEAL } from "../data";
+import { d20 } from "../dice";
 import { appendLog } from "../log";
 import { line, msg, nameOf } from "../messages";
-import { maxHp } from "../stats";
+import type { Rng } from "../rng";
+import { defensePower, maxHp } from "../stats";
 import type { StepResult } from "../step/types";
 import type { Character, Enemy, GameState, Message } from "../types";
-import type { Fighter, Turn } from "./types";
+import type { Fighter, HeroMove, Turn } from "./types";
 
-export function hit<T extends Fighter>(attacker: Fighter, target: T): { target: T; message: Message } {
-  const damage = damageOf(attacker);
-  return {
-    target: takeDamage(target, damage),
-    message: msg("battle.hit", { attacker: nameOf(attacker), target: nameOf(target), damage }),
-  };
-}
+/** Shows a message and writes it to the battle log. */
+export const say = (turn: Turn, message: Message): Turn => ({
+  ...turn,
+  messages: [...turn.messages, message],
+  log: [...turn.log, message],
+});
 
-/** Enemy hits back if still alive, then resolves victory / defeat. */
-export function finishTurn(state: GameState, turn: Turn, enemyAttacks: boolean): StepResult {
-  let { character, enemy } = turn;
-  const messages = [...turn.messages];
-  const logEntries = [...(turn.logEntries ?? turn.messages)];
+/** Shows a message without logging it. */
+export const show = (turn: Turn, ...messages: Message[]): Turn => ({
+  ...turn,
+  messages: [...turn.messages, ...messages],
+});
 
-  if (enemyAttacks && enemy.hp > 0) {
-    const r = hit(enemy, character);
-    character = r.target;
-    messages.push(r.message);
-    logEntries.push(r.message);
+/** Logs an entry without showing it. */
+export const record = (turn: Turn, entry: Message): Turn => ({ ...turn, log: [...turn.log, entry] });
+
+/**
+ * One attack with dice: d20 → 1 miss, 20 critical (×2, can't be dodged), otherwise the target
+ * may dodge with d20 + DEF ≥ DODGE_TARGET, else a normal hit.
+ */
+export function strike<T extends Fighter>(attacker: Fighter, target: T, rng: Rng): { target: T; message: Message } {
+  const names = { attacker: nameOf(attacker), target: nameOf(target) };
+  const roll = d20(rng);
+  if (roll === FUMBLE_ROLL) return { target, message: msg("battle.miss", { attacker: names.attacker, roll }, "warn") };
+
+  if (roll === CRIT_ROLL) {
+    const damage = damageOf(attacker) * CRIT_MULTIPLIER;
+    return { target: takeDamage(target, damage), message: msg("battle.crit", { ...names, damage, roll }, "warn") };
   }
 
-  const log = appendLog(state.log, ...logEntries);
+  const dodge = d20(rng) + defensePower(target.stats, target.level);
+  if (dodge >= DODGE_TARGET) return { target, message: msg("battle.dodge", { ...names, roll: dodge }, "warn") };
 
-  if (enemy.hp <= 0) return victory(state, character, enemy, messages, log);
-  if (character.hp <= 0) return defeat(state, character, enemy, messages, log);
+  const damage = damageOf(attacker);
+  return { target: takeDamage(target, damage), message: msg("battle.hit", { ...names, damage, roll }) };
+}
 
-  return { state: { ...state, character, phase: { kind: "battle", enemy }, log }, messages };
+export function heroStrike(turn: Turn, rng: Rng): Turn {
+  const r = strike(turn.character, turn.enemy, rng);
+  return say({ ...turn, enemy: r.target }, r.message);
+}
+
+export function enemyStrike(turn: Turn, rng: Rng): Turn {
+  const r = strike(turn.enemy, turn.character, rng);
+  return say({ ...turn, character: r.target }, r.message);
+}
+
+const bothAlive = (t: Turn) => t.character.hp > 0 && t.enemy.hp > 0;
+
+/** Both roll d20; higher acts first every round, ties go to the hero. */
+export function rollInitiative(turn: Turn, rng: Rng): { turn: Turn; heroFirst: boolean } {
+  const heroRoll = d20(rng);
+  const enemyRoll = d20(rng);
+  const heroFirst = heroRoll >= enemyRoll;
+  const enemy = nameOf(turn.enemy);
+  let next = say(turn, msg("battle.initiative", { hero: turn.character.name, heroRoll, enemy, enemyRoll }));
+  next = show(next, msg("battle.first", { name: heroFirst ? turn.character.name : enemy }));
+  return { turn: next, heroFirst };
+}
+
+/** A full round in initiative order: the hero's move and the enemy's attack. */
+export function playRound(state: GameState, turn: Turn, heroFirst: boolean, move: HeroMove, rng: Rng): StepResult {
+  let t = turn;
+  if (!heroFirst) t = enemyStrike(t, rng);
+  if (bothAlive(t)) t = move(t, rng);
+  if (heroFirst && !t.escaped && bothAlive(t)) t = enemyStrike(t, rng);
+  return resolve(state, t, heroFirst);
+}
+
+/** Ends the step: escape, victory, defeat, or the battle goes on. */
+export function resolve(state: GameState, t: Turn, heroFirst: boolean): StepResult {
+  const log = appendLog(state.log, ...t.log);
+  if (t.escaped) return { state: { ...state, character: t.character, phase: { kind: "explore" }, log }, messages: t.messages };
+  if (t.enemy.hp <= 0) return victory(state, t.character, t.enemy, t.messages, log);
+  if (t.character.hp <= 0) return defeat(state, t.character, t.enemy, t.messages, log);
+  return {
+    state: { ...state, character: t.character, phase: { kind: "battle", enemy: t.enemy, heroFirst }, log },
+    messages: t.messages,
+  };
 }
 
 /** XP, gold, records the enemy and heals VICTORY_HEAL of max HP. */
