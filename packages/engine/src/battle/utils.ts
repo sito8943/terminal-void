@@ -1,6 +1,6 @@
-import { addDefeated, damageOf, gainXp, heal, takeDamage } from "../character";
+import { addDefeated, gainXp, heal, rollDamage, takeDamage } from "../character";
 import { CRIT_MULTIPLIER, CRIT_ROLL, DODGE_TARGET, FUMBLE_ROLL, VICTORY_HEAL } from "../data";
-import { d20 } from "../dice";
+import { d20, formatDice } from "../dice";
 import { appendLog } from "../log";
 import { line, msg, nameOf } from "../messages";
 import type { Rng } from "../rng";
@@ -26,24 +26,27 @@ export const show = (turn: Turn, ...messages: Message[]): Turn => ({
 export const record = (turn: Turn, entry: Message): Turn => ({ ...turn, log: [...turn.log, entry] });
 
 /**
- * One attack with dice: d20 → 1 miss, 20 critical (×2, can't be dodged), otherwise the target
- * may dodge with d20 + DEF ≥ DODGE_TARGET, else a normal hit.
+ * One attack with dice: d20 → 1 miss, 20 critical (weapon dice ×2, can't be dodged), otherwise the
+ * target may dodge with d20 + DEF ≥ DODGE_TARGET, else a normal hit. Damage = ATK + weapon dice.
  */
 export function strike<T extends Fighter>(attacker: Fighter, target: T, rng: Rng): { target: T; message: Message } {
   const names = { attacker: nameOf(attacker), target: nameOf(target) };
   const roll = d20(rng);
   if (roll === FUMBLE_ROLL) return { target, message: msg("battle.miss", { attacker: names.attacker, roll }, "warn") };
 
+  const dice = formatDice(attacker.weapon.damage);
+
   if (roll === CRIT_ROLL) {
-    const damage = damageOf(attacker) * CRIT_MULTIPLIER;
-    return { target: takeDamage(target, damage), message: msg("battle.crit", { ...names, damage, roll }, "warn") };
+    const { damage, weaponRoll } = rollDamage(attacker, rng, CRIT_MULTIPLIER);
+    const message = msg("battle.crit", { ...names, damage, roll, dice, diceRoll: weaponRoll }, "warn");
+    return { target: takeDamage(target, damage), message };
   }
 
   const dodge = d20(rng) + defensePower(target.stats, target.level);
   if (dodge >= DODGE_TARGET) return { target, message: msg("battle.dodge", { ...names, roll: dodge }, "warn") };
 
-  const damage = damageOf(attacker);
-  return { target: takeDamage(target, damage), message: msg("battle.hit", { ...names, damage, roll }) };
+  const { damage, weaponRoll } = rollDamage(attacker, rng);
+  return { target: takeDamage(target, damage), message: msg("battle.hit", { ...names, damage, roll, dice, diceRoll: weaponRoll }) };
 }
 
 export function heroStrike(turn: Turn, rng: Rng): Turn {

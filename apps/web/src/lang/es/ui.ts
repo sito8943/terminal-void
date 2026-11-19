@@ -48,15 +48,15 @@ export const ui: UiTexts = {
     xp: (xp, next) => `XP: ${xp}/${next}`,
     gold: (gold) => `Oro: ${gold}`,
     defeated: (names) => `Derrotados: ${names || "Ninguno"}`,
-    weapon: (name, damage) => `Arma: ${name}, Daño: ${damage}`,
+    weapon: (name, dice) => `Arma: ${name}, Daño: ${dice}`,
     hpGold: (hp, max, gold) => `PV ${hp}/${max}   Oro ${gold}`,
-    goldWeapon: (gold, weapon, damage) => `Oro ${gold}   Arma: ${weapon} (${damage})`,
+    goldWeapon: (gold, weapon, dice) => `Oro ${gold}   Arma: ${weapon} (${dice})`,
     fighterHp: (name, hp, max) => `${name}  PV ${hp}/${max}`,
     actsFirst: (name) => `Iniciativa: ${name} actúa primero`,
     classOption: (name, hp, atk, def, weapon) =>
       `${name.padEnd(9)} PV ${String(hp).padEnd(4)} ATQ ${String(atk).padEnd(3)} DEF ${String(def).padEnd(2)} ${weapon}`,
     shopOption: (name, detail, price) => `${name.padEnd(18)} ${detail.padEnd(16)} ${price} o`,
-    damage: (damage) => `Daño ${damage}`,
+    damage: (dice) => `Daño ${dice}`,
   },
   prompt: {
     name: "Tu nombre",

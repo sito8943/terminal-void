@@ -1,4 +1,4 @@
-import { attackPower, defensePower, maxHp, xpToNextLevel, type Character } from "@terminal-void/engine";
+import { attackPower, formatDice, defensePower, maxHp, xpToNextLevel, type Character } from "@terminal-void/engine";
 import { resolveName, type Locale } from "../lang";
 import { backOption } from "./utils";
 import type { ScreenView } from "./types";
@@ -16,7 +16,7 @@ export function characterView(t: Locale, c: Character): ScreenView {
       t.ui.sheet.xp(c.xp, xpToNextLevel(c.level)),
       t.ui.sheet.gold(c.gold),
       t.ui.sheet.defeated(c.defeatedEnemies.map((id) => resolveName(t, { ref: "enemy", id })).join(", ")),
-      t.ui.sheet.weapon(resolveName(t, { ref: "weapon", id: c.weapon.id }), c.weapon.damage),
+      t.ui.sheet.weapon(resolveName(t, { ref: "weapon", id: c.weapon.id }), formatDice(c.weapon.damage)),
     ],
     options: [backOption(t)],
   };

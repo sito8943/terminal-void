@@ -24,7 +24,7 @@ export function explore(state: GameState, c: Character, rng: Rng): StepResult {
   }
 
   if (kind === "treasure") {
-    const gold = rollDice(rng, TREASURE_DICE.count, TREASURE_DICE.sides, TREASURE_DICE.bonus);
+    const gold = rollDice(rng, TREASURE_DICE);
     const character = { ...c, gold: c.gold + gold };
     return {
       state: { ...state, character },

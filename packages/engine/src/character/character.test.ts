@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createCharacter, createEnemy, damageOf, gainXp, heal, takeDamage, validateName } from ".";
+import { applyItem, createCharacter, createEnemy, gainXp, heal, rollDamage, takeDamage, validateName } from ".";
+import { d, flatPotion, seq } from "../test/helpers";
 import { maxHp, maxMp } from "../stats";
 import type { Character } from "../types";
 
@@ -37,7 +38,7 @@ describe("createCharacter", () => {
   it("starts with full HP, starter weapon and 2 potions", () => {
     const c = createCharacter("Sito", "hunter");
     expect(c.hp).toBe(80);
-    expect(c.weapon).toEqual({ id: "bow", damage: 4 });
+    expect(c.weapon).toEqual({ id: "bow", damage: { count: 1, sides: 6, bonus: 1 } });
     expect(c.inventory).toHaveLength(2);
     expect(c.level).toBe(1);
     expect(c.gold).toBe(0);
@@ -83,8 +84,23 @@ describe("gainXp", () => {
 });
 
 describe("damage and heal", () => {
-  it("damage = attack power + weapon", () => {
-    expect(damageOf(createCharacter("Sito", "hunter"))).toBe(15);
+  it("damage = attack power + weapon dice", () => {
+    const hunter = createCharacter("Sito", "hunter"); // ATK 11, bow 1d6+1
+    expect(rollDamage(hunter, seq(0))).toEqual({ damage: 11 + 2, weaponRoll: 2 });
+    expect(rollDamage(hunter, seq(0.99))).toEqual({ damage: 11 + 7, weaponRoll: 7 });
+  });
+
+  it("critical doubles the weapon roll, not attack power", () => {
+    expect(rollDamage(createCharacter("Sito", "hunter"), seq(0.99), 2)).toEqual({ damage: 11 + 14, weaponRoll: 14 });
+  });
+
+  it("potions roll their dice and never overheal", () => {
+    const hero = { ...createCharacter("Sito", "hunter"), hp: 10 };
+    const potion = createCharacter("Sito", "hunter").inventory[0]!; // 4d6+16
+    expect(applyItem(hero, potion, seq(0))).toMatchObject({ hpRoll: 20, character: { hp: 30 } });
+    expect(applyItem(hero, potion, seq(0.99))).toMatchObject({ hpRoll: 40, character: { hp: 50 } });
+    expect(applyItem({ ...hero, hp: 70 }, potion, seq(0.99)).character.hp).toBe(80);
+    expect(applyItem(hero, flatPotion(30), seq(d(1))).hpRoll).toBe(30);
   });
 
   it("HP never goes below 0 or above max", () => {

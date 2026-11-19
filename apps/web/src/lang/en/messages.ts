@@ -1,3 +1,4 @@
+import { diceLead, diceText } from "../format";
 import type { MessageTexts } from "../types";
 
 export const messages: MessageTexts = {
@@ -33,12 +34,14 @@ export const messages: MessageTexts = {
   "battle.initiative": ({ hero, heroRoll, enemy, enemyRoll }) =>
     `🎲 Initiative: ${hero} ${heroRoll} vs ${enemy} ${enemyRoll}`,
   "battle.first": ({ name }) => `${name} acts first.`,
-  "battle.hit": ({ attacker, target, damage, roll }) => `🎲 ${roll} · ${attacker} hits ${target} for ${damage} damage.`,
-  "battle.crit": ({ attacker, target, damage, roll }) =>
-    `🎲 ${roll} · Critical hit! ${attacker} hits ${target} for ${damage} damage.`,
+  "battle.hit": ({ attacker, target, damage, roll, dice, diceRoll }) =>
+    `🎲 ${roll}${diceText(dice, diceRoll)} · ${attacker} hits ${target} for ${damage} damage.`,
+  "battle.crit": ({ attacker, target, damage, roll, dice, diceRoll }) =>
+    `🎲 ${roll}${diceText(dice, diceRoll)} · Critical hit! ${attacker} hits ${target} for ${damage} damage.`,
   "battle.miss": ({ attacker, roll }) => `🎲 ${roll} · ${attacker} misses!`,
   "battle.dodge": ({ attacker, target, roll }) => `🎲 ${roll} · ${target} dodges ${attacker}'s attack!`,
-  "battle.potion": ({ hero, item, hp }) => `${hero} used ${item} and recovered ${hp} HP.`,
+  "battle.potion": ({ hero, item, hp, dice, diceRoll }) =>
+    `${diceLead(dice, diceRoll)}${hero} used ${item} and recovered ${hp} HP.`,
   "battle.noPotions": () => "You have no potions!",
   "battle.fleeFailed": ({ roll }) => `🎲 ${roll} · You failed to escape!`,
   "battle.flee.1": ({ roll }) => `🎲 ${roll} · You run as fast as you can...`,
@@ -57,6 +60,7 @@ export const messages: MessageTexts = {
   "log.defeat": ({ hero, enemy }) => `${hero} was defeated by ${enemy}`,
 
   "inventory.hpFull": () => "Your HP is already full.",
-  "inventory.used": ({ item, hp }) => `You used ${item} and recovered ${hp} HP.`,
+  "inventory.used": ({ item, hp, dice, diceRoll }) =>
+    `${diceLead(dice, diceRoll)}You used ${item} and recovered ${hp} HP.`,
   "shop.bought": ({ item, price }) => `You bought ${item} for ${price} gold.`,
 };

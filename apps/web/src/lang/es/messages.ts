@@ -1,3 +1,4 @@
+import { diceLead, diceText } from "../format";
 import type { MessageTexts } from "../types";
 
 export const messages: MessageTexts = {
@@ -33,12 +34,14 @@ export const messages: MessageTexts = {
   "battle.initiative": ({ hero, heroRoll, enemy, enemyRoll }) =>
     `🎲 Iniciativa: ${hero} ${heroRoll} contra ${enemy} ${enemyRoll}`,
   "battle.first": ({ name }) => `${name} actúa primero.`,
-  "battle.hit": ({ attacker, target, damage, roll }) => `🎲 ${roll} · ${attacker} golpea a ${target}: ${damage} de daño.`,
-  "battle.crit": ({ attacker, target, damage, roll }) =>
-    `🎲 ${roll} · ¡Golpe crítico! ${attacker} golpea a ${target}: ${damage} de daño.`,
+  "battle.hit": ({ attacker, target, damage, roll, dice, diceRoll }) =>
+    `🎲 ${roll}${diceText(dice, diceRoll)} · ${attacker} golpea a ${target}: ${damage} de daño.`,
+  "battle.crit": ({ attacker, target, damage, roll, dice, diceRoll }) =>
+    `🎲 ${roll}${diceText(dice, diceRoll)} · ¡Golpe crítico! ${attacker} golpea a ${target}: ${damage} de daño.`,
   "battle.miss": ({ attacker, roll }) => `🎲 ${roll} · ¡${attacker} falla!`,
   "battle.dodge": ({ attacker, target, roll }) => `🎲 ${roll} · ¡${target} esquiva el ataque de ${attacker}!`,
-  "battle.potion": ({ hero, item, hp }) => `${hero} usa ${item} y recupera ${hp} PV.`,
+  "battle.potion": ({ hero, item, hp, dice, diceRoll }) =>
+    `${diceLead(dice, diceRoll)}${hero} usa ${item} y recupera ${hp} PV.`,
   "battle.noPotions": () => "¡No te quedan pociones!",
   "battle.fleeFailed": ({ roll }) => `🎲 ${roll} · ¡No consigues escapar!`,
   "battle.flee.1": ({ roll }) => `🎲 ${roll} · Corres tan rápido como puedes...`,
@@ -57,6 +60,7 @@ export const messages: MessageTexts = {
   "log.defeat": ({ hero, enemy }) => `${hero} fue derrotado por ${enemy}`,
 
   "inventory.hpFull": () => "Ya tienes los PV al máximo.",
-  "inventory.used": ({ item, hp }) => `Usas ${item} y recuperas ${hp} PV.`,
+  "inventory.used": ({ item, hp, dice, diceRoll }) =>
+    `${diceLead(dice, diceRoll)}Usas ${item} y recuperas ${hp} PV.`,
   "shop.bought": ({ item, price }) => `Compras ${item} por ${price} de oro.`,
 };

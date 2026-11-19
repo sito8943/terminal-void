@@ -11,6 +11,6 @@ export const content: ContentTexts = {
     axe: "Hacha",
     war_hammer: "Martillo de guerra",
   },
-  items: { potion: { name: "Poción", description: "Restaura 30 PV." } },
+  items: { potion: { name: "Poción", description: "Restaura 4d6+16 PV." } },
   classes: { warrior: "Guerrero", hunter: "Cazador", rogue: "Pícaro" },
 };

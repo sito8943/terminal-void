@@ -5,6 +5,8 @@ import { createGame } from "../game";
 import { CLASSES } from "../data";
 import { msg, ref } from "../messages";
 
+const POTION_DICE = { count: 4, sides: 6, bonus: 16 };
+
 // game_data.json written by the Python midterm
 const PYTHON_SAVE = JSON.stringify({
   name: "Sito", level: 3, hp: 73, mp: 38, xp: 64, gold: 105,
@@ -21,7 +23,7 @@ const PYTHON_SAVE = JSON.stringify({
 
 describe("save", () => {
   it("round-trips character and log", () => {
-    const state = { ...createGame(), character: createCharacter("Sito", "rogue"), log: [msg("battle.hit", { attacker: "Sito", target: ref("enemy", "slime"), damage: 3, roll: 11 })] };
+    const state = { ...createGame(), character: createCharacter("Sito", "rogue"), log: [msg("battle.hit", { attacker: "Sito", target: ref("enemy", "slime"), damage: 3, roll: 11, dice: "1d4+1", diceRoll: 3 })] };
     expect(deserialize(serialize(state))).toEqual(state);
   });
 
@@ -42,8 +44,9 @@ describe("save", () => {
         id: "hunter", hp: 80, mp: 30, atk: 11, defense: 1,
         hpMultiplier: 1.2, mpMultiplier: 0.8, atkMultiplier: 1.2, defenseMultiplier: 0.4,
       },
-      weapon: { id: "bow", damage: 4 },
-      inventory: [{ id: "potion", type: "potion", effect: { hp: 30 } }],
+      // flat Python numbers become the current dice
+      weapon: { id: "bow", damage: { count: 1, sides: 6, bonus: 1 } },
+      inventory: [{ id: "potion", type: "potion", effect: { hp: { count: 4, sides: 6, bonus: 16 } } }],
       level: 3, hp: 73, mp: 38, xp: 64, gold: 105,
       // known prefab enemies become ids; unknown (D&D API) names stay as they were
       defeatedEnemies: ["Bandit", "Boar", "slime"],
@@ -65,10 +68,20 @@ describe("save", () => {
     });
     const state = deserialize(v1);
     expect(state?.character?.stats.id).toBe("warrior");
-    expect(state?.character?.weapon).toEqual({ id: "war_hammer", damage: 10 });
-    expect(state?.character?.inventory).toEqual([{ id: "potion", type: "potion", effect: { hp: 30 } }]);
+    expect(state?.character?.weapon).toEqual({ id: "war_hammer", damage: { count: 2, sides: 8, bonus: 1 } });
+    expect(state?.character?.inventory).toEqual([{ id: "potion", type: "potion", effect: { hp: { count: 4, sides: 6, bonus: 16 } } }]);
     expect(state?.character?.defeatedEnemies).toEqual(["orc"]);
     expect(state?.log).toEqual([]);
+  });
+
+  it("migrates v2 flat numbers; unknown content keeps its flat value", () => {
+    const save = JSON.parse(serialize({ ...createGame(), character: createCharacter("Sito", "rogue") }));
+    save.version = 2;
+    save.character.weapon = { id: "rusty_spoon", damage: 2 };
+    save.character.inventory = [{ id: "potion", type: "potion", effect: { hp: 30 } }];
+    const c = deserialize(JSON.stringify(save))?.character;
+    expect(c?.weapon).toEqual({ id: "rusty_spoon", damage: { count: 0, sides: 0, bonus: 2 } });
+    expect(c?.inventory[0]?.effect.hp).toEqual(POTION_DICE);
   });
 
   it("drops malformed log entries", () => {

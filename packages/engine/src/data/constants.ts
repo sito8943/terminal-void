@@ -2,19 +2,21 @@
 
 import type { ClassStats, Item, Weapon } from "../types";
 import type { EnemyTemplate, EventKind } from "./types";
+import { dice, flat } from "../dice/dice";
 import { baseStats } from "./utils";
 
 // --- Weapons ---
 
 export const WEAPONS = {
-  unarmed: { id: "unarmed", damage: 1 },
-  dagger: { id: "dagger", damage: 3 },
-  sword: { id: "sword", damage: 5 },
-  bow: { id: "bow", damage: 4 },
-  staff: { id: "staff", damage: 3 },
-  axe: { id: "axe", damage: 7 },
-  war_hammer: { id: "war_hammer", damage: 10 },
-} as const satisfies Record<string, Weapon>;
+  // Averages ≈ the Python flat damage (+0.5), so balance stays close.
+  unarmed: { id: "unarmed", damage: flat(1) },
+  dagger: { id: "dagger", damage: dice(1, 4, 1) }, // 2–5 (was 3)
+  sword: { id: "sword", damage: dice(1, 8, 1) }, // 2–9 (was 5)
+  bow: { id: "bow", damage: dice(1, 6, 1) }, // 2–7 (was 4)
+  staff: { id: "staff", damage: dice(1, 4, 1) }, // 2–5 (was 3)
+  axe: { id: "axe", damage: dice(1, 10, 2) }, // 3–12 (was 7)
+  war_hammer: { id: "war_hammer", damage: dice(2, 8, 1) }, // 3–17 (was 10)
+} satisfies Record<string, Weapon>;
 
 export type WeaponKey = keyof typeof WEAPONS;
 
@@ -51,8 +53,8 @@ export const STARTER_POTIONS = 2;
 // --- Items ---
 
 export const ITEMS = {
-  potion: { id: "potion", type: "potion", effect: { hp: 30 } },
-} as const satisfies Record<string, Item>;
+  potion: { id: "potion", type: "potion", effect: { hp: dice(4, 6, 16) } }, // 20–40 (was 30)
+} satisfies Record<string, Item>;
 
 export type ItemKey = keyof typeof ITEMS;
 
@@ -103,9 +105,9 @@ export const EXPLORE_TABLE: ReadonlyArray<readonly [EventKind, number]> = [
 ];
 
 /** Treasure gold: 3d6+2 → 5–20, same range as the Python game but centered. */
-export const TREASURE_DICE = { count: 3, sides: 6, bonus: 2 } as const;
+export const TREASURE_DICE = dice(3, 6, 2);
 
-/** Attack d20: 1 always misses, 20 is a critical hit (can't be dodged). */
+/** Attack d20: 1 always misses, 20 is a critical hit (weapon dice ×2, can't be dodged). */
 export const FUMBLE_ROLL = 1;
 export const CRIT_ROLL = 20;
 export const CRIT_MULTIPLIER = 2;

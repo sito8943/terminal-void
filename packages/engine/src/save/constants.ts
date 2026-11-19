@@ -1,5 +1,8 @@
-/** v2: content by id + structured log messages. v1 (names, string log) and Python saves are migrated. */
-export const SAVE_VERSION = 2;
+/**
+ * v3: weapon damage and item effects are dice. v2 (flat numbers), v1 (names, string log) and
+ * Python saves are migrated.
+ */
+export const SAVE_VERSION = 3;
 
 export const STAT_KEYS = [
   "hp", "mp", "atk", "defense", "hpMultiplier", "mpMultiplier", "atkMultiplier", "defenseMultiplier",

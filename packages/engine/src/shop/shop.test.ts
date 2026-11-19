@@ -15,7 +15,7 @@ describe("shop", () => {
   it("buying a weapon pays and equips it", () => {
     const { state } = step(withHero({ gold: 100 }), { type: "buy", kind: "weapon", key: "axe" }, never);
     expect(state.character?.gold).toBe(20);
-    expect(state.character?.weapon).toEqual({ id: "axe", damage: 7 });
+    expect(state.character?.weapon).toEqual({ id: "axe", damage: { count: 1, sides: 10, bonus: 2 } });
   });
 
   it("buying a potion adds it to the bag", () => {
@@ -32,7 +32,7 @@ describe("shop", () => {
   });
 
   it("refuses weapons that are not an upgrade", () => {
-    const s0 = withHero({ gold: 999, weapon: { id: "axe", damage: 7 } });
+    const s0 = withHero({ gold: 999, weapon: { id: "axe", damage: { count: 1, sides: 10, bonus: 2 } } });
     expect(step(s0, { type: "buy", kind: "weapon", key: "sword" }, never).state).toBe(s0);
   });
 });

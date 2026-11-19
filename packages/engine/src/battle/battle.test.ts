@@ -8,8 +8,16 @@ describe("battle: strikes", () => {
   it("hero first: hero hits, enemy hits back", () => {
     const { state, messages } = step(inBattle("slime"), { type: "attack" }, hits());
     expect(messages).toEqual([
-      { key: "battle.hit", params: { attacker: "Sito", target: SLIME, damage: 15, roll: 11 }, tone: "info" },
-      { key: "battle.hit", params: { attacker: SLIME, target: "Sito", damage: 5, roll: 11 }, tone: "info" },
+      {
+        key: "battle.hit",
+        params: { attacker: "Sito", target: SLIME, damage: 15, roll: 11, dice: "4", diceRoll: 4 },
+        tone: "info",
+      },
+      {
+        key: "battle.hit",
+        params: { attacker: SLIME, target: "Sito", damage: 5, roll: 11, dice: "1", diceRoll: 1 },
+        tone: "info",
+      },
     ]);
     expect(state.character?.hp).toBe(75);
     expect(state.phase).toMatchObject({ kind: "battle", enemy: { hp: 25 }, heroFirst: true });
@@ -27,10 +35,18 @@ describe("battle: strikes", () => {
     expect(state.phase).toMatchObject({ enemy: { hp: 40 } });
   });
 
-  it("natural 20 is a critical hit for double damage", () => {
+  it("natural 20 is a critical hit: weapon roll doubled", () => {
+    // flat bow 4 → ATK 11 + 4×2
     const { state, messages } = step(inBattle("slime"), { type: "attack" }, seq(d(20), d(11), d(1)));
-    expect(messages[0]).toMatchObject({ key: "battle.crit", params: { damage: 30, roll: 20 } });
-    expect(state.phase).toMatchObject({ enemy: { hp: 10 } });
+    expect(messages[0]).toMatchObject({ key: "battle.crit", params: { damage: 19, roll: 20, diceRoll: 8 } });
+    expect(state.phase).toMatchObject({ enemy: { hp: 21 } });
+  });
+
+  it("weapon dice are rolled on every hit", () => {
+    // sword 1d8+1: attack 11, dodge 1, sword die 8 → 9; ATK 11 → 20 damage
+    const s0 = inBattle("slime", { weapon: { id: "sword", damage: { count: 1, sides: 8, bonus: 1 } } });
+    const { messages } = step(s0, { type: "attack" }, seq(d(11), d(1), 0.99, d(11), d(1)));
+    expect(messages[0]).toMatchObject({ key: "battle.hit", params: { damage: 20, dice: "1d8+1", diceRoll: 9 } });
   });
 
   it("dodge: d20 + DEF reaching the target avoids the hit", () => {

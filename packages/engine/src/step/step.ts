@@ -35,7 +35,7 @@ export function step(state: GameState, action: Action, rng: Rng): StepResult {
     case "explore":
       return explore(state, c, rng);
     case "useItem":
-      return useItem(state, c, action.index);
+      return useItem(state, c, action.index, rng);
     case "buy":
       return buy(state, c, action.kind, action.key);
     default:

@@ -1,7 +1,8 @@
 import { createCharacter, createEnemy } from "../character";
 import { createGame } from "../game";
 import type { Rng } from "../rng";
-import type { Character, GameState } from "../types";
+import { flat } from "../dice";
+import type { Character, GameState, Item } from "../types";
 
 /** RNG that returns the given values in order, cycling. */
 export function seq(...values: number[]): Rng {
@@ -22,10 +23,21 @@ export function deepFreeze<T>(value: T): T {
   return value;
 }
 
-/** Game with a level-1 hunter "Sito" (80 HP, 15 damage). */
+/** Flat potion (heals exactly `hp`, no roll). */
+export const flatPotion = (hp = 30): Item => ({ id: "potion", type: "potion", effect: { hp: flat(hp) } });
+
+/**
+ * Game with a level-1 hunter "Sito" (80 HP). Bow and potions are flat (4 damage → 15 per hit,
+ * potions heal 30) so tests don't spend rolls on them; damage dice have their own tests.
+ */
 export const withHero = (overrides: Partial<Character> = {}): GameState => ({
   ...createGame(),
-  character: { ...createCharacter("Sito", "hunter"), ...overrides },
+  character: {
+    ...createCharacter("Sito", "hunter"),
+    weapon: { id: "bow", damage: flat(4) },
+    inventory: [flatPotion(), flatPotion()],
+    ...overrides,
+  },
 });
 
 /** withHero, mid-battle against a level-1 enemy. */

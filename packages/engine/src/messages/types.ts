@@ -50,11 +50,13 @@ export interface MessageParams {
   // battle
   "battle.initiative": { hero: string; heroRoll: number; enemy: Name; enemyRoll: number };
   "battle.first": { name: Name };
-  "battle.hit": { attacker: Name; target: Name; damage: number; roll: number };
-  "battle.crit": { attacker: Name; target: Name; damage: number; roll: number };
+  /** `dice`: weapon notation ("1d8+1"), `diceRoll`: what it rolled. */
+  "battle.hit": { attacker: Name; target: Name; damage: number; roll: number; dice: string; diceRoll: number };
+  "battle.crit": { attacker: Name; target: Name; damage: number; roll: number; dice: string; diceRoll: number };
   "battle.miss": { attacker: Name; roll: number };
   "battle.dodge": { attacker: Name; target: Name; roll: number };
-  "battle.potion": { hero: string; item: Name; hp: number };
+  /** `hp`: actually healed (capped at max HP), `diceRoll`: what the potion rolled. */
+  "battle.potion": { hero: string; item: Name; hp: number; dice: string; diceRoll: number };
   "battle.noPotions": None;
   "battle.fleeFailed": { roll: number };
   "battle.flee.1": { roll: number };
@@ -75,7 +77,7 @@ export interface MessageParams {
 
   // inventory & shop
   "inventory.hpFull": None;
-  "inventory.used": { item: Name; hp: number };
+  "inventory.used": { item: Name; hp: number; dice: string; diceRoll: number };
   "shop.bought": { item: Name; price: number };
 }
 

@@ -54,14 +54,14 @@ export interface UiTexts {
     xp: (xp: number, next: number) => string;
     gold: (gold: number) => string;
     defeated: (names: string) => string;
-    weapon: (name: string, damage: number) => string;
+    weapon: (name: string, dice: string) => string;
     hpGold: (hp: number, max: number, gold: number) => string;
-    goldWeapon: (gold: number, weapon: string, damage: number) => string;
+    goldWeapon: (gold: number, weapon: string, dice: string) => string;
     fighterHp: (name: string, hp: number, max: number) => string;
     actsFirst: (name: string) => string;
     classOption: (name: string, hp: number, atk: number, def: number, weapon: string) => string;
     shopOption: (name: string, detail: string, price: number) => string;
-    damage: (damage: number) => string;
+    damage: (dice: string) => string;
   };
   prompt: Record<"name" | "command" | "nameLabel" | "commandLabel", string>;
 }

@@ -24,6 +24,7 @@ pnpm workspaces · TypeScript strict · Vite + React 19 · vitest. Node 22.
 1. Dice 🎲 for explore (treasure / combat / surprise attack), attack, dodge, miss, turn order.
 1.5. Slow print: history types out like the Python `slow_print` (30 ms/char); Enter/click skips.
 1.6. Keyboard: ↑/↓ move the option highlight, Enter picks it; auto-scroll pauses when the reader scrolls up.
+1.7. Damage & healing dice: weapons roll NdS+B (avg ≈ Python flat), crit doubles the weapon roll, potions 4d6+16.
 2. Rest: no heal after battle; rolls during and after rest.
 3. Areas → scenarios → rooms; player picks where to walk from the scenario's options.
 4. Monster groups, mixed types.
@@ -50,5 +51,8 @@ Step 0 done (2026-11-19): Python game ported 1:1 (balance included).
   runs a typed command; respects prefers-reduced-motion. Web has vitest for pure UI utils.
 - Step 1.6 done: `useOptionCursor` (highlight resets per screen), Enter on empty prompt picks it, typed text
   still wins; `useAutoScroll` only follows while near the bottom; click refocuses the prompt (mouse only).
+- Step 1.7 done: `Dice` type (`dice/`), weapons dagger/staff 1d4+1, bow 1d6+1, sword 1d8+1, axe 1d10+2,
+  war hammer 2d8+1, unarmed flat 1; potion 4d6+16. Shop compares dice averages. Save v3 (flat numbers migrate
+  to current dice). Engine tests use flat bow/potions via `withHero` so older tests stay exact.
 - Web: `GameProvider` + `useGame`, `SaveManager` (localStorage), one view builder per screen in `views/`,
   Tailwind v4 with tokens in `styles/global.css`, UI strings in `lang/`. Options = buttons = typed commands.
