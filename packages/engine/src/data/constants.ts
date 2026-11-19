@@ -7,13 +7,13 @@ import { baseStats } from "./utils";
 // --- Weapons ---
 
 export const WEAPONS = {
-  unarmed: { name: "Unarmed", damage: 1 },
-  dagger: { name: "Dagger", damage: 3 },
-  sword: { name: "Sword", damage: 5 },
-  bow: { name: "Bow", damage: 4 },
-  staff: { name: "Staff", damage: 3 },
-  axe: { name: "Axe", damage: 7 },
-  war_hammer: { name: "War Hammer", damage: 10 },
+  unarmed: { id: "unarmed", damage: 1 },
+  dagger: { id: "dagger", damage: 3 },
+  sword: { id: "sword", damage: 5 },
+  bow: { id: "bow", damage: 4 },
+  staff: { id: "staff", damage: 3 },
+  axe: { id: "axe", damage: 7 },
+  war_hammer: { id: "war_hammer", damage: 10 },
 } as const satisfies Record<string, Weapon>;
 
 export type WeaponKey = keyof typeof WEAPONS;
@@ -23,15 +23,15 @@ export type WeaponKey = keyof typeof WEAPONS;
 
 export const CLASSES = {
   warrior: baseStats({
-    name: "Warrior", hp: 100, mp: 20, atk: 10, defense: 2,
+    id: "warrior", hp: 100, mp: 20, atk: 10, defense: 2,
     hpMultiplier: 2, mpMultiplier: 0.5, atkMultiplier: 1, defenseMultiplier: 0.8,
   }),
   hunter: baseStats({
-    name: "Hunter", hp: 80, mp: 30, atk: 11, defense: 1,
+    id: "hunter", hp: 80, mp: 30, atk: 11, defense: 1,
     hpMultiplier: 1.2, mpMultiplier: 0.8, atkMultiplier: 1.2, defenseMultiplier: 0.4,
   }),
   rogue: baseStats({
-    name: "Rogue", hp: 75, mp: 40, atk: 12, defense: 0,
+    id: "rogue", hp: 75, mp: 40, atk: 12, defense: 0,
     hpMultiplier: 0.8, mpMultiplier: 0.8, atkMultiplier: 1.5, defenseMultiplier: 0.2,
   }),
 } satisfies Record<string, ClassStats>;
@@ -51,7 +51,7 @@ export const STARTER_POTIONS = 2;
 // --- Items ---
 
 export const ITEMS = {
-  potion: { name: "Potion", description: "Restores 30 HP.", type: "potion", effect: { hp: 30 } },
+  potion: { id: "potion", type: "potion", effect: { hp: 30 } },
 } as const satisfies Record<string, Item>;
 
 export type ItemKey = keyof typeof ITEMS;
@@ -60,20 +60,20 @@ export type ItemKey = keyof typeof ITEMS;
 
 export const ENEMIES = {
   slime: {
-    name: "Slime", weapon: "unarmed", xpReward: 5, goldReward: 2,
-    stats: baseStats({ name: "Slime", hp: 40, mp: 0, atk: 4, defense: 1 }),
+    weapon: "unarmed", xpReward: 5, goldReward: 2,
+    stats: baseStats({ id: "slime", hp: 40, mp: 0, atk: 4, defense: 1 }),
   },
   goblin: {
-    name: "Goblin", weapon: "dagger", xpReward: 10, goldReward: 5,
-    stats: baseStats({ name: "Goblin", hp: 60, mp: 10, atk: 10, defense: 3 }),
+    weapon: "dagger", xpReward: 10, goldReward: 5,
+    stats: baseStats({ id: "goblin", hp: 60, mp: 10, atk: 10, defense: 3 }),
   },
   wolf: {
-    name: "Wolf", weapon: "unarmed", xpReward: 12, goldReward: 3,
-    stats: baseStats({ name: "Wolf", hp: 70, mp: 0, atk: 14, defense: 2 }),
+    weapon: "unarmed", xpReward: 12, goldReward: 3,
+    stats: baseStats({ id: "wolf", hp: 70, mp: 0, atk: 14, defense: 2 }),
   },
   orc: {
-    name: "Orc", weapon: "axe", xpReward: 25, goldReward: 15,
-    stats: baseStats({ name: "Orc", hp: 120, mp: 0, atk: 18, defense: 6, hpMultiplier: 1.5 }),
+    weapon: "axe", xpReward: 25, goldReward: 15,
+    stats: baseStats({ id: "orc", hp: 120, mp: 0, atk: 18, defense: 6, hpMultiplier: 1.5 }),
   },
 } satisfies Record<string, EnemyTemplate>;
 
@@ -100,16 +100,6 @@ export const EVENT_CHANCES: ReadonlyArray<[EventKind, number]> = [
   ["nothing", 25],
   ["treasure", 10],
 ];
-
-export const EVENT_STORIES: Record<EventKind, readonly string[]> = {
-  battle: ["A shadow moves between the lines of code...", "Something hostile blocks your path."],
-  treasure: ["Your foot hits something hard in the void...", "It's a hidden treasure chest!"],
-  nothing: [
-    "You walk into the terminal void...",
-    "The air smells like burnt circuits.",
-    "Nothing happens. For now.",
-  ],
-};
 
 export const TREASURE_GOLD: readonly [number, number] = [5, 20];
 

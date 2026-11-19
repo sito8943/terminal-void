@@ -7,7 +7,7 @@ const defaultHero = (): Character => ({
   ...createCharacter("Test", "warrior"),
   // default CharacterClass from the Python tests: hp 100, mp 50, multipliers 1.0
   stats: {
-    name: "No Class", hp: 100, mp: 50, atk: 10, defense: 5,
+    id: "no_class", hp: 100, mp: 50, atk: 10, defense: 5,
     hpMultiplier: 1, mpMultiplier: 1, atkMultiplier: 1, defenseMultiplier: 1,
   },
   hp: 100,
@@ -16,15 +16,20 @@ const defaultHero = (): Character => ({
 
 describe("validateName", () => {
   it.each([
-    ["", "empty name"],
-    ["Al", "Too short"],
-    ["R2D2", "only contain letters"],
-  ])("rejects %j", (name, error) => {
-    expect(validateName(name)).toContain(error);
+    ["", "error.nameEmpty"],
+    ["Al", "error.nameShort"],
+    ["R2D2", "error.nameLetters"],
+  ])("rejects %j", (name, key) => {
+    expect(validateName(name)?.key).toBe(key);
   });
 
   it("accepts letters and spaces", () => {
     expect(validateName("Sir Sito")).toBeNull();
+  });
+
+  it("accepts accented and non-Latin letters", () => {
+    expect(validateName("José Núñez")).toBeNull();
+    expect(validateName("Zoë")).toBeNull();
   });
 });
 
@@ -32,7 +37,7 @@ describe("createCharacter", () => {
   it("starts with full HP, starter weapon and 2 potions", () => {
     const c = createCharacter("Sito", "hunter");
     expect(c.hp).toBe(80);
-    expect(c.weapon).toEqual({ name: "Bow", damage: 4 });
+    expect(c.weapon).toEqual({ id: "bow", damage: 4 });
     expect(c.inventory).toHaveLength(2);
     expect(c.level).toBe(1);
     expect(c.gold).toBe(0);

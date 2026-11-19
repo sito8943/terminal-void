@@ -1,7 +1,7 @@
 import type { ClassStats } from "../types";
 
 /** Class stats with the Python CharacterClass defaults for anything not given. */
-export const baseStats = (s: Partial<ClassStats> & Pick<ClassStats, "name">): ClassStats => ({
+export const baseStats = (s: Partial<ClassStats> & Pick<ClassStats, "id">): ClassStats => ({
   hp: 100,
   mp: 50,
   atk: 10,

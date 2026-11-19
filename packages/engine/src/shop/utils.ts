@@ -1,4 +1,4 @@
-import { ITEMS, SHOP_ITEMS, SHOP_WEAPONS, WEAPONS, type ItemKey, type WeaponKey } from "../data";
+import { SHOP_ITEMS, SHOP_WEAPONS, WEAPONS, type ItemKey, type WeaponKey } from "../data";
 import type { Character } from "../types";
 import type { ShopOffer } from "./types";
 
@@ -6,14 +6,11 @@ import type { ShopOffer } from "./types";
 export function shopOffers(c: Character): ShopOffer[] {
   const offers: ShopOffer[] = [];
   for (const [key, price] of Object.entries(SHOP_ITEMS) as [ItemKey, number][]) {
-    const item = ITEMS[key];
-    offers.push({ kind: "item", key, name: item.name, detail: item.description, price });
+    offers.push({ kind: "item", key, price });
   }
   for (const [key, price] of Object.entries(SHOP_WEAPONS) as [WeaponKey, number][]) {
-    const weapon = WEAPONS[key];
-    if (weapon.damage > c.weapon.damage) {
-      offers.push({ kind: "weapon", key, name: weapon.name, detail: `Damage ${weapon.damage}`, price });
-    }
+    const { damage } = WEAPONS[key];
+    if (damage > c.weapon.damage) offers.push({ kind: "weapon", key, damage, price });
   }
   return offers;
 }

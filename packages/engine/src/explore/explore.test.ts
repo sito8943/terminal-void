@@ -15,14 +15,16 @@ describe("explore", () => {
 
   it("battle event spawns an enemy at the hero's level", () => {
     const { state } = step(withHero({ level: 2 }), { type: "explore" }, seq(0, 0.99));
-    expect(state.phase).toMatchObject({ kind: "battle", enemy: { name: "Orc", level: 2 } });
-    expect(state.log).toEqual(["Battle started: Sito vs Orc (level 2)"]);
+    expect(state.phase).toMatchObject({ kind: "battle", enemy: { id: "orc", level: 2 } });
+    expect(state.log).toEqual([
+      { key: "log.started", params: { hero: "Sito", enemy: { ref: "enemy", id: "orc" }, level: 2 }, tone: "info" },
+    ]);
   });
 
   it("treasure adds 5–20 gold", () => {
     const { state, messages } = step(withHero({ gold: 10 }), { type: "explore" }, seq(0.9, 0));
     expect(state.character?.gold).toBe(15);
-    expect(messages.at(-1)?.text).toBe("You found 5 gold! Total: 15");
+    expect(messages.at(-1)).toMatchObject({ key: "explore.treasure.found", params: { gold: 5, total: 15 } });
   });
 
   it("nothing event leaves state untouched", () => {

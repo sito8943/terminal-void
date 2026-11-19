@@ -1,34 +1,46 @@
 // Validation of external save data. Every parser returns null on invalid input.
+// Older formats name content ("War Hammer"); they are migrated to ids ("war_hammer").
 
+import { ENEMIES } from "../data";
 import { maxHp, maxMp } from "../stats";
-import type { Character, ClassStats, Item, Weapon } from "../types";
-import { STAT_KEYS } from "./constants";
+import type { Character, ClassStats, Item, Message, Weapon } from "../types";
+import { STAT_KEYS, TONES } from "./constants";
 import type { Obj } from "./types";
 
 export const isObject = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
 export const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 export const isStr = (v: unknown): v is string => typeof v === "string";
 
+/** "War Hammer" → "war_hammer". */
+export const toId = (name: string): string => name.trim().toLowerCase().replace(/\s+/g, "_");
+
+/** `id`, or an id derived from a legacy `name`. */
+const idOf = (v: Obj): string | null => (isStr(v.id) ? v.id : isStr(v.name) ? toId(v.name) : null);
+
 export function parseStats(v: unknown): ClassStats | null {
-  if (!isObject(v) || !isStr(v.name)) return null;
-  if (!STAT_KEYS.every((k) => isNum(v[k]))) return null;
-  return v as unknown as ClassStats;
+  if (!isObject(v)) return null;
+  const id = idOf(v);
+  if (!id || !STAT_KEYS.every((k) => isNum(v[k]))) return null;
+  const stats = Object.fromEntries(STAT_KEYS.map((k) => [k, v[k]])) as Omit<ClassStats, "id">;
+  return { id, ...stats };
 }
 
 export function parseWeapon(v: unknown): Weapon | null {
-  return isObject(v) && isStr(v.name) && isNum(v.damage) ? { name: v.name, damage: v.damage } : null;
+  if (!isObject(v)) return null;
+  const id = idOf(v);
+  return id && isNum(v.damage) ? { id, damage: v.damage } : null;
 }
 
 export function parseItem(v: unknown): Item | null {
-  if (!isObject(v) || !isStr(v.name) || v.type !== "potion" || !isObject(v.effect)) return null;
+  if (!isObject(v) || v.type !== "potion" || !isObject(v.effect)) return null;
+  const id = idOf(v);
+  if (!id) return null;
   const { hp, mp } = v.effect;
-  return {
-    name: v.name,
-    description: isStr(v.description) ? v.description : "",
-    type: "potion",
-    effect: { ...(isNum(hp) && { hp }), ...(isNum(mp) && { mp }) },
-  };
+  return { id, type: "potion", effect: { ...(isNum(hp) && { hp }), ...(isNum(mp) && { mp }) } };
 }
+
+/** Known prefab enemies become ids; unknown names (e.g. D&D API monsters) are kept as-is. */
+const enemyRef = (name: string): string => (toId(name) in ENEMIES ? toId(name) : name);
 
 export function parseCharacter(v: unknown): Character | null {
   if (!isObject(v) || !isStr(v.name)) return null;
@@ -49,45 +61,49 @@ export function parseCharacter(v: unknown): Character | null {
     mp: v.mp as number,
     xp: v.xp as number,
     gold: v.gold as number,
-    defeatedEnemies: [...new Set(v.defeatedEnemies as string[])].sort(),
+    defeatedEnemies: [...new Set((v.defeatedEnemies as string[]).map(enemyRef))].sort(),
   };
 }
 
-// --- Python midterm save (snake_case, Character.to_dict) ---
+/** Keeps only well-formed log messages (key + params object + known tone). */
+export function parseLog(v: unknown): Message[] {
+  if (!Array.isArray(v)) return [];
+  return v.filter(
+    (m): m is Message =>
+      isObject(m) && isStr(m.key) && isObject(m.params) && (TONES as readonly unknown[]).includes(m.tone),
+  );
+}
 
+/** Python midterm save (snake_case, Character.to_dict). */
 export function fromPythonSave(d: Obj): Character | null {
   const c = d.cclass;
   if (!isObject(c) || !isObject(d.inventory)) return null;
   const level = isNum(d.level) ? d.level : 1;
   const items = Array.isArray(d.inventory.items) ? d.inventory.items : [];
 
-  const draft = {
+  const stats = parseStats({
+    name: c.name,
+    hp: c.hp,
+    mp: c.mp,
+    atk: c.atk,
+    defense: c.defense,
+    hpMultiplier: c.hp_multiplier,
+    mpMultiplier: c.mp_multiplier,
+    atkMultiplier: c.atk_multiplier,
+    defenseMultiplier: c.defense_multiplier,
+  });
+  if (!stats) return null;
+
+  return parseCharacter({
     name: d.name,
-    stats: {
-      name: c.name,
-      hp: c.hp,
-      mp: c.mp,
-      atk: c.atk,
-      defense: c.defense,
-      hpMultiplier: c.hp_multiplier,
-      mpMultiplier: c.mp_multiplier,
-      atkMultiplier: c.atk_multiplier,
-      defenseMultiplier: c.defense_multiplier,
-    },
+    stats,
     weapon: d.weapon,
-    inventory: items.map((i: unknown) =>
-      isObject(i) ? { name: i.name, description: i.description, type: i.item_type, effect: i.effect } : null,
-    ),
+    inventory: items.map((i: unknown) => (isObject(i) ? { name: i.name, type: i.item_type, effect: i.effect } : null)),
     level,
-    hp: 0,
-    mp: 0,
+    hp: isNum(d.hp) ? d.hp : maxHp(stats, level),
+    mp: isNum(d.mp) ? d.mp : maxMp(stats, level),
     xp: isNum(d.xp) ? d.xp : 0,
     gold: isNum(d.gold) ? d.gold : 0,
     defeatedEnemies: Array.isArray(d.defeated_enemies) ? d.defeated_enemies : [],
-  };
-  const stats = parseStats(draft.stats);
-  if (!stats) return null;
-  draft.hp = isNum(d.hp) ? d.hp : maxHp(stats, level);
-  draft.mp = isNum(d.mp) ? d.mp : maxMp(stats, level);
-  return parseCharacter(draft);
+  });
 }
