@@ -1,7 +1,15 @@
+import type { RichLine } from "../../lib/utils";
 import type { Option, ScreenView } from "../../views";
 
 export interface ScreenPanelProps {
   view: ScreenView;
+  /** The screen text with typewriter ids; `reveal` says how much of each line is shown (null = not yet). */
+  lines: (RichLine & { id: number })[];
+  reveal: (line: RichLine & { id: number }) => string | null;
+  /** Options appear once the text is fully typed. */
+  showOptions: boolean;
+  /** Click on the panel while typing shows everything. */
+  onSkip?: () => void;
   /** Highlighted option (keyboard cursor). */
   selected: number;
   onChoose: (option: Option) => void;
