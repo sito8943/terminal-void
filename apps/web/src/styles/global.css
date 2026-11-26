@@ -28,6 +28,12 @@
   color-scheme: dark;
 }
 
+/* Thin, dim scrollbars for the history and long panels (scrollbar-width is not inherited). */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-dim) transparent;
+}
+
 body {
   @apply m-0 bg-bg font-mono text-fg;
 }
