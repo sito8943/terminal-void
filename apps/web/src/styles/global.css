@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+/* Departure Mono (SIL OFL, public/fonts). Preloaded in index.html; block = never paint the fallback. */
+@font-face {
+  font-family: "Departure Mono";
+  src: url("/fonts/DepartureMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
 /* Design tokens. Components style themselves with Tailwind utilities built on these. */
 @theme {
   --color-bg: #0b0f0c;
@@ -12,7 +21,7 @@
   --color-story: #8fd3ff;
   /* Dice details (rolls, thresholds), apart from the story text. */
   --color-dice: #c4a7e7;
-  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-mono: "Departure Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
 :root {

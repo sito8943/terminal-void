@@ -66,4 +66,4 @@ Step 0 done (2026-11-19): Python game ported 1:1 (balance included).
 - Text styles: dice details marked in `lang/format` (`mark`/`lead`, private-use markers) and colored `text-dice`;
   narrative message keys (`lib/narrative.ts`) in italics; mechanics upright.
 - Web: `GameProvider` + `useGame`, `SaveManager` (localStorage), one view builder per screen in `views/`,
-  Tailwind v4 with tokens in `styles/global.css`, UI strings in `lang/`. Options = buttons = typed commands.
+  Tailwind v4 with tokens in `styles/global.css`, UI strings in `lang/`. Font: Departure Mono (self-hosted woff2 in `public/fonts`, preloaded, `font-display: block`). Options = buttons = typed commands.
