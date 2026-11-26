@@ -1,7 +1,7 @@
 import { useMemo, useRef } from "react";
 import { CommandPrompt, HistoryLog, ScreenPanel, type HistoryLogLine } from "../../components";
-import { useAutoScroll, useOptionCursor, useTypewriter } from "../../hooks";
-import { renderLine } from "../../lib/utils";
+import { useAutoScroll, useOptionCursor, useScreenSeq, useTypewriter } from "../../hooks";
+import { parseMarked, renderLine } from "../../lib/utils";
 import { useGame, useLocale, useSettings } from "../../providers";
 import type { Option } from "../../views";
 import { hasFinePointer } from "./utils";
@@ -9,7 +9,8 @@ import { hasFinePointer } from "./utils";
 /**
  * History on top (typed out like a slow terminal), then the screen panel and the prompt.
  * Keyboard: ↑/↓ move the highlight, Enter picks it (or runs what was typed).
- * The panel waits until the text is done; any Enter, arrow or click skips the typing.
+ * The panel waits for the history, then types its own text (again whenever it changes), then shows the options.
+ * Any Enter, arrow or click skips all typing.
  */
 export function TerminalLayout() {
   const { view, history, choose, submit } = useGame();
@@ -23,8 +24,28 @@ export function TerminalLayout() {
     [history, t, settings.dice],
   );
   const typewriter = useTypewriter(rendered);
+
+  // Panel text gets new ids whenever the screen or its text changes, so its typewriter starts over.
+  const screenSeq = useScreenSeq(`${view.title}\n${view.lines.join("\n")}`);
+  const panelLines = useMemo(
+    () => (typewriter.done ? view.lines.map((text, i) => ({ id: screenSeq * 1000 + i, ...parseMarked(text) })) : []),
+    [typewriter.done, screenSeq], // screenSeq already tracks the content of view.lines
+  );
+  const panelTyper = useTypewriter(panelLines);
+  const allDone = typewriter.done && panelTyper.done;
+  const skipAll = () => {
+    typewriter.skip();
+    panelTyper.skip();
+  };
+
   const cursor = useOptionCursor(view.options.length, `${view.title}|${view.options.map((o) => o.label).join("|")}`);
-  const bottomRef = useAutoScroll<HTMLDivElement>([history, view.title, typewriter.progress, typewriter.done]);
+  const bottomRef = useAutoScroll<HTMLDivElement>([
+    history,
+    view.title,
+    typewriter.progress,
+    panelTyper.progress,
+    allDone,
+  ]);
 
   const visible: HistoryLogLine[] = rendered.flatMap((l) => {
     const text = typewriter.reveal(l);
@@ -37,8 +58,8 @@ export function TerminalLayout() {
   };
 
   const onSubmit = (text: string) => {
-    if (!typewriter.done) {
-      typewriter.skip();
+    if (!allDone) {
+      skipAll();
       if (text.trim()) submit(text); // fast players never wait
       return;
     }
@@ -47,7 +68,7 @@ export function TerminalLayout() {
     else submit(text);
   };
 
-  const onArrow = (delta: -1 | 1) => (typewriter.done ? cursor.move(delta) : typewriter.skip());
+  const onArrow = (delta: -1 | 1) => (allDone ? cursor.move(delta) : skipAll());
 
   // Clicking anywhere keeps the keyboard working (focus back to the prompt), unless text is being selected.
   // Mouse only: on touch screens it would keep popping up the on-screen keyboard.
@@ -59,7 +80,16 @@ export function TerminalLayout() {
     <main className="mx-auto min-h-dvh max-w-[80ch] p-4" onClick={refocus}>
       <HistoryLog lines={visible} onClick={typewriter.done ? undefined : typewriter.skip} />
       {typewriter.done && (
-        <ScreenPanel view={view} selected={cursor.index} onChoose={chooseAndRefocus} onHover={cursor.select} />
+        <ScreenPanel
+          view={view}
+          lines={panelLines}
+          reveal={panelTyper.reveal}
+          showOptions={panelTyper.done}
+          onSkip={panelTyper.done ? undefined : skipAll}
+          selected={cursor.index}
+          onChoose={chooseAndRefocus}
+          onHover={cursor.select}
+        />
       )}
       <CommandPrompt askName={view.prompt === "name"} onSubmit={onSubmit} onArrow={onArrow} inputRef={inputRef} />
       <div ref={bottomRef} />

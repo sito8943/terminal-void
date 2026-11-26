@@ -1,3 +1,4 @@
 export * from "./useAutoScroll";
 export * from "./useOptionCursor";
+export * from "./useScreenSeq";
 export * from "./useTypewriter";

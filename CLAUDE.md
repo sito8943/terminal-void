@@ -25,6 +25,8 @@ pnpm workspaces · TypeScript strict · Vite + React 19 · vitest. Node 22.
 1.5. Slow print: history types out like the Python `slow_print` (30 ms/char); Enter/click skips.
 1.6. Keyboard: ↑/↓ move the option highlight, Enter picks it; auto-scroll pauses when the reader scrolls up.
 1.7. Damage & healing dice: weapons roll NdS+B (avg ≈ Python flat), crit doubles the weapon roll, potions 4d6+16.
+1.8. Panel slow print: the screen panel types its text after the history (again when it changes), then shows
+     the options; Enter/arrow/click skips history and panel.
 2. Rest: no heal after battle; rolls during and after rest.
 2.5. Camp: make camp → rest as many turns as you dare (ambush risk grows each turn) → break camp.
 2.6. Dice details: every roll carries its thresholds; web shows/hides them per category (settings, all on).
@@ -33,7 +35,7 @@ pnpm workspaces · TypeScript strict · Vite + React 19 · vitest. Node 22.
 5. Remove classes: pick a skill on level up, build your own character.
 6. More weapons. Casters (MP finally used).
 7. ASCII portrait builder for the character; ASCII portraits for monsters.
-8. Settings screen: language (i18n en/es in place), text speed (slow print in place), dice detail toggles
+8. Settings screen: language (i18n en/es in place), text speed incl. instant (slow print in place, `CHAR_DELAY_MS`), dice detail toggles
    per category (`SettingsProvider.setDiceVisible` in place). UI sound (consider `sito-sound-provider` in `../sito-sound-provider`).
 9. Online mode: players in the same scenario can meet.
 10. Android: wrap web build (PWA or WebView like the midterm APK).
@@ -57,6 +59,8 @@ Step 0 done (2026-11-19): Python game ported 1:1 (balance included).
 - Step 1.7 done: `Dice` type (`dice/`), weapons dagger/staff 1d4+1, bow 1d6+1, sword 1d8+1, axe 1d10+2,
   war hammer 2d8+1, unarmed flat 1; potion 4d6+16. Shop compares dice averages. Save v3 (flat numbers migrate
   to current dice). Engine tests use flat bow/potions via `withHero` so older tests stay exact.
+- Step 1.8 done: second `useTypewriter` for `view.lines` in `TerminalLayout`; `useScreenSeq` gives panel lines new ids
+  per screen/text change so typing restarts (battle status retypes each turn, by choice).
 - Steps 2 + 2.5 done: no heal after victory. Phase `camp { turns }`: `makeCamp` → `rest` (d20 watch: ambush on
   ≤ 3 + turns, cap 10 → surprise battle, camp lost; 20 full HP; else heal (level+3)d8) → `breakCamp`. Items usable
   in camp; explore/shop are not. Defeat: full heal but lose half the gold (`DEFEAT_GOLD_LOSS`).
