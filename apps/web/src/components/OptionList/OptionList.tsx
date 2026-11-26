@@ -1,8 +1,16 @@
+import { useEffect, useRef } from "react";
 import type { OptionListProps } from "./types";
 
 export function OptionList({ options, selected, onChoose, onHover }: OptionListProps) {
+  const listRef = useRef<HTMLOListElement>(null);
+
+  // Long panels scroll on their own: keep the highlighted option in view while moving with the arrows.
+  useEffect(() => {
+    listRef.current?.children[selected]?.scrollIntoView({ block: "nearest" });
+  }, [selected]);
+
   return (
-    <ol className="mt-2 list-none p-0">
+    <ol ref={listRef} className="mt-2 list-none p-0">
       {options.map((option, i) => {
         const active = i === selected;
         return (

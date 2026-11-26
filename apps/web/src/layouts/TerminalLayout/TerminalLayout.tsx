@@ -7,7 +7,8 @@ import type { Option } from "../../views";
 import { hasFinePointer } from "./utils";
 
 /**
- * History on top (typed out like a slow terminal), then the screen panel and the prompt.
+ * History on top in its own scroll box (typed out like a slow terminal); the screen panel and the prompt stay
+ * pinned at the bottom, so the current screen never leaves the view.
  * Keyboard: ↑/↓ move the highlight, Enter picks it (or runs what was typed).
  * The panel waits for the history, then types its own text (again whenever it changes), then shows the options.
  * Any Enter, arrow or click skips all typing.
@@ -39,7 +40,7 @@ export function TerminalLayout() {
   };
 
   const cursor = useOptionCursor(view.options.length, `${view.title}|${view.options.map((o) => o.label).join("|")}`);
-  const bottomRef = useAutoScroll<HTMLDivElement>([
+  const historyRef = useAutoScroll<HTMLDivElement>([
     history,
     view.title,
     typewriter.progress,
@@ -77,22 +78,25 @@ export function TerminalLayout() {
   };
 
   return (
-    <main className="mx-auto min-h-dvh max-w-[80ch] p-4" onClick={refocus}>
-      <HistoryLog lines={visible} onClick={typewriter.done ? undefined : typewriter.skip} />
-      {typewriter.done && (
-        <ScreenPanel
-          view={view}
-          lines={panelLines}
-          reveal={panelTyper.reveal}
-          showOptions={panelTyper.done}
-          onSkip={panelTyper.done ? undefined : skipAll}
-          selected={cursor.index}
-          onChoose={chooseAndRefocus}
-          onHover={cursor.select}
-        />
-      )}
-      <CommandPrompt askName={view.prompt === "name"} onSubmit={onSubmit} onArrow={onArrow} inputRef={inputRef} />
-      <div ref={bottomRef} />
+    <main className="mx-auto flex h-dvh max-w-[80ch] flex-col px-4 pt-4" onClick={refocus}>
+      <div ref={historyRef} className="min-h-0 flex-1 overflow-y-auto">
+        <HistoryLog lines={visible} onClick={typewriter.done ? undefined : typewriter.skip} />
+      </div>
+      <div className="shrink-0 pb-4">
+        {typewriter.done && (
+          <ScreenPanel
+            view={view}
+            lines={panelLines}
+            reveal={panelTyper.reveal}
+            showOptions={panelTyper.done}
+            onSkip={panelTyper.done ? undefined : skipAll}
+            selected={cursor.index}
+            onChoose={chooseAndRefocus}
+            onHover={cursor.select}
+          />
+        )}
+        <CommandPrompt askName={view.prompt === "name"} onSubmit={onSubmit} onArrow={onArrow} inputRef={inputRef} />
+      </div>
     </main>
   );
 }

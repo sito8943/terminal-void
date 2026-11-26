@@ -27,6 +27,7 @@ pnpm workspaces · TypeScript strict · Vite + React 19 · vitest. Node 22.
 1.7. Damage & healing dice: weapons roll NdS+B (avg ≈ Python flat), crit doubles the weapon roll, potions 4d6+16.
 1.8. Panel slow print: the screen panel types its text after the history (again when it changes), then shows
      the options; Enter/arrow/click skips history and panel.
+1.9. Pinned panel: screen panel + prompt pinned at the bottom; history scrolls in its own box above.
 2. Rest: no heal after battle; rolls during and after rest.
 2.5. Camp: make camp → rest as many turns as you dare (ambush risk grows each turn) → break camp.
 2.6. Dice details: every roll carries its thresholds; web shows/hides them per category (settings, all on).
@@ -61,6 +62,8 @@ Step 0 done (2026-11-19): Python game ported 1:1 (balance included).
   to current dice). Engine tests use flat bow/potions via `withHero` so older tests stay exact.
 - Step 1.8 done: second `useTypewriter` for `view.lines` in `TerminalLayout`; `useScreenSeq` gives panel lines new ids
   per screen/text change so typing restarts (battle status retypes each turn, by choice).
+- Step 1.9 done: `TerminalLayout` is `h-dvh` flex; history box `overflow-y-auto` (`useAutoScroll` follows that box),
+  panel + prompt `shrink-0`; panel capped at `50dvh` with its own scroll, highlighted option kept in view.
 - Steps 2 + 2.5 done: no heal after victory. Phase `camp { turns }`: `makeCamp` → `rest` (d20 watch: ambush on
   ≤ 3 + turns, cap 10 → surprise battle, camp lost; 20 full HP; else heal (level+3)d8) → `breakCamp`. Items usable
   in camp; explore/shop are not. Defeat: full heal but lose half the gold (`DEFEAT_GOLD_LOSS`).
