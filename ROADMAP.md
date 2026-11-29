@@ -5,17 +5,17 @@ Moved out of CLAUDE.md to save tokens. Read when planning a step or checking wha
 ## Roadmap (in order)
 
 0. Port the current Python game to the engine (character, enemies, combat, explore, level up, save).
-0.5. i18n: engine emits message keys + content ids; web translates (en, es).
+   0.5. i18n: engine emits message keys + content ids; web translates (en, es).
 1. Dice 🎲 for explore (treasure / combat / surprise attack), attack, dodge, miss, turn order.
-1.5. Slow print: history types out like the Python `slow_print` (30 ms/char); Enter/click skips.
-1.6. Keyboard: ↑/↓ move the option highlight, Enter picks it; auto-scroll pauses when the reader scrolls up.
-1.7. Damage & healing dice: weapons roll NdS+B (avg ≈ Python flat), crit doubles the weapon roll, potions 4d6+16.
-1.8. Panel slow print: the screen panel types its text after the history (again when it changes), then shows
-     the options; Enter/arrow/click skips history and panel.
-1.9. Pinned panel: screen panel + prompt pinned at the bottom; history scrolls in its own box above.
+   1.5. Slow print: history types out like the Python `slow_print` (30 ms/char); Enter/click skips.
+   1.6. Keyboard: ↑/↓ move the option highlight, Enter picks it; auto-scroll pauses when the reader scrolls up.
+   1.7. Damage & healing dice: weapons roll NdS+B (avg ≈ Python flat), crit doubles the weapon roll, potions 4d6+16.
+   1.8. Panel slow print: the screen panel types its text after the history (again when it changes), then shows
+   the options; Enter/arrow/click skips history and panel.
+   1.9. Pinned panel: screen panel + prompt pinned at the bottom; history scrolls in its own box above.
 2. Rest: no heal after battle; rolls during and after rest.
-2.5. Camp: make camp → rest as many turns as you dare (ambush risk grows each turn) → break camp.
-2.6. Dice details: every roll carries its thresholds; web shows/hides them per category (settings, all on).
+   2.5. Camp: make camp → rest as many turns as you dare (ambush risk grows each turn) → break camp.
+   2.6. Dice details: every roll carries its thresholds; web shows/hides them per category (settings, all on).
 3. Areas → scenarios → rooms; player picks where to walk from the scenario's options.
 4. Monster groups, mixed types.
 5. Remove classes: pick a skill on level up, build your own character.

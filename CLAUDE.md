@@ -4,9 +4,11 @@ TS port + continuation of the Python midterm RPG
 (`~/Documents/HSCode/HS Ecole/Introduction to Python 2/midterm`). Read it for mechanics/balance before porting.
 
 ## Stack
+
 - pnpm 10.12 workspaces, Node ^22.13, TypeScript strict, Vite + React 19, Tailwind v4, vitest 4.
 
 ## Commands
+
 - `pnpm install` · `pnpm dev` (web, :5173) · `pnpm build` · `pnpm typecheck`
 - All tests: `pnpm test 2>&1 | tail -40`
 - Engine only: `pnpm --filter @terminal-void/engine exec vitest run --reporter=dot`
@@ -14,12 +16,14 @@ TS port + continuation of the Python midterm RPG
 - Prettier config in `.prettierrc` (semi, double quotes, trailing commas "all"); not a devDependency, do not install.
 
 ## Structure
+
 - `packages/engine`: pure game logic, one folder per domain (`character`, `game`, `explore`, `battle`, `inventory`, `shop`, `save`, `step`, `dice`…); balance in `src/data`; public API via `index.ts` only.
 - `apps/web`: Vite/React UI. `GameProvider`+`useGame`, `SaveManager`, one view builder per screen in `views/`, strings in `lang/` (en, es), tokens in `styles/global.css`.
 - `apps/server`: online server (reuses engine, authoritative). Build last.
 - `ARCHITECTURE_RULES.md` (root) is the full rulebook.
 
 ## Hard rules (non-negotiable)
+
 - Read `ARCHITECTURE_RULES.md` before any code change (adapted from `../../apps/ARCHITECTURE_RULES.md`); document exceptions in commit/PR notes.
 - `packages/engine` is pure: no DOM, no `console`, no `Math.random`, no timers, no fetch, no `Date`.
 - Single entry: `step(state, action, rng) → { state, messages }`. Immutable state. RNG injected (seedable → testable, replayable, server-authoritative later).
@@ -31,6 +35,7 @@ TS port + continuation of the Python midterm RPG
 - New UI motion respects prefers-reduced-motion.
 
 ## On-demand docs
+
 - `ARCHITECTURE_RULES.md`: before any code change (sections 4-11 cover web state, styling, folders, screens, i18n).
 - `ROADMAP.md`: roadmap steps (0-10) and per-step status/design details; read when planning or touching a feature's mechanics (dice, camp, rest, settings, typewriter).
 - `README.md`: setup only.
