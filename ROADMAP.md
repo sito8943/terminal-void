@@ -1,0 +1,61 @@
+# Terminal Void — roadmap and status
+
+Moved out of CLAUDE.md to save tokens. Read when planning a step or checking what is already built.
+
+## Roadmap (in order)
+
+0. Port the current Python game to the engine (character, enemies, combat, explore, level up, save).
+0.5. i18n: engine emits message keys + content ids; web translates (en, es).
+1. Dice 🎲 for explore (treasure / combat / surprise attack), attack, dodge, miss, turn order.
+1.5. Slow print: history types out like the Python `slow_print` (30 ms/char); Enter/click skips.
+1.6. Keyboard: ↑/↓ move the option highlight, Enter picks it; auto-scroll pauses when the reader scrolls up.
+1.7. Damage & healing dice: weapons roll NdS+B (avg ≈ Python flat), crit doubles the weapon roll, potions 4d6+16.
+1.8. Panel slow print: the screen panel types its text after the history (again when it changes), then shows
+     the options; Enter/arrow/click skips history and panel.
+1.9. Pinned panel: screen panel + prompt pinned at the bottom; history scrolls in its own box above.
+2. Rest: no heal after battle; rolls during and after rest.
+2.5. Camp: make camp → rest as many turns as you dare (ambush risk grows each turn) → break camp.
+2.6. Dice details: every roll carries its thresholds; web shows/hides them per category (settings, all on).
+3. Areas → scenarios → rooms; player picks where to walk from the scenario's options.
+4. Monster groups, mixed types.
+5. Remove classes: pick a skill on level up, build your own character.
+6. More weapons. Casters (MP finally used).
+7. ASCII portrait builder for the character; ASCII portraits for monsters.
+8. Settings screen: language (i18n en/es in place), text speed incl. instant (slow print in place, `CHAR_DELAY_MS`), dice detail toggles
+   per category (`SettingsProvider.setDiceVisible` in place). UI sound (consider `sito-sound-provider` in `../sito-sound-provider`).
+9. Online mode: players in the same scenario can meet.
+10. Android: wrap web build (PWA or WebView like the midterm APK).
+
+## Status
+
+Step 0 done (2026-11-19): Python game ported 1:1 (balance included).
+
+- Engine: one folder per domain (`character`, `game`, `explore`, `battle`, `inventory`, `shop`, `save`, `step`…),
+  balance in `src/data`. Save = own JSON v1 + imports Python `game_data.json`. 49 tests.
+- Not ported: D&D 5e API monsters (engine can't fetch; prefab enemies only), "Exit" option.
+- Step 0.5 done: engine has no text (keys + ids, save v2 migrates v1/Python), web `lang/en` + `lang/es`,
+  `LocaleProvider` picks the browser language. Names accept any Unicode letter.
+- Step 1 done: d20 explore table (surprise 1 / battle 2–13 / nothing 14–18 / treasure 19–20), treasure 3d6+2,
+  initiative d20 each (tie → hero), attack d20 (1 miss, 20 crit ×2), dodge d20+DEF ≥ 20 (DEF finally matters),
+  flee d20 ≥ 11. Tunables in `engine/src/data/constants.ts`. Wolf got harder (rogue L1 ~37% win, attack-only).
+- Step 1.5 done: `useTypewriter` reveals new history lines; screen panel waits for the text; Enter skips and still
+  runs a typed command; respects prefers-reduced-motion. Web has vitest for pure UI utils.
+- Step 1.6 done: `useOptionCursor` (highlight resets per screen), Enter on empty prompt picks it, typed text
+  still wins; `useAutoScroll` only follows while near the bottom; click refocuses the prompt (mouse only).
+- Step 1.7 done: `Dice` type (`dice/`), weapons dagger/staff 1d4+1, bow 1d6+1, sword 1d8+1, axe 1d10+2,
+  war hammer 2d8+1, unarmed flat 1; potion 4d6+16. Shop compares dice averages. Save v3 (flat numbers migrate
+  to current dice). Engine tests use flat bow/potions via `withHero` so older tests stay exact.
+- Step 1.8 done: second `useTypewriter` for `view.lines` in `TerminalLayout`; `useScreenSeq` gives panel lines new ids
+  per screen/text change so typing restarts (battle status retypes each turn, by choice).
+- Step 1.9 done: `TerminalLayout` is `h-dvh` flex; history box `overflow-y-auto` (`useAutoScroll` follows that box),
+  panel + prompt `shrink-0`; panel capped at `50dvh` with its own scroll, highlighted option kept in view.
+- Steps 2 + 2.5 done: no heal after victory. Phase `camp { turns }`: `makeCamp` → `rest` (d20 watch: ambush on
+  ≤ 3 + turns, cap 10 → surprise battle, camp lost; 20 full HP; else heal (level+3)d8) → `breakCamp`. Items usable
+  in camp; explore/shop are not. Defeat: full heal but lose half the gold (`DEFEAT_GOLD_LOSS`).
+- Step 2.6 done: messages carry thresholds (attack fumble/crit, dodge roll+DEF vs target, flee target, explore
+  table, watch ambush/perfect, treasure dice). Web: `lang/<code>/dice.ts` fragments + `lead()`; `SettingsProvider`
+  (+ `SettingsManager`, localStorage `terminal-void:settings`) holds `dice` visibility for 9 categories.
+- Text styles: dice details marked in `lang/format` (`mark`/`lead`, private-use markers) and colored `text-dice`;
+  narrative message keys (`lib/narrative.ts`) in italics; mechanics upright.
+- Web: `GameProvider` + `useGame`, `SaveManager` (localStorage), one view builder per screen in `views/`,
+  Tailwind v4 with tokens in `styles/global.css`, UI strings in `lang/`. Font: Departure Mono (self-hosted woff2 in `public/fonts`, preloaded, `font-display: block`). Options = buttons = typed commands.
