@@ -10,7 +10,7 @@ import { fromPythonSave, isObject, parseCharacter, parseLog } from "./utils";
 
 export function serialize(state: GameState): string {
   if (!state.character) throw new Error("Nothing to save: no character.");
-  const save: SaveFile = { version: SAVE_VERSION, character: state.character, room: state.room, log: state.log };
+  const save: SaveFile = { version: SAVE_VERSION, character: state.character, room: state.room, respawn: state.respawn, log: state.log };
   return JSON.stringify(save);
 }
 
@@ -34,5 +34,6 @@ export function deserialize(text: string): GameState | null {
   const log = data.version === 1 ? [] : parseLog(data.log);
   // Before v4 there were no rooms; an unknown room (removed from the map) also starts over.
   const room = isRoomKey(data.room) ? data.room : START_ROOM;
-  return { character, phase: { kind: "explore" }, room, log };
+  const respawn = isRoomKey(data.respawn) ? data.respawn : START_ROOM;
+  return { character, phase: { kind: "explore" }, room, respawn, log };
 }

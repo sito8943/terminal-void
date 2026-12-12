@@ -97,7 +97,8 @@ export interface MessageParams {
   "battle.rewards": { xp: number; gold: number };
   "battle.levelUp": { level: number };
   "battle.defeat.1": { enemy: Name };
-  "battle.defeat.2": None;
+  /** `room`: where the hero wakes up (respawn point). */
+  "battle.defeat.2": { room: Name };
   "battle.goldLost": { gold: number; total: number };
 
   // battle log only

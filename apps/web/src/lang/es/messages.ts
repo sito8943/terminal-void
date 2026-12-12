@@ -59,7 +59,7 @@ export const messages: MessageTexts = {
   "battle.rewards": ({ xp, gold }) => `Ganas ${xp} XP y ${gold} de oro.`,
   "battle.levelUp": ({ level }) => `¡Subes de nivel! Ahora eres nivel ${level}.`,
   "battle.defeat.1": ({ enemy }) => `${enemy} era demasiado fuerte...`,
-  "battle.defeat.2": () => "Despiertas al borde del vacío, totalmente curado.",
+  "battle.defeat.2": ({ room }) => `Despiertas en ${room}, totalmente curado.`,
   "battle.goldLost": ({ gold, total }) => `Tu bolsa pesa menos: has perdido ${gold} de oro. Total: ${total}`,
 
   "log.started": ({ hero, enemy, level }) => `Combate: ${hero} contra ${enemy} (nivel ${level})`,

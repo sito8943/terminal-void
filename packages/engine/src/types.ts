@@ -75,6 +75,8 @@ export interface GameState {
   phase: Phase;
   /** Room the hero stands in. */
   room: RoomKey;
+  /** Where the hero wakes up after a defeat: the last room where they made camp, else START_ROOM. */
+  respawn: RoomKey;
   /** Battle log, oldest first, capped at LOG_LIMIT entries. */
   log: Message[];
 }

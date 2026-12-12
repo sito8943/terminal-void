@@ -43,5 +43,5 @@ export const ROOMS: Record<RoomKey, RoomData> = {
   root_altar: { scenario: "null_cathedral", exits: ["daemon_crypt"] },
 };
 
-/** Where new heroes start and defeated heroes wake up. */
+/** Where new heroes start, and where defeated heroes wake up until they make camp somewhere. */
 export const START_ROOM: RoomKey = "edge_of_void";

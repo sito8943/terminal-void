@@ -105,6 +105,7 @@ describe("battle: outcomes", () => {
     const { state, messages } = step(far, { type: "attack" }, hits());
     expect(state.phase.kind).toBe("explore");
     expect(state.room).toBe("edge_of_void");
+    expect(messages.at(-2)?.params).toEqual({ room: { ref: "room", id: "edge_of_void" } });
     expect(state.character?.hp).toBe(80);
     expect(state.character?.gold).toBe(13);
     expect(messages.slice(-2).map((m) => m.key)).toEqual(["battle.defeat.2", "battle.goldLost"]);
@@ -155,6 +156,14 @@ describe("battle: flee", () => {
     expect(messages.map((m) => m.key)).toEqual(["battle.hit", "battle.flee.1", "battle.flee.2"]);
     expect(state.phase.kind).toBe("explore");
     expect(state.character?.hp).toBe(75);
+  });
+
+  it("defeat: wakes up in the room of the last camp", () => {
+    const s0 = { ...inBattle("orc", { hp: 1 }), room: "null_nave" as const, respawn: "cache_shrine" as const };
+    const { state, messages } = step(s0, { type: "attack" }, hits());
+    expect(state.room).toBe("cache_shrine");
+    expect(state.respawn).toBe("cache_shrine");
+    expect(messages.at(-1)).toMatchObject({ key: "battle.defeat.2", params: { room: { ref: "room", id: "cache_shrine" } } });
   });
 
   it("blocks non-battle actions mid-battle", () => {

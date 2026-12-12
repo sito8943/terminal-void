@@ -7,5 +7,6 @@ export interface SaveFile {
   version: 4;
   character: Character;
   room: RoomKey;
+  respawn: RoomKey;
   log: Message[];
 }
