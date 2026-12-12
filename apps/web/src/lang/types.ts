@@ -1,4 +1,14 @@
-import type { ClassKey, EnemyKey, ItemKey, MessageKey, MessageParams, WeaponKey } from "@terminal-void/engine";
+import type {
+  AreaKey,
+  ClassKey,
+  EnemyKey,
+  ItemKey,
+  MessageKey,
+  MessageParams,
+  RoomKey,
+  ScenarioKey,
+  WeaponKey,
+} from "@terminal-void/engine";
 import type { DiceVisibility } from "../lib/settings";
 
 export type LangCode = "en" | "es";
@@ -29,6 +39,9 @@ export interface ContentTexts {
   weapons: Record<WeaponKey, string>;
   items: Record<ItemKey, { name: string; description: string }>;
   classes: Record<ClassKey, string>;
+  areas: Record<AreaKey, string>;
+  scenarios: Record<ScenarioKey, string>;
+  rooms: Record<RoomKey, { name: string; description: string }>;
 }
 
 /** UI-only feedback lines kept in the history (re-translated if the language changes). */
@@ -49,7 +62,7 @@ export interface UiTexts {
     string
   >;
   options: Record<
-    | "continueGame" | "startGame" | "newGame" | "confirmYes" | "confirmNo" | "back" | "explore"
+    | "continueGame" | "startGame" | "newGame" | "confirmYes" | "confirmNo" | "back"
     | "makeCamp" | "breakCamp" | "rest" | "character" | "inventory" | "shop" | "log" | "save" | "mainMenu" | "attack" | "usePotion" | "flee",
     string
   >;
@@ -60,8 +73,12 @@ export interface UiTexts {
     classStory: string[];
     bagEmpty: string;
     logEmpty: string;
+    /** Exit option: walk to a neighbouring room. */
+    walkTo: (room: string) => string;
   };
   sheet: {
+    /** Where the hero is: "Boot Sector · Cold Start". */
+    location: (area: string, scenario: string) => string;
     character: (name: string, level: number) => string;
     class: (name: string) => string;
     hp: (hp: number, max: number) => string;

@@ -13,4 +13,43 @@ export const content: ContentTexts = {
   },
   items: { potion: { name: "Potion", description: "Restores 4d6+16 HP." } },
   classes: { warrior: "Warrior", hunter: "Hunter", rogue: "Rogue" },
+  areas: { boot_sector: "Boot Sector", deep_net: "Deep Net" },
+  scenarios: {
+    cold_start: "Cold Start",
+    memory_banks: "Memory Banks",
+    dead_links: "Dead Links",
+    null_cathedral: "Null Cathedral",
+  },
+  rooms: {
+    edge_of_void: {
+      name: "Edge of the Void",
+      description: "A cursor blinks over nothing. This is where every hero wakes up.",
+    },
+    prompt_plaza: {
+      name: "Prompt Plaza",
+      description: "An empty square of green glyphs, waiting for a command that never comes.",
+    },
+    bios_hall: { name: "BIOS Hall", description: "Ancient settings carved in stone. Nobody remembers the password." },
+    stack_ruins: { name: "Stack Ruins", description: "Frames piled on frames. The top one creaks when you step on it." },
+    heap_wastes: { name: "Heap Wastes", description: "Lost allocations drift like dunes. Nothing here was ever freed." },
+    cache_shrine: {
+      name: "Cache Shrine",
+      description: "Warm light. Everything feels familiar, as if you had been here before.",
+    },
+    broken_bridge: {
+      name: "Broken Bridge",
+      description: "A sign hangs from the rails: 404. The other side is still there. Mostly.",
+    },
+    link_rot_marsh: { name: "Link-Rot Marsh", description: "Dead hyperlinks rot in the water, still underlined." },
+    echo_server: { name: "Echo Server", description: "Whatever you say comes back. Sometimes before you say it." },
+    null_nave: { name: "Null Nave", description: "Pews of nothing face an altar of nothing. The silence has weight." },
+    daemon_crypt: {
+      name: "Daemon Crypt",
+      description: "Old processes sleep here. Some of them still listen on their ports.",
+    },
+    root_altar: {
+      name: "Root Altar",
+      description: "A single prompt glows in the dark: #. Whoever stands here can do anything.",
+    },
+  },
 };

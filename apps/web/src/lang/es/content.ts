@@ -12,5 +12,47 @@ export const content: ContentTexts = {
     war_hammer: "Martillo de guerra",
   },
   items: { potion: { name: "Poción", description: "Restaura 4d6+16 PV." } },
+  areas: { boot_sector: "Sector de Arranque", deep_net: "Red Profunda" },
+  scenarios: {
+    cold_start: "Arranque en Frío",
+    memory_banks: "Bancos de Memoria",
+    dead_links: "Enlaces Muertos",
+    null_cathedral: "Catedral Nula",
+  },
+  rooms: {
+    edge_of_void: {
+      name: "Borde del Vacío",
+      description: "Un cursor parpadea sobre la nada. Aquí despierta cada héroe.",
+    },
+    prompt_plaza: {
+      name: "Plaza del Prompt",
+      description: "Una plaza vacía de glifos verdes que espera un comando que nunca llega.",
+    },
+    bios_hall: { name: "Salón de la BIOS", description: "Ajustes antiguos tallados en piedra. Nadie recuerda la contraseña." },
+    stack_ruins: { name: "Ruinas de la Pila", description: "Marcos apilados sobre marcos. El de arriba cruje cuando lo pisas." },
+    heap_wastes: { name: "Páramo del Heap", description: "Asignaciones perdidas se mueven como dunas. Aquí nada se liberó jamás." },
+    cache_shrine: {
+      name: "Santuario de Caché",
+      description: "Luz tibia. Todo resulta familiar, como si ya hubieras estado aquí.",
+    },
+    broken_bridge: {
+      name: "Puente Roto",
+      description: "Un cartel cuelga de la baranda: 404. El otro lado sigue ahí. Casi entero.",
+    },
+    link_rot_marsh: {
+      name: "Ciénaga de Enlaces Podridos",
+      description: "Hipervínculos muertos se pudren en el agua, todavía subrayados.",
+    },
+    echo_server: { name: "Servidor de Eco", description: "Todo lo que dices vuelve. A veces antes de que lo digas." },
+    null_nave: { name: "Nave Nula", description: "Bancos de nada miran a un altar de nada. El silencio pesa." },
+    daemon_crypt: {
+      name: "Cripta de los Daemons",
+      description: "Procesos viejos duermen aquí. Algunos aún escuchan en sus puertos.",
+    },
+    root_altar: {
+      name: "Altar de Root",
+      description: "Un único prompt brilla en la oscuridad: #. Quien llegue aquí puede hacerlo todo.",
+    },
+  },
   classes: { warrior: "Guerrero", hunter: "Cazador", rogue: "Pícaro" },
 };

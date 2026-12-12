@@ -20,6 +20,11 @@ export const messages: MessageTexts = {
   "error.notCamping": () => "You need to set up camp first.",
   "error.notForSale": () => "The shop doesn't sell that to you.",
   "error.notEnoughGold": ({ price }) => `Not enough gold. You need ${price} gold.`,
+  "error.noExit": () => "You can't walk there from here.",
+
+  "move.area": ({ area }) => `=== ${area} ===`,
+  "move.scenario": ({ scenario }) => `--- ${scenario} ---`,
+  "move.room": ({ room }) => `You arrive at ${room}.`,
 
   "explore.roll": (p, show) => (show.explore ? mark(dice.explore(p)) : ""),
   "explore.surprise.1": () => "Something leaps at you from the dark!",
