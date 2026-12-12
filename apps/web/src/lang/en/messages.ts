@@ -20,6 +20,11 @@ export const messages: MessageTexts = {
   "error.notCamping": () => "You need to set up camp first.",
   "error.notForSale": () => "The shop doesn't sell that to you.",
   "error.notEnoughGold": ({ price }) => `Not enough gold. You need ${price} gold.`,
+  "error.noExit": () => "You can't walk there from here.",
+
+  "move.area": ({ area }) => `=== ${area} ===`,
+  "move.scenario": ({ scenario }) => `--- ${scenario} ---`,
+  "move.room": ({ room }) => `You arrive at ${room}.`,
 
   "explore.roll": (p, show) => (show.explore ? mark(dice.explore(p)) : ""),
   "explore.surprise.1": () => "Something leaps at you from the dark!",
@@ -54,7 +59,7 @@ export const messages: MessageTexts = {
   "battle.rewards": ({ xp, gold }) => `You gain ${xp} XP and ${gold} gold.`,
   "battle.levelUp": ({ level }) => `Level up! You are now level ${level}!`,
   "battle.defeat.1": ({ enemy }) => `${enemy} was too strong...`,
-  "battle.defeat.2": () => "You wake up at the edge of the void, fully healed.",
+  "battle.defeat.2": ({ room }) => `You wake up at ${room}, fully healed.`,
   "battle.goldLost": ({ gold, total }) => `Your purse feels lighter: you lost ${gold} gold. Total: ${total}`,
 
   "log.started": ({ hero, enemy, level }) => `Battle started: ${hero} vs ${enemy} (level ${level})`,

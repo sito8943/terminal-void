@@ -8,6 +8,7 @@ export * from "./dice";
 export * from "./data";
 export * from "./character";
 export * from "./game";
+export * from "./world";
 export * from "./explore";
 export * from "./camp";
 export * from "./shop";

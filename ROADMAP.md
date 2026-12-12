@@ -55,6 +55,11 @@ Step 0 done (2026-11-19): Python game ported 1:1 (balance included).
 - Step 2.6 done: messages carry thresholds (attack fumble/crit, dodge roll+DEF vs target, flee target, explore
   table, watch ambush/perfect, treasure dice). Web: `lang/<code>/dice.ts` fragments + `lead()`; `SettingsProvider`
   (+ `SettingsManager`, localStorage `terminal-void:settings`) holds `dice` visibility for 9 categories.
+- Step 3 done (2026-12-12): map in `engine/src/data/world.ts` (2 areas → 4 scenarios → 12 rooms, exits both ways,
+  tested). `explore` action replaced by `move { to }`: walk through an exit, the explore d20 rolls on entering.
+  `GameState.room`; headings on entering a new area/scenario; defeat wakes up at `GameState.respawn` (room of the last
+  `makeCamp`, else `START_ROOM`); save v4 keeps room + respawn (older saves → start room). Enemies/treasure still global. Web: game menu = current room (name, area ·
+  scenario, description, "Walk to …" exits first); names/descriptions in `lang/<code>/content.ts`.
 - Text styles: dice details marked in `lang/format` (`mark`/`lead`, private-use markers) and colored `text-dice`;
   narrative message keys (`lib/narrative.ts`) in italics; mechanics upright.
 - Web: `GameProvider` + `useGame`, `SaveManager` (localStorage), one view builder per screen in `views/`,

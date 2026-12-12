@@ -27,6 +27,17 @@ describe("save", () => {
     expect(deserialize(serialize(state))).toEqual(state);
   });
 
+  it("round-trips the room", () => {
+    const state = { ...createGame(), character: createCharacter("Sito", "rogue"), room: "daemon_crypt" as const, respawn: "null_nave" as const };
+    expect(deserialize(serialize(state))).toMatchObject({ room: "daemon_crypt", respawn: "null_nave" });
+  });
+
+  it("older saves and unknown rooms start at the start room", () => {
+    const save = JSON.parse(serialize({ ...createGame(), character: createCharacter("Sito", "rogue"), room: "daemon_crypt" }));
+    expect(deserialize(JSON.stringify({ ...save, version: 3, room: undefined, respawn: undefined }))).toMatchObject({ room: "edge_of_void", respawn: "edge_of_void" });
+    expect(deserialize(JSON.stringify({ ...save, room: "moon_base", respawn: "moon_base" }))).toMatchObject({ room: "edge_of_void", respawn: "edge_of_void" });
+  });
+
   it("loads in explore phase even if saved mid-battle", () => {
     const state = { ...createGame(), character: createCharacter("Sito", "rogue") };
     expect(deserialize(serialize(state))?.phase).toEqual({ kind: "explore" });

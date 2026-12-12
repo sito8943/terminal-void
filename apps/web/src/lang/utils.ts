@@ -17,6 +17,12 @@ export function resolveName(t: Locale, name: Name): string {
       return lookup(t.content.classes, name.id);
     case "item":
       return (t.content.items as Record<string, { name: string }>)[name.id]?.name ?? name.id;
+    case "room":
+      return (t.content.rooms as Record<string, { name: string }>)[name.id]?.name ?? name.id;
+    case "area":
+      return lookup(t.content.areas, name.id);
+    case "scenario":
+      return lookup(t.content.scenarios, name.id);
   }
 }
 

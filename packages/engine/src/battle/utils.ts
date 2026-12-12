@@ -2,7 +2,7 @@ import { addDefeated, gainXp, rollDamage, takeDamage } from "../character";
 import { CRIT_MULTIPLIER, CRIT_ROLL, DEFEAT_GOLD_LOSS, DODGE_TARGET, FUMBLE_ROLL } from "../data";
 import { d20, formatDice } from "../dice";
 import { appendLog } from "../log";
-import { line, msg, nameOf } from "../messages";
+import { line, msg, nameOf, ref } from "../messages";
 import type { Rng } from "../rng";
 import { defensePower, maxHp } from "../stats";
 import type { StepResult } from "../step/types";
@@ -129,7 +129,7 @@ export function victory(
   };
 }
 
-/** Wake up fully healed but lose DEFEAT_GOLD_LOSS of the gold, then back to exploring. */
+/** Wake up at the respawn room (last camp, else START_ROOM) fully healed but lose DEFEAT_GOLD_LOSS of the gold, then back to exploring. */
 export function defeat(
   state: GameState,
   c: Character,
@@ -146,12 +146,13 @@ export function defeat(
       ...state,
       character,
       phase: { kind: "explore" },
+      room: state.respawn,
       log: appendLog(log, msg("log.defeat", { hero: c.name, enemy: enemyName, gold: lost })),
     },
     messages: [
       ...messages,
       msg("battle.defeat.1", { enemy: enemyName }, "bad"),
-      line("battle.defeat.2", "bad"),
+      msg("battle.defeat.2", { room: ref("room", state.respawn) }, "bad"),
       ...penalty,
     ],
   };

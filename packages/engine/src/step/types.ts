@@ -1,9 +1,9 @@
-import type { ClassKey, ItemKey, WeaponKey } from "../data";
+import type { ClassKey, ItemKey, RoomKey, WeaponKey } from "../data";
 import type { GameState, Message } from "../types";
 
 export type Action =
   | { type: "newGame"; name: string; classKey: ClassKey }
-  | { type: "explore" }
+  | { type: "move"; to: RoomKey }
   | { type: "makeCamp" }
   | { type: "rest" }
   | { type: "breakCamp" }

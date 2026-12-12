@@ -9,6 +9,7 @@ export const NARRATIVE_KEYS: ReadonlySet<MessageKey> = new Set<MessageKey>([
   "game.waiting",
   "game.carry",
   "game.begins",
+  "move.room",
   "explore.surprise.1",
   "explore.surprise.appears",
   "explore.battle.1",

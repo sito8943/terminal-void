@@ -23,10 +23,16 @@ describe("camp", () => {
     expect(r.messages[0]).toMatchObject({ key: "camp.broken", params: { turns: 2 } });
   });
 
+  it("making camp sets the respawn room; breaking camp keeps it", () => {
+    const made = step({ ...withHero(), room: "heap_wastes" }, { type: "makeCamp" }, never).state;
+    expect(made.respawn).toBe("heap_wastes");
+    expect(step(made, { type: "breakCamp" }, never).state.respawn).toBe("heap_wastes");
+  });
+
   it("only rest, break camp and items while camping", () => {
     const s0 = inCamp();
-    for (const type of ["explore", "makeCamp", "attack"] as const) {
-      const r = step(s0, { type }, never);
+    for (const action of [{ type: "move", to: "prompt_plaza" }, { type: "makeCamp" }, { type: "attack" }] as const) {
+      const r = step(s0, action, never);
       expect(r.state).toBe(s0);
       expect(r.messages[0]?.key).toBe("error.inCamp");
     }

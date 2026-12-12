@@ -2,7 +2,7 @@
 // Routes each action to its domain; domains hold the rules.
 
 import { attack, battlePotion, flee } from "../battle";
-import { explore } from "../explore";
+import { move } from "../explore";
 import { newGame } from "../game";
 import { useItem } from "../inventory";
 import { breakCamp, makeCamp, rest } from "../camp";
@@ -47,8 +47,8 @@ export function step(state: GameState, action: Action, rng: Rng): StepResult {
   }
 
   switch (action.type) {
-    case "explore":
-      return explore(state, c, rng);
+    case "move":
+      return move(state, c, action.to, rng);
     case "makeCamp":
       return makeCamp(state);
     case "useItem":

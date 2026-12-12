@@ -9,9 +9,15 @@ import type { StepResult } from "../step/types";
 import type { Character, GameState } from "../types";
 import { ambushMax } from "./utils";
 
-/** Sets up camp: from now on the hero can rest as many turns as they dare. */
+/**
+ * Sets up camp: from now on the hero can rest as many turns as they dare. The room becomes the
+ * hero's respawn point (where they wake up after a defeat).
+ */
 export function makeCamp(state: GameState): StepResult {
-  return { state: { ...state, phase: { kind: "camp", turns: 0 } }, messages: [line("camp.made", "story")] };
+  return {
+    state: { ...state, phase: { kind: "camp", turns: 0 }, respawn: state.room },
+    messages: [line("camp.made", "story")],
+  };
 }
 
 export function breakCamp(state: GameState, turns: number): StepResult {

@@ -1,12 +1,20 @@
 import { startBattle } from "../battle";
 import { createEnemy } from "../character";
-import { ENEMY_KEYS, TREASURE_DICE } from "../data";
+import { ENEMY_KEYS, ROOMS, TREASURE_DICE, type RoomKey } from "../data";
 import { formatDice, rollDice } from "../dice";
-import { line, msg, ref } from "../messages";
+import { fail, line, msg, ref } from "../messages";
 import { pick, type Rng } from "../rng";
 import type { StepResult } from "../step/types";
 import type { Character, GameState } from "../types";
+import { arrival, isRoomKey } from "../world";
 import { exploreThresholds, rollEvent } from "./utils";
+
+/** Walks through one of the current room's exits; entering the room rolls the explore d20. */
+export function move(state: GameState, c: Character, to: RoomKey, rng: Rng): StepResult {
+  if (!isRoomKey(to) || !ROOMS[state.room].exits.includes(to)) return fail(state, line("error.noExit", "error"));
+  const entered = explore({ ...state, room: to }, c, rng);
+  return { state: entered.state, messages: [...arrival(state.room, to), ...entered.messages] };
+}
 
 /** d20 decides: surprise attack, battle, nothing or treasure. */
 export function explore(state: GameState, c: Character, rng: Rng): StepResult {

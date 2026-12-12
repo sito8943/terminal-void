@@ -21,7 +21,6 @@ export const ui: UiTexts = {
     confirmYes: "Yes, start over",
     confirmNo: "No, go back",
     back: "Back",
-    explore: "Explore",
     rest: "Rest",
     makeCamp: "Make camp",
     breakCamp: "Break camp",
@@ -42,8 +41,10 @@ export const ui: UiTexts = {
     classStory: ["Every hero walks a different path...", "Choose wisely. Your class shapes your journey"],
     bagEmpty: "Your bag is empty.",
     logEmpty: "The log is empty.",
+    walkTo: (room) => `Walk to ${room}`,
   },
   sheet: {
+    location: (area, scenario) => `${area} · ${scenario}`,
     character: (name, level) => `Character: ${name} (level ${level})`,
     class: (name) => `Class: ${name}`,
     hp: (hp, max) => `HP: ${hp}/${max}`,

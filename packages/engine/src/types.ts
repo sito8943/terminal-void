@@ -1,6 +1,7 @@
 // Shared engine types. Everything is plain data (JSON-serializable) and treated as immutable.
 // The engine holds no user-facing text: content has ids, messages have keys (see messages/types.ts).
 
+import type { RoomKey } from "./data/world";
 import type { Message } from "./messages/types";
 
 export type { Message, MessageKey, MessageParams, Name, Ref, RefKind } from "./messages/types";
@@ -72,6 +73,10 @@ export type Phase =
 export interface GameState {
   character: Character | null;
   phase: Phase;
+  /** Room the hero stands in. */
+  room: RoomKey;
+  /** Where the hero wakes up after a defeat: the last room where they made camp, else START_ROOM. */
+  respawn: RoomKey;
   /** Battle log, oldest first, capped at LOG_LIMIT entries. */
   log: Message[];
 }

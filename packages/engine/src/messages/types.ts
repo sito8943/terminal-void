@@ -1,7 +1,7 @@
 import type { Tone } from "../types";
 
 /** Content that the UI translates by id. */
-export type RefKind = "enemy" | "weapon" | "item" | "class";
+export type RefKind = "enemy" | "weapon" | "item" | "class" | "area" | "scenario" | "room";
 
 export interface Ref {
   ref: RefKind;
@@ -56,6 +56,12 @@ export interface MessageParams {
   "error.notCamping": None;
   "error.notForSale": None;
   "error.notEnoughGold": { price: number };
+  "error.noExit": None;
+
+  // moving between rooms (a new area/scenario gets a heading first)
+  "move.area": { area: Name };
+  "move.scenario": { scenario: Name };
+  "move.room": { room: Name };
 
   // explore
   /** d20 against the explore table: 1–surpriseMax ambush, …battleMax battle, …nothingMax nothing, rest treasure. */
@@ -91,7 +97,8 @@ export interface MessageParams {
   "battle.rewards": { xp: number; gold: number };
   "battle.levelUp": { level: number };
   "battle.defeat.1": { enemy: Name };
-  "battle.defeat.2": None;
+  /** `room`: where the hero wakes up (respawn point). */
+  "battle.defeat.2": { room: Name };
   "battle.goldLost": { gold: number; total: number };
 
   // battle log only

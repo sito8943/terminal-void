@@ -36,12 +36,12 @@ export function buildView(t: Locale, game: GameState, screen: Screen, show: Dice
     case SCREENS.log:
       return logView(t, game, show);
     case SCREENS.character:
-      return c ? characterView(t, c) : menuView(t);
+      return c ? characterView(t, c) : menuView(t, game.room);
     case SCREENS.inventory:
-      return c ? inventoryView(t, c) : menuView(t);
+      return c ? inventoryView(t, c) : menuView(t, game.room);
     case SCREENS.shop:
-      return c ? shopView(t, c) : menuView(t);
+      return c ? shopView(t, c) : menuView(t, game.room);
     case SCREENS.menu:
-      return menuView(t);
+      return menuView(t, game.room);
   }
 }
