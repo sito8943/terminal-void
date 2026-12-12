@@ -1,0 +1,47 @@
+// World map: areas → scenarios → rooms. Rooms link through exits, always both ways
+// (checked by tests). Names and descriptions live in the web's lang files.
+
+import type { RoomData, ScenarioData } from "./types";
+
+export const AREA_KEYS = ["boot_sector", "deep_net"] as const;
+export type AreaKey = (typeof AREA_KEYS)[number];
+
+export const SCENARIO_KEYS = ["cold_start", "memory_banks", "dead_links", "null_cathedral"] as const;
+export type ScenarioKey = (typeof SCENARIO_KEYS)[number];
+
+export const ROOM_KEYS = [
+  "edge_of_void", "prompt_plaza", "bios_hall",
+  "stack_ruins", "heap_wastes", "cache_shrine",
+  "broken_bridge", "link_rot_marsh", "echo_server",
+  "null_nave", "daemon_crypt", "root_altar",
+] as const;
+export type RoomKey = (typeof ROOM_KEYS)[number];
+
+export const SCENARIOS: Record<ScenarioKey, ScenarioData> = {
+  cold_start: { area: "boot_sector" },
+  memory_banks: { area: "boot_sector" },
+  dead_links: { area: "deep_net" },
+  null_cathedral: { area: "deep_net" },
+};
+
+export const ROOMS: Record<RoomKey, RoomData> = {
+  // Boot Sector · Cold Start
+  edge_of_void: { scenario: "cold_start", exits: ["prompt_plaza"] },
+  prompt_plaza: { scenario: "cold_start", exits: ["edge_of_void", "bios_hall"] },
+  bios_hall: { scenario: "cold_start", exits: ["prompt_plaza", "stack_ruins"] },
+  // Boot Sector · Memory Banks
+  stack_ruins: { scenario: "memory_banks", exits: ["bios_hall", "heap_wastes"] },
+  heap_wastes: { scenario: "memory_banks", exits: ["stack_ruins", "cache_shrine"] },
+  cache_shrine: { scenario: "memory_banks", exits: ["heap_wastes", "broken_bridge"] },
+  // Deep Net · Dead Links
+  broken_bridge: { scenario: "dead_links", exits: ["cache_shrine", "link_rot_marsh"] },
+  link_rot_marsh: { scenario: "dead_links", exits: ["broken_bridge", "echo_server", "null_nave"] },
+  echo_server: { scenario: "dead_links", exits: ["link_rot_marsh"] },
+  // Deep Net · Null Cathedral
+  null_nave: { scenario: "null_cathedral", exits: ["link_rot_marsh", "daemon_crypt"] },
+  daemon_crypt: { scenario: "null_cathedral", exits: ["null_nave", "root_altar"] },
+  root_altar: { scenario: "null_cathedral", exits: ["daemon_crypt"] },
+};
+
+/** Where new heroes start and defeated heroes wake up. */
+export const START_ROOM: RoomKey = "edge_of_void";

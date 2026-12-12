@@ -1,9 +1,11 @@
+import type { RoomKey } from "../data";
 import type { Character, Message } from "../types";
 
 export type Obj = Record<string, unknown>;
 
 export interface SaveFile {
-  version: 3;
+  version: 4;
   character: Character;
+  room: RoomKey;
   log: Message[];
 }

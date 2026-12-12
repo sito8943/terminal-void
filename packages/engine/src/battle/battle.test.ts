@@ -100,9 +100,11 @@ describe("battle: outcomes", () => {
     expect(keys).toContain("battle.levelUp");
   });
 
-  it("defeat: full heal, lose half the gold (rounded down), back to explore", () => {
-    const { state, messages } = step(inBattle("orc", { hp: 1, gold: 25 }), { type: "attack" }, hits());
+  it("defeat: full heal, lose half the gold (rounded down), back to explore at the start room", () => {
+    const far = { ...inBattle("orc", { hp: 1, gold: 25 }), room: "heap_wastes" as const };
+    const { state, messages } = step(far, { type: "attack" }, hits());
     expect(state.phase.kind).toBe("explore");
+    expect(state.room).toBe("edge_of_void");
     expect(state.character?.hp).toBe(80);
     expect(state.character?.gold).toBe(13);
     expect(messages.slice(-2).map((m) => m.key)).toEqual(["battle.defeat.2", "battle.goldLost"]);
@@ -157,6 +159,6 @@ describe("battle: flee", () => {
 
   it("blocks non-battle actions mid-battle", () => {
     const s0 = inBattle("slime");
-    expect(step(s0, { type: "explore" }, never).state).toBe(s0);
+    expect(step(s0, { type: "move", to: "prompt_plaza" }, never).state).toBe(s0);
   });
 });

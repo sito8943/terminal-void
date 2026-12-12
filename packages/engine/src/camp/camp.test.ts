@@ -25,8 +25,8 @@ describe("camp", () => {
 
   it("only rest, break camp and items while camping", () => {
     const s0 = inCamp();
-    for (const type of ["explore", "makeCamp", "attack"] as const) {
-      const r = step(s0, { type }, never);
+    for (const action of [{ type: "move", to: "prompt_plaza" }, { type: "makeCamp" }, { type: "attack" }] as const) {
+      const r = step(s0, action, never);
       expect(r.state).toBe(s0);
       expect(r.messages[0]?.key).toBe("error.inCamp");
     }

@@ -1,5 +1,5 @@
 import { addDefeated, gainXp, rollDamage, takeDamage } from "../character";
-import { CRIT_MULTIPLIER, CRIT_ROLL, DEFEAT_GOLD_LOSS, DODGE_TARGET, FUMBLE_ROLL } from "../data";
+import { CRIT_MULTIPLIER, CRIT_ROLL, DEFEAT_GOLD_LOSS, DODGE_TARGET, FUMBLE_ROLL, START_ROOM } from "../data";
 import { d20, formatDice } from "../dice";
 import { appendLog } from "../log";
 import { line, msg, nameOf } from "../messages";
@@ -129,7 +129,7 @@ export function victory(
   };
 }
 
-/** Wake up fully healed but lose DEFEAT_GOLD_LOSS of the gold, then back to exploring. */
+/** Wake up at START_ROOM fully healed but lose DEFEAT_GOLD_LOSS of the gold, then back to exploring. */
 export function defeat(
   state: GameState,
   c: Character,
@@ -146,6 +146,7 @@ export function defeat(
       ...state,
       character,
       phase: { kind: "explore" },
+      room: START_ROOM,
       log: appendLog(log, msg("log.defeat", { hero: c.name, enemy: enemyName, gold: lost })),
     },
     messages: [

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { step, type Action } from ".";
+import { ROOMS, START_ROOM } from "../data";
 import { createGame } from "../game";
 import { createRng } from "../rng";
 import { deepFreeze } from "../test/helpers";
@@ -10,7 +11,9 @@ describe("engine properties", () => {
     let state = step(createGame(), { type: "newGame", name: "Sito", classKey: "warrior" }, rng).state;
     const all: string[] = [];
     for (let i = 0; i < 200; i++) {
-      const action: Action = state.phase.kind === "battle" ? { type: "attack" } : { type: "explore" };
+      const exits = ROOMS[state.room].exits;
+      const action: Action =
+        state.phase.kind === "battle" ? { type: "attack" } : { type: "move", to: exits[i % exits.length] ?? START_ROOM };
       const r = step(deepFreeze(state), action, rng);
       state = r.state;
       all.push(...r.messages.map((m) => JSON.stringify(m)));
