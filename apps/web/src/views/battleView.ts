@@ -23,11 +23,11 @@ export function battleView(t: Locale, c: Character, battle: BattlePhase, menu: B
   const act = (label: string, action: Action, echo?: string): Option => ({ label, echo, effect: { kind: "action", action } });
   const open = (label: string, to: BattleMenu): Option => ({ label, effect: { kind: "battleMenu", menu: to } });
   const enemyLine = ({ enemy, target, name }: (typeof standing)[number]) =>
-    tag(sheet.fighterHp(name, enemy.hp, maxHp(enemy.stats, enemy.level)), effects.marked === target && sheet.marked, !!effects.asleep[target] && sheet.asleep);
+    tag(sheet.fighterHp(name, enemy.hp, maxHp(enemy.stats, enemy.level)), effects.marked === target && sheet.marked, !!effects.asleep[target] && sheet.asleep, !!effects.stunned[target] && sheet.stunned);
 
   /** One option per enemy standing; `say` is the whole move ("Attack Goblin"). */
-  const aim = (say: (enemy: string) => string, action: (target: number) => Action): Option[] =>
-    standing.map((s) => act(enemyLine(s), action(s.target), say(s.name)));
+  const aim = (say: (enemy: string) => string, action: (target: number) => Action, who = standing): Option[] =>
+    who.map((s) => act(enemyLine(s), action(s.target), say(s.name)));
 
   const attackTargets = aim(lines.attackTarget, (target) => ({ type: "attack", target }));
   const attack = single ? act(options.attack, { type: "attack" }) : open(options.attack, { kind: "attack" });
@@ -48,8 +48,9 @@ export function battleView(t: Locale, c: Character, battle: BattlePhase, menu: B
   });
 
   const skills = skillsOf(c)
-    .filter((skill) => only && skillError(c, battle, skill, only.target) === null)
-    .map((skill) => {
+    .map((skill) => ({ skill, valid: standing.filter((s) => skillError(c, battle, skill, s.target) === null) }))
+    .filter(({ valid }) => valid.length > 0)
+    .map(({ skill, valid }) => {
       const { name, description } = t.content.skills[skill];
       const label = lines.usesLeft(name, skillUsesLeft(battle, skill));
       const aimed = SKILLS[skill].target === "enemy" && !single;
@@ -58,7 +59,7 @@ export function battleView(t: Locale, c: Character, battle: BattlePhase, menu: B
         skill,
         name,
         option: { ...option, detail: description },
-        targets: aimed ? aim((e) => lines.useOn(name, e), (to) => ({ type: "skill", skill, target: to })) : [],
+        targets: aimed ? aim((e) => lines.useOn(name, e), (to) => ({ type: "skill", skill, target: to }), valid) : [],
       };
     });
 
@@ -113,6 +114,9 @@ export function battleView(t: Locale, c: Character, battle: BattlePhase, menu: B
         isCaster(c) ? `${hero}   ${sheet.mp(c.mp, maxMp(c.stats, c.level))}` : hero,
         effects.hidden && sheet.hidden,
         effects.shielded && sheet.shielded,
+        effects.reckless && sheet.reckless,
+        effects.guarded && sheet.guarded,
+        effects.evading && sheet.evading,
       ),
       ...standing.map(enemyLine),
       heroFirst ? sheet.actsFirst(c.name) : single && only ? sheet.actsFirst(only.name) : sheet.enemiesFirst,

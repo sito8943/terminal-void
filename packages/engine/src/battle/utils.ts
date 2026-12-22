@@ -1,11 +1,16 @@
 import { addDefeated, gainXp, heal, rollDamage, takeDamage } from "../character";
-import { CRIT_MULTIPLIER, CRIT_ROLL, DEFEAT_GOLD_LOSS, DODGE_TARGET, FUMBLE_ROLL, HIDE_DEFENSE, SHIELD_DEFENSE, SLEEP_TARGET, SLEEP_TURNS, SPELLS, SURGE_DAMAGE, VOLLEY_DAMAGE, type SkillKey, type SpellKey } from "../data";
+import {
+  CLEAVE_DAMAGE, CRIT_MULTIPLIER, CRIT_ROLL, DEFEAT_GOLD_LOSS, DODGE_TARGET, FUMBLE_ROLL, GUARD_DAMAGE, HIDE_DEFENSE, RECKLESS_CRIT,
+  RECKLESS_DEFENSE, SHIELD_DEFENSE, SKILLS, SLEEP_TARGET, SLEEP_TURNS, SPELLS, STUN_TARGET, SURGE_DAMAGE, VOLLEY_DAMAGE,
+  type SkillKey, type SpellKey,
+} from "../data";
 import { d20, formatDice, rollDice } from "../dice";
 import { appendLog } from "../log";
 import { line, msg, nameOf, namesOf, ref } from "../messages";
 import { pick, type Rng } from "../rng";
-import { skillDice } from "../skills";
-import { spellDice, spellsOf } from "../spells";
+import { levelUpMessages } from "../progress";
+import { skillDice, skillsOf } from "../skills";
+import { spellDice } from "../spells";
 import { maxHp, maxMp, totalDefense } from "../stats";
 import type { StepResult } from "../step/types";
 import type { Character, Enemy, GameState, Message, Spell } from "../types";
@@ -82,17 +87,28 @@ function extraDamage(turn: Turn, index: number, key: SkillKey, rng: Rng): Turn {
 }
 
 /** The hero attacks the enemy at `index`. From hiding it can only miss or crit. */
-export function heroStrike(turn: Turn, index: number, rng: Rng, { sneak = false, share = 1 }: HeroStrikeOptions = {}): Turn {
+export function heroStrike(turn: Turn, index: number, rng: Rng, { extra, crit, share = 1 }: HeroStrikeOptions = {}): Turn {
   const enemy = turn.enemies[index];
   if (!enemy) return turn;
-  const r = strike(turn.character, enemy, rng, { share, ...(turn.effects.hidden && { crit: FUMBLE_ROLL + 1 }) });
+  const r = strike(turn.character, enemy, rng, { share, crit: turn.effects.hidden ? FUMBLE_ROLL + 1 : crit });
   let next = say(turn, r.message);
   if (r.target.hp < enemy.hp) {
     next = hurtEnemy(next, index, r.target);
-    if (sneak) next = extraDamage(next, index, "sneak_attack", rng);
+    if (extra) next = extraDamage(next, index, extra, rng);
     if (turn.effects.marked === index) next = extraDamage(next, index, "hunters_mark", rng);
   }
   return (next.enemies[index]?.hp ?? 0) > 0 ? next : show(next, msg("battle.victory", { enemy: nameOf(enemy) }, "good"));
+}
+
+/** The hero strikes another enemy standing after the one at `index`, if there is one. */
+function strikeAnother(turn: Turn, index: number, rng: Rng, options?: HeroStrikeOptions): Turn {
+  const next = turn.enemies.findIndex((e, i) => i !== index && e.hp > 0);
+  return next < 0 ? turn : heroStrike(turn, next, rng, options);
+}
+
+/** The hero strikes the enemy at `index` again, or the next one if it fell. */
+function strikeAgain(turn: Turn, index: number, rng: Rng, options?: HeroStrikeOptions): Turn {
+  return (turn.enemies[index]?.hp ?? 0) > 0 ? heroStrike(turn, index, rng, options) : strikeAnother(turn, index, rng, options);
 }
 
 /** Runs a skill the hero can use (see skillError) and counts the use. */
@@ -112,11 +128,36 @@ export function skillMove(turn: Turn, key: SkillKey, index: number, rng: Rng): T
       const hp = character.hp - t.character.hp;
       return say({ ...t, character }, msg("battle.skill.heal", { hero, skill, hp, dice: formatDice(power), diceRoll }, "good"));
     }
-    case "action_surge": {
-      const first = heroStrike(announce(), index, rng);
-      const next = (first.enemies[index]?.hp ?? 0) > 0 ? index : firstAlive(first.enemies);
-      return next < 0 ? first : heroStrike(first, next, rng, { share: SURGE_DAMAGE });
+    case "action_surge":
+      return strikeAgain(heroStrike(announce(), index, rng), index, rng, { share: SURGE_DAMAGE });
+    case "cleave":
+      return strikeAnother(heroStrike(announce(), index, rng), index, rng, { share: CLEAVE_DAMAGE });
+    case "reckless_attack": {
+      const hit = heroStrike(announce(), index, rng, { crit: Math.min(RECKLESS_CRIT, t.character.weapon.crit ?? CRIT_ROLL) });
+      return { ...hit, effects: { ...hit.effects, reckless: true } };
     }
+    case "indomitable": // passive: see enemyStrike
+      return turn;
+    case "colossus_slayer":
+      return heroStrike(announce(), index, rng, { extra: key });
+    case "horde_breaker":
+      return strikeAnother(heroStrike(announce(), index, rng), index, rng);
+    case "multiattack":
+      return strikeAgain(heroStrike(announce(), index, rng), index, rng);
+    case "cunning_strike": {
+      const before = t.enemies[index]?.hp ?? 0;
+      const hit = heroStrike(announce(), index, rng);
+      const enemy = hit.enemies[index];
+      if (!enemy || enemy.hp <= 0 || enemy.hp >= before) return hit;
+      const check = { target: nameOf(enemy), roll: d20(rng), needed: STUN_TARGET };
+      if (check.roll < STUN_TARGET) return say(hit, msg("battle.skill.stunFail", check, "warn"));
+      const stunned = { ...hit.effects.stunned, [index]: true };
+      return say({ ...hit, effects: { ...hit.effects, stunned } }, msg("battle.skill.stun", check, "good"));
+    }
+    case "uncanny_dodge":
+      return say({ ...t, effects: { ...t.effects, guarded: true } }, msg("battle.skill.guard", { hero }, "good"));
+    case "evasion":
+      return say({ ...t, effects: { ...t.effects, evading: true } }, msg("battle.skill.evade", { hero }, "good"));
     case "hunters_mark": {
       const enemy = t.enemies[index];
       if (!enemy) return t;
@@ -126,7 +167,7 @@ export function skillMove(turn: Turn, key: SkillKey, index: number, rng: Rng): T
     case "volley":
       return t.enemies.reduce((acc, e, i) => (e.hp > 0 ? heroStrike(acc, i, rng, { share: VOLLEY_DAMAGE }) : acc), announce());
     case "sneak_attack":
-      return heroStrike(announce(), index, rng, { sneak: true });
+      return heroStrike(announce(), index, rng, { extra: key });
     case "hide":
       return say({ ...t, effects: { ...t.effects, hidden: true } }, msg("battle.skill.hide", { hero }, "good"));
   }
@@ -191,10 +232,18 @@ export function castSpell(turn: Turn, key: SpellKey, index: number, rng: Rng): T
 export function enemyStrike(turn: Turn, index: number, rng: Rng): Turn {
   const enemy = turn.enemies[index];
   if (!enemy) return turn;
+  const { hidden, shielded, reckless, guarded, evading, used } = turn.effects;
+  const hero = turn.character.name;
+  if (evading) return say(turn, msg("battle.skill.evaded", { hero, attacker: nameOf(enemy) }, "good"));
   const r = strike(enemy, turn.character, rng, {
-    defense: (turn.effects.hidden ? HIDE_DEFENSE : 0) + (turn.effects.shielded ? SHIELD_DEFENSE : 0),
+    defense: (hidden ? HIDE_DEFENSE : 0) + (shielded ? SHIELD_DEFENSE : 0) + (reckless ? RECKLESS_DEFENSE : 0),
+    share: guarded ? GUARD_DAMAGE : 1,
   });
-  return say({ ...turn, character: r.target }, r.message);
+  const next = say({ ...turn, character: r.target }, r.message);
+  const endures = skillsOf(turn.character).includes("indomitable") && (used.indomitable ?? 0) < SKILLS.indomitable.uses;
+  if (r.target.hp > 0 || !endures) return next;
+  const effects = { ...next.effects, used: { ...used, indomitable: (used.indomitable ?? 0) + 1 } };
+  return say({ ...next, character: { ...r.target, hp: 1 }, effects }, msg("battle.skill.endure", { hero }, "good"));
 }
 
 /** Enemies that regenerate recover some HP before acting, unless fire hit them since their last turn. */
@@ -212,11 +261,15 @@ function regenerate(turn: Turn, index: number): Turn {
   return say({ ...turn, enemies }, msg("battle.regenerates", { enemy: nameOf(enemy), hp }, "warn"));
 }
 
-/** The enemy at `index` takes its turn: regenerates, then sleeps on or attacks. */
+/** The enemy at `index` takes its turn: regenerates, then sleeps on, loses the turn or attacks. */
 function enemyTurn(before: Turn, index: number, rng: Rng): Turn {
   const turn = regenerate(before, index);
   const enemy = turn.enemies[index];
   const left = turn.effects.asleep[index] ?? 0;
+  if (enemy && turn.effects.stunned[index]) {
+    const effects = { ...turn.effects, stunned: { ...turn.effects.stunned, [index]: false } };
+    return say({ ...turn, effects }, msg("battle.stunned", { enemy: nameOf(enemy) }, "good"));
+  }
   if (!enemy || left <= 0) return enemyStrike(turn, index, rng);
   const asleep = { ...turn.effects.asleep, [index]: left - 1 };
   return say({ ...turn, effects: { ...turn.effects, asleep } }, msg("battle.asleep", { enemy: nameOf(enemy) }));
@@ -247,11 +300,12 @@ export function playRound(state: GameState, turn: Turn, heroFirst: boolean, move
   if (!heroFirst) t = enemiesStrike(t, rng);
   if (goesOn(t)) {
     const wasHidden = t.effects.hidden;
+    if (t.effects.reckless) t = { ...t, effects: { ...t.effects, reckless: false } };
     t = move(t, rng);
     if (wasHidden) t = { ...t, effects: { ...t.effects, hidden: false } };
   }
   if (heroFirst && !t.escaped && goesOn(t)) t = enemiesStrike(t, rng);
-  if (t.effects.shielded) t = { ...t, effects: { ...t.effects, shielded: false } };
+  t = { ...t, effects: { ...t.effects, shielded: false, guarded: false, evading: false } };
   return resolve(state, t, heroFirst);
 }
 
@@ -275,7 +329,6 @@ export function victory(
   messages: Message[],
   log: Message[],
 ): StepResult {
-  const oldLevel = c.level;
   const xp = enemies.reduce((sum, e) => sum + e.xpReward, 0);
   const gold = enemies.reduce((sum, e) => sum + e.goldReward, 0);
   const leveled = gainXp(c, xp);
@@ -283,12 +336,8 @@ export function victory(
 
   const result: Message[] = [
     msg("battle.rewards", { xp, gold }, "good"),
+    ...levelUpMessages(c, character),
   ];
-  if (character.level > oldLevel) result.push(msg("battle.levelUp", { level: character.level }, "good"));
-  const known = spellsOf(c);
-  for (const key of spellsOf(character)) {
-    if (!known.includes(key)) result.push(msg("battle.spell.learned", { spell: ref("spell", key) }, "good"));
-  }
 
   return {
     state: {

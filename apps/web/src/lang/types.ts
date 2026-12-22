@@ -36,6 +36,7 @@ export interface DiceTexts {
   flee: (p: { roll: number; target: number }) => string;
   check: (p: { roll: number; bonus: number; target: number }) => string;
   sleep: (p: { roll: number; needed: number }) => string;
+  stun: (p: { roll: number; needed: number }) => string;
 }
 
 export interface ContentTexts {
@@ -121,6 +122,10 @@ export interface UiTexts {
     marked: string;
     shielded: string;
     asleep: string;
+    stunned: string;
+    reckless: string;
+    guarded: string;
+    evading: string;
     /** A spell the hero will learn: "Level 3: Sleep". */
     learnedAt: (level: number, name: string) => string;
     /** Amount of MP: "40 MP". */
