@@ -72,6 +72,7 @@ export interface MessageParams {
   "error.unknownSpell": None;
   "error.alreadyShielded": None;
   "error.alreadyAsleep": None;
+  "error.unshakable": { enemy: Name };
   "error.unknownSkill": None;
   "error.skillSpent": { skill: Name };
   "error.sneakNotReady": None;
@@ -109,6 +110,17 @@ export interface MessageParams {
   /** The hero notices an ambush, so nobody gets the free strike. */
   "check.spot.success": CheckRoll;
   "check.spot.fail": CheckRoll;
+
+  // boss
+  "boss.intro.1": None;
+  "boss.intro.2": None;
+  "boss.appears": { enemy: Name; level: number };
+  /** It only gathers power this turn; its next attack is stronger. */
+  "boss.charges": { enemy: Name };
+  "boss.powerWord": { enemy: Name };
+  "boss.raises": { enemy: Name; enemies: Name[] };
+  /** A daze that doesn't work on it. */
+  "boss.unshaken": { enemy: Name };
 
   // chests and inscriptions
   "chest.opened": CheckRoll;

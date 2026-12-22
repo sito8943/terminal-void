@@ -20,9 +20,43 @@ export const ROOM_KEYS = [
 export type RoomKey = (typeof ROOM_KEYS)[number];
 
 export const AREAS: Record<AreaKey, AreaData> = {
-  boot_sector: { enemies: ["slime", "goblin"], groupSizes: [1, 1, 1, 2] },
-  deep_net: { enemies: ["goblin", "wolf", "orc"], groupSizes: [1, 1, 2, 3] },
-  kernel_abyss: { enemies: ["skeleton", "ghoul", "ogre", "troll"], groupSizes: [1, 1, 2, 3] },
+  boot_sector: {
+    enemies: ["slime", "goblin"],
+    groupSizes: [1, 1, 1, 2],
+    groups: [
+      { enemies: ["slime", "slime"] },
+      { enemies: ["slime", "goblin"] },
+      { enemies: ["slime", "kobold"] },
+      { enemies: ["kobold", "kobold"], minLevel: 2 },
+      { enemies: ["goblin", "kobold"], minLevel: 3 },
+    ],
+  },
+  deep_net: {
+    enemies: ["goblin", "wolf", "orc"],
+    groupSizes: [1, 1, 2, 3],
+    groups: [
+      { enemies: ["kobold", "kobold"] },
+      { enemies: ["goblin", "kobold"] },
+      { enemies: ["wolf", "wolf"], minLevel: 5 },
+      { enemies: ["orc", "kobold"], minLevel: 5 },
+      { enemies: ["kobold", "kobold", "kobold"] },
+      { enemies: ["goblin", "kobold", "kobold"], minLevel: 5 },
+      { enemies: ["wolf", "kobold", "kobold"], minLevel: 7 },
+    ],
+  },
+  kernel_abyss: {
+    enemies: ["skeleton", "ghoul", "ogre", "troll"],
+    groupSizes: [1, 1, 2, 3],
+    groupsBelow: 1,
+    groups: [
+      { enemies: ["skeleton", "skeleton"] },
+      { enemies: ["ogre", "kobold"] },
+      { enemies: ["troll", "goblin"] },
+      { enemies: ["skeleton", "kobold", "kobold"] },
+      { enemies: ["ghoul", "kobold", "kobold"] },
+      { enemies: ["goblin", "goblin", "goblin"], minLevel: 5 },
+    ],
+  },
 };
 
 export const SCENARIOS: Record<ScenarioKey, ScenarioData> = {
@@ -58,7 +92,7 @@ export const ROOMS: Record<RoomKey, RoomData> = {
   // Kernel Abyss · Panic Pits
   zombie_pens: { scenario: "panic_pits", exits: ["interrupt_hall", "core_dump"] },
   core_dump: { scenario: "panic_pits", exits: ["zombie_pens", "panic_throne"], feature: "inscription" },
-  panic_throne: { scenario: "panic_pits", exits: ["core_dump"] },
+  panic_throne: { scenario: "panic_pits", exits: ["core_dump"], boss: "lich" },
 };
 
 /** Where new heroes start, and where defeated heroes wake up until they make camp somewhere. */

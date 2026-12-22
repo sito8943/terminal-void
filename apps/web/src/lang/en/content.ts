@@ -1,7 +1,7 @@
 import type { ContentTexts } from "../types";
 
 export const content: ContentTexts = {
-  enemies: { slime: "Slime", goblin: "Goblin", wolf: "Wolf", orc: "Orc", skeleton: "Skeleton", ghoul: "Ghoul", ogre: "Ogre", troll: "Troll" },
+  enemies: { slime: "Slime", goblin: "Goblin", kobold: "Kobold", wolf: "Wolf", orc: "Orc", skeleton: "Skeleton", ghoul: "Ghoul", ogre: "Ogre", troll: "Troll", lich: "Lich" },
   weapons: {
     unarmed: "Unarmed",
     dagger: "Dagger",
@@ -12,6 +12,7 @@ export const content: ContentTexts = {
     war_hammer: "War Hammer",
     rusty_knife: "Rusty Knife",
     claws: "Claws",
+    grave_touch: "Grave Touch",
     greatclub: "Greatclub",
     longbow: "Longbow",
     crossbow: "Crossbow",

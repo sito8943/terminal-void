@@ -53,7 +53,7 @@ export function createCharacter(name: string, classKey: ClassKey): Character {
   };
 }
 
-/** `hpShare`: part of its normal HP (enemies in a group have less). */
+/** `hpShare`: part of its normal HP (the ones a boss raises have less). */
 export function createEnemy(key: EnemyKey, level = 1, hpShare = 1): Enemy {
   const t: EnemyTemplate = ENEMIES[key];
   const stats: ClassStats = { ...t.stats, hp: Math.round(t.stats.hp * hpShare), hpMultiplier: t.stats.hpMultiplier * hpShare };
@@ -66,6 +66,7 @@ export function createEnemy(key: EnemyKey, level = 1, hpShare = 1): Enemy {
     xpReward: t.xpReward + Math.floor(xpToNextLevel(level) / 3),
     goldReward: t.goldReward,
     ...(t.regenerates && { regenerates: t.regenerates }),
+    ...(t.boss && { boss: true }),
   };
 }
 

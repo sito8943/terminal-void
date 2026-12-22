@@ -97,6 +97,8 @@ export interface UiTexts {
     sneakDetail: (percent: number) => string;
     /** What there is to try in a room, and what each try means. */
     chestHere: string;
+    /** The room before an undefeated boss. */
+    bossNear: string;
     inscriptionHere: string;
     forceDetail: (percent: number, hp: number) => string;
     decipherDetail: (percent: number, mana: boolean) => string;
@@ -123,6 +125,7 @@ export interface UiTexts {
     shielded: string;
     asleep: string;
     stunned: string;
+    charged: string;
     reckless: string;
     guarded: string;
     evading: string;
@@ -139,6 +142,7 @@ export interface UiTexts {
     hpGold: (hp: number, max: number, gold: number) => string;
     goldWeapon: (gold: number, weapon: string, dice: string) => string;
     fighterHp: (name: string, hp: number, max: number) => string;
+    enemyName: (name: string, level: number) => string;
     actsFirst: (name: string) => string;
     enemiesFirst: string;
     campTurns: (turns: number) => string;

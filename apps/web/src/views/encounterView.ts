@@ -12,7 +12,7 @@ export function encounterView(t: Locale, c: Character, enemies: Enemy[]): Screen
     tone: "warn",
     lines: [
       isCaster(c) ? `${hero}   ${sheet.mp(c.mp, maxMp(c.stats, c.level))}` : hero,
-      ...enemies.map((e) => sheet.fighterHp(resolveName(t, nameOf(e)), e.hp, maxHp(e.stats, e.level))),
+      ...enemies.map((e) => sheet.fighterHp(sheet.enemyName(resolveName(t, nameOf(e)), e.level), e.hp, maxHp(e.stats, e.level))),
     ],
     question: lines.fightOrSneak,
     options: [

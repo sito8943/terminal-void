@@ -16,7 +16,7 @@ export * from "./camp";
 export * from "./shop";
 export * from "./spells";
 export * from "./skills";
-export { NO_EFFECTS } from "./battle";
+export { isCharged, NO_EFFECTS } from "./battle";
 export * from "./log";
 export { nameOf } from "./messages";
 export * from "./step";

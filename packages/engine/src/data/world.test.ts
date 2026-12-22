@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AREA_KEYS, AREAS, ENEMY_KEYS, GROUP_HP, ROOM_KEYS, ROOMS, SCENARIO_KEYS, SCENARIOS, START_ROOM } from ".";
+import { AREA_KEYS, AREAS, ENEMY_KEYS, ROOM_KEYS, ROOMS, SCENARIO_KEYS, SCENARIOS, START_ROOM } from ".";
 
 describe("world map", () => {
   it("exits lead to real rooms, never to the same room, and always both ways", () => {
@@ -28,9 +28,16 @@ describe("world map", () => {
       const { enemies } = AREAS[area];
       expect(enemies.length, area).toBeGreaterThan(0);
       expect(new Set(enemies).size, area).toBe(enemies.length);
-      for (const size of AREAS[area].groupSizes) expect(GROUP_HP[size], `${area} ${size}`).toBeGreaterThan(0);
+      const { groups, groupSizes } = AREAS[area];
+      // Whatever the size rolled, there is a group for a level 1 hero, and no group is unreachable.
+      for (const size of groupSizes.filter((n) => n > 1)) {
+        expect(groups.some((g) => g.enemies.length === size && !g.minLevel), `${area} ${size}`).toBe(true);
+      }
+      for (const g of groups) expect(groupSizes, `${area} ${g.enemies}`).toContain(g.enemies.length);
     }
-    expect(new Set(AREA_KEYS.flatMap((a) => AREAS[a].enemies))).toEqual(new Set(ENEMY_KEYS));
+    const bosses = ROOM_KEYS.flatMap((r) => ROOMS[r].boss ?? []);
+    expect(bosses).toEqual(["lich"]);
+    expect(new Set([...AREA_KEYS.flatMap((a) => [...AREAS[a].enemies, ...AREAS[a].groups.flatMap((g) => g.enemies)]), ...bosses])).toEqual(new Set(ENEMY_KEYS));
   });
 
   it("every area has scenarios and every scenario has rooms", () => {

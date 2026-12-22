@@ -1,7 +1,7 @@
 import { addDefeated, gainXp, heal, rollDamage, takeDamage } from "../character";
 import {
-  CLEAVE_DAMAGE, CRIT_MULTIPLIER, CRIT_ROLL, DEFEAT_GOLD_LOSS, DODGE_TARGET, FUMBLE_ROLL, GUARD_DAMAGE, HIDE_DEFENSE, RECKLESS_CRIT,
-  RECKLESS_DEFENSE, SHIELD_DEFENSE, SKILLS, SLEEP_TARGET, SLEEP_TURNS, SPELLS, STUN_TARGET, SURGE_DAMAGE, VOLLEY_DAMAGE,
+  BOSS_CHARGE_DAMAGE, BOSS_SUMMON_BELOW, BOSS_SUMMON_HP, BOSS_SUMMON_LEVEL, BOSS_SUMMONS, CLEAVE_DAMAGE, CRIT_MULTIPLIER, CRIT_ROLL, DEFEAT_GOLD_LOSS, DODGE_TARGET, FUMBLE_ROLL, GUARD_DAMAGE, HIDE_DEFENSE, RECKLESS_CRIT,
+  RECKLESS_DEFENSE, ROOMS, SHIELD_DEFENSE, SKILLS, SLEEP_TARGET, SLEEP_TURNS, SPELLS, STUN_TARGET, SURGE_DAMAGE, VOLLEY_DAMAGE,
   type SkillKey, type SpellKey,
 } from "../data";
 import { d20, formatDice, rollDice } from "../dice";
@@ -14,6 +14,8 @@ import { spellDice } from "../spells";
 import { maxHp, maxMp, totalDefense } from "../stats";
 import type { StepResult } from "../step/types";
 import type { Character, Enemy, GameState, Message, Spell } from "../types";
+import { isCharged } from "./boss";
+import { createGroup } from "./group";
 import type { Fighter, HeroMove, HeroStrikeOptions, StrikeBonus, Turn } from "./types";
 
 /** Shows a message and writes it to the battle log. */
@@ -149,6 +151,7 @@ export function skillMove(turn: Turn, key: SkillKey, index: number, rng: Rng): T
       const hit = heroStrike(announce(), index, rng);
       const enemy = hit.enemies[index];
       if (!enemy || enemy.hp <= 0 || enemy.hp >= before) return hit;
+      if (enemy.boss) return say(hit, msg("boss.unshaken", { enemy: nameOf(enemy) }, "warn"));
       const check = { target: nameOf(enemy), roll: d20(rng), needed: STUN_TARGET };
       if (check.roll < STUN_TARGET) return say(hit, msg("battle.skill.stunFail", check, "warn"));
       const stunned = { ...hit.effects.stunned, [index]: true };
@@ -233,8 +236,8 @@ export function castSpell(turn: Turn, key: SpellKey, index: number, rng: Rng): T
   return next;
 }
 
-/** The enemy at `index` attacks the hero. */
-export function enemyStrike(turn: Turn, index: number, rng: Rng): Turn {
+/** The enemy at `index` attacks the hero, for `power` times its damage. */
+export function enemyStrike(turn: Turn, index: number, rng: Rng, power = 1): Turn {
   const enemy = turn.enemies[index];
   if (!enemy) return turn;
   const { hidden, shielded, reckless, guarded, evading, used } = turn.effects;
@@ -242,7 +245,7 @@ export function enemyStrike(turn: Turn, index: number, rng: Rng): Turn {
   if (evading) return say(turn, msg("battle.skill.evaded", { hero, attacker: nameOf(enemy) }, "good"));
   const r = strike(enemy, turn.character, rng, {
     defense: (hidden ? HIDE_DEFENSE : 0) + (shielded ? SHIELD_DEFENSE : 0) + (reckless ? RECKLESS_DEFENSE : 0),
-    share: guarded ? GUARD_DAMAGE : 1,
+    share: guarded ? GUARD_DAMAGE * power : power,
   });
   const next = say({ ...turn, character: r.target }, r.message);
   const endures = skillsOf(turn.character).includes("indomitable") && (used.indomitable ?? 0) < SKILLS.indomitable.uses;
@@ -266,6 +269,20 @@ function regenerate(turn: Turn, index: number): Turn {
   return say({ ...turn, enemies }, msg("battle.regenerates", { enemy: nameOf(enemy), hp }, "warn"));
 }
 
+/** The boss raises the dead once when it is badly hurt; otherwise it attacks twice, gathers power, and strikes harder. */
+function bossTurn(turn: Turn, index: number, boss: Enemy, rng: Rng): Turn {
+  const enemy = nameOf(boss);
+  if (!turn.effects.raised && boss.hp <= maxHp(boss.stats, boss.level) * BOSS_SUMMON_BELOW) {
+    const dead = createGroup(BOSS_SUMMONS, BOSS_SUMMON_LEVEL, BOSS_SUMMON_HP);
+    const raised = { ...turn, enemies: [...turn.enemies, ...dead], effects: { ...turn.effects, raised: true } };
+    return say(raised, msg("boss.raises", { enemy, enemies: dead.map(nameOf) }, "bad"));
+  }
+  const charged = isCharged(turn.effects);
+  const next = { ...turn, effects: { ...turn.effects, bossTurns: turn.effects.bossTurns + 1 } };
+  if (charged) return enemyStrike(say(next, msg("boss.powerWord", { enemy }, "bad")), index, rng, BOSS_CHARGE_DAMAGE);
+  return isCharged(next.effects) ? say(next, msg("boss.charges", { enemy }, "warn")) : enemyStrike(next, index, rng);
+}
+
 /** The enemy at `index` takes its turn: regenerates, then sleeps on, loses the turn or attacks. */
 function enemyTurn(before: Turn, index: number, rng: Rng): Turn {
   const turn = regenerate(before, index);
@@ -275,6 +292,7 @@ function enemyTurn(before: Turn, index: number, rng: Rng): Turn {
     const effects = { ...turn.effects, stunned: { ...turn.effects.stunned, [index]: false } };
     return say({ ...turn, effects }, msg("battle.stunned", { enemy: nameOf(enemy) }, "good"));
   }
+  if (enemy?.boss) return bossTurn(turn, index, enemy, rng);
   if (!enemy || left <= 0) return enemyStrike(turn, index, rng);
   const asleep = { ...turn.effects.asleep, [index]: left - 1 };
   return say({ ...turn, effects: { ...turn.effects, asleep } }, msg("battle.asleep", { enemy: nameOf(enemy) }));
@@ -317,7 +335,12 @@ export function playRound(state: GameState, turn: Turn, heroFirst: boolean, move
 /** Ends the step: escape, victory, defeat, or the battle goes on. */
 export function resolve(state: GameState, t: Turn, heroFirst: boolean): StepResult {
   const log = appendLog(state.log, ...t.log);
-  if (t.escaped) return { state: { ...state, character: t.character, phase: { kind: "explore" }, log }, messages: t.messages };
+  if (t.escaped) {
+    // Nobody stays in the boss's room without defeating it: the hero runs back out.
+    const room = t.enemies.some((e) => e.boss) ? (ROOMS[state.room].exits[0] ?? state.room) : state.room;
+    const back = room === state.room ? [] : [msg("move.room", { room: ref("room", room) }, "story")];
+    return { state: { ...state, character: t.character, phase: { kind: "explore" }, room, log }, messages: [...t.messages, ...back] };
+  }
   if (alive(t.enemies).length === 0) return victory(state, t.character, t.enemies, t.messages, log);
   if (t.character.hp <= 0) return defeat(state, t.character, alive(t.enemies), t.messages, log);
   return {

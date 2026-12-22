@@ -106,6 +106,10 @@ export interface BattleEffects {
   burned: Readonly<Record<number, boolean>>;
   /** Enemies that lose their next turn, by position (Cunning Strike). */
   stunned: Readonly<Record<number, boolean>>;
+  /** Turns the boss has spent attacking or gathering power (see isCharged). */
+  bossTurns: number;
+  /** The boss already raised the dead. */
+  raised: boolean;
 }
 
 export interface Item {
@@ -141,6 +145,8 @@ export interface Enemy {
   goldReward: number;
   /** Share of its max HP it recovers at the start of each of its turns (trolls). */
   regenerates?: number;
+  /** Gathers power, raises the dead, and can't be put to sleep or dazed. */
+  boss?: boolean;
 }
 
 /**

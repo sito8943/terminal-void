@@ -36,7 +36,7 @@ describe("skills", () => {
 
   it("Second Wind heals without playing a round, once", () => {
     const r = use(fight("warrior", ["orc"], { hp: 50 }), "second_wind", seq(0));
-    expect(r.state.character?.hp).toBe(52);
+    expect(r.state.character?.hp).toBe(56); // 3d10, all ones, + 3
     expect(keys(r)).toEqual(["battle.skill.heal"]);
     expect(r.state.phase).toMatchObject({ effects: { used: { second_wind: 1 } } });
     expect(keys(use(r.state, "second_wind", never))).toEqual(["error.skillSpent"]);
