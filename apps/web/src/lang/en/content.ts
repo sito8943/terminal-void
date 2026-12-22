@@ -20,6 +20,10 @@ export const content: ContentTexts = {
     shadow_blade: "Shadow Blade",
     ember_staff: "Ember Staff",
     void_staff: "Void Staff",
+    vorpal_sword: "Vorpal Sword",
+    oathbow: "Oathbow",
+    venom_dagger: "Dagger of Venom",
+    magi_staff: "Staff of the Magi",
   },
   spells: {
     firebolt: { name: "Firebolt", description: (dice) => `${dice} damage to one enemy; never misses. Fire: stops regeneration for a turn` },
@@ -51,6 +55,7 @@ export const content: ContentTexts = {
     evasion: { name: "Evasion", description: "nothing can hit you this round; keeps your turn" },
   },
   items: { potion: { name: "Potion", description: "Restores 4d6+16 HP." } },
+  titles: { lich_slayer: "Lich slayer" },
   classes: { warrior: "Warrior", hunter: "Hunter", rogue: "Rogue", mage: "Mage" },
   areas: { boot_sector: "Boot Sector", deep_net: "Deep Net", kernel_abyss: "Kernel Abyss" },
   scenarios: {

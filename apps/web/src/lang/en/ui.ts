@@ -78,6 +78,7 @@ export const ui: UiTexts = {
     location: (area, scenario) => `${area} · ${scenario}`,
     character: (name, level) => `Character: ${name} (level ${level})`,
     class: (name) => `Class: ${name}`,
+    titles: (list) => `Title: ${list}`,
     hp: (hp, max) => `HP: ${hp}/${max}`,
     mp: (mp, max) => `MP: ${mp}/${max}`,
     spellCost: (name, cost) => `${name} (${cost} MP)`,

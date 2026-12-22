@@ -24,8 +24,8 @@ Last update: 2026-12-22.
 | 5.9.1 | A boss in Panic Throne: the Lich | ✅ Done |
 | 5.9.2 | Groups the D&D way: written groups of weaker monsters with all their HP, and the Kobold | ✅ Done |
 | 5.9.3 | Weapon bag: keep, equip and sell weapons | ✅ Done |
-| **5.9.4** | **Reward for beating the Lich: a legendary weapon per class, a title and an ending** | ⏭️ **Next** |
-| 6 | ASCII portraits for the hero and the monsters | Later |
+| 5.9.4 | Reward for beating the Lich: a legendary weapon per class, a title and an ending | ✅ Done |
+| **6** | **ASCII portraits for the hero and the monsters** | ⏭️ **Next** |
 | 7 | Settings screen: language, text speed, which dice to show, sound | Later |
 | 8 | Remove classes: pick a skill on each level up | Later |
 | 9 | Online: meet other players in the same place | Later |
@@ -104,6 +104,16 @@ takes you back to that room, and if you lose it recovers all its HP. It is level
 | 10 | 70% | 86% | 62% | 85% |
 
 (Fights won in simulations, with full HP and MP, 2 potions and the best shop weapon for the level.)
+
+Beating it gives 200 gold, a lot of XP, the title "Lich slayer", an ending, and a legendary weapon for your class. The game
+goes on after that. The weapon goes to your bag and can't be sold, and the shop has nothing better to offer.
+
+| Class | Legendary weapon | Best one in the shop |
+|---|---|---|
+| Warrior | Vorpal Sword: 2d10+4, crits on 18+ | War Hammer: 2d8+1 |
+| Hunter | Oathbow: 2d12+8, crits on 15+ | Crossbow: 2d10+6, crits on 16+ |
+| Rogue | Dagger of Venom: 3d6+4, +7 DEF | Shadow Blade: 2d6+3, +6 DEF |
+| Mage | Staff of the Magi: 2d8+4, +10 to spells | Void Staff: 1d8+3, +6 to spells |
 
 ### Main rules
 
@@ -199,6 +209,8 @@ For whoever changes the code. Numbers live in `packages/engine/src/data/`.
 - Encounter phase: `{ enemies }`, before a battle; only `fight` and `sneak` are allowed. Checks live in `checks/`, their numbers in `CHECKS`.
 - Boss: `boss` in `ROOMS` and `boss: true` in `ENEMIES`; rules in `BOSS_*` and `bossTurn`. The win is remembered through `defeatedEnemies`, so saves
   didn't change. `effects.bossTurns` counts its attack and gather turns (`isCharged`), `effects.raised` the skeletons.
+- Boss reward: `LEGENDARY_WEAPONS` and `TITLES`, given in `victory`. Titles come from `defeatedEnemies`. Saves that beat the Lich before
+  the reward existed get the weapon when loading.
 - Chests and inscriptions: `feature` in `ROOMS`, rules in `features/`. Each works once per hero.
 - A failed sneak gives the free strike directly, with no Spot roll.
 - Initiative is rolled once per battle, one roll for the whole enemy group. A surprise gives one free strike.

@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { createBoss, isCharged, NO_EFFECTS } from ".";
-import { createCharacter } from "../character";
-import type { ClassKey } from "../data";
-import { flat } from "../dice";
+import { createCharacter, createWeapon, titlesOf } from "../character";
+import { CLASS_KEYS, LEGENDARY_WEAPONS, type ClassKey } from "../data";
+import { diceAverage, flat } from "../dice";
+import { sellPrice, shopOffers } from "../shop";
 import { maxHp } from "../stats";
 import { step } from "../step";
-import { d, never, seq, withHero } from "../test/helpers";
+import { d, inBattle, never, seq, withHero } from "../test/helpers";
 import type { BattleEffects, BattlePhase, Character, GameState } from "../types";
 import { bossNear } from "../world";
 
@@ -56,6 +57,41 @@ describe("boss room", () => {
     const r = step(facing("warrior", { raised: true }, 1), { type: "attack" }, seq(...HIT, 0));
     expect(r.state.character?.defeatedEnemies).toContain("lich");
     expect(r.state.room).toBe("panic_throne");
+  });
+});
+
+describe("boss reward", () => {
+  const win = (cls: ClassKey, over: Partial<Character> = {}) => step(facing(cls, { raised: true }, 1, over), { type: "attack" }, seq(...HIT, 0));
+
+  it.each(CLASS_KEYS)("%s: a legendary weapon in the bag, better than any in the shop, and not for sale", (cls) => {
+    const c = win(cls).state.character!;
+    const prize = c.spareWeapons.at(-1)!;
+    expect(prize).toMatchObject({ id: LEGENDARY_WEAPONS[cls], legendary: true });
+    for (const o of shopOffers({ ...createCharacter("Ada", cls), level: 8 })) {
+      if (o.kind !== "weapon") continue;
+      const better = [diceAverage(prize.damage) >= diceAverage(o.weapon.damage), (prize.defense ?? 0) >= (o.weapon.defense ?? 0), (prize.spellPower ?? 0) >= (o.weapon.spellPower ?? 0), (prize.crit ?? 20) <= (o.weapon.crit ?? 20)];
+      expect(better, o.key).toEqual([true, true, true, true]);
+    }
+    expect(sellPrice(prize)).toBeNull();
+    expect(shopOffers(c).map((o) => o.kind)).toEqual(["item"]);
+  });
+
+  it("the ending, the title, and the game goes on", () => {
+    const r = win("warrior");
+    expect(keys(r).slice(-6)).toEqual(["boss.loot", "boss.ending.1", "boss.ending.2", "boss.ending.3", "boss.title", "boss.after"]);
+    expect(titlesOf(r.state.character!)).toEqual(["lich_slayer"]);
+    expect(titlesOf(createCharacter("Ada", "warrior"))).toEqual([]);
+    expect(r.state.phase.kind).toBe("explore");
+  });
+
+  it("never gives the weapon twice", () => {
+    const r = win("warrior", { spareWeapons: [createWeapon("vorpal_sword")] });
+    expect(r.state.character?.spareWeapons).toHaveLength(1);
+    expect(keys(r)).not.toContain("boss.loot");
+  });
+
+  it("other fights have no ending", () => {
+    expect(keys(step(inBattle("slime", { level: 20 }), { type: "attack" }, seq(...HIT))).filter((k) => k.startsWith("boss."))).toEqual([]);
   });
 });
 

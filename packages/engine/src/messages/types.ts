@@ -124,6 +124,12 @@ export interface MessageParams {
   "boss.raises": { enemy: Name; enemies: Name[] };
   /** A daze that doesn't work on it. */
   "boss.unshaken": { enemy: Name };
+  "boss.loot": { weapon: Name };
+  "boss.ending.1": None;
+  "boss.ending.2": None;
+  "boss.ending.3": { hero: string };
+  "boss.title": None;
+  "boss.after": None;
 
   // chests and inscriptions
   "chest.opened": CheckRoll;

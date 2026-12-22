@@ -1,7 +1,8 @@
 // Validation of external save data. Every parser returns null on invalid input.
 // Older formats name content ("War Hammer"); they are migrated to ids ("war_hammer").
 
-import { ENEMIES, ITEMS, WEAPONS } from "../data";
+import { winLegendary } from "../character";
+import { ENEMIES, ITEMS, WEAPONS, type EnemyTemplate } from "../data";
 import { flat } from "../dice";
 import { maxHp, maxMp } from "../stats";
 import type { Character, ClassStats, Dice, Item, Message, Weapon } from "../types";
@@ -79,7 +80,7 @@ export function parseCharacter(v: unknown): Character | null {
   if (inventory.some((i) => i === null)) return null;
   if (![v.level, v.hp, v.mp, v.xp, v.gold].every(isNum)) return null;
   if (!Array.isArray(v.defeatedEnemies) || !v.defeatedEnemies.every(isStr)) return null;
-  return {
+  const character: Character = {
     name: v.name,
     stats,
     weapon,
@@ -92,6 +93,9 @@ export function parseCharacter(v: unknown): Character | null {
     gold: v.gold as number,
     defeatedEnemies: [...new Set((v.defeatedEnemies as string[]).map(enemyRef))].sort(),
   };
+  // Heroes who beat the boss before it had a reward get it now.
+  const beatBoss = character.defeatedEnemies.some((id) => (ENEMIES as Record<string, EnemyTemplate>)[id]?.boss);
+  return (beatBoss && winLegendary(character)?.character) || character;
 }
 
 /** Keeps only well-formed log messages (key + params object + known tone). */

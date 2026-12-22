@@ -9,6 +9,7 @@ import type {
   ScenarioKey,
   SkillKey,
   SpellKey,
+  TitleKey,
   WeaponKey,
 } from "@terminal-void/engine";
 import type { DiceVisibility } from "../lib/settings";
@@ -46,6 +47,7 @@ export interface ContentTexts {
   skills: Record<SkillKey, { name: string; description: string }>;
   items: Record<ItemKey, { name: string; description: string }>;
   classes: Record<ClassKey, string>;
+  titles: Record<TitleKey, string>;
   areas: Record<AreaKey, string>;
   scenarios: Record<ScenarioKey, string>;
   rooms: Record<RoomKey, { name: string; description: string }>;
@@ -115,6 +117,7 @@ export interface UiTexts {
     location: (area: string, scenario: string) => string;
     character: (name: string, level: number) => string;
     class: (name: string) => string;
+    titles: (list: string) => string;
     hp: (hp: number, max: number) => string;
     mp: (mp: number, max: number) => string;
     spellCost: (name: string, cost: number) => string;

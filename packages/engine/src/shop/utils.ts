@@ -5,11 +5,14 @@ import type { ShopOffer } from "./types";
 /** What the shop sells to this character: items + weapons for its class that cost more than the best one it owns (see SHOP_WEAPONS). */
 export function shopOffers(c: Character): ShopOffer[] {
   const offers: ShopOffer[] = [];
-  const owned = [c.weapon, ...c.spareWeapons].map((w) => w.id);
+  const weapons = [c.weapon, ...c.spareWeapons];
+  const owned = weapons.map((w) => w.id);
   const bestPrice = Math.max(...owned.map((id) => SHOP_WEAPONS[id as WeaponKey]?.price ?? 0));
   for (const [key, price] of Object.entries(SHOP_ITEMS) as [ItemKey, number][]) {
     offers.push({ kind: "item", key, price });
   }
+  // Nothing here beats a legendary weapon.
+  if (weapons.some((w) => w.legendary)) return offers;
   for (const key of Object.keys(SHOP_WEAPONS) as WeaponKey[]) {
     const sale = SHOP_WEAPONS[key];
     if (!sale || owned.includes(key) || (sale.class && sale.class !== c.stats.id)) continue;

@@ -41,6 +41,13 @@ describe("save", () => {
     expect(load([sword, sword, 7, { id: "axe" }, createWeapon("dagger")])).toEqual(["sword"]);
   });
 
+  it("heroes who beat the Lich before it had a reward get the weapon when loading, once", () => {
+    const text = serialize({ ...createGame(), character: { ...createCharacter("Sito", "rogue"), defeatedEnemies: ["lich"] } });
+    const loaded = deserialize(text)!;
+    expect(loaded.character?.spareWeapons).toEqual([createWeapon("venom_dagger")]);
+    expect(deserialize(serialize(loaded))).toEqual(loaded);
+  });
+
   it("round-trips the room", () => {
     const state = { ...createGame(), character: createCharacter("Sito", "rogue"), room: "daemon_crypt" as const, respawn: "null_nave" as const };
     expect(deserialize(serialize(state))).toMatchObject({ room: "daemon_crypt", respawn: "null_nave" });

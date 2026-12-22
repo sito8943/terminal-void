@@ -3,6 +3,7 @@ import { createCharacter, createWeapon } from "@terminal-void/engine";
 import { LOCALES } from "../lang";
 import { SCREENS } from "../lib/screens";
 import { boughtView } from "./boughtView";
+import { characterView } from "./characterView";
 import { inventoryView } from "./inventoryView";
 import { shopView } from "./shopView";
 import { matchCommand } from "./utils";
@@ -29,6 +30,15 @@ describe("weapon bag", () => {
       { kind: "action", action: { type: "equip", id: "axe" }, then: SCREENS.shop },
       { kind: "go", screen: SCREENS.shop },
     ]);
+  });
+
+  it("the Lich's reward: title on the sheet, weapon in the bag but not in the shop", () => {
+    const winner = { ...hero, defeatedEnemies: ["lich"], spareWeapons: [createWeapon("vorpal_sword")] };
+    expect(characterView(LOCALES.en, winner).lines).toContain("Title: Lich slayer");
+    expect(characterView(LOCALES.es, winner).lines).toContain("Título: Cazaliches");
+    expect(characterView(LOCALES.en, hero).lines.join()).not.toContain("Title");
+    expect(matchCommand(inventoryView(LOCALES.en, winner), "equip vorpal")?.label).toBe("Equip Vorpal Sword (2d10+4, crit 18+)");
+    expect(shopView(LOCALES.en, winner).options.map((o) => o.label).join()).not.toMatch(/Sell|Axe|Hammer/);
   });
 
   it("potions don't ask", () => {

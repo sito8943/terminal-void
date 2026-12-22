@@ -4,12 +4,15 @@ import {
   CLASSES,
   ENEMIES,
   ITEMS,
+  LEGENDARY_WEAPONS,
   STARTER_POTIONS,
   STARTER_WEAPONS,
+  TITLES,
   WEAPONS,
   type ClassKey,
   type EnemyKey,
   type EnemyTemplate,
+  type TitleKey,
 } from "../data";
 import { line, msg } from "../messages/utils";
 import { NAME_MIN_LENGTH, NAME_PATTERN } from "./constants";
@@ -123,4 +126,16 @@ export function gainXp(c: Character, amount: number): Character {
 export function addDefeated(c: Character, enemyId: string): Character {
   if (c.defeatedEnemies.includes(enemyId)) return c;
   return { ...c, defeatedEnemies: [...c.defeatedEnemies, enemyId].sort() };
+}
+
+/** Titles the hero has earned. */
+export const titlesOf = (c: Character): TitleKey[] =>
+  (Object.keys(TITLES) as TitleKey[]).filter((key) => c.defeatedEnemies.includes(TITLES[key]));
+
+/** Puts the class's legendary weapon in the bag. Null if the hero already has it (or its class has none). */
+export function winLegendary(c: Character): { character: Character; weapon: Weapon } | null {
+  const key = (LEGENDARY_WEAPONS as Record<string, keyof typeof WEAPONS | undefined>)[c.stats.id];
+  if (!key || [c.weapon, ...c.spareWeapons].some((w) => w.id === key)) return null;
+  const weapon = createWeapon(key);
+  return { character: { ...c, spareWeapons: [...c.spareWeapons, weapon] }, weapon };
 }

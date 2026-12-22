@@ -20,6 +20,10 @@ export const content: ContentTexts = {
     shadow_blade: "Hoja sombría",
     ember_staff: "Bastón de ascuas",
     void_staff: "Bastón del vacío",
+    vorpal_sword: "Espada vorpal",
+    oathbow: "Arco del juramento",
+    venom_dagger: "Daga venenosa",
+    magi_staff: "Bastón de los magos",
   },
   spells: {
     firebolt: { name: "Rayo de fuego", description: (dice) => `${dice} de daño a un enemigo; nunca falla. Fuego: impide regenerarse un turno` },
@@ -119,5 +123,6 @@ export const content: ContentTexts = {
       description: "Un trono vacío y una línea tallada encima: not syncing.",
     },
   },
+  titles: { lich_slayer: "Cazaliches" },
   classes: { warrior: "Guerrero", hunter: "Cazador", rogue: "Pícaro", mage: "Mago" },
 };

@@ -74,6 +74,12 @@ export const messages: MessageTexts = {
   "boss.powerWord": ({ enemy }) => `¡${enemy} pronuncia una Palabra de Poder!`,
   "boss.raises": ({ enemy, enemies }) => `${enemy} levanta a los muertos: ¡${enemies}!`,
   "boss.unshaken": ({ enemy }) => `${enemy} ni parpadea: no se le puede aturdir.`,
+  "boss.loot": ({ weapon }) => `Algo brilla en el trono vacío: ¡${weapon}! Está en tu bolsa; equípalo desde el inventario.`,
+  "boss.ending.1": () => "La corona cae y rueda por los escalones. Por primera vez, el Abismo del Kernel guarda silencio.",
+  "boss.ending.2": () => "Uno a uno, los procesos atrapados se liberan. Las luces se encienden, sala tras sala, hasta el borde del vacío.",
+  "boss.ending.3": ({ hero }) => `En una vieja terminal aparece una sola línea: «proceso liche terminado por ${hero}».`,
+  "boss.title": () => "Desde hoy te conocen como Cazaliches.",
+  "boss.after": () => "El cursor sigue parpadeando. El vacío sigue ahí fuera, y puedes seguir explorándolo.",
 
   "chest.opened": (p, show) => `${lead(show.check && dice.check(p))}¡La cerradura cede con un crujido!`,
   "chest.gold": ({ gold, total, dice: d, diceRoll }, show) => `${lead(show.treasure && rolled(d, diceRoll))}¡Dentro hay ${gold} de oro! Total: ${total}`,

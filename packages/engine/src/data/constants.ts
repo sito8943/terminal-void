@@ -30,6 +30,11 @@ export const WEAPONS = {
   staff: { id: "staff", damage: dice(1, 4, 1) }, // 2–5 (was 3)
   ember_staff: { id: "ember_staff", damage: dice(1, 6, 2), spellPower: 3 },
   void_staff: { id: "void_staff", damage: dice(1, 8, 3), spellPower: 6 },
+  // Legendary: the Lich's reward, one per class. Names from the D&D SRD 5.2.1 (see Skills), our numbers.
+  vorpal_sword: { id: "vorpal_sword", damage: dice(2, 10, 4), crit: 18, legendary: true },
+  oathbow: { id: "oathbow", damage: dice(2, 12, 8), crit: 15, legendary: true },
+  venom_dagger: { id: "venom_dagger", damage: dice(3, 6, 4), defense: 7, legendary: true },
+  magi_staff: { id: "magi_staff", damage: dice(2, 8, 4), spellPower: 10, legendary: true },
 } satisfies Record<string, Weapon>;
 
 export type WeaponKey = keyof typeof WEAPONS;
@@ -68,6 +73,14 @@ export const STARTER_WEAPONS: Record<ClassKey, WeaponKey> = {
 };
 
 export const STARTER_POTIONS = 2;
+
+/** What each class wins from a boss. */
+export const LEGENDARY_WEAPONS: Record<ClassKey, WeaponKey> = {
+  warrior: "vorpal_sword",
+  hunter: "oathbow",
+  rogue: "venom_dagger",
+  mage: "magi_staff",
+};
 
 // --- Spells ---
 // Several come from the D&D SRD 5.2.1 (see Skills); the numbers are ours.
@@ -226,6 +239,11 @@ export const BOSS_SUMMON_BELOW = 0.5;
 export const BOSS_SUMMONS: readonly EnemyKey[] = ["skeleton", "skeleton"];
 export const BOSS_SUMMON_LEVEL = 1;
 export const BOSS_SUMMON_HP = 0.45;
+
+/** Titles on the character sheet, each for defeating one enemy. */
+export const TITLES = { lich_slayer: "lich" } satisfies Record<string, EnemyKey>;
+
+export type TitleKey = keyof typeof TITLES;
 
 // --- Shop ---
 // The shop only offers weapons that cost more than the best one the player owns (starter weapons may have no price),

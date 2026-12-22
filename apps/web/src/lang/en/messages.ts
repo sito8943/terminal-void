@@ -74,6 +74,12 @@ export const messages: MessageTexts = {
   "boss.powerWord": ({ enemy }) => `${enemy} speaks a Power Word!`,
   "boss.raises": ({ enemy, enemies }) => `${enemy} raises the dead: ${enemies}!`,
   "boss.unshaken": ({ enemy }) => `${enemy} doesn't even blink: it can't be dazed.`,
+  "boss.loot": ({ weapon }) => `Something shines on the empty throne: ${weapon}! It's in your bag; equip it from the inventory.`,
+  "boss.ending.1": () => "The crown falls and rolls down the steps. For the first time, the Kernel Abyss is silent.",
+  "boss.ending.2": () => "One by one, the trapped processes let go. Lights turn on, room after room, all the way back to the edge of the void.",
+  "boss.ending.3": ({ hero }) => `On an old terminal, a single line appears: "process lich terminated by ${hero}".`,
+  "boss.title": () => "From now on you are known as Lich slayer.",
+  "boss.after": () => "The cursor keeps blinking. The void is still out there, and you can keep exploring it.",
 
   "chest.opened": (p, show) => `${lead(show.check && dice.check(p))}The lock gives way with a crack!`,
   "chest.gold": ({ gold, total, dice: d, diceRoll }, show) => `${lead(show.treasure && rolled(d, diceRoll))}You found ${gold} gold inside! Total: ${total}`,

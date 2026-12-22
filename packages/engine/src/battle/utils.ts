@@ -1,4 +1,4 @@
-import { addDefeated, gainXp, heal, rollDamage, takeDamage } from "../character";
+import { addDefeated, gainXp, heal, rollDamage, takeDamage, winLegendary } from "../character";
 import {
   BOSS_CHARGE_DAMAGE, BOSS_SUMMON_BELOW, BOSS_SUMMON_HP, BOSS_SUMMON_LEVEL, BOSS_SUMMONS, CLEAVE_DAMAGE, CRIT_MULTIPLIER, CRIT_ROLL, DEFEAT_GOLD_LOSS, DODGE_TARGET, FUMBLE_ROLL, GUARD_DAMAGE, HIDE_DEFENSE, RECKLESS_CRIT,
   RECKLESS_DEFENSE, ROOMS, SHIELD_DEFENSE, SKILLS, SLEEP_TARGET, SLEEP_TURNS, SPELLS, STUN_TARGET, SURGE_DAMAGE, VOLLEY_DAMAGE,
@@ -360,11 +360,16 @@ export function victory(
   const xp = enemies.reduce((sum, e) => sum + e.xpReward, 0);
   const gold = enemies.reduce((sum, e) => sum + e.goldReward, 0);
   const leveled = gainXp(c, xp);
-  const character = enemies.reduce((h, e) => addDefeated(h, e.id), { ...leveled, gold: leveled.gold + gold });
+  const winner = enemies.reduce((h, e) => addDefeated(h, e.id), { ...leveled, gold: leveled.gold + gold });
+  const boss = enemies.some((e) => e.boss);
+  const prize = boss ? winLegendary(winner) : null;
+  const character = prize?.character ?? winner;
 
   const result: Message[] = [
     msg("battle.rewards", { xp, gold }, "good"),
     ...levelUpMessages(c, character),
+    ...(prize ? [msg("boss.loot", { weapon: ref("weapon", prize.weapon.id) }, "good")] : []),
+    ...(boss ? [line("boss.ending.1", "story"), line("boss.ending.2", "story"), msg("boss.ending.3", { hero: c.name }, "story"), line("boss.title", "good"), line("boss.after", "story")] : []),
   ];
 
   return {

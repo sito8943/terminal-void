@@ -37,6 +37,8 @@ export interface Weapon {
   defense?: number;
   /** Added to every spell cast while wielding it. */
   spellPower?: number;
+  /** A boss's reward: better than anything in the shop, and it can't be sold. */
+  legendary?: boolean;
 }
 
 /** Spells never miss and can't be dodged; they cost MP. */
