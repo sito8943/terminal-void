@@ -18,8 +18,8 @@ export const ROOM_KEYS = [
 export type RoomKey = (typeof ROOM_KEYS)[number];
 
 export const AREAS: Record<AreaKey, AreaData> = {
-  boot_sector: { enemies: ["slime", "goblin"] },
-  deep_net: { enemies: ["goblin", "wolf", "orc"] },
+  boot_sector: { enemies: ["slime", "goblin"], groupSizes: [1, 1, 1, 2] },
+  deep_net: { enemies: ["goblin", "wolf", "orc"], groupSizes: [1, 1, 2, 3] },
 };
 
 export const SCENARIOS: Record<ScenarioKey, ScenarioData> = {

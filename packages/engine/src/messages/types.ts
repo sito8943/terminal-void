@@ -6,10 +6,15 @@ export type RefKind = "enemy" | "weapon" | "item" | "class" | "area" | "scenario
 export interface Ref {
   ref: RefKind;
   id: string;
+  /** Position among enemies of the same type in a group ("Goblin 2"). */
+  number?: number;
 }
 
 /** A name in a message: the player's own name (string) or translatable content (Ref). */
 export type Name = string | Ref;
+
+/** One name, or several for a group of enemies. */
+export type Names = Name | Name[];
 
 type None = Record<string, never>;
 
@@ -57,6 +62,7 @@ export interface MessageParams {
   "error.notForSale": None;
   "error.notEnoughGold": { price: number };
   "error.noExit": None;
+  "error.noTarget": None;
 
   // moving between rooms (a new area/scenario gets a heading first)
   "move.area": { area: Name };
@@ -68,9 +74,11 @@ export interface MessageParams {
   "explore.roll": { roll: number; surpriseMax: number; battleMax: number; nothingMax: number };
   "explore.surprise.1": None;
   "explore.surprise.appears": { enemy: Name };
+  "explore.surprise.group": { enemies: Name[] };
   "explore.battle.1": None;
   "explore.battle.2": None;
   "explore.battle.appears": { enemy: Name };
+  "explore.battle.group": { enemies: Name[] };
   "explore.treasure.1": None;
   "explore.treasure.2": None;
   "explore.treasure.found": { gold: number; total: number } & DiceRoll;
@@ -79,8 +87,9 @@ export interface MessageParams {
   "explore.nothing.3": None;
 
   // battle
-  "battle.initiative": { hero: string; heroRoll: number; enemy: Name; enemyRoll: number };
+  "battle.initiative": { hero: string; heroRoll: number; enemy: Names; enemyRoll: number };
   "battle.first": { name: Name };
+  "battle.first.group": None;
   /** `dice`/`diceRoll`: weapon damage roll. A hit also carries the failed dodge attempt. */
   "battle.hit": { attacker: Name; target: Name; damage: number } & AttackRoll & DodgeRoll & DiceRoll;
   "battle.crit": { attacker: Name; target: Name; damage: number } & AttackRoll & DiceRoll;
@@ -93,20 +102,22 @@ export interface MessageParams {
   "battle.fleeFailed": { roll: number; target: number };
   "battle.flee.1": { roll: number; target: number };
   "battle.flee.2": None;
+  /** Shown for each enemy as it falls. */
   "battle.victory": { enemy: Name };
   "battle.rewards": { xp: number; gold: number };
   "battle.levelUp": { level: number };
   "battle.defeat.1": { enemy: Name };
+  "battle.defeat.group": None;
   /** `room`: where the hero wakes up (respawn point). */
   "battle.defeat.2": { room: Name };
   "battle.goldLost": { gold: number; total: number };
 
   // battle log only
-  "log.started": { hero: string; enemy: Name; level: number };
-  "log.fleeFailed": { hero: string; enemy: Name };
-  "log.fled": { hero: string; enemy: Name };
-  "log.victory": { hero: string; enemy: Name; xp: number; gold: number };
-  "log.defeat": { hero: string; enemy: Name; gold: number };
+  "log.started": { hero: string; enemy: Names; level: number };
+  "log.fleeFailed": { hero: string; enemy: Names };
+  "log.fled": { hero: string; enemy: Names };
+  "log.victory": { hero: string; enemy: Names; xp: number; gold: number };
+  "log.defeat": { hero: string; enemy: Names; gold: number };
 
   // camp & rest
   "camp.made": None;
@@ -116,6 +127,7 @@ export interface MessageParams {
   "rest.watch": { roll: number; ambushMax: number; perfect: number };
   "rest.ambush.1": None;
   "rest.ambush.appears": { enemy: Name };
+  "rest.ambush.group": { enemies: Name[] };
   "rest.heal": { hp: number } & DiceRoll;
   "rest.perfect": { hp: number };
   "rest.notNeeded": None;

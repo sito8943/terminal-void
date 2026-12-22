@@ -21,6 +21,7 @@ export const messages: MessageTexts = {
   "error.notForSale": () => "La tienda no te vende eso.",
   "error.notEnoughGold": ({ price }) => `No tienes oro suficiente. Necesitas ${price} de oro.`,
   "error.noExit": () => "No puedes ir allí desde aquí.",
+  "error.noTarget": () => "No hay ningún enemigo así al que atacar.",
 
   "move.area": ({ area }) => `=== ${area} ===`,
   "move.scenario": ({ scenario }) => `--- ${scenario} ---`,
@@ -29,9 +30,11 @@ export const messages: MessageTexts = {
   "explore.roll": (p, show) => (show.explore ? mark(dice.explore(p)) : ""),
   "explore.surprise.1": () => "¡Algo salta sobre ti desde la oscuridad!",
   "explore.surprise.appears": ({ enemy }) => `¡Un ${enemy} te embosca!`,
+  "explore.surprise.group": ({ enemies }) => `¡${enemies} te emboscan!`,
   "explore.battle.1": () => "Una sombra se mueve entre las líneas de código...",
   "explore.battle.2": () => "Algo hostil te bloquea el paso.",
   "explore.battle.appears": ({ enemy }) => `¡Aparece un ${enemy}! ¡Prepárate para luchar!`,
+  "explore.battle.group": ({ enemies }) => `¡Aparecen enemigos: ${enemies}! ¡Prepárate para luchar!`,
   "explore.treasure.1": () => "Tu pie golpea algo duro en el vacío...",
   "explore.treasure.2": () => "¡Es un cofre del tesoro escondido!",
   "explore.treasure.found": ({ gold, total, dice: d, diceRoll }, show) =>
@@ -42,6 +45,7 @@ export const messages: MessageTexts = {
 
   "battle.initiative": (p, show) => (show.initiative ? mark(dice.initiative(p)) : ""),
   "battle.first": ({ name }) => `${name} actúa primero.`,
+  "battle.first.group": () => "Los enemigos actúan primero.",
   "battle.hit": (p, show) =>
     `${lead(show.attack && dice.attack(p), show.dodge && dice.dodge(p), show.damage && rolled(p.dice, p.diceRoll))}${p.attacker} golpea a ${p.target}: ${p.damage} de daño.`,
   "battle.crit": (p, show) =>
@@ -59,6 +63,7 @@ export const messages: MessageTexts = {
   "battle.rewards": ({ xp, gold }) => `Ganas ${xp} XP y ${gold} de oro.`,
   "battle.levelUp": ({ level }) => `¡Subes de nivel! Ahora eres nivel ${level}.`,
   "battle.defeat.1": ({ enemy }) => `${enemy} era demasiado fuerte...`,
+  "battle.defeat.group": () => "Eran demasiados...",
   "battle.defeat.2": ({ room }) => `Despiertas en ${room}, totalmente curado.`,
   "battle.goldLost": ({ gold, total }) => `Tu bolsa pesa menos: has perdido ${gold} de oro. Total: ${total}`,
 
@@ -74,6 +79,7 @@ export const messages: MessageTexts = {
   "rest.watch": (p, show) => (show.watch ? mark(dice.watch(p)) : ""),
   "rest.ambush.1": () => "¡Algo se cuela en tu campamento mientras duermes!",
   "rest.ambush.appears": ({ enemy }) => `¡Te ataca un ${enemy}!`,
+  "rest.ambush.group": ({ enemies }) => `¡Te atacan: ${enemies}!`,
   "rest.heal": ({ hp, dice: d, diceRoll }, show) =>
     `${lead(show.healing && rolled(d, diceRoll))}Despiertas descansado y recuperas ${hp} PV.`,
   "rest.perfect": ({ hp }) => `Una noche perfecta. Recuperas ${hp} PV y te sientes como nuevo.`,

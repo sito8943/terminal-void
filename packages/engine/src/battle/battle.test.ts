@@ -21,7 +21,7 @@ describe("battle: strikes", () => {
       },
     ]);
     expect(state.character?.hp).toBe(75);
-    expect(state.phase).toMatchObject({ kind: "battle", enemy: { hp: 25 }, heroFirst: true });
+    expect(state.phase).toMatchObject({ kind: "battle", enemies: [{ hp: 25 }], heroFirst: true });
   });
 
   it("enemy first: enemy strikes before the hero", () => {
@@ -33,14 +33,14 @@ describe("battle: strikes", () => {
     // hero rolls 1 (miss, no dodge roll), slime hits normally
     const { state, messages } = step(inBattle("slime"), { type: "attack" }, seq(d(1), d(11), d(1)));
     expect(messages[0]).toMatchObject({ key: "battle.miss", params: { attacker: "Sito", roll: 1 } });
-    expect(state.phase).toMatchObject({ enemy: { hp: 40 } });
+    expect(state.phase).toMatchObject({ enemies: [{ hp: 40 }] });
   });
 
   it("natural 20 is a critical hit: weapon roll doubled", () => {
     // flat bow 4 → ATK 11 + 4×2
     const { state, messages } = step(inBattle("slime"), { type: "attack" }, seq(d(20), d(11), d(1)));
     expect(messages[0]).toMatchObject({ key: "battle.crit", params: { damage: 19, roll: 20, diceRoll: 8 } });
-    expect(state.phase).toMatchObject({ enemy: { hp: 21 } });
+    expect(state.phase).toMatchObject({ enemies: [{ hp: 21 }] });
   });
 
   it("weapon dice are rolled on every hit", () => {
@@ -57,7 +57,7 @@ describe("battle: strikes", () => {
       key: "battle.dodge",
       params: { attacker: "Sito", target: SLIME, roll: 11, dodgeRoll: 19, defense: 1, dodgeTarget: 20 },
     });
-    expect(state.phase).toMatchObject({ enemy: { hp: 40 } });
+    expect(state.phase).toMatchObject({ enemies: [{ hp: 40 }] });
   });
 
   it("dodge: one short of the target still gets hit", () => {

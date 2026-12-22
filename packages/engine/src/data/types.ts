@@ -14,6 +14,8 @@ export type EventKind = "surprise" | "battle" | "nothing" | "treasure";
 /** `enemies`: who can show up in this area (exploring or ambushing a camp), all equally likely. */
 export interface AreaData {
   enemies: readonly EnemyKey[];
+  /** How many attack at once; one is picked, so repeated sizes are more likely. */
+  groupSizes: readonly number[];
 }
 
 export interface ScenarioData {

@@ -4,7 +4,7 @@
 import type { RoomKey } from "./data/world";
 import type { Message } from "./messages/types";
 
-export type { Message, MessageKey, MessageParams, Name, Ref, RefKind } from "./messages/types";
+export type { Message, MessageKey, MessageParams, Name, Names, Ref, RefKind } from "./messages/types";
 
 /** Base stats of a class and how they grow per level. `id` names it (translated by the UI). */
 export interface ClassStats {
@@ -55,6 +55,8 @@ export interface Character {
 
 export interface Enemy {
   id: string;
+  /** Tells apart enemies of the same type in a group (Goblin 1, Goblin 2). */
+  number?: number;
   stats: ClassStats;
   weapon: Weapon;
   level: number;
@@ -63,11 +65,14 @@ export interface Enemy {
   goldReward: number;
 }
 
-/** `heroFirst`: initiative result — who acts first every round. */
+/**
+ * `enemies`: the whole group, defeated ones included (hp 0).
+ * `heroFirst`: initiative result — who acts first every round.
+ */
 /** `turns`: rest turns taken in the current camp (ambush risk grows with it). */
 export type Phase =
   | { kind: "explore" }
-  | { kind: "battle"; enemy: Enemy; heroFirst: boolean }
+  | { kind: "battle"; enemies: Enemy[]; heroFirst: boolean }
   | { kind: "camp"; turns: number };
 
 export interface GameState {
