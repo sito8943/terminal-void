@@ -1,6 +1,6 @@
 import { formatDice, type Action, type ShopOffer, type Weapon } from "@terminal-void/engine";
 import type { Locale } from "../lang";
-import { SCREENS } from "../lib/screens";
+import { SCREENS, type Screen } from "../lib/screens";
 import type { Option, ScreenView } from "./types";
 
 /** Typed command → option: a number ("1") or the start of a label ("att" → Attack). */
@@ -23,10 +23,10 @@ export function matchCommand(view: Pick<ScreenView, "options" | "shortcuts">, in
 export const buyAction = (o: ShopOffer): Action =>
   o.kind === "item" ? { type: "buy", kind: "item", key: o.key } : { type: "buy", kind: "weapon", key: o.key };
 
-/** "Back to the game menu" option. */
-export const backOption = (t: Locale): Option => ({
+/** "Back" option, to the game menu unless told otherwise. */
+export const backOption = (t: Locale, screen: Screen = SCREENS.menu): Option => ({
   label: t.ui.options.back,
-  effect: { kind: "go", screen: SCREENS.menu },
+  effect: { kind: "go", screen },
 });
 
 /** "Potion  (Restores 30 HP.)" — unknown items show their id. */

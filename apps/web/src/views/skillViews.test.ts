@@ -45,8 +45,14 @@ describe("skills on screen", () => {
     expect(view.lines[2]).toMatch(/Lobo.*\(marcado\)$/);
   });
 
-  it("the character sheet explains them", () => {
-    expect(characterView(LOCALES.en, createCharacter("Ada", "rogue")).lines.join("\n")).toMatch(/Sneak Attack \(2 per battle\): extra damage/);
+  it("the character sheet names the skills; their own screen explains them", () => {
+    const rogue = createCharacter("Ada", "rogue");
+    const sheet = characterView(LOCALES.en, rogue);
+    expect(sheet.lines.at(-1)).toBe("Skills: Sneak Attack, Hide");
+    expect(sheet.options.map((o) => o.label)).toEqual(["Skills", "Back"]);
+    const skills = buildView(LOCALES.en, { ...createGame(), character: rogue }, SCREENS.skills, DEFAULT_SETTINGS.dice);
+    expect(skills.lines[0]).toMatch(/^Sneak Attack \(2 per battle\): extra damage/);
+    expect(skills.options[0]?.effect).toEqual({ kind: "go", screen: "character" });
   });
 
   it("credits show the SRD attribution in every language", () => {

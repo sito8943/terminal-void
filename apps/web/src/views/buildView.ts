@@ -14,6 +14,8 @@ import { logView } from "./logView";
 import { menuView } from "./menuView";
 import { nameView } from "./nameView";
 import { shopView } from "./shopView";
+import { skillsView } from "./skillsView";
+import { spellsView } from "./spellsView";
 import { titleView } from "./titleView";
 import type { BattleMenu, ScreenView } from "./types";
 
@@ -41,6 +43,10 @@ export function buildView(t: Locale, game: GameState, screen: Screen, show: Dice
       return logView(t, game, show);
     case SCREENS.character:
       return c ? characterView(t, c) : menuView(t, game.room);
+    case SCREENS.skills:
+      return c ? skillsView(t, c) : menuView(t, game.room);
+    case SCREENS.spells:
+      return c ? spellsView(t, c) : menuView(t, game.room);
     case SCREENS.inventory:
       return c ? inventoryView(t, c) : menuView(t, game.room);
     case SCREENS.shop:

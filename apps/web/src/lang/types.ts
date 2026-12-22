@@ -63,7 +63,7 @@ export type FeedbackTexts = { [K in FeedbackKey]: (p: FeedbackParams[K]) => stri
 
 export interface UiTexts {
   titles: Record<
-    "title" | "confirmNew" | "name" | "class" | "character" | "inventory" | "shop" | "log" | "menu" | "battle" | "camp" | "credits",
+    "title" | "confirmNew" | "name" | "class" | "character" | "inventory" | "shop" | "log" | "menu" | "battle" | "camp" | "credits" | "skills" | "spells",
     string
   >;
   options: Record<
@@ -100,10 +100,10 @@ export interface UiTexts {
     class: (name: string) => string;
     hp: (hp: number, max: number) => string;
     mp: (mp: number, max: number) => string;
-    /** "Firebolt 2d8+10 (6 MP)". */
-    spell: (name: string, dice: string, cost: number) => string;
     spellCost: (name: string, cost: number) => string;
+    /** Names only; the details have their own screen. */
     spells: (list: string) => string;
+    skills: (list: string) => string;
     /** "Hide (1 per battle): …" */
     skill: (name: string, uses: number, description: string) => string;
     hidden: string;

@@ -97,6 +97,7 @@ Step 0 done (2026-11-19): Python game ported 1:1 (balance included).
 - Step 5.3.5 done (2026-12-22): battle menus (web only): Attack / Skills / Spells → which one (with a dim explanation) → which enemy, each
   with Back; steps with nothing to choose are skipped. `BattleMenu` state lives in `GameProvider` and returns to the root after every
   move. Whole typed commands ("attack goblin 2", "firebolt orc") still work through `ScreenView.shortcuts`.
+  The character sheet only names skills/spells; Skills and Spells screens explain them.
 - Text styles: dice details marked in `lang/format` (`mark`/`lead`, private-use markers) and colored `text-dice`;
   narrative message keys (`lib/narrative.ts`) in italics; mechanics upright.
 - Web: `GameProvider` + `useGame`, `SaveManager` (localStorage), one view builder per screen in `views/`,

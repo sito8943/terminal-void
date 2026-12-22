@@ -3,6 +3,7 @@ import { createCharacter, createEnemy, NO_EFFECTS, type BattlePhase, type Enemy 
 import { LOCALES } from "../lang";
 import { battleView } from "./battleView";
 import { characterView } from "./characterView";
+import { spellsView } from "./spellsView";
 import { matchCommand } from "./utils";
 
 const mage = createCharacter("Ada", "mage");
@@ -40,8 +41,13 @@ describe("mage screens", () => {
     expect(text).not.toMatch(/MP|Spells|Firebolt/);
   });
 
-  it("the character sheet lists spells in both languages", () => {
-    expect(characterView(LOCALES.en, mage).lines.at(-1)).toMatch(/^Spells: Firebolt 2d8\+10 \(6 MP\)/);
-    expect(characterView(LOCALES.es, mage).lines.at(-1)).toMatch(/^Hechizos: Rayo de fuego 2d8\+10 \(6 PM\)/);
+  it("the character sheet names the spells; their own screen explains them", () => {
+    const sheet = characterView(LOCALES.en, mage);
+    expect(sheet.lines.at(-1)).toBe("Spells: Firebolt, Chain Lightning, Mend");
+    expect(sheet.options.map((o) => o.label)).toEqual(["Spells", "Back"]);
+    expect(sheet.options[0]?.effect).toEqual({ kind: "go", screen: "spells" });
+    const spells = spellsView(LOCALES.es, mage);
+    expect(spells.lines[1]).toBe("Rayo de fuego (6 PM): 2d8+10 de daño a un enemigo; nunca falla");
+    expect(spells.options[0]?.effect).toEqual({ kind: "go", screen: "character" });
   });
 });
