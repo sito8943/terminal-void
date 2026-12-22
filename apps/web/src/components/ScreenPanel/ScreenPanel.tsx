@@ -15,6 +15,7 @@ export function ScreenPanel({ view, lines, reveal, showOptions, onSkip, selected
           </pre>
         );
       })}
+      {showOptions && view.question && <p className="mt-2 font-mono text-dim">{view.question}</p>}
       {showOptions && <OptionList options={view.options} selected={selected} onChoose={onChoose} onHover={onHover} />}
     </section>
   );

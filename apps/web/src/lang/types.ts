@@ -39,7 +39,7 @@ export interface DiceTexts {
 export interface ContentTexts {
   enemies: Record<EnemyKey, string>;
   weapons: Record<WeaponKey, string>;
-  spells: Record<SpellKey, string>;
+  spells: Record<SpellKey, { name: string; description: (dice: string) => string }>;
   skills: Record<SkillKey, { name: string; description: string }>;
   items: Record<ItemKey, { name: string; description: string }>;
   classes: Record<ClassKey, string>;
@@ -63,12 +63,12 @@ export type FeedbackTexts = { [K in FeedbackKey]: (p: FeedbackParams[K]) => stri
 
 export interface UiTexts {
   titles: Record<
-    "title" | "confirmNew" | "name" | "class" | "character" | "inventory" | "shop" | "log" | "menu" | "battle" | "camp" | "credits",
+    "title" | "confirmNew" | "name" | "class" | "character" | "inventory" | "shop" | "log" | "menu" | "battle" | "camp" | "credits" | "skills" | "spells",
     string
   >;
   options: Record<
     | "continueGame" | "startGame" | "newGame" | "confirmYes" | "confirmNo" | "back"
-    | "makeCamp" | "breakCamp" | "rest" | "character" | "inventory" | "shop" | "log" | "save" | "mainMenu" | "credits" | "attack" | "usePotion" | "flee",
+    | "makeCamp" | "breakCamp" | "rest" | "character" | "inventory" | "shop" | "log" | "save" | "mainMenu" | "credits" | "attack" | "skills" | "spells" | "usePotion" | "flee",
     string
   >;
   lines: {
@@ -81,10 +81,15 @@ export interface UiTexts {
     /** Exit option: walk to a neighbouring room. */
     walkTo: (room: string) => string;
     attackTarget: (enemy: string) => string;
-    /** Spell option; `enemy` only when there are several to pick from. */
-    castSpell: (spell: string, cost: number, enemy?: string) => string;
-    /** Skill option; `enemy` only when there are several to pick from. */
-    useSkill: (skill: string, left: number, enemy?: string) => string;
+    /** A skill or spell aimed at an enemy: "Firebolt Goblin 2". */
+    useOn: (name: string, enemy: string) => string;
+    /** Questions of the battle menus. */
+    attackWho: string;
+    useOnWho: (name: string) => string;
+    pickSkill: string;
+    pickSpell: string;
+    /** "Hide (1 left)". */
+    usesLeft: (skill: string, left: number) => string;
     /** Joins several names: "Goblin 1, Wolf and Orc". */
     list: (names: string[]) => string;
   };
@@ -95,9 +100,10 @@ export interface UiTexts {
     class: (name: string) => string;
     hp: (hp: number, max: number) => string;
     mp: (mp: number, max: number) => string;
-    /** "Firebolt 2d8+10 (6 MP)". */
-    spell: (name: string, dice: string, cost: number) => string;
+    spellCost: (name: string, cost: number) => string;
+    /** Names only; the details have their own screen. */
     spells: (list: string) => string;
+    skills: (list: string) => string;
     /** "Hide (1 per battle): …" */
     skill: (name: string, uses: number, description: string) => string;
     hidden: string;

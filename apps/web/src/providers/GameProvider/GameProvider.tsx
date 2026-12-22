@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { createGame, createRng, step, validateName, type Action, type GameState } from "@terminal-void/engine";
 import { SaveManager } from "../../lib/managers";
 import { SCREENS, type Screen } from "../../lib/screens";
-import { buildView, matchOption, type Effect, type Option } from "../../views";
+import { BATTLE_ROOT, buildView, matchCommand, type BattleMenu, type Effect, type Option } from "../../views";
 import { useLocale } from "../LocaleProvider";
 import { useSettings } from "../SettingsProvider";
 import { GameContext } from "./GameContext";
@@ -18,10 +18,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [loaded] = useState(() => saveManager.load());
   const [game, setGame] = useState<GameState>(() => (loaded.status === "ok" ? loaded.state : createGame()));
   const [screen, setScreen] = useState<Screen>(SCREENS.title);
+  const [battleMenu, setBattleMenu] = useState<BattleMenu>(BATTLE_ROOT);
   const [draftName, setDraftName] = useState("");
   const [history, setHistory] = useState<HistoryLine[]>(() => appendHistory([], loadFeedback(loaded)));
 
-  const view = buildView(t, game, screen, settings.dice);
+  const view = buildView(t, game, screen, settings.dice, battleMenu);
   const print = (...entries: HistoryEntry[]) => setHistory((h) => appendHistory(h, entries));
 
   // Uses the current render's `game`, not a state updater: StrictMode would run updaters twice
@@ -42,7 +43,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
       case "go":
         return setScreen(effect.screen);
       case "action":
+        setBattleMenu(BATTLE_ROOT);
         return void dispatch(effect.action);
+      case "battleMenu":
+        return setBattleMenu(effect.menu);
       case "continue":
         return setScreen(game.character ? SCREENS.menu : SCREENS.name);
       case "newGame":
@@ -61,7 +65,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
   };
 
   const choose = (option: Option) => {
-    print(echo(option.label.trim()));
+    // Moving through the battle menus is not a move: only the final choice goes to the history.
+    if (option.effect.kind !== "battleMenu") print(echo((option.echo ?? option.label).trim()));
     run(option.effect);
   };
 
@@ -77,7 +82,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const submit = (text: string) => {
     if (view.prompt === "name") return submitName(text);
     if (!text.trim()) return;
-    const option = matchOption(view.options, text);
+    const option = matchCommand(view, text);
     if (option) choose(option);
     else print(echo(text.trim()), feedbackLine("invalidChoice", {}, "error"));
   };

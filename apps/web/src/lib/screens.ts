@@ -6,6 +6,8 @@ export const SCREENS = {
   confirmNew: "confirmNew",
   menu: "menu",
   character: "character",
+  skills: "skills",
+  spells: "spells",
   inventory: "inventory",
   shop: "shop",
   log: "log",

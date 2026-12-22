@@ -1,10 +1,20 @@
-import type { Action, ClassKey, GameState, Tone } from "@terminal-void/engine";
+import type { Action, ClassKey, SkillKey, SpellKey, Tone } from "@terminal-void/engine";
 import type { Screen } from "../lib/screens";
+
+/** Where the player is while picking a battle move: what to do → which skill or spell → which enemy. */
+export type BattleMenu =
+  | { kind: "root" }
+  | { kind: "attack" }
+  | { kind: "skills" }
+  | { kind: "spells" }
+  | { kind: "skill"; skill: SkillKey }
+  | { kind: "spell"; spell: SpellKey };
 
 /** What an option does. Buttons, typed numbers and typed commands all resolve to one of these. */
 export type Effect =
   | { kind: "go"; screen: Screen }
   | { kind: "action"; action: Action }
+  | { kind: "battleMenu"; menu: BattleMenu }
   | { kind: "create"; classKey: ClassKey }
   | { kind: "continue" }
   | { kind: "newGame" }
@@ -12,6 +22,10 @@ export type Effect =
 
 export interface Option {
   label: string;
+  /** Dim explanation under the label. */
+  detail?: string;
+  /** What the history shows when picked (default: the label). */
+  echo?: string;
   effect: Effect;
 }
 
@@ -19,7 +33,11 @@ export interface ScreenView {
   title: string;
   tone: Tone;
   lines: string[];
+  /** Question right above the options; unlike `lines` it is not typed out. */
+  question?: string;
   options: Option[];
+  /** Not listed, but typing their label works: "attack goblin" without going through the menus. */
+  shortcuts?: Option[];
   /** When set, free text is the answer (e.g. the character name). */
   prompt?: "name";
 }

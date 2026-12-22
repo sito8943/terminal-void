@@ -1,10 +1,12 @@
-import { attackPower, formatDice, isCaster, maxHp, maxMp, spellDice, SKILLS, skillsOf, SPELLS, spellsOf, totalDefense, xpToNextLevel, type Character } from "@terminal-void/engine";
+import { attackPower, isCaster, maxHp, maxMp, skillsOf, spellsOf, totalDefense, xpToNextLevel, type Character } from "@terminal-void/engine";
 import { resolveName, type Locale } from "../lang";
+import { SCREENS } from "../lib/screens";
 import { backOption, weaponStats } from "./utils";
 import type { ScreenView } from "./types";
 
 export function characterView(t: Locale, c: Character): ScreenView {
-  const spells = spellsOf(c).map((k) => t.ui.sheet.spell(t.content.spells[k], formatDice(spellDice(c, k)), SPELLS[k].cost));
+  const skills = skillsOf(c).map((k) => t.content.skills[k].name);
+  const spells = spellsOf(c).map((k) => t.content.spells[k].name);
   return {
     title: t.ui.titles.character,
     tone: "info",
@@ -20,8 +22,12 @@ export function characterView(t: Locale, c: Character): ScreenView {
       t.ui.sheet.defeated(c.defeatedEnemies.map((id) => resolveName(t, { ref: "enemy", id })).join(", ")),
       t.ui.sheet.weapon(resolveName(t, { ref: "weapon", id: c.weapon.id }), weaponStats(t, c.weapon)),
       ...(spells.length > 0 ? [t.ui.sheet.spells(spells.join(", "))] : []),
-      ...skillsOf(c).map((k) => t.ui.sheet.skill(t.content.skills[k].name, SKILLS[k].uses, t.content.skills[k].description)),
+      ...(skills.length > 0 ? [t.ui.sheet.skills(skills.join(", "))] : []),
     ],
-    options: [backOption(t)],
+    options: [
+      ...(skills.length > 0 ? [{ label: t.ui.options.skills, effect: { kind: "go" as const, screen: SCREENS.skills } }] : []),
+      ...(spells.length > 0 ? [{ label: t.ui.options.spells, effect: { kind: "go" as const, screen: SCREENS.spells } }] : []),
+      backOption(t),
+    ],
   };
 }

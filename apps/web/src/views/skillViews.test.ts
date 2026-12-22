@@ -7,26 +7,34 @@ import { battleView } from "./battleView";
 import { buildView } from "./buildView";
 import { characterView } from "./characterView";
 import { SRD_ATTRIBUTION } from "./constants";
-import { matchOption } from "./utils";
+import { matchCommand } from "./utils";
 
 const battle = (over: Partial<BattlePhase> = {}): BattlePhase => ({
   kind: "battle", enemies: [createEnemy("orc"), createEnemy("wolf")], heroFirst: true, effects: NO_EFFECTS, ...over,
 });
 const labels = (cls: "warrior" | "hunter" | "rogue", b: BattlePhase, lang: "en" | "es" = "en") =>
-  battleView(LOCALES[lang], createCharacter("Ada", cls), b).options.map((o) => o.label);
+  battleView(LOCALES[lang], createCharacter("Ada", cls), b, { kind: "skills" }).options.map((o) => o.label);
 
 describe("skills on screen", () => {
-  it("aimed skills get one option per enemy; typed commands work", () => {
-    const view = battleView(LOCALES.en, createCharacter("Ada", "hunter"), battle());
-    expect(view.options.map((o) => o.label)).toEqual([
-      "Attack Orc", "Attack Wolf", "Hunter's Mark Orc (1 left)", "Hunter's Mark Wolf (1 left)", "Volley (1 left)", "Use potion", "Flee",
-    ]);
-    expect(matchOption(view.options, "hunter's mark wolf")?.effect).toEqual({ kind: "action", action: { type: "skill", skill: "hunters_mark", target: 1 } });
+  it("Skills → Hunter's Mark → enemy; Volley needs no enemy", () => {
+    const hunter = createCharacter("Ada", "hunter");
+    const skills = battleView(LOCALES.en, hunter, battle(), { kind: "skills" });
+    expect(skills.options.map((o) => o.label)).toEqual(["Hunter's Mark (1 left)", "Volley (1 left)", "Back"]);
+    expect(skills.options[1]).toMatchObject({ echo: "Volley", detail: "shoot every enemy at 80% damage", effect: { action: { type: "skill", skill: "volley" } } });
+    const targets = battleView(LOCALES.en, hunter, battle(), { kind: "skill", skill: "hunters_mark" });
+    expect(targets.question).toBe("Hunter's Mark: which enemy?");
+    expect(targets.options.map((o) => o.echo ?? o.label)).toEqual(["Hunter's Mark Orc", "Hunter's Mark Wolf", "Back"]);
+    expect(matchCommand(skills, "hunter's mark wolf")?.effect).toEqual({ kind: "action", action: { type: "skill", skill: "hunters_mark", target: 1 } });
+  });
+
+  it("no Skills option when none can be used", () => {
+    const spent = battle({ effects: { ...NO_EFFECTS, used: { action_surge: 1 } } });
+    expect(battleView(LOCALES.en, createCharacter("Ada", "warrior"), spent).options.map((o) => o.label)).toEqual(["Attack", "Use potion", "Flee"]);
   });
 
   it("skills that can't be used now are not offered", () => {
     expect(labels("rogue", battle({ heroFirst: false })).join()).not.toMatch(/Sneak/);
-    expect(labels("rogue", battle({ heroFirst: false, effects: { ...NO_EFFECTS, hidden: true } })).join()).toMatch(/Sneak Attack Orc \(2 left\)/);
+    expect(labels("rogue", battle({ heroFirst: false, effects: { ...NO_EFFECTS, hidden: true } })).join()).toMatch(/Sneak Attack \(2 left\)/);
     expect(labels("hunter", battle({ effects: { ...NO_EFFECTS, used: { volley: 1 } } })).join()).not.toMatch(/Volley/);
     expect(labels("warrior", battle()).join()).not.toMatch(/Second Wind/); // full HP
   });
@@ -37,8 +45,14 @@ describe("skills on screen", () => {
     expect(view.lines[2]).toMatch(/Lobo.*\(marcado\)$/);
   });
 
-  it("the character sheet explains them", () => {
-    expect(characterView(LOCALES.en, createCharacter("Ada", "rogue")).lines.join("\n")).toMatch(/Sneak Attack \(2 per battle\): extra damage/);
+  it("the character sheet names the skills; their own screen explains them", () => {
+    const rogue = createCharacter("Ada", "rogue");
+    const sheet = characterView(LOCALES.en, rogue);
+    expect(sheet.lines.at(-1)).toBe("Skills: Sneak Attack, Hide");
+    expect(sheet.options.map((o) => o.label)).toEqual(["Skills", "Back"]);
+    const skills = buildView(LOCALES.en, { ...createGame(), character: rogue }, SCREENS.skills, DEFAULT_SETTINGS.dice);
+    expect(skills.lines[0]).toMatch(/^Sneak Attack \(2 per battle\): extra damage/);
+    expect(skills.options[0]?.effect).toEqual({ kind: "go", screen: "character" });
   });
 
   it("credits show the SRD attribution in every language", () => {

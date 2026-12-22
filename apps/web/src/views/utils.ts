@@ -1,7 +1,7 @@
 import { formatDice, type Action, type ShopOffer, type Weapon } from "@terminal-void/engine";
 import type { Locale } from "../lang";
-import { SCREENS } from "../lib/screens";
-import type { Option } from "./types";
+import { SCREENS, type Screen } from "../lib/screens";
+import type { Option, ScreenView } from "./types";
 
 /** Typed command → option: a number ("1") or the start of a label ("att" → Attack). */
 export function matchOption(options: Option[], input: string): Option | undefined {
@@ -12,14 +12,21 @@ export function matchOption(options: Option[], input: string): Option | undefine
   return options.find((o) => o.label.toLowerCase().startsWith(text));
 }
 
+/** Typed text → listed option, or a shortcut by its label (numbers only pick listed options). */
+export function matchCommand(view: Pick<ScreenView, "options" | "shortcuts">, input: string): Option | undefined {
+  const listed = matchOption(view.options, input);
+  if (listed || !Number.isNaN(Number(input))) return listed;
+  return matchOption(view.shortcuts ?? [], input);
+}
+
 /** Shop offer → buy action (keeps the item/weapon key types narrow). */
 export const buyAction = (o: ShopOffer): Action =>
   o.kind === "item" ? { type: "buy", kind: "item", key: o.key } : { type: "buy", kind: "weapon", key: o.key };
 
-/** "Back to the game menu" option. */
-export const backOption = (t: Locale): Option => ({
+/** "Back" option, to the game menu unless told otherwise. */
+export const backOption = (t: Locale, screen: Screen = SCREENS.menu): Option => ({
   label: t.ui.options.back,
-  effect: { kind: "go", screen: SCREENS.menu },
+  effect: { kind: "go", screen },
 });
 
 /** "Potion  (Restores 30 HP.)" — unknown items show their id. */
@@ -40,3 +47,6 @@ export function offerText(t: Locale, o: ShopOffer): [string, string] {
     ? [t.content.items[o.key].name, t.content.items[o.key].description]
     : [t.content.weapons[o.key], t.ui.sheet.damage(weaponStats(t, o.weapon))];
 }
+
+/** "Goblin  HP 27/27   (marked)" — adds the label only when `on`. */
+export const tag = (text: string, on: boolean, label: string): string => (on ? `${text}   (${label})` : text);
