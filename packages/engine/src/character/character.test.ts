@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { applyItem, createCharacter, createEnemy, gainXp, heal, rollDamage, takeDamage, validateName } from ".";
 import { d, flatPotion, seq } from "../test/helpers";
-import { maxHp, maxMp } from "../stats";
+import { ENEMY_KEYS } from "../data";
+import { attackPower, defensePower, maxHp, maxMp } from "../stats";
 import type { Character } from "../types";
 
 const defaultHero = (): Character => ({
@@ -46,9 +47,17 @@ describe("createCharacter", () => {
 });
 
 describe("createEnemy", () => {
+  it("gains +1 ATK and no DEF per level", () => {
+    for (const key of ENEMY_KEYS) {
+      const { stats } = createEnemy(key);
+      expect(attackPower(stats, 10), key).toBe(stats.atk + 9);
+      expect(defensePower(stats, 10), key).toBe(stats.defense);
+    }
+  });
+
   it("scales HP and XP reward with level", () => {
     const orc = createEnemy("orc", 3);
-    expect(orc.hp).toBe(120 + 15 * 2);
+    expect(orc.hp).toBe(90 + 15 * 2);
     expect(orc.xpReward).toBe(25 + 50);
     expect(createEnemy("slime").xpReward).toBe(5 + 16);
   });

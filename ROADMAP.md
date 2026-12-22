@@ -19,6 +19,7 @@ Moved out of CLAUDE.md to save tokens. Read when planning a step or checking wha
 3. Areas → scenarios → rooms; player picks where to walk from the scenario's options.
 4. Monster groups, mixed types.
    4.0. Area enemy pools: each area has its own enemies.
+   4.0.5. Enemy balance: beatable orc, levelling up helps the hero.
    4.1. Groups: several enemies per battle, mixed types from the area's pool, pick a target.
 5. Remove classes: pick a skill on level up, build your own character.
 6. More weapons. Casters (MP finally used).
@@ -64,6 +65,8 @@ Step 0 done (2026-11-19): Python game ported 1:1 (balance included).
   scenario, description, "Walk to …" exits first); names/descriptions in `lang/<code>/content.ts`.
 - Step 4.0 done (2026-12-22): `AREAS` in `engine/src/data/world.ts` holds each area's enemy pool (Boot Sector: slime, goblin;
   Deep Net: goblin, wolf, orc). Exploring and camp ambushes pick from `enemyPool(room)`. Treasure still global.
+- Step 4.0.5 done (2026-12-22): `enemyStats` (+1 ATK, no DEF per level); orc 90 HP / 12 ATK / 3 DEF (was 120/18/6).
+  Simulated orc wins (warrior/hunter/rogue, 2 potions): level 1 55/24/12%, level 10 with war hammer 97/63/50% (was ~0).
 - Text styles: dice details marked in `lang/format` (`mark`/`lead`, private-use markers) and colored `text-dice`;
   narrative message keys (`lib/narrative.ts`) in italics; mechanics upright.
 - Web: `GameProvider` + `useGame`, `SaveManager` (localStorage), one view builder per screen in `views/`,
