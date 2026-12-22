@@ -1,7 +1,7 @@
 // World map: areas → scenarios → rooms. Rooms link through exits, always both ways
 // (checked by tests). Names and descriptions live in the web's lang files.
 
-import type { RoomData, ScenarioData } from "./types";
+import type { AreaData, RoomData, ScenarioData } from "./types";
 
 export const AREA_KEYS = ["boot_sector", "deep_net"] as const;
 export type AreaKey = (typeof AREA_KEYS)[number];
@@ -16,6 +16,11 @@ export const ROOM_KEYS = [
   "null_nave", "daemon_crypt", "root_altar",
 ] as const;
 export type RoomKey = (typeof ROOM_KEYS)[number];
+
+export const AREAS: Record<AreaKey, AreaData> = {
+  boot_sector: { enemies: ["slime", "goblin"] },
+  deep_net: { enemies: ["goblin", "wolf", "orc"] },
+};
 
 export const SCENARIOS: Record<ScenarioKey, ScenarioData> = {
   cold_start: { area: "boot_sector" },

@@ -6,7 +6,7 @@ import { d, never, seq, withHero } from "../test/helpers";
 import type { RoomKey } from "../data";
 import type { GameState } from "../types";
 
-const ORC = { ref: "enemy", id: "orc" };
+const GOBLIN = { ref: "enemy", id: "goblin" };
 const SLIME = { ref: "enemy", id: "slime" };
 /** From the start room (edge_of_void) into the next room of the same scenario. */
 const WALK = { type: "move", to: "prompt_plaza" } as const;
@@ -25,9 +25,9 @@ describe("explore", () => {
   });
 
   it("battle: spawns an enemy at the hero's level and rolls initiative", () => {
-    // event 5 → battle, pick 0.99 → orc, initiative hero 15 vs orc 9
+    // event 5 → battle, pick 0.99 → goblin (last of the Boot Sector pool), initiative hero 15 vs goblin 9
     const { state, messages } = step(withHero({ level: 2 }), WALK, seq(d(5), 0.99, d(15), d(9)));
-    expect(state.phase).toMatchObject({ kind: "battle", enemy: { id: "orc", level: 2 }, heroFirst: true });
+    expect(state.phase).toMatchObject({ kind: "battle", enemy: { id: "goblin", level: 2 }, heroFirst: true });
     expect(messages[0]).toEqual({ key: "move.room", params: { room: { ref: "room", id: "prompt_plaza" } }, tone: "story" });
     expect(messages[1]).toEqual({
       key: "explore.roll",
@@ -35,7 +35,7 @@ describe("explore", () => {
       tone: "info",
     });
     expect(messages.slice(-2)).toEqual([
-      { key: "battle.initiative", params: { hero: "Sito", heroRoll: 15, enemy: ORC, enemyRoll: 9 }, tone: "info" },
+      { key: "battle.initiative", params: { hero: "Sito", heroRoll: 15, enemy: GOBLIN, enemyRoll: 9 }, tone: "info" },
       { key: "battle.first", params: { name: "Sito" }, tone: "info" },
     ]);
     expect(state.log.map((m) => m.key)).toEqual(["log.started", "battle.initiative"]);
@@ -93,6 +93,15 @@ describe("explore", () => {
 
   it("the battle starts in the new room", () => {
     expect(step(withHero(), WALK, seq(d(5), 0, d(15), d(9))).state.room).toBe("prompt_plaza");
+  });
+
+  it("enemies come from the pool of the area the hero walks into", () => {
+    const fight = (room: RoomKey, to: RoomKey, pickRoll: number) =>
+      step({ ...withHero(), room }, { type: "move", to }, seq(d(5), pickRoll, d(15), d(9))).state.phase;
+    expect(fight("edge_of_void", "prompt_plaza", 0)).toMatchObject({ enemy: { id: "slime" } });
+    expect(fight("cache_shrine", "broken_bridge", 0)).toMatchObject({ enemy: { id: "goblin" } });
+    expect(fight("cache_shrine", "broken_bridge", 0.99)).toMatchObject({ enemy: { id: "orc" } });
+    expect(fight("broken_bridge", "cache_shrine", 0.99)).toMatchObject({ enemy: { id: "goblin" } });
   });
 
   it("needs a character", () => {

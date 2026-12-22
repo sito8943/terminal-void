@@ -88,6 +88,12 @@ describe("rest turn", () => {
     expect(messages.at(-1)).toMatchObject({ key: "rest.perfect", params: { hp: 70 } });
   });
 
+  it("ambushers come from the area's pool", () => {
+    const camping = { ...inCamp({ hp: 50 }), room: "broken_bridge" as const };
+    const { state } = step(camping, { type: "rest" }, seq(d(3), 0.99, d(11), d(1), d(12), d(3)));
+    expect(state.phase).toMatchObject({ kind: "battle", enemy: { id: "orc" } });
+  });
+
   it("ambush: battle, camp lost, no healing, the enemy strikes first", () => {
     const { state, messages } = step(inCamp({ hp: 50 }), { type: "rest" }, seq(d(3), 0, d(11), d(1), d(12), d(3)));
     expect(state.phase).toMatchObject({ kind: "battle", enemy: createEnemy("slime"), heroFirst: true });

@@ -18,6 +18,8 @@ Moved out of CLAUDE.md to save tokens. Read when planning a step or checking wha
    2.6. Dice details: every roll carries its thresholds; web shows/hides them per category (settings, all on).
 3. Areas → scenarios → rooms; player picks where to walk from the scenario's options.
 4. Monster groups, mixed types.
+   4.0. Area enemy pools: each area has its own enemies.
+   4.1. Groups: several enemies per battle, mixed types from the area's pool, pick a target.
 5. Remove classes: pick a skill on level up, build your own character.
 6. More weapons. Casters (MP finally used).
 7. ASCII portrait builder for the character; ASCII portraits for monsters.
@@ -58,8 +60,10 @@ Step 0 done (2026-11-19): Python game ported 1:1 (balance included).
 - Step 3 done (2026-12-12): map in `engine/src/data/world.ts` (2 areas → 4 scenarios → 12 rooms, exits both ways,
   tested). `explore` action replaced by `move { to }`: walk through an exit, the explore d20 rolls on entering.
   `GameState.room`; headings on entering a new area/scenario; defeat wakes up at `GameState.respawn` (room of the last
-  `makeCamp`, else `START_ROOM`); save v4 keeps room + respawn (older saves → start room). Enemies/treasure still global. Web: game menu = current room (name, area ·
+  `makeCamp`, else `START_ROOM`); save v4 keeps room + respawn (older saves → start room). Enemies/treasure global at this step. Web: game menu = current room (name, area ·
   scenario, description, "Walk to …" exits first); names/descriptions in `lang/<code>/content.ts`.
+- Step 4.0 done (2026-12-22): `AREAS` in `engine/src/data/world.ts` holds each area's enemy pool (Boot Sector: slime, goblin;
+  Deep Net: goblin, wolf, orc). Exploring and camp ambushes pick from `enemyPool(room)`. Treasure still global.
 - Text styles: dice details marked in `lang/format` (`mark`/`lead`, private-use markers) and colored `text-dice`;
   narrative message keys (`lib/narrative.ts`) in italics; mechanics upright.
 - Web: `GameProvider` + `useGame`, `SaveManager` (localStorage), one view builder per screen in `views/`,
