@@ -22,6 +22,8 @@ export const messages: MessageTexts = {
   "error.notEnoughGold": ({ price }) => `No tienes oro suficiente. Necesitas ${price} de oro.`,
   "error.noExit": () => "No puedes ir allí desde aquí.",
   "error.noTarget": () => "No hay ningún enemigo así al que atacar.",
+  "error.alreadyShielded": () => "Ya tienes el escudo activo.",
+  "error.alreadyAsleep": () => "Ese enemigo ya está dormido.",
   "error.unknownSkill": () => "No conoces esa habilidad.",
   "error.skillSpent": ({ skill }) => `Ya no te quedan usos de ${skill} en este combate.`,
   "error.sneakNotReady": () => "Para el ataque furtivo necesitas actuar primero o estar oculto.",
@@ -64,6 +66,12 @@ export const messages: MessageTexts = {
   "battle.spell.hit": (p, show) => `${lead(show.damage && rolled(p.dice, p.diceRoll))}${p.attacker} lanza ${p.spell} contra ${p.target}: ${p.damage} de daño.`,
   "battle.spell.heal": ({ hero, spell, hp, dice: d, diceRoll }, show) =>
     `${lead(show.healing && rolled(d, diceRoll))}${hero} lanza ${spell} y recupera ${hp} PV.`,
+  "battle.spell.shield": ({ hero, defense }) => `${hero} alza un escudo mágico: +${defense} DEF esta ronda.`,
+  "battle.spell.sleep": (p, show) => `${lead(show.attack && dice.sleep(p))}${p.hero} duerme a ${p.target}.`,
+  "battle.spell.resist": (p, show) => `${lead(show.attack && dice.sleep(p))}¡${p.target} resiste el sueño!`,
+  "battle.asleep": ({ enemy }) => `${enemy} duerme profundamente.`,
+  "battle.wakes": ({ enemy }) => `¡${enemy} se despierta!`,
+  "battle.spell.learned": ({ spell }) => `Aprendes un hechizo nuevo: ¡${spell}!`,
   "battle.skill.use": ({ hero, skill }) => `¡${hero} usa ${skill}!`,
   "battle.skill.heal": ({ hero, skill, hp, dice: d, diceRoll }, show) =>
     `${lead(show.healing && rolled(d, diceRoll))}${hero} usa ${skill} y recupera ${hp} PV.`,

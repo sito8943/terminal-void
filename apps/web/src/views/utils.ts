@@ -1,4 +1,4 @@
-import { formatDice, type Action, type ShopOffer, type Weapon } from "@terminal-void/engine";
+import { formatDice, spellDice, type Action, type Character, type ShopOffer, type SpellKey, type Weapon } from "@terminal-void/engine";
 import type { Locale } from "../lang";
 import { SCREENS, type Screen } from "../lib/screens";
 import type { Option, ScreenView } from "./types";
@@ -48,5 +48,14 @@ export function offerText(t: Locale, o: ShopOffer): [string, string] {
     : [t.content.weapons[o.key], t.ui.sheet.damage(weaponStats(t, o.weapon))];
 }
 
-/** "Goblin  HP 27/27   (marked)" — adds the label only when `on`. */
-export const tag = (text: string, on: boolean, label: string): string => (on ? `${text}   (${label})` : text);
+/** "Goblin  HP 27/27   (marked)" — adds the labels that are on. */
+export const tag = (text: string, ...labels: (string | false)[]): string => {
+  const on = labels.filter(Boolean).join(", ");
+  return on ? `${text}   (${on})` : text;
+};
+
+/** A spell's effect in words, with this hero's dice. */
+export function spellDetail(t: Locale, c: Character, key: SpellKey): string {
+  const power = spellDice(c, key);
+  return t.content.spells[key].description(power ? formatDice(power) : "");
+}

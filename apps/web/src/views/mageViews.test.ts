@@ -17,9 +17,9 @@ describe("mage screens", () => {
     expect(root.options.map((o) => o.label)).toEqual(["Attack", "Spells", "Use potion", "Flee"]);
 
     const spells = battleView(LOCALES.en, mage, group, { kind: "spells" });
-    expect(spells.options.map((o) => o.label)).toEqual(["Firebolt (6 MP)", "Chain Lightning (12 MP)", "Mend (8 MP)", "Back"]);
+    expect(spells.options.map((o) => o.label)).toEqual(["Firebolt (6 MP)", "Magic Missile (4 MP)", "Shield (6 MP)", "Back"]);
     expect(spells.options[0]).toMatchObject({ detail: "2d8+10 damage to one enemy; never misses", effect: { menu: { kind: "spell", spell: "firebolt" } } });
-    expect(spells.options[1]?.effect).toEqual({ kind: "action", action: { type: "cast", spell: "chain_lightning" } });
+    expect(spells.options[1]?.effect).toEqual({ kind: "action", action: { type: "cast", spell: "magic_missile" } });
 
     const targets = battleView(LOCALES.en, mage, group, { kind: "spell", spell: "firebolt" });
     expect(targets.options.map((o) => o.echo ?? o.label)).toEqual(["Firebolt Orc", "Firebolt Goblin", "Back"]);
@@ -43,11 +43,12 @@ describe("mage screens", () => {
 
   it("the character sheet names the spells; their own screen explains them", () => {
     const sheet = characterView(LOCALES.en, mage);
-    expect(sheet.lines.at(-1)).toBe("Spells: Firebolt, Chain Lightning, Mend");
+    expect(sheet.lines.at(-1)).toBe("Spells: Firebolt, Magic Missile, Shield");
     expect(sheet.options.map((o) => o.label)).toEqual(["Spells", "Back"]);
     expect(sheet.options[0]?.effect).toEqual({ kind: "go", screen: "spells" });
     const spells = spellsView(LOCALES.es, mage);
     expect(spells.lines[1]).toBe("Rayo de fuego (6 PM): 2d8+10 de daño a un enemigo; nunca falla");
+    expect(spells.lines.slice(4)).toEqual(["Nivel 2: Curar", "Nivel 3: Dormir", "Nivel 4: Manos ardientes", "Nivel 5: Cadena de rayos"]);
     expect(spells.options[0]?.effect).toEqual({ kind: "go", screen: "character" });
   });
 });

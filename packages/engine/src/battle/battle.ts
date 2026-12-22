@@ -4,10 +4,9 @@ import { d20, formatDice } from "../dice";
 import { fail, line, msg, namesOf, ref } from "../messages";
 import type { Rng } from "../rng";
 import { skillError } from "../skills";
-import { spellsOf } from "../spells";
-import { maxHp } from "../stats";
+import { spellError } from "../spells";
 import type { StepResult } from "../step/types";
-import type { BattlePhase, Character, Enemy, GameState, Message } from "../types";
+import type { BattlePhase, Character, Enemy, GameState, Message, Spell } from "../types";
 import type { Turn } from "./types";
 import { NO_EFFECTS } from "./constants";
 import { alive, castSpell, enemyStrike, firstAlive, heroStrike, playRound, record, resolve, rollInitiative, say, show, skillMove } from "./utils";
@@ -46,7 +45,7 @@ export function attack(
   return playRound(state, newTurn(c, battle.enemies, battle.effects), battle.heroFirst, (t, r) => heroStrike(t, index, r), rng);
 }
 
-/** Casts a known spell. A bad target, too little MP or healing at full HP plays no round. */
+/** Casts a known spell, if possible (see spellError). Free ones (Shield) don't play a round. */
 export function cast(
   state: GameState,
   c: Character,
@@ -55,13 +54,13 @@ export function cast(
   target: number | undefined,
   rng: Rng,
 ): StepResult {
-  if (!spellsOf(c).includes(spell)) return fail(state, line("error.unknownSpell", "error"));
-  const { cost, target: aim } = SPELLS[spell];
-  if (c.mp < cost) return fail(state, msg("error.notEnoughMana", { cost }, "error"));
-  if (aim === "self" && c.hp >= maxHp(c.stats, c.level)) return fail(state, line("inventory.hpFull", "warn"));
   const index = target ?? firstAlive(battle.enemies);
-  if (aim === "enemy" && !((battle.enemies[index]?.hp ?? 0) > 0)) return fail(state, line("error.noTarget", "error"));
-  return playRound(state, newTurn(c, battle.enemies, battle.effects), battle.heroFirst, (t, r) => castSpell(t, spell, index, r), rng);
+  const error = spellError(c, battle, spell, index);
+  if (error) return fail(state, error);
+  const { free }: Spell = SPELLS[spell];
+  const move = (t: Turn, r: Rng): Turn => castSpell(t, spell, index, r);
+  const turn = newTurn(c, battle.enemies, battle.effects);
+  return free ? resolve(state, move(turn, rng), battle.heroFirst) : playRound(state, turn, battle.heroFirst, move, rng);
 }
 
 /** Uses a class skill. Free ones (Second Wind, Hunter's Mark) don't play a round, so the hero still acts. */

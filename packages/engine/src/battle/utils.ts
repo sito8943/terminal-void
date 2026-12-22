@@ -1,14 +1,14 @@
 import { addDefeated, gainXp, heal, rollDamage, takeDamage } from "../character";
-import { CRIT_MULTIPLIER, CRIT_ROLL, DEFEAT_GOLD_LOSS, DODGE_TARGET, FUMBLE_ROLL, HIDE_DEFENSE, SPELLS, SURGE_DAMAGE, VOLLEY_DAMAGE, type SkillKey, type SpellKey } from "../data";
+import { CRIT_MULTIPLIER, CRIT_ROLL, DEFEAT_GOLD_LOSS, DODGE_TARGET, FUMBLE_ROLL, HIDE_DEFENSE, SHIELD_DEFENSE, SLEEP_TARGET, SLEEP_TURNS, SPELLS, SURGE_DAMAGE, VOLLEY_DAMAGE, type SkillKey, type SpellKey } from "../data";
 import { d20, formatDice, rollDice } from "../dice";
 import { appendLog } from "../log";
 import { line, msg, nameOf, namesOf, ref } from "../messages";
-import type { Rng } from "../rng";
+import { pick, type Rng } from "../rng";
 import { skillDice } from "../skills";
-import { spellDice } from "../spells";
+import { spellDice, spellsOf } from "../spells";
 import { maxHp, maxMp, totalDefense } from "../stats";
 import type { StepResult } from "../step/types";
-import type { Character, Enemy, GameState, Message } from "../types";
+import type { Character, Enemy, GameState, Message, Spell } from "../types";
 import type { Fighter, HeroMove, HeroStrikeOptions, StrikeBonus, Turn } from "./types";
 
 /** Shows a message and writes it to the battle log. */
@@ -63,15 +63,22 @@ export const alive = (enemies: readonly Enemy[]): Enemy[] => enemies.filter((e) 
 /** Position of the first enemy standing (-1 if none). */
 export const firstAlive = (enemies: readonly Enemy[]): number => enemies.findIndex((e) => e.hp > 0);
 
+/** Puts the enemy at `index` in its new state after a hit, waking it up if it was asleep. */
+function hurtEnemy(turn: Turn, index: number, hurt: Enemy): Turn {
+  const enemies = turn.enemies.map((e, i) => (i === index ? hurt : e));
+  if (!turn.effects.asleep[index]) return { ...turn, enemies };
+  const woken = { ...turn, enemies, effects: { ...turn.effects, asleep: { ...turn.effects.asleep, [index]: 0 } } };
+  return hurt.hp > 0 ? say(woken, msg("battle.wakes", { enemy: nameOf(hurt) })) : woken;
+}
+
 /** Damage a skill adds to a strike that landed. */
 function extraDamage(turn: Turn, index: number, key: SkillKey, rng: Rng): Turn {
   const enemy = turn.enemies[index];
   const power = skillDice(turn.character, key);
   if (!enemy || enemy.hp <= 0 || !power) return turn;
   const damage = rollDice(rng, power);
-  const enemies = turn.enemies.map((e, i) => (i === index ? takeDamage(e, damage) : e));
   const params = { skill: ref("skill", key), target: nameOf(enemy), damage, dice: formatDice(power), diceRoll: damage };
-  return say({ ...turn, enemies }, msg("battle.skill.extra", params));
+  return hurtEnemy(say(turn, msg("battle.skill.extra", params)), index, takeDamage(enemy, damage));
 }
 
 /** The hero attacks the enemy at `index`. From hiding it can only miss or crit. */
@@ -79,8 +86,9 @@ export function heroStrike(turn: Turn, index: number, rng: Rng, { sneak = false,
   const enemy = turn.enemies[index];
   if (!enemy) return turn;
   const r = strike(turn.character, enemy, rng, { share, ...(turn.effects.hidden && { crit: FUMBLE_ROLL + 1 }) });
-  let next = say({ ...turn, enemies: turn.enemies.map((e, i) => (i === index ? r.target : e)) }, r.message);
+  let next = say(turn, r.message);
   if (r.target.hp < enemy.hp) {
+    next = hurtEnemy(next, index, r.target);
     if (sneak) next = extraDamage(next, index, "sneak_attack", rng);
     if (turn.effects.marked === index) next = extraDamage(next, index, "hunters_mark", rng);
   }
@@ -124,42 +132,81 @@ export function skillMove(turn: Turn, key: SkillKey, index: number, rng: Rng): T
   }
 }
 
-/** Pays the MP and rolls the spell: heals the hero, or hits the enemy at `index` or every enemy standing (one roll each). */
-export function castSpell(turn: Turn, key: SpellKey, index: number, rng: Rng): Turn {
-  const { cost, target } = SPELLS[key];
-  const caster = { ...turn.character, mp: turn.character.mp - cost };
-  const power = spellDice(caster, key);
-  const dice = formatDice(power);
-  const spell = ref("spell", key);
+/** One hit of a damage spell on the enemy at `index` (nothing if it already fell). */
+function spellHit(turn: Turn, key: SpellKey, index: number, rng: Rng): Turn {
+  const enemy = turn.enemies[index];
+  const power = spellDice(turn.character, key);
+  if (!enemy || enemy.hp <= 0 || !power) return turn;
+  const damage = rollDice(rng, power);
+  const hurt = takeDamage(enemy, damage);
+  const params = { attacker: turn.character.name, target: nameOf(enemy), spell: ref("spell", key), damage, dice: formatDice(power), diceRoll: damage };
+  const next = hurtEnemy(say(turn, msg("battle.spell.hit", params)), index, hurt);
+  return hurt.hp > 0 ? next : show(next, msg("battle.victory", { enemy: nameOf(enemy) }, "good"));
+}
 
-  if (target === "self") {
-    const diceRoll = rollDice(rng, power);
-    const character = heal(caster, diceRoll);
-    const hp = character.hp - caster.hp;
-    return say({ ...turn, character }, msg("battle.spell.heal", { hero: caster.name, spell, hp, dice, diceRoll }, "good"));
+/** Positions of the enemies standing; `awake` leaves out the sleeping ones unless all of them sleep. */
+function standing(turn: Turn, awake = false): number[] {
+  const up = turn.enemies.flatMap((e, i) => (e.hp > 0 ? [i] : []));
+  const alert = up.filter((i) => !turn.effects.asleep[i]);
+  return awake && alert.length > 0 ? alert : up;
+}
+
+/** Pays the MP and runs a spell the hero can cast (see spellError). */
+export function castSpell(turn: Turn, key: SpellKey, index: number, rng: Rng): Turn {
+  const { cost, hits = 1, maxTargets, target }: Spell = SPELLS[key];
+  const t: Turn = { ...turn, character: { ...turn.character, mp: turn.character.mp - cost } };
+  const hero = t.character.name;
+
+  switch (key) {
+    case "shield":
+      return say({ ...t, effects: { ...t.effects, shielded: true } }, msg("battle.spell.shield", { hero, defense: SHIELD_DEFENSE }, "good"));
+    case "sleep": {
+      const enemy = t.enemies[index];
+      if (!enemy) return t;
+      const check = { target: nameOf(enemy), roll: d20(rng), needed: SLEEP_TARGET };
+      if (check.roll < SLEEP_TARGET) return say(t, msg("battle.spell.resist", check, "warn"));
+      const asleep = { ...t.effects.asleep, [index]: SLEEP_TURNS };
+      return say({ ...t, effects: { ...t.effects, asleep } }, msg("battle.spell.sleep", { hero, ...check }, "good"));
+    }
+    case "mend": {
+      const power = spellDice(t.character, key);
+      if (!power) return t;
+      const diceRoll = rollDice(rng, power);
+      const character = heal(t.character, diceRoll);
+      const params = { hero, spell: ref("spell", key), hp: character.hp - t.character.hp, dice: formatDice(power), diceRoll };
+      return say({ ...t, character }, msg("battle.spell.heal", params, "good"));
+    }
   }
 
-  return turn.enemies.reduce<Turn>((t, enemy, i) => {
-    if (enemy.hp <= 0 || (target === "enemy" && i !== index)) return t;
-    const damage = rollDice(rng, power);
-    const hit = takeDamage(enemy, damage);
-    const message = msg("battle.spell.hit", { attacker: caster.name, target: nameOf(enemy), spell, damage, dice, diceRoll: damage });
-    const next = say({ ...t, enemies: t.enemies.map((e, j) => (j === i ? hit : e)) }, message);
-    return hit.hp > 0 ? next : show(next, msg("battle.victory", { enemy: nameOf(enemy) }, "good"));
-  }, { ...turn, character: caster });
+  if (target === "enemy") return spellHit(t, key, index, rng);
+  if (target === "enemies") return standing(t).slice(0, maxTargets).reduce((acc, i) => spellHit(acc, key, i, rng), t);
+  let next = t;
+  for (let n = 0; n < hits && alive(next.enemies).length > 0; n++) next = spellHit(next, key, pick(rng, standing(next, true)), rng);
+  return next;
 }
 
 /** The enemy at `index` attacks the hero. */
 export function enemyStrike(turn: Turn, index: number, rng: Rng): Turn {
   const enemy = turn.enemies[index];
   if (!enemy) return turn;
-  const r = strike(enemy, turn.character, rng, turn.effects.hidden ? { defense: HIDE_DEFENSE } : {});
+  const r = strike(enemy, turn.character, rng, {
+    defense: (turn.effects.hidden ? HIDE_DEFENSE : 0) + (turn.effects.shielded ? SHIELD_DEFENSE : 0),
+  });
   return say({ ...turn, character: r.target }, r.message);
 }
 
-/** Every enemy standing attacks, in order, until the hero falls. */
+/** The enemy at `index` takes its turn: sleeps on or attacks. */
+function enemyTurn(turn: Turn, index: number, rng: Rng): Turn {
+  const enemy = turn.enemies[index];
+  const left = turn.effects.asleep[index] ?? 0;
+  if (!enemy || left <= 0) return enemyStrike(turn, index, rng);
+  const asleep = { ...turn.effects.asleep, [index]: left - 1 };
+  return say({ ...turn, effects: { ...turn.effects, asleep } }, msg("battle.asleep", { enemy: nameOf(enemy) }));
+}
+
+/** Every enemy standing takes its turn, in order, until the hero falls. */
 export function enemiesStrike(turn: Turn, rng: Rng): Turn {
-  return turn.enemies.reduce((t, e, i) => (e.hp > 0 && t.character.hp > 0 ? enemyStrike(t, i, rng) : t), turn);
+  return turn.enemies.reduce((t, e, i) => (e.hp > 0 && t.character.hp > 0 ? enemyTurn(t, i, rng) : t), turn);
 }
 
 const goesOn = (t: Turn) => t.character.hp > 0 && alive(t.enemies).length > 0;
@@ -186,6 +233,7 @@ export function playRound(state: GameState, turn: Turn, heroFirst: boolean, move
     if (wasHidden) t = { ...t, effects: { ...t.effects, hidden: false } };
   }
   if (heroFirst && !t.escaped && goesOn(t)) t = enemiesStrike(t, rng);
+  if (t.effects.shielded) t = { ...t, effects: { ...t.effects, shielded: false } };
   return resolve(state, t, heroFirst);
 }
 
@@ -215,10 +263,14 @@ export function victory(
   const leveled = gainXp(c, xp);
   const character = enemies.reduce((h, e) => addDefeated(h, e.id), { ...leveled, gold: leveled.gold + gold });
 
-  const result = [
+  const result: Message[] = [
     msg("battle.rewards", { xp, gold }, "good"),
   ];
   if (character.level > oldLevel) result.push(msg("battle.levelUp", { level: character.level }, "good"));
+  const known = spellsOf(c);
+  for (const key of spellsOf(character)) {
+    if (!known.includes(key)) result.push(msg("battle.spell.learned", { spell: ref("spell", key) }, "good"));
+  }
 
   return {
     state: {

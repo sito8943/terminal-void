@@ -64,6 +64,8 @@ export interface MessageParams {
   "error.noExit": None;
   "error.noTarget": None;
   "error.unknownSpell": None;
+  "error.alreadyShielded": None;
+  "error.alreadyAsleep": None;
   "error.unknownSkill": None;
   "error.skillSpent": { skill: Name };
   "error.sneakNotReady": None;
@@ -106,6 +108,14 @@ export interface MessageParams {
   /** Spells always land, so there is no attack or dodge roll. One message per enemy hit. */
   "battle.spell.hit": { attacker: Name; target: Name; spell: Name; damage: number } & DiceRoll;
   "battle.spell.heal": { hero: string; spell: Name; hp: number } & DiceRoll;
+  "battle.spell.shield": { hero: string; defense: number };
+  /** d20 at `needed` or more puts the enemy to sleep. */
+  "battle.spell.sleep": { hero: string; target: Name; roll: number; needed: number };
+  "battle.spell.resist": { target: Name; roll: number; needed: number };
+  /** The enemy skips its turn. */
+  "battle.asleep": { enemy: Name };
+  "battle.wakes": { enemy: Name };
+  "battle.spell.learned": { spell: Name };
   /** Announces a skill whose strikes follow. */
   "battle.skill.use": { hero: string; skill: Name };
   "battle.skill.heal": { hero: string; skill: Name; hp: number } & DiceRoll;

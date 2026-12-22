@@ -67,16 +67,28 @@ export const STARTER_WEAPONS: Record<ClassKey, WeaponKey> = {
 export const STARTER_POTIONS = 2;
 
 // --- Spells ---
+// Several come from the D&D SRD 5.2.1 (see Skills); the numbers are ours.
 
 export const SPELLS = {
-  firebolt: { id: "firebolt", class: "mage", target: "enemy", cost: 6, power: dice(2, 8, 10), powerPerLevel: 2 },
-  chain_lightning: { id: "chain_lightning", class: "mage", target: "enemies", cost: 12, power: dice(2, 6, 7), powerPerLevel: 1 },
-  mend: { id: "mend", class: "mage", target: "self", cost: 8, power: dice(3, 8, 12), powerPerLevel: 3 },
+  firebolt: { id: "firebolt", class: "mage", level: 1, target: "enemy", cost: 6, power: dice(2, 8, 10), powerPerLevel: 3 },
+  magic_missile: { id: "magic_missile", class: "mage", level: 1, target: "random", hits: 3, cost: 4, power: dice(1, 4, 2), powerPerLevel: 2 },
+  shield: { id: "shield", class: "mage", level: 1, target: "self", cost: 6, free: true },
+  mend: { id: "mend", class: "mage", level: 2, target: "self", cost: 8, power: dice(3, 8, 12), powerPerLevel: 3 },
+  sleep: { id: "sleep", class: "mage", level: 3, target: "enemy", cost: 8 },
+  burning_hands: { id: "burning_hands", class: "mage", level: 4, target: "enemies", maxTargets: 2, cost: 9, power: dice(2, 8, 6), powerPerLevel: 1 },
+  chain_lightning: { id: "chain_lightning", class: "mage", level: 5, target: "enemies", cost: 14, power: dice(2, 6, 4), powerPerLevel: 1 },
 } satisfies Record<string, Spell>;
 
 export type SpellKey = keyof typeof SPELLS;
 
 export const SPELL_KEYS = Object.keys(SPELLS) as SpellKey[];
+
+/** Shield: extra DEF until the end of the round. */
+export const SHIELD_DEFENSE = 5;
+
+/** Sleep: lands with a d20 at this or more, and lasts this many enemy turns. */
+export const SLEEP_TARGET = 6;
+export const SLEEP_TURNS = 2;
 
 // --- Skills ---
 // Ideas and names from the D&D SRD 5.2.1 (CC-BY-4.0, see README); the numbers are ours.

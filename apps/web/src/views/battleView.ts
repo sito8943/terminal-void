@@ -1,11 +1,11 @@
 import {
-  formatDice, isCaster, maxHp, maxMp, nameOf, skillError, SKILLS, skillsOf, skillUsesLeft, spellDice, SPELLS, spellsOf,
+  isCaster, maxHp, maxMp, nameOf, skillError, SKILLS, skillsOf, skillUsesLeft, SPELLS, spellsOf,
   type Action, type BattlePhase, type Character,
 } from "@terminal-void/engine";
 import { resolveName, type Locale } from "../lang";
 import { BATTLE_ROOT } from "./constants";
 import type { BattleMenu, Option, ScreenView } from "./types";
-import { tag } from "./utils";
+import { spellDetail, tag } from "./utils";
 
 /**
  * Battle menus: what to do → which skill or spell → which enemy. Steps with nothing to choose are
@@ -23,7 +23,7 @@ export function battleView(t: Locale, c: Character, battle: BattlePhase, menu: B
   const act = (label: string, action: Action, echo?: string): Option => ({ label, echo, effect: { kind: "action", action } });
   const open = (label: string, to: BattleMenu): Option => ({ label, effect: { kind: "battleMenu", menu: to } });
   const enemyLine = ({ enemy, target, name }: (typeof standing)[number]) =>
-    tag(sheet.fighterHp(name, enemy.hp, maxHp(enemy.stats, enemy.level)), effects.marked === target, sheet.marked);
+    tag(sheet.fighterHp(name, enemy.hp, maxHp(enemy.stats, enemy.level)), effects.marked === target && sheet.marked, !!effects.asleep[target] && sheet.asleep);
 
   /** One option per enemy standing; `say` is the whole move ("Attack Goblin"). */
   const aim = (say: (enemy: string) => string, action: (target: number) => Action): Option[] =>
@@ -33,7 +33,7 @@ export function battleView(t: Locale, c: Character, battle: BattlePhase, menu: B
   const attack = single ? act(options.attack, { type: "attack" }) : open(options.attack, { kind: "attack" });
 
   const spells = spellsOf(c).map((spell) => {
-    const { name, description } = t.content.spells[spell];
+    const { name } = t.content.spells[spell];
     const { cost, target } = SPELLS[spell];
     const label = sheet.spellCost(name, cost);
     // Without enough MP it goes straight to the engine, which explains why not.
@@ -42,7 +42,7 @@ export function battleView(t: Locale, c: Character, battle: BattlePhase, menu: B
     return {
       spell,
       name,
-      option: { ...option, detail: description(formatDice(spellDice(c, spell))) },
+      option: { ...option, detail: spellDetail(t, c, spell) },
       targets: aimed ? aim((e) => lines.useOn(name, e), (to) => ({ type: "cast", spell, target: to })) : [],
     };
   });
@@ -109,7 +109,11 @@ export function battleView(t: Locale, c: Character, battle: BattlePhase, menu: B
     title: t.ui.titles.battle,
     tone: "bad",
     lines: [
-      isCaster(c) ? `${hero}   ${sheet.mp(c.mp, maxMp(c.stats, c.level))}` : tag(hero, effects.hidden, sheet.hidden),
+      tag(
+        isCaster(c) ? `${hero}   ${sheet.mp(c.mp, maxMp(c.stats, c.level))}` : hero,
+        effects.hidden && sheet.hidden,
+        effects.shielded && sheet.shielded,
+      ),
       ...standing.map(enemyLine),
       heroFirst ? sheet.actsFirst(c.name) : single && only ? sheet.actsFirst(only.name) : sheet.enemiesFirst,
     ],

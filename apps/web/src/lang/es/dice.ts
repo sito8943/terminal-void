@@ -19,4 +19,5 @@ export const dice: DiceTexts = {
       ? `🎲 Tirada de guardia: ${roll} (emboscada con ${range(1, ambushMax)}, noche perfecta con ${perfect})`
       : known(roll) ? `🎲 Tirada de guardia: ${roll}` : "",
   flee: ({ roll, target }) => (known(roll, target) ? `🎲 ${roll} (escapas con ${target}+)` : known(roll) ? `🎲 ${roll}` : ""),
+  sleep: ({ roll, needed }) => (known(roll, needed) ? `🎲 ${roll} (se duerme con ${needed}+)` : ""),
 };
