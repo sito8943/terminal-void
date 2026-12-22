@@ -75,6 +75,10 @@ export const ui: UiTexts = {
 
 export const feedback: FeedbackTexts = {
   loaded: ({ name }) => `Game data loaded: character name is ${name}`,
+  corruptSave: ({ backedUp }) =>
+    backedUp
+      ? "Your saved game could not be read. A copy was kept in this browser; you can start a new game."
+      : "Your saved game could not be read or copied. Saving a new game will replace it.",
   saved: () => "Game data saved.",
   saveFailed: () => "Could not save (storage unavailable).",
   invalidChoice: () => "Invalid choice.",

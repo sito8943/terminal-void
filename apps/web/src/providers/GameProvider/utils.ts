@@ -1,5 +1,6 @@
 import type { Message, Tone } from "@terminal-void/engine";
 import type { FeedbackKey, FeedbackParams } from "../../lang";
+import type { LoadResult } from "../../lib/managers";
 import { HISTORY_LIMIT } from "./constants";
 import type { HistoryEntry, HistoryLine } from "./types";
 
@@ -11,6 +12,15 @@ export const feedbackLine = <K extends FeedbackKey>(key: K, params: FeedbackPara
   ({ type: "feedback", key, params, tone }) as HistoryEntry;
 
 export const echo = (text: string): HistoryEntry => ({ type: "echo", text: `> ${text}` });
+
+/** First history lines after trying to load the save. */
+export function loadFeedback(loaded: LoadResult): HistoryEntry[] {
+  if (loaded.status === "corrupt") return [feedbackLine("corruptSave", { backedUp: loaded.backedUp }, "error")];
+  if (loaded.status === "ok" && loaded.state.character) {
+    return [feedbackLine("loaded", { name: loaded.state.character.name }, "good")];
+  }
+  return [];
+}
 
 /** Appends entries with ids following the last line, keeping the newest HISTORY_LIMIT lines. */
 export function appendHistory(history: HistoryLine[], entries: HistoryEntry[]): HistoryLine[] {

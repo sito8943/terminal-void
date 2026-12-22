@@ -47,6 +47,7 @@ export interface ContentTexts {
 /** UI-only feedback lines kept in the history (re-translated if the language changes). */
 export interface FeedbackParams {
   loaded: { name: string };
+  corruptSave: { backedUp: boolean };
   saved: Record<string, never>;
   saveFailed: Record<string, never>;
   invalidChoice: Record<string, never>;
