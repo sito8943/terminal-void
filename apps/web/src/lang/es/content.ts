@@ -15,7 +15,10 @@ export const content: ContentTexts = {
     crossbow: "Ballesta",
     twin_daggers: "Dagas gemelas",
     shadow_blade: "Hoja sombría",
+    ember_staff: "Bastón de ascuas",
+    void_staff: "Bastón del vacío",
   },
+  spells: { firebolt: "Rayo de fuego", chain_lightning: "Cadena de rayos", mend: "Curar" },
   items: { potion: { name: "Poción", description: "Restaura 4d6+16 PV." } },
   areas: { boot_sector: "Sector de Arranque", deep_net: "Red Profunda" },
   scenarios: {
@@ -59,5 +62,5 @@ export const content: ContentTexts = {
       description: "Un único prompt brilla en la oscuridad: #. Quien llegue aquí puede hacerlo todo.",
     },
   },
-  classes: { warrior: "Guerrero", hunter: "Cazador", rogue: "Pícaro" },
+  classes: { warrior: "Guerrero", hunter: "Cazador", rogue: "Pícaro", mage: "Mago" },
 };

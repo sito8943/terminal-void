@@ -34,6 +34,22 @@ export interface Weapon {
   crit?: number;
   /** Extra DEF while wielding it. */
   defense?: number;
+  /** Added to every spell cast while wielding it. */
+  spellPower?: number;
+}
+
+/** Spells never miss and can't be dodged; they cost MP. */
+export interface Spell {
+  id: string;
+  /** Class that knows it. */
+  class: string;
+  /** `enemy`: one enemy, `enemies`: every enemy standing, `self`: heals the caster. */
+  target: "enemy" | "enemies" | "self";
+  cost: number;
+  /** Damage or healing at level 1. */
+  power: Dice;
+  /** Added per level after the first. */
+  powerPerLevel: number;
 }
 
 export interface Item {

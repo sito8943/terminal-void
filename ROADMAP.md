@@ -79,6 +79,11 @@ Step 0 done (2026-11-19): Python game ported 1:1 (balance included).
   `SHOP_WEAPONS` has price + optional `class`; the shop offers what costs more than the equipped weapon. Goblins use
   `rusty_knife` (old dagger). Known weapons load with their current stats (no save bump). Simulated wins, 2 potions
   (warrior/hunter/rogue): level 1 orc 55/53/49%, trio 25/23/19%; level 10 with the best weapon, orc 96/89/85%, trio 84/70/70%.
+- Step 5.2 done (2026-12-22): Mage (70 HP, 6 ATK, 40 MP) with `SPELLS`: firebolt (one enemy, 2d8+10, 6 MP), chain lightning
+  (all, 2d6+7 each, 12 MP), mend (3d8+12 HP, 8 MP; battle only). Action `cast { spell, target? }`; spells never miss, can't be dodged,
+  and grow with level and `Weapon.spellPower` (ember staff +3, void staff +6). Camp recovers MP ((level+3)d6, full on 20), defeat
+  refills it. `isCaster` decides who sees MP. The shop also offers a class weapon at the same price as the equipped one.
+  Simulated mage wins, full MP, 2 potions, levels 1/5/10: orc 54/73/77%, trio 30/78/94%; orc with no MP 0%.
 - Text styles: dice details marked in `lang/format` (`mark`/`lead`, private-use markers) and colored `text-dice`;
   narrative message keys (`lib/narrative.ts`) in italics; mechanics upright.
 - Web: `GameProvider` + `useGame`, `SaveManager` (localStorage), one view builder per screen in `views/`,

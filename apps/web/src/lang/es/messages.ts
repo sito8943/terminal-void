@@ -22,6 +22,8 @@ export const messages: MessageTexts = {
   "error.notEnoughGold": ({ price }) => `No tienes oro suficiente. Necesitas ${price} de oro.`,
   "error.noExit": () => "No puedes ir allí desde aquí.",
   "error.noTarget": () => "No hay ningún enemigo así al que atacar.",
+  "error.unknownSpell": () => "No conoces ese hechizo.",
+  "error.notEnoughMana": ({ cost }) => `No tienes suficientes PM: necesitas ${cost}.`,
 
   "move.area": ({ area }) => `=== ${area} ===`,
   "move.scenario": ({ scenario }) => `--- ${scenario} ---`,
@@ -56,6 +58,9 @@ export const messages: MessageTexts = {
   "battle.potion": ({ hero, item, hp, dice: d, diceRoll }, show) =>
     `${lead(show.healing && rolled(d, diceRoll))}${hero} usa ${item} y recupera ${hp} PV.`,
   "battle.noPotions": () => "¡No te quedan pociones!",
+  "battle.spell.hit": (p, show) => `${lead(show.damage && rolled(p.dice, p.diceRoll))}${p.attacker} lanza ${p.spell} contra ${p.target}: ${p.damage} de daño.`,
+  "battle.spell.heal": ({ hero, spell, hp, dice: d, diceRoll }, show) =>
+    `${lead(show.healing && rolled(d, diceRoll))}${hero} lanza ${spell} y recupera ${hp} PV.`,
   "battle.fleeFailed": (p, show) => `${lead(show.flee && dice.flee(p))}¡No consigues escapar!`,
   "battle.flee.1": (p, show) => `${lead(show.flee && dice.flee(p))}Corres tan rápido como puedes...`,
   "battle.flee.2": () => "¡Has escapado!",
@@ -82,7 +87,9 @@ export const messages: MessageTexts = {
   "rest.ambush.group": ({ enemies }) => `¡Te atacan: ${enemies}!`,
   "rest.heal": ({ hp, dice: d, diceRoll }, show) =>
     `${lead(show.healing && rolled(d, diceRoll))}Despiertas descansado y recuperas ${hp} PV.`,
-  "rest.perfect": ({ hp }) => `Una noche perfecta. Recuperas ${hp} PV y te sientes como nuevo.`,
+  "rest.perfect": ({ hp }) => `Una noche perfecta. ${hp > 0 ? `Recuperas ${hp} PV y te sientes como nuevo.` : "Te sientes como nuevo."}`,
+  "rest.mana": ({ mp, dice: d, diceRoll }, show) => `${lead(show.healing && rolled(d, diceRoll))}Tu mente se despeja: recuperas ${mp} PM.`,
+  "rest.manaFull": ({ mp }) => `Tu magia se restaura por completo (+${mp} PM).`,
   "rest.notNeeded": () => "No estás cansado. Ya tienes los PV al máximo.",
 
   "inventory.hpFull": () => "Ya tienes los PV al máximo.",

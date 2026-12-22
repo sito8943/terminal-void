@@ -1,12 +1,14 @@
 import { applyItem } from "../character";
-import { FLEE_TARGET } from "../data";
+import { FLEE_TARGET, SPELLS, type SpellKey } from "../data";
 import { d20, formatDice } from "../dice";
 import { fail, line, msg, namesOf, ref } from "../messages";
 import type { Rng } from "../rng";
+import { spellsOf } from "../spells";
+import { maxHp } from "../stats";
 import type { StepResult } from "../step/types";
 import type { Character, Enemy, GameState, Message } from "../types";
 import type { Turn } from "./types";
-import { alive, enemyStrike, heroStrike, playRound, record, resolve, rollInitiative, say, show } from "./utils";
+import { alive, castSpell, enemyStrike, heroStrike, playRound, record, resolve, rollInitiative, say, show } from "./utils";
 
 const newTurn = (character: Character, enemies: Enemy[]): Turn => ({ character, enemies, messages: [], log: [] });
 
@@ -41,6 +43,25 @@ export function attack(
   const index = target ?? enemies.findIndex((e) => e.hp > 0);
   if (!((enemies[index]?.hp ?? 0) > 0)) return fail(state, line("error.noTarget", "error"));
   return playRound(state, newTurn(c, enemies), heroFirst, (t, r) => heroStrike(t, index, r), rng);
+}
+
+/** Casts a known spell. A bad target, too little MP or healing at full HP plays no round. */
+export function cast(
+  state: GameState,
+  c: Character,
+  enemies: Enemy[],
+  heroFirst: boolean,
+  spell: SpellKey,
+  target: number | undefined,
+  rng: Rng,
+): StepResult {
+  if (!spellsOf(c).includes(spell)) return fail(state, line("error.unknownSpell", "error"));
+  const { cost, target: aim } = SPELLS[spell];
+  if (c.mp < cost) return fail(state, msg("error.notEnoughMana", { cost }, "error"));
+  if (aim === "self" && c.hp >= maxHp(c.stats, c.level)) return fail(state, line("inventory.hpFull", "warn"));
+  const index = target ?? enemies.findIndex((e) => e.hp > 0);
+  if (aim === "enemy" && !((enemies[index]?.hp ?? 0) > 0)) return fail(state, line("error.noTarget", "error"));
+  return playRound(state, newTurn(c, enemies), heroFirst, (t, r) => castSpell(t, spell, index, r), rng);
 }
 
 /** Drinks the first potion. With no potions, nothing happens (no round is played). */

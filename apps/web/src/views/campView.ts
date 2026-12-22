@@ -1,4 +1,4 @@
-import { ambushMax, maxHp, type Character } from "@terminal-void/engine";
+import { ambushMax, isCaster, maxHp, maxMp, type Character } from "@terminal-void/engine";
 import type { Locale } from "../lang";
 import { SCREENS } from "../lib/screens";
 import { WATCH_DIE_PERCENT } from "./constants";
@@ -10,6 +10,7 @@ export function campView(t: Locale, c: Character, turns: number): ScreenView {
     tone: "story",
     lines: [
       t.ui.sheet.hp(c.hp, maxHp(c.stats, c.level)),
+      ...(isCaster(c) ? [t.ui.sheet.mp(c.mp, maxMp(c.stats, c.level))] : []),
       t.ui.sheet.campTurns(turns),
       t.ui.sheet.ambushRisk(ambushMax(turns) * WATCH_DIE_PERCENT),
     ],

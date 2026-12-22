@@ -1,10 +1,11 @@
-import { addDefeated, gainXp, rollDamage, takeDamage } from "../character";
-import { CRIT_MULTIPLIER, CRIT_ROLL, DEFEAT_GOLD_LOSS, DODGE_TARGET, FUMBLE_ROLL } from "../data";
-import { d20, formatDice } from "../dice";
+import { addDefeated, gainXp, heal, rollDamage, takeDamage } from "../character";
+import { CRIT_MULTIPLIER, CRIT_ROLL, DEFEAT_GOLD_LOSS, DODGE_TARGET, FUMBLE_ROLL, SPELLS, type SpellKey } from "../data";
+import { d20, formatDice, rollDice } from "../dice";
 import { appendLog } from "../log";
 import { line, msg, nameOf, namesOf, ref } from "../messages";
 import type { Rng } from "../rng";
-import { maxHp, totalDefense } from "../stats";
+import { spellDice } from "../spells";
+import { maxHp, maxMp, totalDefense } from "../stats";
 import type { StepResult } from "../step/types";
 import type { Character, Enemy, GameState, Message } from "../types";
 import type { Fighter, HeroMove, Turn } from "./types";
@@ -62,6 +63,31 @@ export function heroStrike(turn: Turn, index: number, rng: Rng): Turn {
   const r = strike(turn.character, enemy, rng);
   const next = say({ ...turn, enemies: turn.enemies.map((e, i) => (i === index ? r.target : e)) }, r.message);
   return r.target.hp > 0 ? next : show(next, msg("battle.victory", { enemy: nameOf(enemy) }, "good"));
+}
+
+/** Pays the MP and rolls the spell: heals the hero, or hits the enemy at `index` or every enemy standing (one roll each). */
+export function castSpell(turn: Turn, key: SpellKey, index: number, rng: Rng): Turn {
+  const { cost, target } = SPELLS[key];
+  const caster = { ...turn.character, mp: turn.character.mp - cost };
+  const power = spellDice(caster, key);
+  const dice = formatDice(power);
+  const spell = ref("spell", key);
+
+  if (target === "self") {
+    const diceRoll = rollDice(rng, power);
+    const character = heal(caster, diceRoll);
+    const hp = character.hp - caster.hp;
+    return say({ ...turn, character }, msg("battle.spell.heal", { hero: caster.name, spell, hp, dice, diceRoll }, "good"));
+  }
+
+  return turn.enemies.reduce<Turn>((t, enemy, i) => {
+    if (enemy.hp <= 0 || (target === "enemy" && i !== index)) return t;
+    const damage = rollDice(rng, power);
+    const hit = takeDamage(enemy, damage);
+    const message = msg("battle.spell.hit", { attacker: caster.name, target: nameOf(enemy), spell, damage, dice, diceRoll: damage });
+    const next = say({ ...t, enemies: t.enemies.map((e, j) => (j === i ? hit : e)) }, message);
+    return hit.hp > 0 ? next : show(next, msg("battle.victory", { enemy: nameOf(enemy) }, "good"));
+  }, { ...turn, character: caster });
 }
 
 /** The enemy at `index` attacks the hero. */
@@ -145,7 +171,7 @@ export function victory(
   };
 }
 
-/** `enemies`: the ones still standing. Wake up at the respawn room (last camp, else START_ROOM) fully healed but lose DEFEAT_GOLD_LOSS of the gold, then back to exploring. */
+/** `enemies`: the ones still standing. Wake up at the respawn room (last camp, else START_ROOM) with full HP and MP but lose DEFEAT_GOLD_LOSS of the gold, then back to exploring. */
 export function defeat(
   state: GameState,
   c: Character,
@@ -154,7 +180,7 @@ export function defeat(
   log: Message[],
 ): StepResult {
   const lost = Math.floor(c.gold * DEFEAT_GOLD_LOSS);
-  const character = { ...c, hp: maxHp(c.stats, c.level), gold: c.gold - lost };
+  const character = { ...c, hp: maxHp(c.stats, c.level), mp: maxMp(c.stats, c.level), gold: c.gold - lost };
   const names = namesOf(enemies);
   const penalty = lost > 0 ? [msg("battle.goldLost", { gold: lost, total: character.gold }, "bad")] : [];
   return {

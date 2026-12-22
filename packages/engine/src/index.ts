@@ -12,6 +12,7 @@ export * from "./world";
 export * from "./explore";
 export * from "./camp";
 export * from "./shop";
+export * from "./spells";
 export * from "./log";
 export { nameOf } from "./messages";
 export * from "./step";
