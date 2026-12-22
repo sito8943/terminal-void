@@ -28,6 +28,7 @@ export const messages: MessageTexts = {
   "error.noTarget": () => "No hay ningún enemigo así al que atacar.",
   "error.alreadyShielded": () => "Ya tienes el escudo activo.",
   "error.alreadyAsleep": () => "Ese enemigo ya está dormido.",
+  "error.unshakable": ({ enemy }) => `${enemy} tiene demasiada voluntad: eso no funciona.`,
   "error.unknownSkill": () => "No conoces esa habilidad.",
   "error.skillSpent": ({ skill }) => `Ya no te quedan usos de ${skill} en este combate.`,
   "error.sneakNotReady": () => "Para el ataque furtivo necesitas actuar primero o estar oculto.",
@@ -62,6 +63,14 @@ export const messages: MessageTexts = {
   "check.sneak.fail": (p, show) => `${lead(show.check && dice.check(p))}Un paso demasiado ruidoso: ¡te han oído!`,
   "check.spot.success": (p, show) => `${lead(show.check && dice.check(p))}Te das cuenta justo a tiempo: no consiguen el golpe gratis.`,
   "check.spot.fail": (p, show) => `${lead(show.check && dice.check(p))}¡Lo ves demasiado tarde!`,
+
+  "boss.intro.1": () => "La última puerta se cierra detrás de ti. En el trono, un cadáver coronado abre los ojos.",
+  "boss.intro.2": () => "«Todo proceso termina aquí. El tuyo también.»",
+  "boss.appears": ({ enemy, level }) => `¡El ${enemy} se levanta! (nivel ${level})`,
+  "boss.charges": ({ enemy }) => `${enemy} reúne poder... ¡Su próximo ataque será terrible!`,
+  "boss.powerWord": ({ enemy }) => `¡${enemy} pronuncia una Palabra de Poder!`,
+  "boss.raises": ({ enemy, enemies }) => `${enemy} levanta a los muertos: ¡${enemies}!`,
+  "boss.unshaken": ({ enemy }) => `${enemy} ni parpadea: no se le puede aturdir.`,
 
   "chest.opened": (p, show) => `${lead(show.check && dice.check(p))}¡La cerradura cede con un crujido!`,
   "chest.gold": ({ gold, total, dice: d, diceRoll }, show) => `${lead(show.treasure && rolled(d, diceRoll))}¡Dentro hay ${gold} de oro! Total: ${total}`,

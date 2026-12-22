@@ -1,6 +1,6 @@
 import { AREAS, ROOM_KEYS, ROOMS, SCENARIOS, type AreaKey, type EnemyKey, type RoomKey } from "../data";
 import { msg, ref } from "../messages";
-import type { Message } from "../types";
+import type { Character, Message } from "../types";
 
 export const isRoomKey = (v: unknown): v is RoomKey => (ROOM_KEYS as readonly unknown[]).includes(v);
 
@@ -8,6 +8,16 @@ export const areaOf = (room: RoomKey): AreaKey => SCENARIOS[ROOMS[room].scenario
 
 /** Enemies that can show up in this room (its area's pool). */
 export const enemyPool = (room: RoomKey): readonly EnemyKey[] => AREAS[areaOf(room)].enemies;
+
+/** The boss waiting in this room, or null if there is none or the hero already defeated it. */
+export function bossIn(room: RoomKey, c: Character): EnemyKey | null {
+  const boss = ROOMS[room].boss;
+  return boss && !c.defeatedEnemies.includes(boss) ? boss : null;
+}
+
+/** The boss waiting right behind one of this room's exits. */
+export const bossNear = (room: RoomKey, c: Character): EnemyKey | null =>
+  ROOMS[room].exits.map((to) => bossIn(to, c)).find((boss) => boss !== null) ?? null;
 
 /** Story lines for walking from `from` into `to`: a heading per new area/scenario, then the room. */
 export function arrival(from: RoomKey, to: RoomKey): Message[] {

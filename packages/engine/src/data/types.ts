@@ -7,6 +7,7 @@ export interface EnemyTemplate {
   xpReward: number;
   goldReward: number;
   regenerates?: number;
+  boss?: boolean;
   stats: ClassStats;
 }
 
@@ -31,4 +32,6 @@ export interface RoomData {
   scenario: ScenarioKey;
   exits: readonly RoomKey[];
   feature?: RoomFeature;
+  /** Waits here, instead of the explore roll, until the hero defeats it. */
+  boss?: EnemyKey;
 }

@@ -13,6 +13,7 @@ export const WEAPONS = {
   unarmed: { id: "unarmed", damage: flat(1) },
   rusty_knife: { id: "rusty_knife", damage: dice(1, 4, 1) }, // goblins: a dagger without the bonus DEF
   claws: { id: "claws", damage: dice(1, 8, 2) },
+  grave_touch: { id: "grave_touch", damage: dice(2, 6, 3) },
   greatclub: { id: "greatclub", damage: dice(2, 6, 2) },
   sword: { id: "sword", damage: dice(1, 8, 1) }, // 2–9 (was 5)
   axe: { id: "axe", damage: dice(1, 10, 2) }, // 3–12 (was 7)
@@ -188,6 +189,11 @@ export const ENEMIES = {
     weapon: "claws", xpReward: 50, goldReward: 35, regenerates: 0.03,
     stats: enemyStats({ id: "troll", hp: 105, mp: 0, atk: 14, defense: 1, hpMultiplier: 1.2, atkMultiplier: 1 }),
   },
+  // Boss of the Kernel Abyss, also from the SRD. See Boss below.
+  lich: {
+    weapon: "grave_touch", xpReward: 200, goldReward: 200, boss: true,
+    stats: enemyStats({ id: "lich", hp: 200, mp: 0, atk: 12, defense: 2 }),
+  },
 } satisfies Record<string, EnemyTemplate>;
 
 export type EnemyKey = keyof typeof ENEMIES;
@@ -196,6 +202,21 @@ export const ENEMY_KEYS = Object.keys(ENEMIES) as EnemyKey[];
 
 /** Share of its HP each enemy has, by group size: every enemy standing strikes each round. */
 export const GROUP_HP: Readonly<Record<number, number>> = { 1: 1, 2: 0.45, 3: 0.25 };
+
+// --- Boss ---
+
+/** A boss is never below this level, whatever the hero's. */
+export const BOSS_MIN_LEVEL = 8;
+
+/** Power Word: every this many turns it only gathers power, and its next attack deals this many times the damage. */
+export const BOSS_CHARGE_TURNS = 3;
+export const BOSS_CHARGE_DAMAGE = 2;
+
+/** Raise Dead: once, at this share of its HP or less, it spends a turn calling these: level 1, each with this share of their HP. */
+export const BOSS_SUMMON_BELOW = 0.5;
+export const BOSS_SUMMONS: readonly EnemyKey[] = ["skeleton", "skeleton"];
+export const BOSS_SUMMON_LEVEL = 1;
+export const BOSS_SUMMON_HP = 0.45;
 
 // --- Shop ---
 // The shop only offers weapons that cost more than the one the player has (starter weapons may have no price),

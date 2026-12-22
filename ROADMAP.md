@@ -21,7 +21,9 @@ Last update: 2026-12-22.
 | 5.6.2 | More checks: locked chests to force, old inscriptions to decipher | ✅ Done |
 | 5.7 | Warrior, hunter and rogue learn skills at levels 3, 5 and 8 | ✅ Done |
 | 5.8 | Mage spells for levels 6, 7 and 8 | ✅ Done |
-| **6** | **ASCII portraits for the hero and the monsters** | ⏭️ **Next** |
+| 5.9.1 | A boss in Panic Throne: the Lich | ✅ Done |
+| **5.9.2** | **Reward for beating the Lich: a legendary weapon per class, a title and an ending** | ⏭️ **Next** |
+| 6 | ASCII portraits for the hero and the monsters | Later |
 | 7 | Settings screen: language, text speed, which dice to show, sound | Later |
 | 8 | Remove classes: pick a skill on each level up | Later |
 | 9 | Online: meet other players in the same place | Later |
@@ -70,6 +72,23 @@ The mage learns spells, which never miss:
 | Kernel Abyss | Skeleton, Ghoul, Ogre, Troll (regenerates) | 1–3 |
 
 Each area has 2 scenarios with 3 rooms each. The way goes from one area to the next.
+
+### The Lich
+
+It waits in Panic Throne, the last room, until you beat it. The room before warns you. You can't sneak past it; fleeing
+takes you back to that room, and if you lose it recovers all its HP. It is level 8, or your level if higher.
+
+- **Power Word:** it attacks twice, then spends a turn gathering power, and its next attack does double damage.
+- **Raise Dead:** once, at half HP, it spends a turn calling two weak skeletons.
+- **Unshakable:** Sleep and Cunning Strike's daze don't work on it.
+
+| Level | Warrior | Hunter | Rogue | Mage |
+|---|---|---|---|---|
+| 5 | 0% | 1% | 1% | 0% |
+| 8 | 22% | 71% | 57% | 40% |
+| 10 | 56% | 86% | 62% | 85% |
+
+(Fights won in simulations, with full HP and MP, 2 potions and the best shop weapon for the level.)
 
 ### Main rules
 
@@ -126,6 +145,7 @@ The mage with the spells of step 5.8, same area:
 ## Open questions
 
 - The mage is still a bit behind in the Kernel Abyss: about 10 points less than the others at level 8 and up, and about 15 at level 5.
+- The warrior is the weakest against the Lich. A stronger Second Wind would help: it heals only about 3% of its HP at level 8.
 - Treasure is the same in every area.
 - Lint and CI are still missing (`plans/code-health.md`).
 - Idea: show the room where you would wake up.
@@ -140,6 +160,8 @@ For whoever changes the code. Numbers live in `packages/engine/src/data/`.
   `effects` holds what lasts in a fight: skill uses, hidden, marked, shielded, asleep, burned,
   stunned, reckless, guarded, evading.
 - Encounter phase: `{ enemies }`, before a battle; only `fight` and `sneak` are allowed. Checks live in `checks/`, their numbers in `CHECKS`.
+- Boss: `boss` in `ROOMS` and `boss: true` in `ENEMIES`; rules in `BOSS_*` and `bossTurn`. The win is remembered through `defeatedEnemies`, so saves
+  didn't change. `effects.bossTurns` counts its attack and gather turns (`isCharged`), `effects.raised` the skeletons.
 - Chests and inscriptions: `feature` in `ROOMS`, rules in `features/`. Each works once per hero.
 - A failed sneak gives the free strike directly, with no Spot roll.
 - Initiative is rolled once per battle, one roll for the whole enemy group. A surprise gives one free strike.

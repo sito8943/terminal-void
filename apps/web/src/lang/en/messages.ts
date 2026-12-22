@@ -28,6 +28,7 @@ export const messages: MessageTexts = {
   "error.noTarget": () => "There's no such enemy to attack.",
   "error.alreadyShielded": () => "Your shield is already up.",
   "error.alreadyAsleep": () => "That enemy is already asleep.",
+  "error.unshakable": ({ enemy }) => `${enemy} is too strong of will: that won't work.`,
   "error.unknownSkill": () => "You don't know that skill.",
   "error.skillSpent": ({ skill }) => `${skill} is spent for this battle.`,
   "error.sneakNotReady": () => "Sneak Attack needs you to act first or be hidden.",
@@ -62,6 +63,14 @@ export const messages: MessageTexts = {
   "check.sneak.fail": (p, show) => `${lead(show.check && dice.check(p))}A step too loud: they hear you!`,
   "check.spot.success": (p, show) => `${lead(show.check && dice.check(p))}You notice it just in time: no free hit for them.`,
   "check.spot.fail": (p, show) => `${lead(show.check && dice.check(p))}You see it too late!`,
+
+  "boss.intro.1": () => "The last door closes behind you. On the throne, a crowned corpse opens its eyes.",
+  "boss.intro.2": () => "\"Every process ends here. Yours too.\"",
+  "boss.appears": ({ enemy, level }) => `The ${enemy} rises! (level ${level})`,
+  "boss.charges": ({ enemy }) => `${enemy} gathers power... Its next attack will be terrible!`,
+  "boss.powerWord": ({ enemy }) => `${enemy} speaks a Power Word!`,
+  "boss.raises": ({ enemy, enemies }) => `${enemy} raises the dead: ${enemies}!`,
+  "boss.unshaken": ({ enemy }) => `${enemy} doesn't even blink: it can't be dazed.`,
 
   "chest.opened": (p, show) => `${lead(show.check && dice.check(p))}The lock gives way with a crack!`,
   "chest.gold": ({ gold, total, dice: d, diceRoll }, show) => `${lead(show.treasure && rolled(d, diceRoll))}You found ${gold} gold inside! Total: ${total}`,

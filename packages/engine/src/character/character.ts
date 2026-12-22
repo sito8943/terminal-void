@@ -66,6 +66,7 @@ export function createEnemy(key: EnemyKey, level = 1, hpShare = 1): Enemy {
     xpReward: t.xpReward + Math.floor(xpToNextLevel(level) / 3),
     goldReward: t.goldReward,
     ...(t.regenerates && { regenerates: t.regenerates }),
+    ...(t.boss && { boss: true }),
   };
 }
 

@@ -23,6 +23,13 @@ describe("menuView", () => {
     expect(matchCommand(menuView(LOCALES.es, at("cache_shrine")), "descifrar")?.detail).toBe("45% de éxito, un solo intento. Da XP");
   });
 
+  it("warns about the boss behind the next door until it is defeated", () => {
+    const door = at("core_dump");
+    expect(menuView(LOCALES.en, door).lines.at(-1)).toMatch(/Something powerful waits/);
+    const won = { ...door, character: { ...door.character!, defeatedEnemies: ["lich"] } };
+    expect(menuView(LOCALES.en, won).lines.join()).not.toMatch(/Something powerful/);
+  });
+
   it("nothing once used up, or in other rooms", () => {
     expect(matchCommand(menuView(LOCALES.en, at("heap_wastes", "warrior", ["heap_wastes"])), "force")).toBeUndefined();
     const plain = menuView(LOCALES.en, at("prompt_plaza"));

@@ -1,5 +1,5 @@
 import { SPELL_KEYS, SPELLS, type SpellKey } from "../data";
-import { line, msg } from "../messages";
+import { line, msg, nameOf } from "../messages";
 import { maxHp } from "../stats";
 import type { BattlePhase, Character, Dice, Message, Spell } from "../types";
 
@@ -28,6 +28,8 @@ export function spellError(c: Character, battle: BattlePhase, key: SpellKey, tar
   if (aim === "enemy" && !((battle.enemies[target]?.hp ?? 0) > 0)) return line("error.noTarget", "error");
   if (key === "mend" && c.hp >= maxHp(c.stats, c.level)) return line("inventory.hpFull", "warn");
   if (key === "shield" && battle.effects.shielded) return line("error.alreadyShielded", "warn");
+  const enemy = battle.enemies[target];
+  if (key === "sleep" && enemy?.boss) return msg("error.unshakable", { enemy: nameOf(enemy) }, "warn");
   if (key === "sleep" && battle.effects.asleep[target]) return line("error.alreadyAsleep", "warn");
   return null;
 }

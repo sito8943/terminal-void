@@ -1,12 +1,12 @@
-import { ambush, spawnGroup, startBattle } from "../battle";
+import { ambush, createBoss, spawnGroup, startBattle } from "../battle";
 import { rollCheck } from "../checks";
 import { ROOMS, TREASURE_DICE, type RoomKey } from "../data";
 import { formatDice, rollDice } from "../dice";
-import { fail, line, msg, namesOf } from "../messages";
+import { fail, line, msg, nameOf, namesOf } from "../messages";
 import type { Rng } from "../rng";
 import type { StepResult } from "../step/types";
 import type { Character, Enemy, GameState } from "../types";
-import { arrival, isRoomKey } from "../world";
+import { arrival, bossIn, isRoomKey } from "../world";
 import { exploreThresholds, rollEvent } from "./utils";
 
 /** Walks through one of the current room's exits; entering the room rolls the explore d20. */
@@ -16,8 +16,15 @@ export function move(state: GameState, c: Character, to: RoomKey, rng: Rng): Ste
   return { state: entered.state, messages: [...arrival(state.room, to), ...entered.messages] };
 }
 
-/** d20 decides: ambush, encounter (fight or sneak past), nothing or treasure. */
+/** A boss that waits here always fights. Otherwise d20 decides: ambush, encounter (fight or sneak past), nothing or treasure. */
 export function explore(state: GameState, c: Character, rng: Rng): StepResult {
+  const boss = bossIn(state.room, c);
+  if (boss) {
+    const enemy = createBoss(boss, c.level);
+    const intro = [line("boss.intro.1", "story"), line("boss.intro.2", "bad"), msg("boss.appears", { enemy: nameOf(enemy), level: enemy.level }, "bad")];
+    return startBattle(state, c, [enemy], rng, { surprise: false, intro });
+  }
+
   const { kind, roll } = rollEvent(rng);
   const rolled = msg("explore.roll", { roll, ...exploreThresholds() });
 

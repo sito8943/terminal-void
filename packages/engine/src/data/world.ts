@@ -58,7 +58,7 @@ export const ROOMS: Record<RoomKey, RoomData> = {
   // Kernel Abyss · Panic Pits
   zombie_pens: { scenario: "panic_pits", exits: ["interrupt_hall", "core_dump"] },
   core_dump: { scenario: "panic_pits", exits: ["zombie_pens", "panic_throne"], feature: "inscription" },
-  panic_throne: { scenario: "panic_pits", exits: ["core_dump"] },
+  panic_throne: { scenario: "panic_pits", exits: ["core_dump"], boss: "lich" },
 };
 
 /** Where new heroes start, and where defeated heroes wake up until they make camp somewhere. */

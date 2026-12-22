@@ -30,7 +30,9 @@ describe("world map", () => {
       expect(new Set(enemies).size, area).toBe(enemies.length);
       for (const size of AREAS[area].groupSizes) expect(GROUP_HP[size], `${area} ${size}`).toBeGreaterThan(0);
     }
-    expect(new Set(AREA_KEYS.flatMap((a) => AREAS[a].enemies))).toEqual(new Set(ENEMY_KEYS));
+    const bosses = ROOM_KEYS.flatMap((r) => ROOMS[r].boss ?? []);
+    expect(bosses).toEqual(["lich"]);
+    expect(new Set([...AREA_KEYS.flatMap((a) => AREAS[a].enemies), ...bosses])).toEqual(new Set(ENEMY_KEYS));
   });
 
   it("every area has scenarios and every scenario has rooms", () => {

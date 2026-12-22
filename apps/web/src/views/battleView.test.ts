@@ -41,6 +41,12 @@ describe("battleView", () => {
     expect(matchCommand(view, "dance")).toBeUndefined();
   });
 
+  it("shows when the boss is gathering power", () => {
+    const boss = (bossTurns: number) => battleView(LOCALES.en, hero, { ...battle([createEnemy("lich", 8)], true), effects: { ...NO_EFFECTS, bossTurns } });
+    expect(boss(3).lines[1]).toMatch(/^Lich .*\(gathering power\)$/);
+    expect(boss(2).lines[1]).not.toMatch(/gathering/);
+  });
+
   it("joins group names in both languages", () => {
     const names = ["A", "B", "C"];
     expect(LOCALES.en.ui.lines.list(names)).toBe("A, B and C");
