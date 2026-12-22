@@ -1,4 +1,4 @@
-/** Kinds of dice detail the player can show or hide (settings, roadmap step 8 adds the screen). */
+/** Kinds of dice detail the player can show or hide (settings, roadmap step 7 adds the screen). */
 export type DiceCategory =
   | "explore"
   | "initiative"

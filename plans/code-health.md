@@ -12,7 +12,7 @@ Summary: Small, clean pnpm monorepo: no TODOs, no flag-param functions, no dupli
 2. No CI (`.github/` missing): nothing installs, typechecks, tests and builds on a fresh machine. Roadmap step 10 (Android) and step 9 (online) will need it.
 3. Silent catches around storage/parse: `SaveManager.ts:19` (`load` returns `null` → a corrupt save looks like "no save", player silently starts a new game and the next autosave overwrites it), `SettingsManager.ts:18,26` (settings write failure ignored, commented), `lib/settings/utils.ts:9`, `engine/src/save/save.ts:22`. `save()` failure is surfaced (`GameProvider.tsx:38`), so this is Partial.
 4. Setup docs thin: `README.md` has commands but no Node/pnpm versions (they are in `package.json:6-7` and `.nvmrc`), no `.env.example` (none needed today; `.gitignore` already allows it).
-5. `ROADMAP.md` step 8 mentions `sito-sound-provider` for UI sound: not used yet (no `Audio`/`AudioContext` in `apps`/`packages`). Fine; reuse it when sound lands instead of hand-rolling.
+5. `ROADMAP.md` step 7 mentions `sito-sound-provider` for UI sound: not used yet (no `Audio`/`AudioContext` in `apps`/`packages`). Fine; reuse it when sound lands instead of hand-rolling.
 
 ## Checklist
 
