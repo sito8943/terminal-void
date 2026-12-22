@@ -177,12 +177,17 @@ export function skillMove(turn: Turn, key: SkillKey, index: number, rng: Rng): T
 function spellHit(turn: Turn, key: SpellKey, index: number, rng: Rng): Turn {
   const enemy = turn.enemies[index];
   const power = spellDice(turn.character, key);
-  const { fire }: Spell = SPELLS[key];
+  const { fire, drain }: Spell = SPELLS[key];
   if (!enemy || enemy.hp <= 0 || !power) return turn;
   const damage = rollDice(rng, power);
   const hurt = takeDamage(enemy, damage);
   const params = { attacker: turn.character.name, target: nameOf(enemy), spell: ref("spell", key), damage, dice: formatDice(power), diceRoll: damage };
   let next = hurtEnemy(say(turn, msg("battle.spell.hit", params)), index, hurt);
+  if (drain) {
+    const character = heal(next.character, Math.round((enemy.hp - hurt.hp) * drain));
+    const hp = character.hp - next.character.hp;
+    if (hp > 0) next = say({ ...next, character }, msg("battle.spell.drain", { hero: character.name, hp }, "good"));
+  }
   if (fire && enemy.regenerates) next = { ...next, effects: { ...next.effects, burned: { ...next.effects.burned, [index]: true } } };
   return hurt.hp > 0 ? next : show(next, msg("battle.victory", { enemy: nameOf(enemy) }, "good"));
 }

@@ -135,6 +135,8 @@ export interface MessageParams {
   "battle.noPotions": None;
   /** Spells always land, so there is no attack or dodge roll. One message per enemy hit. */
   "battle.spell.hit": { attacker: Name; target: Name; spell: Name; damage: number } & DiceRoll;
+  /** Follows the hit of a spell that heals the caster with part of the damage. */
+  "battle.spell.drain": { hero: string; hp: number };
   "battle.spell.heal": { hero: string; spell: Name; hp: number } & DiceRoll;
   "battle.spell.shield": { hero: string; defense: number };
   /** d20 at `needed` or more puts the enemy to sleep. */

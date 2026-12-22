@@ -87,6 +87,7 @@ export const messages: MessageTexts = {
     `${lead(show.healing && rolled(d, diceRoll))}${hero} usa ${item} y recupera ${hp} PV.`,
   "battle.noPotions": () => "¡No te quedan pociones!",
   "battle.spell.hit": (p, show) => `${lead(show.damage && rolled(p.dice, p.diceRoll))}${p.attacker} lanza ${p.spell} contra ${p.target}: ${p.damage} de daño.`,
+  "battle.spell.drain": ({ hero, hp }) => `${hero} absorbe vida: +${hp} PV.`,
   "battle.spell.heal": ({ hero, spell, hp, dice: d, diceRoll }, show) =>
     `${lead(show.healing && rolled(d, diceRoll))}${hero} lanza ${spell} y recupera ${hp} PV.`,
   "battle.spell.shield": ({ hero, defense }) => `${hero} alza un escudo mágico: +${defense} DEF esta ronda.`,

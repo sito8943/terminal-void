@@ -28,6 +28,9 @@ export const content: ContentTexts = {
     sleep: { name: "Dormir", description: () => "puede dormir a un enemigo 2 turnos; el daño lo despierta" },
     burning_hands: { name: "Manos ardientes", description: (dice) => `${dice} de daño a los dos primeros enemigos; nunca falla. Fuego: impide regenerarse un turno` },
     chain_lightning: { name: "Cadena de rayos", description: (dice) => `${dice} de daño a todos los enemigos; nunca falla` },
+    vampiric_touch: { name: "Toque vampírico", description: (dice) => `${dice} de daño a un enemigo y recuperas la mitad; nunca falla` },
+    fireball: { name: "Bola de fuego", description: (dice) => `${dice} de daño a todos los enemigos; nunca falla. Fuego: impide regenerarse un turno` },
+    disintegrate: { name: "Desintegrar", description: (dice) => `${dice} de daño a un enemigo; nunca falla` },
   },
   skills: {
     second_wind: { name: "Segundo aliento", description: "recuperas algunos PV sin perder el turno" },
