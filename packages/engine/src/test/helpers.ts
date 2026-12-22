@@ -1,4 +1,4 @@
-import { createGroup } from "../battle";
+import { createGroup, NO_EFFECTS } from "../battle";
 import { createCharacter } from "../character";
 import type { EnemyKey } from "../data";
 import { createGame } from "../game";
@@ -45,7 +45,7 @@ export const withHero = (overrides: Partial<Character> = {}): GameState => ({
 /** withHero, mid-battle against level-1 enemies. */
 export const inBattle = (enemies: EnemyKey | EnemyKey[], hero: Partial<Character> = {}, heroFirst = true): GameState => ({
   ...withHero(hero),
-  phase: { kind: "battle", enemies: createGroup([enemies].flat(), 1), heroFirst },
+  phase: { kind: "battle", enemies: createGroup([enemies].flat(), 1), heroFirst, effects: NO_EFFECTS },
 });
 
 /** rng value that makes d20 roll `n` (1–20). */

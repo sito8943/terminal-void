@@ -1,7 +1,7 @@
 // Single entry point: step(state, action, rng) → { state, messages }.
 // Routes each action to its domain; domains hold the rules.
 
-import { attack, battlePotion, cast, flee } from "../battle";
+import { attack, battlePotion, cast, flee, useSkill } from "../battle";
 import { move } from "../explore";
 import { newGame } from "../game";
 import { useItem } from "../inventory";
@@ -19,16 +19,18 @@ export function step(state: GameState, action: Action, rng: Rng): StepResult {
   if (!c) return fail(state, line("error.noCharacter", "error"));
 
   if (state.phase.kind === "battle") {
-    const { enemies, heroFirst } = state.phase;
+    const battle = state.phase;
     switch (action.type) {
       case "attack":
-        return attack(state, c, enemies, heroFirst, action.target, rng);
+        return attack(state, c, battle, action.target, rng);
       case "cast":
-        return cast(state, c, enemies, heroFirst, action.spell, action.target, rng);
+        return cast(state, c, battle, action.spell, action.target, rng);
+      case "skill":
+        return useSkill(state, c, battle, action.skill, action.target, rng);
       case "usePotion":
-        return battlePotion(state, c, enemies, heroFirst, rng);
+        return battlePotion(state, c, battle, rng);
       case "flee":
-        return flee(state, c, enemies, heroFirst, rng);
+        return flee(state, c, battle, rng);
       default:
         return fail(state, line("error.inBattle", "error"));
     }

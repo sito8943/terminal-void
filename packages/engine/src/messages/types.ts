@@ -1,7 +1,7 @@
 import type { Tone } from "../types";
 
 /** Content that the UI translates by id. */
-export type RefKind = "enemy" | "weapon" | "spell" | "item" | "class" | "area" | "scenario" | "room";
+export type RefKind = "enemy" | "weapon" | "spell" | "skill" | "item" | "class" | "area" | "scenario" | "room";
 
 export interface Ref {
   ref: RefKind;
@@ -64,6 +64,9 @@ export interface MessageParams {
   "error.noExit": None;
   "error.noTarget": None;
   "error.unknownSpell": None;
+  "error.unknownSkill": None;
+  "error.skillSpent": { skill: Name };
+  "error.sneakNotReady": None;
   "error.notEnoughMana": { cost: number };
 
   // moving between rooms (a new area/scenario gets a heading first)
@@ -103,6 +106,13 @@ export interface MessageParams {
   /** Spells always land, so there is no attack or dodge roll. One message per enemy hit. */
   "battle.spell.hit": { attacker: Name; target: Name; spell: Name; damage: number } & DiceRoll;
   "battle.spell.heal": { hero: string; spell: Name; hp: number } & DiceRoll;
+  /** Announces a skill whose strikes follow. */
+  "battle.skill.use": { hero: string; skill: Name };
+  "battle.skill.heal": { hero: string; skill: Name; hp: number } & DiceRoll;
+  "battle.skill.hide": { hero: string };
+  "battle.skill.mark": { hero: string; target: Name };
+  /** Damage a skill adds to a strike that landed. */
+  "battle.skill.extra": { skill: Name; target: Name; damage: number } & DiceRoll;
   /** d20 escapes at `target` or more. */
   "battle.fleeFailed": { roll: number; target: number };
   "battle.flee.1": { roll: number; target: number };
