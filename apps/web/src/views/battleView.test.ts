@@ -26,7 +26,7 @@ describe("battleView", () => {
     const view = battleView(LOCALES.en, hero, group, { kind: "attack" });
     expect(view.lines).toEqual(root.lines); // same text, so the panel isn't typed again
     expect(view.question).toBe("Attack which enemy?");
-    expect(view.options.map((o) => o.label)).toEqual(["Wolf  HP 70/70", "Goblin 2  HP 30/60", "Back"]);
+    expect(view.options.map((o) => o.label)).toEqual(["Wolf (level 1)  HP 70/70", "Goblin 2 (level 1)  HP 30/60", "Back"]);
     expect(matchOption(view.options, "2")).toMatchObject({ echo: "Attack Goblin 2", effect: { action: { type: "attack", target: 2 } } });
     expect(view.options.at(-1)?.effect).toEqual({ kind: "battleMenu", menu: { kind: "root" } });
   });

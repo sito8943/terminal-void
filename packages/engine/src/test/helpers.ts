@@ -42,10 +42,13 @@ export const withHero = (overrides: Partial<Character> = {}): GameState => ({
   },
 });
 
+/** HP share of the enemies in test groups, so those battles take few turns. */
+const TEST_GROUP_HP = 0.45;
+
 /** withHero, mid-battle against level-1 enemies. */
 export const inBattle = (enemies: EnemyKey | EnemyKey[], hero: Partial<Character> = {}, heroFirst = true): GameState => ({
   ...withHero(hero),
-  phase: { kind: "battle", enemies: createGroup([enemies].flat(), 1), heroFirst, effects: NO_EFFECTS },
+  phase: { kind: "battle", enemies: createGroup([enemies].flat(), 1, Array.isArray(enemies) && enemies.length > 1 ? TEST_GROUP_HP : 1), heroFirst, effects: NO_EFFECTS },
 });
 
 /** rng value that makes d20 roll `n` (1–20). */

@@ -23,7 +23,7 @@ export function battleView(t: Locale, c: Character, battle: BattlePhase, menu: B
   const act = (label: string, action: Action, echo?: string): Option => ({ label, echo, effect: { kind: "action", action } });
   const open = (label: string, to: BattleMenu): Option => ({ label, effect: { kind: "battleMenu", menu: to } });
   const enemyLine = ({ enemy, target, name }: (typeof standing)[number]) =>
-    tag(sheet.fighterHp(name, enemy.hp, maxHp(enemy.stats, enemy.level)), effects.marked === target && sheet.marked, !!effects.asleep[target] && sheet.asleep, !!effects.stunned[target] && sheet.stunned, !!enemy.boss && isCharged(effects) && sheet.charged);
+    tag(sheet.fighterHp(sheet.enemyName(name, enemy.level), enemy.hp, maxHp(enemy.stats, enemy.level)), effects.marked === target && sheet.marked, !!effects.asleep[target] && sheet.asleep, !!effects.stunned[target] && sheet.stunned, !!enemy.boss && isCharged(effects) && sheet.charged);
 
   /** One option per enemy standing; `say` is the whole move ("Attack Goblin"). */
   const aim = (say: (enemy: string) => string, action: (target: number) => Action, who = standing): Option[] =>

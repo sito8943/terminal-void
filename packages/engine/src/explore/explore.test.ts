@@ -115,22 +115,22 @@ describe("explore", () => {
     expect(fight("broken_bridge", "cache_shrine", 0.99)).toMatchObject({ enemies: [{ id: "goblin" }] });
   });
 
-  it("a group: size roll first, then one pick per enemy", () => {
-    // broken_bridge (Deep Net, sizes 1·1·2·3): size 0.99 → 3; goblin, orc, goblin
-    const s0 = { ...withHero(), room: "cache_shrine" as const };
-    const rng = seq(d(5), 0.99, 0, 0.99, 0, d(15), d(9));
+  it("a group: size roll first, then one pick among the groups of that size", () => {
+    // broken_bridge (Deep Net, sizes 1·1·2·3): size 0.99 → 3; level 5, second one of that size: goblin and two kobolds
+    const s0 = { ...withHero({ level: 5 }), room: "cache_shrine" as const };
+    const rng = seq(d(5), 0.99, 0.99, d(15), d(9));
     const { state, messages } = walkAndFight(s0, rng, { type: "move", to: "broken_bridge" });
     expect(state.phase).toMatchObject({
-      enemies: [{ id: "goblin", number: 1 }, { id: "orc" }, { id: "goblin", number: 2 }],
+      enemies: [{ id: "goblin", level: 2 }, { id: "kobold", number: 1, level: 2 }, { id: "kobold", number: 2, level: 2 }],
       heroFirst: true,
     });
-    const enemies = [{ ...GOBLIN, number: 1 }, { ref: "enemy", id: "orc" }, { ...GOBLIN, number: 2 }];
+    const enemies = [GOBLIN, { ref: "enemy", id: "kobold", number: 1 }, { ref: "enemy", id: "kobold", number: 2 }];
     expect(messages).toContainEqual({ key: "explore.battle.group", params: { enemies }, tone: "bad" });
   });
 
   it("a group's ambush: only one enemy gets the free strike", () => {
     // size 0.99 → 2 slimes; spot fails; one strike (attack 11, dodge 1), then initiative
-    const { state, messages } = step(withHero(), WALK, seq(d(1), 0.99, 0, 0, d(1), d(11), d(1), d(3), d(12)));
+    const { state, messages } = step(withHero(), WALK, seq(d(1), 0.99, 0, d(1), d(11), d(1), d(3), d(12)));
     expect(messages.map((m) => m.key).slice(3)).toEqual(["explore.surprise.group", "check.spot.fail", "battle.hit", "battle.initiative", "battle.first.group"]);
     expect(state.character?.hp).toBe(75);
     expect(state.phase).toMatchObject({ enemies: [{ id: "slime" }, { id: "slime" }], heroFirst: false });

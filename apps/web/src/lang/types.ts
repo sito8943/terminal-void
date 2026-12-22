@@ -142,6 +142,7 @@ export interface UiTexts {
     hpGold: (hp: number, max: number, gold: number) => string;
     goldWeapon: (gold: number, weapon: string, dice: string) => string;
     fighterHp: (name: string, hp: number, max: number) => string;
+    enemyName: (name: string, level: number) => string;
     actsFirst: (name: string) => string;
     enemiesFirst: string;
     campTurns: (turns: number) => string;

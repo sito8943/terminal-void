@@ -100,6 +100,7 @@ export const ui: UiTexts = {
     hpGold: (hp, max, gold) => `HP ${hp}/${max}   Gold ${gold}`,
     goldWeapon: (gold, weapon, dice) => `Gold ${gold}   Weapon: ${weapon} (${dice})`,
     fighterHp: (name, hp, max) => `${name}  HP ${hp}/${max}`,
+    enemyName: (name, level) => `${name} (level ${level})`,
     actsFirst: (name) => `Initiative: ${name} acts first`,
     enemiesFirst: "Initiative: the enemies act first",
     campTurns: (turns) => `Rests taken: ${turns}`,

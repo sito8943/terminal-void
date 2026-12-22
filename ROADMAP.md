@@ -22,7 +22,8 @@ Last update: 2026-12-22.
 | 5.7 | Warrior, hunter and rogue learn skills at levels 3, 5 and 8 | ✅ Done |
 | 5.8 | Mage spells for levels 6, 7 and 8 | ✅ Done |
 | 5.9.1 | A boss in Panic Throne: the Lich | ✅ Done |
-| **5.9.2** | **Reward for beating the Lich: a legendary weapon per class, a title and an ending** | ⏭️ **Next** |
+| 5.9.2 | Groups the D&D way: written groups of weaker monsters with all their HP, and the Kobold | ✅ Done |
+| **5.9.3** | **Reward for beating the Lich: a legendary weapon per class, a title and an ending** | ⏭️ **Next** |
 | 6 | ASCII portraits for the hero and the monsters | Later |
 | 7 | Settings screen: language, text speed, which dice to show, sound | Later |
 | 8 | Remove classes: pick a skill on each level up | Later |
@@ -65,13 +66,26 @@ The mage learns spells, which never miss:
 
 ### Areas
 
-| Area | Enemies | Group size |
+| Area | Alone | How many come |
 |---|---|---|
-| Boot Sector | Slime, Goblin | 1–2 |
-| Deep Net | Goblin, Wolf, Orc | 1–3 |
-| Kernel Abyss | Skeleton, Ghoul, Ogre, Troll (regenerates) | 1–3 |
+| Boot Sector | Slime, Goblin | 1 (75%), 2 (25%) |
+| Deep Net | Goblin, Wolf, Orc | 1 (50%), 2 (25%), 3 (25%) |
+| Kernel Abyss | Skeleton, Ghoul, Ogre, Troll (regenerates) | 1 (50%), 2 (25%), 3 (25%) |
 
 Each area has 2 scenarios with 3 rooms each. The way goes from one area to the next.
+
+### Groups
+
+As in D&D, monsters in a group are weaker ones, but they keep all their HP. An enemy alone has your level. In a group they
+have **half your level** (rounded down, at least 1), and one less in the Kernel Abyss. The screen shows each one's level.
+
+The game rolls how many come, then picks one of these groups:
+
+| Area | Two | Three |
+|---|---|---|
+| Boot Sector | 2 Slimes · Slime + Goblin · Slime + Kobold · 2 Kobolds (from level 2) · Goblin + Kobold (from 3) | — |
+| Deep Net | 2 Kobolds · Goblin + Kobold · 2 Wolves (from 5) · Orc + Kobold (from 5) | 3 Kobolds · Goblin + 2 Kobolds (from 5) · Wolf + 2 Kobolds (from 7) |
+| Kernel Abyss | 2 Skeletons · Ogre + Kobold · Troll + Goblin | Skeleton + 2 Kobolds · Ghoul + 2 Kobolds · 3 Goblins (from 5) |
 
 ### The Lich
 
@@ -113,6 +127,21 @@ takes you back to that room, and if you lose it recovers all its HP. It is level
 
 ### Balance
 
+Fights won before and after step 5.9.2 (all the fights of the area, also the ones against a single enemy):
+
+| Fight | Level | Warrior | Hunter | Rogue | Mage |
+|---|---|---|---|---|---|
+| Boot Sector | 1 | 100 → 99% | 99 → 99% | 98 → 98% | 97 → 96% |
+| Deep Net | 1 | 83 → 82% | 73 → 73% | 62 → 59% | 48 → 53% |
+| Deep Net | 5 | 97 → 99% | 95 → 96% | 83 → 88% | 74 → 79% |
+| Deep Net | 7 | 98 → 99% | 96 → 97% | 84 → 89% | 92 → 100% |
+| Kernel Abyss | 1 | 41 → 30% | 31 → 24% | 28 → 19% | 15 → 14% |
+| Kernel Abyss | 5 | 70 → 90% | 61 → 77% | 52 → 63% | 24 → 45% |
+| Kernel Abyss | 8 | 87 → 97% | 80 → 95% | 63 → 74% | 65 → 95% |
+| Kernel Abyss | 10 | 87 → 98% | 80 → 96% | 63 → 75% | 64 → 98% |
+
+The tables below are older: they were measured with the previous groups.
+
 Share of fights won in simulations, starting with full HP and MP and 2 potions. Each row uses the weapon a
 hero could have at that level.
 
@@ -147,8 +176,9 @@ The mage with the spells of step 5.8, same area:
 
 ## Open questions
 
-- The mage is still a bit behind in the Kernel Abyss: about 10 points less than the others at level 8 and up, and about 15 at level 5.
+- The mage is behind in the Kernel Abyss at level 5: 45%, and the others 63–90%. From level 8 it isn't anymore.
 - The warrior is still the weakest against the Lich at level 8.
+- The Kernel Abyss may now be too easy from level 8, except for the rogue.
 - Treasure is the same in every area.
 - Lint and CI are still missing (`plans/code-health.md`).
 - Idea: show the room where you would wake up.
@@ -168,7 +198,8 @@ For whoever changes the code. Numbers live in `packages/engine/src/data/`.
 - Chests and inscriptions: `feature` in `ROOMS`, rules in `features/`. Each works once per hero.
 - A failed sneak gives the free strike directly, with no Spot roll.
 - Initiative is rolled once per battle, one roll for the whole enemy group. A surprise gives one free strike.
-- Enemies in groups have less HP (`GROUP_HP`). Repeated types are numbered (Goblin 1, Goblin 2).
+- Groups: `groups` in `AREAS` (`minLevel`: hero level to meet them), level from `GROUP_LEVEL_SHARE` and `groupsBelow`. Only the
+  skeletons the Lich raises have less HP (`BOSS_SUMMON_HP`). Repeated types are numbered (Goblin 1, Goblin 2).
 - Enemies gain +1 ATK per level, +2 in the Kernel Abyss, and never DEF: with DEF, levelling up made fights harder.
 - Skills and spells have a `level`. `passive` skills (Indomitable) work by themselves and never show in the battle menu.
 - `skillError` and `spellError` say why a move can't be used. The engine rejects it and the UI hides skills with the same check.

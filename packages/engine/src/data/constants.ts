@@ -164,6 +164,11 @@ export const ENEMIES = {
     weapon: "rusty_knife", xpReward: 10, goldReward: 5,
     stats: enemyStats({ id: "goblin", hp: 60, mp: 10, atk: 10, defense: 3 }),
   },
+  // From the D&D SRD 5.2.1 (see Skills): weak alone, so it only comes in groups.
+  kobold: {
+    weapon: "rusty_knife", xpReward: 6, goldReward: 3,
+    stats: enemyStats({ id: "kobold", hp: 35, mp: 0, atk: 8, defense: 1 }),
+  },
   wolf: {
     weapon: "unarmed", xpReward: 12, goldReward: 3,
     stats: enemyStats({ id: "wolf", hp: 70, mp: 0, atk: 14, defense: 2 }),
@@ -201,8 +206,11 @@ export type EnemyKey = keyof typeof ENEMIES;
 
 export const ENEMY_KEYS = Object.keys(ENEMIES) as EnemyKey[];
 
-/** Share of its HP each enemy has, by group size: every enemy standing strikes each round. */
-export const GROUP_HP: Readonly<Record<number, number>> = { 1: 1, 2: 0.45, 3: 0.25 };
+/**
+ * Level of the enemies in a group: this share of the hero's (rounded down, at least 1), minus the area's
+ * `groupsBelow`. They keep all their HP, as in D&D: a group is made of weaker monsters. Alone, an enemy has the hero's level.
+ */
+export const GROUP_LEVEL_SHARE = 0.5;
 
 // --- Boss ---
 
