@@ -96,12 +96,21 @@ export const SLEEP_TURNS = 2;
 // Ideas and names from the D&D SRD 5.2.1 (CC-BY-4.0, see README); the numbers are ours.
 
 export const SKILLS = {
-  second_wind: { id: "second_wind", class: "warrior", target: "self", uses: 1, free: true, power: dice(1, 6, 1), powerPerLevel: 1 },
-  action_surge: { id: "action_surge", class: "warrior", target: "enemy", uses: 1, free: false },
-  hunters_mark: { id: "hunters_mark", class: "hunter", target: "enemy", uses: 1, free: true, power: dice(1, 6), powerPerLevel: 1 },
-  volley: { id: "volley", class: "hunter", target: "enemies", uses: 1, free: false },
-  sneak_attack: { id: "sneak_attack", class: "rogue", target: "enemy", uses: 2, free: false, power: dice(3, 6), powerPerLevel: 2 },
-  hide: { id: "hide", class: "rogue", target: "self", uses: 1, free: false },
+  second_wind: { id: "second_wind", class: "warrior", level: 1, target: "self", uses: 1, free: true, power: dice(1, 6, 1), powerPerLevel: 1 },
+  action_surge: { id: "action_surge", class: "warrior", level: 1, target: "enemy", uses: 1, free: false },
+  cleave: { id: "cleave", class: "warrior", level: 3, target: "enemy", uses: 2, free: false },
+  reckless_attack: { id: "reckless_attack", class: "warrior", level: 5, target: "enemy", uses: 2, free: false },
+  indomitable: { id: "indomitable", class: "warrior", level: 8, target: "self", uses: 1, free: true, passive: true },
+  hunters_mark: { id: "hunters_mark", class: "hunter", level: 1, target: "enemy", uses: 1, free: true, power: dice(1, 6), powerPerLevel: 1 },
+  volley: { id: "volley", class: "hunter", level: 1, target: "enemies", uses: 1, free: false },
+  colossus_slayer: { id: "colossus_slayer", class: "hunter", level: 3, target: "enemy", uses: 2, free: false, power: dice(1, 8), powerPerLevel: 1 },
+  horde_breaker: { id: "horde_breaker", class: "hunter", level: 5, target: "enemy", uses: 1, free: false },
+  multiattack: { id: "multiattack", class: "hunter", level: 8, target: "enemy", uses: 1, free: false },
+  sneak_attack: { id: "sneak_attack", class: "rogue", level: 1, target: "enemy", uses: 2, free: false, power: dice(3, 6), powerPerLevel: 2 },
+  hide: { id: "hide", class: "rogue", level: 1, target: "self", uses: 1, free: false },
+  cunning_strike: { id: "cunning_strike", class: "rogue", level: 3, target: "enemy", uses: 2, free: false },
+  uncanny_dodge: { id: "uncanny_dodge", class: "rogue", level: 5, target: "self", uses: 1, free: true },
+  evasion: { id: "evasion", class: "rogue", level: 8, target: "self", uses: 1, free: true },
 } satisfies Record<string, Skill>;
 
 export type SkillKey = keyof typeof SKILLS;
@@ -116,6 +125,19 @@ export const VOLLEY_DAMAGE = 0.8;
 
 /** Share of the normal damage of the second Action Surge strike. */
 export const SURGE_DAMAGE = 0.5;
+
+/** Share of the normal damage Cleave deals to the second enemy. */
+export const CLEAVE_DAMAGE = 0.5;
+
+/** Reckless Attack: crits from this d20, but costs DEF until the hero's next move. */
+export const RECKLESS_CRIT = 15;
+export const RECKLESS_DEFENSE = -5;
+
+/** Cunning Strike: if it lands, a d20 at this or more makes the enemy lose its next turn. */
+export const STUN_TARGET = 11;
+
+/** Uncanny Dodge: share of the damage the hero takes until the end of the round. */
+export const GUARD_DAMAGE = 0.5;
 
 // --- Items ---
 

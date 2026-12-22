@@ -1,3 +1,4 @@
+import type { SkillKey } from "../data";
 import type { Rng } from "../rng";
 import type { BattleEffects, Character, Enemy, Message } from "../types";
 
@@ -28,8 +29,10 @@ export interface StrikeBonus {
 }
 
 export interface HeroStrikeOptions {
-  /** Adds the Sneak Attack damage if it lands. */
-  sneak?: boolean;
+  /** Skill whose extra damage is added if it lands. */
+  extra?: SkillKey;
+  /** Lowest d20 that crits, if easier than usual. */
+  crit?: number;
   /** Share of the damage dealt. */
   share?: number;
 }

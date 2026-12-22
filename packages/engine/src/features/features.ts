@@ -3,6 +3,7 @@ import { rollCheck } from "../checks";
 import { CHEST_GOLD_DICE, CHEST_POTION_ROLL, INSCRIPTION_MANA_EXTRA_DICE, INSCRIPTION_MANA_SIDES, INSCRIPTION_XP_SHARE } from "../data";
 import { d20, dice, formatDice, rollDice } from "../dice";
 import { fail, line, msg, ref } from "../messages";
+import { levelUpMessages } from "../progress";
 import type { Rng } from "../rng";
 import { isCaster } from "../spells";
 import { maxMp, xpToNextLevel } from "../stats";
@@ -54,6 +55,5 @@ export function decipher(state: GameState, c: Character, rng: Rng): StepResult {
   }
   const xp = Math.floor(xpToNextLevel(c.level) * INSCRIPTION_XP_SHARE);
   const character = gainXp(c, xp);
-  const levelUp = character.level > c.level ? [msg("battle.levelUp", { level: character.level }, "good")] : [];
-  return { state: { ...useUp(state), character }, messages: [read, msg("inscription.xp", { xp }, "good"), ...levelUp] };
+  return { state: { ...useUp(state), character }, messages: [read, msg("inscription.xp", { xp }, "good"), ...levelUpMessages(c, character)] };
 }

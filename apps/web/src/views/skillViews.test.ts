@@ -55,6 +55,21 @@ describe("skills on screen", () => {
     expect(skills.options[0]?.effect).toEqual({ kind: "go", screen: "character" });
   });
 
+  it("skills aimed at hurt enemies only list those", () => {
+    const hunter = { ...createCharacter("Ada", "hunter"), level: 3 };
+    const wolf = createEnemy("wolf");
+    const view = battleView(LOCALES.en, hunter, battle({ enemies: [createEnemy("orc"), { ...wolf, hp: 5 }] }), { kind: "skill", skill: "colossus_slayer" });
+    expect(view.options.map((o) => o.echo ?? o.label)).toEqual(["Colossus Slayer Wolf", "Back"]);
+    expect(battleView(LOCALES.en, hunter, battle(), { kind: "skills" }).options.map((o) => o.label).join()).not.toMatch(/Colossus/);
+  });
+
+  it("the skills screen lists what is still to learn; passive skills stay out of battle", () => {
+    const warrior = { ...createCharacter("Ada", "warrior"), level: 5 };
+    expect(buildView(LOCALES.en, { ...createGame(), character: warrior }, SCREENS.skills, DEFAULT_SETTINGS.dice).lines.at(-1)).toBe("Level 8: Indomitable");
+    const view = battleView(LOCALES.en, { ...warrior, level: 8 }, battle(), { kind: "skills" });
+    expect(view.options.map((o) => o.label)).toEqual(["Second Wind (1 left)", "Action Surge (1 left)", "Cleave (2 left)", "Reckless Attack (2 left)", "Back"]);
+  });
+
   it("credits show the SRD attribution in every language", () => {
     for (const t of Object.values(LOCALES)) expect(buildView(t, createGame(), SCREENS.credits, DEFAULT_SETTINGS.dice).lines).toEqual([SRD_ATTRIBUTION]);
   });

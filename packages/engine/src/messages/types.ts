@@ -75,6 +75,10 @@ export interface MessageParams {
   "error.unknownSkill": None;
   "error.skillSpent": { skill: Name };
   "error.sneakNotReady": None;
+  "error.skillPassive": { skill: Name };
+  "error.needsTwo": None;
+  "error.targetUnhurt": None;
+  "error.alreadyEvading": None;
   "error.notEnoughMana": { cost: number };
 
   // moving between rooms (a new area/scenario gets a heading first)
@@ -148,6 +152,17 @@ export interface MessageParams {
   "battle.skill.heal": { hero: string; skill: Name; hp: number } & DiceRoll;
   "battle.skill.hide": { hero: string };
   "battle.skill.mark": { hero: string; target: Name };
+  "battle.skill.guard": { hero: string };
+  "battle.skill.evade": { hero: string };
+  /** An enemy's attack during Evasion: no roll. */
+  "battle.skill.evaded": { hero: string; attacker: Name };
+  /** d20 at `needed` or more makes the enemy lose its next turn. */
+  "battle.skill.stun": { target: Name; roll: number; needed: number };
+  "battle.skill.stunFail": { target: Name; roll: number; needed: number };
+  "battle.stunned": { enemy: Name };
+  /** Indomitable: a blow that should have been the last one. */
+  "battle.skill.endure": { hero: string };
+  "battle.skill.learned": { skill: Name };
   /** Damage a skill adds to a strike that landed. */
   "battle.skill.extra": { skill: Name; target: Name; damage: number } & DiceRoll;
   /** d20 escapes at `target` or more. */

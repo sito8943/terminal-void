@@ -68,11 +68,15 @@ export interface Skill {
   id: string;
   /** Class that knows it. */
   class: string;
+  /** Hero level at which it is learned. */
+  level: number;
   target: "enemy" | "enemies" | "self";
   /** Times it can be used in one battle. */
   uses: number;
   /** Doesn't take the hero's turn. */
   free: boolean;
+  /** Works by itself when needed; the player never picks it. */
+  passive?: boolean;
   /** Healing or extra damage at level 1, for the skills that roll. */
   power?: Dice;
   /** Added per level after the first. */
@@ -84,6 +88,12 @@ export interface BattleEffects {
   used: Partial<Record<SkillKey, number>>;
   /** Until the end of the hero's next move: harder to hit, and an attack is a critical hit. */
   hidden: boolean;
+  /** Reckless Attack: less DEF until the hero's next move. */
+  reckless: boolean;
+  /** Uncanny Dodge: less damage taken until the end of the round. */
+  guarded: boolean;
+  /** Evasion: no enemy can hit until the end of the round. */
+  evading: boolean;
   /** Position of the enemy with Hunter's Mark. */
   marked: number | null;
   /** Shield spell: extra DEF until the end of the round. */
@@ -92,6 +102,8 @@ export interface BattleEffects {
   asleep: Readonly<Record<number, number>>;
   /** Enemies that won't regenerate on their next turn, by position (fire). */
   burned: Readonly<Record<number, boolean>>;
+  /** Enemies that lose their next turn, by position (Cunning Strike). */
+  stunned: Readonly<Record<number, boolean>>;
 }
 
 export interface Item {

@@ -19,6 +19,7 @@ Last update: 2026-12-22.
 | 5.5 | Third area with D&D monsters | ✅ Done |
 | 5.6.1 | Skill checks: sneak past enemies, spot an ambush. Fire stops Troll regeneration | ✅ Done |
 | 5.6.2 | More checks: locked chests to force, old inscriptions to decipher | ✅ Done |
+| 5.7 | Warrior, hunter and rogue learn skills at levels 3, 5 and 8 | ✅ Done |
 | **6** | **ASCII portraits for the hero and the monsters** | ⏭️ **Next** |
 | 7 | Settings screen: language, text speed, which dice to show, sound | Later |
 | 8 | Remove classes: pick a skill on each level up | Later |
@@ -29,14 +30,22 @@ Last update: 2026-12-22.
 
 ### Classes
 
-| Class | Style | Special moves |
+| Class | Style | Moves from level 1 |
 |---|---|---|
 | Warrior | Tough, hits steadily | Second Wind (small heal, keeps the turn), Action Surge (second strike at half damage) |
 | Hunter | Easy critical hits | Hunter's Mark (extra damage on one enemy), Volley (hits everyone at 80%) |
 | Rogue | Hard to hit | Sneak Attack (extra damage if first or hidden), Hide (dodges more, next attack crits) |
 | Mage | Fragile, strong spells that cost MP | See below |
 
-Skills have limited uses per battle. Spells never miss:
+Skills have limited uses per battle. More are learned by level:
+
+| Level | Warrior | Hunter | Rogue |
+|---|---|---|---|
+| 3 | Cleave: a second enemy takes half damage | Colossus Slayer: extra damage to a hurt enemy | Cunning Strike: the enemy may lose its next turn |
+| 5 | Reckless Attack: crits on 15+, but −5 DEF until the next move | Horde Breaker: strike two different enemies | Uncanny Dodge: half damage this round, keeps the turn |
+| 8 | Indomitable: by itself, a killing blow leaves 1 HP | Multiattack: strike the same enemy twice | Evasion: nothing hits this round, keeps the turn |
+
+The mage learns spells, which never miss:
 
 | Level | Spell | Effect |
 |---|---|---|
@@ -92,9 +101,18 @@ hero could have at that level.
 | Kernel Abyss | 5 | 55% | 50% | 51% | 35% |
 | Kernel Abyss | 10 | 71% | 63% | 64% | 50% |
 
+What the skills of step 5.7 changed in the Kernel Abyss (another simulated player, so compare only before and after):
+
+| Level | Warrior | Hunter | Rogue |
+|---|---|---|---|
+| 3 | 50 → 53% | 50 → 55% | 45 → 52% |
+| 5 | 55 → 58% | 48 → 60% | 44 → 59% |
+| 8 | 69 → 80% | 64 → 81% | 55 → 85% |
+| 10 | 71 → 82% | 62 → 80% | 55 → 85% |
+
 ## Open questions
 
-- The mage is the weakest class in the Kernel Abyss, mostly against ogres and trolls.
+- The mage is the weakest class in the Kernel Abyss, mostly against ogres and trolls. Step 5.7 made the gap bigger: it learns nothing after level 5.
 - Treasure is the same in every area.
 - Lint and CI are still missing (`plans/code-health.md`).
 - Idea: show the room where you would wake up.
@@ -106,13 +124,15 @@ For whoever changes the code. Numbers live in `packages/engine/src/data/`.
 **Engine**
 
 - Battle phase: `{ enemies, heroFirst, effects }`. Fallen enemies stay in the list with 0 HP so positions don't move.
-  `effects` holds what lasts in a fight: skill uses, hidden, marked, shielded, asleep, burned.
+  `effects` holds what lasts in a fight: skill uses, hidden, marked, shielded, asleep, burned,
+  stunned, reckless, guarded, evading.
 - Encounter phase: `{ enemies }`, before a battle; only `fight` and `sneak` are allowed. Checks live in `checks/`, their numbers in `CHECKS`.
 - Chests and inscriptions: `feature` in `ROOMS`, rules in `features/`. Each works once per hero.
 - A failed sneak gives the free strike directly, with no Spot roll.
 - Initiative is rolled once per battle, one roll for the whole enemy group. A surprise gives one free strike.
 - Enemies in groups have less HP (`GROUP_HP`). Repeated types are numbered (Goblin 1, Goblin 2).
 - Enemies gain +1 ATK per level, +2 in the Kernel Abyss, and never DEF: with DEF, levelling up made fights harder.
+- Skills and spells have a `level`. `passive` skills (Indomitable) work by themselves and never show in the battle menu.
 - `skillError` and `spellError` say why a move can't be used. The engine rejects it and the UI hides skills with the same check.
 - Weapons can have `crit`, `defense` and `spellPower`. Goblins use `rusty_knife` so they don't get the dagger's DEF.
 - The shop offers weapons that cost more than yours, or the same if they are of your class.
