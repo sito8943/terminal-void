@@ -20,8 +20,12 @@ export const content: ContentTexts = {
   },
   spells: {
     firebolt: { name: "Firebolt", description: (dice) => `${dice} damage to one enemy; never misses` },
-    chain_lightning: { name: "Chain Lightning", description: (dice) => `${dice} damage to every enemy; never misses` },
+    magic_missile: { name: "Magic Missile", description: (dice) => `3 darts of ${dice} damage at random enemies; never misses` },
+    shield: { name: "Shield", description: () => "+5 DEF this round; keeps your turn" },
     mend: { name: "Mend", description: (dice) => `heals ${dice} HP` },
+    sleep: { name: "Sleep", description: () => "may put an enemy to sleep for 2 turns; damage wakes it" },
+    burning_hands: { name: "Burning Hands", description: (dice) => `${dice} damage to the first two enemies; never misses` },
+    chain_lightning: { name: "Chain Lightning", description: (dice) => `${dice} damage to every enemy; never misses` },
   },
   skills: {
     second_wind: { name: "Second Wind", description: "recover some HP without losing your turn" },

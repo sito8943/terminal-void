@@ -34,6 +34,7 @@ export interface DiceTexts {
   dodge: (p: { dodgeRoll: number; defense: number; dodgeTarget: number }) => string;
   watch: (p: { roll: number; ambushMax: number; perfect: number }) => string;
   flee: (p: { roll: number; target: number }) => string;
+  sleep: (p: { roll: number; needed: number }) => string;
 }
 
 export interface ContentTexts {
@@ -108,6 +109,10 @@ export interface UiTexts {
     skill: (name: string, uses: number, description: string) => string;
     hidden: string;
     marked: string;
+    shielded: string;
+    asleep: string;
+    /** A spell the hero will learn: "Level 3: Sleep". */
+    learnedAt: (level: number, name: string) => string;
     /** Amount of MP: "40 MP". */
     manaAmount: (mp: number) => string;
     atk: (atk: number) => string;

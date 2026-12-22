@@ -26,7 +26,7 @@ Moved out of CLAUDE.md to save tokens. Read when planning a step or checking wha
    5.2. Casters (MP finally used).
    5.3. Class skills for warrior, hunter and rogue (ideas from the D&D SRD 5.2.1, CC-BY-4.0).
    5.3.5. Battle menus: pick the move, then the enemy.
-   5.4. More mage spells from the SRD (Magic Missile, Burning Hands, Shield, Sleep).
+   5.4. More mage spells from the SRD (Magic Missile, Burning Hands, Shield, Sleep), learned by level.
    5.5. Skill checks: d20 rolls in rooms (sneak past, spot an ambush, force a door).
 6. ASCII portrait builder for the character; ASCII portraits for monsters.
 7. Settings screen: language (i18n en/es in place), text speed incl. instant (slow print in place, `CHAR_DELAY_MS`), dice detail toggles
@@ -98,6 +98,10 @@ Step 0 done (2026-11-19): Python game ported 1:1 (balance included).
   with Back; steps with nothing to choose are skipped. `BattleMenu` state lives in `GameProvider` and returns to the root after every
   move. Whole typed commands ("attack goblin 2", "firebolt orc") still work through `ScreenView.shortcuts`.
   The character sheet only names skills/spells; Skills and Spells screens explain them.
+- Step 5.4 done (2026-12-22): mage spells are learned by level (`Spell.level`, announced on level up): 1 Firebolt, Magic Missile (3 random darts,
+  spares sleepers), Shield (free, +5 DEF this round); 2 Mend; 3 Sleep (d20 ≥ 6, 2 turns, damage wakes); 4 Burning Hands (first two);
+  5 Chain Lightning. `spellError` decides what can be cast; `effects` also holds `shielded` and `asleep`. Simulated wins, full MP,
+  levels 1/3/5/10: orc 65/73/86/99%, trio 44/65/87/97%.
 - Text styles: dice details marked in `lang/format` (`mark`/`lead`, private-use markers) and colored `text-dice`;
   narrative message keys (`lib/narrative.ts`) in italics; mechanics upright.
 - Web: `GameProvider` + `useGame`, `SaveManager` (localStorage), one view builder per screen in `views/`,

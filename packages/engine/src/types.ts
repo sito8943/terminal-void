@@ -44,13 +44,21 @@ export interface Spell {
   id: string;
   /** Class that knows it. */
   class: string;
-  /** `enemy`: one enemy, `enemies`: every enemy standing, `self`: heals the caster. */
-  target: "enemy" | "enemies" | "self";
+  /** Hero level at which it is learned. */
+  level: number;
+  /** `enemy`: one enemy, `enemies`: the ones standing, `random`: each hit picks one, `self`: the caster. */
+  target: "enemy" | "enemies" | "random" | "self";
   cost: number;
-  /** Damage or healing at level 1. */
-  power: Dice;
-  /** Added per level after the first. */
-  powerPerLevel: number;
+  /** Doesn't take the hero's turn. */
+  free?: boolean;
+  /** `random`: how many hits. */
+  hits?: number;
+  /** `enemies`: how many at most (default: all). */
+  maxTargets?: number;
+  /** Damage (per hit) or healing at level 1, for the spells that roll it. */
+  power?: Dice;
+  /** Added per level after the first (shared between `hits`). */
+  powerPerLevel?: number;
 }
 
 /** Class moves with limited uses per battle. No MP. */
@@ -76,6 +84,10 @@ export interface BattleEffects {
   hidden: boolean;
   /** Position of the enemy with Hunter's Mark. */
   marked: number | null;
+  /** Shield spell: extra DEF until the end of the round. */
+  shielded: boolean;
+  /** Turns left asleep, by enemy position. Damage wakes them. */
+  asleep: Readonly<Record<number, number>>;
 }
 
 export interface Item {

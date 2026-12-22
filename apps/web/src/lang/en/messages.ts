@@ -22,6 +22,8 @@ export const messages: MessageTexts = {
   "error.notEnoughGold": ({ price }) => `Not enough gold. You need ${price} gold.`,
   "error.noExit": () => "You can't walk there from here.",
   "error.noTarget": () => "There's no such enemy to attack.",
+  "error.alreadyShielded": () => "Your shield is already up.",
+  "error.alreadyAsleep": () => "That enemy is already asleep.",
   "error.unknownSkill": () => "You don't know that skill.",
   "error.skillSpent": ({ skill }) => `${skill} is spent for this battle.`,
   "error.sneakNotReady": () => "Sneak Attack needs you to act first or be hidden.",
@@ -64,6 +66,12 @@ export const messages: MessageTexts = {
   "battle.spell.hit": (p, show) => `${lead(show.damage && rolled(p.dice, p.diceRoll))}${p.attacker} casts ${p.spell} on ${p.target}: ${p.damage} damage.`,
   "battle.spell.heal": ({ hero, spell, hp, dice: d, diceRoll }, show) =>
     `${lead(show.healing && rolled(d, diceRoll))}${hero} casts ${spell} and recovers ${hp} HP.`,
+  "battle.spell.shield": ({ hero, defense }) => `${hero} raises a magic shield: +${defense} DEF this round.`,
+  "battle.spell.sleep": (p, show) => `${lead(show.attack && dice.sleep(p))}${p.hero} lulls ${p.target} to sleep.`,
+  "battle.spell.resist": (p, show) => `${lead(show.attack && dice.sleep(p))}${p.target} resists the sleep!`,
+  "battle.asleep": ({ enemy }) => `${enemy} is fast asleep.`,
+  "battle.wakes": ({ enemy }) => `${enemy} wakes up!`,
+  "battle.spell.learned": ({ spell }) => `You learned a new spell: ${spell}!`,
   "battle.skill.use": ({ hero, skill }) => `${hero} uses ${skill}!`,
   "battle.skill.heal": ({ hero, skill, hp, dice: d, diceRoll }, show) =>
     `${lead(show.healing && rolled(d, diceRoll))}${hero} uses ${skill} and recovers ${hp} HP.`,

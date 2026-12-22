@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { isCaster, spellDice, spellsOf } from ".";
+import { classSpells, isCaster, spellDice, spellsOf } from ".";
 import { createCharacter, createWeapon } from "../character";
 import { deserialize, serialize } from "../save";
 import { shopOffers } from "../shop";
 import { step } from "../step";
 import { d, inBattle, never, seq, withHero } from "../test/helpers";
-import type { Character, GameState } from "../types";
+import type { BattleEffects, BattlePhase, Character, GameState } from "../types";
 
 const mage = (over: Partial<Character> = {}): Character => ({ ...createCharacter("Ada", "mage"), ...over });
 const fight = (enemies: Parameters<typeof inBattle>[0], over: Partial<Character> = {}, heroFirst = true) =>
@@ -14,7 +14,9 @@ const camp = (over: Partial<Character>): GameState => ({ ...withHero(mage(over))
 
 describe("spells", () => {
   it("only the mage knows them", () => {
-    expect(spellsOf(mage())).toEqual(["firebolt", "chain_lightning", "mend"]);
+    expect(spellsOf(mage())).toEqual(["firebolt", "magic_missile", "shield"]);
+    expect(spellsOf(mage({ level: 4 }))).toEqual(["firebolt", "magic_missile", "shield", "mend", "sleep", "burning_hands"]);
+    expect(spellsOf(mage({ level: 5 }))).toEqual(classSpells(mage()));
     expect(isCaster(createCharacter("Ada", "rogue"))).toBe(false);
     const s0 = inBattle("orc");
     const r = step(s0, { type: "cast", spell: "firebolt" }, never);
@@ -24,7 +26,10 @@ describe("spells", () => {
 
   it("grow with level and weapon", () => {
     expect(spellDice(mage(), "firebolt")).toEqual({ count: 2, sides: 8, bonus: 10 });
-    expect(spellDice(mage({ level: 3, weapon: createWeapon("ember_staff") }), "firebolt").bonus).toBe(10 + 2 * 2 + 3);
+    expect(spellDice(mage({ level: 3, weapon: createWeapon("ember_staff") }), "firebolt")?.bonus).toBe(10 + 3 * 2 + 3);
+    // Magic Missile shares the growth between its 3 darts: (2 × 2 + 3) / 3 = 2
+    expect(spellDice(mage({ level: 3, weapon: createWeapon("ember_staff") }), "magic_missile")?.bonus).toBe(2 + 2);
+    expect(spellDice(mage(), "shield")).toBeNull();
   });
 
   it("firebolt hits its target without attack or dodge rolls and costs MP", () => {
@@ -36,16 +41,16 @@ describe("spells", () => {
   });
 
   it("chain lightning rolls for every enemy standing, not the fallen", () => {
-    const s0 = fight(["slime", "slime", "slime"]);
+    const s0 = fight(["slime", "slime", "slime"], { level: 5 });
     if (s0.phase.kind !== "battle") throw new Error("not in battle");
     const enemies = s0.phase.enemies.map((e, i) => ({ ...e, hp: i === 0 ? 0 : 30 }));
     const r = step({ ...s0, phase: { ...s0.phase, enemies } }, { type: "cast", spell: "chain_lightning" }, seq(0, 0, 0.99, 0.99, d(1), d(1)));
-    expect(r.state.phase).toMatchObject({ enemies: [{ hp: 0 }, { hp: 30 - 9 }, { hp: 30 - 19 }] });
-    expect(r.state.character?.mp).toBe(28);
+    expect(r.state.phase).toMatchObject({ enemies: [{ hp: 0 }, { hp: 30 - 10 }, { hp: 30 - 20 }] });
+    expect(r.state.character?.mp).toBe(40 - 14);
   });
 
   it("killing the last enemy wins the battle", () => {
-    const s0 = fight("slime");
+    const s0 = fight("slime", { level: 5 });
     if (s0.phase.kind !== "battle") throw new Error("not in battle");
     const enemies = s0.phase.enemies.map((e) => ({ ...e, hp: 5 }));
     const r = step({ ...s0, phase: { ...s0.phase, enemies } }, { type: "cast", spell: "chain_lightning" }, seq(0));
@@ -54,9 +59,9 @@ describe("spells", () => {
   });
 
   it("mend heals up to the max HP", () => {
-    const r = step(fight("slime", { hp: 60 }), { type: "cast", spell: "mend" }, seq(0, 0, 0, d(1)));
-    expect(r.messages[0]).toMatchObject({ key: "battle.spell.heal", params: { hp: 10, diceRoll: 15 } });
-    expect(r.state.character).toMatchObject({ hp: 70, mp: 32 });
+    const r = step(fight("slime", { level: 2, hp: 70 }), { type: "cast", spell: "mend" }, seq(0, 0, 0, d(1)));
+    expect(r.messages[0]).toMatchObject({ key: "battle.spell.heal", params: { hp: 10, diceRoll: 18 } });
+    expect(r.state.character).toMatchObject({ hp: 80, mp: 32 });
   });
 
   it("no round is played without MP, at full HP or on a fallen target", () => {
@@ -66,8 +71,63 @@ describe("spells", () => {
       expect(r.messages[0]?.key).toBe(key);
     };
     refused(fight("slime", { mp: 5 }), { type: "cast", spell: "firebolt" }, "error.notEnoughMana");
-    refused(fight("slime"), { type: "cast", spell: "mend" }, "inventory.hpFull");
+    refused(fight("slime", { level: 2, hp: 80 }), { type: "cast", spell: "mend" }, "inventory.hpFull");
     refused(fight("slime"), { type: "cast", spell: "firebolt", target: 7 }, "error.noTarget");
+  });
+});
+
+describe("spells learned later", () => {
+  const withEffects = (s: GameState, effects: Partial<BattleEffects>): GameState => {
+    const phase = s.phase as BattlePhase;
+    return { ...s, phase: { ...phase, effects: { ...phase.effects, ...effects } } };
+  };
+  const keys = (r: ReturnType<typeof step>) => r.messages.map((m) => m.key);
+
+  it("levelling up announces the new spell", () => {
+    const s0 = fight("slime", { xp: 49 });
+    const phase = s0.phase as BattlePhase;
+    const enemies = phase.enemies.map((e) => ({ ...e, hp: 1 }));
+    const r = step({ ...s0, phase: { ...phase, enemies } }, { type: "cast", spell: "firebolt" }, seq(0));
+    expect(r.messages.slice(-2)).toMatchObject([{ key: "battle.levelUp" }, { key: "battle.spell.learned", params: { spell: { id: "mend" } } }]);
+  });
+
+  it("Magic Missile throws 3 darts at random enemies, leaving sleepers alone", () => {
+    // each dart: pick, then 1d4
+    const r = step(withEffects(fight(["orc", "wolf"]), { asleep: { 0: 1 } }), { type: "cast", spell: "magic_missile" }, seq(0, 0, 0, 0, 0, 0, d(1)));
+    expect(keys(r)).toEqual(["battle.spell.hit", "battle.spell.hit", "battle.spell.hit", "battle.asleep", "battle.miss"]);
+    expect(r.state.phase).toMatchObject({ enemies: [{ hp: 41 }, { hp: 32 - 9 }] });
+    expect(r.state.character?.mp).toBe(36);
+  });
+
+  it("Burning Hands hits the first two enemies standing", () => {
+    const r = step(fight(["wolf", "wolf", "wolf"], { level: 4 }), { type: "cast", spell: "burning_hands" }, seq(0));
+    expect(r.messages.filter((m) => m.key === "battle.spell.hit")).toHaveLength(2);
+  });
+
+  it("Shield is free, gives +5 DEF for one round and doesn't stack", () => {
+    const up = step(fight("orc"), { type: "cast", spell: "shield" }, never);
+    expect(up.state.phase).toMatchObject({ effects: { shielded: true } });
+    expect(keys(step(up.state, { type: "cast", spell: "shield" }, never))).toEqual(["error.alreadyShielded"]);
+    // hero misses; orc rolls 11, dodge 15 + 0 + 5 = 20
+    const round = step(up.state, { type: "attack" }, seq(d(1), d(11), d(15)));
+    expect(round.messages[1]).toMatchObject({ key: "battle.dodge", params: { defense: 5 } });
+    expect(round.state.phase).toMatchObject({ effects: { shielded: false } });
+  });
+
+  it("Sleep skips two enemy turns", () => {
+    let r = step(fight("orc", { level: 3 }), { type: "cast", spell: "sleep" }, seq(d(6)));
+    expect(keys(r)).toEqual(["battle.spell.sleep", "battle.asleep"]);
+    expect(keys(step(r.state, { type: "cast", spell: "sleep" }, never))).toEqual(["error.alreadyAsleep"]);
+    r = step(r.state, { type: "attack" }, seq(d(1)));
+    expect(keys(r)).toEqual(["battle.miss", "battle.asleep"]);
+    r = step(r.state, { type: "attack" }, seq(d(1)));
+    expect(keys(r)).toEqual(["battle.miss", "battle.miss"]);
+  });
+
+  it("Sleep can be resisted, and damage wakes the enemy", () => {
+    expect(keys(step(fight("orc", { level: 3 }), { type: "cast", spell: "sleep" }, seq(d(5), d(1))))).toEqual(["battle.spell.resist", "battle.miss"]);
+    const r = step(withEffects(fight("orc"), { asleep: { 0: 2 } }), { type: "cast", spell: "firebolt" }, seq(0, 0, d(1)));
+    expect(keys(r)).toEqual(["battle.spell.hit", "battle.wakes", "battle.miss"]);
   });
 });
 
