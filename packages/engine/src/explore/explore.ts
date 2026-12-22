@@ -1,12 +1,11 @@
-import { startBattle } from "../battle";
-import { createEnemy } from "../character";
+import { spawnGroup, startBattle } from "../battle";
 import { ROOMS, TREASURE_DICE, type RoomKey } from "../data";
 import { formatDice, rollDice } from "../dice";
-import { fail, line, msg, ref } from "../messages";
-import { pick, type Rng } from "../rng";
+import { fail, line, msg, namesOf } from "../messages";
+import type { Rng } from "../rng";
 import type { StepResult } from "../step/types";
 import type { Character, GameState } from "../types";
-import { arrival, enemyPool, isRoomKey } from "../world";
+import { arrival, isRoomKey } from "../world";
 import { exploreThresholds, rollEvent } from "./utils";
 
 /** Walks through one of the current room's exits; entering the room rolls the explore d20. */
@@ -22,13 +21,26 @@ export function explore(state: GameState, c: Character, rng: Rng): StepResult {
   const rolled = msg("explore.roll", { roll, ...exploreThresholds() });
 
   if (kind === "battle" || kind === "surprise") {
-    const enemy = createEnemy(pick(rng, enemyPool(state.room)), c.level);
-    const name = ref("enemy", enemy.id);
+    const enemies = spawnGroup(state.room, c.level, rng);
+    const names = namesOf(enemies);
     const intro =
       kind === "surprise"
-        ? [rolled, line("explore.surprise.1", "bad"), msg("explore.surprise.appears", { enemy: name }, "bad")]
-        : [rolled, line("explore.battle.1", "bad"), line("explore.battle.2", "bad"), msg("explore.battle.appears", { enemy: name }, "bad")];
-    return startBattle(state, c, enemy, rng, { surprise: kind === "surprise", intro });
+        ? [
+            rolled,
+            line("explore.surprise.1", "bad"),
+            Array.isArray(names)
+              ? msg("explore.surprise.group", { enemies: names }, "bad")
+              : msg("explore.surprise.appears", { enemy: names }, "bad"),
+          ]
+        : [
+            rolled,
+            line("explore.battle.1", "bad"),
+            line("explore.battle.2", "bad"),
+            Array.isArray(names)
+              ? msg("explore.battle.group", { enemies: names }, "bad")
+              : msg("explore.battle.appears", { enemy: names }, "bad"),
+          ];
+    return startBattle(state, c, enemies, rng, { surprise: kind === "surprise", intro });
   }
 
   if (kind === "treasure") {

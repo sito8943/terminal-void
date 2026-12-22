@@ -8,6 +8,8 @@ import type { GameState } from "../types";
 
 const GOBLIN = { ref: "enemy", id: "goblin" };
 const SLIME = { ref: "enemy", id: "slime" };
+/** Group size roll for a single enemy. */
+const ONE = 0;
 /** From the start room (edge_of_void) into the next room of the same scenario. */
 const WALK = { type: "move", to: "prompt_plaza" } as const;
 
@@ -25,9 +27,9 @@ describe("explore", () => {
   });
 
   it("battle: spawns an enemy at the hero's level and rolls initiative", () => {
-    // event 5 → battle, pick 0.99 → goblin (last of the Boot Sector pool), initiative hero 15 vs goblin 9
-    const { state, messages } = step(withHero({ level: 2 }), WALK, seq(d(5), 0.99, d(15), d(9)));
-    expect(state.phase).toMatchObject({ kind: "battle", enemy: { id: "goblin", level: 2 }, heroFirst: true });
+    // event 5 → battle, group of one, pick 0.99 → goblin (last of the Boot Sector pool), initiative hero 15 vs goblin 9
+    const { state, messages } = step(withHero({ level: 2 }), WALK, seq(d(5), ONE, 0.99, d(15), d(9)));
+    expect(state.phase).toMatchObject({ kind: "battle", enemies: [{ id: "goblin", level: 2 }], heroFirst: true });
     expect(messages[0]).toEqual({ key: "move.room", params: { room: { ref: "room", id: "prompt_plaza" } }, tone: "story" });
     expect(messages[1]).toEqual({
       key: "explore.roll",
@@ -42,15 +44,15 @@ describe("explore", () => {
   });
 
   it("initiative: enemy rolling higher acts first; ties go to the hero", () => {
-    const lose = step(withHero(), WALK, seq(d(5), 0, d(3), d(4))).state;
+    const lose = step(withHero(), WALK, seq(d(5), ONE, 0, d(3), d(4))).state;
     expect(lose.phase).toMatchObject({ heroFirst: false });
-    const tie = step(withHero(), WALK, seq(d(5), 0, d(7), d(7))).state;
+    const tie = step(withHero(), WALK, seq(d(5), ONE, 0, d(7), d(7))).state;
     expect(tie.phase).toMatchObject({ heroFirst: true });
   });
 
   it("surprise: the enemy strikes before initiative", () => {
-    // event 1, slime, slime attack 11 + hero dodge 1 → hit, then initiative 12 vs 4
-    const { state, messages } = step(withHero(), WALK, seq(d(1), 0, d(11), d(1), d(12), d(4)));
+    // event 1, group of one, slime, slime attack 11 + hero dodge 1 → hit, then initiative 12 vs 4
+    const { state, messages } = step(withHero(), WALK, seq(d(1), ONE, 0, d(11), d(1), d(12), d(4)));
     expect(messages.map((m) => m.key)).toEqual([
       "move.room",
       "explore.roll",
@@ -66,7 +68,7 @@ describe("explore", () => {
   });
 
   it("surprise can knock the hero out before the fight starts", () => {
-    const { state, messages } = step(withHero({ hp: 1 }), WALK, seq(d(1), 0, d(11), d(1)));
+    const { state, messages } = step(withHero({ hp: 1 }), WALK, seq(d(1), ONE, 0, d(11), d(1)));
     expect(state.phase.kind).toBe("explore");
     expect(state.character?.hp).toBe(80);
     expect(messages.at(-1)?.key).toBe("battle.defeat.2");
@@ -92,16 +94,37 @@ describe("explore", () => {
   });
 
   it("the battle starts in the new room", () => {
-    expect(step(withHero(), WALK, seq(d(5), 0, d(15), d(9))).state.room).toBe("prompt_plaza");
+    expect(step(withHero(), WALK, seq(d(5), ONE, 0, d(15), d(9))).state.room).toBe("prompt_plaza");
   });
 
   it("enemies come from the pool of the area the hero walks into", () => {
     const fight = (room: RoomKey, to: RoomKey, pickRoll: number) =>
-      step({ ...withHero(), room }, { type: "move", to }, seq(d(5), pickRoll, d(15), d(9))).state.phase;
-    expect(fight("edge_of_void", "prompt_plaza", 0)).toMatchObject({ enemy: { id: "slime" } });
-    expect(fight("cache_shrine", "broken_bridge", 0)).toMatchObject({ enemy: { id: "goblin" } });
-    expect(fight("cache_shrine", "broken_bridge", 0.99)).toMatchObject({ enemy: { id: "orc" } });
-    expect(fight("broken_bridge", "cache_shrine", 0.99)).toMatchObject({ enemy: { id: "goblin" } });
+      step({ ...withHero(), room }, { type: "move", to }, seq(d(5), ONE, pickRoll, d(15), d(9))).state.phase;
+    expect(fight("edge_of_void", "prompt_plaza", 0)).toMatchObject({ enemies: [{ id: "slime" }] });
+    expect(fight("cache_shrine", "broken_bridge", 0)).toMatchObject({ enemies: [{ id: "goblin" }] });
+    expect(fight("cache_shrine", "broken_bridge", 0.99)).toMatchObject({ enemies: [{ id: "orc" }] });
+    expect(fight("broken_bridge", "cache_shrine", 0.99)).toMatchObject({ enemies: [{ id: "goblin" }] });
+  });
+
+  it("a group: size roll first, then one pick per enemy", () => {
+    // broken_bridge (Deep Net, sizes 1·1·2·3): size 0.99 → 3; goblin, orc, goblin
+    const s0 = { ...withHero(), room: "cache_shrine" as const };
+    const rng = seq(d(5), 0.99, 0, 0.99, 0, d(15), d(9));
+    const { state, messages } = step(s0, { type: "move", to: "broken_bridge" }, rng);
+    expect(state.phase).toMatchObject({
+      enemies: [{ id: "goblin", number: 1 }, { id: "orc" }, { id: "goblin", number: 2 }],
+      heroFirst: true,
+    });
+    const enemies = [{ ...GOBLIN, number: 1 }, { ref: "enemy", id: "orc" }, { ...GOBLIN, number: 2 }];
+    expect(messages).toContainEqual({ key: "explore.battle.group", params: { enemies }, tone: "bad" });
+  });
+
+  it("a group's ambush: only one enemy gets the free strike", () => {
+    // size 0.99 → 2 slimes; one strike (attack 11, dodge 1), then initiative
+    const { state, messages } = step(withHero(), WALK, seq(d(1), 0.99, 0, 0, d(11), d(1), d(3), d(12)));
+    expect(messages.map((m) => m.key).slice(3)).toEqual(["explore.surprise.group", "battle.hit", "battle.initiative", "battle.first.group"]);
+    expect(state.character?.hp).toBe(75);
+    expect(state.phase).toMatchObject({ enemies: [{ id: "slime" }, { id: "slime" }], heroFirst: false });
   });
 
   it("needs a character", () => {

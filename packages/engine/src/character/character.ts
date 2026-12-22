@@ -52,14 +52,16 @@ export function createCharacter(name: string, classKey: ClassKey): Character {
   };
 }
 
-export function createEnemy(key: EnemyKey, level = 1): Enemy {
+/** `hpShare`: part of its normal HP (enemies in a group have less). */
+export function createEnemy(key: EnemyKey, level = 1, hpShare = 1): Enemy {
   const t = ENEMIES[key];
+  const stats: ClassStats = { ...t.stats, hp: Math.round(t.stats.hp * hpShare), hpMultiplier: t.stats.hpMultiplier * hpShare };
   return {
     id: key,
-    stats: { ...t.stats },
+    stats,
     weapon: createWeapon(t.weapon),
     level,
-    hp: maxHp(t.stats, level),
+    hp: maxHp(stats, level),
     xpReward: t.xpReward + Math.floor(xpToNextLevel(level) / 3),
     goldReward: t.goldReward,
   };

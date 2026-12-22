@@ -85,6 +85,9 @@ export type EnemyKey = keyof typeof ENEMIES;
 
 export const ENEMY_KEYS = Object.keys(ENEMIES) as EnemyKey[];
 
+/** Share of its HP each enemy has, by group size: every enemy standing strikes each round. */
+export const GROUP_HP: Readonly<Record<number, number>> = { 1: 1, 2: 0.45, 3: 0.25 };
+
 // --- Shop ---
 // The shop only offers weapons better than the one the player has.
 

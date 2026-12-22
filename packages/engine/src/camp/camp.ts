@@ -1,13 +1,12 @@
-import { startBattle } from "../battle";
-import { createEnemy, heal } from "../character";
+import { spawnGroup, startBattle } from "../battle";
+import { heal } from "../character";
 import { REST_HEAL_EXTRA_DICE, REST_HEAL_SIDES, REST_PERFECT_ROLL } from "../data";
 import { d20, dice, formatDice, rollDice } from "../dice";
-import { line, msg, ref } from "../messages";
-import { pick, type Rng } from "../rng";
+import { line, msg, namesOf } from "../messages";
+import type { Rng } from "../rng";
 import { maxHp } from "../stats";
 import type { StepResult } from "../step/types";
 import type { Character, GameState } from "../types";
-import { enemyPool } from "../world";
 import { ambushMax } from "./utils";
 
 /**
@@ -38,10 +37,14 @@ export function rest(state: GameState, c: Character, turns: number, rng: Rng): S
   const intro = [msg("rest.start", { turn: turns + 1 }, "story"), msg("rest.watch", { roll, ambushMax: risk, perfect: REST_PERFECT_ROLL })];
 
   if (roll <= risk) {
-    const enemy = createEnemy(pick(rng, enemyPool(state.room)), c.level);
-    return startBattle(state, c, enemy, rng, {
+    const enemies = spawnGroup(state.room, c.level, rng);
+    const names = namesOf(enemies);
+    const appears = Array.isArray(names)
+      ? msg("rest.ambush.group", { enemies: names }, "bad")
+      : msg("rest.ambush.appears", { enemy: names }, "bad");
+    return startBattle(state, c, enemies, rng, {
       surprise: true,
-      intro: [...intro, line("rest.ambush.1", "bad"), msg("rest.ambush.appears", { enemy: ref("enemy", enemy.id) }, "bad")],
+      intro: [...intro, line("rest.ambush.1", "bad"), appears],
     });
   }
 

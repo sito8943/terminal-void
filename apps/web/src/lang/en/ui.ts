@@ -42,6 +42,8 @@ export const ui: UiTexts = {
     bagEmpty: "Your bag is empty.",
     logEmpty: "The log is empty.",
     walkTo: (room) => `Walk to ${room}`,
+    attackTarget: (enemy) => `Attack ${enemy}`,
+    list: (names) => [names.slice(0, -1).join(", "), names.at(-1)].filter(Boolean).join(" and "),
   },
   sheet: {
     location: (area, scenario) => `${area} · ${scenario}`,
@@ -58,6 +60,7 @@ export const ui: UiTexts = {
     goldWeapon: (gold, weapon, dice) => `Gold ${gold}   Weapon: ${weapon} (${dice})`,
     fighterHp: (name, hp, max) => `${name}  HP ${hp}/${max}`,
     actsFirst: (name) => `Initiative: ${name} acts first`,
+    enemiesFirst: "Initiative: the enemies act first",
     campTurns: (turns) => `Rests taken: ${turns}`,
     ambushRisk: (percent) => `Ambush risk next rest: ${percent}%`,
     classOption: (name, hp, atk, def, weapon) =>

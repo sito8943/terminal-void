@@ -1,4 +1,4 @@
-import type { Message, Name } from "@terminal-void/engine";
+import type { Message, Name, Names } from "@terminal-void/engine";
 import type { DiceVisibility } from "../lib/settings";
 import { DEFAULT_LANG, LOCALES } from "./constants";
 import type { LangCode, Locale } from "./types";
@@ -10,7 +10,9 @@ export function resolveName(t: Locale, name: Name): string {
   if (typeof name === "string") return name;
   switch (name.ref) {
     case "enemy":
-      return lookup(t.content.enemies, name.id);
+      return name.number === undefined
+        ? lookup(t.content.enemies, name.id)
+        : `${lookup(t.content.enemies, name.id)} ${name.number}`;
     case "weapon":
       return lookup(t.content.weapons, name.id);
     case "class":
@@ -26,10 +28,14 @@ export function resolveName(t: Locale, name: Name): string {
   }
 }
 
+/** One name, or a group of them joined ("Goblin 1 and Wolf"). */
+export const resolveNames = (t: Locale, names: Names): string =>
+  Array.isArray(names) ? t.ui.lines.list(names.map((n) => resolveName(t, n))) : resolveName(t, names);
+
 /** Engine message → text in the given locale, with the dice details `show` allows ("" if nothing to show). */
 export function formatMessage(t: Locale, message: Message, show: DiceVisibility): string {
   const params = Object.fromEntries(
-    Object.entries(message.params).map(([k, v]) => [k, typeof v === "number" ? v : resolveName(t, v as Name)]),
+    Object.entries(message.params).map(([k, v]) => [k, typeof v === "number" ? v : resolveNames(t, v as Names)]),
   );
   const render = t.messages[message.key] as (p: typeof params, s: DiceVisibility) => string;
   return render(params, show);

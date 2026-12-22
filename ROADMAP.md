@@ -67,6 +67,11 @@ Step 0 done (2026-11-19): Python game ported 1:1 (balance included).
   Deep Net: goblin, wolf, orc). Exploring and camp ambushes pick from `enemyPool(room)`. Treasure still global.
 - Step 4.0.5 done (2026-12-22): `enemyStats` (+1 ATK, no DEF per level); orc 90 HP / 12 ATK / 3 DEF (was 120/18/6).
   Simulated orc wins (warrior/hunter/rogue, 2 potions): level 1 55/24/12%, level 10 with war hammer 97/63/50% (was ~0).
+- Step 4.1 done (2026-12-22): battle phase holds `enemies[]` (fallen ones stay at hp 0 so positions don't move) and
+  `attack { target? }`. Group size and members come from the area (`AREAS.groupSizes`: Boot Sector 1–2, Deep Net 1–3);
+  each enemy has less HP in a group (`GROUP_HP`: pair 45%, trio 25%). One initiative and one flee roll for the group, every
+  enemy standing strikes each round, a surprise gives only one free strike, rewards add up. Repeated types are numbered
+  (`Ref.number`). Simulated trio wins in Deep Net (warrior/hunter/rogue): level 1 28/13/10%, level 10 83/54/42%.
 - Text styles: dice details marked in `lang/format` (`mark`/`lead`, private-use markers) and colored `text-dice`;
   narrative message keys (`lib/narrative.ts`) in italics; mechanics upright.
 - Web: `GameProvider` + `useGame`, `SaveManager` (localStorage), one view builder per screen in `views/`,

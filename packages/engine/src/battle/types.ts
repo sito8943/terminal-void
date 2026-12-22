@@ -6,7 +6,8 @@ export type Fighter = Character | Enemy;
 /** Battle state while a round resolves. */
 export interface Turn {
   character: Character;
-  enemy: Enemy;
+  /** The whole group, defeated ones included (hp 0), so positions never change. */
+  enemies: Enemy[];
   /** Messages shown to the player. */
   messages: Message[];
   /** Entries for the battle log. */

@@ -61,8 +61,8 @@ describe("ambush risk", () => {
     expect(calm.state.phase).toEqual({ kind: "camp", turns: 1 });
     expect(calm.messages[1]).toMatchObject({ key: "rest.watch", params: { roll: 4, ambushMax: 3 } });
 
-    const ambush = step(inCamp({ hp: 50 }, 1), { type: "rest" }, seq(d(4), 0, d(11), d(1), d(12), d(3)));
-    expect(ambush.state.phase).toMatchObject({ kind: "battle", enemy: { id: "slime" } });
+    const ambush = step(inCamp({ hp: 50 }, 1), { type: "rest" }, seq(d(4), 0, 0, d(11), d(1), d(12), d(3)));
+    expect(ambush.state.phase).toMatchObject({ kind: "battle", enemies: [{ id: "slime" }] });
   });
 });
 
@@ -90,13 +90,13 @@ describe("rest turn", () => {
 
   it("ambushers come from the area's pool", () => {
     const camping = { ...inCamp({ hp: 50 }), room: "broken_bridge" as const };
-    const { state } = step(camping, { type: "rest" }, seq(d(3), 0.99, d(11), d(1), d(12), d(3)));
-    expect(state.phase).toMatchObject({ kind: "battle", enemy: { id: "orc" } });
+    const { state } = step(camping, { type: "rest" }, seq(d(3), 0, 0.99, d(11), d(1), d(12), d(3)));
+    expect(state.phase).toMatchObject({ kind: "battle", enemies: [{ id: "orc" }] });
   });
 
   it("ambush: battle, camp lost, no healing, the enemy strikes first", () => {
-    const { state, messages } = step(inCamp({ hp: 50 }), { type: "rest" }, seq(d(3), 0, d(11), d(1), d(12), d(3)));
-    expect(state.phase).toMatchObject({ kind: "battle", enemy: createEnemy("slime"), heroFirst: true });
+    const { state, messages } = step(inCamp({ hp: 50 }), { type: "rest" }, seq(d(3), 0, 0, d(11), d(1), d(12), d(3)));
+    expect(state.phase).toMatchObject({ kind: "battle", enemies: [createEnemy("slime")], heroFirst: true });
     expect(state.character?.hp).toBe(45);
     expect(messages.map((m) => m.key)).toEqual([
       "rest.start",

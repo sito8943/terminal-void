@@ -76,6 +76,9 @@ export interface UiTexts {
     logEmpty: string;
     /** Exit option: walk to a neighbouring room. */
     walkTo: (room: string) => string;
+    attackTarget: (enemy: string) => string;
+    /** Joins several names: "Goblin 1, Wolf and Orc". */
+    list: (names: string[]) => string;
   };
   sheet: {
     /** Where the hero is: "Boot Sector · Cold Start". */
@@ -93,6 +96,7 @@ export interface UiTexts {
     goldWeapon: (gold: number, weapon: string, dice: string) => string;
     fighterHp: (name: string, hp: number, max: number) => string;
     actsFirst: (name: string) => string;
+    enemiesFirst: string;
     campTurns: (turns: number) => string;
     ambushRisk: (percent: number) => string;
     classOption: (name: string, hp: number, atk: number, def: number, weapon: string) => string;
