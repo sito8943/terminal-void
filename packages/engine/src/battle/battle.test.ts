@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { step } from "../step";
 import { d, hits, inBattle, never, seq } from "../test/helpers";
+import type { Weapon } from "../types";
 
 const SLIME = { ref: "enemy", id: "slime" };
 const ROLL_11 = { roll: 11, fumble: 1, crit: 20 };
@@ -169,5 +170,24 @@ describe("battle: flee", () => {
   it("blocks non-battle actions mid-battle", () => {
     const s0 = inBattle("slime");
     expect(step(s0, { type: "move", to: "prompt_plaza" }, never).state).toBe(s0);
+  });
+});
+
+describe("battle: weapon bonuses", () => {
+  const damage = { count: 0, sides: 0, bonus: 4 };
+
+  it("a weapon can crit below 20", () => {
+    const bow = { id: "bow", damage, crit: 17 };
+    const first = (roll: number) => step(inBattle("slime", { weapon: bow }), { type: "attack" }, seq(d(roll), d(1))).messages[0];
+    expect(first(17)).toMatchObject({ key: "battle.crit", params: { roll: 17, crit: 17 } });
+    expect(first(16)).toMatchObject({ key: "battle.hit" });
+  });
+
+  it("a weapon's DEF helps its wielder dodge", () => {
+    // hero: hit; enemy: attack 11, hero's dodge roll 15 + DEF 1 + 4 = 20
+    const roll = () => seq(d(11), d(1), d(11), d(15));
+    const last = (weapon: Weapon) => step(inBattle("slime", { weapon }), { type: "attack" }, roll()).messages[1];
+    expect(last({ id: "dagger", damage, defense: 4 })).toMatchObject({ key: "battle.dodge", params: { defense: 5 } });
+    expect(last({ id: "dagger", damage })).toMatchObject({ key: "battle.hit", params: { defense: 1 } });
   });
 });

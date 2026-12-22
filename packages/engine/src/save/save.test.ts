@@ -56,7 +56,7 @@ describe("save", () => {
         hpMultiplier: 1.2, mpMultiplier: 0.8, atkMultiplier: 1.2, defenseMultiplier: 0.4,
       },
       // flat Python numbers become the current dice
-      weapon: { id: "bow", damage: { count: 1, sides: 6, bonus: 1 } },
+      weapon: { id: "bow", damage: { count: 1, sides: 8, bonus: 2 }, crit: 17 },
       inventory: [{ id: "potion", type: "potion", effect: { hp: { count: 4, sides: 6, bonus: 16 } } }],
       level: 3, hp: 73, mp: 38, xp: 64, gold: 105,
       // known prefab enemies become ids; unknown (D&D API) names stay as they were
@@ -93,6 +93,14 @@ describe("save", () => {
     const c = deserialize(JSON.stringify(save))?.character;
     expect(c?.weapon).toEqual({ id: "rusty_spoon", damage: { count: 0, sides: 0, bonus: 2 } });
     expect(c?.inventory[0]?.effect.hp).toEqual(POTION_DICE);
+  });
+
+  it("known weapons load with their current dice and bonuses", () => {
+    const save = JSON.parse(serialize({ ...createGame(), character: createCharacter("Sito", "rogue") }));
+    save.character.weapon = { id: "dagger", damage: { count: 1, sides: 4, bonus: 1 } };
+    expect(deserialize(JSON.stringify(save))?.character?.weapon).toEqual(createCharacter("Sito", "rogue").weapon);
+    save.character.weapon = { id: "dagger", damage: "lots" };
+    expect(deserialize(JSON.stringify(save))).toBeNull();
   });
 
   it("drops malformed log entries", () => {

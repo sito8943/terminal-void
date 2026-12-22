@@ -4,7 +4,7 @@ import { d20, formatDice } from "../dice";
 import { appendLog } from "../log";
 import { line, msg, nameOf, namesOf, ref } from "../messages";
 import type { Rng } from "../rng";
-import { defensePower, maxHp } from "../stats";
+import { maxHp, totalDefense } from "../stats";
 import type { StepResult } from "../step/types";
 import type { Character, Enemy, GameState, Message } from "../types";
 import type { Fighter, HeroMove, Turn } from "./types";
@@ -26,23 +26,23 @@ export const show = (turn: Turn, ...messages: Message[]): Turn => ({
 export const record = (turn: Turn, entry: Message): Turn => ({ ...turn, log: [...turn.log, entry] });
 
 /**
- * One attack with dice: d20 → 1 miss, 20 critical (weapon dice ×2, can't be dodged), otherwise the
+ * One attack with dice: d20 → 1 miss, 20 (or the weapon's `crit`) critical (weapon dice ×2, can't be dodged), otherwise the
  * target may dodge with d20 + DEF ≥ DODGE_TARGET, else a normal hit. Damage = ATK + weapon dice.
  */
 export function strike<T extends Fighter>(attacker: Fighter, target: T, rng: Rng): { target: T; message: Message } {
   const names = { attacker: nameOf(attacker), target: nameOf(target) };
-  const attack = { roll: d20(rng), fumble: FUMBLE_ROLL, crit: CRIT_ROLL };
+  const attack = { roll: d20(rng), fumble: FUMBLE_ROLL, crit: attacker.weapon.crit ?? CRIT_ROLL };
   if (attack.roll === FUMBLE_ROLL) return { target, message: msg("battle.miss", { attacker: names.attacker, ...attack }, "warn") };
 
   const dice = formatDice(attacker.weapon.damage);
 
-  if (attack.roll === CRIT_ROLL) {
+  if (attack.roll >= attack.crit) {
     const { damage, weaponRoll } = rollDamage(attacker, rng, CRIT_MULTIPLIER);
     const message = msg("battle.crit", { ...names, damage, ...attack, dice, diceRoll: weaponRoll }, "warn");
     return { target: takeDamage(target, damage), message };
   }
 
-  const dodge = { dodgeRoll: d20(rng), defense: defensePower(target.stats, target.level), dodgeTarget: DODGE_TARGET };
+  const dodge = { dodgeRoll: d20(rng), defense: totalDefense(target), dodgeTarget: DODGE_TARGET };
   if (dodge.dodgeRoll + dodge.defense >= DODGE_TARGET) {
     return { target, message: msg("battle.dodge", { ...names, ...attack, ...dodge }, "warn") };
   }

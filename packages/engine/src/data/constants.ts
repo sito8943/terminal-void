@@ -11,18 +11,25 @@ import { baseStats, enemyStats } from "./utils";
 export const WEAPONS = {
   // Averages ≈ the Python flat damage (+0.5), so balance stays close.
   unarmed: { id: "unarmed", damage: flat(1) },
-  dagger: { id: "dagger", damage: dice(1, 4, 1) }, // 2–5 (was 3)
+  rusty_knife: { id: "rusty_knife", damage: dice(1, 4, 1) }, // goblins: a dagger without the bonus DEF
   sword: { id: "sword", damage: dice(1, 8, 1) }, // 2–9 (was 5)
-  bow: { id: "bow", damage: dice(1, 6, 1) }, // 2–7 (was 4)
   staff: { id: "staff", damage: dice(1, 4, 1) }, // 2–5 (was 3)
   axe: { id: "axe", damage: dice(1, 10, 2) }, // 3–12 (was 7)
   war_hammer: { id: "war_hammer", damage: dice(2, 8, 1) }, // 3–17 (was 10)
+  // Hunter: easier critical hits.
+  bow: { id: "bow", damage: dice(1, 8, 2), crit: 17 }, // 3–10 (was 4)
+  longbow: { id: "longbow", damage: dice(2, 6, 4), crit: 17 },
+  crossbow: { id: "crossbow", damage: dice(2, 10, 6), crit: 16 },
+  // Rogue: harder to hit.
+  dagger: { id: "dagger", damage: dice(1, 4, 1), defense: 4 }, // 2–5 (was 3)
+  twin_daggers: { id: "twin_daggers", damage: dice(2, 4, 2), defense: 5 },
+  shadow_blade: { id: "shadow_blade", damage: dice(2, 6, 3), defense: 6 },
 } satisfies Record<string, Weapon>;
 
 export type WeaponKey = keyof typeof WEAPONS;
 
 // --- Classes ---
-// MP is hidden for now (used by casters in roadmap step 6).
+// MP is hidden for now (used by casters in roadmap step 5).
 
 export const CLASSES = {
   warrior: baseStats({
@@ -68,7 +75,7 @@ export const ENEMIES = {
     stats: enemyStats({ id: "slime", hp: 40, mp: 0, atk: 4, defense: 1 }),
   },
   goblin: {
-    weapon: "dagger", xpReward: 10, goldReward: 5,
+    weapon: "rusty_knife", xpReward: 10, goldReward: 5,
     stats: enemyStats({ id: "goblin", hp: 60, mp: 10, atk: 10, defense: 3 }),
   },
   wolf: {
@@ -89,14 +96,19 @@ export const ENEMY_KEYS = Object.keys(ENEMIES) as EnemyKey[];
 export const GROUP_HP: Readonly<Record<number, number>> = { 1: 1, 2: 0.45, 3: 0.25 };
 
 // --- Shop ---
-// The shop only offers weapons better than the one the player has.
+// The shop only offers weapons that cost more than the one the player has (starter weapons may have no price).
 
 export const SHOP_ITEMS: Partial<Record<ItemKey, number>> = { potion: 15 };
 
-export const SHOP_WEAPONS: Partial<Record<WeaponKey, number>> = {
-  sword: 40,
-  axe: 80,
-  war_hammer: 150,
+/** `class`: only sold to that class. */
+export const SHOP_WEAPONS: Partial<Record<WeaponKey, { price: number; class?: ClassKey }>> = {
+  sword: { price: 40 },
+  axe: { price: 80 },
+  war_hammer: { price: 150 },
+  longbow: { price: 80, class: "hunter" },
+  crossbow: { price: 150, class: "hunter" },
+  twin_daggers: { price: 80, class: "rogue" },
+  shadow_blade: { price: 150, class: "rogue" },
 };
 
 // --- Dice 🎲 (roadmap step 1) ---
@@ -112,7 +124,7 @@ export const EXPLORE_TABLE: ReadonlyArray<readonly [EventKind, number]> = [
 /** Treasure gold: 3d6+2 → 5–20, same range as the Python game but centered. */
 export const TREASURE_DICE = dice(3, 6, 2);
 
-/** Attack d20: 1 always misses, 20 is a critical hit (weapon dice ×2, can't be dodged). */
+/** Attack d20: 1 always misses, 20 is a critical hit (weapon dice ×2, can't be dodged). Weapons may crit earlier. */
 export const FUMBLE_ROLL = 1;
 export const CRIT_ROLL = 20;
 export const CRIT_MULTIPLIER = 2;
