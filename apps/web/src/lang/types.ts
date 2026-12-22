@@ -71,7 +71,7 @@ export interface UiTexts {
   >;
   options: Record<
     | "continueGame" | "startGame" | "newGame" | "confirmYes" | "confirmNo" | "back"
-    | "makeCamp" | "breakCamp" | "rest" | "character" | "inventory" | "shop" | "log" | "save" | "mainMenu" | "credits" | "attack" | "skills" | "spells" | "usePotion" | "flee" | "fight" | "sneak" | "force" | "decipher",
+    | "makeCamp" | "breakCamp" | "rest" | "character" | "inventory" | "shop" | "log" | "save" | "mainMenu" | "credits" | "attack" | "skills" | "spells" | "usePotion" | "flee" | "equipYes" | "equipNo" | "fight" | "sneak" | "force" | "decipher",
     string
   >;
   lines: {
@@ -80,6 +80,9 @@ export interface UiTexts {
     nameStory: string[];
     classStory: string[];
     bagEmpty: string;
+    /** "Equip Axe (1d10+2)". */
+    equip: (weapon: string) => string;
+    equipNow: string;
     logEmpty: string;
     /** Exit option: walk to a neighbouring room. */
     walkTo: (room: string) => string;
@@ -149,6 +152,11 @@ export interface UiTexts {
     ambushRisk: (percent: number) => string;
     classOption: (name: string, hp: number, atk: number, def: number, weapon: string) => string;
     shopOption: (name: string, detail: string, price: number) => string;
+    sellOption: (weapon: string, price: number) => string;
+    equipped: (weapon: string) => string;
+    inBag: (weapon: string) => string;
+    /** Average weapon damage: this one's and the equipped one's. */
+    compareDamage: (average: number, current: number) => string;
     damage: (dice: string) => string;
     /** Weapon bonuses: lowest d20 that crits, extra DEF. */
     critFrom: (roll: number) => string;

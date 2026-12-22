@@ -4,6 +4,7 @@ import { SCREENS, type Screen } from "../lib/screens";
 import type { DiceVisibility } from "../lib/settings";
 import { BATTLE_ROOT } from "./constants";
 import { battleView } from "./battleView";
+import { boughtView } from "./boughtView";
 import { campView } from "./campView";
 import { characterView } from "./characterView";
 import { classView } from "./classView";
@@ -53,6 +54,8 @@ export function buildView(t: Locale, game: GameState, screen: Screen, show: Dice
       return c ? inventoryView(t, c) : menuView(t, game);
     case SCREENS.shop:
       return c ? shopView(t, c) : menuView(t, game);
+    case SCREENS.bought:
+      return c ? boughtView(t, c) : menuView(t, game);
     case SCREENS.menu:
       return menuView(t, game);
   }

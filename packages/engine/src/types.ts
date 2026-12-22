@@ -122,7 +122,10 @@ export interface Character {
   /** Player-chosen name (never translated). */
   name: string;
   stats: ClassStats;
+  /** The equipped one. */
   weapon: Weapon;
+  /** The other weapons in the bag, never two with the same id nor the equipped one. Newest last. */
+  spareWeapons: Weapon[];
   inventory: Item[];
   level: number;
   hp: number;

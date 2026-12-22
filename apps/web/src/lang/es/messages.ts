@@ -19,6 +19,9 @@ export const messages: MessageTexts = {
   "error.inCamp": () => "Estás acampado. Recoge el campamento primero.",
   "error.inEncounter": () => "Decide primero: luchar o pasar a escondidas.",
   "error.notCamping": () => "Primero tienes que acampar.",
+  "error.noSuchWeapon": () => "Esa arma no está en tu bolsa.",
+  "error.sellEquipped": () => "No puedes vender el arma que llevas equipada.",
+  "error.notSellable": () => "La tienda no quiere esa arma.",
   "error.notForSale": () => "La tienda no te vende eso.",
   "error.notEnoughGold": ({ price }) => `No tienes oro suficiente. Necesitas ${price} de oro.`,
   "error.noExit": () => "No puedes ir allí desde aquí.",
@@ -156,5 +159,7 @@ export const messages: MessageTexts = {
   "inventory.hpFull": () => "Ya tienes los PV al máximo.",
   "inventory.used": ({ item, hp, dice: d, diceRoll }, show) =>
     `${lead(show.healing && rolled(d, diceRoll))}Usas ${item} y recuperas ${hp} PV.`,
+  "inventory.equipped": ({ weapon, old }) => `Equipas ${weapon}. ${old} va a tu bolsa.`,
+  "shop.sold": ({ item, price }) => `Vendes ${item} por ${price} de oro.`,
   "shop.bought": ({ item, price }) => `Compras ${item} por ${price} de oro.`,
 };

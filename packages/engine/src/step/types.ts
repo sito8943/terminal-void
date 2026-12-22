@@ -18,6 +18,9 @@ export type Action =
   | { type: "usePotion" }
   | { type: "flee" }
   | { type: "useItem"; index: number }
+  /** `id` of a weapon in the bag. */
+  | { type: "equip"; id: string }
+  | { type: "sell"; id: string }
   | { type: "buy"; kind: "item"; key: ItemKey }
   | { type: "buy"; kind: "weapon"; key: WeaponKey };
 

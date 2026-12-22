@@ -13,7 +13,8 @@ export type BattleMenu =
 /** What an option does. Buttons, typed numbers and typed commands all resolve to one of these. */
 export type Effect =
   | { kind: "go"; screen: Screen }
-  | { kind: "action"; action: Action }
+  /** `then`: screen to go to if the action worked. */
+  | { kind: "action"; action: Action; then?: Screen }
   | { kind: "battleMenu"; menu: BattleMenu }
   | { kind: "create"; classKey: ClassKey }
   | { kind: "continue" }

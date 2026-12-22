@@ -42,9 +42,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
     switch (effect.kind) {
       case "go":
         return setScreen(effect.screen);
-      case "action":
+      case "action": {
         setBattleMenu(BATTLE_ROOT);
-        return void dispatch(effect.action);
+        const next = dispatch(effect.action);
+        if (effect.then && next !== game) setScreen(effect.then);
+        return;
+      }
       case "battleMenu":
         return setBattleMenu(effect.menu);
       case "continue":

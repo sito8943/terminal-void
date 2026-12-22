@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createCharacter } from "../character";
+import { createCharacter, createWeapon } from "../character";
 import { deserialize, serialize } from ".";
 import { createGame } from "../game";
 import { CLASSES } from "../data";
@@ -25,6 +25,20 @@ describe("save", () => {
   it("round-trips character and log", () => {
     const state = { ...createGame(), character: createCharacter("Sito", "rogue"), log: [msg("battle.hit", { attacker: "Sito", target: ref("enemy", "slime"), damage: 3, roll: 11, fumble: 1, crit: 20, dodgeRoll: 1, defense: 0, dodgeTarget: 20, dice: "1d4+1", diceRoll: 3 })] };
     expect(deserialize(serialize(state))).toEqual(state);
+  });
+
+  it("round-trips the weapons in the bag; older saves have none, broken and repeated ones are dropped", () => {
+    const character = { ...createCharacter("Sito", "rogue"), spareWeapons: [createWeapon("sword"), createWeapon("axe")] };
+    const text = serialize({ ...createGame(), character });
+    expect(deserialize(text)?.character).toEqual(character);
+    const load = (spareWeapons: unknown) => {
+      const save = JSON.parse(text);
+      return deserialize(JSON.stringify({ ...save, character: { ...save.character, spareWeapons } }))?.character?.spareWeapons.map((w) => w.id);
+    };
+    expect(load(undefined)).toEqual([]);
+    expect(load("axe")).toEqual([]);
+    const [sword] = character.spareWeapons;
+    expect(load([sword, sword, 7, { id: "axe" }, createWeapon("dagger")])).toEqual(["sword"]);
   });
 
   it("round-trips the room", () => {
@@ -57,6 +71,7 @@ describe("save", () => {
       },
       // flat Python numbers become the current dice
       weapon: { id: "bow", damage: { count: 1, sides: 8, bonus: 2 }, crit: 17 },
+      spareWeapons: [],
       inventory: [{ id: "potion", type: "potion", effect: { hp: { count: 4, sides: 6, bonus: 16 } } }],
       level: 3, hp: 73, mp: 38, xp: 64, gold: 105,
       // known prefab enemies become ids; unknown (D&D API) names stay as they were

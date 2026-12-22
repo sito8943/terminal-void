@@ -61,7 +61,10 @@ export interface MessageParams {
   "error.inCamp": None;
   "error.inEncounter": None;
   "error.notCamping": None;
+  "error.noSuchWeapon": None;
   "error.notForSale": None;
+  "error.sellEquipped": None;
+  "error.notSellable": None;
   "error.notEnoughGold": { price: number };
   "error.noExit": None;
   "error.noChest": None;
@@ -219,7 +222,9 @@ export interface MessageParams {
   // inventory & shop
   "inventory.hpFull": None;
   "inventory.used": { item: Name; hp: number } & DiceRoll;
+  "inventory.equipped": { weapon: Name; old: Name };
   "shop.bought": { item: Name; price: number };
+  "shop.sold": { item: Name; price: number };
 }
 
 export type MessageKey = keyof MessageParams;
