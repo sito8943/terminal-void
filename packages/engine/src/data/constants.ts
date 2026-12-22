@@ -79,6 +79,9 @@ export const SPELLS = {
   sleep: { id: "sleep", class: "mage", level: 3, target: "enemy", cost: 8 },
   burning_hands: { id: "burning_hands", class: "mage", level: 4, target: "enemies", maxTargets: 2, cost: 9, power: dice(2, 8, 6), powerPerLevel: 1, fire: true },
   chain_lightning: { id: "chain_lightning", class: "mage", level: 5, target: "enemies", cost: 14, power: dice(2, 6, 4), powerPerLevel: 1 },
+  vampiric_touch: { id: "vampiric_touch", class: "mage", level: 6, target: "enemy", cost: 8, power: dice(2, 8, 6), powerPerLevel: 3, drain: 0.5 },
+  fireball: { id: "fireball", class: "mage", level: 7, target: "enemies", cost: 14, power: dice(3, 6, 4), powerPerLevel: 2, fire: true },
+  disintegrate: { id: "disintegrate", class: "mage", level: 8, target: "enemy", cost: 12, power: dice(4, 10, 15), powerPerLevel: 4 },
 } satisfies Record<string, Spell>;
 
 export type SpellKey = keyof typeof SPELLS;

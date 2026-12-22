@@ -48,7 +48,7 @@ describe("mage screens", () => {
     expect(sheet.options[0]?.effect).toEqual({ kind: "go", screen: "spells" });
     const spells = spellsView(LOCALES.es, mage);
     expect(spells.lines[1]).toBe("Rayo de fuego (6 PM): 2d8+10 de daño a un enemigo; nunca falla. Fuego: impide regenerarse un turno");
-    expect(spells.lines.slice(4)).toEqual(["Nivel 2: Curar", "Nivel 3: Dormir", "Nivel 4: Manos ardientes", "Nivel 5: Cadena de rayos"]);
+    expect(spells.lines.slice(4)).toEqual(["Nivel 2: Curar", "Nivel 3: Dormir", "Nivel 4: Manos ardientes", "Nivel 5: Cadena de rayos", "Nivel 6: Toque vampírico", "Nivel 7: Bola de fuego", "Nivel 8: Desintegrar"]);
     expect(spells.options[0]?.effect).toEqual({ kind: "go", screen: "character" });
   });
 });

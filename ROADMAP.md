@@ -20,6 +20,7 @@ Last update: 2026-12-22.
 | 5.6.1 | Skill checks: sneak past enemies, spot an ambush. Fire stops Troll regeneration | ✅ Done |
 | 5.6.2 | More checks: locked chests to force, old inscriptions to decipher | ✅ Done |
 | 5.7 | Warrior, hunter and rogue learn skills at levels 3, 5 and 8 | ✅ Done |
+| 5.8 | Mage spells for levels 6, 7 and 8 | ✅ Done |
 | **6** | **ASCII portraits for the hero and the monsters** | ⏭️ **Next** |
 | 7 | Settings screen: language, text speed, which dice to show, sound | Later |
 | 8 | Remove classes: pick a skill on each level up | Later |
@@ -56,6 +57,9 @@ The mage learns spells, which never miss:
 | 3 | Sleep | An enemy may lose 2 turns; damage wakes it |
 | 4 | Burning Hands | Hits the first two enemies. Fire, like Firebolt |
 | 5 | Chain Lightning | Hits every enemy |
+| 6 | Vampiric Touch | Hits one enemy and heals half of the damage |
+| 7 | Fireball | Hits every enemy, harder than Chain Lightning. Fire, like Firebolt |
+| 8 | Disintegrate | The strongest hit on one enemy |
 
 ### Areas
 
@@ -110,9 +114,18 @@ What the skills of step 5.7 changed in the Kernel Abyss (another simulated playe
 | 8 | 69 → 80% | 64 → 81% | 55 → 85% |
 | 10 | 71 → 82% | 62 → 80% | 55 → 85% |
 
+The mage with the spells of step 5.8, same area:
+
+| Level | Before | After |
+|---|---|---|
+| 6 | 42% | 50% |
+| 7 | 43% | 54% |
+| 8 | 55% | 71% |
+| 10 | 53% | 72% |
+
 ## Open questions
 
-- The mage is the weakest class in the Kernel Abyss, mostly against ogres and trolls. Step 5.7 made the gap bigger: it learns nothing after level 5.
+- The mage is still a bit behind in the Kernel Abyss: about 10 points less than the others at level 8 and up, and about 15 at level 5.
 - Treasure is the same in every area.
 - Lint and CI are still missing (`plans/code-health.md`).
 - Idea: show the room where you would wake up.

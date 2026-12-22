@@ -16,7 +16,8 @@ describe("spells", () => {
   it("only the mage knows them", () => {
     expect(spellsOf(mage())).toEqual(["firebolt", "magic_missile", "shield"]);
     expect(spellsOf(mage({ level: 4 }))).toEqual(["firebolt", "magic_missile", "shield", "mend", "sleep", "burning_hands"]);
-    expect(spellsOf(mage({ level: 5 }))).toEqual(classSpells(mage()));
+    expect(spellsOf(mage({ level: 5 })).at(-1)).toBe("chain_lightning");
+    expect(spellsOf(mage({ level: 8 }))).toEqual(classSpells(mage()));
     expect(isCaster(createCharacter("Ada", "rogue"))).toBe(false);
     const s0 = inBattle("orc");
     const r = step(s0, { type: "cast", spell: "firebolt" }, never);
@@ -157,5 +158,32 @@ describe("mage shop", () => {
   it("still offers the class weapon of the same price as the equipped one", () => {
     const keys = shopOffers(mage({ weapon: createWeapon("war_hammer") })).map((o) => o.key);
     expect(keys).toEqual(["potion", "void_staff"]);
+  });
+});
+
+describe("high-level spells", () => {
+  const keysOf = (r: { messages: { key: string }[] }) => r.messages.map((m) => m.key);
+
+  it("Vampiric Touch heals half of the damage dealt", () => {
+    // level 6: 2d8 (1 + 1) + 6 + 15 = 23 damage → 12 HP
+    const r = step(fight("orc", { level: 6, hp: 50 }), { type: "cast", spell: "vampiric_touch" }, seq(0, 0, d(1)));
+    expect(keysOf(r)).toEqual(["battle.spell.hit", "battle.spell.drain", "battle.miss"]);
+    expect(r.messages[1]).toMatchObject({ params: { hero: "Ada", hp: 12 } });
+    expect(r.state.character?.hp).toBe(62);
+  });
+
+  it("Vampiric Touch only counts the HP the enemy had, and says nothing at full HP", () => {
+    const s0 = fight("orc", { level: 6, hp: 50 });
+    const phase = s0.phase as BattlePhase;
+    const weak = { ...s0, phase: { ...phase, enemies: phase.enemies.map((e) => ({ ...e, hp: 10 })) } };
+    expect(step(weak, { type: "cast", spell: "vampiric_touch" }, seq(0)).messages[1]).toMatchObject({ key: "battle.spell.drain", params: { hp: 5 } });
+    expect(keysOf(step(fight("orc", { level: 6, hp: 120 }), { type: "cast", spell: "vampiric_touch" }, seq(0, 0, d(1))))).not.toContain("battle.spell.drain");
+  });
+
+  it("Fireball burns every enemy", () => {
+    const r = step(fight(["troll", "troll", "orc"], { level: 7 }), { type: "cast", spell: "fireball" }, seq(0));
+    expect(keysOf(r).filter((k) => k === "battle.spell.hit")).toHaveLength(3);
+    expect(keysOf(r).filter((k) => k === "battle.burned")).toHaveLength(2);
+    expect(keysOf(r)).not.toContain("battle.regenerates");
   });
 });

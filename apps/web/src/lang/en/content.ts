@@ -28,6 +28,9 @@ export const content: ContentTexts = {
     sleep: { name: "Sleep", description: () => "may put an enemy to sleep for 2 turns; damage wakes it" },
     burning_hands: { name: "Burning Hands", description: (dice) => `${dice} damage to the first two enemies; never misses. Fire: stops regeneration for a turn` },
     chain_lightning: { name: "Chain Lightning", description: (dice) => `${dice} damage to every enemy; never misses` },
+    vampiric_touch: { name: "Vampiric Touch", description: (dice) => `${dice} damage to one enemy and you recover half of it; never misses` },
+    fireball: { name: "Fireball", description: (dice) => `${dice} damage to every enemy; never misses. Fire: stops regeneration for a turn` },
+    disintegrate: { name: "Disintegrate", description: (dice) => `${dice} damage to one enemy; never misses` },
   },
   skills: {
     second_wind: { name: "Second Wind", description: "recover some HP without losing your turn" },

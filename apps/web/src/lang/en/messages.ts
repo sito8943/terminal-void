@@ -87,6 +87,7 @@ export const messages: MessageTexts = {
     `${lead(show.healing && rolled(d, diceRoll))}${hero} used ${item} and recovered ${hp} HP.`,
   "battle.noPotions": () => "You have no potions!",
   "battle.spell.hit": (p, show) => `${lead(show.damage && rolled(p.dice, p.diceRoll))}${p.attacker} casts ${p.spell} on ${p.target}: ${p.damage} damage.`,
+  "battle.spell.drain": ({ hero, hp }) => `${hero} drains life: +${hp} HP.`,
   "battle.spell.heal": ({ hero, spell, hp, dice: d, diceRoll }, show) =>
     `${lead(show.healing && rolled(d, diceRoll))}${hero} casts ${spell} and recovers ${hp} HP.`,
   "battle.spell.shield": ({ hero, defense }) => `${hero} raises a magic shield: +${defense} DEF this round.`,

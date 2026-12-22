@@ -59,6 +59,8 @@ export interface Spell {
   power?: Dice;
   /** Added per level after the first (shared between `hits`). */
   powerPerLevel?: number;
+  /** Share of the damage dealt that heals the caster. */
+  drain?: number;
   /** Stops the next regeneration of the enemies it hits. */
   fire?: boolean;
 }
