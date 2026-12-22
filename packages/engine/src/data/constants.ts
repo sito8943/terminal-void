@@ -1,9 +1,10 @@
-// Game data (port of prefabs/*.py). Balance values are kept 1:1 with the Python midterm.
+// Game data (port of prefabs/*.py). Balance values started 1:1 with the Python midterm;
+// changes are noted next to each value.
 
 import type { ClassStats, Item, Weapon } from "../types";
 import type { EnemyTemplate, EventKind } from "./types";
 import { dice, flat } from "../dice/dice";
-import { baseStats } from "./utils";
+import { baseStats, enemyStats } from "./utils";
 
 // --- Weapons ---
 
@@ -59,23 +60,24 @@ export const ITEMS = {
 export type ItemKey = keyof typeof ITEMS;
 
 // --- Enemies ---
+// The orc is softer than in Python (120 HP, 18 ATK, 6 DEF): it could not be beaten (roadmap step 4.0.5).
 
 export const ENEMIES = {
   slime: {
     weapon: "unarmed", xpReward: 5, goldReward: 2,
-    stats: baseStats({ id: "slime", hp: 40, mp: 0, atk: 4, defense: 1 }),
+    stats: enemyStats({ id: "slime", hp: 40, mp: 0, atk: 4, defense: 1 }),
   },
   goblin: {
     weapon: "dagger", xpReward: 10, goldReward: 5,
-    stats: baseStats({ id: "goblin", hp: 60, mp: 10, atk: 10, defense: 3 }),
+    stats: enemyStats({ id: "goblin", hp: 60, mp: 10, atk: 10, defense: 3 }),
   },
   wolf: {
     weapon: "unarmed", xpReward: 12, goldReward: 3,
-    stats: baseStats({ id: "wolf", hp: 70, mp: 0, atk: 14, defense: 2 }),
+    stats: enemyStats({ id: "wolf", hp: 70, mp: 0, atk: 14, defense: 2 }),
   },
   orc: {
     weapon: "axe", xpReward: 25, goldReward: 15,
-    stats: baseStats({ id: "orc", hp: 120, mp: 0, atk: 18, defense: 6, hpMultiplier: 1.5 }),
+    stats: enemyStats({ id: "orc", hp: 90, mp: 0, atk: 12, defense: 3, hpMultiplier: 1.5 }),
   },
 } satisfies Record<string, EnemyTemplate>;
 
@@ -112,7 +114,7 @@ export const FUMBLE_ROLL = 1;
 export const CRIT_ROLL = 20;
 export const CRIT_MULTIPLIER = 2;
 
-/** Dodge: target rolls d20 + DEF; dodges at this total or more (DEF 0 → 5%, DEF 2 → 15%, DEF 6 → 35%). */
+/** Dodge: target rolls d20 + DEF; dodges at this total or more (DEF 0 → 5%, DEF 2 → 15%, DEF 3 → 20%). */
 export const DODGE_TARGET = 20;
 
 /** Flee: d20 at this or more escapes (50%, same as the Python game). */
