@@ -1,7 +1,7 @@
-import type { ClassKey, ItemKey, RoomKey, WeaponKey } from "../data";
+import type { ClassKey, ItemKey, RoomKey, SpellKey, WeaponKey } from "../data";
 import type { GameState, Message } from "../types";
 
-/** `attack.target`: position in the battle's `enemies`; without it, the first one standing. */
+/** `attack.target` and `cast.target`: position in the battle's `enemies`; without it, the first one standing. */
 export type Action =
   | { type: "newGame"; name: string; classKey: ClassKey }
   | { type: "move"; to: RoomKey }
@@ -9,6 +9,7 @@ export type Action =
   | { type: "rest" }
   | { type: "breakCamp" }
   | { type: "attack"; target?: number }
+  | { type: "cast"; spell: SpellKey; target?: number }
   | { type: "usePotion" }
   | { type: "flee" }
   | { type: "useItem"; index: number }

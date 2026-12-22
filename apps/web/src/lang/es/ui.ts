@@ -43,6 +43,7 @@ export const ui: UiTexts = {
     logEmpty: "El registro está vacío.",
     walkTo: (room) => `Ir a ${room}`,
     attackTarget: (enemy) => `Atacar a ${enemy}`,
+    castSpell: (spell, cost, enemy) => `${spell}${enemy ? ` a ${enemy}` : ""} (${cost} PM)`,
     list: (names) => [names.slice(0, -1).join(", "), names.at(-1)].filter(Boolean).join(" y "),
   },
   sheet: {
@@ -50,6 +51,10 @@ export const ui: UiTexts = {
     character: (name, level) => `Personaje: ${name} (nivel ${level})`,
     class: (name) => `Clase: ${name}`,
     hp: (hp, max) => `PV: ${hp}/${max}`,
+    mp: (mp, max) => `PM: ${mp}/${max}`,
+    spell: (name, dice, cost) => `${name} ${dice} (${cost} PM)`,
+    spells: (list) => `Hechizos: ${list}`,
+    manaAmount: (mp) => `${mp} PM`,
     atk: (atk) => `ATQ: ${atk}`,
     def: (def) => `DEF: ${def}`,
     xp: (xp, next) => `XP: ${xp}/${next}`,
@@ -69,6 +74,7 @@ export const ui: UiTexts = {
     damage: (dice) => `Daño ${dice}`,
     critFrom: (roll) => `crítico ${roll}+`,
     extraDef: (def) => `+${def} DEF`,
+    extraSpell: (power) => `+${power} hechizos`,
   },
   prompt: {
     name: "Tu nombre",

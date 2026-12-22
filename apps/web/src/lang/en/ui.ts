@@ -43,6 +43,7 @@ export const ui: UiTexts = {
     logEmpty: "The log is empty.",
     walkTo: (room) => `Walk to ${room}`,
     attackTarget: (enemy) => `Attack ${enemy}`,
+    castSpell: (spell, cost, enemy) => `${spell}${enemy ? ` ${enemy}` : ""} (${cost} MP)`,
     list: (names) => [names.slice(0, -1).join(", "), names.at(-1)].filter(Boolean).join(" and "),
   },
   sheet: {
@@ -50,6 +51,10 @@ export const ui: UiTexts = {
     character: (name, level) => `Character: ${name} (level ${level})`,
     class: (name) => `Class: ${name}`,
     hp: (hp, max) => `HP: ${hp}/${max}`,
+    mp: (mp, max) => `MP: ${mp}/${max}`,
+    spell: (name, dice, cost) => `${name} ${dice} (${cost} MP)`,
+    spells: (list) => `Spells: ${list}`,
+    manaAmount: (mp) => `${mp} MP`,
     atk: (atk) => `ATK: ${atk}`,
     def: (def) => `DEF: ${def}`,
     xp: (xp, next) => `XP: ${xp}/${next}`,
@@ -69,6 +74,7 @@ export const ui: UiTexts = {
     damage: (dice) => `Damage ${dice}`,
     critFrom: (roll) => `crit ${roll}+`,
     extraDef: (def) => `+${def} DEF`,
+    extraSpell: (power) => `+${power} spells`,
   },
   prompt: {
     name: "Your name",

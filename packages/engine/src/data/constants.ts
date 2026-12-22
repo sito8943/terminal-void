@@ -1,7 +1,7 @@
 // Game data (port of prefabs/*.py). Balance values started 1:1 with the Python midterm;
 // changes are noted next to each value.
 
-import type { ClassStats, Item, Weapon } from "../types";
+import type { ClassStats, Item, Spell, Weapon } from "../types";
 import type { EnemyTemplate, EventKind } from "./types";
 import { dice, flat } from "../dice/dice";
 import { baseStats, enemyStats } from "./utils";
@@ -13,7 +13,6 @@ export const WEAPONS = {
   unarmed: { id: "unarmed", damage: flat(1) },
   rusty_knife: { id: "rusty_knife", damage: dice(1, 4, 1) }, // goblins: a dagger without the bonus DEF
   sword: { id: "sword", damage: dice(1, 8, 1) }, // 2–9 (was 5)
-  staff: { id: "staff", damage: dice(1, 4, 1) }, // 2–5 (was 3)
   axe: { id: "axe", damage: dice(1, 10, 2) }, // 3–12 (was 7)
   war_hammer: { id: "war_hammer", damage: dice(2, 8, 1) }, // 3–17 (was 10)
   // Hunter: easier critical hits.
@@ -24,12 +23,16 @@ export const WEAPONS = {
   dagger: { id: "dagger", damage: dice(1, 4, 1), defense: 4 }, // 2–5 (was 3)
   twin_daggers: { id: "twin_daggers", damage: dice(2, 4, 2), defense: 5 },
   shadow_blade: { id: "shadow_blade", damage: dice(2, 6, 3), defense: 6 },
+  // Mage: stronger spells.
+  staff: { id: "staff", damage: dice(1, 4, 1) }, // 2–5 (was 3)
+  ember_staff: { id: "ember_staff", damage: dice(1, 6, 2), spellPower: 3 },
+  void_staff: { id: "void_staff", damage: dice(1, 8, 3), spellPower: 6 },
 } satisfies Record<string, Weapon>;
 
 export type WeaponKey = keyof typeof WEAPONS;
 
 // --- Classes ---
-// MP is hidden for now (used by casters in roadmap step 5).
+// Only casters (classes with SPELLS) use MP; the UI hides it for the rest.
 
 export const CLASSES = {
   warrior: baseStats({
@@ -44,6 +47,10 @@ export const CLASSES = {
     id: "rogue", hp: 75, mp: 40, atk: 12, defense: 0,
     hpMultiplier: 0.8, mpMultiplier: 0.8, atkMultiplier: 1.5, defenseMultiplier: 0.2,
   }),
+  mage: baseStats({
+    id: "mage", hp: 70, mp: 40, atk: 6, defense: 0,
+    hpMultiplier: 1, mpMultiplier: 0.6, atkMultiplier: 0.5, defenseMultiplier: 0,
+  }),
 } satisfies Record<string, ClassStats>;
 
 export type ClassKey = keyof typeof CLASSES;
@@ -54,9 +61,22 @@ export const STARTER_WEAPONS: Record<ClassKey, WeaponKey> = {
   warrior: "sword",
   hunter: "bow",
   rogue: "dagger",
+  mage: "staff",
 };
 
 export const STARTER_POTIONS = 2;
+
+// --- Spells ---
+
+export const SPELLS = {
+  firebolt: { id: "firebolt", class: "mage", target: "enemy", cost: 6, power: dice(2, 8, 10), powerPerLevel: 2 },
+  chain_lightning: { id: "chain_lightning", class: "mage", target: "enemies", cost: 12, power: dice(2, 6, 7), powerPerLevel: 1 },
+  mend: { id: "mend", class: "mage", target: "self", cost: 8, power: dice(3, 8, 12), powerPerLevel: 3 },
+} satisfies Record<string, Spell>;
+
+export type SpellKey = keyof typeof SPELLS;
+
+export const SPELL_KEYS = Object.keys(SPELLS) as SpellKey[];
 
 // --- Items ---
 
@@ -96,7 +116,8 @@ export const ENEMY_KEYS = Object.keys(ENEMIES) as EnemyKey[];
 export const GROUP_HP: Readonly<Record<number, number>> = { 1: 1, 2: 0.45, 3: 0.25 };
 
 // --- Shop ---
-// The shop only offers weapons that cost more than the one the player has (starter weapons may have no price).
+// The shop only offers weapons that cost more than the one the player has (starter weapons may have no price),
+// or the same for a weapon of their own class.
 
 export const SHOP_ITEMS: Partial<Record<ItemKey, number>> = { potion: 15 };
 
@@ -109,6 +130,8 @@ export const SHOP_WEAPONS: Partial<Record<WeaponKey, { price: number; class?: Cl
   crossbow: { price: 150, class: "hunter" },
   twin_daggers: { price: 80, class: "rogue" },
   shadow_blade: { price: 150, class: "rogue" },
+  ember_staff: { price: 80, class: "mage" },
+  void_staff: { price: 150, class: "mage" },
 };
 
 // --- Dice 🎲 (roadmap step 1) ---
@@ -155,3 +178,7 @@ export const REST_PERFECT_ROLL = 20;
 /** Healing after a calm rest: (level + REST_HEAL_EXTRA_DICE) d REST_HEAL_SIDES. Level 1 → 4d8 (4–32). */
 export const REST_HEAL_EXTRA_DICE = 3;
 export const REST_HEAL_SIDES = 8;
+
+/** MP casters recover after a calm rest: (level + REST_MANA_EXTRA_DICE) d REST_MANA_SIDES. Level 1 → 4d6 (4–24). */
+export const REST_MANA_EXTRA_DICE = 3;
+export const REST_MANA_SIDES = 6;

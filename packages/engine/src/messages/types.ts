@@ -1,7 +1,7 @@
 import type { Tone } from "../types";
 
 /** Content that the UI translates by id. */
-export type RefKind = "enemy" | "weapon" | "item" | "class" | "area" | "scenario" | "room";
+export type RefKind = "enemy" | "weapon" | "spell" | "item" | "class" | "area" | "scenario" | "room";
 
 export interface Ref {
   ref: RefKind;
@@ -63,6 +63,8 @@ export interface MessageParams {
   "error.notEnoughGold": { price: number };
   "error.noExit": None;
   "error.noTarget": None;
+  "error.unknownSpell": None;
+  "error.notEnoughMana": { cost: number };
 
   // moving between rooms (a new area/scenario gets a heading first)
   "move.area": { area: Name };
@@ -98,6 +100,9 @@ export interface MessageParams {
   /** `hp`: actually healed (capped at max HP), `diceRoll`: what the potion rolled. */
   "battle.potion": { hero: string; item: Name; hp: number } & DiceRoll;
   "battle.noPotions": None;
+  /** Spells always land, so there is no attack or dodge roll. One message per enemy hit. */
+  "battle.spell.hit": { attacker: Name; target: Name; spell: Name; damage: number } & DiceRoll;
+  "battle.spell.heal": { hero: string; spell: Name; hp: number } & DiceRoll;
   /** d20 escapes at `target` or more. */
   "battle.fleeFailed": { roll: number; target: number };
   "battle.flee.1": { roll: number; target: number };
@@ -130,6 +135,9 @@ export interface MessageParams {
   "rest.ambush.group": { enemies: Name[] };
   "rest.heal": { hp: number } & DiceRoll;
   "rest.perfect": { hp: number };
+  /** Casters only. */
+  "rest.mana": { mp: number } & DiceRoll;
+  "rest.manaFull": { mp: number };
   "rest.notNeeded": None;
 
   // inventory & shop

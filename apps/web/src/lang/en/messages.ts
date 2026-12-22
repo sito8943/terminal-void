@@ -22,6 +22,8 @@ export const messages: MessageTexts = {
   "error.notEnoughGold": ({ price }) => `Not enough gold. You need ${price} gold.`,
   "error.noExit": () => "You can't walk there from here.",
   "error.noTarget": () => "There's no such enemy to attack.",
+  "error.unknownSpell": () => "You don't know that spell.",
+  "error.notEnoughMana": ({ cost }) => `Not enough MP: you need ${cost}.`,
 
   "move.area": ({ area }) => `=== ${area} ===`,
   "move.scenario": ({ scenario }) => `--- ${scenario} ---`,
@@ -56,6 +58,9 @@ export const messages: MessageTexts = {
   "battle.potion": ({ hero, item, hp, dice: d, diceRoll }, show) =>
     `${lead(show.healing && rolled(d, diceRoll))}${hero} used ${item} and recovered ${hp} HP.`,
   "battle.noPotions": () => "You have no potions!",
+  "battle.spell.hit": (p, show) => `${lead(show.damage && rolled(p.dice, p.diceRoll))}${p.attacker} casts ${p.spell} on ${p.target}: ${p.damage} damage.`,
+  "battle.spell.heal": ({ hero, spell, hp, dice: d, diceRoll }, show) =>
+    `${lead(show.healing && rolled(d, diceRoll))}${hero} casts ${spell} and recovers ${hp} HP.`,
   "battle.fleeFailed": (p, show) => `${lead(show.flee && dice.flee(p))}You failed to escape!`,
   "battle.flee.1": (p, show) => `${lead(show.flee && dice.flee(p))}You run as fast as you can...`,
   "battle.flee.2": () => "You escaped!",
@@ -82,7 +87,9 @@ export const messages: MessageTexts = {
   "rest.ambush.group": ({ enemies }) => `You are under attack: ${enemies}!`,
   "rest.heal": ({ hp, dice: d, diceRoll }, show) =>
     `${lead(show.healing && rolled(d, diceRoll))}You wake up rested and recover ${hp} HP.`,
-  "rest.perfect": ({ hp }) => `A perfect night's sleep. You recover ${hp} HP and feel brand new!`,
+  "rest.perfect": ({ hp }) => `A perfect night's sleep. ${hp > 0 ? `You recover ${hp} HP and feel brand new!` : "You feel brand new!"}`,
+  "rest.mana": ({ mp, dice: d, diceRoll }, show) => `${lead(show.healing && rolled(d, diceRoll))}Your mind clears: you recover ${mp} MP.`,
+  "rest.manaFull": ({ mp }) => `Your magic is fully restored (+${mp} MP).`,
   "rest.notNeeded": () => "You're not tired. Your HP is already full.",
 
   "inventory.hpFull": () => "Your HP is already full.",

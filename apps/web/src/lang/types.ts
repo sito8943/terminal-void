@@ -7,6 +7,7 @@ import type {
   MessageParams,
   RoomKey,
   ScenarioKey,
+  SpellKey,
   WeaponKey,
 } from "@terminal-void/engine";
 import type { DiceVisibility } from "../lib/settings";
@@ -37,6 +38,7 @@ export interface DiceTexts {
 export interface ContentTexts {
   enemies: Record<EnemyKey, string>;
   weapons: Record<WeaponKey, string>;
+  spells: Record<SpellKey, string>;
   items: Record<ItemKey, { name: string; description: string }>;
   classes: Record<ClassKey, string>;
   areas: Record<AreaKey, string>;
@@ -77,6 +79,8 @@ export interface UiTexts {
     /** Exit option: walk to a neighbouring room. */
     walkTo: (room: string) => string;
     attackTarget: (enemy: string) => string;
+    /** Spell option; `enemy` only when there are several to pick from. */
+    castSpell: (spell: string, cost: number, enemy?: string) => string;
     /** Joins several names: "Goblin 1, Wolf and Orc". */
     list: (names: string[]) => string;
   };
@@ -86,6 +90,12 @@ export interface UiTexts {
     character: (name: string, level: number) => string;
     class: (name: string) => string;
     hp: (hp: number, max: number) => string;
+    mp: (mp: number, max: number) => string;
+    /** "Firebolt 2d8+10 (6 MP)". */
+    spell: (name: string, dice: string, cost: number) => string;
+    spells: (list: string) => string;
+    /** Amount of MP: "40 MP". */
+    manaAmount: (mp: number) => string;
     atk: (atk: number) => string;
     def: (def: number) => string;
     xp: (xp: number, next: number) => string;
@@ -105,6 +115,7 @@ export interface UiTexts {
     /** Weapon bonuses: lowest d20 that crits, extra DEF. */
     critFrom: (roll: number) => string;
     extraDef: (def: number) => string;
+    extraSpell: (power: number) => string;
   };
   prompt: Record<"name" | "command" | "nameLabel" | "commandLabel", string>;
 }

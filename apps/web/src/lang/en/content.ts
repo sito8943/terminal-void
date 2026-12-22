@@ -15,9 +15,12 @@ export const content: ContentTexts = {
     crossbow: "Crossbow",
     twin_daggers: "Twin Daggers",
     shadow_blade: "Shadow Blade",
+    ember_staff: "Ember Staff",
+    void_staff: "Void Staff",
   },
+  spells: { firebolt: "Firebolt", chain_lightning: "Chain Lightning", mend: "Mend" },
   items: { potion: { name: "Potion", description: "Restores 4d6+16 HP." } },
-  classes: { warrior: "Warrior", hunter: "Hunter", rogue: "Rogue" },
+  classes: { warrior: "Warrior", hunter: "Hunter", rogue: "Rogue", mage: "Mage" },
   areas: { boot_sector: "Boot Sector", deep_net: "Deep Net" },
   scenarios: {
     cold_start: "Cold Start",
