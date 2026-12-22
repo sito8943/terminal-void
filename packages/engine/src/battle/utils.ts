@@ -136,11 +136,13 @@ export function skillMove(turn: Turn, key: SkillKey, index: number, rng: Rng): T
 function spellHit(turn: Turn, key: SpellKey, index: number, rng: Rng): Turn {
   const enemy = turn.enemies[index];
   const power = spellDice(turn.character, key);
+  const { fire }: Spell = SPELLS[key];
   if (!enemy || enemy.hp <= 0 || !power) return turn;
   const damage = rollDice(rng, power);
   const hurt = takeDamage(enemy, damage);
   const params = { attacker: turn.character.name, target: nameOf(enemy), spell: ref("spell", key), damage, dice: formatDice(power), diceRoll: damage };
-  const next = hurtEnemy(say(turn, msg("battle.spell.hit", params)), index, hurt);
+  let next = hurtEnemy(say(turn, msg("battle.spell.hit", params)), index, hurt);
+  if (fire && enemy.regenerates) next = { ...next, effects: { ...next.effects, burned: { ...next.effects.burned, [index]: true } } };
   return hurt.hp > 0 ? next : show(next, msg("battle.victory", { enemy: nameOf(enemy) }, "good"));
 }
 
@@ -195,10 +197,14 @@ export function enemyStrike(turn: Turn, index: number, rng: Rng): Turn {
   return say({ ...turn, character: r.target }, r.message);
 }
 
-/** Enemies that regenerate recover some HP before acting. */
+/** Enemies that regenerate recover some HP before acting, unless fire hit them since their last turn. */
 function regenerate(turn: Turn, index: number): Turn {
   const enemy = turn.enemies[index];
   if (!enemy?.regenerates) return turn;
+  if (turn.effects.burned[index]) {
+    const effects = { ...turn.effects, burned: { ...turn.effects.burned, [index]: false } };
+    return say({ ...turn, effects }, msg("battle.burned", { enemy: nameOf(enemy) }, "good"));
+  }
   const healed = heal(enemy, Math.round(maxHp(enemy.stats, enemy.level) * enemy.regenerates));
   const hp = healed.hp - enemy.hp;
   if (hp <= 0) return turn;

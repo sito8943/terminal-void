@@ -20,4 +20,5 @@ export const dice: DiceTexts = {
       : known(roll) ? `🎲 Tirada de guardia: ${roll}` : "",
   flee: ({ roll, target }) => (known(roll, target) ? `🎲 ${roll} (escapas con ${target}+)` : known(roll) ? `🎲 ${roll}` : ""),
   sleep: ({ roll, needed }) => (known(roll, needed) ? `🎲 ${roll} (se duerme con ${needed}+)` : ""),
+  check: ({ roll, bonus, target }) => (known(roll, bonus, target) ? `🎲 ${roll} + ${bonus} = ${roll + bonus} (necesita ${target})` : ""),
 };

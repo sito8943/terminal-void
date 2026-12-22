@@ -59,6 +59,8 @@ export interface Spell {
   power?: Dice;
   /** Added per level after the first (shared between `hits`). */
   powerPerLevel?: number;
+  /** Stops the next regeneration of the enemies it hits. */
+  fire?: boolean;
 }
 
 /** Class moves with limited uses per battle. No MP. */
@@ -88,6 +90,8 @@ export interface BattleEffects {
   shielded: boolean;
   /** Turns left asleep, by enemy position. Damage wakes them. */
   asleep: Readonly<Record<number, number>>;
+  /** Enemies that won't regenerate on their next turn, by position (fire). */
+  burned: Readonly<Record<number, boolean>>;
 }
 
 export interface Item {
@@ -126,12 +130,14 @@ export interface Enemy {
 }
 
 /**
- * `enemies`: the whole group, defeated ones included (hp 0).
- * `heroFirst`: initiative result — who acts first every round.
+ * `encounter`: enemies that haven't seen the hero, who can fight or sneak past.
+ * `battle.enemies`: the whole group, defeated ones included (hp 0).
+ * `battle.heroFirst`: initiative result — who acts first every round.
+ * `camp.turns`: rest turns taken in the current camp (ambush risk grows with it).
  */
-/** `turns`: rest turns taken in the current camp (ambush risk grows with it). */
 export type Phase =
   | { kind: "explore" }
+  | { kind: "encounter"; enemies: Enemy[] }
   | { kind: "battle"; enemies: Enemy[]; heroFirst: boolean; effects: BattleEffects }
   | { kind: "camp"; turns: number };
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { createCharacter } from "../character";
 import { step } from "../step";
 import { d, hits, inBattle, never, seq } from "../test/helpers";
 import type { Weapon } from "../types";
@@ -206,6 +207,18 @@ describe("battle: regeneration", () => {
     expect(r.state.phase).toMatchObject({ enemies: [{ hp: 53 }] });
     expect(step(hurt(104), { type: "attack" }, missBoth()).state.phase).toMatchObject({ enemies: [{ hp: 105 }] });
     expect(step(hurt(105), { type: "attack" }, missBoth()).messages).toHaveLength(2);
+  });
+
+  it("fire stops the next regeneration only", () => {
+    const s0 = hurt(100);
+    const mage = { ...s0, character: createCharacter("Ada", "mage") };
+    const keys = (r: { messages: { key: string }[] }) => r.messages.map((m) => m.key);
+    const burned = step(mage, { type: "cast", spell: "firebolt" }, seq(0, 0, d(1)));
+    expect(keys(burned)).toEqual(["battle.spell.hit", "battle.burned", "battle.miss"]);
+    expect(burned.state.phase).toMatchObject({ enemies: [{ hp: 88 }] });
+    expect(keys(step(burned.state, { type: "attack" }, missBoth()))).toEqual(["battle.miss", "battle.regenerates", "battle.miss"]);
+    // Magic Missile isn't fire
+    expect(keys(step(mage, { type: "cast", spell: "magic_missile" }, seq(0, 0, 0, 0, 0, 0, d(1))))).toContain("battle.regenerates");
   });
 
   it("a fallen troll stays down", () => {

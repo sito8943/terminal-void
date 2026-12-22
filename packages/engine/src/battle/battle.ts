@@ -1,4 +1,5 @@
 import { applyItem } from "../character";
+import { rollCheck } from "../checks";
 import { FLEE_TARGET, SKILLS, SPELLS, type SkillKey, type SpellKey } from "../data";
 import { d20, formatDice } from "../dice";
 import { fail, line, msg, namesOf, ref } from "../messages";
@@ -30,6 +31,13 @@ export function startBattle(
   if (turn.character.hp <= 0) return resolve(state, turn, false);
   const init = rollInitiative(turn, rng);
   return resolve(state, init.turn, init.heroFirst);
+}
+
+/** An ambush: the hero may spot it in time (skill check); if not, the enemies start with a surprise attack. */
+export function ambush(state: GameState, c: Character, enemies: Enemy[], rng: Rng, intro: Message[]): StepResult {
+  const { success, ...check } = rollCheck(c, "spot", rng);
+  const spotted = success ? msg("check.spot.success", check, "good") : msg("check.spot.fail", check, "bad");
+  return startBattle(state, c, enemies, rng, { surprise: !success, intro: [...intro, spotted] });
 }
 
 /** Attacks the enemy at `target` (default: the first one standing). A bad target plays no round. */

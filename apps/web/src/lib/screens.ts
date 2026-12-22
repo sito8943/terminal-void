@@ -1,4 +1,4 @@
-/** UI screen ids. Battle is not a screen: it is shown whenever the engine is in the battle phase. */
+/** UI screen ids. Battles and encounters are not screens: they are shown whenever the engine is in that phase. */
 export const SCREENS = {
   title: "title",
   name: "name",

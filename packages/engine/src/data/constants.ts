@@ -72,12 +72,12 @@ export const STARTER_POTIONS = 2;
 // Several come from the D&D SRD 5.2.1 (see Skills); the numbers are ours.
 
 export const SPELLS = {
-  firebolt: { id: "firebolt", class: "mage", level: 1, target: "enemy", cost: 6, power: dice(2, 8, 10), powerPerLevel: 3 },
+  firebolt: { id: "firebolt", class: "mage", level: 1, target: "enemy", cost: 6, power: dice(2, 8, 10), powerPerLevel: 3, fire: true },
   magic_missile: { id: "magic_missile", class: "mage", level: 1, target: "random", hits: 3, cost: 4, power: dice(1, 4, 2), powerPerLevel: 2 },
   shield: { id: "shield", class: "mage", level: 1, target: "self", cost: 6, free: true },
   mend: { id: "mend", class: "mage", level: 2, target: "self", cost: 8, power: dice(3, 8, 12), powerPerLevel: 3 },
   sleep: { id: "sleep", class: "mage", level: 3, target: "enemy", cost: 8 },
-  burning_hands: { id: "burning_hands", class: "mage", level: 4, target: "enemies", maxTargets: 2, cost: 9, power: dice(2, 8, 6), powerPerLevel: 1 },
+  burning_hands: { id: "burning_hands", class: "mage", level: 4, target: "enemies", maxTargets: 2, cost: 9, power: dice(2, 8, 6), powerPerLevel: 1, fire: true },
   chain_lightning: { id: "chain_lightning", class: "mage", level: 5, target: "enemies", cost: 14, power: dice(2, 6, 4), powerPerLevel: 1 },
 } satisfies Record<string, Spell>;
 
@@ -214,6 +214,22 @@ export const DODGE_TARGET = 20;
 
 /** Flee: d20 at this or more escapes (50%, same as the Python game). */
 export const FLEE_TARGET = 11;
+
+// --- Skill checks (roadmap step 5.6) ---
+
+/** d20 + bonus at `target` or more succeeds. `expert`: the class that is best at it. */
+export const CHECKS = {
+  sneak: { expert: "rogue", target: 13 }, // walk past enemies that haven't seen the hero
+  spot: { expert: "hunter", target: 13 }, // notice an ambush in time
+} satisfies Record<string, { expert: ClassKey; target: number }>;
+
+export type CheckKey = keyof typeof CHECKS;
+
+export const CHECK_EXPERT_BONUS = 6;
+export const CHECK_BONUS = 1;
+
+/** Everyone gets +1 each time they gain this many levels. */
+export const CHECK_LEVELS_PER_BONUS = 3;
 
 // --- Defeat ---
 

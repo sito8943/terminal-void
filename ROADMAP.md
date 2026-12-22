@@ -17,7 +17,8 @@ Last update: 2026-12-22.
 | 5.3 | Skills for warrior, hunter and rogue; step-by-step battle menus | ✅ Done |
 | 5.4 | More mage spells, learned by level | ✅ Done |
 | 5.5 | Third area with D&D monsters | ✅ Done |
-| **5.6** | **Skill checks: roll to sneak past, spot an ambush, force a door** | ⏭️ **Next** |
+| 5.6.1 | Skill checks: sneak past enemies, spot an ambush. Fire stops Troll regeneration | ✅ Done |
+| **5.6.2** | **More checks: locked chests to force, old inscriptions to decipher** | ⏭️ **Next** |
 | 6 | ASCII portraits for the hero and the monsters | Later |
 | 7 | Settings screen: language, text speed, which dice to show, sound | Later |
 | 8 | Remove classes: pick a skill on each level up | Later |
@@ -39,12 +40,12 @@ Skills have limited uses per battle. Spells never miss:
 
 | Level | Spell | Effect |
 |---|---|---|
-| 1 | Firebolt | Strong hit on one enemy |
+| 1 | Firebolt | Strong hit on one enemy. Fire: no regeneration on its next turn |
 | 1 | Magic Missile | Three darts at random enemies |
 | 1 | Shield | +5 DEF this round, keeps the turn |
 | 2 | Mend | Heals |
 | 3 | Sleep | An enemy may lose 2 turns; damage wakes it |
-| 4 | Burning Hands | Hits the first two enemies |
+| 4 | Burning Hands | Hits the first two enemies. Fire, like Firebolt |
 | 5 | Chain Lightning | Hits every enemy |
 
 ### Areas
@@ -59,12 +60,20 @@ Each area has 2 scenarios with 3 rooms each. The way goes from one area to the n
 
 ### Main rules
 
-- **Walking:** each new room rolls a d20: 1 ambush, 2–13 battle, 14–18 nothing, 19–20 treasure.
+- **Walking:** each new room rolls a d20: 1 ambush, 2–13 enemies, 14–18 nothing, 19–20 treasure.
+- **Enemies ahead:** they haven't seen you, so you choose: fight, or sneak past (no fight, no XP or gold). If they hear you, they strike first.
+- **Ambush (walking or in camp):** you may spot it in time. If not, an enemy gets a free hit.
+- **Skill checks:** d20 + bonus, 13 or more works. The best class adds 6 and the rest 1; everyone gets +1 every 3 levels.
 - **Attacking:** d20: 1 misses, 20 is a critical hit (some weapons crit earlier). The target dodges with d20 + DEF ≥ 20.
 - **Fleeing:** works on 11 or more.
 - **Camp:** each rest heals (and gives the mage MP), but the ambush risk grows every time.
 - **Losing:** you wake up at your last camp, healed, with half your gold.
 - **Shop:** potions, and weapons better than yours. Hunter, rogue and mage also have their own.
+
+| Check | Best class | Level 1: best / rest | Level 10: best / rest |
+|---|---|---|---|
+| Sneak | Rogue | 70% / 45% | 85% / 60% |
+| Spot | Hunter | 70% / 45% | 85% / 60% |
 
 ### Balance
 
@@ -93,7 +102,9 @@ For whoever changes the code. Numbers live in `packages/engine/src/data/`.
 **Engine**
 
 - Battle phase: `{ enemies, heroFirst, effects }`. Fallen enemies stay in the list with 0 HP so positions don't move.
-  `effects` holds what lasts in a fight: skill uses, hidden, marked, shielded, asleep.
+  `effects` holds what lasts in a fight: skill uses, hidden, marked, shielded, asleep, burned.
+- Encounter phase: `{ enemies }`, before a battle; only `fight` and `sneak` are allowed. Checks live in `checks/`, their numbers in `CHECKS`.
+- A failed sneak gives the free strike directly, with no Spot roll.
 - Initiative is rolled once per battle, one roll for the whole enemy group. A surprise gives one free strike.
 - Enemies in groups have less HP (`GROUP_HP`). Repeated types are numbered (Goblin 1, Goblin 2).
 - Enemies gain +1 ATK per level, +2 in the Kernel Abyss, and never DEF: with DEF, levelling up made fights harder.
@@ -114,7 +125,7 @@ For whoever changes the code. Numbers live in `packages/engine/src/data/`.
   `GameProvider`. Whole typed commands ("attack goblin 2") work through `ScreenView.shortcuts`.
 - `useTypewriter` types the history first, then the panel, then shows the options. Enter, arrows or a click skip it.
   It respects prefers-reduced-motion.
-- Dice details have 9 categories that can be hidden (`SettingsProvider`); the screen to change them is step 7.
+- Dice details have 10 categories that can be hidden (`SettingsProvider`); the screen to change them is step 7.
 
 **Notes for later steps**
 

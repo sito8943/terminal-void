@@ -1,3 +1,4 @@
+import type { CheckRoll } from "../checks/types";
 import type { Tone } from "../types";
 
 /** Content that the UI translates by id. */
@@ -58,6 +59,7 @@ export interface MessageParams {
   "error.nameLetters": None;
   "error.noSuchItem": None;
   "error.inCamp": None;
+  "error.inEncounter": None;
   "error.notCamping": None;
   "error.notForSale": None;
   "error.notEnoughGold": { price: number };
@@ -93,6 +95,13 @@ export interface MessageParams {
   "explore.nothing.2": None;
   "explore.nothing.3": None;
 
+  // skill checks
+  "check.sneak.success": CheckRoll;
+  "check.sneak.fail": CheckRoll;
+  /** The hero notices an ambush, so nobody gets the free strike. */
+  "check.spot.success": CheckRoll;
+  "check.spot.fail": CheckRoll;
+
   // battle
   "battle.initiative": { hero: string; heroRoll: number; enemy: Names; enemyRoll: number };
   "battle.first": { name: Name };
@@ -116,6 +125,8 @@ export interface MessageParams {
   "battle.asleep": { enemy: Name };
   "battle.wakes": { enemy: Name };
   "battle.regenerates": { enemy: Name; hp: number };
+  /** Fire kept it from regenerating this turn. */
+  "battle.burned": { enemy: Name };
   "battle.spell.learned": { spell: Name };
   /** Announces a skill whose strikes follow. */
   "battle.skill.use": { hero: string; skill: Name };
