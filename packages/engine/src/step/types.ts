@@ -5,6 +5,8 @@ import type { GameState, Message } from "../types";
 export type Action =
   | { type: "newGame"; name: string; classKey: ClassKey }
   | { type: "move"; to: RoomKey }
+  | { type: "fight" }
+  | { type: "sneak" }
   | { type: "makeCamp" }
   | { type: "rest" }
   | { type: "breakCamp" }

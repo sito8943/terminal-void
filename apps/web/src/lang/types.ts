@@ -34,6 +34,7 @@ export interface DiceTexts {
   dodge: (p: { dodgeRoll: number; defense: number; dodgeTarget: number }) => string;
   watch: (p: { roll: number; ambushMax: number; perfect: number }) => string;
   flee: (p: { roll: number; target: number }) => string;
+  check: (p: { roll: number; bonus: number; target: number }) => string;
   sleep: (p: { roll: number; needed: number }) => string;
 }
 
@@ -64,12 +65,12 @@ export type FeedbackTexts = { [K in FeedbackKey]: (p: FeedbackParams[K]) => stri
 
 export interface UiTexts {
   titles: Record<
-    "title" | "confirmNew" | "name" | "class" | "character" | "inventory" | "shop" | "log" | "menu" | "battle" | "camp" | "credits" | "skills" | "spells",
+    "title" | "confirmNew" | "name" | "class" | "character" | "inventory" | "shop" | "log" | "menu" | "battle" | "encounter" | "camp" | "credits" | "skills" | "spells",
     string
   >;
   options: Record<
     | "continueGame" | "startGame" | "newGame" | "confirmYes" | "confirmNo" | "back"
-    | "makeCamp" | "breakCamp" | "rest" | "character" | "inventory" | "shop" | "log" | "save" | "mainMenu" | "credits" | "attack" | "skills" | "spells" | "usePotion" | "flee",
+    | "makeCamp" | "breakCamp" | "rest" | "character" | "inventory" | "shop" | "log" | "save" | "mainMenu" | "credits" | "attack" | "skills" | "spells" | "usePotion" | "flee" | "fight" | "sneak",
     string
   >;
   lines: {
@@ -89,6 +90,10 @@ export interface UiTexts {
     useOnWho: (name: string) => string;
     pickSkill: string;
     pickSpell: string;
+    /** Encounter: what to do, and what each choice means. */
+    fightOrSneak: string;
+    fightDetail: string;
+    sneakDetail: (percent: number) => string;
     /** "Hide (1 left)". */
     usesLeft: (skill: string, left: number) => string;
     /** Joins several names: "Goblin 1, Wolf and Orc". */

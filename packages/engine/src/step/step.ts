@@ -2,7 +2,7 @@
 // Routes each action to its domain; domains hold the rules.
 
 import { attack, battlePotion, cast, flee, useSkill } from "../battle";
-import { move } from "../explore";
+import { fight, move, sneak } from "../explore";
 import { newGame } from "../game";
 import { useItem } from "../inventory";
 import { breakCamp, makeCamp, rest } from "../camp";
@@ -33,6 +33,18 @@ export function step(state: GameState, action: Action, rng: Rng): StepResult {
         return flee(state, c, battle, rng);
       default:
         return fail(state, line("error.inBattle", "error"));
+    }
+  }
+
+  if (state.phase.kind === "encounter") {
+    const { enemies } = state.phase;
+    switch (action.type) {
+      case "fight":
+        return fight(state, c, enemies, rng);
+      case "sneak":
+        return sneak(state, c, enemies, rng);
+      default:
+        return fail(state, line("error.inEncounter", "error"));
     }
   }
 

@@ -13,7 +13,11 @@ describe("engine properties", () => {
     for (let i = 0; i < 200; i++) {
       const exits = ROOMS[state.room].exits;
       const action: Action =
-        state.phase.kind === "battle" ? { type: "attack" } : { type: "move", to: exits[i % exits.length] ?? START_ROOM };
+        state.phase.kind === "battle"
+          ? { type: "attack" }
+          : state.phase.kind === "encounter"
+            ? { type: i % 2 ? "fight" : "sneak" }
+            : { type: "move", to: exits[i % exits.length] ?? START_ROOM };
       const r = step(deepFreeze(state), action, rng);
       state = r.state;
       all.push(...r.messages.map((m) => JSON.stringify(m)));

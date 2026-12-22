@@ -1,4 +1,4 @@
-import { spawnGroup, startBattle } from "../battle";
+import { ambush, spawnGroup } from "../battle";
 import { heal, restoreMp } from "../character";
 import { REST_HEAL_EXTRA_DICE, REST_HEAL_SIDES, REST_MANA_EXTRA_DICE, REST_MANA_SIDES, REST_PERFECT_ROLL } from "../data";
 import { d20, dice, formatDice, rollDice } from "../dice";
@@ -45,10 +45,7 @@ export function rest(state: GameState, c: Character, turns: number, rng: Rng): S
     const appears = Array.isArray(names)
       ? msg("rest.ambush.group", { enemies: names }, "bad")
       : msg("rest.ambush.appears", { enemy: names }, "bad");
-    return startBattle(state, c, enemies, rng, {
-      surprise: true,
-      intro: [...intro, line("rest.ambush.1", "bad"), appears],
-    });
+    return ambush(state, c, enemies, rng, [...intro, line("rest.ambush.1", "bad"), appears]);
   }
 
   const phase = { kind: "camp" as const, turns: turns + 1 };

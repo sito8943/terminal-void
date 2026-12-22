@@ -8,7 +8,8 @@ export type DiceCategory =
   | "healing"
   | "watch"
   | "flee"
-  | "treasure";
+  | "treasure"
+  | "check";
 
 export type DiceVisibility = Record<DiceCategory, boolean>;
 

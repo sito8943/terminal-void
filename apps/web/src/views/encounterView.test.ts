@@ -1,0 +1,37 @@
+import { describe, expect, it } from "vitest";
+import { createCharacter, createEnemy, createGame, type GameState } from "@terminal-void/engine";
+import { LOCALES } from "../lang";
+import { SCREENS } from "../lib/screens";
+import { DEFAULT_SETTINGS } from "../lib/settings";
+import { buildView } from "./buildView";
+import { matchCommand } from "./utils";
+
+const met = (classKey: "rogue" | "warrior"): GameState => ({
+  ...createGame(),
+  character: createCharacter("Ada", classKey),
+  phase: { kind: "encounter", enemies: [createEnemy("orc")] },
+});
+const view = (lang: "en" | "es", classKey: "rogue" | "warrior") =>
+  buildView(LOCALES[lang], met(classKey), SCREENS.menu, DEFAULT_SETTINGS.dice);
+
+describe("encounterView", () => {
+  it("replaces the game menu with fight or sneak", () => {
+    const v = view("en", "warrior");
+    expect(v.title).toBe("Encounter");
+    expect(v.options.map((o) => o.label)).toEqual(["Fight", "Sneak past"]);
+    expect(matchCommand(v, "sneak")?.effect).toEqual({ kind: "action", action: { type: "sneak" } });
+    expect(view("es", "warrior").options.map((o) => o.label)).toEqual(["Luchar", "Pasar a escondidas"]);
+  });
+
+  it("shows this hero's chance to sneak", () => {
+    expect(view("en", "warrior").options[1]?.detail).toContain("45%");
+    expect(view("en", "rogue").options[1]?.detail).toContain("70%");
+  });
+
+  it("the roll can be hidden, the result can't", () => {
+    const text = LOCALES.en.messages["check.sneak.success"];
+    const roll = { roll: 12, bonus: 1, target: 13 };
+    expect(text(roll, DEFAULT_SETTINGS.dice)).toContain("12 + 1 = 13 (needs 13)");
+    expect(text(roll, { ...DEFAULT_SETTINGS.dice, check: false })).toBe("You slip past without a sound.");
+  });
+});

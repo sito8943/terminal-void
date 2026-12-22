@@ -21,12 +21,12 @@ export const content: ContentTexts = {
     void_staff: "Bastón del vacío",
   },
   spells: {
-    firebolt: { name: "Rayo de fuego", description: (dice) => `${dice} de daño a un enemigo; nunca falla` },
+    firebolt: { name: "Rayo de fuego", description: (dice) => `${dice} de daño a un enemigo; nunca falla. Fuego: impide regenerarse un turno` },
     magic_missile: { name: "Proyectil mágico", description: (dice) => `3 dardos de ${dice} de daño a enemigos al azar; nunca fallan` },
     shield: { name: "Escudo", description: () => "+5 DEF esta ronda; no gasta el turno" },
     mend: { name: "Curar", description: (dice) => `recupera ${dice} PV` },
     sleep: { name: "Dormir", description: () => "puede dormir a un enemigo 2 turnos; el daño lo despierta" },
-    burning_hands: { name: "Manos ardientes", description: (dice) => `${dice} de daño a los dos primeros enemigos; nunca falla` },
+    burning_hands: { name: "Manos ardientes", description: (dice) => `${dice} de daño a los dos primeros enemigos; nunca falla. Fuego: impide regenerarse un turno` },
     chain_lightning: { name: "Cadena de rayos", description: (dice) => `${dice} de daño a todos los enemigos; nunca falla` },
   },
   skills: {

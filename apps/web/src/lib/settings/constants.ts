@@ -10,6 +10,7 @@ export const DICE_CATEGORIES: readonly DiceCategory[] = [
   "watch",
   "flee",
   "treasure",
+  "check",
 ];
 
 /** Everything visible by default. */
