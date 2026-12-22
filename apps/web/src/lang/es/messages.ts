@@ -71,6 +71,7 @@ export const messages: MessageTexts = {
   "battle.spell.resist": (p, show) => `${lead(show.attack && dice.sleep(p))}¡${p.target} resiste el sueño!`,
   "battle.asleep": ({ enemy }) => `${enemy} duerme profundamente.`,
   "battle.wakes": ({ enemy }) => `¡${enemy} se despierta!`,
+  "battle.regenerates": ({ enemy, hp }) => `${enemy} regenera ${hp} PV.`,
   "battle.spell.learned": ({ spell }) => `Aprendes un hechizo nuevo: ¡${spell}!`,
   "battle.skill.use": ({ hero, skill }) => `¡${hero} usa ${skill}!`,
   "battle.skill.heal": ({ hero, skill, hp, dice: d, diceRoll }, show) =>

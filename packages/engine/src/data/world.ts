@@ -3,10 +3,10 @@
 
 import type { AreaData, RoomData, ScenarioData } from "./types";
 
-export const AREA_KEYS = ["boot_sector", "deep_net"] as const;
+export const AREA_KEYS = ["boot_sector", "deep_net", "kernel_abyss"] as const;
 export type AreaKey = (typeof AREA_KEYS)[number];
 
-export const SCENARIO_KEYS = ["cold_start", "memory_banks", "dead_links", "null_cathedral"] as const;
+export const SCENARIO_KEYS = ["cold_start", "memory_banks", "dead_links", "null_cathedral", "ring_zero", "panic_pits"] as const;
 export type ScenarioKey = (typeof SCENARIO_KEYS)[number];
 
 export const ROOM_KEYS = [
@@ -14,12 +14,15 @@ export const ROOM_KEYS = [
   "stack_ruins", "heap_wastes", "cache_shrine",
   "broken_bridge", "link_rot_marsh", "echo_server",
   "null_nave", "daemon_crypt", "root_altar",
+  "syscall_gate", "interrupt_hall", "scheduler_wheel",
+  "zombie_pens", "core_dump", "panic_throne",
 ] as const;
 export type RoomKey = (typeof ROOM_KEYS)[number];
 
 export const AREAS: Record<AreaKey, AreaData> = {
   boot_sector: { enemies: ["slime", "goblin"], groupSizes: [1, 1, 1, 2] },
   deep_net: { enemies: ["goblin", "wolf", "orc"], groupSizes: [1, 1, 2, 3] },
+  kernel_abyss: { enemies: ["skeleton", "ghoul", "ogre", "troll"], groupSizes: [1, 1, 2, 3] },
 };
 
 export const SCENARIOS: Record<ScenarioKey, ScenarioData> = {
@@ -27,6 +30,8 @@ export const SCENARIOS: Record<ScenarioKey, ScenarioData> = {
   memory_banks: { area: "boot_sector" },
   dead_links: { area: "deep_net" },
   null_cathedral: { area: "deep_net" },
+  ring_zero: { area: "kernel_abyss" },
+  panic_pits: { area: "kernel_abyss" },
 };
 
 export const ROOMS: Record<RoomKey, RoomData> = {
@@ -45,7 +50,15 @@ export const ROOMS: Record<RoomKey, RoomData> = {
   // Deep Net · Null Cathedral
   null_nave: { scenario: "null_cathedral", exits: ["link_rot_marsh", "daemon_crypt"] },
   daemon_crypt: { scenario: "null_cathedral", exits: ["null_nave", "root_altar"] },
-  root_altar: { scenario: "null_cathedral", exits: ["daemon_crypt"] },
+  root_altar: { scenario: "null_cathedral", exits: ["daemon_crypt", "syscall_gate"] },
+  // Kernel Abyss · Ring Zero
+  syscall_gate: { scenario: "ring_zero", exits: ["root_altar", "interrupt_hall"] },
+  interrupt_hall: { scenario: "ring_zero", exits: ["syscall_gate", "scheduler_wheel", "zombie_pens"] },
+  scheduler_wheel: { scenario: "ring_zero", exits: ["interrupt_hall"] },
+  // Kernel Abyss · Panic Pits
+  zombie_pens: { scenario: "panic_pits", exits: ["interrupt_hall", "core_dump"] },
+  core_dump: { scenario: "panic_pits", exits: ["zombie_pens", "panic_throne"] },
+  panic_throne: { scenario: "panic_pits", exits: ["core_dump"] },
 };
 
 /** Where new heroes start, and where defeated heroes wake up until they make camp somewhere. */

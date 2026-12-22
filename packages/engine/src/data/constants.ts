@@ -12,6 +12,8 @@ export const WEAPONS = {
   // Averages ≈ the Python flat damage (+0.5), so balance stays close.
   unarmed: { id: "unarmed", damage: flat(1) },
   rusty_knife: { id: "rusty_knife", damage: dice(1, 4, 1) }, // goblins: a dagger without the bonus DEF
+  claws: { id: "claws", damage: dice(1, 8, 2) },
+  greatclub: { id: "greatclub", damage: dice(2, 6, 2) },
   sword: { id: "sword", damage: dice(1, 8, 1) }, // 2–9 (was 5)
   axe: { id: "axe", damage: dice(1, 10, 2) }, // 3–12 (was 7)
   war_hammer: { id: "war_hammer", damage: dice(2, 8, 1) }, // 3–17 (was 10)
@@ -142,6 +144,24 @@ export const ENEMIES = {
   orc: {
     weapon: "axe", xpReward: 25, goldReward: 15,
     stats: enemyStats({ id: "orc", hp: 90, mp: 0, atk: 12, defense: 3, hpMultiplier: 1.5 }),
+  },
+  // Kernel Abyss: monsters from the D&D SRD 5.2.1 (see Skills) with our numbers. They grow faster than
+  // the rest (+2 ATK per level), so the area stays dangerous at high level.
+  skeleton: {
+    weapon: "sword", xpReward: 20, goldReward: 10,
+    stats: enemyStats({ id: "skeleton", hp: 80, mp: 0, atk: 14, defense: 3, hpMultiplier: 1.2, atkMultiplier: 1 }),
+  },
+  ghoul: {
+    weapon: "claws", xpReward: 25, goldReward: 12,
+    stats: enemyStats({ id: "ghoul", hp: 90, mp: 0, atk: 14, defense: 2, hpMultiplier: 1.2, atkMultiplier: 1 }),
+  },
+  ogre: {
+    weapon: "greatclub", xpReward: 40, goldReward: 25,
+    stats: enemyStats({ id: "ogre", hp: 110, mp: 0, atk: 15, defense: 0, hpMultiplier: 1.3, atkMultiplier: 1 }),
+  },
+  troll: {
+    weapon: "claws", xpReward: 50, goldReward: 35, regenerates: 0.03,
+    stats: enemyStats({ id: "troll", hp: 105, mp: 0, atk: 14, defense: 1, hpMultiplier: 1.2, atkMultiplier: 1 }),
   },
 } satisfies Record<string, EnemyTemplate>;
 

@@ -191,3 +191,24 @@ describe("battle: weapon bonuses", () => {
     expect(last({ id: "dagger", damage })).toMatchObject({ key: "battle.hit", params: { defense: 1 } });
   });
 });
+
+describe("battle: regeneration", () => {
+  const hurt = (hp: number) => {
+    const s = inBattle("troll");
+    if (s.phase.kind !== "battle") throw new Error("not in battle");
+    return { ...s, phase: { ...s.phase, enemies: s.phase.enemies.map((e) => ({ ...e, hp })) } };
+  };
+  const missBoth = () => seq(d(1));
+
+  it("a troll recovers 3% of its HP before acting, never above the max", () => {
+    const r = step(hurt(50), { type: "attack" }, missBoth());
+    expect(r.messages.map((m) => m.key)).toEqual(["battle.miss", "battle.regenerates", "battle.miss"]);
+    expect(r.state.phase).toMatchObject({ enemies: [{ hp: 53 }] });
+    expect(step(hurt(104), { type: "attack" }, missBoth()).state.phase).toMatchObject({ enemies: [{ hp: 105 }] });
+    expect(step(hurt(105), { type: "attack" }, missBoth()).messages).toHaveLength(2);
+  });
+
+  it("a fallen troll stays down", () => {
+    expect(step(hurt(1), { type: "attack" }, hits()).state.phase.kind).toBe("explore");
+  });
+});

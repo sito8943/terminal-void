@@ -6,6 +6,7 @@ export interface EnemyTemplate {
   weapon: WeaponKey;
   xpReward: number;
   goldReward: number;
+  regenerates?: number;
   stats: ClassStats;
 }
 
