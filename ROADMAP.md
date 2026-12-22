@@ -35,7 +35,7 @@ Last update: 2026-12-22.
 
 | Class | Style | Moves from level 1 |
 |---|---|---|
-| Warrior | Tough, hits steadily | Second Wind (small heal, keeps the turn), Action Surge (second strike at half damage) |
+| Warrior | Tough, hits steadily | Second Wind (heals about 17% of its HP, keeps the turn), Action Surge (second strike at half damage) |
 | Hunter | Easy critical hits | Hunter's Mark (extra damage on one enemy), Volley (hits everyone at 80%) |
 | Rogue | Hard to hit | Sneak Attack (extra damage if first or hidden), Hide (dodges more, next attack crits) |
 | Mage | Fragile, strong spells that cost MP | See below |
@@ -85,8 +85,8 @@ takes you back to that room, and if you lose it recovers all its HP. It is level
 | Level | Warrior | Hunter | Rogue | Mage |
 |---|---|---|---|---|
 | 5 | 0% | 1% | 1% | 0% |
-| 8 | 22% | 71% | 57% | 40% |
-| 10 | 56% | 86% | 62% | 85% |
+| 8 | 32% | 71% | 57% | 40% |
+| 10 | 70% | 86% | 62% | 85% |
 
 (Fights won in simulations, with full HP and MP, 2 potions and the best shop weapon for the level.)
 
@@ -133,6 +133,9 @@ What the skills of step 5.7 changed in the Kernel Abyss (another simulated playe
 | 8 | 69 → 80% | 64 → 81% | 55 → 85% |
 | 10 | 71 → 82% | 62 → 80% | 55 → 85% |
 
+A later change gave the warrior a stronger Second Wind, following the D&D rule (1d10 + level) scaled to our HP. Same area,
+with one more simulated player: level 1, 32 → 40%; level 5, 58 → 71%; level 8, 80 → 88%; level 10, 82 → 89%.
+
 The mage with the spells of step 5.8, same area:
 
 | Level | Before | After |
@@ -145,7 +148,7 @@ The mage with the spells of step 5.8, same area:
 ## Open questions
 
 - The mage is still a bit behind in the Kernel Abyss: about 10 points less than the others at level 8 and up, and about 15 at level 5.
-- The warrior is the weakest against the Lich. A stronger Second Wind would help: it heals only about 3% of its HP at level 8.
+- The warrior is still the weakest against the Lich at level 8.
 - Treasure is the same in every area.
 - Lint and CI are still missing (`plans/code-health.md`).
 - Idea: show the room where you would wake up.

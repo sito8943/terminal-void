@@ -100,7 +100,8 @@ export const SLEEP_TURNS = 2;
 // Ideas and names from the D&D SRD 5.2.1 (CC-BY-4.0, see README); the numbers are ours.
 
 export const SKILLS = {
-  second_wind: { id: "second_wind", class: "warrior", level: 1, target: "self", uses: 1, free: true, power: dice(1, 6, 1), powerPerLevel: 1 },
+  // The SRD rule (1d10 + level) three times over, because our heroes have about three times the HP: ~17% of it.
+  second_wind: { id: "second_wind", class: "warrior", level: 1, target: "self", uses: 1, free: true, power: dice(3, 10, 3), powerPerLevel: 3 },
   action_surge: { id: "action_surge", class: "warrior", level: 1, target: "enemy", uses: 1, free: false },
   cleave: { id: "cleave", class: "warrior", level: 3, target: "enemy", uses: 2, free: false },
   reckless_attack: { id: "reckless_attack", class: "warrior", level: 5, target: "enemy", uses: 2, free: false },
