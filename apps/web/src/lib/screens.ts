@@ -10,6 +10,8 @@ export const SCREENS = {
   spells: "spells",
   inventory: "inventory",
   shop: "shop",
+  /** Right after buying a weapon: equip it or not. */
+  bought: "bought",
   log: "log",
   credits: "credits",
 } as const;

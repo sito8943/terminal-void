@@ -1,17 +1,24 @@
-import { shopOffers, type Character } from "@terminal-void/engine";
+import { sellPrice, shopOffers, type Character } from "@terminal-void/engine";
 import { resolveName, type Locale } from "../lang";
+import { SCREENS } from "../lib/screens";
 import type { Option, ScreenView } from "./types";
 import { backOption, buyAction, offerText, weaponStats } from "./utils";
 
 export function shopView(t: Locale, c: Character): ScreenView {
+  const { sheet } = t.ui;
   const offers: Option[] = shopOffers(c).map((o) => ({
-    label: t.ui.sheet.shopOption(...offerText(t, o), o.price),
-    effect: { kind: "action", action: buyAction(o) },
+    label: sheet.shopOption(...offerText(t, o), o.price),
+    effect: { kind: "action", action: buyAction(o), ...(o.kind === "weapon" && { then: SCREENS.bought }) },
   }));
+  const sales: Option[] = c.spareWeapons.flatMap((w) => {
+    const price = sellPrice(w);
+    if (price === null) return [];
+    return [{ label: sheet.sellOption(resolveName(t, { ref: "weapon", id: w.id }), price), effect: { kind: "action", action: { type: "sell", id: w.id } } }];
+  });
   return {
     title: t.ui.titles.shop,
     tone: "warn",
-    lines: [t.ui.sheet.goldWeapon(c.gold, resolveName(t, { ref: "weapon", id: c.weapon.id }), weaponStats(t, c.weapon))],
-    options: [...offers, backOption(t)],
+    lines: [sheet.goldWeapon(c.gold, resolveName(t, { ref: "weapon", id: c.weapon.id }), weaponStats(t, c.weapon))],
+    options: [...offers, ...sales, backOption(t)],
   };
 }

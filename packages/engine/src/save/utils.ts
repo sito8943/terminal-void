@@ -50,6 +50,13 @@ export function parseWeapon(v: unknown): Weapon | null {
   return known ? { ...known, damage: { ...known.damage } } : { id, damage };
 }
 
+/** The bag's weapons. Missing in older saves; broken or repeated ones are left out. */
+export function parseSpareWeapons(v: unknown, equipped: Weapon): Weapon[] {
+  if (!Array.isArray(v)) return [];
+  const seen = new Set([equipped.id]);
+  return v.map(parseWeapon).filter((w): w is Weapon => w !== null && !seen.has(w.id) && !!seen.add(w.id));
+}
+
 export function parseItem(v: unknown): Item | null {
   if (!isObject(v) || v.type !== "potion" || !isObject(v.effect)) return null;
   const id = idOf(v);
@@ -76,6 +83,7 @@ export function parseCharacter(v: unknown): Character | null {
     name: v.name,
     stats,
     weapon,
+    spareWeapons: parseSpareWeapons(v.spareWeapons, weapon),
     inventory: inventory as Item[],
     level: v.level as number,
     hp: v.hp as number,

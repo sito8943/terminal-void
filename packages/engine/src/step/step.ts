@@ -5,11 +5,11 @@ import { attack, battlePotion, cast, flee, useSkill } from "../battle";
 import { fight, move, sneak } from "../explore";
 import { decipher, force } from "../features";
 import { newGame } from "../game";
-import { useItem } from "../inventory";
+import { equip, useItem } from "../inventory";
 import { breakCamp, makeCamp, rest } from "../camp";
 import { fail, line } from "../messages";
 import type { Rng } from "../rng";
-import { buy } from "../shop";
+import { buy, sell } from "../shop";
 import type { GameState } from "../types";
 import type { Action, StepResult } from "./types";
 
@@ -58,6 +58,8 @@ export function step(state: GameState, action: Action, rng: Rng): StepResult {
         return breakCamp(state, turns);
       case "useItem":
         return useItem(state, c, action.index, rng);
+      case "equip":
+        return equip(state, c, action.id);
       default:
         return fail(state, line("error.inCamp", "error"));
     }
@@ -76,6 +78,10 @@ export function step(state: GameState, action: Action, rng: Rng): StepResult {
       return useItem(state, c, action.index, rng);
     case "buy":
       return buy(state, c, action.kind, action.key);
+    case "sell":
+      return sell(state, c, action.id);
+    case "equip":
+      return equip(state, c, action.id);
     case "rest":
     case "breakCamp":
       return fail(state, line("error.notCamping", "error"));

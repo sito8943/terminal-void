@@ -23,7 +23,8 @@ Last update: 2026-12-22.
 | 5.8 | Mage spells for levels 6, 7 and 8 | ✅ Done |
 | 5.9.1 | A boss in Panic Throne: the Lich | ✅ Done |
 | 5.9.2 | Groups the D&D way: written groups of weaker monsters with all their HP, and the Kobold | ✅ Done |
-| **5.9.3** | **Reward for beating the Lich: a legendary weapon per class, a title and an ending** | ⏭️ **Next** |
+| 5.9.3 | Weapon bag: keep, equip and sell weapons | ✅ Done |
+| **5.9.4** | **Reward for beating the Lich: a legendary weapon per class, a title and an ending** | ⏭️ **Next** |
 | 6 | ASCII portraits for the hero and the monsters | Later |
 | 7 | Settings screen: language, text speed, which dice to show, sound | Later |
 | 8 | Remove classes: pick a skill on each level up | Later |
@@ -116,7 +117,10 @@ takes you back to that room, and if you lose it recovers all its HP. It is level
 - **Fleeing:** works on 11 or more.
 - **Camp:** each rest heals (and gives the mage MP), but the ambush risk grows every time.
 - **Losing:** you wake up at your last camp, healed, with half your gold.
-- **Shop:** potions, and weapons better than yours. Hunter, rogue and mage also have their own.
+- **Shop:** potions, and weapons better than the best one you own. Hunter, rogue and mage also have their own.
+- **Weapons:** a weapon you buy goes to your bag and the game asks if you want to equip it. You can change weapon from the
+  inventory, walking or in camp, but not in battle. The shop buys the ones in your bag for half their price, as in D&D
+  (sword and starter weapons 20, axe 40, war hammer 75). Losing a fight never costs you weapons.
 
 | Check | Best class | Level 1: best / rest | Level 10: best / rest |
 |---|---|---|---|
@@ -204,12 +208,13 @@ For whoever changes the code. Numbers live in `packages/engine/src/data/`.
 - Skills and spells have a `level`. `passive` skills (Indomitable) work by themselves and never show in the battle menu.
 - `skillError` and `spellError` say why a move can't be used. The engine rejects it and the UI hides skills with the same check.
 - Weapons can have `crit`, `defense` and `spellPower`. Goblins use `rusty_knife` so they don't get the dagger's DEF.
-- The shop offers weapons that cost more than yours, or the same if they are of your class.
+- The shop offers weapons that cost more than your best one, or the same if they are of your class. `weapon` is the equipped one and
+  `spareWeapons` the rest of the bag; `sellPrice` is null for weapons the shop doesn't want. New starter weapons need a value in `STARTER_WEAPON_VALUES`.
 - Every roll travels in its message with its thresholds, so the UI can explain it or hide it.
 
 **Saves**
 
-- Version 4: character, room, respawn room, used-up rooms (`searched`, empty in older saves) and log. Versions 1–3 and the Python save are converted.
+- Version 4: character, room, respawn room, used-up rooms (`searched`) and spare weapons (both empty in older saves) and log. Versions 1–3 and the Python save are converted.
 - Loading always lands outside battle. Known weapons load with their current numbers.
 
 **Web**

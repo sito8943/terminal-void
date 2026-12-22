@@ -19,6 +19,9 @@ export const messages: MessageTexts = {
   "error.inCamp": () => "You're camping. Break camp first.",
   "error.inEncounter": () => "Decide first: fight, or sneak past them.",
   "error.notCamping": () => "You need to set up camp first.",
+  "error.noSuchWeapon": () => "You don't have that weapon in your bag.",
+  "error.sellEquipped": () => "You can't sell the weapon you have equipped.",
+  "error.notSellable": () => "The shop doesn't want that weapon.",
   "error.notForSale": () => "The shop doesn't sell that to you.",
   "error.notEnoughGold": ({ price }) => `Not enough gold. You need ${price} gold.`,
   "error.noExit": () => "You can't walk there from here.",
@@ -156,5 +159,7 @@ export const messages: MessageTexts = {
   "inventory.hpFull": () => "Your HP is already full.",
   "inventory.used": ({ item, hp, dice: d, diceRoll }, show) =>
     `${lead(show.healing && rolled(d, diceRoll))}You used ${item} and recovered ${hp} HP.`,
+  "inventory.equipped": ({ weapon, old }) => `You equip ${weapon}. ${old} goes to your bag.`,
+  "shop.sold": ({ item, price }) => `You sold ${item} for ${price} gold.`,
   "shop.bought": ({ item, price }) => `You bought ${item} for ${price} gold.`,
 };

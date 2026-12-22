@@ -43,6 +43,7 @@ export function createCharacter(name: string, classKey: ClassKey): Character {
     name,
     stats,
     weapon: createWeapon(STARTER_WEAPONS[classKey]),
+    spareWeapons: [],
     inventory: Array.from({ length: STARTER_POTIONS }, () => createItem("potion")),
     level: 1,
     hp: maxHp(stats, 1),

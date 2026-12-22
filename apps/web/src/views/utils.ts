@@ -1,8 +1,8 @@
 import {
-  checkChance, chestHurtMax, featureHere, formatDice, isCaster, spellDice,
+  checkChance, chestHurtMax, diceAverage, featureHere, formatDice, isCaster, spellDice,
   type Action, type Character, type CheckKey, type GameState, type ShopOffer, type SpellKey, type Weapon,
 } from "@terminal-void/engine";
-import type { Locale } from "../lang";
+import { resolveName, type Locale } from "../lang";
 import { SCREENS, type Screen } from "../lib/screens";
 import type { Option, ScreenView } from "./types";
 
@@ -43,6 +43,13 @@ export const weaponStats = (t: Locale, w: Weapon): string =>
   [formatDice(w.damage), w.crit && t.ui.sheet.critFrom(w.crit), w.defense && t.ui.sheet.extraDef(w.defense), w.spellPower && t.ui.sheet.extraSpell(w.spellPower)]
     .filter(Boolean)
     .join(", ");
+
+/** "Axe (1d10+2)". */
+export const weaponLabel = (t: Locale, w: Weapon): string => `${resolveName(t, { ref: "weapon", id: w.id })} (${weaponStats(t, w)})`;
+
+/** Average damage of a weapon next to the equipped one's. */
+export const compareWeapon = (t: Locale, c: Character, w: Weapon): string =>
+  t.ui.sheet.compareDamage(diceAverage(w.damage), diceAverage(c.weapon.damage));
 
 /** [name, detail] of a shop offer in the given locale. */
 export function offerText(t: Locale, o: ShopOffer): [string, string] {

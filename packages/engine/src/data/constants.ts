@@ -228,7 +228,7 @@ export const BOSS_SUMMON_LEVEL = 1;
 export const BOSS_SUMMON_HP = 0.45;
 
 // --- Shop ---
-// The shop only offers weapons that cost more than the one the player has (starter weapons may have no price),
+// The shop only offers weapons that cost more than the best one the player owns (starter weapons may have no price),
 // or the same for a weapon of their own class.
 
 export const SHOP_ITEMS: Partial<Record<ItemKey, number>> = { potion: 15 };
@@ -245,6 +245,12 @@ export const SHOP_WEAPONS: Partial<Record<WeaponKey, { price: number; class?: Cl
   ember_staff: { price: 80, class: "mage" },
   void_staff: { price: 150, class: "mage" },
 };
+
+/** The shop buys weapons back for this share of their price (rounded down), the D&D rule. */
+export const SELL_SHARE = 0.5;
+
+/** What starter weapons the shop never offers are worth when selling them: the same as the sword. */
+export const STARTER_WEAPON_VALUES: Partial<Record<WeaponKey, number>> = { bow: 40, dagger: 40, staff: 40 };
 
 // --- Dice 🎲 (roadmap step 1) ---
 

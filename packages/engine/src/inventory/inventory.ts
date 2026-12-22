@@ -18,3 +18,12 @@ export function useItem(state: GameState, c: Character, index: number, rng: Rng)
   const params = { item: ref("item", item.id), hp: character.hp - c.hp, dice, diceRoll: hpRoll };
   return { state: { ...state, character }, messages: [msg("inventory.used", params, "good")] };
 }
+
+/** Equips a weapon from the bag; the one in hand goes to the bag. */
+export function equip(state: GameState, c: Character, id: string): StepResult {
+  const weapon = c.spareWeapons.find((w) => w.id === id);
+  if (!weapon) return fail(state, line("error.noSuchWeapon", "error"));
+  const spareWeapons = [...c.spareWeapons.filter((w) => w !== weapon), c.weapon];
+  const params = { weapon: ref("weapon", id), old: ref("weapon", c.weapon.id) };
+  return { state: { ...state, character: { ...c, weapon, spareWeapons } }, messages: [msg("inventory.equipped", params, "good")] };
+}

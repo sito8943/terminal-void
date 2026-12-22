@@ -2,9 +2,9 @@ import { createItem, createWeapon } from "../character";
 import { fail, line, msg, ref } from "../messages";
 import type { StepResult } from "../step/types";
 import type { Character, GameState } from "../types";
-import { shopOffers } from "./utils";
+import { sellPrice, shopOffers } from "./utils";
 
-/** Pays and gives the item (to the bag) or the weapon (equipped). Only current offers can be bought. */
+/** Pays and puts the item or the weapon in the bag. Only current offers can be bought. */
 export function buy(state: GameState, c: Character, kind: "item" | "weapon", key: string): StepResult {
   const offer = shopOffers(c).find((o) => o.kind === kind && o.key === key);
   if (!offer) return fail(state, line("error.notForSale", "error"));
@@ -14,10 +14,22 @@ export function buy(state: GameState, c: Character, kind: "item" | "weapon", key
   const character =
     offer.kind === "item"
       ? { ...paid, inventory: [...paid.inventory, createItem(offer.key)] }
-      : { ...paid, weapon: createWeapon(offer.key) };
+      : { ...paid, spareWeapons: [...paid.spareWeapons, createWeapon(offer.key)] };
 
   return {
     state: { ...state, character },
     messages: [msg("shop.bought", { item: ref(offer.kind, offer.key), price: offer.price }, "good")],
   };
+}
+
+/** Sells a weapon from the bag. The equipped one isn't for sale. */
+export function sell(state: GameState, c: Character, id: string): StepResult {
+  if (id === c.weapon.id) return fail(state, line("error.sellEquipped", "error"));
+  const weapon = c.spareWeapons.find((w) => w.id === id);
+  if (!weapon) return fail(state, line("error.noSuchWeapon", "error"));
+  const price = sellPrice(weapon);
+  if (price === null) return fail(state, line("error.notSellable", "error"));
+
+  const character = { ...c, gold: c.gold + price, spareWeapons: c.spareWeapons.filter((w) => w !== weapon) };
+  return { state: { ...state, character }, messages: [msg("shop.sold", { item: ref("weapon", id), price }, "good")] };
 }
