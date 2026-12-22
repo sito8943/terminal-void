@@ -9,6 +9,7 @@ import {
   WEAPONS,
   type ClassKey,
   type EnemyKey,
+  type EnemyTemplate,
 } from "../data";
 import { line, msg } from "../messages/utils";
 import { NAME_MIN_LENGTH, NAME_PATTERN } from "./constants";
@@ -54,7 +55,7 @@ export function createCharacter(name: string, classKey: ClassKey): Character {
 
 /** `hpShare`: part of its normal HP (enemies in a group have less). */
 export function createEnemy(key: EnemyKey, level = 1, hpShare = 1): Enemy {
-  const t = ENEMIES[key];
+  const t: EnemyTemplate = ENEMIES[key];
   const stats: ClassStats = { ...t.stats, hp: Math.round(t.stats.hp * hpShare), hpMultiplier: t.stats.hpMultiplier * hpShare };
   return {
     id: key,
@@ -64,6 +65,7 @@ export function createEnemy(key: EnemyKey, level = 1, hpShare = 1): Enemy {
     hp: maxHp(stats, level),
     xpReward: t.xpReward + Math.floor(xpToNextLevel(level) / 3),
     goldReward: t.goldReward,
+    ...(t.regenerates && { regenerates: t.regenerates }),
   };
 }
 

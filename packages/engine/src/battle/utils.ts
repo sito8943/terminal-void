@@ -195,8 +195,20 @@ export function enemyStrike(turn: Turn, index: number, rng: Rng): Turn {
   return say({ ...turn, character: r.target }, r.message);
 }
 
-/** The enemy at `index` takes its turn: sleeps on or attacks. */
-function enemyTurn(turn: Turn, index: number, rng: Rng): Turn {
+/** Enemies that regenerate recover some HP before acting. */
+function regenerate(turn: Turn, index: number): Turn {
+  const enemy = turn.enemies[index];
+  if (!enemy?.regenerates) return turn;
+  const healed = heal(enemy, Math.round(maxHp(enemy.stats, enemy.level) * enemy.regenerates));
+  const hp = healed.hp - enemy.hp;
+  if (hp <= 0) return turn;
+  const enemies = turn.enemies.map((e, i) => (i === index ? healed : e));
+  return say({ ...turn, enemies }, msg("battle.regenerates", { enemy: nameOf(enemy), hp }, "warn"));
+}
+
+/** The enemy at `index` takes its turn: regenerates, then sleeps on or attacks. */
+function enemyTurn(before: Turn, index: number, rng: Rng): Turn {
+  const turn = regenerate(before, index);
   const enemy = turn.enemies[index];
   const left = turn.effects.asleep[index] ?? 0;
   if (!enemy || left <= 0) return enemyStrike(turn, index, rng);

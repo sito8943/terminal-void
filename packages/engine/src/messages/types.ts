@@ -115,6 +115,7 @@ export interface MessageParams {
   /** The enemy skips its turn. */
   "battle.asleep": { enemy: Name };
   "battle.wakes": { enemy: Name };
+  "battle.regenerates": { enemy: Name; hp: number };
   "battle.spell.learned": { spell: Name };
   /** Announces a skill whose strikes follow. */
   "battle.skill.use": { hero: string; skill: Name };

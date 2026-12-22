@@ -1,7 +1,7 @@
 import type { ContentTexts } from "../types";
 
 export const content: ContentTexts = {
-  enemies: { slime: "Slime", goblin: "Goblin", wolf: "Wolf", orc: "Orc" },
+  enemies: { slime: "Slime", goblin: "Goblin", wolf: "Wolf", orc: "Orc", skeleton: "Skeleton", ghoul: "Ghoul", ogre: "Ogre", troll: "Troll" },
   weapons: {
     unarmed: "Unarmed",
     dagger: "Dagger",
@@ -11,6 +11,8 @@ export const content: ContentTexts = {
     axe: "Axe",
     war_hammer: "War Hammer",
     rusty_knife: "Rusty Knife",
+    claws: "Claws",
+    greatclub: "Greatclub",
     longbow: "Longbow",
     crossbow: "Crossbow",
     twin_daggers: "Twin Daggers",
@@ -37,12 +39,14 @@ export const content: ContentTexts = {
   },
   items: { potion: { name: "Potion", description: "Restores 4d6+16 HP." } },
   classes: { warrior: "Warrior", hunter: "Hunter", rogue: "Rogue", mage: "Mage" },
-  areas: { boot_sector: "Boot Sector", deep_net: "Deep Net" },
+  areas: { boot_sector: "Boot Sector", deep_net: "Deep Net", kernel_abyss: "Kernel Abyss" },
   scenarios: {
     cold_start: "Cold Start",
     memory_banks: "Memory Banks",
     dead_links: "Dead Links",
     null_cathedral: "Null Cathedral",
+    ring_zero: "Ring Zero",
+    panic_pits: "Panic Pits",
   },
   rooms: {
     edge_of_void: {
@@ -74,6 +78,30 @@ export const content: ContentTexts = {
     root_altar: {
       name: "Root Altar",
       description: "A single prompt glows in the dark: #. Whoever stands here can do anything.",
+    },
+    syscall_gate: {
+      name: "Syscall Gate",
+      description: "The altar opens onto a black stair. Below, nothing asks for permission. Weak heroes should turn back.",
+    },
+    interrupt_hall: {
+      name: "Interrupt Hall",
+      description: "Bells ring without pattern. Each one means something, somewhere, had to stop.",
+    },
+    scheduler_wheel: {
+      name: "Scheduler Wheel",
+      description: "A huge wheel grants everyone a slice of time. Yours is getting shorter.",
+    },
+    zombie_pens: {
+      name: "Zombie Pens",
+      description: "Finished processes wait behind bars for a parent that never comes.",
+    },
+    core_dump: {
+      name: "Core Dump",
+      description: "Everything that ever crashed was thrown here. The pile is still warm.",
+    },
+    panic_throne: {
+      name: "Panic Throne",
+      description: "An empty throne, and one line carved above it: not syncing.",
     },
   },
 };

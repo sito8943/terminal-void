@@ -121,6 +121,8 @@ export interface Enemy {
   hp: number;
   xpReward: number;
   goldReward: number;
+  /** Share of its max HP it recovers at the start of each of its turns (trolls). */
+  regenerates?: number;
 }
 
 /**

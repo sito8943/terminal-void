@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { applyItem, createCharacter, createEnemy, gainXp, heal, rollDamage, takeDamage, validateName } from ".";
 import { d, flatPotion, seq } from "../test/helpers";
-import { ENEMY_KEYS } from "../data";
+import { AREAS, ENEMY_KEYS, type EnemyKey } from "../data";
 import { attackPower, defensePower, maxHp, maxMp } from "../stats";
 import type { Character } from "../types";
 
@@ -47,10 +47,11 @@ describe("createCharacter", () => {
 });
 
 describe("createEnemy", () => {
-  it("gains +1 ATK and no DEF per level", () => {
+  it("gains +1 ATK per level (+2 in the Kernel Abyss) and no DEF", () => {
+    const abyss: readonly EnemyKey[] = AREAS.kernel_abyss.enemies;
     for (const key of ENEMY_KEYS) {
       const { stats } = createEnemy(key);
-      expect(attackPower(stats, 10), key).toBe(stats.atk + 9);
+      expect(attackPower(stats, 10), key).toBe(stats.atk + 9 * (abyss.includes(key) ? 2 : 1));
       expect(defensePower(stats, 10), key).toBe(stats.defense);
     }
   });
