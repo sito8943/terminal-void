@@ -7,6 +7,8 @@ export type Action =
   | { type: "move"; to: RoomKey }
   | { type: "fight" }
   | { type: "sneak" }
+  | { type: "force" }
+  | { type: "decipher" }
   | { type: "makeCamp" }
   | { type: "rest" }
   | { type: "breakCamp" }

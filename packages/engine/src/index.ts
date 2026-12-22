@@ -10,6 +10,7 @@ export * from "./character";
 export * from "./game";
 export * from "./world";
 export * from "./checks";
+export * from "./features";
 export * from "./explore";
 export * from "./camp";
 export * from "./shop";

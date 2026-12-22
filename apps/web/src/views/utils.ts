@@ -1,4 +1,7 @@
-import { formatDice, spellDice, type Action, type Character, type ShopOffer, type SpellKey, type Weapon } from "@terminal-void/engine";
+import {
+  checkChance, chestHurtMax, featureHere, formatDice, isCaster, spellDice,
+  type Action, type Character, type CheckKey, type GameState, type ShopOffer, type SpellKey, type Weapon,
+} from "@terminal-void/engine";
 import type { Locale } from "../lang";
 import { SCREENS, type Screen } from "../lib/screens";
 import type { Option, ScreenView } from "./types";
@@ -53,6 +56,29 @@ export const tag = (text: string, ...labels: (string | false)[]): string => {
   const on = labels.filter(Boolean).join(", ");
   return on ? `${text}   (${on})` : text;
 };
+
+/** Chance of a skill check, in whole percent. */
+export const checkPercent = (c: Character, key: CheckKey): number => Math.round(checkChance(c, key) * 100);
+
+/** The room's chest or inscription, if it is still there: a line for the description and its option. */
+export function featureText(t: Locale, game: GameState): { line: string; option: Option } | null {
+  const c = game.character;
+  const { lines, options } = t.ui;
+  switch (c && featureHere(game)) {
+    case "chest":
+      return c && {
+        line: lines.chestHere,
+        option: { label: options.force, detail: lines.forceDetail(checkPercent(c, "force"), chestHurtMax(c)), effect: { kind: "action", action: { type: "force" } } },
+      };
+    case "inscription":
+      return c && {
+        line: lines.inscriptionHere,
+        option: { label: options.decipher, detail: lines.decipherDetail(checkPercent(c, "decipher"), isCaster(c)), effect: { kind: "action", action: { type: "decipher" } } },
+      };
+    default:
+      return null;
+  }
+}
 
 /** A spell's effect in words, with this hero's dice. */
 export function spellDetail(t: Locale, c: Character, key: SpellKey): string {

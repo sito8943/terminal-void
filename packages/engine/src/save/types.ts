@@ -8,5 +8,7 @@ export interface SaveFile {
   character: Character;
   room: RoomKey;
   respawn: RoomKey;
+  /** Missing in saves made before chests and inscriptions. */
+  searched?: RoomKey[];
   log: Message[];
 }

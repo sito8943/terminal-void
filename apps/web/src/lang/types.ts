@@ -70,7 +70,7 @@ export interface UiTexts {
   >;
   options: Record<
     | "continueGame" | "startGame" | "newGame" | "confirmYes" | "confirmNo" | "back"
-    | "makeCamp" | "breakCamp" | "rest" | "character" | "inventory" | "shop" | "log" | "save" | "mainMenu" | "credits" | "attack" | "skills" | "spells" | "usePotion" | "flee" | "fight" | "sneak",
+    | "makeCamp" | "breakCamp" | "rest" | "character" | "inventory" | "shop" | "log" | "save" | "mainMenu" | "credits" | "attack" | "skills" | "spells" | "usePotion" | "flee" | "fight" | "sneak" | "force" | "decipher",
     string
   >;
   lines: {
@@ -94,6 +94,11 @@ export interface UiTexts {
     fightOrSneak: string;
     fightDetail: string;
     sneakDetail: (percent: number) => string;
+    /** What there is to try in a room, and what each try means. */
+    chestHere: string;
+    inscriptionHere: string;
+    forceDetail: (percent: number, hp: number) => string;
+    decipherDetail: (percent: number, mana: boolean) => string;
     /** "Hide (1 left)". */
     usesLeft: (skill: string, left: number) => string;
     /** Joins several names: "Goblin 1, Wolf and Orc". */

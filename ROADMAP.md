@@ -18,8 +18,8 @@ Last update: 2026-12-22.
 | 5.4 | More mage spells, learned by level | ✅ Done |
 | 5.5 | Third area with D&D monsters | ✅ Done |
 | 5.6.1 | Skill checks: sneak past enemies, spot an ambush. Fire stops Troll regeneration | ✅ Done |
-| **5.6.2** | **More checks: locked chests to force, old inscriptions to decipher** | ⏭️ **Next** |
-| 6 | ASCII portraits for the hero and the monsters | Later |
+| 5.6.2 | More checks: locked chests to force, old inscriptions to decipher | ✅ Done |
+| **6** | **ASCII portraits for the hero and the monsters** | ⏭️ **Next** |
 | 7 | Settings screen: language, text speed, which dice to show, sound | Later |
 | 8 | Remove classes: pick a skill on each level up | Later |
 | 9 | Online: meet other players in the same place | Later |
@@ -63,6 +63,8 @@ Each area has 2 scenarios with 3 rooms each. The way goes from one area to the n
 - **Walking:** each new room rolls a d20: 1 ambush, 2–13 enemies, 14–18 nothing, 19–20 treasure.
 - **Enemies ahead:** they haven't seen you, so you choose: fight, or sneak past (no fight, no XP or gold). If they hear you, they strike first.
 - **Ambush (walking or in camp):** you may spot it in time. If not, an enemy gets a free hit.
+- **Locked chests:** one per area. Forcing one gives 15–40 gold or a potion. Each failure costs HP, but never kills, and you can try again.
+- **Old inscriptions:** one per area, a single try. The mage recovers MP; the others get a third of the XP for the next level.
 - **Skill checks:** d20 + bonus, 13 or more works. The best class adds 6 and the rest 1; everyone gets +1 every 3 levels.
 - **Attacking:** d20: 1 misses, 20 is a critical hit (some weapons crit earlier). The target dodges with d20 + DEF ≥ 20.
 - **Fleeing:** works on 11 or more.
@@ -74,6 +76,8 @@ Each area has 2 scenarios with 3 rooms each. The way goes from one area to the n
 |---|---|---|---|
 | Sneak | Rogue | 70% / 45% | 85% / 60% |
 | Spot | Hunter | 70% / 45% | 85% / 60% |
+| Force | Warrior | 70% / 45% | 85% / 60% |
+| Decipher | Mage | 70% / 45% | 85% / 60% |
 
 ### Balance
 
@@ -104,6 +108,7 @@ For whoever changes the code. Numbers live in `packages/engine/src/data/`.
 - Battle phase: `{ enemies, heroFirst, effects }`. Fallen enemies stay in the list with 0 HP so positions don't move.
   `effects` holds what lasts in a fight: skill uses, hidden, marked, shielded, asleep, burned.
 - Encounter phase: `{ enemies }`, before a battle; only `fight` and `sneak` are allowed. Checks live in `checks/`, their numbers in `CHECKS`.
+- Chests and inscriptions: `feature` in `ROOMS`, rules in `features/`. Each works once per hero.
 - A failed sneak gives the free strike directly, with no Spot roll.
 - Initiative is rolled once per battle, one roll for the whole enemy group. A surprise gives one free strike.
 - Enemies in groups have less HP (`GROUP_HP`). Repeated types are numbered (Goblin 1, Goblin 2).
@@ -115,7 +120,7 @@ For whoever changes the code. Numbers live in `packages/engine/src/data/`.
 
 **Saves**
 
-- Version 4: character, room, respawn room and log. Versions 1–3 and the Python save are converted.
+- Version 4: character, room, respawn room, used-up rooms (`searched`, empty in older saves) and log. Versions 1–3 and the Python save are converted.
 - Loading always lands outside battle. Known weapons load with their current numbers.
 
 **Web**

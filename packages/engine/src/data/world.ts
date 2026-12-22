@@ -41,23 +41,23 @@ export const ROOMS: Record<RoomKey, RoomData> = {
   bios_hall: { scenario: "cold_start", exits: ["prompt_plaza", "stack_ruins"] },
   // Boot Sector · Memory Banks
   stack_ruins: { scenario: "memory_banks", exits: ["bios_hall", "heap_wastes"] },
-  heap_wastes: { scenario: "memory_banks", exits: ["stack_ruins", "cache_shrine"] },
-  cache_shrine: { scenario: "memory_banks", exits: ["heap_wastes", "broken_bridge"] },
+  heap_wastes: { scenario: "memory_banks", exits: ["stack_ruins", "cache_shrine"], feature: "chest" },
+  cache_shrine: { scenario: "memory_banks", exits: ["heap_wastes", "broken_bridge"], feature: "inscription" },
   // Deep Net · Dead Links
   broken_bridge: { scenario: "dead_links", exits: ["cache_shrine", "link_rot_marsh"] },
   link_rot_marsh: { scenario: "dead_links", exits: ["broken_bridge", "echo_server", "null_nave"] },
-  echo_server: { scenario: "dead_links", exits: ["link_rot_marsh"] },
+  echo_server: { scenario: "dead_links", exits: ["link_rot_marsh"], feature: "chest" },
   // Deep Net · Null Cathedral
   null_nave: { scenario: "null_cathedral", exits: ["link_rot_marsh", "daemon_crypt"] },
-  daemon_crypt: { scenario: "null_cathedral", exits: ["null_nave", "root_altar"] },
+  daemon_crypt: { scenario: "null_cathedral", exits: ["null_nave", "root_altar"], feature: "inscription" },
   root_altar: { scenario: "null_cathedral", exits: ["daemon_crypt", "syscall_gate"] },
   // Kernel Abyss · Ring Zero
   syscall_gate: { scenario: "ring_zero", exits: ["root_altar", "interrupt_hall"] },
   interrupt_hall: { scenario: "ring_zero", exits: ["syscall_gate", "scheduler_wheel", "zombie_pens"] },
-  scheduler_wheel: { scenario: "ring_zero", exits: ["interrupt_hall"] },
+  scheduler_wheel: { scenario: "ring_zero", exits: ["interrupt_hall"], feature: "chest" },
   // Kernel Abyss · Panic Pits
   zombie_pens: { scenario: "panic_pits", exits: ["interrupt_hall", "core_dump"] },
-  core_dump: { scenario: "panic_pits", exits: ["zombie_pens", "panic_throne"] },
+  core_dump: { scenario: "panic_pits", exits: ["zombie_pens", "panic_throne"], feature: "inscription" },
   panic_throne: { scenario: "panic_pits", exits: ["core_dump"] },
 };
 

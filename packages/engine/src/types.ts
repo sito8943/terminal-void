@@ -150,6 +150,8 @@ export interface GameState {
   room: RoomKey;
   /** Where the hero wakes up after a defeat: the last room where they made camp, else START_ROOM. */
   respawn: RoomKey;
+  /** Rooms whose chest or inscription is already used up. */
+  searched: RoomKey[];
   /** Battle log, oldest first, capped at LOG_LIMIT entries. */
   log: Message[];
 }
