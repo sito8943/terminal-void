@@ -18,7 +18,11 @@ export const content: ContentTexts = {
     ember_staff: "Bastón de ascuas",
     void_staff: "Bastón del vacío",
   },
-  spells: { firebolt: "Rayo de fuego", chain_lightning: "Cadena de rayos", mend: "Curar" },
+  spells: {
+    firebolt: { name: "Rayo de fuego", description: (dice) => `${dice} de daño a un enemigo; nunca falla` },
+    chain_lightning: { name: "Cadena de rayos", description: (dice) => `${dice} de daño a todos los enemigos; nunca falla` },
+    mend: { name: "Curar", description: (dice) => `recupera ${dice} PV` },
+  },
   skills: {
     second_wind: { name: "Segundo aliento", description: "recuperas algunos PV sin perder el turno" },
     action_surge: { name: "Oleada de acción", description: "atacas y golpeas otra vez con la mitad de daño" },

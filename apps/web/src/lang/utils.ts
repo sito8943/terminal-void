@@ -18,7 +18,7 @@ export function resolveName(t: Locale, name: Name): string {
     case "skill":
       return (t.content.skills as Record<string, { name: string }>)[name.id]?.name ?? name.id;
     case "spell":
-      return lookup(t.content.spells, name.id);
+      return (t.content.spells as Record<string, { name: string }>)[name.id]?.name ?? name.id;
     case "class":
       return lookup(t.content.classes, name.id);
     case "item":

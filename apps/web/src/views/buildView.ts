@@ -2,6 +2,7 @@ import type { GameState } from "@terminal-void/engine";
 import type { Locale } from "../lang";
 import { SCREENS, type Screen } from "../lib/screens";
 import type { DiceVisibility } from "../lib/settings";
+import { BATTLE_ROOT } from "./constants";
 import { battleView } from "./battleView";
 import { campView } from "./campView";
 import { characterView } from "./characterView";
@@ -14,12 +15,12 @@ import { menuView } from "./menuView";
 import { nameView } from "./nameView";
 import { shopView } from "./shopView";
 import { titleView } from "./titleView";
-import type { ScreenView } from "./types";
+import type { BattleMenu, ScreenView } from "./types";
 
 /** Current screen. Battle overrides everything while the engine is in the battle phase. */
-export function buildView(t: Locale, game: GameState, screen: Screen, show: DiceVisibility): ScreenView {
+export function buildView(t: Locale, game: GameState, screen: Screen, show: DiceVisibility, menu: BattleMenu = BATTLE_ROOT): ScreenView {
   const c = game.character;
-  if (c && game.phase.kind === "battle") return battleView(t, c, game.phase);
+  if (c && game.phase.kind === "battle") return battleView(t, c, game.phase, menu);
   // Camping replaces the game menu; character/inventory/log screens stay reachable from it.
   if (c && game.phase.kind === "camp" && (screen === SCREENS.menu || screen === SCREENS.shop)) {
     return campView(t, c, game.phase.turns);

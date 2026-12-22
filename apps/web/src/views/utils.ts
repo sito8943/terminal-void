@@ -1,7 +1,7 @@
 import { formatDice, type Action, type ShopOffer, type Weapon } from "@terminal-void/engine";
 import type { Locale } from "../lang";
 import { SCREENS } from "../lib/screens";
-import type { Option } from "./types";
+import type { Option, ScreenView } from "./types";
 
 /** Typed command → option: a number ("1") or the start of a label ("att" → Attack). */
 export function matchOption(options: Option[], input: string): Option | undefined {
@@ -10,6 +10,13 @@ export function matchOption(options: Option[], input: string): Option | undefine
   const n = Number(text);
   if (Number.isInteger(n)) return options[n - 1];
   return options.find((o) => o.label.toLowerCase().startsWith(text));
+}
+
+/** Typed text → listed option, or a shortcut by its label (numbers only pick listed options). */
+export function matchCommand(view: Pick<ScreenView, "options" | "shortcuts">, input: string): Option | undefined {
+  const listed = matchOption(view.options, input);
+  if (listed || !Number.isNaN(Number(input))) return listed;
+  return matchOption(view.shortcuts ?? [], input);
 }
 
 /** Shop offer → buy action (keeps the item/weapon key types narrow). */
@@ -40,3 +47,6 @@ export function offerText(t: Locale, o: ShopOffer): [string, string] {
     ? [t.content.items[o.key].name, t.content.items[o.key].description]
     : [t.content.weapons[o.key], t.ui.sheet.damage(weaponStats(t, o.weapon))];
 }
+
+/** "Goblin  HP 27/27   (marked)" — adds the label only when `on`. */
+export const tag = (text: string, on: boolean, label: string): string => (on ? `${text}   (${label})` : text);

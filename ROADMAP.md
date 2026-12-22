@@ -25,6 +25,7 @@ Moved out of CLAUDE.md to save tokens. Read when planning a step or checking wha
    5.1. Class weapons: hunters crit more often, rogues dodge more.
    5.2. Casters (MP finally used).
    5.3. Class skills for warrior, hunter and rogue (ideas from the D&D SRD 5.2.1, CC-BY-4.0).
+   5.3.5. Battle menus: pick the move, then the enemy.
    5.4. More mage spells from the SRD (Magic Missile, Burning Hands, Shield, Sleep).
    5.5. Skill checks: d20 rolls in rooms (sneak past, spot an ambush, force a door).
 6. ASCII portrait builder for the character; ASCII portraits for monsters.
@@ -93,6 +94,9 @@ Step 0 done (2026-11-19): Python game ported 1:1 (balance included).
   `skillError` decides what can be used (the UI hides the rest). SRD attribution, word for word: Credits screen + README.
   Simulated wins without → with skills (warrior/hunter/rogue): level 1 orc 56/53/50 → 68/69/65%, trio 26/24/18 → 50/47/38%;
   level 10 orc 96/89/85 → 99/97/94%, trio 85/69/69 → 94/93/79%.
+- Step 5.3.5 done (2026-12-22): battle menus (web only): Attack / Skills / Spells → which one (with a dim explanation) → which enemy, each
+  with Back; steps with nothing to choose are skipped. `BattleMenu` state lives in `GameProvider` and returns to the root after every
+  move. Whole typed commands ("attack goblin 2", "firebolt orc") still work through `ScreenView.shortcuts`.
 - Text styles: dice details marked in `lang/format` (`mark`/`lead`, private-use markers) and colored `text-dice`;
   narrative message keys (`lib/narrative.ts`) in italics; mechanics upright.
 - Web: `GameProvider` + `useGame`, `SaveManager` (localStorage), one view builder per screen in `views/`,

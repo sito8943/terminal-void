@@ -18,7 +18,11 @@ export const content: ContentTexts = {
     ember_staff: "Ember Staff",
     void_staff: "Void Staff",
   },
-  spells: { firebolt: "Firebolt", chain_lightning: "Chain Lightning", mend: "Mend" },
+  spells: {
+    firebolt: { name: "Firebolt", description: (dice) => `${dice} damage to one enemy; never misses` },
+    chain_lightning: { name: "Chain Lightning", description: (dice) => `${dice} damage to every enemy; never misses` },
+    mend: { name: "Mend", description: (dice) => `heals ${dice} HP` },
+  },
   skills: {
     second_wind: { name: "Second Wind", description: "recover some HP without losing your turn" },
     action_surge: { name: "Action Surge", description: "attack, then strike again at half damage" },

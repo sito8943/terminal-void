@@ -1,64 +1,119 @@
-import { isCaster, maxHp, maxMp, nameOf, skillError, SKILLS, skillsOf, skillUsesLeft, SPELLS, spellsOf, type BattlePhase, type Character } from "@terminal-void/engine";
+import {
+  formatDice, isCaster, maxHp, maxMp, nameOf, skillError, SKILLS, skillsOf, skillUsesLeft, spellDice, SPELLS, spellsOf,
+  type Action, type BattlePhase, type Character,
+} from "@terminal-void/engine";
 import { resolveName, type Locale } from "../lang";
-import type { Option, ScreenView } from "./types";
+import { BATTLE_ROOT } from "./constants";
+import type { BattleMenu, Option, ScreenView } from "./types";
+import { tag } from "./utils";
 
-/** One attack option per enemy standing (just "Attack" when there is only one), then the hero's spells and the skills that can be used now. */
-export function battleView(t: Locale, c: Character, battle: BattlePhase): ScreenView {
+/**
+ * Battle menus: what to do → which skill or spell → which enemy. Steps with nothing to choose are
+ * skipped (one enemy standing, moves that don't aim). The full moves also work typed, as shortcuts.
+ */
+export function battleView(t: Locale, c: Character, battle: BattlePhase, menu: BattleMenu = BATTLE_ROOT): ScreenView {
   const { enemies, heroFirst, effects } = battle;
   const standing = enemies
     .map((enemy, target) => ({ enemy, target, name: resolveName(t, nameOf(enemy)) }))
     .filter(({ enemy }) => enemy.hp > 0);
   const [only, ...others] = standing;
   const single = others.length === 0;
-  const { sheet, options } = t.ui;
+  const { sheet, options, lines } = t.ui;
 
-  const attacks: Option[] = standing.map(({ target, name }) => ({
-    label: single ? options.attack : t.ui.lines.attackTarget(name),
-    effect: { kind: "action", action: { type: "attack", target } },
-  }));
+  const act = (label: string, action: Action, echo?: string): Option => ({ label, echo, effect: { kind: "action", action } });
+  const open = (label: string, to: BattleMenu): Option => ({ label, effect: { kind: "battleMenu", menu: to } });
+  const enemyLine = ({ enemy, target, name }: (typeof standing)[number]) =>
+    tag(sheet.fighterHp(name, enemy.hp, maxHp(enemy.stats, enemy.level)), effects.marked === target, sheet.marked);
 
-  const spells: Option[] = spellsOf(c).flatMap((spell): Option[] => {
-    const { cost, target: aim } = SPELLS[spell];
-    const name = t.content.spells[spell];
-    if (aim !== "enemy") return [{ label: t.ui.lines.castSpell(name, cost), effect: { kind: "action", action: { type: "cast", spell } } }];
-    return standing.map(({ target, name: enemy }) => ({
-      label: t.ui.lines.castSpell(name, cost, single ? undefined : enemy),
-      effect: { kind: "action", action: { type: "cast", spell, target } },
-    }));
+  /** One option per enemy standing; `say` is the whole move ("Attack Goblin"). */
+  const aim = (say: (enemy: string) => string, action: (target: number) => Action): Option[] =>
+    standing.map((s) => act(enemyLine(s), action(s.target), say(s.name)));
+
+  const attackTargets = aim(lines.attackTarget, (target) => ({ type: "attack", target }));
+  const attack = single ? act(options.attack, { type: "attack" }) : open(options.attack, { kind: "attack" });
+
+  const spells = spellsOf(c).map((spell) => {
+    const { name, description } = t.content.spells[spell];
+    const { cost, target } = SPELLS[spell];
+    const label = sheet.spellCost(name, cost);
+    // Without enough MP it goes straight to the engine, which explains why not.
+    const aimed = target === "enemy" && !single && c.mp >= cost;
+    const option = aimed ? open(label, { kind: "spell", spell }) : act(label, { type: "cast", spell }, name);
+    return {
+      spell,
+      name,
+      option: { ...option, detail: description(formatDice(spellDice(c, spell))) },
+      targets: aimed ? aim((e) => lines.useOn(name, e), (to) => ({ type: "cast", spell, target: to })) : [],
+    };
   });
 
-  const skills: Option[] = skillsOf(c).flatMap((skill): Option[] => {
-    const name = t.content.skills[skill].name;
-    const left = skillUsesLeft(battle, skill);
-    const aimed = SKILLS[skill].target === "enemy";
-    const targets = aimed ? standing : standing.slice(0, 1);
-    return targets
-      .filter(({ target }) => skillError(c, battle, skill, target) === null)
-      .map(({ target, name: enemy }) => ({
-        label: t.ui.lines.useSkill(name, left, aimed && !single ? enemy : undefined),
-        effect: { kind: "action", action: aimed ? { type: "skill", skill, target } : { type: "skill", skill } },
-      }));
-  });
+  const skills = skillsOf(c)
+    .filter((skill) => only && skillError(c, battle, skill, only.target) === null)
+    .map((skill) => {
+      const { name, description } = t.content.skills[skill];
+      const label = lines.usesLeft(name, skillUsesLeft(battle, skill));
+      const aimed = SKILLS[skill].target === "enemy" && !single;
+      const option = aimed ? open(label, { kind: "skill", skill }) : act(label, { type: "skill", skill }, name);
+      return {
+        skill,
+        name,
+        option: { ...option, detail: description },
+        targets: aimed ? aim((e) => lines.useOn(name, e), (to) => ({ type: "skill", skill, target: to })) : [],
+      };
+    });
 
-  const tag = (text: string, on: boolean, label: string) => (on ? `${text}   (${label})` : text);
+  const back = (to: BattleMenu): Option => open(options.back, to);
+  const root = {
+    options: [
+      attack,
+      ...(skills.length > 0 ? [open(options.skills, { kind: "skills" })] : []),
+      ...(spells.length > 0 ? [open(options.spells, { kind: "spells" })] : []),
+      act(options.usePotion, { type: "usePotion" }),
+      act(options.flee, { type: "flee" }),
+    ],
+  };
+
+  const step = (): Pick<ScreenView, "question" | "options"> => {
+    switch (menu.kind) {
+      case "root":
+        return root;
+      case "attack":
+        return { question: lines.attackWho, options: [...attackTargets, back(BATTLE_ROOT)] };
+      case "skills":
+        return { question: lines.pickSkill, options: [...skills.map((s) => s.option), back(BATTLE_ROOT)] };
+      case "spells":
+        return { question: lines.pickSpell, options: [...spells.map((s) => s.option), back(BATTLE_ROOT)] };
+      case "skill": {
+        const picked = skills.find((s) => s.skill === menu.skill);
+        return picked ? { question: lines.useOnWho(picked.name), options: [...picked.targets, back({ kind: "skills" })] } : root;
+      }
+      case "spell": {
+        const picked = spells.find((s) => s.spell === menu.spell);
+        return picked ? { question: lines.useOnWho(picked.name), options: [...picked.targets, back({ kind: "spells" })] } : root;
+      }
+    }
+  };
+
+  // Typed shortcuts are matched by label, so the aimed moves use their full text ("Attack Goblin").
+  const typed = (o: Option): Option => ({ ...o, label: o.echo ?? o.label });
+  const moves = [...spells, ...skills];
+  const shortcuts = [
+    ...root.options,
+    ...moves.map((m) => m.option),
+    ...attackTargets.map(typed),
+    ...moves.flatMap((m) => m.targets.map(typed)),
+  ];
+
   const hero = sheet.fighterHp(c.name, c.hp, maxHp(c.stats, c.level));
-
   return {
     title: t.ui.titles.battle,
     tone: "bad",
     lines: [
       isCaster(c) ? `${hero}   ${sheet.mp(c.mp, maxMp(c.stats, c.level))}` : tag(hero, effects.hidden, sheet.hidden),
-      ...standing.map(({ enemy, target, name }) =>
-        tag(sheet.fighterHp(name, enemy.hp, maxHp(enemy.stats, enemy.level)), effects.marked === target, sheet.marked),
-      ),
+      ...standing.map(enemyLine),
       heroFirst ? sheet.actsFirst(c.name) : single && only ? sheet.actsFirst(only.name) : sheet.enemiesFirst,
     ],
-    options: [
-      ...attacks,
-      ...spells,
-      ...skills,
-      { label: options.usePotion, effect: { kind: "action", action: { type: "usePotion" } } },
-      { label: options.flee, effect: { kind: "action", action: { type: "flee" } } },
-    ],
+    ...step(),
+    shortcuts,
   };
 }

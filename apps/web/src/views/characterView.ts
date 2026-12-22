@@ -4,7 +4,7 @@ import { backOption, weaponStats } from "./utils";
 import type { ScreenView } from "./types";
 
 export function characterView(t: Locale, c: Character): ScreenView {
-  const spells = spellsOf(c).map((k) => t.ui.sheet.spell(t.content.spells[k], formatDice(spellDice(c, k)), SPELLS[k].cost));
+  const spells = spellsOf(c).map((k) => t.ui.sheet.spell(t.content.spells[k].name, formatDice(spellDice(c, k)), SPELLS[k].cost));
   return {
     title: t.ui.titles.character,
     tone: "info",

@@ -24,6 +24,7 @@ export function OptionList({ options, selected, onChoose, onHover }: OptionListP
               className={`block w-full cursor-pointer overflow-x-auto whitespace-pre py-1 text-left font-mono focus-visible:outline-none ${active ? "text-accent" : "text-fg"}`}
             >
               {active ? ">" : " "} [{i + 1}] {option.label}
+              {option.detail && <span className="block whitespace-pre-wrap pl-[6ch] text-dim">{option.detail}</span>}
             </button>
           </li>
         );
