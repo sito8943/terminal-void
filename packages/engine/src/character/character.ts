@@ -31,8 +31,8 @@ export function createItem(key: keyof typeof ITEMS): Item {
 }
 
 export function createWeapon(key: keyof typeof WEAPONS): Weapon {
-  const w = WEAPONS[key];
-  return { id: w.id, damage: { ...w.damage } };
+  const w: Weapon = WEAPONS[key];
+  return { ...w, damage: { ...w.damage } };
 }
 
 /** New level-1 character with full HP/MP, the class starter weapon and starter potions. */

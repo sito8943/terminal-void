@@ -6,9 +6,10 @@ import { never, withHero } from "../test/helpers";
 import type { Character } from "../types";
 
 describe("shop", () => {
-  it("only offers weapons better than the equipped one", () => {
+  it("only offers pricier weapons than the equipped one, for the hero's class", () => {
     const keys = (c: Character) => shopOffers(c).map((o) => o.key);
-    expect(keys(createCharacter("Sito", "hunter"))).toEqual(["potion", "sword", "axe", "war_hammer"]);
+    expect(keys(createCharacter("Sito", "hunter"))).toEqual(["potion", "sword", "axe", "war_hammer", "longbow", "crossbow"]);
+    expect(keys(createCharacter("Sito", "rogue"))).toEqual(["potion", "sword", "axe", "war_hammer", "twin_daggers", "shadow_blade"]);
     expect(keys(createCharacter("Sito", "warrior"))).toEqual(["potion", "axe", "war_hammer"]);
   });
 
@@ -29,6 +30,11 @@ describe("shop", () => {
     const r = step(s0, { type: "buy", kind: "item", key: "potion" }, never);
     expect(r.state).toBe(s0);
     expect(r.messages[0]).toMatchObject({ key: "error.notEnoughGold", params: { price: 15 } });
+  });
+
+  it("refuses weapons of another class", () => {
+    const s0 = withHero({ gold: 999 });
+    expect(step(s0, { type: "buy", kind: "weapon", key: "shadow_blade" }, never).state).toBe(s0);
   });
 
   it("refuses weapons that are not an upgrade", () => {

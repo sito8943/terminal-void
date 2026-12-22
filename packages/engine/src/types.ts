@@ -30,6 +30,10 @@ export interface Weapon {
   id: string;
   /** Rolled on every hit and added to attack power. */
   damage: Dice;
+  /** Lowest attack d20 that is a critical hit (default: CRIT_ROLL). */
+  crit?: number;
+  /** Extra DEF while wielding it. */
+  defense?: number;
 }
 
 export interface Item {

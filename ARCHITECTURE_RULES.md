@@ -124,7 +124,7 @@ FeatureName/
 - Dice details: messages carry every roll and its thresholds; the web decides what to show via
   `settings.dice` (per category). A message that is only a roll renders "" when hidden and is skipped.
 - Current languages: `en`, `es`. Active language comes from `LocaleProvider` (browser language for now;
-  selector in roadmap step 8).
+  selector in roadmap step 7).
 
 ## 11) Implementation discipline
 

@@ -39,7 +39,7 @@ describe("createCharacter", () => {
   it("starts with full HP, starter weapon and 2 potions", () => {
     const c = createCharacter("Sito", "hunter");
     expect(c.hp).toBe(80);
-    expect(c.weapon).toEqual({ id: "bow", damage: { count: 1, sides: 6, bonus: 1 } });
+    expect(c.weapon).toEqual({ id: "bow", damage: { count: 1, sides: 8, bonus: 2 }, crit: 17 });
     expect(c.inventory).toHaveLength(2);
     expect(c.level).toBe(1);
     expect(c.gold).toBe(0);
@@ -94,13 +94,13 @@ describe("gainXp", () => {
 
 describe("damage and heal", () => {
   it("damage = attack power + weapon dice", () => {
-    const hunter = createCharacter("Sito", "hunter"); // ATK 11, bow 1d6+1
-    expect(rollDamage(hunter, seq(0))).toEqual({ damage: 11 + 2, weaponRoll: 2 });
-    expect(rollDamage(hunter, seq(0.99))).toEqual({ damage: 11 + 7, weaponRoll: 7 });
+    const hunter = createCharacter("Sito", "hunter"); // ATK 11, bow 1d8+2
+    expect(rollDamage(hunter, seq(0))).toEqual({ damage: 11 + 3, weaponRoll: 3 });
+    expect(rollDamage(hunter, seq(0.99))).toEqual({ damage: 11 + 10, weaponRoll: 10 });
   });
 
   it("critical doubles the weapon roll, not attack power", () => {
-    expect(rollDamage(createCharacter("Sito", "hunter"), seq(0.99), 2)).toEqual({ damage: 11 + 14, weaponRoll: 14 });
+    expect(rollDamage(createCharacter("Sito", "hunter"), seq(0.99), 2)).toEqual({ damage: 11 + 20, weaponRoll: 20 });
   });
 
   it("potions roll their dice and never overheal", () => {

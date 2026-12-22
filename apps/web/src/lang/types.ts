@@ -102,6 +102,9 @@ export interface UiTexts {
     classOption: (name: string, hp: number, atk: number, def: number, weapon: string) => string;
     shopOption: (name: string, detail: string, price: number) => string;
     damage: (dice: string) => string;
+    /** Weapon bonuses: lowest d20 that crits, extra DEF. */
+    critFrom: (roll: number) => string;
+    extraDef: (def: number) => string;
   };
   prompt: Record<"name" | "command" | "nameLabel" | "commandLabel", string>;
 }

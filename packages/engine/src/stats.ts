@@ -1,7 +1,7 @@
 // Stat formulas that depend on class and level (port of utils/stats.py).
 // Math.trunc mirrors Python's int() on the multiplier products.
 
-import type { ClassStats } from "./types";
+import type { Character, ClassStats, Enemy } from "./types";
 
 export const xpToNextLevel = (level: number): number => 50 * level;
 
@@ -16,3 +16,6 @@ export const attackPower = (s: ClassStats, level: number): number =>
 
 export const defensePower = (s: ClassStats, level: number): number =>
   s.defense + Math.trunc(1 * s.defenseMultiplier) * (level - 1);
+
+/** DEF of a fighter: class and level, plus what the weapon adds. */
+export const totalDefense = (f: Character | Enemy): number => defensePower(f.stats, f.level) + (f.weapon.defense ?? 0);

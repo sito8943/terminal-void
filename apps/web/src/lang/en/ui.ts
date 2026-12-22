@@ -65,8 +65,10 @@ export const ui: UiTexts = {
     ambushRisk: (percent) => `Ambush risk next rest: ${percent}%`,
     classOption: (name, hp, atk, def, weapon) =>
       `${name.padEnd(8)} HP ${String(hp).padEnd(4)} ATK ${String(atk).padEnd(3)} DEF ${String(def).padEnd(2)} ${weapon}`,
-    shopOption: (name, detail, price) => `${name.padEnd(11)} ${detail.padEnd(16)} ${price} g`,
+    shopOption: (name, detail, price) => `${name.padEnd(12)} ${detail.padEnd(24)} ${price} g`,
     damage: (dice) => `Damage ${dice}`,
+    critFrom: (roll) => `crit ${roll}+`,
+    extraDef: (def) => `+${def} DEF`,
   },
   prompt: {
     name: "Your name",

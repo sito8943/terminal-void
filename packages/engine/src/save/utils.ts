@@ -40,11 +40,14 @@ function parseAmount(v: unknown, current: Dice | undefined): Dice | null {
   return parseDice(v);
 }
 
+/** Known weapons load as they are now (dice, crit, DEF), so older saves get balance changes too. */
 export function parseWeapon(v: unknown): Weapon | null {
   if (!isObject(v)) return null;
   const id = idOf(v);
-  const damage = parseAmount(v.damage, (WEAPONS as Record<string, Weapon>)[id ?? ""]?.damage);
-  return id && damage ? { id, damage } : null;
+  const known = (WEAPONS as Record<string, Weapon>)[id ?? ""];
+  const damage = parseAmount(v.damage, known?.damage);
+  if (!id || !damage) return null;
+  return known ? { ...known, damage: { ...known.damage } } : { id, damage };
 }
 
 export function parseItem(v: unknown): Item | null {

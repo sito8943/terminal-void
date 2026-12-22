@@ -1,4 +1,4 @@
-import { formatDice, type Action, type ShopOffer } from "@terminal-void/engine";
+import { formatDice, type Action, type ShopOffer, type Weapon } from "@terminal-void/engine";
 import type { Locale } from "../lang";
 import { SCREENS } from "../lib/screens";
 import type { Option } from "./types";
@@ -28,9 +28,15 @@ export function itemLabel(t: Locale, id: string): string {
   return item ? `${item.name}  (${item.description})` : id;
 }
 
+/** "1d8+2, crit 17+" — damage dice plus the weapon's bonuses, if any. */
+export const weaponStats = (t: Locale, w: Weapon): string =>
+  [formatDice(w.damage), w.crit && t.ui.sheet.critFrom(w.crit), w.defense && t.ui.sheet.extraDef(w.defense)]
+    .filter(Boolean)
+    .join(", ");
+
 /** [name, detail] of a shop offer in the given locale. */
 export function offerText(t: Locale, o: ShopOffer): [string, string] {
   return o.kind === "item"
     ? [t.content.items[o.key].name, t.content.items[o.key].description]
-    : [t.content.weapons[o.key], t.ui.sheet.damage(formatDice(o.damage))];
+    : [t.content.weapons[o.key], t.ui.sheet.damage(weaponStats(t, o.weapon))];
 }

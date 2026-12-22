@@ -9,7 +9,7 @@ export const dice: DiceTexts = {
   initiative: ({ hero, heroRoll, enemy, enemyRoll }) =>
     `🎲 Initiative: ${hero} ${heroRoll} vs ${enemy} ${enemyRoll} (ties go to ${hero})`,
   attack: ({ roll, fumble, crit }) =>
-    known(roll, fumble, crit) ? `🎲 ${roll} (miss on ${fumble}, crit on ${crit})` : known(roll) ? `🎲 ${roll}` : "",
+    known(roll, fumble, crit) ? `🎲 ${roll} (miss on ${fumble}, crit on ${range(crit, 20)})` : known(roll) ? `🎲 ${roll}` : "",
   dodge: ({ dodgeRoll, defense, dodgeTarget }) =>
     known(dodgeRoll, defense, dodgeTarget)
       ? `dodge 🎲 ${dodgeRoll} + DEF ${defense} = ${dodgeRoll + defense} (needs ${dodgeTarget})`

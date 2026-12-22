@@ -21,11 +21,13 @@ Moved out of CLAUDE.md to save tokens. Read when planning a step or checking wha
    4.0. Area enemy pools: each area has its own enemies.
    4.0.5. Enemy balance: beatable orc, levelling up helps the hero.
    4.1. Groups: several enemies per battle, mixed types from the area's pool, pick a target.
-5. Remove classes: pick a skill on level up, build your own character.
-6. More weapons. Casters (MP finally used).
-7. ASCII portrait builder for the character; ASCII portraits for monsters.
-8. Settings screen: language (i18n en/es in place), text speed incl. instant (slow print in place, `CHAR_DELAY_MS`), dice detail toggles
+5. More weapons and casters.
+   5.1. Class weapons: hunters crit more often, rogues dodge more.
+   5.2. Casters (MP finally used).
+6. ASCII portrait builder for the character; ASCII portraits for monsters.
+7. Settings screen: language (i18n en/es in place), text speed incl. instant (slow print in place, `CHAR_DELAY_MS`), dice detail toggles
    per category (`SettingsProvider.setDiceVisible` in place). UI sound (consider `sito-sound-provider` in `../sito-sound-provider`).
+8. Remove classes: pick a skill on level up, build your own character.
 9. Online mode: players in the same scenario can meet.
 10. Android: wrap web build (PWA or WebView like the midterm APK).
 
@@ -72,6 +74,11 @@ Step 0 done (2026-11-19): Python game ported 1:1 (balance included).
   each enemy has less HP in a group (`GROUP_HP`: pair 45%, trio 25%). One initiative and one flee roll for the group, every
   enemy standing strikes each round, a surprise gives only one free strike, rewards add up. Repeated types are numbered
   (`Ref.number`). Simulated trio wins in Deep Net (warrior/hunter/rogue): level 1 28/13/10%, level 10 83/54/42%.
+- Step 5.1 done (2026-12-22): weapons can have `crit` (lowest d20 that crits) and `defense` (extra DEF). Hunter: bow 1d8+2,
+  longbow 2d6+4 (crit 17+), crossbow 2d10+6 (crit 16+). Rogue: dagger +4 DEF, twin daggers 2d4+2 +5, shadow blade 2d6+3 +6.
+  `SHOP_WEAPONS` has price + optional `class`; the shop offers what costs more than the equipped weapon. Goblins use
+  `rusty_knife` (old dagger). Known weapons load with their current stats (no save bump). Simulated wins, 2 potions
+  (warrior/hunter/rogue): level 1 orc 55/53/49%, trio 25/23/19%; level 10 with the best weapon, orc 96/89/85%, trio 84/70/70%.
 - Text styles: dice details marked in `lang/format` (`mark`/`lead`, private-use markers) and colored `text-dice`;
   narrative message keys (`lib/narrative.ts`) in italics; mechanics upright.
 - Web: `GameProvider` + `useGame`, `SaveManager` (localStorage), one view builder per screen in `views/`,
