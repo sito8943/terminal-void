@@ -75,6 +75,10 @@ export const ui: UiTexts = {
 
 export const feedback: FeedbackTexts = {
   loaded: ({ name }) => `Partida cargada: tu personaje es ${name}`,
+  corruptSave: ({ backedUp }) =>
+    backedUp
+      ? "No se pudo leer tu partida guardada. Hay una copia en este navegador; puedes empezar una nueva."
+      : "No se pudo leer ni copiar tu partida guardada. Si guardas una nueva, la reemplazará.",
   saved: () => "Partida guardada.",
   saveFailed: () => "No se pudo guardar (almacenamiento no disponible).",
   invalidChoice: () => "Opción no válida.",

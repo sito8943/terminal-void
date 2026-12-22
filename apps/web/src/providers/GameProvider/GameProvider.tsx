@@ -7,7 +7,7 @@ import { useLocale } from "../LocaleProvider";
 import { useSettings } from "../SettingsProvider";
 import { GameContext } from "./GameContext";
 import type { GameContextValue, HistoryEntry, HistoryLine } from "./types";
-import { appendHistory, echo, engineLine, feedbackLine, randomSeed } from "./utils";
+import { appendHistory, echo, engineLine, feedbackLine, loadFeedback, randomSeed } from "./utils";
 
 /** Owns the game session: engine state, RNG, UI screen, history and saving. */
 export function GameProvider({ children }: { children: ReactNode }) {
@@ -15,12 +15,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const { settings } = useSettings();
   const [saveManager] = useState(() => new SaveManager());
   const [rng] = useState(() => createRng(randomSeed()));
-  const [game, setGame] = useState<GameState>(() => saveManager.load() ?? createGame());
+  const [loaded] = useState(() => saveManager.load());
+  const [game, setGame] = useState<GameState>(() => (loaded.status === "ok" ? loaded.state : createGame()));
   const [screen, setScreen] = useState<Screen>(SCREENS.title);
   const [draftName, setDraftName] = useState("");
-  const [history, setHistory] = useState<HistoryLine[]>(() =>
-    appendHistory([], game.character ? [feedbackLine("loaded", { name: game.character.name }, "good")] : []),
-  );
+  const [history, setHistory] = useState<HistoryLine[]>(() => appendHistory([], loadFeedback(loaded)));
 
   const view = buildView(t, game, screen, settings.dice);
   const print = (...entries: HistoryEntry[]) => setHistory((h) => appendHistory(h, entries));

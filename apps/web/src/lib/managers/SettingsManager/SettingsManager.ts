@@ -15,7 +15,8 @@ export class SettingsManager {
   load(): Settings {
     try {
       return parseSettings(this.storage?.getItem(this.key));
-    } catch {
+    } catch (error) {
+      console.warn("Could not read the settings", error);
       return parseSettings(null);
     }
   }
@@ -23,8 +24,9 @@ export class SettingsManager {
   save(settings: Settings): void {
     try {
       this.storage?.setItem(this.key, JSON.stringify(settings));
-    } catch {
+    } catch (error) {
       // storage blocked: settings just won't persist
+      console.warn("Could not save the settings", error);
     }
   }
 }

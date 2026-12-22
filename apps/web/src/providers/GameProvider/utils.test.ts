@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { HISTORY_LIMIT } from "./constants";
-import { appendHistory, echo } from "./utils";
+import { appendHistory, echo, loadFeedback } from "./utils";
 
 describe("appendHistory", () => {
   it("gives increasing ids that survive trimming", () => {
@@ -9,5 +9,14 @@ describe("appendHistory", () => {
     for (let i = 0; i < HISTORY_LIMIT; i++) h = appendHistory(h, [echo(String(i))]);
     expect(h).toHaveLength(HISTORY_LIMIT);
     expect(h.at(-1)?.id).toBe(HISTORY_LIMIT + 1);
+  });
+});
+
+describe("loadFeedback", () => {
+  it("says nothing without a save, and warns about a corrupt one", () => {
+    expect(loadFeedback({ status: "empty" })).toEqual([]);
+    expect(loadFeedback({ status: "corrupt", backedUp: true })).toEqual([
+      { type: "feedback", key: "corruptSave", params: { backedUp: true }, tone: "error" },
+    ]);
   });
 });
