@@ -3,6 +3,7 @@
 
 import { attack, battlePotion, cast, flee, useSkill } from "../battle";
 import { fight, move, sneak } from "../explore";
+import { decipher, force } from "../features";
 import { newGame } from "../game";
 import { useItem } from "../inventory";
 import { breakCamp, makeCamp, rest } from "../camp";
@@ -65,6 +66,10 @@ export function step(state: GameState, action: Action, rng: Rng): StepResult {
   switch (action.type) {
     case "move":
       return move(state, c, action.to, rng);
+    case "force":
+      return force(state, c, rng);
+    case "decipher":
+      return decipher(state, c, rng);
     case "makeCamp":
       return makeCamp(state);
     case "useItem":

@@ -1,6 +1,7 @@
-import { checkChance, isCaster, maxHp, maxMp, nameOf, type Character, type Enemy } from "@terminal-void/engine";
+import { isCaster, maxHp, maxMp, nameOf, type Character, type Enemy } from "@terminal-void/engine";
 import { resolveName, type Locale } from "../lang";
 import type { ScreenView } from "./types";
+import { checkPercent } from "./utils";
 
 /** Enemies that haven't seen the hero: fight them or try to sneak past. */
 export function encounterView(t: Locale, c: Character, enemies: Enemy[]): ScreenView {
@@ -18,7 +19,7 @@ export function encounterView(t: Locale, c: Character, enemies: Enemy[]): Screen
       { label: options.fight, detail: lines.fightDetail, effect: { kind: "action", action: { type: "fight" } } },
       {
         label: options.sneak,
-        detail: lines.sneakDetail(Math.round(checkChance(c, "sneak") * 100)),
+        detail: lines.sneakDetail(checkPercent(c, "sneak")),
         effect: { kind: "action", action: { type: "sneak" } },
       },
     ],

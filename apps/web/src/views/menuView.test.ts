@@ -1,0 +1,32 @@
+import { describe, expect, it } from "vitest";
+import { createCharacter, createGame, type ClassKey, type GameState, type RoomKey } from "@terminal-void/engine";
+import { LOCALES } from "../lang";
+import { menuView } from "./menuView";
+import { matchCommand } from "./utils";
+
+const at = (room: RoomKey, classKey: ClassKey = "warrior", searched: RoomKey[] = []): GameState => ({
+  ...createGame(), character: createCharacter("Ada", classKey), room, searched,
+});
+
+describe("menuView", () => {
+  it("offers the chest with this hero's chance and risk", () => {
+    const view = menuView(LOCALES.en, at("heap_wastes"));
+    expect(view.lines).toContain("There is a locked chest here.");
+    expect(matchCommand(view, "force")).toMatchObject({
+      detail: "70% chance. Gold or a potion; each failure costs up to 8 HP",
+      effect: { kind: "action", action: { type: "force" } },
+    });
+  });
+
+  it("the inscription promises MP to the mage and XP to the rest", () => {
+    expect(matchCommand(menuView(LOCALES.en, at("cache_shrine", "mage")), "decipher")?.detail).toBe("70% chance, one try. Gives MP");
+    expect(matchCommand(menuView(LOCALES.es, at("cache_shrine")), "descifrar")?.detail).toBe("45% de éxito, un solo intento. Da XP");
+  });
+
+  it("nothing once used up, or in other rooms", () => {
+    expect(matchCommand(menuView(LOCALES.en, at("heap_wastes", "warrior", ["heap_wastes"])), "force")).toBeUndefined();
+    const plain = menuView(LOCALES.en, at("prompt_plaza"));
+    expect(plain.lines).toHaveLength(2);
+    expect(matchCommand(plain, "force")).toBeUndefined();
+  });
+});

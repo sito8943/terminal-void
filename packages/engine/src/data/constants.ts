@@ -221,6 +221,8 @@ export const FLEE_TARGET = 11;
 export const CHECKS = {
   sneak: { expert: "rogue", target: 13 }, // walk past enemies that haven't seen the hero
   spot: { expert: "hunter", target: 13 }, // notice an ambush in time
+  force: { expert: "warrior", target: 13 }, // open a locked chest
+  decipher: { expert: "mage", target: 13 }, // read an old inscription
 } satisfies Record<string, { expert: ClassKey; target: number }>;
 
 export type CheckKey = keyof typeof CHECKS;
@@ -230,6 +232,21 @@ export const CHECK_BONUS = 1;
 
 /** Everyone gets +1 each time they gain this many levels. */
 export const CHECK_LEVELS_PER_BONUS = 3;
+
+/** Forced chest: d20 at this or more holds a potion, otherwise gold. */
+export const CHEST_POTION_ROLL = 11;
+export const CHEST_GOLD_DICE = dice(5, 6, 10); // 15–40
+
+/** Each failed try to force a chest costs (level + CHEST_HURT_EXTRA_DICE) d CHEST_HURT_SIDES HP. */
+export const CHEST_HURT_EXTRA_DICE = 1;
+export const CHEST_HURT_SIDES = 4;
+
+/** Inscription, casters: (level + INSCRIPTION_MANA_EXTRA_DICE) d INSCRIPTION_MANA_SIDES MP. */
+export const INSCRIPTION_MANA_EXTRA_DICE = 3;
+export const INSCRIPTION_MANA_SIDES = 6;
+
+/** Inscription, everyone else: this share of the XP to the next level. */
+export const INSCRIPTION_XP_SHARE = 1 / 3;
 
 // --- Defeat ---
 

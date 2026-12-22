@@ -64,6 +64,10 @@ export interface MessageParams {
   "error.notForSale": None;
   "error.notEnoughGold": { price: number };
   "error.noExit": None;
+  "error.noChest": None;
+  "error.noInscription": None;
+  /** `hp`: what a failed try could cost. */
+  "error.tooHurt": { hp: number };
   "error.noTarget": None;
   "error.unknownSpell": None;
   "error.alreadyShielded": None;
@@ -101,6 +105,17 @@ export interface MessageParams {
   /** The hero notices an ambush, so nobody gets the free strike. */
   "check.spot.success": CheckRoll;
   "check.spot.fail": CheckRoll;
+
+  // chests and inscriptions
+  "chest.opened": CheckRoll;
+  "chest.gold": { gold: number; total: number } & DiceRoll;
+  "chest.potion": { item: Name };
+  "chest.fail": { damage: number } & CheckRoll & DiceRoll;
+  "inscription.read": CheckRoll;
+  "inscription.mana": { mp: number } & DiceRoll;
+  "inscription.xp": { xp: number };
+  "inscription.fail": CheckRoll;
+  "inscription.manaFull": None;
 
   // battle
   "battle.initiative": { hero: string; heroRoll: number; enemy: Names; enemyRoll: number };
