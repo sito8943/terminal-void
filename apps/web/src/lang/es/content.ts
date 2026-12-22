@@ -19,6 +19,14 @@ export const content: ContentTexts = {
     void_staff: "Bastón del vacío",
   },
   spells: { firebolt: "Rayo de fuego", chain_lightning: "Cadena de rayos", mend: "Curar" },
+  skills: {
+    second_wind: { name: "Segundo aliento", description: "recuperas algunos PV sin perder el turno" },
+    action_surge: { name: "Oleada de acción", description: "atacas y golpeas otra vez con la mitad de daño" },
+    hunters_mark: { name: "Marca del cazador", description: "marcas a un enemigo: tus golpes le hacen daño extra; no gasta el turno" },
+    volley: { name: "Andanada", description: "disparas a todos los enemigos con el 80% del daño" },
+    sneak_attack: { name: "Ataque furtivo", description: "daño extra; necesitas actuar primero o estar oculto" },
+    hide: { name: "Esconderse", description: "es mucho más difícil darte y tu próximo ataque es crítico si no falla" },
+  },
   items: { potion: { name: "Poción", description: "Restaura 4d6+16 PV." } },
   areas: { boot_sector: "Sector de Arranque", deep_net: "Red Profunda" },
   scenarios: {

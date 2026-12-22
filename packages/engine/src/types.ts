@@ -1,6 +1,7 @@
 // Shared engine types. Everything is plain data (JSON-serializable) and treated as immutable.
 // The engine holds no user-facing text: content has ids, messages have keys (see messages/types.ts).
 
+import type { SkillKey } from "./data/constants";
 import type { RoomKey } from "./data/world";
 import type { Message } from "./messages/types";
 
@@ -52,6 +53,31 @@ export interface Spell {
   powerPerLevel: number;
 }
 
+/** Class moves with limited uses per battle. No MP. */
+export interface Skill {
+  id: string;
+  /** Class that knows it. */
+  class: string;
+  target: "enemy" | "enemies" | "self";
+  /** Times it can be used in one battle. */
+  uses: number;
+  /** Doesn't take the hero's turn. */
+  free: boolean;
+  /** Healing or extra damage at level 1, for the skills that roll. */
+  power?: Dice;
+  /** Added per level after the first. */
+  powerPerLevel?: number;
+}
+
+/** What the hero's skills left going in the current battle. */
+export interface BattleEffects {
+  used: Partial<Record<SkillKey, number>>;
+  /** Until the end of the hero's next move: harder to hit, and an attack is a critical hit. */
+  hidden: boolean;
+  /** Position of the enemy with Hunter's Mark. */
+  marked: number | null;
+}
+
 export interface Item {
   id: string;
   type: "potion";
@@ -92,8 +118,10 @@ export interface Enemy {
 /** `turns`: rest turns taken in the current camp (ambush risk grows with it). */
 export type Phase =
   | { kind: "explore" }
-  | { kind: "battle"; enemies: Enemy[]; heroFirst: boolean }
+  | { kind: "battle"; enemies: Enemy[]; heroFirst: boolean; effects: BattleEffects }
   | { kind: "camp"; turns: number };
+
+export type BattlePhase = Extract<Phase, { kind: "battle" }>;
 
 export interface GameState {
   character: Character | null;

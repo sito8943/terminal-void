@@ -24,6 +24,9 @@ Moved out of CLAUDE.md to save tokens. Read when planning a step or checking wha
 5. More weapons and casters.
    5.1. Class weapons: hunters crit more often, rogues dodge more.
    5.2. Casters (MP finally used).
+   5.3. Class skills for warrior, hunter and rogue (ideas from the D&D SRD 5.2.1, CC-BY-4.0).
+   5.4. More mage spells from the SRD (Magic Missile, Burning Hands, Shield, Sleep).
+   5.5. Skill checks: d20 rolls in rooms (sneak past, spot an ambush, force a door).
 6. ASCII portrait builder for the character; ASCII portraits for monsters.
 7. Settings screen: language (i18n en/es in place), text speed incl. instant (slow print in place, `CHAR_DELAY_MS`), dice detail toggles
    per category (`SettingsProvider.setDiceVisible` in place). UI sound (consider `sito-sound-provider` in `../sito-sound-provider`).
@@ -84,6 +87,12 @@ Step 0 done (2026-11-19): Python game ported 1:1 (balance included).
   and grow with level and `Weapon.spellPower` (ember staff +3, void staff +6). Camp recovers MP ((level+3)d6, full on 20), defeat
   refills it. `isCaster` decides who sees MP. The shop also offers a class weapon at the same price as the equipped one.
   Simulated mage wins, full MP, 2 potions, levels 1/5/10: orc 54/73/77%, trio 30/78/94%; orc with no MP 0%.
+- Step 5.3 done (2026-12-22): `SKILLS`, limited uses per battle, no MP. Warrior: Second Wind (free heal 1d6+1), Action Surge (second
+  strike at 50%). Hunter: Hunter's Mark (free, +1d6 per hit on it), Volley (all enemies, 80% damage). Rogue: Sneak Attack (+3d6, 2 uses,
+  needs initiative or hiding), Hide (+12 DEF, next attack crits unless it misses). Battle phase holds `effects { used, hidden, marked }`;
+  `skillError` decides what can be used (the UI hides the rest). SRD attribution, word for word: Credits screen + README.
+  Simulated wins without → with skills (warrior/hunter/rogue): level 1 orc 56/53/50 → 68/69/65%, trio 26/24/18 → 50/47/38%;
+  level 10 orc 96/89/85 → 99/97/94%, trio 85/69/69 → 94/93/79%.
 - Text styles: dice details marked in `lang/format` (`mark`/`lead`, private-use markers) and colored `text-dice`;
   narrative message keys (`lib/narrative.ts`) in italics; mechanics upright.
 - Web: `GameProvider` + `useGame`, `SaveManager` (localStorage), one view builder per screen in `views/`,

@@ -15,6 +15,8 @@ export function resolveName(t: Locale, name: Name): string {
         : `${lookup(t.content.enemies, name.id)} ${name.number}`;
     case "weapon":
       return lookup(t.content.weapons, name.id);
+    case "skill":
+      return (t.content.skills as Record<string, { name: string }>)[name.id]?.name ?? name.id;
     case "spell":
       return lookup(t.content.spells, name.id);
     case "class":

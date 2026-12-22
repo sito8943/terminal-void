@@ -9,6 +9,7 @@ export const SCREENS = {
   inventory: "inventory",
   shop: "shop",
   log: "log",
+  credits: "credits",
 } as const;
 
 export type Screen = (typeof SCREENS)[keyof typeof SCREENS];

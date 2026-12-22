@@ -13,6 +13,7 @@ export const ui: UiTexts = {
     menu: "Game Menu",
     battle: "Battle",
     camp: "Camp",
+    credits: "Credits",
   },
   options: {
     continueGame: "Continue Game",
@@ -30,6 +31,7 @@ export const ui: UiTexts = {
     log: "Log",
     save: "Save",
     mainMenu: "Main Menu",
+    credits: "Credits",
     attack: "Attack",
     usePotion: "Use potion",
     flee: "Flee",
@@ -44,6 +46,7 @@ export const ui: UiTexts = {
     walkTo: (room) => `Walk to ${room}`,
     attackTarget: (enemy) => `Attack ${enemy}`,
     castSpell: (spell, cost, enemy) => `${spell}${enemy ? ` ${enemy}` : ""} (${cost} MP)`,
+    useSkill: (skill, left, enemy) => `${skill}${enemy ? ` ${enemy}` : ""} (${left} left)`,
     list: (names) => [names.slice(0, -1).join(", "), names.at(-1)].filter(Boolean).join(" and "),
   },
   sheet: {
@@ -54,6 +57,9 @@ export const ui: UiTexts = {
     mp: (mp, max) => `MP: ${mp}/${max}`,
     spell: (name, dice, cost) => `${name} ${dice} (${cost} MP)`,
     spells: (list) => `Spells: ${list}`,
+    skill: (name, uses, description) => `${name} (${uses} per battle): ${description}`,
+    hidden: "hidden",
+    marked: "marked",
     manaAmount: (mp) => `${mp} MP`,
     atk: (atk) => `ATK: ${atk}`,
     def: (def) => `DEF: ${def}`,

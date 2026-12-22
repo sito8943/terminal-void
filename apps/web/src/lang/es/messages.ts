@@ -22,6 +22,9 @@ export const messages: MessageTexts = {
   "error.notEnoughGold": ({ price }) => `No tienes oro suficiente. Necesitas ${price} de oro.`,
   "error.noExit": () => "No puedes ir allí desde aquí.",
   "error.noTarget": () => "No hay ningún enemigo así al que atacar.",
+  "error.unknownSkill": () => "No conoces esa habilidad.",
+  "error.skillSpent": ({ skill }) => `Ya no te quedan usos de ${skill} en este combate.`,
+  "error.sneakNotReady": () => "Para el ataque furtivo necesitas actuar primero o estar oculto.",
   "error.unknownSpell": () => "No conoces ese hechizo.",
   "error.notEnoughMana": ({ cost }) => `No tienes suficientes PM: necesitas ${cost}.`,
 
@@ -61,6 +64,13 @@ export const messages: MessageTexts = {
   "battle.spell.hit": (p, show) => `${lead(show.damage && rolled(p.dice, p.diceRoll))}${p.attacker} lanza ${p.spell} contra ${p.target}: ${p.damage} de daño.`,
   "battle.spell.heal": ({ hero, spell, hp, dice: d, diceRoll }, show) =>
     `${lead(show.healing && rolled(d, diceRoll))}${hero} lanza ${spell} y recupera ${hp} PV.`,
+  "battle.skill.use": ({ hero, skill }) => `¡${hero} usa ${skill}!`,
+  "battle.skill.heal": ({ hero, skill, hp, dice: d, diceRoll }, show) =>
+    `${lead(show.healing && rolled(d, diceRoll))}${hero} usa ${skill} y recupera ${hp} PV.`,
+  "battle.skill.hide": ({ hero }) => `${hero} se funde con las sombras.`,
+  "battle.skill.mark": ({ hero, target }) => `${hero} marca a ${target} como presa.`,
+  "battle.skill.extra": ({ skill, target, damage, dice: d, diceRoll }, show) =>
+    `${lead(show.damage && rolled(d, diceRoll))}${skill}: ${damage} de daño extra a ${target}.`,
   "battle.fleeFailed": (p, show) => `${lead(show.flee && dice.flee(p))}¡No consigues escapar!`,
   "battle.flee.1": (p, show) => `${lead(show.flee && dice.flee(p))}Corres tan rápido como puedes...`,
   "battle.flee.2": () => "¡Has escapado!",

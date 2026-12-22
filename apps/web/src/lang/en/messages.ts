@@ -22,6 +22,9 @@ export const messages: MessageTexts = {
   "error.notEnoughGold": ({ price }) => `Not enough gold. You need ${price} gold.`,
   "error.noExit": () => "You can't walk there from here.",
   "error.noTarget": () => "There's no such enemy to attack.",
+  "error.unknownSkill": () => "You don't know that skill.",
+  "error.skillSpent": ({ skill }) => `${skill} is spent for this battle.`,
+  "error.sneakNotReady": () => "Sneak Attack needs you to act first or be hidden.",
   "error.unknownSpell": () => "You don't know that spell.",
   "error.notEnoughMana": ({ cost }) => `Not enough MP: you need ${cost}.`,
 
@@ -61,6 +64,13 @@ export const messages: MessageTexts = {
   "battle.spell.hit": (p, show) => `${lead(show.damage && rolled(p.dice, p.diceRoll))}${p.attacker} casts ${p.spell} on ${p.target}: ${p.damage} damage.`,
   "battle.spell.heal": ({ hero, spell, hp, dice: d, diceRoll }, show) =>
     `${lead(show.healing && rolled(d, diceRoll))}${hero} casts ${spell} and recovers ${hp} HP.`,
+  "battle.skill.use": ({ hero, skill }) => `${hero} uses ${skill}!`,
+  "battle.skill.heal": ({ hero, skill, hp, dice: d, diceRoll }, show) =>
+    `${lead(show.healing && rolled(d, diceRoll))}${hero} uses ${skill} and recovers ${hp} HP.`,
+  "battle.skill.hide": ({ hero }) => `${hero} melts into the shadows.`,
+  "battle.skill.mark": ({ hero, target }) => `${hero} marks ${target} as prey.`,
+  "battle.skill.extra": ({ skill, target, damage, dice: d, diceRoll }, show) =>
+    `${lead(show.damage && rolled(d, diceRoll))}${skill}: ${damage} extra damage to ${target}.`,
   "battle.fleeFailed": (p, show) => `${lead(show.flee && dice.flee(p))}You failed to escape!`,
   "battle.flee.1": (p, show) => `${lead(show.flee && dice.flee(p))}You run as fast as you can...`,
   "battle.flee.2": () => "You escaped!",

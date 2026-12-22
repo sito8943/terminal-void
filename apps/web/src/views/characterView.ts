@@ -1,4 +1,4 @@
-import { attackPower, formatDice, isCaster, maxHp, maxMp, spellDice, SPELLS, spellsOf, totalDefense, xpToNextLevel, type Character } from "@terminal-void/engine";
+import { attackPower, formatDice, isCaster, maxHp, maxMp, spellDice, SKILLS, skillsOf, SPELLS, spellsOf, totalDefense, xpToNextLevel, type Character } from "@terminal-void/engine";
 import { resolveName, type Locale } from "../lang";
 import { backOption, weaponStats } from "./utils";
 import type { ScreenView } from "./types";
@@ -20,6 +20,7 @@ export function characterView(t: Locale, c: Character): ScreenView {
       t.ui.sheet.defeated(c.defeatedEnemies.map((id) => resolveName(t, { ref: "enemy", id })).join(", ")),
       t.ui.sheet.weapon(resolveName(t, { ref: "weapon", id: c.weapon.id }), weaponStats(t, c.weapon)),
       ...(spells.length > 0 ? [t.ui.sheet.spells(spells.join(", "))] : []),
+      ...skillsOf(c).map((k) => t.ui.sheet.skill(t.content.skills[k].name, SKILLS[k].uses, t.content.skills[k].description)),
     ],
     options: [backOption(t)],
   };

@@ -7,6 +7,7 @@ import type {
   MessageParams,
   RoomKey,
   ScenarioKey,
+  SkillKey,
   SpellKey,
   WeaponKey,
 } from "@terminal-void/engine";
@@ -39,6 +40,7 @@ export interface ContentTexts {
   enemies: Record<EnemyKey, string>;
   weapons: Record<WeaponKey, string>;
   spells: Record<SpellKey, string>;
+  skills: Record<SkillKey, { name: string; description: string }>;
   items: Record<ItemKey, { name: string; description: string }>;
   classes: Record<ClassKey, string>;
   areas: Record<AreaKey, string>;
@@ -61,12 +63,12 @@ export type FeedbackTexts = { [K in FeedbackKey]: (p: FeedbackParams[K]) => stri
 
 export interface UiTexts {
   titles: Record<
-    "title" | "confirmNew" | "name" | "class" | "character" | "inventory" | "shop" | "log" | "menu" | "battle" | "camp",
+    "title" | "confirmNew" | "name" | "class" | "character" | "inventory" | "shop" | "log" | "menu" | "battle" | "camp" | "credits",
     string
   >;
   options: Record<
     | "continueGame" | "startGame" | "newGame" | "confirmYes" | "confirmNo" | "back"
-    | "makeCamp" | "breakCamp" | "rest" | "character" | "inventory" | "shop" | "log" | "save" | "mainMenu" | "attack" | "usePotion" | "flee",
+    | "makeCamp" | "breakCamp" | "rest" | "character" | "inventory" | "shop" | "log" | "save" | "mainMenu" | "credits" | "attack" | "usePotion" | "flee",
     string
   >;
   lines: {
@@ -81,6 +83,8 @@ export interface UiTexts {
     attackTarget: (enemy: string) => string;
     /** Spell option; `enemy` only when there are several to pick from. */
     castSpell: (spell: string, cost: number, enemy?: string) => string;
+    /** Skill option; `enemy` only when there are several to pick from. */
+    useSkill: (skill: string, left: number, enemy?: string) => string;
     /** Joins several names: "Goblin 1, Wolf and Orc". */
     list: (names: string[]) => string;
   };
@@ -94,6 +98,10 @@ export interface UiTexts {
     /** "Firebolt 2d8+10 (6 MP)". */
     spell: (name: string, dice: string, cost: number) => string;
     spells: (list: string) => string;
+    /** "Hide (1 per battle): …" */
+    skill: (name: string, uses: number, description: string) => string;
+    hidden: string;
+    marked: string;
     /** Amount of MP: "40 MP". */
     manaAmount: (mp: number) => string;
     atk: (atk: number) => string;

@@ -1,7 +1,7 @@
 // Game data (port of prefabs/*.py). Balance values started 1:1 with the Python midterm;
 // changes are noted next to each value.
 
-import type { ClassStats, Item, Spell, Weapon } from "../types";
+import type { ClassStats, Item, Skill, Spell, Weapon } from "../types";
 import type { EnemyTemplate, EventKind } from "./types";
 import { dice, flat } from "../dice/dice";
 import { baseStats, enemyStats } from "./utils";
@@ -77,6 +77,31 @@ export const SPELLS = {
 export type SpellKey = keyof typeof SPELLS;
 
 export const SPELL_KEYS = Object.keys(SPELLS) as SpellKey[];
+
+// --- Skills ---
+// Ideas and names from the D&D SRD 5.2.1 (CC-BY-4.0, see README); the numbers are ours.
+
+export const SKILLS = {
+  second_wind: { id: "second_wind", class: "warrior", target: "self", uses: 1, free: true, power: dice(1, 6, 1), powerPerLevel: 1 },
+  action_surge: { id: "action_surge", class: "warrior", target: "enemy", uses: 1, free: false },
+  hunters_mark: { id: "hunters_mark", class: "hunter", target: "enemy", uses: 1, free: true, power: dice(1, 6), powerPerLevel: 1 },
+  volley: { id: "volley", class: "hunter", target: "enemies", uses: 1, free: false },
+  sneak_attack: { id: "sneak_attack", class: "rogue", target: "enemy", uses: 2, free: false, power: dice(3, 6), powerPerLevel: 2 },
+  hide: { id: "hide", class: "rogue", target: "self", uses: 1, free: false },
+} satisfies Record<string, Skill>;
+
+export type SkillKey = keyof typeof SKILLS;
+
+export const SKILL_KEYS = Object.keys(SKILLS) as SkillKey[];
+
+/** Extra DEF while hidden. */
+export const HIDE_DEFENSE = 12;
+
+/** Share of the normal damage each Volley arrow deals. */
+export const VOLLEY_DAMAGE = 0.8;
+
+/** Share of the normal damage of the second Action Surge strike. */
+export const SURGE_DAMAGE = 0.5;
 
 // --- Items ---
 
