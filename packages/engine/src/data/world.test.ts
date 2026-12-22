@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AREA_KEYS, ROOM_KEYS, ROOMS, SCENARIO_KEYS, SCENARIOS, START_ROOM } from ".";
+import { AREA_KEYS, AREAS, ENEMY_KEYS, ROOM_KEYS, ROOMS, SCENARIO_KEYS, SCENARIOS, START_ROOM } from ".";
 
 describe("world map", () => {
   it("exits lead to real rooms, never to the same room, and always both ways", () => {
@@ -21,6 +21,15 @@ describe("world map", () => {
       for (const to of ROOMS[room].exits) if (!seen.has(to)) (seen.add(to), queue.push(to));
     }
     expect([...seen].sort()).toEqual([...ROOM_KEYS].sort());
+  });
+
+  it("every area has its own enemies and every enemy lives somewhere", () => {
+    for (const area of AREA_KEYS) {
+      const { enemies } = AREAS[area];
+      expect(enemies.length, area).toBeGreaterThan(0);
+      expect(new Set(enemies).size, area).toBe(enemies.length);
+    }
+    expect(new Set(AREA_KEYS.flatMap((a) => AREAS[a].enemies))).toEqual(new Set(ENEMY_KEYS));
   });
 
   it("every area has scenarios and every scenario has rooms", () => {

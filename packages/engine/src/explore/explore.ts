@@ -1,12 +1,12 @@
 import { startBattle } from "../battle";
 import { createEnemy } from "../character";
-import { ENEMY_KEYS, ROOMS, TREASURE_DICE, type RoomKey } from "../data";
+import { ROOMS, TREASURE_DICE, type RoomKey } from "../data";
 import { formatDice, rollDice } from "../dice";
 import { fail, line, msg, ref } from "../messages";
 import { pick, type Rng } from "../rng";
 import type { StepResult } from "../step/types";
 import type { Character, GameState } from "../types";
-import { arrival, isRoomKey } from "../world";
+import { arrival, enemyPool, isRoomKey } from "../world";
 import { exploreThresholds, rollEvent } from "./utils";
 
 /** Walks through one of the current room's exits; entering the room rolls the explore d20. */
@@ -22,7 +22,7 @@ export function explore(state: GameState, c: Character, rng: Rng): StepResult {
   const rolled = msg("explore.roll", { roll, ...exploreThresholds() });
 
   if (kind === "battle" || kind === "surprise") {
-    const enemy = createEnemy(pick(rng, ENEMY_KEYS), c.level);
+    const enemy = createEnemy(pick(rng, enemyPool(state.room)), c.level);
     const name = ref("enemy", enemy.id);
     const intro =
       kind === "surprise"

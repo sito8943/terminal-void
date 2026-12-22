@@ -1,5 +1,5 @@
 import type { ClassStats } from "../types";
-import type { WeaponKey } from "./constants";
+import type { EnemyKey, WeaponKey } from "./constants";
 import type { AreaKey, RoomKey, ScenarioKey } from "./world";
 
 export interface EnemyTemplate {
@@ -10,6 +10,11 @@ export interface EnemyTemplate {
 }
 
 export type EventKind = "surprise" | "battle" | "nothing" | "treasure";
+
+/** `enemies`: who can show up in this area (exploring or ambushing a camp), all equally likely. */
+export interface AreaData {
+  enemies: readonly EnemyKey[];
+}
 
 export interface ScenarioData {
   area: AreaKey;
