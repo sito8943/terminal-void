@@ -156,7 +156,7 @@
       },
       "update": {
         "story": ["Mientras jugabas, alguien reconstruyó el vacío.", "La versión nueva ya está en tu dispositivo."],
-        "steps": ["Guardando a {hero}... OK", "Deteniendo procesos viejos... OK", "Despertando a los demonios... OK", "Reiniciando el vacío..."]
+        "steps": ["Guardando a {hero}... OK", "Deteniendo procesos viejos... OK", "Despertando a los monstruos... OK", "Reiniciando el vacío..."]
       },
       "terminal": { "goodbye": "Tu partida queda guardada. Nos vemos en el vacío." },
       "lines": {

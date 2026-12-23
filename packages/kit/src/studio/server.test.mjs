@@ -1,18 +1,30 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { request } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { EditError } from "./edits.mjs";
 import { createStudioServer, isLocal } from "./server.mjs";
 
 let studio;
+let page;
 const edits = [];
 const edit = (change) => {
   if (change.was === "old") throw new EditError(409, "Changed", { now: "new" });
   edits.push(change);
 };
 beforeAll(async () => {
-  studio = await createStudioServer({ port: 0, snapshot: async () => ({ name: "Glass Hill" }), openGame: async () => "http://localhost:1/", edit });
+  page = mkdtempSync(join(tmpdir(), "page-"));
+  mkdirSync(join(page, "assets"));
+  writeFileSync(join(page, "index.html"), "<p>The studio</p>");
+  writeFileSync(join(page, "assets/page.js"), "run();");
+  writeFileSync(join(page, "notes.txt"), "Not for the page");
+  studio = await createStudioServer({ page, port: 0, snapshot: async () => ({ name: "Glass Hill" }), openGame: async () => "http://localhost:1/", edit });
 });
-afterAll(() => studio.close());
+afterAll(async () => {
+  await studio.close();
+  rmSync(page, { recursive: true, force: true });
+});
 
 const ask = (path, { method = "GET", headers = {}, body: sent } = {}) =>
   new Promise((done, fail) => {
@@ -31,7 +43,7 @@ describe("the studio's server", () => {
   });
 
   it("serves the page and the game", async () => {
-    expect((await ask("/")).body).toContain("Open the game");
+    expect((await ask("/")).body).toContain("The studio");
     expect(JSON.parse((await ask("/api/project")).body)).toEqual({ name: "Glass Hill" });
     expect(JSON.parse((await ask("/api/play", { method: "POST" })).body)).toEqual({ url: "http://localhost:1/" });
   });
@@ -49,14 +61,9 @@ describe("the studio's server", () => {
     expect((await ask("/api/project", { method: "PUT" })).status).toBe(405);
   });
 
-  it("serves every script the page asks for", async () => {
-    const found = ["/studio.js"];
-    for (const path of found) {
-      const { status, body } = await ask(path);
-      expect(status, path).toBe(200);
-      for (const [, file] of body.matchAll(/from "\.(\/[a-z]+\.js)"/g)) if (!found.includes(file)) found.push(file);
-    }
-    expect(found.length).toBeGreaterThan(1);
+  it("serves the files of the page, and only the kinds a page has", async () => {
+    expect((await ask("/assets/page.js")).body).toBe("run();");
+    expect((await ask("/notes.txt")).status).toBe(404);
   });
 
   it("refuses other sites", async () => {

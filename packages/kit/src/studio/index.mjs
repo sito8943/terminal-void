@@ -2,6 +2,7 @@
 import { watch } from "node:fs";
 import { basename, sep } from "node:path";
 import { applyEdit } from "./edits.mjs";
+import { readyPage } from "./page.mjs";
 import { createStudioServer } from "./server.mjs";
 import { editingOf, snapshotOf } from "./snapshot.mjs";
 
@@ -25,6 +26,7 @@ export async function startStudio(game, { inspectGame, loaderServer, readForEdit
   };
   const server = await createStudioServer({
     port,
+    page: await readyPage(),
     snapshot: () => (kept ??= read()),
     edit: (change) => applyEdit(game.dir, change),
     openGame: async () => {

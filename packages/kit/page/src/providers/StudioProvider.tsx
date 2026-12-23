@@ -1,0 +1,86 @@
+import { useToast } from "@sito/ui";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { WORDS } from "../lang";
+import { fetchProject, onFilesChanged, sendChange, withChange, type Change, type Draft, type Project, type Result } from "../lib";
+import { StudioContext, type Studio } from "./StudioContext";
+
+export function StudioProvider({ children }: { children: ReactNode }) {
+  const toast = useToast();
+  const [project, setProject] = useState<Project>();
+  const [loadError, setLoadError] = useState<string>();
+  const [history, setHistory] = useState<readonly Change[]>([]);
+  const [status, setStatus] = useState("");
+  const [drafts, setDrafts] = useState<Readonly<Record<string, Draft>>>({});
+
+  // Only the last answer counts: an older one may come later.
+  const asked = useRef(0);
+  const reload = useCallback(async () => {
+    const mine = ++asked.current;
+    try {
+      const next = await fetchProject();
+      if (mine !== asked.current) return;
+      setProject(next);
+      setLoadError(undefined);
+    } catch (error) {
+      if (mine === asked.current) setLoadError(WORDS.loadFailed(error instanceof Error ? error.message : String(error)));
+    }
+  }, []);
+  useEffect(() => {
+    void reload();
+    return onFilesChanged(() => void reload());
+  }, [reload]);
+
+  // One at a time, in order: two changes to the same place would not see each other.
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const send = useCallback((change: Change): Promise<Result> => {
+    const result = queue.current.then(() => sendChange(change));
+    queue.current = result;
+    return result.then((done) => {
+      if (done.ok) setProject((current) => current && withChange(current, change));
+      return done;
+    });
+  }, []);
+
+  const save = useCallback(
+    async (change: Change) => {
+      const result = await send(change);
+      if (result.ok) {
+        setHistory((all) => [...all, change]);
+        setStatus(WORDS.saved(change.file));
+      }
+      return result;
+    },
+    [send],
+  );
+
+  const last = history.at(-1);
+  const undo = useCallback(async () => {
+    if (!last) return;
+    setHistory((all) => all.filter((change) => change !== last));
+    const result = await send({ ...last, value: last.was, was: last.value });
+    if (result.ok) setStatus(WORDS.undone(last.label));
+    else toast({ color: "error", message: WORDS.undoFailed(result.error) });
+  }, [last, send, toast]);
+
+  const changeDraft = useCallback<Studio["changeDraft"]>((key, change) => {
+    setDrafts((all) => {
+      const { [key]: draft, ...others } = all;
+      const next = change(draft);
+      return next ? { ...others, [key]: next } : others;
+    });
+  }, []);
+
+  const hasDrafts = Object.keys(drafts).length > 0;
+  useEffect(() => {
+    if (!hasDrafts) return;
+    const ask = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", ask);
+    return () => window.removeEventListener("beforeunload", ask);
+  }, [hasDrafts]);
+
+  const value = useMemo<Studio>(
+    () => ({ project, loadError, reload: () => void reload(), save, last, undo, status, drafts, changeDraft }),
+    [project, loadError, reload, save, last, undo, status, drafts, changeDraft],
+  );
+  return <StudioContext value={value}>{children}</StudioContext>;
+}

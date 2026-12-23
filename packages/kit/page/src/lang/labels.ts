@@ -1,8 +1,10 @@
+import type { Path, TextRow } from "../lib/types";
+
 // What the studio calls things. Anything not listed here still shows, with the name it has in the files.
 
-export const LANG_NAMES = { en: "English", es: "Español" };
+const LANG_NAMES: Record<string, string> = { en: "English", es: "Español" };
 
-const GROUPS = {
+const GROUPS: Record<string, string> = {
   words: "Title and questions",
   story: "Story",
   enemies: "Enemies",
@@ -20,7 +22,7 @@ const GROUPS = {
   summons: "Enemies that call others",
 };
 
-const PLACES = {
+const PLACES: Record<string, string> = {
   "words.ui.titles.title": "Title of the home screen",
   "words.ui.settings.firstSpeed.title": "First time: how fast should the text be?",
   "words.ui.settings.firstSpeed.sample": "First time: sample line at each speed",
@@ -55,7 +57,7 @@ const PLACES = {
   "story.camp.made": "Making camp",
 };
 
-const PARTS = {
+const PARTS: Record<string, string> = {
   name: "Name",
   description: "Description",
   here: "Line of the room that has it",
@@ -70,26 +72,34 @@ const PARTS = {
   "xp.gained": "Reward: XP",
 };
 
-const own = (table, key) => (Object.hasOwn(table, key) ? table[key] : undefined);
+const own = (table: Record<string, string>, key: string): string | undefined => (Object.hasOwn(table, key) ? table[key] : undefined);
 
-/** The page a text is in, and the thing it belongs to (only in the tables: a room, an enemy…). */
-export function placeOf(path) {
-  const [part, table, id, ...rest] = path;
+export const langName = (lang: string): string => own(LANG_NAMES, lang) ?? lang;
+export const groupName = (group: string): string => own(GROUPS, group) ?? group;
+
+export interface Place {
+  group: string;
+  /** Only in the tables: the room, the enemy… it belongs to. */
+  id?: string;
+  label: string;
+}
+
+export function placeOf(path: Path): Place {
+  const [part = "", table = "", id, ...rest] = path;
   if (part !== "content") return { group: part, label: own(PLACES, path.join(".")) ?? path.slice(1).join(" · ") };
   if (id === undefined) return { group: table, label: table };
   return { group: table, id, label: own(PARTS, rest.join(".")) ?? (rest.length > 0 ? rest.join(" · ") : "Name") };
 }
 
-export const groupName = (group) => own(GROUPS, group) ?? group;
-
+const FIRST = ["words", "story"];
 /** Words and story first, then the tables as the files have them. */
-export const groupsOf = (rows) => {
+export function groupsOf(rows: readonly Pick<TextRow, "path">[]): string[] {
   const found = [...new Set(rows.map(({ path }) => placeOf(path).group))];
-  return [...["words", "story"].filter((group) => found.includes(group)), ...found.filter((group) => !["words", "story"].includes(group))];
-};
+  return [...FIRST.filter((group) => found.includes(group)), ...found.filter((group) => !FIRST.includes(group))];
+}
 
 /** The options of the menus, by where players see them. */
-export const OPTION_GROUPS = [
+export const OPTION_GROUPS: readonly (readonly [string, Readonly<Record<string, string>>])[] = [
   ["Home screen", { continue: "Continue", newGame: "New game", heroes: "Heroes", settings: "Settings", credits: "Credits", delete: "Delete" }],
   [
     "Game menu and camp",

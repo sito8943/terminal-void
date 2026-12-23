@@ -1,15 +1,17 @@
 // The parts of the page that need no browser.
 import { expect, it } from "vitest";
-import { groupsOf, placeOf } from "./page/labels.js";
-import { campList, optionValue, partsOf } from "./page/menus.js";
-import { fromField, matches, toField } from "./page/texts.js";
-import { textRows } from "./texts.mjs";
+import { textRows } from "../../../src/studio/texts.mjs";
+import { groupsOf, placeOf } from "../lang/labels";
+import { campList, optionValue, partsOf } from "./menus";
+import { withChange } from "./project";
+import { fromField, matches, toField } from "./texts";
+import type { Path, Project, TextRow } from "./types";
 
 const texts = {
   en: { content: { enemies: { bat: "Bat" }, rooms: { hall: { name: "Hall", description: "Cold." } } }, story: { "camp.made": "Fire." }, words: { lines: ["a", "b"] } },
   es: { content: { enemies: { bat: "Murciélago" }, rooms: { hall: { name: "Sala" } } }, story: {}, words: { lines: ["c"] } },
 };
-const rows = textRows(texts, [["content", "enemies", "rat"], ["content", "enemies", "bat"]], (path) => (path[0] === "story" ? ["hero"] : []));
+const rows: TextRow[] = textRows(texts, [["content", "enemies", "rat"], ["content", "enemies", "bat"]], (path: Path) => (path[0] === "story" ? ["hero"] : []));
 
 it("lists every text once, with what each language says", () => {
   expect(rows.map(({ path }) => path.join("/"))).toEqual(["content/enemies/bat", "content/enemies/rat", "content/rooms/hall/name", "content/rooms/hall/description", "story/camp.made", "words/lines"]);
@@ -27,7 +29,7 @@ it("names places, also ones it doesn't know", () => {
 });
 
 it("finds texts by their words, place or label", () => {
-  const found = (words) => rows.filter((row) => matches(row, words)).map(({ path }) => path.at(-1));
+  const found = (words: string) => rows.filter((row) => matches(row, words)).map(({ path }) => path.at(-1));
   expect(found(" MURCI")).toEqual(["bat"]);
   expect(found("making camp")).toEqual(["camp.made"]);
   expect(found("hall")).toEqual(["name", "description"]);
@@ -51,4 +53,15 @@ it("writes an option in the shortest way", () => {
 it("keeps the camp's options in order", () => {
   expect(campList(["save"], "log", true, ["log", "save"])).toEqual(["log", "save"]);
   expect(campList(["save"], "save", false, ["log", "save"])).toBeNull();
+});
+
+it("shows a saved change before the files are read again", () => {
+  const menus = { options: { save: "icon" }, campOnly: null, autoSave: null, colors: {}, icons: {}, keepText: [], campOptions: [] };
+  const project: Project = { name: "x", tables: [], settings: [], rules: [], problems: [], editing: { langs: ["en", "es"], texts: rows, menus } };
+  const after = (file: string, path: Path, value: unknown) => withChange(project, { file, path, value }).editing;
+  expect(after("texts/es.json", ["content", "enemies", "rat"], "Rata").texts[1]?.values).toEqual({ en: null, es: "Rata" });
+  expect(after("look.json", ["options", "save"], null).menus?.options).toEqual({});
+  expect(after("look.json", ["options", "log"], "both").menus?.options).toEqual({ save: "icon", log: "both" });
+  expect(after("look.json", ["campOnly"], ["log"]).menus?.campOnly).toEqual(["log"]);
+  expect(after("texts/fr.json", ["a"], "b")).toBe(project.editing);
 });
