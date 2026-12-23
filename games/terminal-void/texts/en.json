@@ -106,7 +106,7 @@
       "link_rot_marsh": { "name": "Link-Rot Marsh", "description": "Dead hyperlinks rot in the water, still underlined." },
       "echo_server": { "name": "Echo Server", "description": "Whatever you say comes back. Sometimes before you say it." },
       "null_nave": { "name": "Null Nave", "description": "Pews of nothing face an altar of nothing. The silence has weight." },
-      "daemon_crypt": { "name": "Daemon Crypt", "description": "Old processes sleep here. Some of them still listen on their ports." },
+      "monster_crypt": { "name": "Monster Crypt", "description": "Old processes sleep here. Some of them still listen on their ports." },
       "root_altar": { "name": "Root Altar", "description": "A single prompt glows in the dark: #. Whoever stands here can do anything." },
       "syscall_gate": {
         "name": "Syscall Gate",
@@ -150,7 +150,7 @@
       },
       "update": {
         "story": ["While you were playing, someone rebuilt the void.", "The new version is already on your device."],
-        "steps": ["Saving {hero}... OK", "Stopping old processes... OK", "Waking up the daemons... OK", "Rebooting the void..."]
+        "steps": ["Saving {hero}... OK", "Stopping old processes... OK", "Waking up the monsters... OK", "Rebooting the void..."]
       },
       "terminal": { "goodbye": "Your game is kept. See you in the void." },
       "lines": {

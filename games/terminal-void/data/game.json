@@ -19,5 +19,6 @@
     "void_staff": { "price": 150, "class": "mage" }
   },
   "starterWeaponValues": { "bow": 40, "dagger": 40, "staff": 40 },
-  "renamedEnemies": { "lich": "wight" }
+  "renamedEnemies": { "lich": "wight" },
+  "renamedRooms": { "daemon_crypt": "monster_crypt" }
 }

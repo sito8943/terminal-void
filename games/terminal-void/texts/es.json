@@ -109,7 +109,7 @@
       "link_rot_marsh": { "name": "Ciénaga de Enlaces Podridos", "description": "Hipervínculos muertos se pudren en el agua, todavía subrayados." },
       "echo_server": { "name": "Servidor de Eco", "description": "Todo lo que dices vuelve. A veces antes de que lo digas." },
       "null_nave": { "name": "Nave Nula", "description": "Bancos de nada miran a un altar de nada. El silencio pesa." },
-      "daemon_crypt": { "name": "Cripta de los Daemons", "description": "Procesos viejos duermen aquí. Algunos aún escuchan en sus puertos." },
+      "monster_crypt": { "name": "Cripta de los Monstruos", "description": "Procesos viejos duermen aquí. Algunos aún escuchan en sus puertos." },
       "root_altar": { "name": "Altar de Root", "description": "Un único prompt brilla en la oscuridad: #. Quien llegue aquí puede hacerlo todo." },
       "syscall_gate": {
         "name": "Puerta de Syscall",

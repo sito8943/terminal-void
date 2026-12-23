@@ -48,12 +48,19 @@ describe("save", () => {
   });
 
   it("round-trips the room", () => {
-    const state = { ...createGame(), character: createCharacter("Sito", "rogue"), room: "daemon_crypt" as const, respawn: "null_nave" as const };
-    expect(deserialize(serialize(state))).toMatchObject({ room: "daemon_crypt", respawn: "null_nave" });
+    const state = { ...createGame(), character: createCharacter("Sito", "rogue"), room: "monster_crypt" as const, respawn: "null_nave" as const };
+    expect(deserialize(serialize(state))).toMatchObject({ room: "monster_crypt", respawn: "null_nave" });
+  });
+
+  it("follows a room that was renamed, also in the log", () => {
+    const save = JSON.parse(serialize({ ...createGame(), character: createCharacter("Sito", "rogue"), room: "monster_crypt", respawn: "monster_crypt", visited: ["null_nave", "monster_crypt"] }));
+    const log = [{ key: "move.room", params: { room: { ref: "room", id: "monster_crypt" } }, tone: "story" }];
+    const old = JSON.stringify({ ...save, log }).replaceAll("monster_crypt", "daemon_crypt");
+    expect(deserialize(old)).toMatchObject({ room: "monster_crypt", respawn: "monster_crypt", visited: ["null_nave", "monster_crypt"], log });
   });
 
   it("older saves and unknown rooms start at the start room", () => {
-    const save = JSON.parse(serialize({ ...createGame(), character: createCharacter("Sito", "rogue"), room: "daemon_crypt" }));
+    const save = JSON.parse(serialize({ ...createGame(), character: createCharacter("Sito", "rogue"), room: "monster_crypt" }));
     expect(deserialize(JSON.stringify({ ...save, version: 3, room: undefined, respawn: undefined }))).toMatchObject({ room: "edge_of_void", respawn: "edge_of_void" });
     expect(deserialize(JSON.stringify({ ...save, room: "moon_base", respawn: "moon_base" }))).toMatchObject({ room: "edge_of_void", respawn: "edge_of_void" });
   });

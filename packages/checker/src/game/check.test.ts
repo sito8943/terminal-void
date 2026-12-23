@@ -25,6 +25,7 @@ describe("checkGame", () => {
     ["an unknown enemy summoned", { "enemies.queen.summons.enemies": ["bat"] }, "enemies.queen.summons.enemies", 'no enemy "bat"'],
     ["an unknown title enemy", { "titles.slayer": "king" }, "titles.slayer", 'no enemy "king"'],
     ["an unknown renamed enemy", { renamedEnemies: { mouse: "bat" } }, "renamedEnemies.mouse", 'no enemy "bat"'],
+    ["an unknown renamed room", { renamedRooms: { attic: "loft" } }, "renamedRooms.attic", 'no room "loft"'],
     ["an unknown area", { "scenarios.damp.area": "celar" }, "scenarios.damp.area", 'Did you mean "cellar"'],
     ["an unknown scenario", { "rooms.gate.scenario": "dam" }, "rooms.gate.scenario", 'Did you mean "damp"'],
     ["an unknown feature", { "rooms.hall.feature": "wall" }, "rooms.hall.feature", 'Did you mean "well"'],

@@ -6,7 +6,7 @@ import type { GameState } from "../types";
 import { guessVisited, isRoomKey } from "../world";
 import { DND_VERSION, SAVE_VERSION } from "./constants";
 import type { SaveFile } from "./types";
-import { fromPythonSave, isNum, isObject, parseCharacter, parseLog, rescale } from "./utils";
+import { fromPythonSave, isNum, isObject, parseCharacter, parseLog, rescale, roomRef } from "./utils";
 
 export function serialize(state: GameState): string {
   if (!state.character) throw new Error("Nothing to save: no character.");
@@ -30,11 +30,15 @@ export function deserialize(game: GameData, text: string): GameState | null {
   const loaded = known ? parseCharacter(game, data.character) : fromPythonSave(game, data);
   if (!loaded) return null;
   const character = known && old ? rescale(game, loaded) : loaded;
-  const log = old ? [] : parseLog(data.log);
+  const log = old ? [] : parseLog(game, data.log);
   // Before v4 there were no rooms; an unknown room (removed from the map) also starts over.
-  const room = isRoomKey(game, data.room) ? data.room : game.startRoom;
-  const respawn = isRoomKey(game, data.respawn) ? data.respawn : game.startRoom;
-  const roomsIn = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.filter((r): r is string => isRoomKey(game, r)))] : []);
+  const roomOf = (v: unknown): string => {
+    const id = roomRef(game, v);
+    return isRoomKey(game, id) ? id : game.startRoom;
+  };
+  const room = roomOf(data.room);
+  const respawn = roomOf(data.respawn);
+  const roomsIn = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.map((r) => roomRef(game, r)).filter((r): r is string => isRoomKey(game, r)))] : []);
   const loadedState = { character, phase: { kind: "explore" as const }, room, respawn, searched: roomsIn(data.searched), log };
   // The room the hero stands in always counts.
   const visited = Array.isArray(data.visited) ? [...new Set([...roomsIn(data.visited), room])] : guessVisited(game, loadedState);

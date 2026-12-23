@@ -163,6 +163,8 @@ export interface GameData extends ContentTables {
   readonly rules: GameRules;
   /** Old enemy id → the one that replaced it, so saves keep their defeated enemies. */
   readonly renamedEnemies?: Readonly<Record<string, string>>;
+  /** Old room id → the one it has now, so saved heroes stay where they were. */
+  readonly renamedRooms?: Readonly<Record<string, string>>;
 }
 
 /** Any function that takes the game first. */
