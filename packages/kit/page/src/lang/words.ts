@@ -59,6 +59,10 @@ export const WORDS = {
     help: "Drag a card to move it. Drag from the edge of a card to another one to join them, or to an empty place for a new room.",
     conflict: (error: string) => `${error}. The map now shows what it says: try again.`,
   },
+  dice: {
+    range: (low: number, high: number) => `Rolls ${low} to ${high}.`,
+    wrong: "Write dice like 1d6 or 2d4+2: how many, d, how many sides, and what is added.",
+  },
   texts: {
     broken: "The texts can't be read. The checker says which file is broken.",
     search: "Search all the texts",

@@ -1,6 +1,6 @@
 import { EmptyState, NoResults } from "@sito/ui";
 import { useState } from "react";
-import { Count, TextField } from "../components";
+import { Card, Count, GameText, SearchField } from "../components";
 import { groupName, groupsOf, langName, placeOf, WORDS } from "../lang";
 import { matches, problemsOfText, type Problem, type TextRow, type ViewProps } from "../lib";
 
@@ -16,7 +16,7 @@ const Rows = ({ rows, langs, problems }: RowsProps) =>
       <h4 className="text-row__label">{placeOf(row.path).label}</h4>
       <div className="langs">
         {langs.map((lang) => (
-          <TextField key={lang} row={row} lang={lang} problems={problems} />
+          <GameText key={lang} row={row} lang={lang} problems={problems} />
         ))}
       </div>
     </div>
@@ -28,10 +28,9 @@ const Things = ({ rows, ...rest }: RowsProps) =>
     id === undefined ? (
       <Rows key="" rows={own} {...rest} />
     ) : (
-      <section key={id} className="thing">
-        <h3 className="thing__id">{id}</h3>
+      <Card key={id} title={<code>{id}</code>}>
         <Rows rows={own} {...rest} />
-      </section>
+      </Card>
     ),
   );
 
@@ -54,7 +53,7 @@ export function TextsView({ project: { editing, problems }, item: group }: ViewP
 
   return (
     <>
-      <input className="control control--search" type="search" value={search} placeholder={words.search} aria-label={words.search} onChange={(event) => setSearch(event.target.value)} />
+      <SearchField label={words.search} value={search} onChange={setSearch} />
       <nav className="tabs" aria-label={words.kinds}>
         {groups.map((name) => (
           <a key={name} className="tabs__tab" href={`#texts/${name}`} aria-current={!isSearching && name === shown ? "true" : undefined} onClick={() => setSearch("")}>

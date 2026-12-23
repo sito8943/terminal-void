@@ -123,45 +123,11 @@ h2 {
   font-size: 0.75rem;
 }
 
-.control {
-  min-height: var(--sito-ui-size-button-md);
-  padding: var(--sito-ui-space-2) var(--sito-ui-space-3);
-  border: 1px solid var(--sito-ui-color-border);
-  border-radius: 0.5rem;
-  background: var(--sito-ui-color-surface);
-  color: inherit;
-  font: inherit;
-}
-.control--search {
-  width: 100%;
-  margin-block: var(--sito-ui-space-4) var(--sito-ui-space-2);
-}
-.control--text {
-  display: block;
-  width: 100%;
-  resize: vertical;
-  field-sizing: content;
-}
-.control[aria-invalid] {
-  border-color: var(--studio-warning);
-}
-
 .langs {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   gap: var(--sito-ui-space-4);
-}
-.thing {
-  margin-block: var(--sito-ui-space-3);
-  padding: var(--sito-ui-space-3) var(--sito-ui-space-4);
-  border: 1px solid var(--sito-ui-color-border);
-  border-radius: 0.75rem;
-}
-.thing__id {
-  margin: 0;
-  font-family: ui-monospace, monospace;
-  font-size: 1rem;
 }
 .text-row {
   margin-block: var(--sito-ui-space-2) var(--sito-ui-space-3);
@@ -172,35 +138,17 @@ h2 {
   font-size: 0.875rem;
   font-weight: 500;
 }
-.text-field__choices {
+.game-text__choices {
   display: flex;
   flex-wrap: wrap;
   gap: var(--sito-ui-space-2);
   margin-top: var(--sito-ui-space-2);
 }
 
-.hint,
-.note {
-  margin: var(--sito-ui-space-1) 0 0;
-  font-size: 0.8125rem;
-  overflow-wrap: anywhere;
-}
-.hint {
-  color: var(--sito-ui-color-text-muted);
-}
-.note--error {
-  color: var(--studio-error);
-}
-.note--warning {
-  color: var(--studio-warning);
-}
-
-.setting {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sito-ui-space-2) var(--sito-ui-space-4);
-  margin-block: var(--sito-ui-space-2);
+.settings {
+  display: grid;
+  gap: var(--sito-ui-space-4);
+  max-width: 24rem;
 }
 .option {
   display: grid;
@@ -213,16 +161,6 @@ h2 {
 .option__note {
   grid-column: 2 / -1;
 }
-.tick {
-  display: flex;
-  align-items: center;
-  gap: var(--sito-ui-space-2);
-  min-height: var(--sito-ui-size-button-md);
-}
-.tick:has(:disabled) {
-  opacity: var(--sito-ui-button-disabled-opacity);
-}
-
 /* In the game's colors, not the studio's. */
 .sample {
   padding: var(--sito-ui-space-2);

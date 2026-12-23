@@ -1,9 +1,8 @@
 import { WORDS } from "../lang";
 import { campList, optionValue, partsOf, problemsAt, type Menus, type OptionParts, type Problem } from "../lib";
+import { SelectField, Switch } from "./core";
 import { OptionSample } from "./OptionSample";
-import { Picker } from "./Picker";
 import { ProblemNote } from "./ProblemNote";
-import { Tick } from "./Tick";
 
 interface OptionRowProps {
   id: string;
@@ -16,7 +15,7 @@ interface OptionRowProps {
   onCamp: (list: string[] | null, label: string) => void;
 }
 
-const SHOWS = Object.entries(WORDS.menus.shows);
+const SHOWS = Object.entries(WORDS.menus.shows).map(([value, label]) => ({ value, label }));
 
 /** An option of the menus, with how it shows and where. */
 export function OptionRow({ id, name, menus, usual, problems, onOption, onCamp }: OptionRowProps) {
@@ -25,23 +24,24 @@ export function OptionRow({ id, name, menus, usual, problems, onOption, onCamp }
   const show = parts.show ?? usual;
   const keepsText = menus.keepText.includes(id);
   const camp = menus.campOnly ?? [];
-  const usualName = SHOWS.find(([way]) => way === usual)?.[1] ?? usual;
+  const usualName = SHOWS.find(({ value }) => value === usual)?.label ?? usual;
   const set = (more: OptionParts) => onOption(id, optionValue({ ...parts, ...more }), name);
 
   return (
     <div className="option">
       <OptionSample name={name} show={show} icon={parts.icon ?? menus.icons[id] ?? []} />
       <strong>{name}</strong>
-      <Picker
-        aria-label={words.howShows(name)}
+      <SelectField
+        label={words.howShows(name)}
+        isLabelHidden
         data-key={`show-${id}`}
         value={parts.show ?? ""}
-        choices={[["", words.likeRest(usualName)], ...SHOWS.filter(([way]) => way !== "icon" || !keepsText || parts.show === "icon")]}
-        onPick={(way) => set({ show: way || undefined })}
+        options={[{ value: "", label: words.likeRest(usualName) }, ...SHOWS.filter(({ value }) => value !== "icon" || !keepsText || parts.show === "icon")]}
+        onChange={(way) => set({ show: way || undefined })}
       />
-      <Tick label={words.wide} data-key={`wide-${id}`} checked={parts.wide === true} disabled={show === "icon"} onTick={(wide) => set({ wide })} />
+      <Switch label={words.wide} data-key={`wide-${id}`} isOn={parts.wide === true} disabled={show === "icon"} onChange={(wide) => set({ wide })} />
       {menus.campOptions.includes(id) && (
-        <Tick label={words.camp} data-key={`camp-${id}`} checked={camp.includes(id)} onTick={(on) => onCamp(campList(camp, id, on, menus.campOptions), words.campOf(name))} />
+        <Switch label={words.camp} data-key={`camp-${id}`} isOn={camp.includes(id)} onChange={(on) => onCamp(campList(camp, id, on, menus.campOptions), words.campOf(name))} />
       )}
       {keepsText && <p className="hint option__note">{words.keepsText}</p>}
       {problemsAt(problems, `options.${id}`).map((problem) => (

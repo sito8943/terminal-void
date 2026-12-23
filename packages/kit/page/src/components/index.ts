@@ -1,10 +1,10 @@
+export * from "./core";
 export { Count } from "./Count";
-export { Sidebar } from "./Sidebar";
-export { TopBar } from "./TopBar";
+export { DiceField } from "./DiceField";
+export { GameText } from "./GameText";
 export { OptionRow } from "./OptionRow";
 export { OptionSample } from "./OptionSample";
-export { Picker } from "./Picker";
 export { ProblemNote } from "./ProblemNote";
+export { Sidebar } from "./Sidebar";
 export { Table } from "./Table";
-export { TextField } from "./TextField";
-export { Tick } from "./Tick";
+export { TopBar } from "./TopBar";

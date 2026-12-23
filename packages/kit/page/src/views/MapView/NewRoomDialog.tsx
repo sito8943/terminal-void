@@ -1,6 +1,7 @@
 import { Dialog, DialogActions } from "@sito/ui";
 import { useState } from "react";
 import type { MapActions } from "../../hooks";
+import { Note, TextField } from "../../components";
 import { langName, WORDS } from "../../lang";
 import { idFrom, type GameMap, type Project } from "../../lib";
 import { ScenarioPicker } from "./ScenarioPicker";
@@ -49,19 +50,16 @@ export function NewRoomDialog({ draft: { from, at }, project, map, actions, onCl
       <div className="form">
         {from && <p className="hint">{words.newFrom(actions.nameOf(from))}</p>}
         {langs.map((lang) => (
-          <label key={lang} className="panel__part">
-            <span className="panel__label">{langs.length > 1 ? words.nameIn(langName(lang)) : words.fields.name}</span>
-            <input className="control" lang={lang} required={lang === main} value={names[lang] ?? ""} onChange={(event) => setNames({ ...names, [lang]: event.target.value })} />
-          </label>
+          <TextField
+            key={lang}
+            label={langs.length > 1 ? words.nameIn(langName(lang)) : words.fields.name}
+            lang={lang}
+            required={lang === main}
+            value={names[lang] ?? ""}
+            onChange={(event) => setNames({ ...names, [lang]: event.target.value })}
+          />
         ))}
-        {scenarios.length > 0 ? (
-          <label className="panel__part">
-            <span className="panel__label">{words.fields.scenario}</span>
-            <ScenarioPicker project={project} map={map} value={scenario} onPick={setScenario} />
-          </label>
-        ) : (
-          <p className="note note--error">{words.noScenario}</p>
-        )}
+        {scenarios.length > 0 ? <ScenarioPicker project={project} map={map} value={scenario} onPick={setScenario} /> : <Note tone="error">{words.noScenario}</Note>}
       </div>
       <DialogActions primaryText={words.create} primaryType="submit" cancelText={words.cancel} onCancel={onClose} isLoading={saving} disabled={!name || !scenario} alignEnd />
     </Dialog>
