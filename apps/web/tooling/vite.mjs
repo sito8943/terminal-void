@@ -8,8 +8,9 @@ export { WEB_DIR };
 // `runner`: the app may be installed in node_modules, where Vite shouldn't write a bundled config.
 const config = () => ({ root: WEB_DIR, configFile: resolve(WEB_DIR, "vite.config.ts"), configLoader: "runner" });
 
-export async function startDevServer({ port, host, open } = {}) {
-  const server = await createServer({ ...config(), server: { port, host, open, strictPort: port !== undefined } });
+/** A `port` that was asked for is that one or nothing, unless `strictPort` says otherwise. */
+export async function startDevServer({ port, host, open, strictPort = port !== undefined } = {}) {
+  const server = await createServer({ ...config(), server: { port, host, open, strictPort } });
   await server.listen();
   return server;
 }
