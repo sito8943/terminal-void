@@ -31,6 +31,7 @@ Last update: 2026-12-23.
 | 6.1 | A pixel art background for each area | ✅ Done |
 | 6.2 | Pixel art for the monsters, in encounters and battles | ✅ Done |
 | 6.3 | Installable web app (PWA) that works without internet | ✅ Done |
+| 6.3.1 | Update dialog for new versions of the web app | ✅ Done |
 | **6.4** | **Sounds, with `sito-sound-provider`** | ⏭️ **Next** |
 | **6.5** | **Screen effects: shake, flash, miss** | ⏭️ **Next**, with 6.4 |
 | 7 | Settings screen: language, text speed, which dice to show, volume and effects | Later |
@@ -296,7 +297,8 @@ For whoever changes the code. Numbers live in `packages/engine/src/data/`.
   `ScreenView.enemies`; how tall each one is next to the others is in its `constants.ts`. A new enemy without a picture fails the type check.
   The full-size originals are only on the author's computer (`art/`, not in git).
 - PWA: `pwa/build.mjs` runs after `vite build` and writes `sw.js` from `pwa/sw.js`, with every file of the build to keep on the
-  device. A new version downloads in the background and takes over when every window is closed. It is off in `pnpm dev`.
+  device. A new version downloads in the background. `UpdateDialog` offers it outside fights (`canInterrupt`),
+  saves the game and reloads; after "Later" it takes over when every window is closed. The logic is in `lib/pwa/createAppUpdates.ts`. It is off in `pnpm dev`.
 - The build uses relative paths, so it can be served from any address or folder. It needs HTTPS (or localhost) to be installed.
 
 **Notes for later steps**

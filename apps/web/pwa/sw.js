@@ -19,7 +19,12 @@ self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => Promise.all(FILES.map((file) => store(cache, file)))));
 });
 
-// A new version takes over once every window with the old one is closed, so a running game never mixes versions.
+// A new version waits until every window with the old one is closed, or until the player says yes in the update dialog
+// (ACTIVATE_MESSAGE in src/lib/pwa/constants.ts).
+self.addEventListener("message", (event) => {
+  if (event.data === "activate") self.skipWaiting();
+});
+
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
