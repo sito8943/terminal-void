@@ -1,7 +1,7 @@
 # Terminal Void — roadmap
 
 What is done, what comes next, and how each part of the game works.
-Last update: 2026-12-22.
+Last update: 2026-12-23.
 
 ## At a glance
 
@@ -25,11 +25,90 @@ Last update: 2026-12-22.
 | 5.9.2 | Groups the D&D way: written groups of weaker monsters with all their HP, and the Kobold | ✅ Done |
 | 5.9.3 | Weapon bag: keep, equip and sell weapons | ✅ Done |
 | 5.9.4 | Reward for beating the Lich: a legendary weapon per class, a title and an ending | ✅ Done |
-| **6** | **ASCII portraits for the hero and the monsters** | ⏭️ **Next** |
+| **5.10** | **Real D&D rules: turns, HP, monsters and areas, with the Wight as the boss** | ⏭️ **Next** (designed, not built) |
+| 6 | ASCII portraits for the hero and the monsters | Later |
 | 7 | Settings screen: language, text speed, which dice to show, sound | Later |
 | 8 | Remove classes: pick a skill on each level up | Later |
 | 9 | Online: meet other players in the same place | Later |
 | 10 | Android app | Later |
+
+## Next: step 5.10, real D&D rules
+
+Until now the game used D&D names and dice on top of the HP scale of the Python game: a level 8 Goblin has 130 HP, and in
+D&D it has 10. This step moves everything to the SRD 5.2.1 scale. **Not built yet:** "The game today" describes the current rules.
+
+### Turns
+
+Each hero, monster and future NPC rolls its own initiative and acts alone, in order. The menu only opens on your turn, and
+stays open until you choose "End turn" or have nothing left to use.
+
+| Type | What uses it |
+|---|---|
+| Action | Attack (two hits from level 5 for warrior and hunter), most spells, flee |
+| Bonus action | Potion, Second Wind, Hunter's Mark, the rogue's Hide |
+| Reaction (enemy's turn) | Shield, Uncanny Dodge |
+| Action Surge | One extra action, from level 2 |
+
+- An attack is d20 + bonus against the target's armor (AC). The dodge roll goes away.
+- Moves that aren't in the SRD, like Volley, go away. Sneak Attack works by itself when you have advantage.
+- **To decide:** reactions work by themselves (recommended, and you can switch them off), or the game asks each time.
+
+### Monsters
+
+They have fixed stats and no level. A stronger area has stronger monsters and bigger groups.
+
+| Monster | HP | AC | Damage per hit | Numbers from |
+|---|---|---|---|---|
+| Slime | 9 | 8 | 1d6+1 | Ours |
+| Goblin Minion | 7 | 12 | 1d4+2 | SRD |
+| Kobold | 7 | 14 | 1d4+2 | SRD |
+| Goblin | 10 | 15 | 1d6+2 | SRD |
+| Wolf | 11 | 12 | 1d6+2 | SRD |
+| Skeleton | 13 | 14 | 1d6+3 | SRD |
+| Orc | 15 | 13 | 1d12+3 | Ours: it isn't in the SRD 5.2.1 |
+| Ghoul | 22 | 12 | 1d6+2 plus 1d6 | SRD |
+| Ogre | 68 | 11 | 2d8+4 | SRD |
+| Troll | 94, heals 15 per turn | 15 | 2d6+4, three attacks | SRD |
+| Wight (boss) | 82 | 14 | 1d8+2 plus 1d8, two attacks | SRD |
+
+### Heroes
+
+| Class | HP at level 1 / 8 / 10 | How they grow |
+|---|---|---|
+| Warrior | 12 / 68 / 84 | Best armor, two attacks from level 5 |
+| Hunter | 12 / 68 / 84 | Bow, two attacks from level 5 |
+| Rogue | 10 / 59 / 73 | Sneak Attack from 1d6 to 5d6 |
+| Mage | 8 / 50 / 62 | Fire Bolt grows at level 5; keeps MP instead of spell slots |
+
+Weapons, spells, potions, resting and XP move to the same scale.
+
+### Areas
+
+| Area | Recommended level | Monsters |
+|---|---|---|
+| Boot Sector | 1–3 | Slime, Kobold, Goblin Minion, Goblin |
+| Deep Net | 3–6 | Goblin groups, Wolves, Orc, Skeletons |
+| Kernel Abyss | 6–10 | Skeleton groups, Ghouls, Ogre, rarely a Troll (better to flee) |
+| Panic Throne | 8+ | The Wight, which raises two Skeletons |
+
+The Wight takes the Lich's place, because a Lich is made for a level 20 party. The legendary weapon, title and ending stay.
+Saves keep level, gold and weapons, and having beaten the Lich counts as having beaten the boss.
+
+### First simulations
+
+Fights won in a quick prototype outside the game (2,000 fights each, full HP, 2 potions). To be measured again once built.
+
+| Fight | Level | Warrior | Hunter | Rogue | Mage |
+|---|---|---|---|---|---|
+| Goblin | 1 | 91% | 94% | 91% | 93% |
+| Goblin + Minion | 1 | 71% | 74% | 65% | 71% |
+| 3 Wolves | 3 | 92% | 74% | 79% | 94% |
+| 2 Orcs | 4 | 91% | 77% | 84% | 92% |
+| 2 Ogres | 6 | 84% | 77% | 78% | 84% |
+| Troll | 8 | 2% | 10% | 4% | 55% |
+| Wight + 2 Skeletons | 8 | 96% | 85% | 96% | 96% |
+
+From level 8 the Kernel Abyss needs bigger groups: most of the fights tried there were won about 100% of the time.
 
 ## The game today
 
@@ -247,3 +326,4 @@ For whoever changes the code. Numbers live in `packages/engine/src/data/`.
 **Not ported from Python:** monsters from the D&D API (the engine can't use the network) and the "Exit" option.
 
 **D&D material:** only from the SRD 5.2.1 (CC-BY-4.0). The attribution must stay word for word in the Credits screen and the README.
+The README also lists which parts come from D&D: update it when they change.
