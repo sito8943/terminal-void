@@ -1,4 +1,6 @@
+import type { BattleMove } from "@terminal-void/look";
 import type { Rule } from "../report";
+import { battleOrder } from "./battle";
 import { colors } from "./colors";
 import { pictures } from "./pictures";
 import { texts } from "./texts";
@@ -8,6 +10,7 @@ export const LOOK_RULES: readonly Rule<Subject>[] = [
   { topic: "texts", find: texts },
   { topic: "colors", find: colors },
   { topic: "pictures and elements", find: pictures },
+  { topic: "battle order", find: battleOrder },
 ];
 
 /** By table of the game's data: what each of its ids needs in `content`. */
@@ -37,3 +40,14 @@ export const HEX_COLOR = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 export const LOOK_ID = /^[a-z0-9-]+$/;
 /** WCAG AA for normal text. */
 export const MIN_CONTRAST = 4.5;
+
+/** Every move of the battle menu (the type makes TS fail if one is missing). */
+export const BATTLE_MOVES: readonly string[] = Object.keys({
+  attack: true,
+  skills: true,
+  spells: true,
+  potions: true,
+  flee: true,
+  reactions: true,
+  endTurn: true,
+} satisfies Record<BattleMove, true>);

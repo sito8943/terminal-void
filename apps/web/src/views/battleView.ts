@@ -1,16 +1,25 @@
 import { entryOf, type Action, type BattlePhase, type Character } from "@terminal-void/engine";
+import type { BattleMove, GameLook } from "@terminal-void/look";
 import { resolveName, type Locale } from "../lang";
 import { attacksPerAction, dataOf, skillError, skillsOf, skillUsesLeft, spellError, spellsOf } from "../lib/engine";
+import { LOOK } from "../lib/game";
 import { BATTLE_ROOT } from "./constants";
 import type { BattleMenu, Option, ScreenView } from "./types";
-import { countNames, foeLine, heroLine, potionIds, spellDetail, tag, toFoe } from "./utils";
+import { countNames, foeLine, heroLine, inOrder, potionIds, spellDetail, tag, toFoe } from "./utils";
 
 /**
  * The hero's turn: what to do → which skill or spell → which enemy, until nothing is left or the player ends it. Only what
  * can be done now is listed. Steps with nothing to choose are skipped (one enemy standing, moves that don't aim). Spells
- * that hit several times ask once per hit. The full moves also work typed, as shortcuts.
+ * that hit several times ask once per hit. The full moves also work typed, as shortcuts. The game may put a class's
+ * options in another order (`orders`).
  */
-export function battleView(t: Locale, c: Character, battle: BattlePhase, menu: BattleMenu = BATTLE_ROOT): ScreenView {
+export function battleView(
+  t: Locale,
+  c: Character,
+  battle: BattlePhase,
+  menu: BattleMenu = BATTLE_ROOT,
+  orders: GameLook["battleOrder"] = LOOK.battleOrder,
+): ScreenView {
   const { enemies, order, budget, effects } = battle;
   const { sheet, options, lines } = t.ui;
   const foes = enemies.map((enemy, target) =>
@@ -90,20 +99,20 @@ export function battleView(t: Locale, c: Character, battle: BattlePhase, menu: B
   const reaction = spellsOf(c).some((k) => dataOf("spells", k).reaction)
     ? [{ ...act(effects.reactions ? options.reactionsOff : options.reactionsOn, { type: "toggleReactions" }), detail: lines.reactionsDetail }]
     : [];
-  const root = {
-    options: [
-      ...(attacks > 0 ? [attack] : []),
-      ...(skills.length > 0 ? [open(options.skills, { kind: "skills" })] : []),
-      ...(spells.length > 0 ? [open(options.spells, { kind: "spells" })] : []),
-      ...potionIds(c, battle).map((id) => ({
-        ...act(lines.usePotion(resolveName(t, { ref: "item", id })), { type: "usePotion", id }),
-        detail: entryOf(t.content.items, id)?.description,
-      })),
-      ...(budget.actions > 0 ? [act(options.flee, { type: "flee" })] : []),
-      ...reaction,
-      act(options.endTurn, { type: "endTurn" }),
-    ],
+  // Written in the usual order, which is what a class without its own gets.
+  const byMove: Record<BattleMove, Option[]> = {
+    attack: attacks > 0 ? [attack] : [],
+    skills: skills.length > 0 ? [open(options.skills, { kind: "skills" })] : [],
+    spells: spells.length > 0 ? [open(options.spells, { kind: "spells" })] : [],
+    potions: potionIds(c, battle).map((id) => ({
+      ...act(lines.usePotion(resolveName(t, { ref: "item", id })), { type: "usePotion", id }),
+      detail: entryOf(t.content.items, id)?.description,
+    })),
+    flee: budget.actions > 0 ? [act(options.flee, { type: "flee" })] : [],
+    reactions: reaction,
+    endTurn: [act(options.endTurn, { type: "endTurn" })],
   };
+  const root = { options: inOrder(byMove, orders?.[c.stats.id]) };
 
   const step = (): Pick<ScreenView, "question" | "options"> => {
     switch (menu.kind) {

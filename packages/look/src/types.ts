@@ -175,6 +175,11 @@ export interface Note {
   releaseMs: number;
 }
 
+// --- Battle menu ---
+
+/** A top-level option of the battle menu. `potions`: one per kind carried. `reactions`: the on/off switch. */
+export type BattleMove = "attack" | "skills" | "spells" | "potions" | "flee" | "reactions" | "endTurn";
+
 // --- The whole look ---
 
 /** At least one language; `defaultLang` is one of them. */
@@ -186,6 +191,8 @@ export type GameLook = AppLook & GameLanguages & {
   pictures: GamePictures;
   /** Spell id → element. */
   spellElements: Record<string, Element>;
+  /** Class id → the battle options listed first, in this order; the rest follow in the usual one. */
+  battleOrder?: Record<string, readonly BattleMove[]>;
   /** Notes that replace a standard sound. */
   sounds?: Partial<Record<SoundKey, Note[]>>;
   /** Extra lines of the credits screen, the same in every language. */

@@ -33,6 +33,17 @@ describe("battleView", () => {
     expect(battleView(LOCALES.es, veteran, midway).lines.at(-1)).toBe("Te queda este turno: 1 ataque, acción adicional");
   });
 
+  it("a class the game doesn't list keeps the usual order; a partial list only moves those to the front", () => {
+    const view = (orders: Parameters<typeof battleView>[4]) =>
+      battleView(LOCALES.en, hurt, battle([createEnemy("orc")]), undefined, orders).options.map((o) => o.label);
+    const usual = ["Attack", "Skills", "Use Potion", "Flee", "End turn"];
+    expect(view({ mage: ["spells", "attack"] })).toEqual(usual);
+    expect(view(undefined)).toEqual(usual);
+    // The hero has no spells or reactions: listing them adds nothing.
+    expect(view({ warrior: ["spells", "potions", "reactions", "potions"] })).toEqual(["Use Potion", "Attack", "Skills", "Flee", "End turn"]);
+    expect(view({ warrior: ["endTurn", "flee"] })).toEqual(["End turn", "Flee", "Attack", "Skills", "Use Potion"]);
+  });
+
   it("enemies of the same kind in a row are named once in the turn order", () => {
     const four = [goblin(1), goblin(2), goblin(3), createEnemy("wolf"), goblin(4)];
     const turns = (order: BattlePhase["order"], group = four) => battleView(LOCALES.en, hero, battle(group, { order })).lines[1];

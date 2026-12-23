@@ -14,6 +14,8 @@ export const LOOK: GameLook = {
   texts: { en },
   pictures: PICTURES,
   spellElements: SPELL_ELEMENTS,
+  // The lampkeeper fights with spells: they go first.
+  battleOrder: { lampkeeper: ["spells", "attack"] },
   sounds: SOUNDS,
   credits: [GAME_CREDITS, SRD_ATTRIBUTION],
 };

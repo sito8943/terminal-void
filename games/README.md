@@ -107,7 +107,7 @@ Everything a player sees or hears that belongs to one game is in its `src/look/`
 | `src/look/pictures.ts`, `src/look/assets/` | Area backgrounds and monsters (WebP) |
 | `src/look/elements.ts` | The element of each spell |
 | `src/look/credits.ts` | Extra lines of the Credits screen |
-| `src/look/index.ts` | `LOOK`: puts it all together |
+| `src/look/index.ts` | `LOOK`: puts it all together, and sets the battle order |
 | `public/` | Font (with its license) and icons, served as they are |
 
 ### Name, colors, font and icons
@@ -148,3 +148,13 @@ ui: { titles: { title: "Welcome to the Terminal Void" }, /* … */ },
 | Credits | `credits: [SRD_ATTRIBUTION]` | Same text in every language |
 
 Don't use Tailwind classes here: Tailwind doesn't read this folder.
+
+### Battle menu order
+
+Optional. A class's `battleOrder` (in `LOOK`) says which options of its battle menu go first; the rest follow in the usual
+order, so none disappears. Classes without an entry keep it: `attack`, `skills`, `spells`, `potions`, `flee`, `reactions`,
+`endTurn`.
+
+```ts
+battleOrder: { mage: ["spells", "attack"] }, // Spells, Attack, then the others
+```

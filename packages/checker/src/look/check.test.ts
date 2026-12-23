@@ -33,8 +33,23 @@ describe("checkLook", () => {
     ["a text for nothing", { "texts.en.content.enemies.bat": "Bat" }, "texts.en.content.enemies.bat"],
     ["a picture for nothing", { "pictures.enemies.bat": { src: "b.svg" } }, "pictures.enemies.bat"],
     ["a color hard to read", { "colors.dim": "#222" }, "look.colors.dim"],
+    ["a battle order for no class", { battleOrder: { bard: ["spells"] } }, "battleOrder.bard"],
+    ["a move that doesn't exist", { battleOrder: { witch: ["spells", "dance"] } }, "battleOrder.witch[1]"],
+    ["a move written twice", { battleOrder: { witch: ["spells", "attack", "spells"] } }, "battleOrder.witch[2]"],
+    ["a battle order that isn't a list", { battleOrder: { witch: "spells" } }, "battleOrder.witch"],
+    ["a battle order that isn't a table", { battleOrder: ["spells"] }, "battleOrder"],
   ])("warning: %s", (_, changes, where) => {
     expect(check(changes)).toEqual([{ level: "warning", where, message: expect.any(String) }]);
+  });
+
+  it("says what is wrong with a battle order", () => {
+    expect(check({ battleOrder: { witch: ["spells", "attack"] } })).toEqual([]);
+    const messages = check({ battleOrder: { wich: ["spels", "flee", "flee"] } }).map((p) => p.message);
+    expect(messages).toEqual([
+      'The game has no such class, so it is never used. Did you mean "witch"?',
+      expect.stringMatching(/^No battle move is called "spels", so it is skipped\. .*"spells"/),
+      '"flee" is already in the list: only the first time counts. Remove this one.',
+    ]);
   });
 
   it("never throws", () => {
@@ -42,6 +57,7 @@ describe("checkLook", () => {
       for (const key of Object.keys(look())) expect(() => check({ [key]: value })).not.toThrow();
     }
     expect(() => checkLook(game(), null as never)).not.toThrow();
+    for (const value of [null, 7, [1], { witch: null }, { witch: [null, {}] }]) expect(() => check({ battleOrder: value })).not.toThrow();
   });
 });
 
