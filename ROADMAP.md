@@ -35,6 +35,7 @@ Last update: 2026-12-23.
 | 6.4 | Sounds, with `sito-sound-provider` | ✅ Done |
 | 6.5 | Screen effects: shake, flash, miss | ✅ Done |
 | 7 | Settings screen: language, text speed, which dice to show, volume and effects | ✅ Done |
+| 7.1 | Shorter battle panel: each enemy's HP under its picture | ✅ Done |
 | 8 | Remove classes: pick a skill on each level up | Later |
 | 9 | Online: meet other players in the same place | Later |
 | 10 | Android app (the PWA from 6.3 can already be installed) | Later |
@@ -307,7 +308,7 @@ For whoever changes the code. Numbers live in `packages/engine/src/data/`.
   `parseSettings` and its texts. The device's "reduce motion" always wins. The terminal version has no settings screen, only `--lang`.
 
 - Monster pictures: `assets/monsters`, one per enemy, trimmed to the figure and up to 320 px high (WebP). `components/EnemyScene` draws
-  `ScreenView.enemies`; how tall each one is next to the others is in its `constants.ts`. A new enemy without a picture fails the type check.
+  `ScreenView.foes`, with their name, HP and AC (the terminal version writes them instead); how tall each one is next to the others is in its `constants.ts`. A new enemy without a picture fails the type check.
   The full-size originals are only on the author's computer (`art/`, not in git).
 - PWA: `pwa/build.mjs` runs after `vite build` and writes `sw.js` from `pwa/sw.js`, with every file of the build to keep on the
   device. A new version downloads in the background. `UpdateDialog` offers it outside fights (`canInterrupt`),

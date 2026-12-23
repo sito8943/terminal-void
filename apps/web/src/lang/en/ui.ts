@@ -138,6 +138,7 @@ export const ui: UiTexts = {
     hpGold: (hp, max, gold) => `HP ${hp}/${max}   Gold ${gold}`,
     goldWeapon: (gold, weapon, dice) => `Gold ${gold}   Weapon: ${weapon} (${dice})`,
     fighterHp: (name, hp, max) => `${name}  HP ${hp}/${max}`,
+    foeHp: (hp, max) => `HP ${hp}/${max}`,
     turnOrder: (names) => `Turns: ${names.join(" → ")}`,
     turnLeft: ({ action, attacks, bonus }) =>
       `Left this turn: ${[action && "action", attacks > 0 && `${attacks} attack${attacks > 1 ? "s" : ""}`, bonus && "bonus action"].filter(Boolean).join(", ") || "nothing"}`,

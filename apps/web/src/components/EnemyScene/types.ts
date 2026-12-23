@@ -1,8 +1,8 @@
-import type { Enemy } from "@terminal-void/engine";
+import type { Foe } from "../../views";
 
 export interface EnemySceneProps {
   /** The whole group, fallen ones included: they fade out and keep their place. */
-  enemies: readonly Enemy[];
+  foes: readonly Foe[];
 }
 
 export interface EnemyImage {

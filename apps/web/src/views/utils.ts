@@ -4,7 +4,7 @@ import {
 } from "@terminal-void/engine";
 import { resolveName, type Locale } from "../lang";
 import { SCREENS, type Screen } from "../lib/screens";
-import type { Option, ScreenView } from "./types";
+import type { Foe, Option, ScreenView } from "./types";
 
 /** How typed text and labels are compared: no capitals, no accents, and "atacar goblin" is as good as "atacar a goblin". */
 const plain = (text: string): string =>
@@ -77,9 +77,16 @@ export function heroLine(t: Locale, c: Character): string {
   return isCaster(c) ? `${line}   ${sheet.mp(c.mp, maxMp(c.stats, c.level))}` : line;
 }
 
-/** "Goblin 2  HP 10/10  AC 15". */
-export const enemyLine = (t: Locale, e: Enemy): string =>
-  `${t.ui.sheet.fighterHp(resolveName(t, nameOf(e)), e.hp, e.maxHp)}   ${t.ui.sheet.ac(e.ac)}`;
+export const toFoe = (t: Locale, enemy: Enemy, ...notes: (string | false)[]): Foe => ({
+  enemy,
+  name: resolveName(t, nameOf(enemy)),
+  hp: t.ui.sheet.foeHp(enemy.hp, enemy.maxHp),
+  ac: t.ui.sheet.ac(enemy.ac),
+  notes: notes.filter((note) => note !== false),
+});
+
+/** "Goblin 2  HP 10/10   AC: 15   (marked)". */
+export const foeLine = ({ name, hp, ac, notes }: Foe): string => tag(`${name}  ${hp}   ${ac}`, ...notes);
 
 /** The kinds of potion the hero can drink now: hurt, and with the bonus action left. */
 export function potionIds(c: Character, { budget }: BattlePhase): ItemKey[] {

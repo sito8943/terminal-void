@@ -17,7 +17,7 @@ describe("battleView", () => {
     const view = battleView(LOCALES.en, hero, battle([createEnemy("orc")], { order: [0, "hero"] }));
     expect(view.options.map((o) => o.label)).toEqual(["Attack", "Flee", "End turn"]);
     expect(view.options[0]?.effect).toEqual({ kind: "action", action: { type: "attack" } });
-    expect(view.lines).toEqual(["Ada  HP 12/12   AC: 17", "Orc  HP 15/15   AC: 13", "Turns: Orc → Ada", "Left this turn: action, bonus action"]);
+    expect(view.lines).toEqual(["Ada  HP 12/12   AC: 17", "Turns: Orc → Ada", "Left this turn: action, bonus action"]);
   });
 
   it("only lists what is left this turn", () => {
@@ -32,6 +32,13 @@ describe("battleView", () => {
     expect(battleView(LOCALES.es, veteran, midway).lines.at(-1)).toBe("Te queda este turno: 1 ataque, acción adicional");
   });
 
+  it("enemies of the same kind in a row are named once in the turn order", () => {
+    const four = [goblin(1), goblin(2), goblin(3), createEnemy("wolf"), goblin(4)];
+    const turns = (order: BattlePhase["order"], group = four) => battleView(LOCALES.en, hero, battle(group, { order })).lines[1];
+    expect(turns([1, 0, "hero", 2, 3, 4])).toBe("Turns: Goblin 2 → 1 → Ada → Goblin 3 → Wolf → Goblin 4");
+    expect(turns([0, 1, 2, "hero"], [goblin(1), goblin(2, 0), goblin(3)])).toBe("Turns: Goblin 1 → 3 → Ada");
+  });
+
   it("one option per kind of potion", () => {
     const inventory = ["potion", "greater_potion", "potion"].map((id) => ({ ...hero.inventory[0]!, id }));
     const view = battleView(LOCALES.en, { ...hurt, inventory }, battle([createEnemy("orc")]));
@@ -44,6 +51,7 @@ describe("battleView", () => {
     const root = battleView(LOCALES.en, hero, group);
     expect(root.options[0]?.effect).toEqual({ kind: "battleMenu", menu: { kind: "attack" } });
     expect(root.lines).toContain("Turns: Goblin 2 → Ada → Wolf"); // the fallen have no turn
+    expect(root.foes?.map((f) => f.enemy.hp)).toEqual([0, 11, 4]); // but they keep their place
 
     const view = battleView(LOCALES.en, hero, group, { kind: "attack" });
     expect(view.lines).toEqual(root.lines); // same text, so the panel isn't typed again

@@ -38,7 +38,7 @@ export function TerminalLayout() {
   useLineEffects(history, typedId, screenRef, columnRef);
 
   // Enemies appear with the line that brings them in; after that they change once the whole turn is typed.
-  const enemies = useSettled(view.enemies, (shown) => typewriter.done || (!shown && haveArrived(history, typedId)));
+  const foes = useSettled(view.foes, (shown) => typewriter.done || (!shown && haveArrived(history, typedId)));
 
   // Panel text gets new ids whenever the screen or its text changes, so its typewriter starts over.
   const screenSeq = useScreenSeq(`${view.title}\n${view.lines.join("\n")}`);
@@ -112,7 +112,7 @@ export function TerminalLayout() {
       <div ref={screenRef} className="relative isolate h-full">
         <AreaBackground area={areaOf(game.room)} />
         <main ref={columnRef} className="mx-auto flex h-dvh max-w-[80ch] flex-col bg-bg/80 px-4 pt-4" onClick={refocus}>
-          {enemies && <EnemyScene enemies={enemies} />}
+          {foes && <EnemyScene foes={foes} />}
           <div ref={historyRef} className="min-h-0 flex-1 overflow-y-auto">
             <HistoryLog lines={visible} onClick={typewriter.done ? undefined : typewriter.skip} />
           </div>

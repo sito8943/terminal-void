@@ -4,7 +4,7 @@ import { LOCALES } from "../lang";
 import { SCREENS } from "../lib/screens";
 import { DEFAULT_SETTINGS } from "../lib/settings";
 import { buildView } from "./buildView";
-import { matchCommand } from "./utils";
+import { matchCommand, foeLine } from "./utils";
 
 const met = (classKey: "rogue" | "warrior"): GameState => ({
   ...createGame(),
@@ -24,12 +24,12 @@ describe("encounterView", () => {
   });
 
   it("shows each enemy's HP and AC", () => {
-    expect(view("en", "warrior").lines).toContain("Orc  HP 15/15   AC: 13");
-    expect(view("es", "warrior").lines).toContain("Orco  PV 15/15   CA: 13");
+    expect(view("en", "warrior").foes?.map(foeLine)).toEqual(["Orc  HP 15/15   AC: 13"]);
+    expect(view("es", "warrior").foes?.map(foeLine)).toEqual(["Orco  PV 15/15   CA: 13"]);
   });
 
   it("says who to draw", () => {
-    expect(view("en", "warrior").enemies?.map((e) => e.id)).toEqual(["orc"]);
+    expect(view("en", "warrior").foes?.map((f) => f.enemy.id)).toEqual(["orc"]);
   });
 
   it("shows this hero's chance to sneak", () => {
