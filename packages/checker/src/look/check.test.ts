@@ -42,6 +42,15 @@ describe("checkLook", () => {
     expect(check(changes)).toEqual([{ level: "warning", where, message: expect.any(String) }]);
   });
 
+  it("portraits: none is fine, one missing or for nothing is not", () => {
+    const data = { races: { elf: { id: "elf" }, orc: { id: "orc" } }, defaultRace: "elf" };
+    const names = { "texts.en.content.races": { elf: "Elf", orc: "Orc" } };
+    const src = { src: "p.svg" };
+    expect(check(names, data)).toEqual([]);
+    expect(check({ ...names, "pictures.races": { elf: src, orc: src } }, data)).toEqual([]);
+    expect(check({ ...names, "pictures.races": { elf: src, elv: src } }, data).map((p) => p.where)).toEqual(["pictures.races.orc", "pictures.races.elv"]);
+  });
+
   it("says what is wrong with a battle order", () => {
     expect(check({ battleOrder: { witch: ["spells", "attack"] } })).toEqual([]);
     const messages = check({ battleOrder: { wich: ["spels", "flee", "flee"] } }).map((p) => p.message);

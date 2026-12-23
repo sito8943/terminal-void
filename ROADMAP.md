@@ -41,10 +41,12 @@ Last update: 2026-12-23.
 | 7.4 | On phones: options are buttons, and the keyboard only opens to type your name | ✅ Done |
 | 7.5 | Text speed asked the first time; the log shows every fight or only the last one | ✅ Done |
 | 7.6 | Races: human, dwarf, elf and orc. Each game defines its own, or none | ✅ Done |
+| 7.7 | A portrait for each race, while picking it and on the character sheet | The app is ready; the pictures are missing |
 | E1 | Engine: the game is a pack of data, in its own folder | ✅ Done |
 | E2 | Engine: skills, spells, items, room features and bosses made of building blocks | ✅ Done |
 | E3 | Engine: name, texts, colors, pictures and sounds come from the pack | ✅ Done |
 | E4 | Engine: a tiny second game as proof, a pack checker and a guide | ✅ Done |
+| E5 | A game in its own project: `create`, `terminal-void` command and a read-only studio (not on npm yet) | ✅ Done |
 | 8 | Remove classes: pick a skill on each level up | Later |
 | 9 | Online: meet other players in the same place | Later |
 | 10 | Android app (the PWA from 6.3 can already be installed) | Later |

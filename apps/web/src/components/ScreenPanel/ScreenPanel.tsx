@@ -4,8 +4,14 @@ import { RichText } from "../RichText";
 import type { ScreenPanelProps } from "./types";
 
 export function ScreenPanel({ view, lines, reveal, showOptions, onSkip, selected, onChoose, onHover }: ScreenPanelProps) {
+  const highlighted = view.options[selected]?.portrait;
+  const portrait = highlighted ?? view.portrait;
   return (
     <section className={`my-2 max-h-[50dvh] overflow-y-auto border px-4 py-3 sm:my-4 short:py-2 pointer-coarse:mb-0 pointer-coarse:px-2 pointer-coarse:max-h-[58dvh] ${TONE_BORDER[view.tone]}`} onClick={onSkip}>
+      {portrait && (
+        // `key`: each one fades in. The text and the options go around it.
+        <img key={portrait} src={portrait} alt="" className={`float-right ml-4 size-24 object-contain motion-safe:animate-fade-in sm:size-40 ${highlighted ? "pointer-coarse:hidden" : ""}`} />
+      )}
       <h1 className={`mb-2 text-base font-bold ${TONE_TEXT[view.tone]}`}>{view.title}</h1>
       {lines.map((line) => {
         const shown = reveal(line);
