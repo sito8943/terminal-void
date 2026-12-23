@@ -1,0 +1,22 @@
+/* The tokens of @sito/ui, with a dark side: it follows the computer. What is not here keeps the library's value. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sito-ui-color-scheme: dark;
+    --sito-ui-color-text: #ececee;
+    --sito-ui-color-text-muted: #a3a8b3;
+    --sito-ui-color-surface: #1b1c1f;
+    --sito-ui-color-border: #3a3d44;
+
+    --sito-ui-color-default-text: #ececee;
+    --sito-ui-color-default-light: #26282c;
+    --sito-ui-color-default-default: #2f3238;
+    --sito-ui-color-default-hover: #3a3e45;
+  }
+}
+
+/* Text on the page needs more contrast than the library's fills. */
+:root {
+  --studio-page: light-dark(#f7f8fa, #131416);
+  --studio-error: light-dark(#b00020, #ff8f87);
+  --studio-warning: light-dark(#765000, #ffd166);
+}

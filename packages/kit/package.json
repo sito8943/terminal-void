@@ -9,16 +9,27 @@
   "files": [
     "bin",
     "src",
+    "dist",
     "!**/*.test.mjs"
   ],
   "scripts": {
-    "build": "node --check bin/terminal-void.mjs",
+    "build": "node --check bin/terminal-void.mjs && pnpm typecheck && vite build page",
+    "typecheck": "tsc --noEmit -p page",
+    "prepack": "vite build page",
     "test": "vitest run"
   },
   "dependencies": {
     "@terminal-void/web": "workspace:*"
   },
   "devDependencies": {
+    "@sito/ui": "0.17.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.8",
     "vitest": "^4.1.12"
   }
 }

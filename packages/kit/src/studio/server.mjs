@@ -1,12 +1,17 @@
 // The studio's HTTP server. Only for this computer: it can write in the game's files.
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { PAGE_FILES } from "./constants.mjs";
+import { extname, join, sep } from "node:path";
+import { PAGE_TYPES } from "./constants.mjs";
 import { EditError } from "./edits.mjs";
 
-const here = dirname(fileURLToPath(import.meta.url));
+/** Address → file and type of what the page is made of. Only these are served. */
+const pageFiles = (dir) =>
+  new Map(
+    readdirSync(dir, { recursive: true })
+      .filter((file) => Object.hasOwn(PAGE_TYPES, extname(file)))
+      .map((file) => [file === "index.html" ? "/" : `/${file.split(sep).join("/")}`, { file: join(dir, file), type: PAGE_TYPES[extname(file)] }]),
+  );
 
 /** A web page elsewhere must not reach the studio, also not by pointing its own domain at this computer. */
 export function isLocal({ host, origin }, port) {
@@ -32,8 +37,9 @@ async function bodyOf(request) {
   }
 }
 
-/** `snapshot()`: what to show. `openGame()`: the address of the running game. `edit(change)`: writes it, or throws an EditError. */
-export async function createStudioServer({ snapshot, openGame, edit, port }) {
+/** `page`: the folder of the built page. `snapshot()`: what to show. `openGame()`: the address of the running game. `edit(change)`: writes it, or throws an EditError. */
+export async function createStudioServer({ page, snapshot, openGame, edit, port }) {
+  const files = pageFiles(page);
   const listeners = new Set();
   const send = (response, status, type, body) => {
     response.writeHead(status, { "Content-Type": type, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
@@ -58,10 +64,8 @@ export async function createStudioServer({ snapshot, openGame, edit, port }) {
       request.on("close", () => listeners.delete(response));
       return;
     }
-    if (Object.hasOwn(PAGE_FILES, path)) {
-      const [file, type] = PAGE_FILES[path];
-      return send(response, 200, type, readFileSync(join(here, "page", file)));
-    }
+    const found = files.get(path);
+    if (found) return send(response, 200, found.type, readFileSync(found.file));
     return json(response, 404, { error: "Not found" });
   };
   const server = createServer((request, response) => {
