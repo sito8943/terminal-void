@@ -15,6 +15,10 @@ import slime from "./assets/monsters/slime.webp";
 import troll from "./assets/monsters/troll.webp";
 import wight from "./assets/monsters/wight.webp";
 import wolf from "./assets/monsters/wolf.webp";
+import dwarfFace from "./assets/races/dwarf.webp";
+import elfFace from "./assets/races/elf.webp";
+import humanFace from "./assets/races/human.webp";
+import orcFace from "./assets/races/orc.webp";
 
 const areas: Record<AreaKey, AreaPicture> = {
   boot_sector: { src: bootSector, focus: "50% 50%" },
@@ -37,7 +41,11 @@ const enemies: Record<EnemyKey, EnemyPicture> = {
   wight: { src: wight, height: 1 },
 };
 
-/** Portraits, from assets/races. */
-const races: Partial<Record<RaceKey, RacePicture>> = {};
+const races: Record<RaceKey, RacePicture> = {
+  human: { src: humanFace },
+  dwarf: { src: dwarfFace },
+  elf: { src: elfFace },
+  orc: { src: orcFace },
+};
 
-export const PICTURES = { areas, enemies, races: races as Record<string, RacePicture> };
+export const PICTURES = { areas, enemies, races };
