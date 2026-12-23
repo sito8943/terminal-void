@@ -1,5 +1,6 @@
+import { createGame } from "../../lib/engine";
 import type { LoadResult } from "../../lib/managers";
-import { feedbackLine, type HistoryEntry } from "../../lib/session";
+import { createSession, feedbackLine, type HistoryEntry, type Session } from "../../lib/session";
 import { SCREENS, type Screen } from "../../lib/screens";
 import type { Preferences } from "../../lib/settings";
 import { HISTORY_LIMIT } from "./constants";
@@ -11,13 +12,18 @@ export const randomSeed = (): number => crypto.getRandomValues(new Uint32Array(1
 export const firstScreen = (newPlayer: boolean, { reducedMotion }: Pick<Preferences, "reducedMotion">): Screen =>
   newPlayer && !reducedMotion ? SCREENS.textSpeed : SCREENS.title;
 
-/** First history lines after trying to load the save. */
+/** A session with the heroes that were kept, on the last one played. */
+export function loadedSession({ slot, heroes: { [slot]: game = createGame(), ...others } }: LoadResult, screen: Screen): Session {
+  return createSession(game, screen, { slot, others });
+}
+
+/** First history lines after trying to load the heroes. */
 export function loadFeedback(loaded: LoadResult): HistoryEntry[] {
-  if (loaded.status === "corrupt") return [feedbackLine("corruptSave", { backedUp: loaded.backedUp }, "error")];
-  if (loaded.status === "ok" && loaded.state.character) {
-    return [feedbackLine("loaded", { name: loaded.state.character.name }, "good")];
-  }
-  return [];
+  const name = loaded.heroes[loaded.slot]?.character?.name;
+  return [
+    ...loaded.corrupt.map(({ backedUp }) => feedbackLine("corruptSave", { backedUp }, "error")),
+    ...(name === undefined ? [] : [feedbackLine("loaded", { name }, "good")]),
+  ];
 }
 
 /** Appends entries with ids following the last line, keeping the newest HISTORY_LIMIT lines. */

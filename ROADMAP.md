@@ -43,6 +43,7 @@ Last update: 2026-12-23.
 | 7.6 | Races: human, dwarf, elf and orc. Each game defines its own, or none | ✅ Done |
 | 7.7 | A portrait for each race, while picking it and on the character sheet | ✅ Done |
 | 7.9 | A map of each area, with the rooms already visited and the ones next to them | ✅ Done |
+| 7.10 | Several saved heroes: up to six, each with their own game; continue, create and delete them from the title | ✅ Done |
 | E1 | Engine: the game is a pack of data, in its own folder | ✅ Done |
 | E2 | Engine: skills, spells, items, room features and bosses made of building blocks | ✅ Done |
 | E3 | Engine: name, texts, colors, pictures and sounds come from the pack | ✅ Done |
@@ -360,6 +361,9 @@ features and summoning are building blocks, listed in [games/README.md](games/RE
   The full-size originals are only on the author's computer (`art/`, not in git).
 - Map: `GameState.visited` keeps the rooms; older saves get the way from the start to where the hero is, camped, searched or beat a boss
   (`guessVisited`). `views/mapTree` turns any game's rooms into a tree and draws it as text, so a game does nothing to have a map.
+- Heroes: `Session.game` is the one being played and `others` the rest, each in a slot (`lib/session/heroes.ts`); the engine only knows
+  one. `Turn.save` lists the slots to write, or to empty. Changing hero or creating one also saves the one before. Slot 1 keeps the key
+  there was when only one could be kept, so nothing had to be converted. A party (several heroes in one fight) is a later, separate step.
 - Race portraits: `games/terminal-void/src/look/assets/races`, 320×320 WebP with a transparent background. A mouse shows the highlighted
   one in the panel; on touch screens each button has its own. A new race without a portrait fails the type check.
 - PWA: a Vite plugin (`apps/web/pwa`) writes the page's title, icons, colors and font, and `manifest.webmanifest`, from the game's

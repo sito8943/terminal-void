@@ -13,9 +13,21 @@ export type HistoryEntry =
   | { [K in FeedbackKey]: { type: "feedback"; key: K; params: FeedbackParams[K]; tone: Tone } }[FeedbackKey]
   | { type: "echo"; text: string };
 
+/** A hero and the slot their game is saved in. */
+export interface Hero {
+  slot: number;
+  game: GameState;
+}
+
 /** Everything that decides what the player sees: the game plus where they are in the screens. Plain JSON data. */
 export interface Session {
   game: GameState;
+  /** Where the current hero is saved. */
+  slot: number;
+  /** The games of the other heroes, by slot. */
+  others: Record<number, GameState>;
+  /** The hero about to be deleted, while asking. */
+  deleting?: number;
   screen: Screen;
   battleMenu: BattleMenu;
   /** Area on the map (default: the one the hero is in). */
@@ -39,8 +51,8 @@ export interface Turn {
   session: Session;
   /** New history lines. */
   entries: HistoryEntry[];
-  /** The game has to be saved now (saving is up to whoever runs the session). */
-  save: boolean;
+  /** Slots that have to be saved now, or emptied if their hero is gone (saving is up to whoever runs the session). */
+  save: number[];
   /** The player changed a setting (also up to whoever runs the session). */
   setting?: SettingChange;
 }

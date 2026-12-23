@@ -1,6 +1,7 @@
 import type { GameState } from "@terminal-void/engine";
 import type { Locale } from "../lang";
 import { SCREENS, type Screen } from "../lib/screens";
+import type { Hero } from "../lib/session/types";
 import { DEFAULT_SETTINGS, type DiceVisibility, type Preferences } from "../lib/settings";
 import { BATTLE_ROOT } from "./constants";
 import { battleView } from "./battleView";
@@ -8,10 +9,10 @@ import { boughtView } from "./boughtView";
 import { campView } from "./campView";
 import { characterView } from "./characterView";
 import { classView } from "./classView";
-import { confirmNewView } from "./confirmNewView";
 import { creditsView } from "./creditsView";
 import { diceDetailsView } from "./diceDetailsView";
 import { encounterView } from "./encounterView";
+import { confirmDeleteView, deleteHeroView, heroesView } from "./heroesView";
 import { inventoryView } from "./inventoryView";
 import { logView } from "./logView";
 import { mapView } from "./mapView";
@@ -34,7 +35,7 @@ export function buildView(
   show: DiceVisibility,
   menu: BattleMenu = BATTLE_ROOT,
   preferences?: Preferences,
-  { draftRace, mapArea }: { draftRace?: string; mapArea?: string } = {},
+  { draftRace, mapArea, heroes = [], deleting }: { draftRace?: string; mapArea?: string; heroes?: readonly Hero[]; deleting?: number } = {},
 ): ScreenView {
   const c = game.character;
   if (c && game.phase.kind === "battle") return battleView(t, c, game.phase, menu);
@@ -55,8 +56,14 @@ export function buildView(
       return preferences ? textSpeedView(t, preferences.textSpeed) : titleView(t, game, false);
     case SCREENS.credits:
       return creditsView(t);
-    case SCREENS.confirmNew:
-      return confirmNewView(t, game);
+    case SCREENS.heroes:
+      return heroesView(t, heroes);
+    case SCREENS.deleteHero:
+      return deleteHeroView(t, heroes);
+    case SCREENS.confirmDelete: {
+      const hero = heroes.find(({ slot }) => slot === deleting);
+      return hero ? confirmDeleteView(t, hero) : heroesView(t, heroes);
+    }
     case SCREENS.name:
       return nameView(t);
     case SCREENS.class:

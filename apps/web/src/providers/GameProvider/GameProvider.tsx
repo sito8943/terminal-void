@@ -1,30 +1,40 @@
 import { useState, type ReactNode } from "react";
 import { createRng } from "@terminal-void/engine";
-import { createGame } from "../../lib/engine";
 import { SaveManager } from "../../lib/managers";
 import { justUpdated } from "../../lib/pwa";
-import { chooseOption, createSession, feedbackLine, sessionView, submitText, type HistoryEntry, type Session, type Turn } from "../../lib/session";
+import { chooseOption, feedbackLine, MAX_HEROES, sessionView, submitText, type HistoryEntry, type Session, type Turn } from "../../lib/session";
 import type { Option } from "../../views";
 import { useLocale } from "../LocaleProvider";
 import { GameContext } from "./GameContext";
 import type { GameContextValue, HistoryLine } from "./types";
 import { usePreferences } from "./usePreferences";
-import { appendHistory, firstScreen, loadFeedback, randomSeed } from "./utils";
+import { appendHistory, firstScreen, loadedSession, loadFeedback, randomSeed } from "./utils";
 
 /** Owns the game session (engine state, RNG, UI screen), the history and saving. */
 export function GameProvider({ children }: { children: ReactNode }) {
   const { t } = useLocale();
   const { preferences, isNew, change } = usePreferences();
-  const [saveManager] = useState(() => new SaveManager());
+  const [saveManager] = useState(() => new SaveManager(MAX_HEROES));
   const [rng] = useState(() => createRng(randomSeed()));
   const [loaded] = useState(() => saveManager.load());
   const [session, setSession] = useState<Session>(() =>
-    createSession(loaded.status === "ok" ? loaded.state : createGame(), firstScreen(isNew && loaded.status === "empty", preferences)),
+    loadedSession(loaded, firstScreen(isNew && Object.keys(loaded.heroes).length + loaded.corrupt.length === 0, preferences)),
   );
   const [history, setHistory] = useState<HistoryLine[]>(() => appendHistory([], [...(justUpdated ? [feedbackLine("updated", {}, "story")] : []), ...loadFeedback(loaded)]));
 
   const ctx = { t, dice: preferences.dice, rng, preferences };
   const print = (entries: HistoryEntry[]) => setHistory((h) => appendHistory(h, entries));
+
+  /** Saves what a turn asks for. Only the hero being played is worth a "saved" line; a failure always is. */
+  const keep = ({ save, session: { slot: current, game, others } }: Turn): HistoryEntry[] => {
+    if (current !== session.slot) saveManager.setCurrent(current);
+    const done = save.map((slot) => {
+      const kept = slot === current ? game : others[slot];
+      return kept?.character ? saveManager.save(slot, kept) : saveManager.remove(slot);
+    });
+    if (done.includes(false)) return [feedbackLine("saveFailed", {}, "error")];
+    return save.includes(current) && game.character ? [feedbackLine("saved", {}, "good")] : [];
+  };
 
   // Turns use the current render's `session`, not a state updater: StrictMode would run updaters twice
   // and consume the RNG twice.
@@ -32,7 +42,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setSession(turn.session);
     print(turn.entries);
     if (turn.setting) change(turn.setting);
-    if (turn.save) print([saveManager.save(turn.session.game) ? feedbackLine("saved", {}, "good") : feedbackLine("saveFailed", {}, "error")]);
+    print(keep(turn));
   };
 
   const value: GameContextValue = {
@@ -40,7 +50,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     view: sessionView(ctx, session),
     history,
     // Without a hero there is nothing to lose.
-    save: () => !session.game.character || saveManager.save(session.game),
+    save: () => !session.game.character || saveManager.save(session.slot, session.game),
     choose: (option: Option) => apply(chooseOption(ctx, session, option)),
     submit: (text: string) => apply(submitText(ctx, session, text)),
   };

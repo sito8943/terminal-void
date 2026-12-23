@@ -3,19 +3,21 @@ import { createRng } from "@terminal-void/engine";
 import { createGame } from "../engine";
 import { LOCALES } from "../../lang";
 import { DEFAULT_SETTINGS, type Preferences } from "../settings";
+import { MAX_HEROES } from "./constants";
+import { heroesOf } from "./heroes";
 import { sessionView, submitText } from "./session";
 import type { Session, Turn } from "./types";
 import { createSession } from "./utils";
 
 const ctx = { t: LOCALES.en, dice: DEFAULT_SETTINGS.dice, rng: createRng(1) };
 const type = (session: Session, ...inputs: string[]): Turn =>
-  inputs.reduce<Turn>((turn, text) => submitText(ctx, turn.session, text), { session, entries: [], save: false });
+  inputs.reduce<Turn>((turn, text) => submitText(ctx, turn.session, text), { session, entries: [], save: [] });
 
 describe("session", () => {
   it("creates a hero from typed text and asks to save", () => {
     const turn = type(createSession(createGame()), "new", "Ada", "dwarf", "warrior");
     expect(turn.session).toMatchObject({ screen: "menu", game: { character: { name: "Ada", race: "dwarf", hp: 13, stats: { id: "warrior" } } } });
-    expect(turn.save).toBe(true);
+    expect(turn.save).toEqual([1]);
     expect(turn.entries[0]).toMatchObject({ type: "echo" });
   });
 
@@ -55,13 +57,59 @@ describe("session", () => {
     const { session } = submitText({ ...ctx, preferences }, start, "settings");
     expect(session.screen).toBe("settings");
     const turn = submitText({ ...ctx, preferences }, session, "sound");
-    expect(turn).toEqual({ session, entries: [], save: false, setting: { key: "sound", value: false } });
+    expect(turn).toEqual({ session, entries: [], save: [], setting: { key: "sound", value: false } });
   });
 
-  it("asks before replacing a hero", () => {
-    const { session } = type(createSession(createGame()), "new", "Ada", "human", "mage");
-    const asked = type({ ...session, screen: "title" }, "new");
-    expect(asked.session.screen).toBe("confirmNew");
-    expect(asked.save).toBe(false);
+  describe("several heroes", () => {
+    const make = (session: Session, name: string) => type({ ...session, screen: "title" }, "new", name, "human", "mage");
+    const names = (session: Session) => heroesOf(session).map((h) => `${h.slot} ${h.game.character?.name}`);
+    const labels = (session: Session) => sessionView(ctx, session).options.map((o) => o.label);
+    const ada = make(createSession(createGame()), "Ada").session;
+
+    it("the title only lists heroes when there are any", () => {
+      expect(labels(createSession(createGame()))).toEqual(["Start Game", "New Game", "Credits"]);
+      expect(labels({ ...ada, screen: "title" })).toEqual(["Continue Game", "Heroes", "New Game", "Credits"]);
+    });
+
+    it("a new hero takes its own slot, starts clean, and the one before is kept as it was", () => {
+      const played = { ...ada, game: { ...ada.game, searched: ["x"], character: { ...ada.game.character!, gold: 77 } } };
+      const turn = make(played, "Bob");
+      expect(names(turn.session)).toEqual(["1 Ada", "2 Bob"]);
+      expect(turn.save).toEqual([1, 2]);
+      expect(turn.session.others[1]).toBe(played.game);
+      expect(turn.session.game).toMatchObject({ character: { name: "Bob" }, searched: [] });
+      expect(turn.session.game.log).toHaveLength(ada.game.log.length);
+    });
+
+    it("changes hero from the list, and saves the one before", () => {
+      const both = make(ada, "Bob").session;
+      const list = type({ ...both, screen: "title" }, "heroes").session;
+      expect(sessionView(ctx, list).options[0]).toMatchObject({ label: "Ada", detail: "Human Mage, level 1 · Edge of the Void" });
+      const turn = type(list, "ada");
+      expect(turn.session).toMatchObject({ screen: "menu", slot: 1, game: { character: { name: "Ada" } } });
+      expect(turn.save).toEqual([2]);
+      expect(names(turn.session)).toEqual(["1 Ada", "2 Bob"]);
+      expect(type(list, "bob")).toMatchObject({ save: [], session: { screen: "menu", slot: 2 } });
+    });
+
+    it("asks before deleting; the next hero takes the place of the current one", () => {
+      const list = type({ ...make(ada, "Bob").session, screen: "title" }, "heroes").session;
+      const asked = type(list, "delete", "bob");
+      expect(asked).toMatchObject({ save: [], session: { screen: "confirmDelete" } });
+      expect(sessionView(ctx, asked.session)).toMatchObject({ startAt: 1 });
+      expect(names(type(asked.session, "no").session)).toEqual(["1 Ada", "2 Bob"]);
+      const gone = type(asked.session, "yes");
+      expect(gone).toMatchObject({ save: [2], session: { screen: "heroes", slot: 1, game: { character: { name: "Ada" } } } });
+      const none = type(gone.session, "delete", "ada", "yes");
+      expect(none).toMatchObject({ save: [1], session: { screen: "title", others: {}, game: { character: null } } });
+    });
+
+    it("there is room for six, and a deleted one leaves theirs", () => {
+      const full = ["Bob", "Cid", "Dan", "Eve", "Fay"].reduce((s, name) => make(s, name).session, ada);
+      const refused = type({ ...full, screen: "title" }, "new");
+      expect(refused).toMatchObject({ save: [], session: { screen: "heroes" }, entries: [{}, { key: "heroesFull", params: { max: MAX_HEROES } }] });
+      const room = type(refused.session, "delete", "cid", "yes").session;
+      expect(names(make(room, "Gus").session)).toContain("3 Gus");
+    });
   });
 });
