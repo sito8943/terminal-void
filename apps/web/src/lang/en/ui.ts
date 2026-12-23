@@ -95,6 +95,8 @@ export const ui: UiTexts = {
     useOn: (name, enemy) => `${name} ${enemy}`,
     attackWho: "Attack which enemy?",
     useOnWho: (name) => `${name}: which enemy?`,
+    splitWho: (name, n, hits, aimed) => `${name}, ${n} of ${hits}${aimed && ` (so far: ${aimed})`}: which enemy?`,
+    restAt: (enemy) => `The rest at ${enemy}`,
     pickSkill: "Which skill?",
     pickSpell: "Which spell?",
     fightOrSneak: "They haven't seen you. What do you do?",

@@ -7,7 +7,7 @@ import { d, heroOf, inBattle, keysOf, never, seq } from "../test/helpers";
 import type { BattleEffects, BattlePhase, Character, GameState, Spell } from "../types";
 
 const END = { type: "endTurn" } as const;
-const cast = (spell: SpellKey, target?: number) => ({ type: "cast", spell, ...(target !== undefined && { target }) }) as const;
+const cast = (spell: SpellKey, target?: number | number[]) => ({ type: "cast", spell, ...(target !== undefined && { target }) }) as const;
 const battle = (s: GameState) => s.phase as BattlePhase;
 const fighting = (level: number, enemies: EnemyKey | EnemyKey[] = "ogre", over: Partial<Character> = {}, effects: Partial<BattleEffects> = {}) =>
   inBattle(enemies, heroOf("mage", level, over), { effects: { ...NO_EFFECTS, ...effects } });
@@ -61,6 +61,39 @@ describe("damage", () => {
     battle(s0).enemies[1]!.hp = 2;
     const r = step(s0, cast("magic_missile", 1), low());
     expect(battle(r.state).enemies.map((e) => e.hp)).toEqual([6, 0]);
+  });
+
+  it.each<[string, number[], number[]]>([
+    ["one dart each", [0, 1, 2], [8, 8, 8]],
+    ["two and one", [2, 0, 2], [8, 10, 6]],
+    ["a short list repeats the last one", [0, 1], [8, 6, 10]],
+    ["an empty list is the first one standing", [], [4, 10, 10]],
+  ])("Magic Missile split: %s", (_, targets, hp) => {
+    const r = step(fighting(1, ["goblin", "goblin", "goblin"]), cast("magic_missile", targets), low());
+    expect(battle(r.state).enemies.map((e) => e.hp)).toEqual(hp);
+    expect(r.state.character?.mp).toBe(2);
+  });
+
+  it("a dart whose target has just fallen goes to the next enemy", () => {
+    const s0 = fighting(1, ["goblin", "goblin", "goblin"]);
+    battle(s0).enemies[1]!.hp = 2;
+    const r = step(s0, cast("magic_missile", [1, 1, 2]), low());
+    expect(battle(r.state).enemies.map((e) => e.hp)).toEqual([8, 0, 8]);
+  });
+
+  it("Scorching Ray rolls each ray against its own target", () => {
+    // level 3: +5 against AC 11 (ogre) and AC 15 (goblin); 9 only hits the ogre
+    const r = step(fighting(3, ["ogre", "goblin"]), cast("scorching_ray", [1, 0, 1]), low(d(9), d(9), 0, 0, d(10)));
+    expect(keysOf(r).slice(0, 3)).toEqual(["battle.spell.miss", "battle.spell.strike", "battle.spell.strike"]);
+    expect(battle(r.state).enemies.map((e) => e.hp)).toEqual([66, 8]);
+  });
+
+  it("refused, and nothing spent, if any target has fallen or doesn't exist", () => {
+    const s0 = fighting(1, ["goblin", "goblin"]);
+    battle(s0).enemies[1]!.hp = 0;
+    for (const targets of [[0, 1, 0], [0, 0, 7]]) {
+      expect(step(s0, cast("magic_missile", targets), never)).toMatchObject({ state: s0, messages: [{ key: "error.noTarget" }] });
+    }
   });
 
   it("area spells: one damage roll, and each enemy saves for half", () => {

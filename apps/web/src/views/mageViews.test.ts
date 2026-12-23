@@ -40,6 +40,30 @@ describe("mage screens", () => {
     expect(battleView(LOCALES.en, { ...mage, mp: 1 }, group, { kind: "spells" }).options[1]?.effect).toEqual(cast);
   });
 
+  it("Magic Missile asks once per dart, and only the last pick casts it", () => {
+    const group = battle([{ ...createEnemy("wolf"), hp: 0 }, createEnemy("orc"), createEnemy("goblin")]);
+    const at = (aimed?: number[], t = LOCALES.en) => battleView(t, mage, group, { kind: "spell", spell: "magic_missile", ...(aimed && { aimed }) });
+    const names = (v: ReturnType<typeof at>) => v.options.map((o) => o.label.split("  ")[0]);
+
+    expect(at().question).toBe("Magic Missile, 1 of 3: which enemy?");
+    expect(names(at())).toEqual(["Orc", "Goblin", "Back"]);
+    expect(at().options[1]?.effect).toEqual({ kind: "battleMenu", menu: { kind: "spell", spell: "magic_missile", aimed: [2] } });
+    expect(at().options.at(-1)?.effect).toEqual({ kind: "battleMenu", menu: { kind: "spells" } });
+
+    expect(names(at([2]))).toEqual(["The rest at Goblin", "Orc", "Goblin", "Back"]);
+    expect(at([2]).options[0]).toMatchObject({ echo: "Magic Missile Goblin ×3", effect: { action: { type: "cast", spell: "magic_missile", target: [2, 2, 2] } } });
+
+    expect(at([2, 2], LOCALES.es).question).toBe("Proyectil mágico, 3 de 3 (ya: Goblin ×2): ¿a qué enemigo?");
+    expect(names(at([2, 2]))).toEqual(["Orc", "Goblin", "Back"]);
+    expect(at([2, 2]).options[0]).toMatchObject({ echo: "Magic Missile Goblin ×2, Orc", effect: { action: { target: [2, 2, 1] } } });
+    expect(at([2, 1]).options.at(-1)?.effect).toMatchObject({ menu: { aimed: [2] } });
+  });
+
+  it("typed with one enemy, every dart goes there", () => {
+    const view = battleView(LOCALES.en, mage, battle([createEnemy("orc"), createEnemy("goblin")]));
+    expect(matchCommand(view, "magic missile goblin")?.effect).toEqual({ kind: "action", action: { type: "cast", spell: "magic_missile", target: 1 } });
+  });
+
   it("Sleep only lists enemies that can sleep", () => {
     const view = battleView(LOCALES.en, { ...mage, level: 2 }, battle([createEnemy("orc"), createEnemy("skeleton")]), { kind: "spell", spell: "sleep" });
     expect(view.options.map((o) => o.echo ?? o.label)).toEqual(["Sleep Orc", "Back"]);

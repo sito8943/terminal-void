@@ -1,16 +1,16 @@
 import {
   attacksPerAction, skillError, SKILLS, skillsOf, skillUsesLeft, SPELLS, spellError, spellsOf,
-  type Action, type BattlePhase, type Character, type Skill, type Spell,
+  type Action, type BattlePhase, type Character, type Skill, type Spell, type SpellKey,
 } from "@terminal-void/engine";
 import type { Locale } from "../lang";
 import { BATTLE_ROOT } from "./constants";
 import type { BattleMenu, Option, ScreenView } from "./types";
-import { foeLine, heroLine, potionIds, spellDetail, tag, toFoe } from "./utils";
+import { countNames, foeLine, heroLine, potionIds, spellDetail, tag, toFoe } from "./utils";
 
 /**
  * The hero's turn: what to do → which skill or spell → which enemy, until nothing is left or the player ends it. Only what
- * can be done now is listed. Steps with nothing to choose are skipped (one enemy standing, moves that don't aim). The full
- * moves also work typed, as shortcuts.
+ * can be done now is listed. Steps with nothing to choose are skipped (one enemy standing, moves that don't aim). Spells
+ * that hit several times ask once per hit. The full moves also work typed, as shortcuts.
  */
 export function battleView(t: Locale, c: Character, battle: BattlePhase, menu: BattleMenu = BATTLE_ROOT): ScreenView {
   const { enemies, order, budget, effects } = battle;
@@ -67,6 +67,26 @@ export function battleView(t: Locale, c: Character, battle: BattlePhase, menu: B
       };
     });
 
+  /** Next hit of a spell with several: every enemy, or all the hits left at the last one picked. Nothing is spent until the final pick. */
+  const splitStep = (spell: SpellKey, name: string, hits: number, aimed: number[]): Pick<ScreenView, "question" | "options"> => {
+    const names = (targets: number[]) => countNames(targets.map((i) => foes[i]?.name ?? ""));
+    const pick = (label: string, added: number[]): Option => {
+      const targets = [...aimed, ...added];
+      if (targets.length < hits) return open(label, { kind: "spell", spell, aimed: targets });
+      return act(label, { type: "cast", spell, target: targets }, lines.useOn(name, names(targets)));
+    };
+    const last = aimed.at(-1);
+    const left = hits - aimed.length;
+    return {
+      question: lines.splitWho(name, aimed.length + 1, hits, names(aimed)),
+      options: [
+        ...(last !== undefined && left > 1 ? [pick(lines.restAt(names([last])), Array<number>(left).fill(last))] : []),
+        ...standing.map((s) => pick(foeLine(s), [s.target])),
+        back(last === undefined ? { kind: "spells" } : { kind: "spell", spell, aimed: aimed.slice(0, -1) }),
+      ],
+    };
+  };
+
   const back = (to: BattleMenu): Option => open(options.back, to);
   const reaction = spellsOf(c).some((k) => (SPELLS[k] as Spell).reaction)
     ? [{ ...act(effects.reactions ? options.reactionsOff : options.reactionsOn, { type: "toggleReactions" }), detail: lines.reactionsDetail }]
@@ -103,6 +123,8 @@ export function battleView(t: Locale, c: Character, battle: BattlePhase, menu: B
       }
       case "spell": {
         const picked = spells.find((s) => s.spell === menu.spell);
+        const { hits = 1 }: Spell = SPELLS[menu.spell];
+        if (picked && picked.targets.length > 0 && hits > 1) return splitStep(picked.spell, picked.name, hits, menu.aimed ?? []);
         return picked ? { question: lines.useOnWho(picked.name), options: [...picked.targets, back({ kind: "spells" })] } : root;
       }
     }

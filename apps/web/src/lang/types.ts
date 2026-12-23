@@ -124,6 +124,10 @@ export interface UiTexts {
     /** Questions of the battle menus. */
     attackWho: string;
     useOnWho: (name: string) => string;
+    /** A spell with several hits: which one is being aimed, and at whom the ones before went ("" for the first). */
+    splitWho: (name: string, n: number, hits: number, aimed: string) => string;
+    /** All the hits left at the last enemy picked. */
+    restAt: (enemy: string) => string;
     pickSkill: string;
     pickSpell: string;
     /** Encounter: what to do, and what each choice means. */

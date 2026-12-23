@@ -79,7 +79,7 @@ export interface Spell {
   roll: "attack" | "none" | SaveKey;
   /** Used by itself on an enemy's turn; the rest take the hero's action. */
   reaction?: boolean;
-  /** How many times it hits; if the enemy falls, the rest go to the next one. */
+  /** How many times it hits. Each hit can have its own target; if that one has fallen, it goes to the next enemy. */
   hits?: number;
   /** `enemies`: how many at most (default: all). */
   maxTargets?: number;

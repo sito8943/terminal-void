@@ -9,7 +9,8 @@ export type BattleMenu =
   | { kind: "skills" }
   | { kind: "spells" }
   | { kind: "skill"; skill: SkillKey }
-  | { kind: "spell"; spell: SpellKey };
+  /** `aimed`: targets already picked, for spells that hit several times. */
+  | { kind: "spell"; spell: SpellKey; aimed?: number[] };
 
 /** What an option does. Buttons, typed numbers and typed commands all resolve to one of these. */
 export type Effect =
