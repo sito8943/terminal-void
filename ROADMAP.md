@@ -28,7 +28,8 @@ Last update: 2026-12-23.
 | 5.10 | Real D&D rules: turns, HP, monsters and areas, with the Wight as the boss | ✅ Done |
 | 5.11 | Play in the terminal (`pnpm play`), and fixes from playing full games | ✅ Done |
 | 5.12 | XP and gold for each enemy as it falls | ✅ Done |
-| **6** | **ASCII portraits for the hero and the monsters** | ⏭️ **Next** |
+| 6.1 | A pixel art background for each area | ✅ Done |
+| **6.2** | **Pixel art for the monsters** | ⏭️ **Next** |
 | 7 | Settings screen: language, text speed, which dice to show, sound | Later |
 | 8 | Remove classes: pick a skill on each level up | Later |
 | 9 | Online: meet other players in the same place | Later |
@@ -261,6 +262,8 @@ For whoever changes the code. Numbers live in `packages/engine/src/data/`.
   the session. Whole typed commands ("attack goblin 2") work through `ScreenView.shortcuts`.
 - `lib/session` turns what the player types or taps into the next state and history lines. `GameProvider` and the terminal version
   (`src/cli`, started by `play.mjs`) both use it, so they are the same game.
+- Area pictures: `assets/backgrounds`, one per area, chosen in `components/AreaBackground/constants.ts`. The text column darkens the
+  picture (`bg-bg/80`); check the contrast of `dim` text again after changing a picture or that value.
 - Typed commands ignore capitals and accents, and in Spanish the "a" ("atacar goblin").
 - `useTypewriter` types the history first, then the panel, then shows the options. Enter, arrows or a click skip it.
   It respects prefers-reduced-motion.

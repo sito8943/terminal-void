@@ -1,3 +1,4 @@
+export * from "./AreaBackground";
 export * from "./CommandPrompt";
 export * from "./HistoryLog";
 export * from "./OptionList";

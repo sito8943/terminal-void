@@ -77,6 +77,7 @@ packages/engine/src/
 
 ```txt
 apps/web/src/
+  assets/       # images, imported by the component that shows them
   providers/    # GameProvider, SettingsProvider…
   components/   # reusable UI (Panel, OptionList, Prompt, MessageLine…)
   views/        # one per screen (Title, CreateName, ChooseClass, GameMenu, Battle, Character, Inventory, Shop, Log)
