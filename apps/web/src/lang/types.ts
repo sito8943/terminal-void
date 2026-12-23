@@ -51,12 +51,12 @@ export type FeedbackTexts = { [K in FeedbackKey]: (p: FeedbackParams[K]) => stri
 
 export interface UiTexts {
   titles: Record<
-    "title" | "confirmNew" | "name" | "race" | "class" | "character" | "inventory" | "shop" | "log" | "menu" | "battle" | "encounter" | "camp" | "credits" | "skills" | "spells" | "settings" | "diceDetails",
+    "title" | "confirmNew" | "name" | "race" | "class" | "character" | "map" | "inventory" | "shop" | "log" | "menu" | "battle" | "encounter" | "camp" | "credits" | "skills" | "spells" | "settings" | "diceDetails",
     string
   >;
   options: Record<
     | "continueGame" | "startGame" | "newGame" | "confirmYes" | "confirmNo" | "back"
-    | "makeCamp" | "breakCamp" | "rest" | "character" | "inventory" | "shop" | "log" | "save" | "mainMenu" | "credits" | "attack" | "skills" | "spells" | "flee" | "endTurn" | "reactionsOff" | "reactionsOn" | "equipYes" | "equipNo" | "fight" | "sneak" | "settings",
+    | "makeCamp" | "breakCamp" | "rest" | "map" | "character" | "inventory" | "shop" | "log" | "save" | "mainMenu" | "credits" | "attack" | "skills" | "spells" | "flee" | "endTurn" | "reactionsOff" | "reactionsOn" | "equipYes" | "equipNo" | "fight" | "sneak" | "settings",
     string
   >;
   /** Settings screen: every option says its value, so labels must fit in a narrow phone (settingsView.test.ts checks it). */
@@ -136,6 +136,16 @@ export interface UiTexts {
     areaLevels: (area: string, from: number, to: number) => string;
     /** Joins several names: "Goblin 1, Wolf and Orc". */
     list: (names: string[]) => string;
+  };
+  map: {
+    /** What the marks of the map mean. */
+    legend: (you: string, visited: string, seen: string) => string;
+    camp: string;
+    boss: string;
+    /** Another way out of a room, besides the ones the lines draw. */
+    alsoTo: (rooms: string) => string;
+    /** Option that shows another area. */
+    see: (area: string) => string;
   };
   sheet: {
     /** Where the hero is: "Boot Sector · Cold Start". */

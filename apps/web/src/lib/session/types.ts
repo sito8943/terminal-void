@@ -18,6 +18,8 @@ export interface Session {
   game: GameState;
   screen: Screen;
   battleMenu: BattleMenu;
+  /** Area on the map (default: the one the hero is in). */
+  mapArea?: string;
   /** Name typed on the name screen, until a class is chosen. */
   draftName: string;
   /** Race picked on its screen, until a class is chosen. */

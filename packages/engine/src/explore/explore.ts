@@ -13,7 +13,7 @@ import { exploreThresholds, rollEvent } from "./utils";
 /** Walks through one of the current room's exits; entering the room rolls the explore d20. */
 export function move(game: GameData, state: GameState, c: Character, to: string, rng: Rng): StepResult {
   if (!isRoomKey(game, to) || !lookup(game, "rooms", state.room).exits.includes(to)) return fail(state, line("error.noExit", "error"));
-  const entered = explore(game, { ...state, room: to }, c, rng);
+  const entered = explore(game, { ...state, room: to, visited: state.visited.includes(to) ? state.visited : [...state.visited, to] }, c, rng);
   return { state: entered.state, messages: [...arrival(game, state.room, to), ...entered.messages] };
 }
 

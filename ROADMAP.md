@@ -42,6 +42,7 @@ Last update: 2026-12-23.
 | 7.5 | Text speed asked the first time; the log shows every fight or only the last one | ✅ Done |
 | 7.6 | Races: human, dwarf, elf and orc. Each game defines its own, or none | ✅ Done |
 | 7.7 | A portrait for each race, while picking it and on the character sheet | ✅ Done |
+| 7.9 | A map of each area, with the rooms already visited and the ones next to them | ✅ Done |
 | E1 | Engine: the game is a pack of data, in its own folder | ✅ Done |
 | E2 | Engine: skills, spells, items, room features and bosses made of building blocks | ✅ Done |
 | E3 | Engine: name, texts, colors, pictures and sounds come from the pack | ✅ Done |
@@ -357,6 +358,8 @@ features and summoning are building blocks, listed in [games/README.md](games/RE
 - Monster pictures: `games/terminal-void/src/look/assets/monsters`, one per enemy, trimmed to the figure and up to 320 px high (WebP). `components/EnemyScene` draws
   `ScreenView.foes`, with their name, HP and AC (the terminal version writes them instead); how tall each one is next to the others is in the game's `look/pictures.ts`. A new enemy without a picture fails the type check.
   The full-size originals are only on the author's computer (`art/`, not in git).
+- Map: `GameState.visited` keeps the rooms; older saves get the way from the start to where the hero is, camped, searched or beat a boss
+  (`guessVisited`). `views/mapTree` turns any game's rooms into a tree and draws it as text, so a game does nothing to have a map.
 - Race portraits: `games/terminal-void/src/look/assets/races`, 320×320 WebP with a transparent background. A mouse shows the highlighted
   one in the panel; on touch screens each button has its own. A new race without a portrait fails the type check.
 - PWA: a Vite plugin (`apps/web/pwa`) writes the page's title, icons, colors and font, and `manifest.webmanifest`, from the game's

@@ -20,6 +20,8 @@ export type Effect =
   | { kind: "battleMenu"; menu: BattleMenu }
   | { kind: "pickRace"; raceKey: string }
   | { kind: "create"; classKey: string }
+  /** The map of one area. */
+  | { kind: "map"; area: string }
   | { kind: "continue" }
   | { kind: "newGame" }
   | { kind: "save" }

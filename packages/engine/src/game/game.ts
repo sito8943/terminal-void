@@ -5,7 +5,7 @@ import type { StepResult } from "../step/types";
 import type { GameState } from "../types";
 
 export function createGame({ startRoom }: GameData): GameState {
-  return { character: null, phase: { kind: "explore" }, room: startRoom, respawn: startRoom, searched: [], log: [] };
+  return { character: null, phase: { kind: "explore" }, room: startRoom, respawn: startRoom, visited: [startRoom], searched: [], log: [] };
 }
 
 /** Validates the name and replaces any current character with a new one. */
@@ -18,7 +18,7 @@ export function newGame(game: GameData, state: GameState, rawName: string, class
 
   const character = createCharacter(game, name, classKey, raceKey);
   return {
-    state: { ...state, character, phase: { kind: "explore" }, room: game.startRoom, respawn: game.startRoom, searched: [] },
+    state: { ...state, character, phase: { kind: "explore" }, room: game.startRoom, respawn: game.startRoom, visited: [game.startRoom], searched: [] },
     messages: [
       msg("game.welcome", { hero: name, class: ref("class", character.stats.id) }, "good"),
       line("game.waiting", "good"),
