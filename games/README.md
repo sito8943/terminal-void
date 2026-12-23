@@ -4,6 +4,7 @@
 
 The app plays Terminal Void unless `GAME=<folder>` says otherwise: `GAME=drowned-bell pnpm dev` (also `build` and `play`).
 `pnpm check-game [folder]` explains the mistakes in a game's data and look (all games without a name).
+A game can also live [in its own project](GUIDE.md#in-your-own-project).
 
 Each folder here is one game: plain data that the engine receives as `GameData`. The engine has the rules; a game says what
 exists and combines the building blocks below. A new skill, spell, item or room feature doesn't touch the engine.
