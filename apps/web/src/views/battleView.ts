@@ -131,5 +131,6 @@ export function battleView(t: Locale, c: Character, battle: BattlePhase, menu: B
     ],
     ...step(),
     shortcuts,
+    enemies,
   };
 }

@@ -28,6 +28,10 @@ describe("encounterView", () => {
     expect(view("es", "warrior").lines).toContain("Orco  PV 15/15   CA: 13");
   });
 
+  it("says who to draw", () => {
+    expect(view("en", "warrior").enemies?.map((e) => e.id)).toEqual(["orc"]);
+  });
+
   it("shows this hero's chance to sneak", () => {
     expect(view("en", "warrior").options[1]?.detail).toContain("45%");
     expect(view("en", "rogue").options[1]?.detail).toContain("70%");
