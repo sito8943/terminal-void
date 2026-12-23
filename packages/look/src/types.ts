@@ -191,6 +191,29 @@ export interface Note {
 /** A top-level option of the battle menu. `potions`: one per kind carried. `reactions`: the on/off switch. */
 export type BattleMove = "attack" | "skills" | "spells" | "potions" | "flee" | "reactions" | "endTurn";
 
+// --- Options ---
+
+/**
+ * An option with an icon. `leave`: walk to another area. `boss`: walk to a room with a boss the hero knows is there.
+ * `search`: what there is to try in a room.
+ */
+export type OptionIcon =
+  | "walk" | "leave" | "boss" | "search" | "camp" | "rest" | "map" | "character" | "inventory" | "shop" | "log" | "help" | "save" | "mainMenu" | "back"
+  | "continue" | "newGame" | "heroes" | "delete" | "settings" | "credits"
+  | "attack" | "skills" | "spells" | "potion" | "flee" | "sneak" | "endTurn";
+
+/** `icon`: only the icon, in a small button at the end of the list. The terminal version always writes the text. */
+export type OptionShow = "text" | "both" | "icon";
+
+/** `icon`: a drawing instead of the engine's, 16 texts of 16 characters: "#" is painted in the text's color, "." is not. */
+export interface OptionLook {
+  show?: OptionShow;
+  icon?: readonly string[];
+}
+
+/** `default`: the options not listed ("text" if it isn't said). */
+export type OptionLooks = { default?: OptionShow } & Partial<Record<OptionIcon, OptionShow | OptionLook>>;
+
 // --- The whole look ---
 
 /** At least one language; `defaultLang` is one of them. */
@@ -204,6 +227,8 @@ export type GameLook = AppLook & GameLanguages & {
   spellElements: Record<string, Element>;
   /** Class id → the battle options listed first, in this order; the rest follow in the usual one. */
   battleOrder?: Record<string, readonly BattleMove[]>;
+  /** Which options show an icon, and which ones only that. Without it, all of them are text. */
+  options?: OptionLooks;
   /** Notes that replace a standard sound. */
   sounds?: Partial<Record<SoundKey, Note[]>>;
   /** Extra lines of the credits screen, the same in every language. */

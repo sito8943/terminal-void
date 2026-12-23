@@ -1,0 +1,34 @@
+import type { GameLook, OptionIcon, OptionShow } from "@terminal-void/look";
+import type { Option, ScreenView } from "../../views";
+import { LOOK } from "../game";
+import { ICONS } from "./constants";
+
+type Looks = GameLook["options"];
+type Shown = Pick<Option, "icon" | "detail" | "named">;
+
+/** How an option shows: as the game says, but never without its text if it has more to say or has to be named. */
+export function showOf({ icon, detail, named }: Shown, looks: Looks = LOOK.options): OptionShow {
+  if (!icon) return "text";
+  const own = looks?.[icon];
+  const show = (typeof own === "object" ? own.show : own) ?? looks?.default ?? "text";
+  return show === "icon" && (detail || named) ? "both" : show;
+}
+
+/** The drawing of an icon: the game's, or the engine's. */
+export function drawingOf(icon: OptionIcon, looks: Looks = LOOK.options): readonly string[] {
+  const own = looks?.[icon];
+  return (typeof own === "object" ? own.icon : undefined) ?? ICONS[icon];
+}
+
+/** The painted squares of a drawing as an SVG path, one piece per run in a row. */
+export const pathOf = (drawing: readonly string[]): string =>
+  drawing.flatMap((row, y) => [...row.matchAll(/#+/g)].map((run) => `M${run.index} ${y}h${run[0].length}v1h-${run[0].length}z`)).join("");
+
+/** Options that are only an icon go last, so they are together in one row. The highlight starts on the same option. */
+export function iconsLast(view: ScreenView, looks: Looks = LOOK.options): ScreenView {
+  const small = view.options.filter((o) => showOf(o, looks) === "icon");
+  if (small.length === 0) return view;
+  const options = [...view.options.filter((o) => !small.includes(o)), ...small];
+  const first = view.options[view.startAt ?? 0];
+  return { ...view, options, ...(view.startAt !== undefined && first && { startAt: options.indexOf(first) }) };
+}

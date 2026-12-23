@@ -61,6 +61,18 @@ describe("checkLook", () => {
     ]);
   });
 
+  it("says what is wrong with how the options are shown", () => {
+    const drawing = Array<string>(16).fill("#".repeat(16));
+    expect(check({ options: { default: "both", save: "icon", camp: { icon: drawing }, log: { show: "icon", icon: drawing } } })).toEqual([]);
+    const wrong = (options: unknown) => check({ options }).map((p) => `${p.where}: ${p.message}`);
+    expect(wrong({ sav: "icon" })).toEqual([expect.stringMatching(/^options\.sav: No option is called "sav".*"save"/)]);
+    expect(wrong({ save: "big" })).toEqual(['options.save: It has to be one of "text", "both", "icon".']);
+    expect(wrong({ walk: "icon", potion: { show: "icon" } })).toEqual([expect.stringMatching(/^options\.walk: The text .* changes/), expect.stringMatching(/^options\.potion/)]);
+    expect(wrong({ default: "icon" })).toEqual([expect.stringMatching(/^options\.default: Every option/)]);
+    expect(wrong({ camp: { icon: ["##"] } })).toEqual([expect.stringMatching(/^options\.camp\.icon: An icon is a list of 16/)]);
+    expect(wrong("both")).toEqual([expect.stringMatching(/^options: It is not a table/)]);
+  });
+
   it("asks for the names of the races, when there are any", () => {
     const data = { races: { elf: { id: "elf" } }, defaultRace: "elf" };
     expect(check({}, data).map((p) => p.where)).toEqual(["texts.en.content.races.elf"]);
@@ -72,7 +84,10 @@ describe("checkLook", () => {
       for (const key of Object.keys(look())) expect(() => check({ [key]: value })).not.toThrow();
     }
     expect(() => checkLook(game(), null as never)).not.toThrow();
-    for (const value of [null, 7, [1], { witch: null }, { witch: [null, {}] }]) expect(() => check({ battleOrder: value })).not.toThrow();
+    for (const value of [null, 7, [1], { witch: null }, { witch: [null, {}] }]) {
+      expect(() => check({ battleOrder: value })).not.toThrow();
+      expect(() => check({ options: value })).not.toThrow();
+    }
   });
 });
 

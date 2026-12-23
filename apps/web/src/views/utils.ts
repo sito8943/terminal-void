@@ -36,6 +36,7 @@ export const buyAction = (o: ShopOffer): Action =>
 /** "Back" option, to the game menu unless told otherwise. */
 export const backOption = (t: Locale, screen: Screen = SCREENS.menu): Option => ({
   label: t.ui.options.back,
+  icon: "back",
   effect: { kind: "go", screen },
 });
 
@@ -141,7 +142,7 @@ export function featureText(t: Locale, game: GameState): { line: string; option:
   const texts = key ? featureTexts(t.content.features, { ref: "feature", id: key }) : undefined;
   if (!c || !key || !texts) return null;
   const detail = texts.detail({ percent: checkPercent(c, dataOf("features", key).check), hp: featureHurtMax(c, key), mana: isCaster(c) });
-  return { line: texts.here, option: { label: texts.option, detail, effect: { kind: "action", action: { type: "tryFeature" } } } };
+  return { line: texts.here, option: { label: texts.option, icon: "search", detail, effect: { kind: "action", action: { type: "tryFeature" } } } };
 }
 
 /** A spell's effect in words, with this hero's dice. */

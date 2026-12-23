@@ -2,6 +2,7 @@ import { validateName, type Action } from "@terminal-void/engine";
 import { BATTLE_ROOT, buildView, matchCommand, type Effect, type Option, type ScreenView } from "../../views";
 import { createGame, step } from "../engine";
 import { GAME } from "../game";
+import { iconsLast } from "../icons";
 import { SCREENS } from "../screens";
 import { MAX_HEROES } from "./constants";
 import { freeSlot, heroesOf, playAs, withoutHero } from "./heroes";
@@ -12,7 +13,7 @@ const HAS_RACES = Object.keys(GAME.races ?? {}).length > 0;
 
 /** The screen the player sees now. */
 export const sessionView = ({ t, dice, preferences }: Pick<SessionContext, "t" | "dice" | "preferences">, s: Session): ScreenView =>
-  buildView(t, s.game, s.screen, dice, s.battleMenu, preferences, { ...s, heroes: heroesOf(s) });
+  iconsLast(buildView(t, s.game, s.screen, dice, s.battleMenu, preferences, { ...s, heroes: heroesOf(s) }));
 
 /** Runs an option (tapped button or matched command). */
 export function chooseOption(ctx: SessionContext, session: Session, option: Option): Turn {

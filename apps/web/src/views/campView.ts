@@ -16,12 +16,12 @@ export function campView(t: Locale, c: Character, turns: number): ScreenView {
       t.ui.sheet.ambushRisk(ambushMax(turns) * WATCH_DIE_PERCENT),
     ],
     options: [
-      { label: t.ui.options.rest, effect: { kind: "action", action: { type: "rest" } } },
-      { label: t.ui.options.inventory, effect: { kind: "go", screen: SCREENS.inventory } },
-      { label: t.ui.options.character, effect: { kind: "go", screen: SCREENS.character } },
-      { label: t.ui.options.log, effect: { kind: "go", screen: SCREENS.log } },
-      { label: t.ui.options.save, effect: { kind: "save" } },
-      { label: t.ui.options.breakCamp, effect: { kind: "action", action: { type: "breakCamp" } } },
+      { label: t.ui.options.rest, icon: "rest", effect: { kind: "action", action: { type: "rest" } } },
+      { label: t.ui.options.inventory, icon: "inventory", effect: { kind: "go", screen: SCREENS.inventory } },
+      { label: t.ui.options.character, icon: "character", effect: { kind: "go", screen: SCREENS.character } },
+      { label: t.ui.options.log, icon: "log", effect: { kind: "go", screen: SCREENS.log } },
+      { label: t.ui.options.save, icon: "save", effect: { kind: "save" } },
+      { label: t.ui.options.breakCamp, icon: "walk", effect: { kind: "action", action: { type: "breakCamp" } } },
     ],
   };
 }

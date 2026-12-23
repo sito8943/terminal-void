@@ -13,9 +13,10 @@ export function encounterView(t: Locale, c: Character, enemies: Enemy[]): Screen
     question: lines.fightOrSneak,
     foes: enemies.map((e) => toFoe(t, e)),
     options: [
-      { label: options.fight, detail: lines.fightDetail, effect: { kind: "action", action: { type: "fight" } } },
+      { label: options.fight, icon: "attack", detail: lines.fightDetail, effect: { kind: "action", action: { type: "fight" } } },
       {
         label: options.sneak,
+        icon: "sneak",
         detail: lines.sneakDetail(checkPercent(c, "sneak")),
         effect: { kind: "action", action: { type: "sneak" } },
       },

@@ -1,6 +1,6 @@
 import { entryOf, type GameState } from "@terminal-void/engine";
 import { resolveName, type Locale } from "../lang";
-import { areaOf, bossNear, dataOf } from "../lib/engine";
+import { areaOf, bossIn, bossNear, dataOf } from "../lib/engine";
 import { SCREENS } from "../lib/screens";
 import type { Option, ScreenView } from "./types";
 import { featureText, heroLine } from "./utils";
@@ -16,6 +16,7 @@ export function menuView(t: Locale, game: GameState): ScreenView {
     (to): Option => ({
       label: t.ui.lines.walkTo(resolveName(t, { ref: "room", id: to })),
       ...(areaOf(to) !== areaOf(room) && { detail: t.ui.lines.areaLevels(areaName(areaOf(to)), ...dataOf("areas", areaOf(to)).levels) }),
+      icon: c && bossIn(to, c) ? "boss" : areaOf(to) !== areaOf(room) ? "leave" : "walk",
       effect: { kind: "action", action: { type: "move", to } },
     }),
   );
@@ -27,15 +28,15 @@ export function menuView(t: Locale, game: GameState): ScreenView {
     options: [
       ...walk,
       ...(feature ? [feature.option] : []),
-      { label: t.ui.options.makeCamp, effect: { kind: "action", action: { type: "makeCamp" } } },
-      { label: t.ui.options.map, effect: { kind: "go", screen: SCREENS.map } },
-      { label: t.ui.options.character, effect: { kind: "go", screen: SCREENS.character } },
-      { label: t.ui.options.inventory, effect: { kind: "go", screen: SCREENS.inventory } },
-      { label: t.ui.options.shop, effect: { kind: "go", screen: SCREENS.shop } },
-      { label: t.ui.options.log, effect: { kind: "go", screen: SCREENS.log } },
-      { label: t.ui.options.help, effect: { kind: "help", from: SCREENS.menu } },
-      { label: t.ui.options.save, effect: { kind: "save" } },
-      { label: t.ui.options.mainMenu, effect: { kind: "go", screen: SCREENS.title } },
+      { label: t.ui.options.makeCamp, icon: "camp", effect: { kind: "action", action: { type: "makeCamp" } } },
+      { label: t.ui.options.map, icon: "map", effect: { kind: "go", screen: SCREENS.map } },
+      { label: t.ui.options.character, icon: "character", effect: { kind: "go", screen: SCREENS.character } },
+      { label: t.ui.options.inventory, icon: "inventory", effect: { kind: "go", screen: SCREENS.inventory } },
+      { label: t.ui.options.shop, icon: "shop", effect: { kind: "go", screen: SCREENS.shop } },
+      { label: t.ui.options.log, icon: "log", effect: { kind: "go", screen: SCREENS.log } },
+      { label: t.ui.options.help, icon: "help", effect: { kind: "help", from: SCREENS.menu } },
+      { label: t.ui.options.save, icon: "save", effect: { kind: "save" } },
+      { label: t.ui.options.mainMenu, icon: "mainMenu", effect: { kind: "go", screen: SCREENS.title } },
     ],
   };
 }

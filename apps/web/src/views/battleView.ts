@@ -95,22 +95,23 @@ export function battleView(
     };
   };
 
-  const back = (to: BattleMenu): Option => open(options.back, to);
+  const back = (to: BattleMenu): Option => ({ ...open(options.back, to), icon: "back" });
   const reaction = spellsOf(c).some((k) => dataOf("spells", k).reaction)
     ? [{ ...act(effects.reactions ? options.reactionsOff : options.reactionsOn, { type: "toggleReactions" }), detail: lines.reactionsDetail }]
     : [];
   // Written in the usual order, which is what a class without its own gets.
   const byMove: Record<BattleMove, Option[]> = {
-    attack: attacks > 0 ? [attack] : [],
-    skills: skills.length > 0 ? [open(options.skills, { kind: "skills" })] : [],
-    spells: spells.length > 0 ? [open(options.spells, { kind: "spells" })] : [],
+    attack: attacks > 0 ? [{ ...attack, icon: "attack" }] : [],
+    skills: skills.length > 0 ? [{ ...open(options.skills, { kind: "skills" }), icon: "skills" }] : [],
+    spells: spells.length > 0 ? [{ ...open(options.spells, { kind: "spells" }), icon: "spells" }] : [],
     potions: potionIds(c, battle).map((id) => ({
       ...act(lines.usePotion(resolveName(t, { ref: "item", id })), { type: "usePotion", id }),
+      icon: "potion",
       detail: entryOf(t.content.items, id)?.description,
     })),
-    flee: budget.actions > 0 ? [act(options.flee, { type: "flee" })] : [],
+    flee: budget.actions > 0 ? [{ ...act(options.flee, { type: "flee" }), icon: "flee" }] : [],
     reactions: reaction,
-    endTurn: [act(options.endTurn, { type: "endTurn" })],
+    endTurn: [{ ...act(options.endTurn, { type: "endTurn" }), icon: "endTurn" }],
   };
   const root = { options: inOrder(byMove, orders?.[c.stats.id]) };
 

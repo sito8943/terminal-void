@@ -37,6 +37,14 @@ describe("menuView", () => {
     expect(exits.map((o) => o.detail)).toEqual([undefined, "Deep Net: levels 3–6"]);
   });
 
+  it("each way out has its icon: a room, another area, or a boss until it is defeated", () => {
+    const icons = (game: ReturnType<typeof at>) => menuView(LOCALES.en, game).options.filter((o) => o.label.startsWith("Walk")).map((o) => o.icon);
+    expect(icons(at("cache_shrine"))).toEqual(["walk", "leave"]);
+    const door = at("core_dump");
+    expect(icons(door)).toContain("boss");
+    expect(icons({ ...door, character: { ...door.character!, defeatedEnemies: ["wight"] } })).not.toContain("boss");
+  });
+
   it("nothing once used up, or in other rooms", () => {
     expect(matchCommand(menuView(LOCALES.en, at("heap_wastes", "warrior", ["heap_wastes"])), "force")).toBeUndefined();
     const plain = menuView(LOCALES.en, at("prompt_plaza"));

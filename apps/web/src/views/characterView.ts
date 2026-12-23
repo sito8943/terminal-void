@@ -31,8 +31,8 @@ export function characterView(t: Locale, c: Character): ScreenView {
       ...(skills.length > 0 ? [t.ui.sheet.skills(skills.join(", "))] : []),
     ],
     options: [
-      ...(skills.length > 0 ? [{ label: t.ui.options.skills, effect: { kind: "go" as const, screen: SCREENS.skills } }] : []),
-      ...(spells.length > 0 ? [{ label: t.ui.options.spells, effect: { kind: "go" as const, screen: SCREENS.spells } }] : []),
+      ...(skills.length > 0 ? [{ label: t.ui.options.skills, icon: "skills" as const, effect: { kind: "go" as const, screen: SCREENS.skills } }] : []),
+      ...(spells.length > 0 ? [{ label: t.ui.options.spells, icon: "spells" as const, effect: { kind: "go" as const, screen: SCREENS.spells } }] : []),
       backOption(t),
     ],
   };
