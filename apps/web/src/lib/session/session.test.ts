@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { createRng } from "@terminal-void/engine";
-import { createGame } from "../engine";
+import { createEnemy, createGame } from "../engine";
 import { LOCALES } from "../../lang";
 import { DEFAULT_SETTINGS, type Preferences } from "../settings";
 import { MAX_HEROES } from "./constants";
 import { heroesOf } from "./heroes";
 import { sessionView, submitText } from "./session";
 import type { Session, Turn } from "./types";
-import { createSession } from "./utils";
+import { createSession, fightEnded } from "./utils";
 
 const ctx = { t: LOCALES.en, dice: DEFAULT_SETTINGS.dice, rng: createRng(1) };
 const type = (session: Session, ...inputs: string[]): Turn =>
@@ -58,6 +58,40 @@ describe("session", () => {
     expect(session.screen).toBe("settings");
     const turn = submitText({ ...ctx, preferences }, session, "sound");
     expect(turn).toEqual({ session, entries: [], save: [], setting: { key: "sound", value: false } });
+  });
+
+  it("the hero saves in camp, not on the way", () => {
+    const hero = type(createSession(createGame()), "new", "Ada", "human", "warrior").session;
+    expect(type(hero, "save").save).toEqual([]);
+    expect(type(hero, "make camp", "save").save).toEqual([1]);
+  });
+
+  it("saves when a fight ends, only if the player asked for it", () => {
+    const hero = type(createSession(createGame()), "new", "Ada", "human", "warrior").session;
+    const goblin = { ...createEnemy("goblin"), hp: 1 };
+    const start = (autoSave: boolean) => {
+      const preferences: Preferences = { ...DEFAULT_SETTINGS, autoSave, lang: "en", sound: true, volume: { sfx: 100, ui: 100 }, reducedMotion: false };
+      const fighting = { ...ctx, rng: createRng(1), preferences };
+      const saves: { over: boolean; save: number[] }[] = [];
+      let session: Session = { ...hero, game: { ...hero.game, phase: { kind: "encounter", enemies: [goblin] } } };
+      for (let i = 0; i < 20 && (i === 0 || session.game.phase.kind === "battle"); i++) {
+        const turn = submitText(fighting, session, i === 0 ? "fight" : i % 2 ? "attack goblin" : "end turn");
+        session = turn.session;
+        saves.push({ over: session.game.phase.kind === "explore", save: turn.save });
+      }
+      expect(saves.at(-1)?.over).toBe(true);
+      return saves;
+    };
+    const on = start(true);
+    expect(on.at(-1)?.save).toEqual([1]);
+    expect(on.slice(0, -1).flatMap((s) => s.save)).toEqual([]);
+    expect(start(false).flatMap((s) => s.save)).toEqual([]);
+  });
+
+  it("a fight lost before the first turn also ends; sneaking past one is not a fight", () => {
+    const met = { ...createGame(), phase: { kind: "encounter" as const, enemies: [createEnemy("goblin")] } };
+    expect(fightEnded(met, createGame(), [{ key: "battle.defeat.2", params: { room: { ref: "room", id: "edge_of_void" } }, tone: "bad" }])).toBe(true);
+    expect(fightEnded(met, createGame(), [])).toBe(false);
   });
 
   describe("several heroes", () => {

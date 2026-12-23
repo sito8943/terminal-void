@@ -68,6 +68,13 @@ export const ui: GenericUiTexts = {
     firstSpeed: {
       hint: "Muévete por las velocidades para probarlas. Puedes cambiarla luego en Ajustes.",
     },
+    firstAutoSave: {
+      title: "¿Guardar automáticamente?",
+      story: "La partida puede guardarse sola tras cada combate. Si no, recuerda guardarla tú en el campamento.",
+      hint: "Puedes cambiarlo luego en Ajustes.",
+      yes: "Sí",
+      no: "No",
+    },
     battleLog: (fights) => `Combates: ${fights === "all" ? "todos" : "el último"}`,
     battleLogDetail: "Los que ves en el Registro",
     dice: (shown, total) => `Dados visibles: ${shown === total ? "todos" : shown === 0 ? "no" : `${shown} de ${total}`}`,
@@ -75,6 +82,8 @@ export const ui: GenericUiTexts = {
     sfxVolume: (percent) => `Vol. efectos: ${percent}%`,
     uiVolume: (percent) => `Texto y menús: ${percent ? `${percent}%` : "no"}`,
     effects: (on) => `Efectos visuales: ${on ? "sí" : "no"}`,
+    autoSave: (on) => `Autoguardado: ${on ? "sí" : "no"}`,
+    autoSaveDetail: "Guarda la partida tras cada combate",
     tips: (on) => `Consejos: ${on ? "sí" : "no"}`,
     lessMotion: "Tu dispositivo pide menos movimiento",
     showAll: "Mostrar todos",
@@ -126,7 +135,6 @@ export const ui: GenericUiTexts = {
     camp: "tu último campamento",
     boss: "algo poderoso",
     alsoTo: (rooms) => `también lleva a ${rooms}`,
-    see: (area) => `Mapa: ${area}`,
   },
   sheet: {
     hero: (race, className, level) => `${[className, race?.toLowerCase()].filter(Boolean).join(" ")}, nivel ${level}`,

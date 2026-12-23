@@ -9,6 +9,10 @@ export const engineLine = (message: Message): HistoryEntry => ({ type: "engine",
 export const feedbackLine = <K extends FeedbackKey>(key: K, params: FeedbackParams[K], tone: Tone): HistoryEntry =>
   ({ type: "feedback", key, params, tone }) as HistoryEntry;
 
+/** Won, lost or fled. Enemies that go first can end it before the hero has a turn. */
+export const fightEnded = (before: GameState, after: GameState, messages: readonly Message[]): boolean =>
+  after.phase.kind !== "battle" && (before.phase.kind === "battle" || messages.some(({ key }) => key === "battle.defeat.2"));
+
 export const echo = (text: string): HistoryEntry => ({ type: "echo", text: `> ${text}` });
 
 /** A session on the title screen, unless told otherwise. */

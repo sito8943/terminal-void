@@ -25,6 +25,7 @@ describe("loadFeedback", () => {
 
 it("asks for the text speed only to new players whose text is typed", () => {
   expect(firstScreen(true, { reducedMotion: false })).toBe(SCREENS.textSpeed);
-  expect(firstScreen(true, { reducedMotion: true })).toBe(SCREENS.title);
+  expect(firstScreen(true, { reducedMotion: true })).toBe(SCREENS.autoSave);
+  expect(firstScreen(true, { reducedMotion: true }, false)).toBe(SCREENS.title);
   expect(firstScreen(false, { reducedMotion: false })).toBe(SCREENS.title);
 });

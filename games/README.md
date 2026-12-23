@@ -181,6 +181,19 @@ order, so none disappears. Classes without an entry keep it: `attack`, `skills`,
 battleOrder: { mage: ["spells", "attack"] }, // Spells, Attack, then the others
 ```
 
+### Only in camp, and auto-save
+
+Optional, both in `LOOK`:
+
+```ts
+campOnly: ["character", "inventory", "log", "save"], // not in the game menu: the hero has to camp for them
+autoSave: true,                                      // starts on, and new players are asked about it
+```
+
+- `campOnly`: any of those four. Without it, they are both in the game menu and in camp.
+- `autoSave`: the game saves itself after each battle. `false` also asks new players, with "No" first; without it, it starts off and
+  nobody is asked. Players can always change it in Settings.
+
 ### Option icons
 
 Optional. `options` (in `LOOK`) says how each option of the menus is shown: `"text"`, `"both"` (icon and text) or `"icon"` (a small
@@ -192,6 +205,7 @@ options: {
   save: "icon",
   camp: { icon: MY_TENT },        // your own drawing, shown as the default says
   log: { show: "icon", icon: MY_BOOK },
+  walk: { wide: true },           // on a phone, a button as wide as the list
 },
 ```
 
@@ -204,4 +218,4 @@ in a room), `camp`, `rest`, `map`, `character`, `inventory`, `shop`, `log`, `hel
 - Options with only an icon go to the end of the list, together in one row. With a mouse the name of the highlighted one is written
   under them, but a phone has no way to show it: use `"icon"` for drawings everybody knows.
 - `walk`, `leave`, `boss`, `search`, `attack` and `potion` need their text, because it changes: the check says so.
-- An option with an explanation under it keeps its text, and so does "How to play" on the title.
+- An option with an explanation under it keeps its text.

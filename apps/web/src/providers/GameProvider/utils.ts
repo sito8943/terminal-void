@@ -1,6 +1,7 @@
 import { createGame } from "../../lib/engine";
 import type { LoadResult } from "../../lib/managers";
 import { createSession, feedbackLine, type HistoryEntry, type Session } from "../../lib/session";
+import { LOOK } from "../../lib/game";
 import { SCREENS, type Screen } from "../../lib/screens";
 import type { Preferences } from "../../lib/settings";
 import { HISTORY_LIMIT } from "./constants";
@@ -8,9 +9,9 @@ import type { HistoryLine } from "./types";
 
 export const randomSeed = (): number => crypto.getRandomValues(new Uint32Array(1))[0] ?? 1;
 
-/** New players choose the text speed first. Not when the device asks for less motion: there the text always comes at once. */
-export const firstScreen = (newPlayer: boolean, { reducedMotion }: Pick<Preferences, "reducedMotion">): Screen =>
-  newPlayer && !reducedMotion ? SCREENS.textSpeed : SCREENS.title;
+/** New players choose the text speed (unless the device asks for less motion: there the text always comes at once) and then auto-save, if the game asks about it. */
+export const firstScreen = (newPlayer: boolean, { reducedMotion }: Pick<Preferences, "reducedMotion">, asksAutoSave = LOOK.autoSave !== undefined): Screen =>
+  !newPlayer ? SCREENS.title : !reducedMotion ? SCREENS.textSpeed : asksAutoSave ? SCREENS.autoSave : SCREENS.title;
 
 /** A session with the heroes that were kept, on the last one played. */
 export function loadedSession({ slot, heroes: { [slot]: game = createGame(), ...others } }: LoadResult, screen: Screen): Session {

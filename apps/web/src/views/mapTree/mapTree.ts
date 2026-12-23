@@ -1,6 +1,8 @@
-// The rooms of an area as a tree that text can draw, whatever the shape of the game's map.
+// The rooms of an area as a tree, whatever the shape of the game's map.
 
 import { areaOf, dataOf, pathTo } from "../../lib/engine";
+import { MAP_MARKS } from "../constants";
+import type { MapStop } from "../types";
 import type { MapRoom, MapTree } from "./types";
 
 const exitsOf = (room: string): readonly string[] => dataOf("rooms", room).exits;
@@ -39,12 +41,17 @@ export function mapTrees(visited: readonly string[], area: string): MapTree[] {
   return byDistance.flatMap((room) => (placed.has(room) ? [] : [growFrom(room)]));
 }
 
-/** One text per line. The longest branch goes on straight down; the others come out to the right. */
-export function drawTree(tree: MapTree, describe: (room: MapRoom) => { label: string; notes: string[] }): string[] {
-  const { label, notes } = describe(tree.room);
+/** A tree as the rooms on its longest way, each with the shorter ways that come out of it. */
+export function wayOf(tree: MapTree, describe: (room: MapRoom) => Omit<MapStop, "sides">): MapStop[] {
   const branches = [...tree.branches].sort((a, b) => size(a) - size(b));
   const trunk = branches.pop();
-  const line = trunk ? "│" : " ";
-  const sides = branches.flatMap((branch) => drawTree(branch, describe).map((text, i) => `${i === 0 ? "├─ " : "│  "}${text}`));
-  return [label, ...notes.map((note) => `${line} ${note}`), ...sides, ...(trunk ? ["│", ...drawTree(trunk, describe)] : [])];
+  return [{ ...describe(tree.room), sides: branches.map((branch) => wayOf(branch, describe)) }, ...(trunk ? wayOf(trunk, describe) : [])];
 }
+
+/** As text, one per line: the way goes straight down, and the others come out to the right. */
+export const drawWay = (way: readonly MapStop[]): string[] =>
+  way.flatMap(({ state, name, notes, sides }, i) => {
+    const last = i === way.length - 1;
+    const beside = sides.flatMap((side) => drawWay(side).map((text, row) => `${row === 0 ? "├─ " : "│  "}${text}`));
+    return [`${MAP_MARKS[state]} ${name}`, ...notes.map(({ text }) => `${last ? " " : "│"} ${text}`), ...beside, ...(last ? [] : ["│"])];
+  });

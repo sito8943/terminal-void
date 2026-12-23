@@ -99,6 +99,8 @@ export interface UiTexts {
     speeds: Record<TextSpeed, string>;
     /** Asked the first time the game is opened. */
     firstSpeed: { title: string; sample: (speed: string) => string; hint: string };
+    /** Asked right after it, in games that want it. */
+    firstAutoSave: { title: string; story: string; hint: string; yes: string; no: string };
     battleLog: (fights: BattleLog) => string;
     battleLogDetail: string;
     dice: (shown: number, total: number) => string;
@@ -106,6 +108,8 @@ export interface UiTexts {
     sfxVolume: (percent: number) => string;
     uiVolume: (percent: number) => string;
     effects: (on: boolean) => string;
+    autoSave: (on: boolean) => string;
+    autoSaveDetail: string;
     tips: (on: boolean) => string;
     lessMotion: string;
     showAll: string;
@@ -178,8 +182,6 @@ export interface UiTexts {
     boss: string;
     /** Another way out of a room, besides the ones the lines draw. */
     alsoTo: (rooms: string) => string;
-    /** Option that shows another area. */
-    see: (area: string) => string;
   };
   sheet: {
     /** Where the hero is: "Boot Sector · Cold Start". */

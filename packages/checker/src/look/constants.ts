@@ -1,6 +1,7 @@
-import type { BattleMove, OptionIcon, OptionShow } from "@terminal-void/look";
+import type { BattleMove, CampOption, OptionIcon, OptionShow } from "@terminal-void/look";
 import type { Rule } from "../report";
 import { battleOrder } from "./battle";
+import { autoSave, campOnly } from "./camp";
 import { colors } from "./colors";
 import { options } from "./options";
 import { pictures } from "./pictures";
@@ -13,6 +14,8 @@ export const LOOK_RULES: readonly Rule<Subject>[] = [
   { topic: "pictures and elements", find: pictures },
   { topic: "battle order", find: battleOrder },
   { topic: "options", find: options },
+  { topic: "camp", find: campOnly },
+  { topic: "auto-save", find: autoSave },
 ];
 
 /** By table of the game's data: what each of its ids needs in `content`. */
@@ -88,6 +91,9 @@ export const OPTION_ICONS: Readonly<Record<string, boolean>> = {
 } satisfies Record<OptionIcon, boolean>;
 
 export const OPTION_SHOWS: readonly string[] = Object.keys({ text: true, both: true, icon: true } satisfies Record<OptionShow, true>);
+
+/** The options a game can keep for the camp. */
+export const CAMP_OPTIONS: readonly string[] = Object.keys({ character: true, inventory: true, log: true, save: true } satisfies Record<CampOption, true>);
 
 export const ICON_SIZE = 16;
 export const ICON_ROW = /^[#.]{16}$/;

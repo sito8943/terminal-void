@@ -46,6 +46,7 @@ Last update: 2026-12-23.
 | 7.9 | A map of each area, with the rooms already visited and the ones next to them | ✅ Done |
 | 7.10 | Several saved heroes: up to six, each with their own game; continue, create and delete them from the title | ✅ Done |
 | 7.11 | Icons for the options: each game chooses, option by option, icon and text, only the icon or only the text | ✅ Done |
+| 7.12 | Auto-save after each battle, and options only in camp: each game chooses (Terminal Void: character, inventory, log and save) | ✅ Done |
 | E1 | Engine: the game is a pack of data, in its own folder | ✅ Done |
 | E2 | Engine: skills, spells, items, room features and bosses made of building blocks | ✅ Done |
 | E3 | Engine: name, texts, colors, pictures and sounds come from the pack | ✅ Done |
@@ -371,7 +372,8 @@ features and summoning are building blocks, listed in [games/README.md](games/RE
   `ScreenView.foes`, with their name, HP and AC (the terminal version writes them instead); how tall each one is next to the others is in the game's `look/pictures.ts`. A new enemy without a picture fails the type check.
   The full-size originals are only on the author's computer (`art/`, not in git).
 - Map: `GameState.visited` keeps the rooms; older saves get the way from the start to where the hero is, camped, searched or beat a boss
-  (`guessVisited`). `views/mapTree` turns any game's rooms into a tree and draws it as text, so a game does nothing to have a map.
+  (`guessVisited`). `views/mapTree` turns any game's rooms into ways (`ScreenView.map`), so a game does
+  nothing to have a map. `components/MapPanel` draws them on the whole screen; the terminal version, as text (`drawWay`).
 - Option icons: `Option.icon` names it, the game's `LOOK.options` says how it shows, and `lib/icons` has the drawings (16×16 texts).
   `iconsLast` moves the icon-only ones to the end in `sessionView`, so the numbers are the same in the web and the terminal.
 - Heroes: `Session.game` is the one being played and `others` the rest, each in a slot (`lib/session/heroes.ts`); the engine only knows

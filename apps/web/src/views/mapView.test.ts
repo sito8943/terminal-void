@@ -4,14 +4,15 @@ import type { RoomKey } from "@terminal-void/game";
 import { LOCALES } from "../lang";
 import { createCharacter, createGame, pathTo } from "../lib/engine";
 import { GAME } from "../lib/game";
+import { drawWay } from "./mapTree";
 import { mapView } from "./mapView";
 
 const at = (room: RoomKey, over: Partial<GameState> = {}): GameState => ({ ...createGame(), character: createCharacter("Ada", "mage"), room, visited: pathTo(room), ...over });
-const drawing = (game: GameState, area?: string) => mapView(LOCALES.en, game, area).lines[1]?.split("\n");
+const drawing = (game: GameState, area?: string) => mapView(LOCALES.en, game, area).map?.flatMap(drawWay);
 
 describe("mapView", () => {
   it("a new hero sees the start and the room next to it", () => {
-    expect(mapView(LOCALES.en, at("edge_of_void"))).toMatchObject({ lines: ["Boot Sector: levels 1–3", expect.any(String), "@ you   ■ visited   □ not yet"], options: [{ label: "Back" }] });
+    expect(mapView(LOCALES.en, at("edge_of_void"))).toMatchObject({ lines: ["Boot Sector: levels 1–3", "@ you   ■ visited   □ not yet"], options: [{ label: "Back" }] });
     expect(drawing(at("edge_of_void"))).toEqual(["@ Edge of the Void", "│", "□ Prompt Plaza"]);
   });
 
@@ -40,14 +41,14 @@ describe("mapView", () => {
   it("other known areas are options, and show no hero", () => {
     const game = at("null_nave");
     expect(mapView(LOCALES.es, game).options.map((o) => o.label)).toHaveLength(2);
-    expect(mapView(LOCALES.en, game).options[0]).toEqual({ label: "Map: Boot Sector", effect: { kind: "map", area: "boot_sector" } });
+    expect(mapView(LOCALES.en, game).options[0]).toEqual({ label: "Boot Sector", effect: { kind: "map", area: "boot_sector" } });
     expect(drawing(game, "boot_sector")?.join()).not.toContain("@");
   });
 
   it("with every room visited, each one is drawn once and fits a phone", () => {
     const game = at("edge_of_void", { visited: Object.keys(GAME.rooms) });
     for (const t of [LOCALES.en, LOCALES.es]) {
-      const lines = Object.keys(GAME.areas).flatMap((area) => mapView(t, game, area).lines[1]!.split("\n"));
+      const lines = Object.keys(GAME.areas).flatMap((area) => mapView(t, game, area).map!.flatMap(drawWay));
       expect(lines.filter((l) => /[@■□]/.test(l))).toHaveLength(Object.keys(GAME.rooms).length);
       for (const line of lines) expect(line.length, line).toBeLessThanOrEqual(36);
     }

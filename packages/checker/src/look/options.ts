@@ -15,7 +15,8 @@ export function options({ look }: Subject): Problem[] {
     const ways = show === undefined && isObj(value) ? [] : wrongShow(where, id, show);
     if (id === "default") return ways;
     if (!ids.includes(id)) return [warning(where, `No option is called "${id}", so it is never used. ${suggestion(id, ids)}`)];
-    return [...ways, ...(isObj(value) && obj(value).icon !== undefined ? wrongDrawing(`${where}.icon`, obj(value).icon) : [])];
+    const wide = isObj(value) && !["undefined", "boolean"].includes(typeof obj(value).wide) ? [warning(`${where}.wide`, "It has to be true or false.")] : [];
+    return [...ways, ...wide, ...(isObj(value) && obj(value).icon !== undefined ? wrongDrawing(`${where}.icon`, obj(value).icon) : [])];
   });
 }
 

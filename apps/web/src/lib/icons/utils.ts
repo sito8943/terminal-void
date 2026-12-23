@@ -4,20 +4,26 @@ import { LOOK } from "../game";
 import { ICONS } from "./constants";
 
 type Looks = GameLook["options"];
-type Shown = Pick<Option, "icon" | "detail" | "named">;
+type Shown = Pick<Option, "icon" | "detail">;
 
-/** How an option shows: as the game says, but never without its text if it has more to say or has to be named. */
-export function showOf({ icon, detail, named }: Shown, looks: Looks = LOOK.options): OptionShow {
+/** How an option shows: as the game says, but never without its text if it has more to say. */
+export function showOf({ icon, detail }: Shown, looks: Looks = LOOK.options): OptionShow {
   if (!icon) return "text";
   const own = looks?.[icon];
   const show = (typeof own === "object" ? own.show : own) ?? looks?.default ?? "text";
-  return show === "icon" && (detail || named) ? "both" : show;
+  return show === "icon" && detail ? "both" : show;
 }
 
 /** The drawing of an icon: the game's, or the engine's. */
 export function drawingOf(icon: OptionIcon, looks: Looks = LOOK.options): readonly string[] {
   const own = looks?.[icon];
   return (typeof own === "object" ? own.icon : undefined) ?? ICONS[icon];
+}
+
+/** Whether the game wants the option's button as wide as the list on a phone. */
+export function wantsWide(icon: OptionIcon, looks: Looks = LOOK.options): boolean {
+  const own = looks?.[icon];
+  return typeof own === "object" && own.wide === true;
 }
 
 /** The painted squares of a drawing as an SVG path, one piece per run in a row. */
