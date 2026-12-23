@@ -204,4 +204,4 @@ in a room), `camp`, `rest`, `map`, `character`, `inventory`, `shop`, `log`, `hel
 - Options with only an icon go to the end of the list, together in one row. With a mouse the name of the highlighted one is written
   under them, but a phone has no way to show it: use `"icon"` for drawings everybody knows.
 - `walk`, `leave`, `boss`, `search`, `attack` and `potion` need their text, because it changes: the check says so.
-- An option with an explanation under it keeps its text, and so does "How to play" on the title.
+- An option with an explanation under it keeps its text.

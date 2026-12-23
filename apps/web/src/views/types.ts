@@ -47,8 +47,6 @@ export interface Option {
   detail?: string;
   /** The game may draw it next to the text, or instead of it. */
   icon?: OptionIcon;
-  /** Never only an icon here: whoever reads it may not know the icons yet. */
-  named?: true;
   /** Address of a picture of it, seen before picking it. */
   portrait?: string;
   /** What the history shows when picked (default: the label). */

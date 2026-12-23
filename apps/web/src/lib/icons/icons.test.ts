@@ -23,10 +23,8 @@ describe("showOf", () => {
     expect(showOf({}, looks)).toBe("text");
   });
 
-  it("an option with more to say, or that has to be named, keeps its text", () => {
+  it("an option with more to say keeps its text", () => {
     expect(showOf({ icon: "save", detail: "x" }, { save: "icon" })).toBe("both");
-    expect(showOf({ icon: "help", named: true }, { help: "icon" })).toBe("both");
-    expect(showOf({ icon: "help", named: true }, { help: "text" })).toBe("text");
   });
 });
 

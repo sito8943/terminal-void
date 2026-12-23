@@ -73,8 +73,8 @@ export function OptionList<T extends ListedOption>({ options, selected, onChoose
               </li>
             ))}
           </ol>
-          {/* After the row, so nothing moves under the mouse. */}
-          <span aria-hidden className="font-mono text-dim pointer-coarse:hidden">{current?.label}</span>
+          {/* After the row, and as tall without a name, so nothing moves under the mouse. */}
+          <span aria-hidden className="min-h-[1lh] font-mono text-dim pointer-coarse:hidden">{current?.label}</span>
         </div>
       )}
     </div>
