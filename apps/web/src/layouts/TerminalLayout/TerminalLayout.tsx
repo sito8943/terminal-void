@@ -1,7 +1,7 @@
 import { useMemo, useRef } from "react";
 import { areaOf } from "@terminal-void/engine";
-import { AreaBackground, CommandPrompt, HistoryLog, ScreenPanel, type HistoryLogLine } from "../../components";
-import { useAutoScroll, useOptionCursor, useScreenSeq, useTypewriter } from "../../hooks";
+import { AreaBackground, CommandPrompt, EnemyScene, HistoryLog, ScreenPanel, type HistoryLogLine } from "../../components";
+import { useAutoScroll, useOptionCursor, useScreenSeq, useSettled, useTypewriter } from "../../hooks";
 import { parseMarked, renderLine } from "../../lib/utils";
 import { useGame, useLocale, useSettings } from "../../providers";
 import type { Option } from "../../views";
@@ -13,6 +13,7 @@ import { hasFinePointer } from "./utils";
  * Keyboard: ↑/↓ move the highlight, Enter picks it (or runs what was typed).
  * The panel waits for the history, then types its own text (again whenever it changes), then shows the options.
  * Any Enter, arrow or click skips all typing.
+ * The enemies stand on top of the history, where nothing moves them while the text grows.
  * The picture of the current area is behind everything; the text column darkens it so the text stays readable.
  */
 export function TerminalLayout() {
@@ -27,6 +28,9 @@ export function TerminalLayout() {
     [history, t, settings.dice],
   );
   const typewriter = useTypewriter(rendered);
+
+  // Enemies appear and fall once the text that tells it is typed.
+  const enemies = useSettled(view.enemies, typewriter.done);
 
   // Panel text gets new ids whenever the screen or its text changes, so its typewriter starts over.
   const screenSeq = useScreenSeq(`${view.title}\n${view.lines.join("\n")}`);
@@ -82,6 +86,7 @@ export function TerminalLayout() {
   return (
     <main className="mx-auto flex h-dvh max-w-[80ch] flex-col bg-bg/80 px-4 pt-4" onClick={refocus}>
       <AreaBackground area={areaOf(game.room)} />
+      {enemies && <EnemyScene enemies={enemies} />}
       <div ref={historyRef} className="min-h-0 flex-1 overflow-y-auto">
         <HistoryLog lines={visible} onClick={typewriter.done ? undefined : typewriter.skip} />
       </div>

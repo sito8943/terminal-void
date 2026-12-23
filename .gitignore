@@ -6,3 +6,5 @@ dist
 .env*
 !.env.example
 .firebase
+# Full-size images as the generator made them; the game uses the small copies in apps/web/src/assets.
+/art

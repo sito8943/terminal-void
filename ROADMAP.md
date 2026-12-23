@@ -29,10 +29,10 @@ Last update: 2026-12-23.
 | 5.11 | Play in the terminal (`pnpm play`), and fixes from playing full games | ✅ Done |
 | 5.12 | XP and gold for each enemy as it falls | ✅ Done |
 | 6.1 | A pixel art background for each area | ✅ Done |
-| **6.2** | **Pixel art for the monsters** | ⏭️ **Next** |
+| 6.2 | Pixel art for the monsters, in encounters and battles | ✅ Done |
 | 6.3 | Installable web app (PWA) that works without internet | ✅ Done |
-| 6.4 | Sounds, with `sito-sound-provider` | Next, after 6.2 |
-| 6.5 | Screen effects: shake, flash, miss | Next, with 6.4 |
+| **6.4** | **Sounds, with `sito-sound-provider`** | ⏭️ **Next** |
+| **6.5** | **Screen effects: shake, flash, miss** | ⏭️ **Next**, with 6.4 |
 | 7 | Settings screen: language, text speed, which dice to show, volume and effects | Later |
 | 8 | Remove classes: pick a skill on each level up | Later |
 | 9 | Online: meet other players in the same place | Later |
@@ -292,6 +292,9 @@ For whoever changes the code. Numbers live in `packages/engine/src/data/`.
   It respects prefers-reduced-motion.
 - Dice details have 9 categories that can be hidden (`SettingsProvider`); the screen to change them is step 7.
 
+- Monster pictures: `assets/monsters`, one per enemy, trimmed to the figure and up to 320 px high (WebP). `components/EnemyScene` draws
+  `ScreenView.enemies`; how tall each one is next to the others is in its `constants.ts`. A new enemy without a picture fails the type check.
+  The full-size originals are only on the author's computer (`art/`, not in git).
 - PWA: `pwa/build.mjs` runs after `vite build` and writes `sw.js` from `pwa/sw.js`, with every file of the build to keep on the
   device. A new version downloads in the background and takes over when every window is closed. It is off in `pnpm dev`.
 - The build uses relative paths, so it can be served from any address or folder. It needs HTTPS (or localhost) to be installed.

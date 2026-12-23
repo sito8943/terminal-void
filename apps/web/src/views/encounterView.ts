@@ -11,6 +11,7 @@ export function encounterView(t: Locale, c: Character, enemies: Enemy[]): Screen
     tone: "warn",
     lines: [heroLine(t, c), ...enemies.map((e) => enemyLine(t, e))],
     question: lines.fightOrSneak,
+    enemies,
     options: [
       { label: options.fight, detail: lines.fightDetail, effect: { kind: "action", action: { type: "fight" } } },
       {

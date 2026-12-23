@@ -1,4 +1,4 @@
-import type { Action, ClassKey, SkillKey, SpellKey, Tone } from "@terminal-void/engine";
+import type { Action, ClassKey, Enemy, SkillKey, SpellKey, Tone } from "@terminal-void/engine";
 import type { Screen } from "../lib/screens";
 
 /** Where the player is while picking a battle move: what to do → which skill or spell → which enemy. */
@@ -39,6 +39,8 @@ export interface ScreenView {
   options: Option[];
   /** Not listed, but typing their label works: "attack goblin" without going through the menus. */
   shortcuts?: Option[];
+  /** Who the hero is facing, to draw them. The text says the same in `lines`. */
+  enemies?: readonly Enemy[];
   /** When set, free text is the answer (e.g. the character name). */
   prompt?: "name";
 }
