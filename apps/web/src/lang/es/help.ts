@@ -69,7 +69,7 @@ export const help: HelpTexts = {
         "Una emboscada es un combate: no te curas y pierdes el campamento.",
         `Con un ${perfect} en el d20 duermes de maravilla y lo recuperas todo.`,
         "Donde acampaste por última vez es donde despiertas si caes.",
-        "En el campamento también guardas la partida.",
+        "En el campamento también puedes guardar la partida.",
       ],
     },
     levels: {

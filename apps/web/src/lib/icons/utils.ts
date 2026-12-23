@@ -20,6 +20,12 @@ export function drawingOf(icon: OptionIcon, looks: Looks = LOOK.options): readon
   return (typeof own === "object" ? own.icon : undefined) ?? ICONS[icon];
 }
 
+/** Whether the game wants the option's button as wide as the list on a phone. */
+export function wantsWide(icon: OptionIcon, looks: Looks = LOOK.options): boolean {
+  const own = looks?.[icon];
+  return typeof own === "object" && own.wide === true;
+}
+
 /** The painted squares of a drawing as an SVG path, one piece per run in a row. */
 export const pathOf = (drawing: readonly string[]): string =>
   drawing.flatMap((row, y) => [...row.matchAll(/#+/g)].map((run) => `M${run.index} ${y}h${run[0].length}v1h-${run[0].length}z`)).join("");

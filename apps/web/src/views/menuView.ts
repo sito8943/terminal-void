@@ -1,12 +1,14 @@
 import { entryOf, type GameState } from "@terminal-void/engine";
+import type { CampOption } from "@terminal-void/look";
 import { resolveName, type Locale } from "../lang";
 import { areaOf, bossIn, bossNear, dataOf } from "../lib/engine";
+import { LOOK } from "../lib/game";
 import { SCREENS } from "../lib/screens";
 import type { Option, ScreenView } from "./types";
 import { featureText, heroLine } from "./utils";
 
-/** Game menu = the room the hero stands in: where it is, what it looks like, its exits, what there is to try, then the usual options. */
-export function menuView(t: Locale, game: GameState): ScreenView {
+/** Game menu = the room the hero stands in: where it is, what it looks like, its exits, what there is to try, then the usual options (less the ones the game keeps for the camp). */
+export function menuView(t: Locale, game: GameState, campOnly: readonly CampOption[] = LOOK.campOnly ?? []): ScreenView {
   const { room, character: c } = game;
   const { scenario, exits } = dataOf("rooms", room);
   const name = resolveName(t, { ref: "room", id: room });
@@ -21,21 +23,23 @@ export function menuView(t: Locale, game: GameState): ScreenView {
     }),
   );
   const feature = featureText(t, game);
+  const options: Option[] = [
+    ...walk,
+    ...(feature ? [feature.option] : []),
+    { label: t.ui.options.makeCamp, icon: "camp", effect: { kind: "action", action: { type: "makeCamp" } } },
+    { label: t.ui.options.map, icon: "map", effect: { kind: "go", screen: SCREENS.map } },
+    { label: t.ui.options.character, icon: "character", effect: { kind: "go", screen: SCREENS.character } },
+    { label: t.ui.options.inventory, icon: "inventory", effect: { kind: "go", screen: SCREENS.inventory } },
+    { label: t.ui.options.shop, icon: "shop", effect: { kind: "go", screen: SCREENS.shop } },
+    { label: t.ui.options.log, icon: "log", effect: { kind: "go", screen: SCREENS.log } },
+    { label: t.ui.options.help, icon: "help", effect: { kind: "help", from: SCREENS.menu } },
+    { label: t.ui.options.save, icon: "save", effect: { kind: "save" } },
+    { label: t.ui.options.mainMenu, icon: "mainMenu", effect: { kind: "go", screen: SCREENS.title } },
+  ];
   return {
     title: name,
     tone: "info",
     lines: [t.ui.sheet.location(areaName(dataOf("scenarios", scenario).area), resolveName(t, { ref: "scenario", id: scenario })), description, ...(c ? [heroLine(t, c)] : []), ...(feature ? [feature.line] : []), ...(c && bossNear(room, c) ? [t.ui.lines.bossNear] : [])],
-    options: [
-      ...walk,
-      ...(feature ? [feature.option] : []),
-      { label: t.ui.options.makeCamp, icon: "camp", effect: { kind: "action", action: { type: "makeCamp" } } },
-      { label: t.ui.options.map, icon: "map", effect: { kind: "go", screen: SCREENS.map } },
-      { label: t.ui.options.character, icon: "character", effect: { kind: "go", screen: SCREENS.character } },
-      { label: t.ui.options.inventory, icon: "inventory", effect: { kind: "go", screen: SCREENS.inventory } },
-      { label: t.ui.options.shop, icon: "shop", effect: { kind: "go", screen: SCREENS.shop } },
-      { label: t.ui.options.log, icon: "log", effect: { kind: "go", screen: SCREENS.log } },
-      { label: t.ui.options.help, icon: "help", effect: { kind: "help", from: SCREENS.menu } },
-      { label: t.ui.options.mainMenu, icon: "mainMenu", effect: { kind: "go", screen: SCREENS.title } },
-    ],
+    options: options.filter(({ icon }) => !campOnly.some((id) => id === icon)),
   };
 }

@@ -68,6 +68,13 @@ export const ui: GenericUiTexts = {
     firstSpeed: {
       hint: "Muévete por las velocidades para probarlas. Puedes cambiarla luego en Ajustes.",
     },
+    firstAutoSave: {
+      title: "¿Guardar automáticamente?",
+      story: "La partida puede guardarse sola tras cada combate. Si no, recuerda guardarla tú en el campamento.",
+      hint: "Puedes cambiarlo luego en Ajustes.",
+      yes: "Sí",
+      no: "No",
+    },
     battleLog: (fights) => `Combates: ${fights === "all" ? "todos" : "el último"}`,
     battleLogDetail: "Los que ves en el Registro",
     dice: (shown, total) => `Dados visibles: ${shown === total ? "todos" : shown === 0 ? "no" : `${shown} de ${total}`}`,

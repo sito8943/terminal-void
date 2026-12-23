@@ -3,6 +3,7 @@ import { LOCALES } from "../lang";
 import { allDice, DEFAULT_SETTINGS, TEXT_SPEEDS, type Preferences, type SettingChange, type TextSpeed } from "../lib/settings";
 import { createGame } from "../lib/engine";
 import { SCREENS } from "../lib/screens";
+import { autoSaveView } from "./autoSaveView";
 import { diceDetailsView } from "./diceDetailsView";
 import { logView } from "./logView";
 import { textSpeedView } from "./textSpeedView";
@@ -23,7 +24,7 @@ const change = (v: ScreenView, command: string): SettingChange | null => {
 describe("settingsView", () => {
   it("shows the value of each setting", () => {
     expect(labels(view({ textSpeed: "fast", effects: false, volume: { sfx: 60, ui: 0 }, dice: { ...base.dice, attack: false } }))).toEqual([
-      "Language: English", "Text speed: fast", "Dice details: 8 of 9", "Battle log: all", "Auto-save: off", "Sound: on",
+      "Language: English", "Text speed: fast", "Dice details: 8 of 9", "Battle log: all", "Auto-save: on", "Sound: on",
       "Effects volume: 60%", "Typing and menus: off", "Screen effects: off", "Tips: on", "Back",
     ]);
   });
@@ -33,7 +34,7 @@ describe("settingsView", () => {
     expect(change(view({ textSpeed: "instant" }), "text")).toEqual({ key: "textSpeed", value: "slow" });
     expect(change(view(), "battle log")).toEqual({ key: "battleLog", value: "last" });
     expect(change(view({ battleLog: "last" }), "battle log")).toEqual({ key: "battleLog", value: "all" });
-    expect(change(view(), "auto")).toEqual({ key: "autoSave", value: true });
+    expect(change(view(), "auto")).toEqual({ key: "autoSave", value: false });
     expect(change(view(), "sound")).toEqual({ key: "sound", value: false });
     expect(change(view(), "effects")).toEqual({ key: "volume", channel: "sfx", value: 20 });
     expect(change(view(), "typing")).toEqual({ key: "volume", channel: "ui", value: 0 });
@@ -98,5 +99,12 @@ it("first time: highlighting a speed previews it, and picking it saves it and go
   expect(v.lines[0]).toContain("(Fast)");
   expect(v.options[v.startAt ?? 0]?.label).toBe("Fast");
   expect(v.options[0]?.preview).toEqual({ lines: [expect.stringContaining("(Slow)")], speed: "slow" });
-  expect(matchCommand(v, "slow")?.effect).toEqual({ kind: "setting", change: { key: "textSpeed", value: "slow" }, then: SCREENS.title });
+  expect(matchCommand(v, "slow")?.effect).toEqual({ kind: "setting", change: { key: "textSpeed", value: "slow" }, then: SCREENS.autoSave });
+  expect(textSpeedView(LOCALES.en, "fast", false).options[0]?.effect).toMatchObject({ then: SCREENS.title });
+});
+
+it("then asks about auto-save, on unless they say no", () => {
+  const v = autoSaveView(LOCALES.en, base.autoSave);
+  expect(v.options[v.startAt ?? 0]?.label).toBe("Yes");
+  expect(matchCommand(v, "no")?.effect).toEqual({ kind: "setting", change: { key: "autoSave", value: false }, then: SCREENS.title });
 });

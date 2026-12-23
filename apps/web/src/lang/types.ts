@@ -99,6 +99,8 @@ export interface UiTexts {
     speeds: Record<TextSpeed, string>;
     /** Asked the first time the game is opened. */
     firstSpeed: { title: string; sample: (speed: string) => string; hint: string };
+    /** Asked right after it, in games that want it. */
+    firstAutoSave: { title: string; story: string; hint: string; yes: string; no: string };
     battleLog: (fights: BattleLog) => string;
     battleLogDetail: string;
     dice: (shown: number, total: number) => string;

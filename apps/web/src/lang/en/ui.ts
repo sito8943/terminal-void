@@ -68,6 +68,13 @@ export const ui: GenericUiTexts = {
     firstSpeed: {
       hint: "Move through the speeds to try them. You can change it later in Settings.",
     },
+    firstAutoSave: {
+      title: "Save automatically?",
+      story: "The game can save itself after every battle. If not, remember to save it yourself in camp.",
+      hint: "You can change it later in Settings.",
+      yes: "Yes",
+      no: "No",
+    },
     battleLog: (fights) => `Battle log: ${fights === "all" ? "all" : "last fight"}`,
     battleLogDetail: "Which fights you see in Log",
     dice: (shown, total) => `Dice details: ${shown === total ? "all" : shown === 0 ? "none" : `${shown} of ${total}`}`,

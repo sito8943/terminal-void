@@ -1,3 +1,4 @@
+import { LOOK } from "../game";
 import type { BattleLog, DiceCategory, Settings, TextSpeed, VolumeChannel } from "./types";
 
 export const DICE_CATEGORIES: readonly DiceCategory[] = [
@@ -30,7 +31,7 @@ export const DEFAULT_SETTINGS: Settings = {
   textSpeed: "normal",
   battleLog: "all",
   effects: true,
-  autoSave: false,
+  autoSave: LOOK.autoSave ?? false,
   tips: true,
   seenTips: [],
 };

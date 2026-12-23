@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type GameState } from "@terminal-void/engine";
 import type { ClassKey, RoomKey } from "@terminal-void/game";
+import type { CampOption } from "@terminal-void/look";
 import { createCharacter, createGame } from "../lib/engine";
 import { LOCALES } from "../lang";
 import { menuView } from "./menuView";
@@ -11,6 +12,13 @@ const at = (room: RoomKey, classKey: ClassKey = "warrior", searched: RoomKey[] =
 });
 
 describe("menuView", () => {
+  it("leaves out what the game keeps for the camp, and nothing if it says so", () => {
+    const icons = (...rest: [] | [readonly CampOption[]]) => menuView(LOCALES.en, at("edge_of_void"), ...rest).options.map((o) => o.icon);
+    expect(icons([])).toEqual(["walk", "camp", "map", "character", "inventory", "shop", "log", "help", "save", "mainMenu"]);
+    expect(icons(["save", "log"])).toEqual(["walk", "camp", "map", "character", "inventory", "shop", "help", "mainMenu"]);
+    expect(icons()).toEqual(["walk", "camp", "map", "shop", "help", "mainMenu"]);
+  });
+
   it("offers the chest with this hero's chance and risk", () => {
     const view = menuView(LOCALES.en, at("heap_wastes"));
     expect(view.lines).toContain("There is a locked chest here.");

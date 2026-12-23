@@ -7,5 +7,5 @@ export const tips: TipTexts = {
   armor: "Un ataque acierta si un d20 más una bonificación llega a la armadura del objetivo. Fallar es normal.",
   magic: "Los hechizos gastan PM. Los que no tienen precio son gratis. Descansar en el campamento devuelve PM.",
   camp: "Descansar te cura, pero pueden emboscarte, cada vez con más probabilidad. Si caes, despiertas aquí. También puedes guardar la partida.",
-  level: "Nivel nuevo: más PV máximos. Abre Personaje para ver tus números.",
+  level: "Nivel nuevo: más PV máximos. Personaje, en el campamento, muestra tus números.",
 };

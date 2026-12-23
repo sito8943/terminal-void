@@ -70,7 +70,15 @@ describe("checkLook", () => {
     expect(wrong({ walk: "icon", potion: { show: "icon" } })).toEqual([expect.stringMatching(/^options\.walk: The text .* changes/), expect.stringMatching(/^options\.potion/)]);
     expect(wrong({ default: "icon" })).toEqual([expect.stringMatching(/^options\.default: Every option/)]);
     expect(wrong({ camp: { icon: ["##"] } })).toEqual([expect.stringMatching(/^options\.camp\.icon: An icon is a list of 16/)]);
+    expect(wrong({ walk: { wide: true } })).toEqual([]);
+    expect(wrong({ walk: { wide: "yes" } })).toEqual(["options.walk.wide: It has to be true or false."]);
     expect(wrong("both")).toEqual([expect.stringMatching(/^options: It is not a table/)]);
+  });
+
+  it("says which options can't be kept for the camp", () => {
+    expect(check({ campOnly: ["save", "log", "inventory", "character"], autoSave: true })).toEqual([]);
+    expect(check({ campOnly: ["sav", "shop"] }).map((p) => p.where)).toEqual(["campOnly[0]", "campOnly[1]"]);
+    expect(check({ campOnly: "save", autoSave: "yes" }).map((p) => p.where)).toEqual(["campOnly", "autoSave"]);
   });
 
   it("asks for the names of the races, when there are any", () => {
@@ -87,6 +95,7 @@ describe("checkLook", () => {
     for (const value of [null, 7, [1], { witch: null }, { witch: [null, {}] }]) {
       expect(() => check({ battleOrder: value })).not.toThrow();
       expect(() => check({ options: value })).not.toThrow();
+      expect(() => check({ campOnly: value })).not.toThrow();
     }
   });
 });

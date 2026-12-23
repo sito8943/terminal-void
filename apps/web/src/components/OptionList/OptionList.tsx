@@ -2,17 +2,19 @@ import { useEffect, useRef, type MouseEvent } from "react";
 import { showOf } from "../../lib/icons";
 import { OptionIcon } from "../OptionIcon";
 import type { ListedOption, OptionListProps } from "./types";
-import { isWide, labelParts } from "./utils";
+import { fullRows, labelParts } from "./utils";
 
 /**
- * A numbered list for mouse and keyboard; on touch screens, two columns of buttons (options with a detail or a long label take
- * both). Options that are only an icon come last (`iconsLast`) and share one row, that stays in
+ * A numbered list for mouse and keyboard; on touch screens, two columns of buttons (options with a detail or a long label, or
+ * alone in their row, take both). Options that are only an icon come last (`iconsLast`) and share one row, that stays in
  * view at the bottom of a panel that scrolls (so the list has no box of its own: the panel holds the row).
  */
 export function OptionList<T extends ListedOption>({ options, selected, onChoose, onHover, follow = true }: OptionListProps<T>) {
   const listRef = useRef<HTMLDivElement>(null);
   const numbered = options.map((option, i) => ({ option, i, show: showOf(option) }));
   const small = numbered.filter(({ show }) => show === "icon");
+  const written = numbered.filter(({ show }) => show !== "icon");
+  const full = fullRows(written.map(({ option }) => option));
   const current = small.find(({ i }) => i === selected)?.option;
 
   // Long panels scroll on their own: keep the highlighted option in view while moving with the arrows.
@@ -36,8 +38,8 @@ export function OptionList<T extends ListedOption>({ options, selected, onChoose
   return (
     <div ref={listRef} className="contents">
       <ol className="mt-2 flow-root list-none p-0 pointer-coarse:grid pointer-coarse:grid-flow-dense pointer-coarse:grid-cols-2 pointer-coarse:gap-2">
-        {numbered.filter(({ show }) => show !== "icon").map(({ option, i, show }) => (
-          <li key={i} className={isWide(option) ? "pointer-coarse:col-span-2" : undefined}>
+        {written.map(({ option, i, show }, n) => (
+          <li key={i} className={full[n] ? "pointer-coarse:col-span-2" : undefined}>
             <button
               {...events(option, i)}
               className={`${small.length > 0 ? "scroll-mb-32" : ""} block w-full cursor-pointer overflow-x-auto whitespace-pre py-1 text-left font-mono focus-visible:outline-none pointer-coarse:h-full pointer-coarse:min-h-11 pointer-coarse:whitespace-normal pointer-coarse:border pointer-coarse:border-dim pointer-coarse:px-3 pointer-coarse:py-2 pointer-coarse:active:border-accent pointer-coarse:active:bg-accent/20 ${color(i)}`}

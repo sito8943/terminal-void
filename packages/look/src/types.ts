@@ -205,14 +205,21 @@ export type OptionIcon =
 /** `icon`: only the icon, in a small button at the end of the list. The terminal version always writes the text. */
 export type OptionShow = "text" | "both" | "icon";
 
-/** `icon`: a drawing instead of the engine's, 16 texts of 16 characters: "#" is painted in the text's color, "." is not. */
+/**
+ * `icon`: a drawing instead of the engine's, 16 texts of 16 characters: "#" is painted in the text's color, "." is not.
+ * `wide`: on a phone, a button as wide as the list, instead of two side by side.
+ */
 export interface OptionLook {
   show?: OptionShow;
+  wide?: boolean;
   icon?: readonly string[];
 }
 
 /** `default`: the options not listed ("text" if it isn't said). */
 export type OptionLooks = { default?: OptionShow } & Partial<Record<OptionIcon, OptionShow | OptionLook>>;
+
+/** Options that are both in the game menu and in camp. */
+export type CampOption = Extract<OptionIcon, "character" | "inventory" | "log" | "save">;
 
 // --- The whole look ---
 
@@ -229,6 +236,10 @@ export type GameLook = AppLook & GameLanguages & {
   battleOrder?: Record<string, readonly BattleMove[]>;
   /** Which options show an icon, and which ones only that. Without it, all of them are text. */
   options?: OptionLooks;
+  /** Options the game menu leaves out, so the hero has to camp for them. Without it, they are in both. */
+  campOnly?: readonly CampOption[];
+  /** Whether auto-save starts on. New players are asked about it, with this answer first. Without it, it starts off and nobody is asked. */
+  autoSave?: boolean;
   /** Notes that replace a standard sound. */
   sounds?: Partial<Record<SoundKey, Note[]>>;
   /** Extra lines of the credits screen, the same in every language. */

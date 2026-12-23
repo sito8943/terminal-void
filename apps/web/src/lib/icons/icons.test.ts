@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Option, ScreenView } from "../../views";
 import { ICONS } from "./constants";
-import { drawingOf, iconsLast, pathOf, showOf } from "./utils";
+import { drawingOf, iconsLast, pathOf, showOf, wantsWide } from "./utils";
 
 const option = (label: string, extra: Partial<Option> = {}): Option => ({ label, effect: { kind: "save" }, ...extra });
 
@@ -31,6 +31,12 @@ describe("showOf", () => {
 it("a game can bring its own drawing", () => {
   expect(drawingOf("camp", { camp: { icon: ["#."] } })).toEqual(["#."]);
   expect(drawingOf("camp", { camp: "both" })).toBe(ICONS.camp);
+});
+
+it("a game can ask for wide buttons", () => {
+  expect(wantsWide("walk", { walk: { wide: true } })).toBe(true);
+  expect(wantsWide("walk", { walk: "both" })).toBe(false);
+  expect(wantsWide("walk", undefined)).toBe(true); // Terminal Void's own choice
 });
 
 it("draws each run of squares", () => {

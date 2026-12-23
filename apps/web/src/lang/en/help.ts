@@ -69,7 +69,7 @@ export const help: HelpTexts = {
         "An ambush is a fight: you get no healing and the camp is lost.",
         `With a ${perfect} on the d20 you sleep perfectly and recover everything.`,
         "Where you last camped is where you wake up if you fall.",
-        "Camp is also where you save your game.",
+        "You can also save your game in camp.",
       ],
     },
     levels: {

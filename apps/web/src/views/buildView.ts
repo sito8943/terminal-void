@@ -4,6 +4,7 @@ import { SCREENS, type Screen } from "../lib/screens";
 import type { Hero } from "../lib/session/types";
 import { DEFAULT_SETTINGS, type DiceVisibility, type Preferences } from "../lib/settings";
 import { BATTLE_ROOT } from "./constants";
+import { autoSaveView } from "./autoSaveView";
 import { battleView } from "./battleView";
 import { boughtView } from "./boughtView";
 import { campView } from "./campView";
@@ -65,6 +66,8 @@ export function buildView(
       return preferences ? diceDetailsView(t, preferences.dice) : titleView(t, game, false);
     case SCREENS.textSpeed:
       return preferences ? textSpeedView(t, preferences.textSpeed) : titleView(t, game, false);
+    case SCREENS.autoSave:
+      return preferences ? autoSaveView(t, preferences.autoSave) : titleView(t, game, false);
     case SCREENS.help:
       return helpView(t, help);
     case SCREENS.credits:

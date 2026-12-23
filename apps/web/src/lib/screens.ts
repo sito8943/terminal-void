@@ -24,6 +24,8 @@ export const SCREENS = {
   help: "help",
   /** Asked once, the first time the game is opened. */
   textSpeed: "textSpeed",
+  /** Asked right after it, in games that want it. */
+  autoSave: "autoSave",
   settings: "settings",
   diceDetails: "diceDetails",
 } as const;

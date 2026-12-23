@@ -7,5 +7,5 @@ export const tips: TipTexts = {
   armor: "An attack hits if a d20 plus a bonus reaches the target's armor. Missing is normal.",
   magic: "Spells spend MP. Those with no price are free. Resting in camp gives MP back.",
   camp: "Resting heals you, but enemies may ambush you, more likely each time. If you fall, you wake up here. You can also save your game here.",
-  level: "New level: more max HP. Open Character to see your numbers.",
+  level: "New level: more max HP. Character, in camp, shows your numbers.",
 };
