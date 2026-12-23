@@ -68,7 +68,7 @@ export interface UiTexts {
     /** The speeds on their own, as options. */
     speeds: Record<TextSpeed, string>;
     /** Asked the first time the game is opened. */
-    firstSpeed: { title: string; sample: (speed: string) => string; hint: string; go: string };
+    firstSpeed: { title: string; sample: (speed: string) => string; hint: string };
     battleLog: (fights: BattleLog) => string;
     battleLogDetail: string;
     dice: (shown: number, total: number) => string;

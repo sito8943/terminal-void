@@ -334,7 +334,7 @@ features and summoning are building blocks, listed in [games/README.md](games/RE
   on-screen keyboard stays closed. With a mouse it is the numbered list and the prompt, as always.
 - `useTypewriter` types the history first, then the panel, then shows the options. Enter, arrows or a click skip it.
   It respects prefers-reduced-motion.
-- New players (no save, no settings) start at `textSpeedView`. `ScreenView.instant` shows a screen without typing it (the log).
+- New players (no save, no settings) start at `textSpeedView`; picking a speed goes on to the title. `ScreenView.instant` shows a screen without typing it (the log).
 - Settings: `settingsView` and `diceDetailsView`, opened from the main menu. Picking an option goes to its next value through one effect
   (`setting`), and leaves nothing in the history. `usePreferences` joins what each provider keeps: `SettingsProvider` (language, text speed,
   dice, screen effects) and the sound provider (on or off, and the `sfx` and `ui` volumes). A new setting needs a default, a check in
