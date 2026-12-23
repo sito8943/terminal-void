@@ -41,7 +41,7 @@ export function helpView(t: Locale, { from, topic }: HelpPlace = { from: SCREENS
       lines: lines(helpNumbers()),
       instant: true,
       fromTop: true,
-      options: [{ label: options.back, effect: { kind: "help", from } }],
+      options: [{ label: options.back, icon: "back", effect: { kind: "help", from } }],
     };
   }
   return {

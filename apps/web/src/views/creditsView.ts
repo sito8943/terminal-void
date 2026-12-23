@@ -8,6 +8,6 @@ export function creditsView(t: Locale): ScreenView {
     title: t.ui.titles.credits,
     tone: "info",
     lines: [...LOOK.credits],
-    options: [{ label: t.ui.options.mainMenu, effect: { kind: "go", screen: SCREENS.title } }],
+    options: [{ label: t.ui.options.mainMenu, icon: "mainMenu", effect: { kind: "go", screen: SCREENS.title } }],
   };
 }

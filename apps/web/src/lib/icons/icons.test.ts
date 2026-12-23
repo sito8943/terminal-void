@@ -1,0 +1,48 @@
+import { describe, expect, it } from "vitest";
+import type { Option, ScreenView } from "../../views";
+import { ICONS } from "./constants";
+import { drawingOf, iconsLast, pathOf, showOf } from "./utils";
+
+const option = (label: string, extra: Partial<Option> = {}): Option => ({ label, effect: { kind: "save" }, ...extra });
+
+it.each(Object.entries(ICONS))("%s is 16×16", (_, drawing) => {
+  expect(drawing).toHaveLength(16);
+  for (const row of drawing) expect(row).toMatch(/^[#.]{16}$/);
+});
+
+describe("showOf", () => {
+  it("a game that says nothing keeps its options as text", () => {
+    expect(showOf({ icon: "save" }, {})).toBe("text");
+  });
+
+  it("each option as the game says, or its default", () => {
+    const looks = { default: "both", save: "icon", log: "text", camp: { icon: ICONS.rest } } as const;
+    expect(showOf({ icon: "save" }, looks)).toBe("icon");
+    expect(showOf({ icon: "log" }, looks)).toBe("text");
+    expect(showOf({ icon: "camp" }, looks)).toBe("both");
+    expect(showOf({}, looks)).toBe("text");
+  });
+
+  it("an option with more to say, or that has to be named, keeps its text", () => {
+    expect(showOf({ icon: "save", detail: "x" }, { save: "icon" })).toBe("both");
+    expect(showOf({ icon: "help", named: true }, { help: "icon" })).toBe("both");
+    expect(showOf({ icon: "help", named: true }, { help: "text" })).toBe("text");
+  });
+});
+
+it("a game can bring its own drawing", () => {
+  expect(drawingOf("camp", { camp: { icon: ["#."] } })).toEqual(["#."]);
+  expect(drawingOf("camp", { camp: "both" })).toBe(ICONS.camp);
+});
+
+it("draws each run of squares", () => {
+  expect(pathOf(["##.#", "....", ".#.."])).toBe("M0 0h2v1h-2zM3 0h1v1h-1zM1 2h1v1h-1z");
+});
+
+it("options that are only an icon go last, and the highlight stays on its option", () => {
+  const view: ScreenView = { title: "", tone: "info", lines: [], options: [option("Save", { icon: "save" }), option("A"), option("B")], startAt: 1 };
+  const gathered = iconsLast(view, { save: "icon" });
+  expect(gathered.options.map((o) => o.label)).toEqual(["A", "B", "Save"]);
+  expect(gathered.startAt).toBe(0);
+  expect(iconsLast(view, { save: "both" })).toBe(view);
+});

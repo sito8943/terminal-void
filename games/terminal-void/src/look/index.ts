@@ -16,6 +16,7 @@ export const LOOK: GameLook = {
   spellElements: SPELL_ELEMENTS,
   // The mage attacks with spells: they go first, so Attack isn't hit by mistake.
   battleOrder: { mage: ["spells", "attack"] },
+  options: { default: "both", log: "icon", help: "icon", save: "icon", mainMenu: "icon" },
   credits: [SRD_ATTRIBUTION],
 };
 export type * from "./types";

@@ -1,5 +1,6 @@
 import type { Action, Enemy, Tone } from "@terminal-void/engine";
 import type { HelpTopic } from "../lang";
+import type { OptionIcon } from "@terminal-void/look";
 import type { Screen } from "../lib/screens";
 import type { SettingChange, TextSpeed } from "../lib/settings";
 
@@ -44,6 +45,10 @@ export interface Option {
   label: string;
   /** Dim explanation under the label. */
   detail?: string;
+  /** The game may draw it next to the text, or instead of it. */
+  icon?: OptionIcon;
+  /** Never only an icon here: whoever reads it may not know the icons yet. */
+  named?: true;
   /** Address of a picture of it, seen before picking it. */
   portrait?: string;
   /** What the history shows when picked (default: the label). */

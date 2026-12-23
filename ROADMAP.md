@@ -45,6 +45,7 @@ Last update: 2026-12-23.
 | 7.8 | Tutorial: "How to play", tips the first time something happens, and clearer dice and armor text | ✅ Done |
 | 7.9 | A map of each area, with the rooms already visited and the ones next to them | ✅ Done |
 | 7.10 | Several saved heroes: up to six, each with their own game; continue, create and delete them from the title | ✅ Done |
+| 7.11 | Icons for the options: each game chooses, option by option, icon and text, only the icon or only the text | ✅ Done |
 | E1 | Engine: the game is a pack of data, in its own folder | ✅ Done |
 | E2 | Engine: skills, spells, items, room features and bosses made of building blocks | ✅ Done |
 | E3 | Engine: name, texts, colors, pictures and sounds come from the pack | ✅ Done |
@@ -371,6 +372,8 @@ features and summoning are building blocks, listed in [games/README.md](games/RE
   The full-size originals are only on the author's computer (`art/`, not in git).
 - Map: `GameState.visited` keeps the rooms; older saves get the way from the start to where the hero is, camped, searched or beat a boss
   (`guessVisited`). `views/mapTree` turns any game's rooms into a tree and draws it as text, so a game does nothing to have a map.
+- Option icons: `Option.icon` names it, the game's `LOOK.options` says how it shows, and `lib/icons` has the drawings (16×16 texts).
+  `iconsLast` moves the icon-only ones to the end in `sessionView`, so the numbers are the same in the web and the terminal.
 - Heroes: `Session.game` is the one being played and `others` the rest, each in a slot (`lib/session/heroes.ts`); the engine only knows
   one. `Turn.save` lists the slots to write, or to empty. Changing hero or creating one also saves the one before. Slot 1 keeps the key
   there was when only one could be kept, so nothing had to be converted. A party (several heroes in one fight) is a later, separate step.

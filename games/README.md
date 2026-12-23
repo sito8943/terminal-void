@@ -180,3 +180,28 @@ order, so none disappears. Classes without an entry keep it: `attack`, `skills`,
 ```ts
 battleOrder: { mage: ["spells", "attack"] }, // Spells, Attack, then the others
 ```
+
+### Option icons
+
+Optional. `options` (in `LOOK`) says how each option of the menus is shown: `"text"`, `"both"` (icon and text) or `"icon"` (a small
+button with only the icon). Without it, everything is text.
+
+```ts
+options: {
+  default: "both",                // the ones not listed
+  save: "icon",
+  camp: { icon: MY_TENT },        // your own drawing, shown as the default says
+  log: { show: "icon", icon: MY_BOOK },
+},
+```
+
+The options are `walk`, `leave` (walk to another area), `boss` (walk to a boss the hero knows is there), `search` (what there is to try
+in a room), `camp`, `rest`, `map`, `character`, `inventory`, `shop`, `log`, `help`, `save`, `mainMenu`, `back`, `continue`, `newGame`,
+`heroes`, `delete`, `settings`, `credits`, `attack`, `skills`, `spells`, `potion`, `flee`, `sneak` and `endTurn`.
+
+- A drawing is 16 texts of 16 characters: `#` is painted in the color of the text, `.` is not. The engine's are in
+  `apps/web/src/lib/icons/constants.ts`.
+- Options with only an icon go to the end of the list, together in one row. With a mouse the name of the highlighted one is written
+  under them, but a phone has no way to show it: use `"icon"` for drawings everybody knows.
+- `walk`, `leave`, `boss`, `search`, `attack` and `potion` need their text, because it changes: the check says so.
+- An option with an explanation under it keeps its text, and so does "How to play" on the title.

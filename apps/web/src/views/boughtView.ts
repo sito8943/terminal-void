@@ -17,7 +17,7 @@ export function boughtView(t: Locale, c: Character): ScreenView {
     question: lines.equipNow,
     options: [
       { label: options.equipYes, effect: { kind: "action", action: { type: "equip", id: weapon.id }, then: SCREENS.shop } },
-      { ...backOption(t, SCREENS.shop), label: options.equipNo },
+      { ...backOption(t, SCREENS.shop), icon: undefined, label: options.equipNo },
     ],
   };
 }

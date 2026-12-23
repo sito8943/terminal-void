@@ -1,7 +1,8 @@
-import type { BattleMove } from "@terminal-void/look";
+import type { BattleMove, OptionIcon, OptionShow } from "@terminal-void/look";
 import type { Rule } from "../report";
 import { battleOrder } from "./battle";
 import { colors } from "./colors";
+import { options } from "./options";
 import { pictures } from "./pictures";
 import { texts } from "./texts";
 import type { Field, Subject } from "./types";
@@ -11,6 +12,7 @@ export const LOOK_RULES: readonly Rule<Subject>[] = [
   { topic: "colors", find: colors },
   { topic: "pictures and elements", find: pictures },
   { topic: "battle order", find: battleOrder },
+  { topic: "options", find: options },
 ];
 
 /** By table of the game's data: what each of its ids needs in `content`. */
@@ -52,3 +54,40 @@ export const BATTLE_MOVES: readonly string[] = Object.keys({
   reactions: true,
   endTurn: true,
 } satisfies Record<BattleMove, true>);
+
+/** Every option with an icon, and whether its text changes from one time to another. */
+export const OPTION_ICONS: Readonly<Record<string, boolean>> = {
+  walk: true,
+  leave: true,
+  boss: true,
+  search: true,
+  camp: false,
+  rest: false,
+  map: false,
+  character: false,
+  inventory: false,
+  shop: false,
+  log: false,
+  help: false,
+  save: false,
+  mainMenu: false,
+  back: false,
+  continue: false,
+  newGame: false,
+  heroes: false,
+  delete: false,
+  settings: false,
+  credits: false,
+  attack: true,
+  skills: false,
+  spells: false,
+  potion: true,
+  flee: false,
+  sneak: false,
+  endTurn: false,
+} satisfies Record<OptionIcon, boolean>;
+
+export const OPTION_SHOWS: readonly string[] = Object.keys({ text: true, both: true, icon: true } satisfies Record<OptionShow, true>);
+
+export const ICON_SIZE = 16;
+export const ICON_ROW = /^[#.]{16}$/;
