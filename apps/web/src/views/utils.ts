@@ -88,6 +88,13 @@ export const toFoe = (t: Locale, enemy: Enemy, ...notes: (string | false)[]): Fo
 /** "Goblin 2  HP 10/10   AC: 15   (marked)". */
 export const foeLine = ({ name, hp, ac, notes }: Foe): string => tag(`${name}  ${hp}   ${ac}`, ...notes);
 
+/** "Goblin 1 ×2, Goblin 2" */
+export const countNames = (names: string[]): string =>
+  [...new Set(names)]
+    .map((name) => ({ name, times: names.filter((n) => n === name).length }))
+    .map(({ name, times }) => (times > 1 ? `${name} ×${times}` : name))
+    .join(", ");
+
 /** The kinds of potion the hero can drink now: hurt, and with the bonus action left. */
 export function potionIds(c: Character, { budget }: BattlePhase): ItemKey[] {
   if (!budget.bonus || c.hp >= maxHp(c.stats, c.level)) return [];

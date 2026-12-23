@@ -11,7 +11,7 @@ import { spellDice } from "../spells";
 import { attackBonus, damageBonus, spellAttack, spellDc } from "../stats";
 import type { Spell } from "../types";
 import { hurtEnemy } from "./damage";
-import type { Advantage, Turn } from "./types";
+import type { Advantage, Targets, Turn } from "./types";
 import { alive, firstAlive, isStanding, rollAttack, say, spend, withEffects } from "./utils";
 
 /** The hero attacks better a sleeping enemy, from hiding, or after aiming. */
@@ -126,15 +126,17 @@ function spellHit(before: Turn, key: SpellKey, index: number, rng: Rng): Turn {
   return spellDamage(say(turn, msg("battle.spell.strike", params, result === "crit" ? "warn" : "info")), key, index, damage);
 }
 
-/** Pays the action and the MP and casts a spell the hero can cast (see spellError). */
-export function heroSpell(before: Turn, key: SpellKey, index: number, rng: Rng): Turn {
+/** Pays the action and the MP and casts a spell the hero can cast (see spellError). Only spells with several hits use more than one target. */
+export function heroSpell(before: Turn, key: SpellKey, targets: Targets, rng: Rng): Turn {
+  const [index] = targets;
   const { cost, roll, hits = 1, maxTargets, target }: Spell = SPELLS[key];
   const c = { ...before.character, mp: before.character.mp - cost };
   let turn = spend({ ...before, character: c }, { actions: before.budget.actions - 1 });
 
   if (roll === "attack" || roll === "none") {
     for (let n = 0; n < hits && alive(turn.enemies).length > 0; n++) {
-      turn = spellHit(turn, key, isStanding(turn.enemies, index) ? index : firstAlive(turn.enemies), rng);
+      const aimed = targets[Math.min(n, targets.length - 1)] ?? index;
+      turn = spellHit(turn, key, isStanding(turn.enemies, aimed) ? aimed : firstAlive(turn.enemies), rng);
     }
     return turn;
   }

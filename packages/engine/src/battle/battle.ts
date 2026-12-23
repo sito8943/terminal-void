@@ -15,7 +15,7 @@ import { FULL_BUDGET, NO_EFFECTS } from "./constants";
 import { heroAttack, heroSkill, heroSpell } from "./hero";
 import { resolve } from "./outcome";
 import { afterMove, openRound, passTurn, rollInitiative } from "./rounds";
-import type { BattleIntro } from "./types";
+import type { BattleIntro, Targets } from "./types";
 import { alive, firstAlive, isStanding, openTurn, record, say, show, spend, withEffects } from "./utils";
 
 /** Starts a battle after the intro messages: initiative, and the turns of whoever is faster than the hero. */
@@ -40,11 +40,12 @@ export function attack(state: GameState, c: Character, battle: BattlePhase, targ
   return afterMove(state, heroAttack(openTurn(c, battle), index, rng), rng);
 }
 
-/** Casts a known spell, if possible (see spellError). */
-export function cast(state: GameState, c: Character, battle: BattlePhase, spell: SpellKey, target: number | undefined, rng: Rng): StepResult {
-  const index = target ?? firstAlive(battle.enemies);
-  const error = spellError(c, battle, spell, index);
-  return error ? fail(state, error) : afterMove(state, heroSpell(openTurn(c, battle), spell, index, rng), rng);
+/** Casts a known spell, if possible at every target (see spellError). */
+export function cast(state: GameState, c: Character, battle: BattlePhase, spell: SpellKey, target: number | number[] | undefined, rng: Rng): StepResult {
+  const [first = firstAlive(battle.enemies), ...rest] = [target ?? []].flat();
+  const targets: Targets = [first, ...rest];
+  const error = targets.map((index) => spellError(c, battle, spell, index)).find((e) => e !== null);
+  return error ? fail(state, error) : afterMove(state, heroSpell(openTurn(c, battle), spell, targets, rng), rng);
 }
 
 /** Uses a class feature, if possible (see skillError). */

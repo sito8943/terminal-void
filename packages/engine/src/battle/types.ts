@@ -37,3 +37,6 @@ export interface BattleIntro {
   surprised?: "hero" | "enemies";
   intro: Message[];
 }
+
+/** Positions of the enemies a spell is aimed at: one per hit, and the last one repeats. */
+export type Targets = readonly [number, ...number[]];

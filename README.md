@@ -60,7 +60,7 @@ Only material from the SRD 5.2.1 is used (see Credits). Its rules are also the r
 | Monsters | HP, AC, attacks, saves and XP of Goblin, Goblin Minion, Kobold, Wolf, Skeleton, Ghoul, Ogre, Troll and Wight | Slime and Orc; gold; which groups appear; some special rules are left out |
 | Heroes | HP, proficiency and ability bonuses of the Fighter, Ranger, Rogue and Wizard | Armor by level, one main ability for everything |
 | Skills | Second Wind, Action Surge, Improved Critical, Extra Attack, Hunter's Mark, Colossus Slayer, Multiattack Defense, Sneak Attack, Steady Aim, Uncanny Dodge, Reliable Talent | Hide as a bonus action from level 1; Hunter's Mark costs nothing |
-| Spells | Fire Bolt, Magic Missile, Shield, Sleep, Burning Hands, Scorching Ray, Vampiric Touch, Fireball, Blight, Cone of Cold | MP instead of spell slots; Sleep simplified |
+| Spells | Fire Bolt, Magic Missile, Shield, Sleep, Burning Hands, Scorching Ray, Vampiric Touch, Fireball, Blight, Cone of Cold | MP instead of spell slots; Sleep simplified; a dart or ray whose target has fallen goes to the next enemy |
 | Weapons | Damage dice, +1 to +3 bonuses, each class only uses the ones it is trained with, names of the legendary ones (Vorpal Sword, Oathbow, Dagger of Venom, Staff of the Magi) | Twin Daggers, Shadow Blade, the special staffs, and the legendary numbers |
 | Potions, rest, shop | Healing dice, hit dice, selling for half the price | Prices, camp and its ambushes |
 | Levels | XP table up to level 20 | Only a third of that XP is needed |

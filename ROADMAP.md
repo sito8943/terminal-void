@@ -36,6 +36,7 @@ Last update: 2026-12-23.
 | 6.5 | Screen effects: shake, flash, miss | ✅ Done |
 | 7 | Settings screen: language, text speed, which dice to show, volume and effects | ✅ Done |
 | 7.1 | Shorter battle panel: each enemy's HP under its picture | ✅ Done |
+| 7.2 | A target for each dart of Magic Missile and each ray of Scorching Ray | ✅ Done |
 | 8 | Remove classes: pick a skill on each level up | Later |
 | 9 | Online: meet other players in the same place | Later |
 | 10 | Android app (the PWA from 6.3 can already be installed) | Later |
@@ -90,6 +91,7 @@ high to low. Whoever is surprised rolls with disadvantage. The menu only opens o
 - **Attack:** d20 + bonus against the target's armor (AC). 1 misses; 20 is a critical hit and rolls the damage dice twice.
 - **Advantage / disadvantage:** two d20, and the best / worst one counts.
 - **Spells:** some roll to attack, others make the enemy save for half of the damage. Magic Missile never misses.
+  Its darts, and the rays of Scorching Ray, can go to one enemy or be split. If a target has already fallen, the dart goes to the next enemy (ours: in D&D Magic Missile's would be lost).
 - The mage can turn reactions off during a fight to save MP.
 
 ### Classes
@@ -116,11 +118,11 @@ Mage spells by level:
 | Level | Spell | MP | Effect |
 |---|---|---|---|
 | 1 | Fire Bolt | 0 | Attack, 1d10 (2d10 from level 5). Fire |
-| 1 | Magic Missile | 2 | Three darts of 1d4+1, never miss |
+| 1 | Magic Missile | 2 | Three darts of 1d4+1, never miss. Each can have its own target |
 | 1 | Shield | 2 | Reaction: +5 AC until your next turn |
 | 2 | Sleep | 2 | One enemy sleeps until it saves or is hurt. Not the undead |
 | 2 | Burning Hands | 2 | 3d6 to two enemies. Fire |
-| 3 | Scorching Ray | 3 | Three attacks of 2d6. Fire |
+| 3 | Scorching Ray | 3 | Three attacks of 2d6, each with its own target. Fire |
 | 5 | Vampiric Touch | 5 | Attack, 3d6, heals half |
 | 5 | Fireball | 5 | 8d6 to every enemy. Fire |
 | 7 | Blight | 6 | 8d8 to one enemy |
@@ -293,7 +295,7 @@ For whoever changes the code. Numbers live in `packages/engine/src/data/`.
 **Web**
 
 - One view builder per screen in `views/`; all texts in `lang/en` and `lang/es`.
-- Battle menus go move → which one → which enemy, and skip steps with nothing to choose. The state (`BattleMenu`) lives in
+- Battle menus go move → which one → which enemy, and skip steps with nothing to choose. Spells with several `hits` ask for each one (`aimed`). The state (`BattleMenu`) lives in
   the session. Whole typed commands ("attack goblin 2") work through `ScreenView.shortcuts`.
 - `lib/session` turns what the player types or taps into the next state and history lines. `GameProvider` and the terminal version
   (`src/cli`, started by `play.mjs`) both use it, so they are the same game.

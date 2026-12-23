@@ -1,7 +1,10 @@
 import type { ClassKey, ItemKey, RoomKey, SkillKey, SpellKey, WeaponKey } from "../data";
 import type { GameState, Message } from "../types";
 
-/** `attack.target` , `cast.target` and `skill.target`: position in the battle's `enemies`; without it, the first one standing. */
+/**
+ * `attack.target`, `cast.target` and `skill.target`: position in the battle's `enemies`; without it, the first one standing.
+ * A spell that hits several times also takes a list, one target per hit; the last one repeats if the list is short.
+ */
 export type Action =
   | { type: "newGame"; name: string; classKey: ClassKey }
   | { type: "move"; to: RoomKey }
@@ -13,7 +16,7 @@ export type Action =
   | { type: "rest" }
   | { type: "breakCamp" }
   | { type: "attack"; target?: number }
-  | { type: "cast"; spell: SpellKey; target?: number }
+  | { type: "cast"; spell: SpellKey; target?: number | number[] }
   | { type: "skill"; skill: SkillKey; target?: number }
   /** The first potion with this `id` (default: the first one). */
   | { type: "usePotion"; id?: string }
