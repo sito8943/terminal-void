@@ -1,3 +1,4 @@
+import { column } from "../format";
 import type { GenericFeedbackTexts, GenericUiTexts } from "../types";
 
 export const ui: GenericUiTexts = {
@@ -140,7 +141,7 @@ export const ui: GenericUiTexts = {
       `Left this turn: ${[action && "action", attacks > 0 && `${attacks} attack${attacks > 1 ? "s" : ""}`, bonus && "bonus action"].filter(Boolean).join(", ") || "nothing"}`,
     campTurns: (turns) => `Rests taken: ${turns}`,
     ambushRisk: (percent) => `Ambush risk next rest: ${percent}%`,
-    classOption: (name, hp, ac, weapon) => `${name.padEnd(8)} HP ${String(hp).padEnd(4)} AC ${String(ac).padEnd(3)} ${weapon}`,
+    classOption: (name, hp, ac, weapon) => `${column(name, 8)} HP ${String(hp).padEnd(4)} AC ${String(ac).padEnd(3)} ${weapon}`,
     owned: (count) => `You have ${count || "none"}`,
     shopOption: (name, detail, price) => `${name.padEnd(14)}  ${detail.padEnd(24)}  ${price} g`,
     sellOption: (weapon, price) => `Sell ${weapon}   +${price} g`,

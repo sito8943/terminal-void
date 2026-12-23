@@ -3,9 +3,14 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "imports": {
+    "#game": "@terminal-void/game",
+    "#game/look": "@terminal-void/game/look"
+  },
   "scripts": {
     "dev": "vite",
     "play": "node play.mjs",
+    "check-game": "node check-game.mjs",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview",
@@ -20,6 +25,7 @@
     "sito-sound-provider": "^0.4.0"
   },
   "devDependencies": {
+    "@terminal-void/checker": "workspace:*",
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",

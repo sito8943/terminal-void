@@ -1,3 +1,3 @@
 export * from "./play";
-export { parsePlay } from "./utils";
+export { otherGame, parsePlay } from "./utils";
 export type * from "./types";

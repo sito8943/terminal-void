@@ -5,21 +5,30 @@ import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { createServer } from "vite";
+import { chooseGame } from "./game-choice/index.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: { new: { type: "boolean" }, seed: { type: "string" }, lang: { type: "string" }, file: { type: "string" } },
 });
-// pnpm changes the working directory; INIT_CWD is where the command was typed.
-const file = values.file ? resolve(process.env.INIT_CWD ?? ".", values.file) : resolve(here, ".play/game.json");
+let game;
+try {
+  game = chooseGame();
+} catch (error) {
+  console.error(error.message);
+  process.exit(1);
+}
+// pnpm changes the working directory; INIT_CWD is where the command was typed. Each other game keeps its own.
+const keptName = game.isDefault ? "game" : game.id;
+const file = values.file ? resolve(process.env.INIT_CWD ?? ".", values.file) : resolve(here, `.play/${keptName}.json`);
 
 const vite = await createServer({
-  root: here, configFile: false, logLevel: "error", appType: "custom",
+  root: here, configFile: false, logLevel: "error", appType: "custom", resolve: { alias: game.alias },
   server: { middlewareMode: true, hmr: false, ws: false, watch: null }, optimizeDeps: { noDiscovery: true },
 });
 try {
-  const { newPlay, parsePlay, play } = await vite.ssrLoadModule("/src/cli/index.ts");
+  const { newPlay, otherGame, parsePlay, play } = await vite.ssrLoadModule("/src/cli/index.ts");
   const { DEFAULT_LANG, LANGS } = await vite.ssrLoadModule("/src/lang/index.ts");
   if (values.lang && !LANGS.includes(values.lang)) throw new Error(`Unknown language. Use: ${LANGS.join(", ")}`);
   if (values.seed && !Number.isInteger(Number(values.seed))) throw new Error("--seed needs a whole number");
@@ -35,6 +44,8 @@ try {
   const kept = values.new ? null : read();
   let state = kept === null ? newPlay(Number(values.seed ?? Math.floor(Math.random() * 2 ** 32)), values.lang ?? DEFAULT_LANG) : parsePlay(kept);
   if (!state) throw new Error(`${file} is not a kept game. Start again with --new`);
+  const other = otherGame(state);
+  if (other) throw new Error(`${file} was kept by the game "${other}". Play it with GAME=${other}, or start again with --new`);
   if (values.lang) state = { ...state, lang: values.lang };
 
   const run = (commands) => {

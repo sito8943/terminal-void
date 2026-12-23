@@ -32,6 +32,9 @@ importers:
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@7.3.8(jiti@2.7.0)(lightningcss@1.33.0))
+      '@terminal-void/checker':
+        specifier: workspace:*
+        version: link:../../packages/checker
       '@types/react':
         specifier: ^19.3.0
         version: 19.3.0
@@ -54,6 +57,28 @@ importers:
         specifier: ^4.1.12
         version: 4.1.12(vite@7.3.8(jiti@2.7.0)(lightningcss@1.33.0))
 
+  games/drowned-bell:
+    dependencies:
+      '@terminal-void/engine':
+        specifier: workspace:*
+        version: link:../../packages/engine
+      '@terminal-void/look':
+        specifier: workspace:*
+        version: link:../../packages/look
+    devDependencies:
+      '@terminal-void/checker':
+        specifier: workspace:*
+        version: link:../../packages/checker
+      '@terminal-void/game':
+        specifier: workspace:*
+        version: link:../terminal-void
+      typescript:
+        specifier: ~5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: ^4.1.12
+        version: 4.1.12(vite@8.3.8(esbuild@0.28.2)(jiti@2.7.0))
+
   games/terminal-void:
     dependencies:
       '@terminal-void/engine':
@@ -62,6 +87,25 @@ importers:
       '@terminal-void/look':
         specifier: workspace:*
         version: link:../../packages/look
+    devDependencies:
+      '@terminal-void/checker':
+        specifier: workspace:*
+        version: link:../../packages/checker
+      typescript:
+        specifier: ~5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: ^4.1.12
+        version: 4.1.12(vite@8.3.8(esbuild@0.28.2)(jiti@2.7.0))
+
+  packages/checker:
+    dependencies:
+      '@terminal-void/engine':
+        specifier: workspace:*
+        version: link:../engine
+      '@terminal-void/look':
+        specifier: workspace:*
+        version: link:../look
     devDependencies:
       typescript:
         specifier: ~5.9.3

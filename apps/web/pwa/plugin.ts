@@ -42,3 +42,14 @@ function serviceWorker(app: AppLook): Plugin {
 }
 
 export const gameLook = (app: AppLook): Plugin[] => [gamePage(app), serviceWorker(app)];
+
+/** The page is made from this file, outside what the app imports: the dev server starts again when it changes. */
+export const restartOn = (file: string): Plugin => ({
+  name: "game-restart",
+  configureServer(server) {
+    server.watcher.add(file);
+    server.watcher.on("change", (changed) => {
+      if (changed === file) void server.restart();
+    });
+  },
+});

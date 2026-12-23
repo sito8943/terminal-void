@@ -32,3 +32,6 @@ export function lead(...parts: (string | false | undefined)[]): string {
   const visible = parts.filter((p): p is string => typeof p === "string" && p.length > 0);
   return visible.length ? mark(`${visible.join(" · ")} · `) : "";
 }
+
+/** A name as a column of a monospace list. A name as long as the column, or longer, still gets a space after it. */
+export const column = (name: string, width: number): string => (name.length < width ? name.padEnd(width) : `${name} `);

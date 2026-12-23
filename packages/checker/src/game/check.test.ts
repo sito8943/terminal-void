@@ -1,0 +1,88 @@
+import { describe, expect, it } from "vitest";
+import { game } from "../test/helpers";
+import type { Problem } from "../types";
+import { checkGame } from "./check";
+
+const found = (changes: Record<string, unknown>): string[] => checkGame(game(changes)).map((p) => `${p.level} ${p.where}: ${p.message}`);
+const expectOne = (changes: Record<string, unknown>, level: Problem["level"], where: string, message: RegExp | string) =>
+  expect(checkGame(game(changes))).toContainEqual({ level, where, message: expect.stringMatching(message) });
+
+describe("checkGame", () => {
+  it("finds nothing in a valid game", () => {
+    expect(found({})).toEqual([]);
+  });
+
+  it.each<[string, Record<string, unknown>, string, RegExp | string]>([
+    ["an id that isn't the key", { "weapons.club.id": "clab" }, "weapons.club.id", /key is "club"/],
+    ["a typo in an exit", { "rooms.gate.exits": ["hal"] }, "rooms.gate.exits", 'There is no room "hal". Did you mean "hall"?'],
+    ["an unknown start room", { startRoom: "attic" }, "startRoom", 'no room "attic"'],
+    ["an unknown class of a spell", { "spells.spark.class": "wich" }, "spells.spark.class", 'Did you mean "witch"'],
+    ["an unknown class of a weapon table", { "legendaryWeapons.bard": "crown" }, "legendaryWeapons.bard", 'no class "bard"'],
+    ["an unknown starter weapon", { "starterWeapons.knight": "clubb" }, "starterWeapons.knight", 'Did you mean "club"'],
+    ["an unknown item on sale", { "shopItems.tonik": 3 }, "shopItems.tonik", 'Did you mean "tonic"'],
+    ["an unknown loot item", { "features.well.rewards": [{ do: "loot", item: "gem", itemFrom: 5, gold: { count: 1, sides: 4, bonus: 0 } }] }, "features.well.rewards", 'no item "gem"'],
+    ["an unknown enemy in a group", { "areas.cellar.groups": [{ enemies: ["rta"] }] }, "areas.cellar.groups[0].enemies", 'no enemy "rta"'],
+    ["an unknown enemy summoned", { "enemies.queen.summons.enemies": ["bat"] }, "enemies.queen.summons.enemies", 'no enemy "bat"'],
+    ["an unknown title enemy", { "titles.slayer": "king" }, "titles.slayer", 'no enemy "king"'],
+    ["an unknown renamed enemy", { renamedEnemies: { mouse: "bat" } }, "renamedEnemies.mouse", 'no enemy "bat"'],
+    ["an unknown area", { "scenarios.damp.area": "celar" }, "scenarios.damp.area", 'Did you mean "cellar"'],
+    ["an unknown scenario", { "rooms.gate.scenario": "dam" }, "rooms.gate.scenario", 'Did you mean "damp"'],
+    ["an unknown feature", { "rooms.hall.feature": "wall" }, "rooms.hall.feature", 'Did you mean "well"'],
+    ["an unknown check", { "features.well.check": "prey" }, "features.well.check", 'Did you mean "pray"'],
+    ["a class without a starter weapon", { "starterWeapons.knight": undefined }, "starterWeapons.knight", "no starter weapon"],
+    ["a missing required check", { "checks.spot": undefined }, "checks.spot", 'need a check called "spot"'],
+    ["a one-way exit", { "rooms.gate.exits": [] }, "rooms.hall.exits", "no way back"],
+    ["a room that leads to itself", { "rooms.gate.exits": ["hall", "gate"] }, "rooms.gate.exits", "leads to itself"],
+    ["a room nobody reaches", { "rooms.cave": { scenario: "damp", exits: [] } }, "rooms.cave", "No way leads here"],
+    ["a level with nobody", { "areas.cellar.groups": [{ enemies: ["rat"], maxLevel: 2 }] }, "areas.cellar.groups", "level 3"],
+    ["a room boss that is no boss", { "enemies.queen.boss": undefined }, "rooms.throne.boss", "not a boss"],
+    ["a used skill with nothing to use", { "skills.grit.effects": [{ do: "attacks", count: 2 }] }, "skills.grit.effects", "no block to use"],
+    ["a passive skill with no passive block", { "skills.flurry.effects": [{ do: "aim" }] }, "skills.flurry.effects", "no passive block"],
+    ["a block that doesn't exist", { "skills.grit.effects": [{ do: "heall" }] }, "skills.grit.effects[0].do", 'Did you mean "heal"'],
+    ["a mark without an enemy", { "skills.taunt.target": "self" }, "skills.taunt.target", "markEnemy"],
+    ["a status without a save", { "spells.lullaby.roll": "none" }, "spells.lullaby.roll", "needs a save"],
+    ["a shield without reaction", { "spells.ward.reaction": undefined }, "spells.ward.reaction", "reaction: true"],
+    ["a spell that does nothing", { "spells.spark.power": undefined }, "spells.spark", "does nothing"],
+    ["a short XP table", { "rules.xpTable": [0, 100] }, "rules.xpTable", "maxLevel is 3"],
+    ["a short MP table", { "rules.mpTable": [4] }, "rules.mpTable", "maxLevel is 3"],
+    ["XP that doesn't go up", { "rules.xpTable": [0, 300, 100] }, "rules.xpTable", "go up"],
+    ["a table by level that starts late", { "rules.proficiency": [[2, 2]] }, "rules.proficiency", "start at level 1"],
+    ["armor out of order", { "classes.knight.armor": [[1, 10], [1, 12]] }, "classes.knight.armor", "go up"],
+    ["explore out of order", { "rules.exploreTable": [["battle", 15], ["nothing", 10], ["treasure", 20]] }, "rules.exploreTable", "go up"],
+    ["explore stopping early", { "rules.exploreTable": [["battle", 15]] }, "rules.exploreTable", "before 20"],
+    ["a die with no faces", { "weapons.club.damage": { count: 1, sides: 0, bonus: 0 } }, "weapons.club.damage", "can't be rolled"],
+    ["a hurt die with no faces", { "features.well.hurt.sides": 0 }, "features.well.hurt.sides", "1 face"],
+    ["a share above 1", { "rules.sellShare": 2 }, "rules.sellShare", "from 0 to 1"],
+    ["a summon list that is empty", { "enemies.queen.summons.enemies": [] }, "enemies.queen.summons.enemies", "calls nobody"],
+    ["a missing table", { titles: undefined }, "titles", 'no "titles"'],
+  ])("error: %s", (_, changes, where, message) => {
+    expectOne(changes, "error", where, message);
+  });
+
+  it.each<[string, Record<string, unknown>, string]>([
+    ["an enemy nobody meets", { "enemies.bat": game().enemies.rat }, "enemies.bat"],
+    ["an item nowhere", { "items.gem": { id: "gem", type: "potion", effect: {} } }, "items.gem"],
+    ["a weapon nowhere", { "weapons.axe": { id: "axe", damage: { count: 1, sides: 8, bonus: 0 } } }, "weapons.axe"],
+    ["a feature in no room", { "rooms.hall.feature": undefined }, "features.well"],
+    ["a scenario without rooms", { "scenarios.dry": { area: "cellar" } }, "scenarios.dry"],
+    ["an area without rooms", { "areas.roof": { levels: [1, 3], groups: [{ enemies: ["rat"] }] } }, "areas.roof"],
+    ["a class without a legendary weapon", { "legendaryWeapons.knight": undefined }, "legendaryWeapons.knight"],
+    ["a caster without damage at level 1", { "spells.spark.level": 2 }, "classes.witch"],
+    ["a spell above the last level", { "spells.lullaby.level": 9 }, "spells.lullaby.level"],
+    ["a skill above the last level", { "skills.brace.level": 9 }, "skills.brace.level"],
+  ])("warning: %s", (_, changes, where) => {
+    expect(checkGame(game(changes))).toEqual([{ level: "warning", where, message: expect.any(String) }]);
+  });
+
+  it("never throws, and goes on with the rest", () => {
+    const junk = [null, 7, "x", [], {}];
+    for (const table of Object.keys(game())) {
+      for (const value of junk) expect(() => found({ [table]: value })).not.toThrow();
+    }
+    for (const value of junk) {
+      expect(() => found({ "rooms.gate": value, "areas.cellar.groups": value, "skills.grit.effects": value, "rules.exploreTable": value })).not.toThrow();
+    }
+    expect(() => checkGame(null as never)).not.toThrow();
+    expect(found({ "rooms.gate": null, "shopItems.gem": 1 }).join("\n")).toContain('no item "gem"');
+  });
+});

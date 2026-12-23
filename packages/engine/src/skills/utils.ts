@@ -52,7 +52,7 @@ export function skillUsesLeft(game: GameData, battle: BattlePhase, key: string):
 }
 
 /** Why this block would do nothing now, or null. */
-function wasted(game: GameData, c: Character, { budget, effects, enemies }: BattlePhase, effect: SkillEffect): Message | null {
+export function wasted(game: GameData, c: Character, { budget, effects, enemies }: Pick<BattlePhase, "budget" | "effects" | "enemies">, effect: SkillEffect): Message | null {
   switch (effect.do) {
     case "heal":
       return c.hp >= maxHp(game, c.stats, c.level) ? line("inventory.hpFull", "warn") : null;

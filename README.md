@@ -9,7 +9,9 @@ TypeScript port and continuation of the Python midterm
 ```
 packages/engine   pure rules (no I/O, no content) — step(game, state, action, rng) → { state, messages }
 games/terminal-void  the game as data (monsters, spells, map, numbers) and its look (texts, colors, pictures, font, icons)
+games/drowned-bell   a second, tiny game: proof that the engine plays another world, and the one to copy
 packages/look     types of a game's look
+packages/checker  explains the mistakes in a game's data and look
 apps/web          React + Vite, terminal-style UI (also wrapped for Android)
 apps/server       online mode (placeholder, later)
 ```
@@ -22,7 +24,11 @@ pnpm dev        # web at http://localhost:5173
 pnpm play       # the same game in the terminal
 pnpm test       # tests of every package
 pnpm build
+pnpm check-game            # mistakes in every game's data
+GAME=drowned-bell pnpm dev # another game (also build and play)
 ```
+
+To make your own game, see [games/GUIDE.md](games/GUIDE.md).
 
 ### Play in the terminal
 

@@ -157,6 +157,8 @@ export interface GameData extends ContentTables {
   readonly potionItem: string;
   readonly starterPotions: number;
   readonly rules: GameRules;
+  /** Old enemy id → the one that replaced it, so saves keep their defeated enemies. */
+  readonly renamedEnemies?: Readonly<Record<string, string>>;
 }
 
 /** Any function that takes the game first. */
