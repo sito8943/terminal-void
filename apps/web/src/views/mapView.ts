@@ -35,6 +35,6 @@ export function mapView(t: Locale, game: GameState, area = areaOf(game.room)): S
     // The drawing is one text, so nothing separates its lines.
     lines: [levels(area), drawing.join("\n"), t.ui.map.legend(MAP_MARKS.here, MAP_MARKS.visited, MAP_MARKS.seen)],
     instant: true,
-    options: [...areas.map((id) => ({ label: t.ui.map.see(name("area", id)), effect: { kind: "map" as const, area: id } })), backOption(t)],
+    options: [...areas.map((id) => ({ label: name("area", id), effect: { kind: "map" as const, area: id } })), backOption(t)],
   };
 }

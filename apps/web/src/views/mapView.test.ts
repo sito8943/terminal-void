@@ -40,7 +40,7 @@ describe("mapView", () => {
   it("other known areas are options, and show no hero", () => {
     const game = at("null_nave");
     expect(mapView(LOCALES.es, game).options.map((o) => o.label)).toHaveLength(2);
-    expect(mapView(LOCALES.en, game).options[0]).toEqual({ label: "Map: Boot Sector", effect: { kind: "map", area: "boot_sector" } });
+    expect(mapView(LOCALES.en, game).options[0]).toEqual({ label: "Boot Sector", effect: { kind: "map", area: "boot_sector" } });
     expect(drawing(game, "boot_sector")?.join()).not.toContain("@");
   });
 

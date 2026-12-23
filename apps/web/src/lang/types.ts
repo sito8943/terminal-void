@@ -178,8 +178,6 @@ export interface UiTexts {
     boss: string;
     /** Another way out of a room, besides the ones the lines draw. */
     alsoTo: (rooms: string) => string;
-    /** Option that shows another area. */
-    see: (area: string) => string;
   };
   sheet: {
     /** Where the hero is: "Boot Sector · Cold Start". */

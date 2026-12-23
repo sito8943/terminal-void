@@ -126,7 +126,6 @@ export const ui: GenericUiTexts = {
     camp: "tu último campamento",
     boss: "algo poderoso",
     alsoTo: (rooms) => `también lleva a ${rooms}`,
-    see: (area) => `Mapa: ${area}`,
   },
   sheet: {
     hero: (race, className, level) => `${[className, race?.toLowerCase()].filter(Boolean).join(" ")}, nivel ${level}`,
