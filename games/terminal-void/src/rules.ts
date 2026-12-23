@@ -16,17 +16,9 @@ export const RULES = {
   // Ours: MP instead of spell slots.
   mpTable: [4, 6, 14, 17, 27, 32, 38, 44, 57, 64, 73, 73, 83, 83, 94, 94, 107, 114, 123, 133],
 
-  shieldAc: 5,
   cantripLevels: [5, 11, 17],
   spellDcBase: 8,
 
-  extraAttacks: 2,
-  improvedCrit: 19,
-  sneakLevelsPerDie: 2,
-  dodgeDamage: 0.5,
-  reliableRoll: 10,
-
-  bossSummonBelow: 0.5,
   // The D&D rule.
   sellShare: 0.5,
 
@@ -50,12 +42,6 @@ export const RULES = {
   checkExpertBonus: 6,
   checkBonus: 1,
   checkLevelsPerBonus: 3,
-
-  chestPotionRoll: 11,
-  chestGoldDice: dice(5, 6, 10), // 15–40
-  chestHurtSides: 4,
-  inscriptionManaSides: 8,
-  inscriptionXpShare: 1 / 3,
 
   // The hero still wakes up fully healed.
   defeatGoldLoss: 0.5,

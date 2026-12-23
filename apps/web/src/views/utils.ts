@@ -1,10 +1,10 @@
 import {
   armorClass, diceAverage, entryOf, formatDice, nameOf,
-  type Action, type BattlePhase, type Character, type CheckKey, type Enemy, type GameState, type Message, type ShopOffer, type Weapon,
+  type Action, type BattlePhase, type Character, type Enemy, type GameState, type Message, type ShopOffer, type Weapon,
 } from "@terminal-void/engine";
 import { ITEMS } from "@terminal-void/game";
-import { resolveName, type Locale } from "../lang";
-import { checkChance, chestHurtMax, dataOf, featureHere, isCaster, maxHp, maxMp, spellDice } from "../lib/engine";
+import { featureTexts, resolveName, type Locale } from "../lang";
+import { canUseItem, checkChance, dataOf, featureHere, featureHurtMax, isCaster, maxHp, maxMp, spellDice } from "../lib/engine";
 import { SCREENS, type Screen } from "../lib/screens";
 import type { Foe, Option, ScreenView } from "./types";
 
@@ -101,10 +101,10 @@ export const countNames = (names: string[]): string =>
 export const lastFight = (log: readonly Message[]): readonly Message[] =>
   log.slice(Math.max(log.map((m) => m.key).lastIndexOf("log.started"), 0));
 
-/** The kinds of potion the hero can drink now: hurt, and with the bonus action left. */
+/** The kinds of potion the hero can drink now: with something to restore, and with the bonus action left. */
 export function potionIds(c: Character, { budget }: BattlePhase): string[] {
-  if (!budget.bonus || c.hp >= maxHp(c.stats, c.level)) return [];
-  const known = c.inventory.map((i) => i.id).filter((id) => entryOf<unknown>(ITEMS, id) !== undefined);
+  if (!budget.bonus) return [];
+  const known = c.inventory.filter((i) => canUseItem(c, i)).map((i) => i.id).filter((id) => entryOf<unknown>(ITEMS, id) !== undefined);
   return [...new Set(known)];
 }
 
@@ -112,26 +112,16 @@ export function potionIds(c: Character, { budget }: BattlePhase): string[] {
 export const usesOf = (key: string): number | null => dataOf("skills", key).uses ?? null;
 
 /** Chance of a skill check, in whole percent. */
-export const checkPercent = (c: Character, key: CheckKey): number => Math.round(checkChance(c, key) * 100);
+export const checkPercent = (c: Character, key: string): number => Math.round(checkChance(c, key) * 100);
 
-/** The room's chest or inscription, if it is still there: a line for the description and its option. */
+/** What there is to try in the room, if it is still there: a line for the description and its option. */
 export function featureText(t: Locale, game: GameState): { line: string; option: Option } | null {
   const c = game.character;
-  const { lines, options } = t.ui;
-  switch (c && featureHere(game)) {
-    case "chest":
-      return c && {
-        line: lines.chestHere,
-        option: { label: options.force, detail: lines.forceDetail(checkPercent(c, "force"), chestHurtMax(c)), effect: { kind: "action", action: { type: "force" } } },
-      };
-    case "inscription":
-      return c && {
-        line: lines.inscriptionHere,
-        option: { label: options.decipher, detail: lines.decipherDetail(checkPercent(c, "decipher"), isCaster(c)), effect: { kind: "action", action: { type: "decipher" } } },
-      };
-    default:
-      return null;
-  }
+  const key = c && featureHere(game);
+  const texts = key ? featureTexts(t.content.features, { ref: "feature", id: key }) : undefined;
+  if (!c || !key || !texts) return null;
+  const detail = texts.detail({ percent: checkPercent(c, dataOf("features", key).check), hp: featureHurtMax(c, key), mana: isCaster(c) });
+  return { line: texts.here, option: { label: texts.option, detail, effect: { kind: "action", action: { type: "tryFeature" } } } };
 }
 
 /** A spell's effect in words, with this hero's dice. */

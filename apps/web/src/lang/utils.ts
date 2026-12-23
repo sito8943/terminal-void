@@ -1,6 +1,7 @@
 import type { Message, Name, Names } from "@terminal-void/engine";
 import type { DiceVisibility } from "../lib/settings";
 import { DEFAULT_LANG, LOCALES } from "./constants";
+import { featureTexts } from "./features";
 import type { LangCode, Locale } from "./types";
 
 const lookup = (table: Record<string, string>, id: string): string => table[id] ?? id;
@@ -29,6 +30,8 @@ export function resolveName(t: Locale, name: Name): string {
       return lookup(t.content.areas, name.id);
     case "scenario":
       return lookup(t.content.scenarios, name.id);
+    case "feature":
+      return featureTexts(t.content.features, name)?.name ?? name.id;
   }
 }
 
@@ -41,8 +44,8 @@ export function formatMessage(t: Locale, message: Message, show: DiceVisibility)
   const params = Object.fromEntries(
     Object.entries(message.params).map(([k, v]) => [k, typeof v === "number" ? v : resolveNames(t, v as Names)]),
   );
-  const render = t.messages[message.key] as (p: typeof params, s: DiceVisibility) => string;
-  return render(params, show);
+  const render = t.messages[message.key] as (p: typeof params, s: DiceVisibility, raw: object) => string;
+  return render(params, show, message.params);
 }
 
 /** First supported language in the browser's preferences, else the default. */

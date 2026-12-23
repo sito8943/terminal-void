@@ -47,7 +47,8 @@ export function createCharacter(game: GameData, name: string, classKey: string):
 
 export function createEnemy(game: GameData, key: string): Enemy {
   const stats = lookup(game, "enemies", key);
-  return { ...stats, attack: { ...stats.attack }, saves: { ...stats.saves }, id: key, maxHp: stats.hp };
+  const summons = stats.summons && { summons: { ...stats.summons, enemies: [...stats.summons.enemies] } };
+  return { ...stats, attack: { ...stats.attack }, saves: { ...stats.saves }, ...summons, id: key, maxHp: stats.hp };
 }
 
 export function takeDamage<T extends Character | Enemy>(target: T, damage: number): T {
@@ -62,16 +63,20 @@ export function restoreMp(game: GameData, c: Character, amount: number): Charact
   return { ...c, mp: Math.min(c.mp + amount, maxMp(game, c.stats, c.level)) };
 }
 
-/** Applies an item's effect (potions only), rolling its dice. `hpRoll` is the rolled amount before the max-HP cap. */
-export function applyItem(game: GameData, c: Character, item: Item, rng: Rng): { character: Character; hpRoll: number } {
+/** Applies an item's effect (potions only), rolling its dice. `hpRoll` and `mpRoll` are the rolled amounts before the caps. */
+export function applyItem(game: GameData, c: Character, item: Item, rng: Rng): { character: Character; hpRoll: number; mpRoll: number } {
   let character = c;
   let hpRoll = 0;
+  let mpRoll = 0;
   if (item.effect.hp) {
     hpRoll = rollDice(rng, item.effect.hp);
     character = heal(game, character, hpRoll);
   }
-  if (item.effect.mp) character = restoreMp(game, character, rollDice(rng, item.effect.mp));
-  return { character, hpRoll };
+  if (item.effect.mp) {
+    mpRoll = rollDice(rng, item.effect.mp);
+    character = restoreMp(game, character, mpRoll);
+  }
+  return { character, hpRoll, mpRoll };
 }
 
 /**

@@ -145,7 +145,7 @@ describe("Shield", () => {
     expect(keysOf(r)).toEqual(["battle.spell.shield", "battle.miss", "battle.miss", "battle.turn"]);
     expect(r.messages[1]).toMatchObject({ params: { ac: 20 } });
     expect(r.state.character?.mp).toBe(2);
-    expect(battle(r.state)).toMatchObject({ effects: { shielded: false }, budget: { reaction: true } });
+    expect(battle(r.state)).toMatchObject({ effects: { shield: 0 }, budget: { reaction: true } });
   });
 
   it.each([

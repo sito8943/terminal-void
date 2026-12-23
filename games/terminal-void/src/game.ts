@@ -2,7 +2,7 @@
 
 import type { GameData } from "@terminal-void/engine";
 import {
-  BOSS_SUMMONS, CHECKS, CLASSES, ENEMIES, ITEMS, LEGENDARY_WEAPONS, POTION_ITEM, SHOP_ITEMS, SHOP_WEAPONS, SKILLS, SPELLS,
+  CHECKS, CLASSES, ENEMIES, FEATURES, ITEMS, LEGENDARY_WEAPONS, POTION_ITEM, SHOP_ITEMS, SHOP_WEAPONS, SKILLS, SPELLS,
   STARTER_POTIONS, STARTER_WEAPON_VALUES, STARTER_WEAPONS, TITLES, WEAPONS,
 } from "./constants";
 import { RULES } from "./rules";
@@ -24,10 +24,10 @@ export const TERMINAL_VOID: GameData = {
   areas: AREAS,
   scenarios: SCENARIOS,
   rooms: ROOMS,
+  features: FEATURES,
   checks: CHECKS,
   startRoom: START_ROOM,
   potionItem: POTION_ITEM,
   starterPotions: STARTER_POTIONS,
-  bossSummons: BOSS_SUMMONS,
   rules: RULES,
 };

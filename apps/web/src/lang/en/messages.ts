@@ -1,6 +1,8 @@
 import { lead, mark, plus, rolled } from "../format";
 import { dice } from "./dice";
+import { featureTexts } from "../features";
 import type { MessageTexts } from "../types";
+import { content } from "./content";
 
 export const messages: MessageTexts = {
   "game.welcome": ({ hero, class: cls }) => `Welcome, ${hero} the ${cls}...`,
@@ -25,8 +27,7 @@ export const messages: MessageTexts = {
   "error.notForSale": () => "The shop doesn't sell that to you.",
   "error.notEnoughGold": ({ price }) => `Not enough gold. You need ${price} gold.`,
   "error.noExit": () => "You can't walk there from here.",
-  "error.noChest": () => "There is no closed chest here.",
-  "error.noInscription": () => "There is no inscription to read here.",
+  "error.noFeature": () => "There is nothing to try here.",
   "error.tooHurt": ({ hp }) => `You're too hurt to try: a failure can cost ${hp} HP.`,
   "error.noTarget": () => "There's no such enemy to attack.",
   "error.reaction": () => "That works by itself, on the enemies' turns.",
@@ -79,15 +80,17 @@ export const messages: MessageTexts = {
   "boss.title": () => "From now on you are known as Wight slayer.",
   "boss.after": () => "The cursor keeps blinking. The void is still out there, and you can keep exploring it.",
 
-  "chest.opened": (p, show) => `${lead(show.check && dice.check(p))}The lock gives way with a crack!`,
-  "chest.gold": ({ gold, total, dice: d, diceRoll }, show) => `${lead(show.treasure && rolled(d, diceRoll))}You found ${gold} gold inside! Total: ${total}`,
-  "chest.potion": ({ item }) => `There is a ${item} inside!`,
-  "chest.fail": (p, show) => `${lead(show.check && dice.check(p), show.damage && rolled(p.dice, p.diceRoll))}The lock holds and you hurt yourself: ${p.damage} damage.`,
-  "inscription.read": (p, show) => `${lead(show.check && dice.check(p))}The old symbols start to make sense...`,
-  "inscription.mana": ({ mp, dice: d, diceRoll }, show) => `${lead(show.healing && rolled(d, diceRoll))}Their magic flows into you: +${mp} MP.`,
-  "inscription.xp": ({ xp }) => `You learn something new: +${xp} XP.`,
-  "inscription.fail": (p, show) => `${lead(show.check && dice.check(p))}The symbols fade before you understand them.`,
-  "inscription.manaFull": () => "Your MP is already full. Come back when you need it.",
+  "feature.success": (p, show, raw) => `${lead(show.check && dice.check(p))}${featureTexts(content.features, raw.feature)?.success ?? ""}`,
+  "feature.fail": (p, show, raw) => `${lead(show.check && dice.check(p))}${featureTexts(content.features, raw.feature)?.fail(0) ?? ""}`,
+  "feature.hurt": (p, show, raw) =>
+    `${lead(show.check && dice.check(p), show.damage && rolled(p.dice, p.diceRoll))}${featureTexts(content.features, raw.feature)?.fail(p.damage) ?? ""}`,
+  "feature.gold": ({ gold, total, dice: d, diceRoll }, show, raw) =>
+    `${lead(show.treasure && rolled(d, diceRoll))}${featureTexts(content.features, raw.feature)?.loot?.gold(gold, total) ?? ""}`,
+  "feature.item": ({ item }, _show, raw) => featureTexts(content.features, raw.feature)?.loot?.item(item) ?? "",
+  "feature.mana": ({ mp, dice: d, diceRoll }, show, raw) =>
+    `${lead(show.healing && rolled(d, diceRoll))}${featureTexts(content.features, raw.feature)?.mana?.gained(mp) ?? ""}`,
+  "feature.xp": ({ xp }, _show, raw) => featureTexts(content.features, raw.feature)?.xp?.gained(xp) ?? "",
+  "feature.manaFull": (_p, _show, raw) => featureTexts(content.features, raw.feature)?.mana?.full ?? "",
 
   "battle.initiative": (p, show) => (show.initiative ? mark(dice.initiative(p)) : ""),
   "battle.order": ({ names }) => `Turn order: ${names}.`,
@@ -97,6 +100,10 @@ export const messages: MessageTexts = {
   "battle.miss": (p, show) => `${lead(show.attack && dice.attack(p))}${p.attacker} misses ${p.target}.`,
   "battle.potion": ({ hero, item, hp, dice: d, diceRoll }, show) =>
     `${lead(show.healing && rolled(d, diceRoll))}${hero} used ${item} and recovered ${hp} HP.`,
+  "battle.potion.mp": ({ hero, item, mp, mpDice, mpRoll }, show) =>
+    `${lead(show.healing && rolled(mpDice, mpRoll))}${hero} used ${item} and recovered ${mp} MP.`,
+  "battle.potion.both": (p, show) =>
+    `${lead(show.healing && rolled(p.dice, p.diceRoll), show.healing && rolled(p.mpDice, p.mpRoll))}${p.hero} used ${p.item} and recovered ${p.hp} HP and ${p.mp} MP.`,
   "battle.noPotions": () => "You have no potions!",
   "battle.spell.hit": (p, show) => `${lead(show.damage && rolled(p.dice, p.diceRoll))}${p.attacker} casts ${p.spell} on ${p.target}: ${p.damage} damage.`,
   "battle.spell.strike": (p, show) => `${lead(show.attack && dice.attack(p), show.damage && rolled(p.dice, p.diceRoll))}${p.attacker}'s ${p.spell} hits ${p.target}: ${p.damage} damage.`,
@@ -105,7 +112,7 @@ export const messages: MessageTexts = {
   "battle.spell.burst": (p, show) => `${lead(show.attack && dice.save(p), show.damage && rolled(p.dice, p.diceRoll))}${p.target} takes ${p.damage} damage.`,
   "battle.spell.half": (p, show) => `${lead(show.attack && dice.save(p), show.damage && rolled(p.dice, p.diceRoll))}${p.target} resists and takes half: ${p.damage} damage.`,
   "battle.spell.drain": ({ hero, hp }) => `${hero} drains life: +${hp} HP.`,
-  "battle.spell.shield": ({ hero, ac, cost }) => `Reaction! ${hero} raises Shield: +${ac} AC until the next turn (${cost} MP).`,
+  "battle.spell.shield": ({ hero, spell, ac, cost }) => `Reaction! ${hero} raises ${spell}: +${ac} AC until the next turn (${cost} MP).`,
   "battle.spell.sleep": (p, show) => `${lead(show.attack && dice.save(p))}${p.hero} lulls ${p.target} to sleep.`,
   "battle.spell.resist": (p, show) => `${lead(show.attack && dice.save(p))}${p.target} resists the sleep!`,
   "battle.asleep": ({ enemy }) => `${enemy} is fast asleep.`,
@@ -120,7 +127,8 @@ export const messages: MessageTexts = {
   "battle.skill.hideFail": (p, show) => `${lead(show.check && dice.check(p))}${p.hero} finds nowhere to hide.`,
   "battle.skill.aim": ({ hero }) => `${hero} takes a breath and aims.`,
   "battle.skill.mark": ({ hero, target }) => `${hero} marks ${target} as prey.`,
-  "battle.skill.dodge": ({ hero, attacker }) => `Reaction! ${hero} rolls with ${attacker}'s blow: half damage.`,
+  "battle.skill.dodge": ({ hero, attacker, share }) =>
+    `Reaction! ${hero} rolls with ${attacker}'s blow: ${share === 0.5 ? "half" : `only ${Math.round(share * 100)}% of the`} damage.`,
   "battle.reactions.on": () => "You will use your reactions.",
   "battle.reactions.off": () => "You will save your reactions, and your MP.",
   "battle.skill.extra": ({ skill, target, damage, dice: d, diceRoll }, show) =>
@@ -158,8 +166,13 @@ export const messages: MessageTexts = {
   "rest.notNeeded": () => "You're not tired. Your HP is already full.",
 
   "inventory.hpFull": () => "Your HP is already full.",
+  "inventory.mpFull": () => "Your MP is already full.",
+  "inventory.hpMpFull": () => "Your HP and MP are already full.",
   "inventory.used": ({ item, hp, dice: d, diceRoll }, show) =>
     `${lead(show.healing && rolled(d, diceRoll))}You used ${item} and recovered ${hp} HP.`,
+  "inventory.used.mp": ({ item, mp, mpDice, mpRoll }, show) => `${lead(show.healing && rolled(mpDice, mpRoll))}You used ${item} and recovered ${mp} MP.`,
+  "inventory.used.both": (p, show) =>
+    `${lead(show.healing && rolled(p.dice, p.diceRoll), show.healing && rolled(p.mpDice, p.mpRoll))}You used ${p.item} and recovered ${p.hp} HP and ${p.mp} MP.`,
   "inventory.equipped": ({ weapon, old }) => `You equip ${weapon}. ${old} goes to your bag.`,
   "shop.sold": ({ item, price }) => `You sold ${item} for ${price} gold.`,
   "shop.bought": ({ item, price }) => `You bought ${item} for ${price} gold.`,

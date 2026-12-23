@@ -28,6 +28,8 @@ Two layers, two rule sets:
 - Typed models for every domain entity, centralized in `packages/engine/src/types.ts`
   (or a domain's own `types.ts`). No ad-hoc object shapes in UI code — import engine types.
 - Game balance/content lives in the game's package (`games/terminal-void/src`, constants only), never in the engine.
+- No rule may look for a content id. What content does is data, built from the blocks in `games/README.md`; add a block when
+  none fits. Only the save migrations (`save/`) name content.
 - Ids are plain `string` in the engine; the game package derives the literal types (`SpellKey`…). Read a table row with
   `lookup(game, table, id)` (throws for an unknown id); check data from outside with `entryOf` first.
 - Validate all external data (localStorage, imported saves, server messages) before use.

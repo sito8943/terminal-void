@@ -3,8 +3,7 @@ import { serialize } from "../save";
 import { AREA_KEYS, ROOMS, ROOM_KEYS, type RoomKey, areaOf, createCharacter, createGame, d, deserialize, featureHere, never, newGame, seq, step, withHero, xpToNextLevel } from "../test/helpers";
 import type { Character, GameState } from "../types";
 
-const FORCE = { type: "force" } as const;
-const DECIPHER = { type: "decipher" } as const;
+const TRY = { type: "tryFeature" } as const;
 const at = (room: RoomKey, over: Partial<Character> = {}): GameState => ({ ...withHero(over), room });
 const keys = (r: { messages: { key: string }[] }) => r.messages.map((m) => m.key);
 
@@ -18,44 +17,44 @@ it("every area has one chest and one inscription", () => {
 describe("chest", () => {
   it("gold, once", () => {
     // 12 + 1 opens it, 10 → gold, 5d6 all ones + 10
-    const r = step(at("heap_wastes"), FORCE, seq(d(12), d(10), 0, 0, 0, 0, 0));
-    expect(keys(r)).toEqual(["chest.opened", "chest.gold"]);
+    const r = step(at("heap_wastes"), TRY, seq(d(12), d(10), 0, 0, 0, 0, 0));
+    expect(keys(r)).toEqual(["feature.success", "feature.gold"]);
     expect(r.state.character?.gold).toBe(15);
     expect(featureHere(r.state)).toBeNull();
-    expect(keys(step(r.state, FORCE, never))).toEqual(["error.noChest"]);
+    expect(keys(step(r.state, TRY, never))).toEqual(["error.noFeature"]);
   });
 
   it("or a potion", () => {
-    const r = step(at("heap_wastes"), FORCE, seq(d(12), d(11)));
-    expect(keys(r)).toEqual(["chest.opened", "chest.potion"]);
+    const r = step(at("heap_wastes"), TRY, seq(d(12), d(11)));
+    expect(keys(r)).toEqual(["feature.success", "feature.item"]);
     expect(r.state.character?.inventory).toHaveLength(3);
   });
 
   it("a failure hurts and can be tried again", () => {
-    const r = step(at("heap_wastes"), FORCE, seq(d(11), 0.99));
-    expect(r.messages[0]).toMatchObject({ key: "chest.fail", params: { damage: 4, dice: "1d4", roll: 11, bonus: 1, target: 13 } });
+    const r = step(at("heap_wastes"), TRY, seq(d(11), 0.99));
+    expect(r.messages[0]).toMatchObject({ key: "feature.hurt", params: { damage: 4, dice: "1d4", roll: 11, bonus: 1, target: 13 } });
     expect(r.state.character?.hp).toBe(8);
     expect(featureHere(r.state)).toBe("chest");
   });
 
   it("never kills: needs more HP than it can cost", () => {
-    expect(keys(step(at("heap_wastes", { hp: 4 }), FORCE, never))).toEqual(["error.tooHurt"]);
-    expect(step(at("heap_wastes", { hp: 5 }), FORCE, seq(d(1), 0.99)).state.character?.hp).toBe(1);
+    expect(keys(step(at("heap_wastes", { hp: 4 }), TRY, never))).toEqual(["error.tooHurt"]);
+    expect(step(at("heap_wastes", { hp: 5 }), TRY, seq(d(1), 0.99)).state.character?.hp).toBe(1);
   });
 
   it("the warrior is best at it", () => {
     const warrior = createCharacter("Ada", "warrior");
-    expect(keys(step(at("heap_wastes", warrior), FORCE, seq(d(7), d(11))))[0]).toBe("chest.opened");
+    expect(keys(step(at("heap_wastes", warrior), TRY, seq(d(7), d(11))))[0]).toBe("feature.success");
   });
 });
 
 describe("inscription", () => {
   it("gives XP to those without magic, and can level them up", () => {
     const xp = Math.floor(xpToNextLevel(1) / 3);
-    const r = step(at("cache_shrine"), DECIPHER, seq(d(12)));
-    expect(keys(r)).toEqual(["inscription.read", "inscription.xp"]);
+    const r = step(at("cache_shrine"), TRY, seq(d(12)));
+    expect(keys(r)).toEqual(["feature.success", "feature.xp"]);
     expect(r.state.character?.xp).toBe(xp);
-    const up = step(at("cache_shrine", { xp: xpToNextLevel(1) - 1 }), DECIPHER, seq(d(12)));
+    const up = step(at("cache_shrine", { xp: xpToNextLevel(1) - 1 }), TRY, seq(d(12)));
     expect(keys(up).at(-1)).toBe("battle.levelUp");
     expect(up.state.character?.level).toBe(2);
   });
@@ -63,24 +62,24 @@ describe("inscription", () => {
   it("gives MP to the mage, who can come back when they need it", () => {
     const mage = createCharacter("Ada", "mage");
     const full = at("cache_shrine", mage);
-    const refused = step(full, DECIPHER, never);
+    const refused = step(full, TRY, never);
     expect(refused.state).toBe(full);
-    expect(keys(refused)).toEqual(["inscription.manaFull"]);
-    const r = step(at("cache_shrine", { ...mage, mp: 1 }), DECIPHER, seq(d(7), 0));
+    expect(keys(refused)).toEqual(["feature.manaFull"]);
+    const r = step(at("cache_shrine", { ...mage, mp: 1 }), TRY, seq(d(7), 0));
     expect(r.state.character?.mp).toBe(2);
   });
 
   it("one try only", () => {
-    const r = step(at("cache_shrine"), DECIPHER, seq(d(11)));
-    expect(keys(r)).toEqual(["inscription.fail"]);
-    expect(keys(step(r.state, DECIPHER, never))).toEqual(["error.noInscription"]);
+    const r = step(at("cache_shrine"), TRY, seq(d(11)));
+    expect(keys(r)).toEqual(["feature.fail"]);
+    expect(keys(step(r.state, TRY, never))).toEqual(["error.noFeature"]);
   });
 });
 
 describe("used-up rooms", () => {
   it("nothing to try in the other rooms", () => {
-    expect(keys(step(at("prompt_plaza"), FORCE, never))).toEqual(["error.noChest"]);
-    expect(keys(step(at("heap_wastes"), DECIPHER, never))).toEqual(["error.noInscription"]);
+    expect(keys(step(at("prompt_plaza"), TRY, never))).toEqual(["error.noFeature"]);
+    expect(keys(step({ ...at("heap_wastes"), searched: ["heap_wastes"] }, TRY, never))).toEqual(["error.noFeature"]);
   });
 
   it("are saved; older saves have none, and unknown rooms are dropped", () => {

@@ -4,8 +4,8 @@ import { createEngine, lookup, type TableName, type Tables } from "@terminal-voi
 import { TERMINAL_VOID } from "@terminal-void/game";
 
 export const {
-  ambushMax, areaOf, attackBonus, attacksPerAction, bossNear, checkChance, chestHurtMax, classSkills, classSpells,
-  createCharacter, createEnemy, createGame, createWeapon, deserialize, featureHere, isCaster, maxHp, maxMp, sellPrice,
+  ambushMax, areaOf, attackBonus, attacksPerAction, bossNear, canUseItem, checkChance, classSkills, classSpells,
+  createCharacter, createEnemy, createGame, createWeapon, deserialize, featureHere, featureHurtMax, isCaster, maxHp, maxMp, sellPrice,
   shopOffers, skillError, skillsOf, skillUsesLeft, spellDice, spellError, spellsOf, step, titlesOf, xpToNextLevel,
 } = createEngine(TERMINAL_VOID);
 

@@ -16,7 +16,7 @@ describe("menuView", () => {
     expect(view.lines).toContain("There is a locked chest here.");
     expect(matchCommand(view, "force")).toMatchObject({
       detail: "70% chance. Gold or a potion; each failure costs up to 4 HP",
-      effect: { kind: "action", action: { type: "force" } },
+      effect: { kind: "action", action: { type: "tryFeature" } },
     });
   });
 

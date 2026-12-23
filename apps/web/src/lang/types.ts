@@ -1,5 +1,5 @@
 import type { MessageKey, MessageParams } from "@terminal-void/engine";
-import type { AreaKey, ClassKey, EnemyKey, ItemKey, RoomKey, ScenarioKey, SkillKey, SpellKey, TitleKey, WeaponKey } from "@terminal-void/game";
+import type { FEATURES, AreaKey, ClassKey, EnemyKey, FeatureKey, ItemKey, RoomKey, ScenarioKey, SkillKey, SpellKey, TitleKey, WeaponKey } from "@terminal-void/game";
 import type { BattleLog, DiceCategory, DiceVisibility, TextSpeed } from "../lib/settings";
 
 export type LangCode = "en" | "es";
@@ -11,7 +11,36 @@ type Resolved<P> = { [K in keyof P]: P[K] extends number ? number : string };
  * One translation per engine message key — TS fails if a locale misses one. `show` says which dice
  * details the player wants to see; a message that is only a roll returns "" when hidden.
  */
-export type MessageTexts = { [K in MessageKey]: (p: Resolved<MessageParams[K]>, show: DiceVisibility) => string };
+export type MessageTexts = {
+  [K in MessageKey]: K extends `feature.${string}`
+    ? // These also get the params as the engine sent them: the words depend on which feature it is.
+      (p: Resolved<MessageParams[K]>, show: DiceVisibility, raw: MessageParams[K]) => string
+    : (p: Resolved<MessageParams[K]>, show: DiceVisibility) => string;
+};
+
+/** The words of something to try in a room. */
+export interface BaseFeatureTexts {
+  name: string;
+  /** Line of the room that has it. */
+  here: string;
+  /** Option that tries it, and what it means: the chance, what a failure can cost and whether the hero uses magic. */
+  option: string;
+  detail: (p: { percent: number; hp: number; mana: boolean }) => string;
+  success: string;
+  fail: (damage: number) => string;
+}
+
+/** The words each kind of reward needs. */
+export interface FeatureRewardTexts {
+  loot: { gold: (gold: number, total: number) => string; item: (item: string) => string };
+  mana: { gained: (mp: number) => string; full: string };
+  xp: { gained: (xp: number) => string };
+}
+
+/** Exactly the words this feature's rewards need. */
+export type FeatureTexts<K extends FeatureKey> = BaseFeatureTexts & Pick<FeatureRewardTexts, (typeof FEATURES)[K]["rewards"][number]["do"]>;
+
+export type AnyFeatureTexts = BaseFeatureTexts & Partial<FeatureRewardTexts>;
 
 /**
  * Dice detail fragments per locale. Each returns "" when a value is missing (old log entries).
@@ -37,6 +66,7 @@ export interface ContentTexts {
   areas: Record<AreaKey, string>;
   scenarios: Record<ScenarioKey, string>;
   rooms: Record<RoomKey, { name: string; description: string }>;
+  features: { [K in FeatureKey]: FeatureTexts<K> };
 }
 
 /** UI-only feedback lines kept in the history (re-translated if the language changes). */
@@ -60,7 +90,7 @@ export interface UiTexts {
   >;
   options: Record<
     | "continueGame" | "startGame" | "newGame" | "confirmYes" | "confirmNo" | "back"
-    | "makeCamp" | "breakCamp" | "rest" | "character" | "inventory" | "shop" | "log" | "save" | "mainMenu" | "credits" | "attack" | "skills" | "spells" | "flee" | "endTurn" | "reactionsOff" | "reactionsOn" | "equipYes" | "equipNo" | "fight" | "sneak" | "force" | "decipher" | "settings",
+    | "makeCamp" | "breakCamp" | "rest" | "character" | "inventory" | "shop" | "log" | "save" | "mainMenu" | "credits" | "attack" | "skills" | "spells" | "flee" | "endTurn" | "reactionsOff" | "reactionsOn" | "equipYes" | "equipNo" | "fight" | "sneak" | "settings",
     string
   >;
   /** Settings screen: every option says its value, so labels must fit in a narrow phone (settingsView.test.ts checks it). */
@@ -128,13 +158,8 @@ export interface UiTexts {
     fightOrSneak: string;
     fightDetail: string;
     sneakDetail: (percent: number) => string;
-    /** What there is to try in a room, and what each try means. */
-    chestHere: string;
     /** The room before an undefeated boss. */
     bossNear: string;
-    inscriptionHere: string;
-    forceDetail: (percent: number, hp: number) => string;
-    decipherDetail: (percent: number, mana: boolean) => string;
     /** "Second Wind (1 left)". */
     usesLeft: (skill: string, left: number) => string;
     usePotion: (potion: string) => string;

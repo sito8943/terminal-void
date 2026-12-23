@@ -1,23 +1,18 @@
-import { applyItem } from "../character";
 import type { GameData } from "../game-data";
 import { fail, line, msg, ref } from "../messages";
-import { formatDice } from "../dice";
 import type { Rng } from "../rng";
-import { maxHp } from "../stats";
 import type { StepResult } from "../step/types";
 import type { Character, GameState } from "../types";
+import { canUseItem, drink, itemWasted, usedMessage } from "./utils";
 
-/** Uses the item at `index`. Does nothing at full HP so potions are not wasted. */
+/** Uses the item at `index`. Does nothing if all it restores is full, so potions are not wasted. */
 export function useItem(game: GameData, state: GameState, c: Character, index: number, rng: Rng): StepResult {
   const item = c.inventory[index];
   if (!item) return fail(state, line("error.noSuchItem", "error"));
-  if (c.hp >= maxHp(game, c.stats, c.level)) return { state, messages: [line("inventory.hpFull", "warn")] };
+  if (!canUseItem(game, c, item)) return { state, messages: [itemWasted(game, c, item)] };
 
-  const { character: healed, hpRoll } = applyItem(game, c, item, rng);
-  const character = { ...healed, inventory: c.inventory.filter((_, i) => i !== index) };
-  const dice = item.effect.hp ? formatDice(item.effect.hp) : "";
-  const params = { item: ref("item", item.id), hp: character.hp - c.hp, dice, diceRoll: hpRoll };
-  return { state: { ...state, character }, messages: [msg("inventory.used", params, "good")] };
+  const { character, drunk } = drink(game, c, item, index, rng);
+  return { state: { ...state, character }, messages: [usedMessage(item, drunk)] };
 }
 
 /** Equips a weapon from the bag; the one in hand goes to the bag. */

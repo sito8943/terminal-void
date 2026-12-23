@@ -6,11 +6,14 @@ import { critDice, d20, formatDice, rollDice } from "../dice";
 import { lookup, type GameData } from "../game-data";
 import { msg, nameOf, ref } from "../messages";
 import type { Rng } from "../rng";
-import { attacksPerAction, critRoll, skillDice, skillsOf } from "../skills";
-import { spellDice } from "../spells";
+import type { EffectOf, KnownEffect } from "../skills/types";
+import { attacksPerAction, critRoll, effectDice, knownEffects } from "../skills/utils";
+import { isImmune, spellDice } from "../spells/utils";
 import { attackBonus, damageBonus, spellAttack, spellDc } from "../stats";
+import type { DamageCondition, Message, SkillEffect, Status } from "../types";
+import { DAMAGE_PRIORITY } from "./constants";
 import { hurtEnemy } from "./damage";
-import type { Advantage, Targets, Turn } from "./types";
+import type { Advantage, Strike, Targets, Turn } from "./types";
 import { alive, firstAlive, isStanding, rollAttack, say, spend, withEffects } from "./utils";
 
 /** The hero attacks better a sleeping enemy, from hiding, or after aiming. */
@@ -20,15 +23,39 @@ const heroAdvantage = ({ effects }: Turn, index: number): Advantage =>
 /** An attack roll gives away a hidden hero and uses up the aim. */
 const revealed = (turn: Turn): Turn => withEffects(turn, { hidden: false, aiming: false });
 
-/** Damage a feature adds to a hit; `crit` rolls its dice twice too. */
-function extraDamage(game: GameData, turn: Turn, index: number, key: string, crit: boolean, rng: Rng): Turn {
-  const power = skillDice(game, turn.character, key);
+/** Damage a skill adds to a hit; `crit` rolls its dice twice too. */
+function extraDamage(game: GameData, turn: Turn, { key, effect }: KnownEffect<"extraDamage">, { index, crit }: Strike, rng: Rng): Turn {
+  const power = effectDice(effect, turn.character.level);
   const enemy = turn.enemies[index];
   if (!enemy || enemy.hp <= 0 || !power) return turn;
   const dice = crit ? critDice(power) : power;
   const damage = rollDice(rng, dice);
   const params = { skill: ref("skill", key), target: nameOf(enemy), damage, dice: formatDice(dice), diceRoll: damage };
   return hurtEnemy(game, say(turn, msg("battle.skill.extra", params)), index, damage);
+}
+
+/** Whether the condition of extra damage holds for this hit. */
+function applies(turn: Turn, { index, advantage, wounded }: Strike, when: DamageCondition): boolean {
+  switch (when) {
+    case "marked":
+      return turn.effects.marked === index;
+    case "advantage":
+      return advantage > 0;
+    case "wounded":
+      return wounded;
+  }
+}
+
+/** Everything that lands on top of a weapon hit, in the order of DAMAGE_PRIORITY; only one of the once-per-turn ones. */
+function extraDamages(game: GameData, before: Turn, strike: Strike, rng: Rng): Turn {
+  const extras = knownEffects(game, before.character, "extraDamage")
+    .filter(({ effect }) => applies(before, strike, effect.when))
+    .sort((a, b) => DAMAGE_PRIORITY.indexOf(a.effect.when) - DAMAGE_PRIORITY.indexOf(b.effect.when));
+  const always = extras.filter(({ effect }) => !effect.oncePerTurn);
+  const turn = always.reduce((t, extra) => extraDamage(game, t, extra, strike, rng), before);
+  const once = extras.find(({ effect }) => effect.oncePerTurn);
+  if (!once || !turn.budget.extra || !isStanding(turn.enemies, strike.index)) return turn;
+  return extraDamage(game, spend(turn, { extra: false }), once, strike, rng);
 }
 
 /** One weapon attack on the enemy at `index`, spending one of the attack action's attacks (or starting one). */
@@ -50,46 +77,53 @@ export function heroAttack(game: GameData, before: Turn, index: number, rng: Rng
   const params = { ...names, damage: diceRoll + plus, plus, ...check, dice: formatDice(dice), diceRoll };
   turn = say(turn, crit ? msg("battle.crit", params, "warn") : msg("battle.hit", params));
   turn = hurtEnemy(game, turn, index, params.damage);
+  return extraDamages(game, turn, { index, crit, advantage, wounded: enemy.hp < enemy.maxHp }, rng);
+}
 
-  if (turn.effects.marked === index) turn = extraDamage(game, turn, index, "hunters_mark", crit, rng);
-  const skills = skillsOf(game, c);
-  const precise = skills.includes("sneak_attack") && advantage > 0;
-  const colossus = skills.includes("colossus_slayer") && enemy.hp < enemy.maxHp;
-  if (!budget.extra || !(precise || colossus) || !isStanding(turn.enemies, index)) return turn;
-  return extraDamage(game, spend(turn, { extra: false }), index, precise ? "sneak_attack" : "colossus_slayer", crit, rng);
+/** A block the player uses (passive ones work by themselves). */
+function useEffect(game: GameData, turn: Turn, key: string, effect: SkillEffect, index: number, rng: Rng): Turn {
+  const hero = turn.character.name;
+  switch (effect.do) {
+    case "heal":
+      return healSkill(game, turn, key, effect, rng);
+    case "extraActions":
+      return say(spend(turn, { actions: turn.budget.actions + effect.count }), msg("battle.skill.surge", { hero }, "good"));
+    case "markEnemy": {
+      const enemy = turn.enemies[index];
+      return enemy ? say(withEffects(turn, { marked: index }), msg("battle.skill.mark", { hero, target: nameOf(enemy) }, "good")) : turn;
+    }
+    case "conceal":
+      return conceal(game, turn, effect, rng);
+    case "aim":
+      return say(withEffects(turn, { aiming: true }), msg("battle.skill.aim", { hero }, "good"));
+    default:
+      return turn;
+  }
+}
+
+function healSkill(game: GameData, turn: Turn, key: string, effect: EffectOf<"heal">, rng: Rng): Turn {
+  const c = turn.character;
+  const power = effectDice(effect, c.level);
+  if (!power) return turn;
+  const diceRoll = rollDice(rng, power);
+  const character = heal(game, c, diceRoll);
+  const params = { hero: c.name, skill: ref("skill", key), hp: character.hp - c.hp, dice: formatDice(power), diceRoll };
+  return say({ ...turn, character }, msg("battle.skill.heal", params, "good"));
+}
+
+function conceal(game: GameData, turn: Turn, effect: EffectOf<"conceal">, rng: Rng): Turn {
+  const hero = turn.character.name;
+  const { success, ...check } = rollCheck(game, turn.character, effect.check, rng);
+  if (!success) return say(turn, msg("battle.skill.hideFail", { hero, ...check }, "warn"));
+  return say(withEffects(turn, { hidden: true }), msg("battle.skill.hide", { hero, ...check }, "good"));
 }
 
 /** Uses a feature the hero can use (see skillError): pays its cost and counts the use. */
 export function heroSkill(game: GameData, before: Turn, key: string, index: number, rng: Rng): Turn {
   const used = { ...before.effects.used, [key]: (before.effects.used[key] ?? 0) + 1 };
-  const turn = spend(withEffects(before, { used }), lookup(game, "skills", key).cost === "bonus" ? { bonus: false } : {});
-  const c = turn.character;
-  const hero = c.name;
-  switch (key) {
-    case "second_wind": {
-      const power = skillDice(game, c, key);
-      if (!power) return turn;
-      const diceRoll = rollDice(rng, power);
-      const character = heal(game, c, diceRoll);
-      const params = { hero, skill: ref("skill", key), hp: character.hp - c.hp, dice: formatDice(power), diceRoll };
-      return say({ ...turn, character }, msg("battle.skill.heal", params, "good"));
-    }
-    case "action_surge":
-      return say(spend(turn, { actions: turn.budget.actions + 1 }), msg("battle.skill.surge", { hero }, "good"));
-    case "hunters_mark": {
-      const enemy = turn.enemies[index];
-      return enemy ? say(withEffects(turn, { marked: index }), msg("battle.skill.mark", { hero, target: nameOf(enemy) }, "good")) : turn;
-    }
-    case "hide": {
-      const { success, ...check } = rollCheck(game, c, "sneak", rng);
-      if (!success) return say(turn, msg("battle.skill.hideFail", { hero, ...check }, "warn"));
-      return say(withEffects(turn, { hidden: true }), msg("battle.skill.hide", { hero, ...check }, "good"));
-    }
-    case "steady_aim":
-      return say(withEffects(turn, { aiming: true }), msg("battle.skill.aim", { hero }, "good"));
-    default: // passive features and reactions work by themselves
-      return before;
-  }
+  const { cost, effects } = lookup(game, "skills", key);
+  const paid = spend(withEffects(before, { used }), cost === "bonus" ? { bonus: false } : {});
+  return effects.reduce((turn, effect) => useEffect(game, turn, key, effect, index, rng), paid);
 }
 
 /** Damage of a spell to the enemy at `index`, once it is rolled: fire stops regeneration and drains heal the hero. */
@@ -125,10 +159,18 @@ function spellHit(game: GameData, before: Turn, key: string, index: number, rng:
   return spellDamage(game, say(turn, msg("battle.spell.strike", params, result === "crit" ? "warn" : "info")), key, index, damage);
 }
 
+/** Leaves a status on the enemy at `index`, saying so. */
+function inflict(turn: Turn, status: Status, index: number, message: Message): Turn {
+  switch (status) {
+    case "asleep":
+      return say(withEffects(turn, { asleep: { ...turn.effects.asleep, [index]: true } }), message);
+  }
+}
+
 /** Pays the action and the MP and casts a spell the hero can cast (see spellError). Only spells with several hits use more than one target. */
 export function heroSpell(game: GameData, before: Turn, key: string, targets: Targets, rng: Rng): Turn {
   const [index] = targets;
-  const { cost, roll, hits = 1, maxTargets, target } = lookup(game, "spells", key);
+  const { cost, roll, hits = 1, maxTargets, target, status } = lookup(game, "spells", key);
   const c = { ...before.character, mp: before.character.mp - cost };
   let turn = spend({ ...before, character: c }, { actions: before.budget.actions - 1 });
 
@@ -145,21 +187,26 @@ export function heroSpell(game: GameData, before: Turn, key: string, targets: Ta
     const check = { roll: d20(rng), bonus, dc: spellDc(game, c) };
     return { check, saved: check.roll + bonus >= check.dc };
   };
-  const power = spellDice(game, c, key);
-  if (!power) {
-    const enemy = turn.enemies[index];
-    if (!enemy) return turn;
-    const { check, saved } = save(index);
-    if (saved) return say(turn, msg("battle.spell.resist", { target: nameOf(enemy), ...check }, "warn"));
-    const asleep = { ...turn.effects.asleep, [index]: true };
-    return say(withEffects(turn, { asleep }), msg("battle.spell.sleep", { hero: c.name, target: nameOf(enemy), ...check }, "good"));
+  const standing = turn.enemies.flatMap((e, i) => (e.hp > 0 ? [i] : []));
+  const aimed = target === "enemy" ? [index] : standing.slice(0, maxTargets);
+  if (status) {
+    for (const i of aimed) {
+      const enemy = turn.enemies[i];
+      if (!enemy || isImmune(enemy, status)) continue;
+      const { check, saved } = save(i);
+      turn = saved
+        ? say(turn, msg("battle.spell.resist", { target: nameOf(enemy), ...check }, "warn"))
+        : inflict(turn, status, i, msg("battle.spell.sleep", { hero: c.name, target: nameOf(enemy), ...check }, "good"));
+    }
+    return turn;
   }
+  const power = spellDice(game, c, key);
+  if (!power) return turn;
 
   // The damage is rolled once for everyone, as in D&D.
   const diceRoll = rollDice(rng, power);
-  const standing = turn.enemies.flatMap((e, i) => (e.hp > 0 ? [i] : []));
   turn = say(turn, msg("battle.spell.cast", { hero: c.name, spell: ref("spell", key) }));
-  for (const i of target === "enemy" ? [index] : standing.slice(0, maxTargets)) {
+  for (const i of aimed) {
     const enemy = turn.enemies[i];
     if (!enemy) continue;
     const { check, saved } = save(i);

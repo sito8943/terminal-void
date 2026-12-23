@@ -13,4 +13,10 @@ export const OLD_XP_PER_LEVEL = 50;
 /** Enemies that another one replaced: whoever beat the old boss beat the current one. */
 export const RENAMED_ENEMIES: Readonly<Record<string, string>> = { lich: "wight" };
 
+/** Log messages that gained params: what the older ones meant (all of them are from Terminal Void). */
+export const ADDED_PARAMS: Readonly<Record<string, object>> = {
+  "battle.skill.dodge": { share: 0.5 },
+  "battle.spell.shield": { spell: { ref: "spell", id: "shield" } },
+};
+
 export const TONES = ["info", "story", "good", "bad", "warn", "error"] as const;

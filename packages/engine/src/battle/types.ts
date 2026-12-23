@@ -38,5 +38,14 @@ export interface BattleIntro {
   intro: Message[];
 }
 
+/** A weapon hit that landed, as the extra damage sees it. */
+export interface Strike {
+  index: number;
+  crit: boolean;
+  advantage: Advantage;
+  /** The enemy was already hurt before this hit. */
+  wounded: boolean;
+}
+
 /** Positions of the enemies a spell is aimed at: one per hit, and the last one repeats. */
 export type Targets = readonly [number, ...number[]];

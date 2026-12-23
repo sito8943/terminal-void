@@ -41,9 +41,13 @@ export function effectOf(message: Message, cast: Element = "force"): GameEffect 
     case "battle.spell.shield":
       return glow("shield", "story");
     case "battle.potion":
+    case "battle.potion.mp":
+    case "battle.potion.both":
     case "battle.skill.heal":
     case "battle.spell.drain":
     case "inventory.used":
+    case "inventory.used.mp":
+    case "inventory.used.both":
     case "rest.heal":
     case "rest.perfect":
       return glow("heal", "good");
@@ -52,11 +56,11 @@ export function effectOf(message: Message, cast: Element = "force"): GameEffect 
     case "battle.levelUp":
       return glow("levelUp", "warn");
     case "explore.treasure.found":
-    case "chest.gold":
-    case "chest.potion":
+    case "feature.gold":
+    case "feature.item":
     case "boss.loot":
       return glow("treasure", "warn");
-    case "chest.fail":
+    case "feature.hurt":
       return { sound: "hurt", scene: { kind: "hurt", damage: message.params.damage } };
     case "boss.appears":
       return { sound: "boss", scene: { kind: "blackout" } };

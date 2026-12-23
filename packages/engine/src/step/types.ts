@@ -9,8 +9,8 @@ export type Action =
   | { type: "move"; to: string }
   | { type: "fight" }
   | { type: "sneak" }
-  | { type: "force" }
-  | { type: "decipher" }
+  /** Tries what there is in the room. */
+  | { type: "tryFeature" }
   | { type: "makeCamp" }
   | { type: "rest" }
   | { type: "breakCamp" }

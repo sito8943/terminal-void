@@ -1,7 +1,9 @@
 import { lookup, type GameData } from "../game-data";
 import { line, msg, ref } from "../messages";
 import { maxHp, weaponCrit } from "../stats";
-import type { BattlePhase, Character, Dice, Message } from "../types";
+import type { BattlePhase, Character, Dice, Message, SkillEffect } from "../types";
+import { PASSIVE } from "./constants";
+import type { EffectOf, KnownEffect, SkillEffectKind } from "./types";
 
 /** Every skill of the hero's class, learned or not. */
 export const classSkills = (game: GameData, c: Character): string[] =>
@@ -11,22 +13,37 @@ export const classSkills = (game: GameData, c: Character): string[] =>
 export const skillsOf = (game: GameData, c: Character): string[] =>
   classSkills(game, c).filter((k) => lookup(game, "skills", k).level <= c.level);
 
-/** What a skill rolls for this hero, or null for the ones that don't roll. */
-export function skillDice(game: GameData, c: Character, key: string): Dice | null {
-  const { power } = lookup(game, "skills", key);
-  if (!power) return null;
-  if (key === "second_wind") return { ...power, bonus: c.level };
-  if (key === "sneak_attack") return { ...power, count: Math.ceil(c.level / game.rules.sneakLevelsPerDie) };
-  return power;
+/** The blocks of this kind in the skills the hero knows, in the order of the game's table. */
+export function knownEffects<K extends SkillEffectKind>(game: GameData, c: Character, kind: K): KnownEffect<K>[] {
+  const ofKind = (effect: SkillEffect): effect is EffectOf<K> => effect.do === kind;
+  return skillsOf(game, c).flatMap((key) => lookup(game, "skills", key).effects.filter(ofKind).map((effect) => ({ key, effect })));
 }
+
+/** What a block rolls for this hero, or null for the ones that don't roll. */
+export function effectDice(effect: SkillEffect, level: number): Dice | null {
+  switch (effect.do) {
+    case "heal":
+      return { ...effect.dice, bonus: effect.dice.bonus + (effect.perLevel ?? 0) * level };
+    case "extraDamage": {
+      const more = effect.moreDieEvery ? Math.floor((level - 1) / effect.moreDieEvery) : 0;
+      return { ...effect.dice, count: effect.dice.count + more };
+    }
+    default:
+      return null;
+  }
+}
+
+/** What a skill rolls for this hero (its first block that rolls), or null. */
+export const skillDice = (game: GameData, c: Character, key: string): Dice | null =>
+  lookup(game, "skills", key).effects.map((e) => effectDice(e, c.level)).find((dice) => dice !== null) ?? null;
 
 /** Attacks in one attack action. */
 export const attacksPerAction = (game: GameData, c: Character): number =>
-  skillsOf(game, c).some((k) => k === "extra_attack" || k === "extra_shot") ? game.rules.extraAttacks : 1;
+  Math.max(1, ...knownEffects(game, c, "attacks").map(({ effect }) => effect.count));
 
 /** Lowest attack d20 that is a critical hit for this hero. */
 export const critRoll = (game: GameData, c: Character): number =>
-  skillsOf(game, c).includes("improved_critical") ? Math.min(game.rules.improvedCrit, weaponCrit(game, c)) : weaponCrit(game, c);
+  Math.min(weaponCrit(game, c), ...knownEffects(game, c, "critFrom").map(({ effect }) => effect.roll));
 
 /** Uses left in this battle; null if there is no limit. */
 export function skillUsesLeft(game: GameData, battle: BattlePhase, key: string): number | null {
@@ -34,19 +51,32 @@ export function skillUsesLeft(game: GameData, battle: BattlePhase, key: string):
   return uses === undefined ? null : uses - (battle.effects.used[key] ?? 0);
 }
 
+/** Why this block would do nothing now, or null. */
+function wasted(game: GameData, c: Character, { budget, effects, enemies }: BattlePhase, effect: SkillEffect): Message | null {
+  switch (effect.do) {
+    case "heal":
+      return c.hp >= maxHp(game, c.stats, c.level) ? line("inventory.hpFull", "warn") : null;
+    case "markEnemy":
+      return effects.marked !== null && (enemies[effects.marked]?.hp ?? 0) > 0 ? line("error.alreadyMarked", "warn") : null;
+    case "conceal":
+      return effects.hidden ? line("error.alreadyHidden", "warn") : null;
+    case "aim":
+      if (effects.hidden) return line("error.alreadyHidden", "warn");
+      return budget.actions + budget.attacks <= 0 ? line("error.nothingToAim", "warn") : null;
+    default:
+      return null;
+  }
+}
+
 /** Why the hero can't use this skill now, or null if they can. `target` only matters for skills aimed at one enemy. */
 export function skillError(game: GameData, c: Character, battle: BattlePhase, key: string, target: number): Message | null {
-  const { budget, effects, enemies } = battle;
-  const standing = (i: number) => (enemies[i]?.hp ?? 0) > 0;
   if (!skillsOf(game, c).includes(key)) return line("error.unknownSkill", "error");
-  const { cost, target: aim } = lookup(game, "skills", key);
+  const { cost, target: aim, effects } = lookup(game, "skills", key);
   if (cost === "passive" || cost === "reaction") return msg("error.skillPassive", { skill: ref("skill", key) }, "warn");
   if (skillUsesLeft(game, battle, key) === 0) return msg("error.skillSpent", { skill: ref("skill", key) }, "error");
-  if (cost === "bonus" && !budget.bonus) return line("error.noBonus", "warn");
-  if (aim === "enemy" && !standing(target)) return line("error.noTarget", "error");
-  if (key === "second_wind" && c.hp >= maxHp(game, c.stats, c.level)) return line("inventory.hpFull", "warn");
-  if (key === "hunters_mark" && effects.marked !== null && standing(effects.marked)) return line("error.alreadyMarked", "warn");
-  if ((key === "hide" || key === "steady_aim") && effects.hidden) return line("error.alreadyHidden", "warn");
-  if (key === "steady_aim" && budget.actions + budget.attacks <= 0) return line("error.nothingToAim", "warn");
-  return null;
+  if (cost === "bonus" && !battle.budget.bonus) return line("error.noBonus", "warn");
+  if (aim === "enemy" && !((battle.enemies[target]?.hp ?? 0) > 0)) return line("error.noTarget", "error");
+  // Refused only if nothing it does would work.
+  const errors = effects.filter((e) => !PASSIVE.has(e.do)).map((e) => wasted(game, c, battle, e));
+  return errors.every((e) => e !== null) ? (errors[0] ?? null) : null;
 }
