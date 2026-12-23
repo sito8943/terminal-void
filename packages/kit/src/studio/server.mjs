@@ -1,9 +1,10 @@
-// The studio's HTTP server. Read-only, and only for this computer.
+// The studio's HTTP server. Only for this computer: it can write in the game's files.
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PAGE_FILES } from "./constants.mjs";
+import { EditError } from "./edits.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -13,8 +14,26 @@ export function isLocal({ host, origin }, port) {
   return hosts.includes(host) && (origin === undefined || hosts.some((local) => origin === `http://${local}`));
 }
 
-/** `snapshot()`: what to show. `openGame()`: the address of the running game. */
-export async function createStudioServer({ snapshot, openGame, port }) {
+/** Much more than any text of a game. */
+const MAX_BODY = 1_000_000;
+
+async function bodyOf(request) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of request) {
+    size += chunk.length;
+    if (size > MAX_BODY) throw new EditError(413, "Too long");
+    chunks.push(chunk);
+  }
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  } catch {
+    throw new EditError(400, "Not JSON");
+  }
+}
+
+/** `snapshot()`: what to show. `openGame()`: the address of the running game. `edit(change)`: writes it, or throws an EditError. */
+export async function createStudioServer({ snapshot, openGame, edit, port }) {
   const listeners = new Set();
   const send = (response, status, type, body) => {
     response.writeHead(status, { "Content-Type": type, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
@@ -26,7 +45,11 @@ export async function createStudioServer({ snapshot, openGame, port }) {
     if (!isLocal(request.headers, server.address().port)) return json(response, 403, { error: "Only from this computer" });
     const path = new URL(request.url, "http://localhost").pathname;
     if (request.method === "POST" && path === "/api/play") return json(response, 200, { url: await openGame() });
-    if (request.method !== "GET") return json(response, 405, { error: "The studio only reads" });
+    if (request.method === "PUT" && path === "/api/edit") {
+      edit(await bodyOf(request));
+      return json(response, 200, {});
+    }
+    if (request.method !== "GET") return json(response, 405, { error: "The studio doesn't do that" });
     if (path === "/api/project") return json(response, 200, await snapshot());
     if (path === "/api/events") {
       response.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store" });
@@ -42,7 +65,7 @@ export async function createStudioServer({ snapshot, openGame, port }) {
     return json(response, 404, { error: "Not found" });
   };
   const server = createServer((request, response) => {
-    handle(request, response).catch((error) => json(response, 500, { error: error.message }));
+    handle(request, response).catch((error) => json(response, error.status ?? 500, { error: error.message, ...error.more }));
   });
 
   await new Promise((done, fail) => {

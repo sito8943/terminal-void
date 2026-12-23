@@ -1,5 +1,6 @@
 // What the studio shows of a game, as plain JSON. It knows no table by heart: any table in the data is shown.
 import { FIRST_TABLES, RULES_KEY } from "./constants.mjs";
+import { textRows } from "./texts.mjs";
 
 const isRecord = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
 
@@ -50,5 +51,14 @@ export function snapshotOf({ data, look, problems }, fallbackName) {
     settings: pairs(entries.filter(([, value]) => !isRecord(value))),
     rules: pairs(Object.entries(data?.[RULES_KEY] ?? {})),
     problems: problems.map(({ level, where, message }) => ({ level, where, message })),
+  };
+}
+
+/** What the page can edit: every text, and how the menus look (`null` if look.json can't be read). */
+export function editingOf({ look, texts, wanted, blanksAt, icons, keepText, campOptions }) {
+  return {
+    langs: Object.keys(texts),
+    texts: textRows(texts, wanted, blanksAt),
+    menus: look ? { options: look.options ?? null, campOnly: look.campOnly ?? null, autoSave: look.autoSave ?? null, colors: look.colors ?? {}, icons, keepText, campOptions } : null,
   };
 }

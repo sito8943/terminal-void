@@ -9,10 +9,13 @@
   <body>
     <header>
       <h1 id="name">Loading…</h1>
-      <button id="open" type="button">Open the game</button>
+      <nav id="nav" aria-label="Parts of the studio"></nav>
+      <div class="actions">
+        <button id="undo" type="button" disabled>Undo</button>
+        <button id="open" type="button" class="primary">Open the game</button>
+      </div>
+      <p id="status" role="status"></p>
     </header>
-    <p id="status" role="status"></p>
-    <nav id="nav"></nav>
     <main id="main"></main>
     <script type="module" src="studio.js"></script>
   </body>

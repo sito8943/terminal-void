@@ -1,69 +1,100 @@
-// Draws the snapshot of the game. Everything from the game goes in as text, never as HTML.
-const byId = (id) => document.getElementById(id);
+// The studio's page: which part is open, and drawing it again when the game's files change.
+import { byId, make } from "./dom.js";
+import { menusView } from "./menus.js";
+import { checkerView, countOf, dataView } from "./overview.js";
+import { onHistory, undo } from "./saving.js";
+import { hasDrafts, textsView } from "./texts.js";
 
-const element = (tag, text, props = {}) => Object.assign(document.createElement(tag), { textContent: text ?? "", ...props });
-
-const table = (headers, rows) => {
-  const head = document.createElement("tr");
-  head.append(...headers.map((header) => element("th", header, { scope: "col" })));
-  const body = rows.map((cells) => {
-    const row = document.createElement("tr");
-    row.append(...cells.map((cell) => element("td", cell)));
-    return row;
-  });
-  const node = document.createElement("table");
-  node.append(head, ...body);
-  const wrap = element("div", "", { className: "scroll" });
-  wrap.append(node);
-  return wrap;
+const VIEWS = {
+  texts: ["Texts", textsView],
+  menus: ["Menus", menusView],
+  data: ["Data", dataView],
+  checker: ["Checker", checkerView],
 };
 
-const section = (id, title, ...content) => {
-  const node = element("section", "", { id });
-  node.append(element("h2", title), ...content);
-  return node;
+let project = null;
+let search = "";
+let drawing = false;
+
+const place = () => {
+  const [view, group] = decodeURIComponent(location.hash.slice(1)).split("/");
+  return { view: Object.hasOwn(VIEWS, view) ? view : "texts", group };
 };
 
-function problemList(problems) {
-  if (problems.length === 0) return element("p", "No mistakes found.");
-  const list = document.createElement("ul");
-  list.append(
-    ...problems.map(({ level, where, message }) => {
-      const item = element("li", "", { className: level });
-      item.append(element("strong", `${level} `), element("code", where), ` ${message}`);
-      return item;
-    }),
-  );
-  return list;
+function say(text, isError = false) {
+  byId("status").textContent = text;
+  byId("status").className = isError ? "error" : "";
 }
 
-function draw({ name, tables, settings, rules, problems }) {
-  document.title = `${name} · Studio`;
-  byId("name").textContent = name;
-  const count = (level) => problems.filter((problem) => problem.level === level).length;
-  const sections = [
-    section("problems", `Checker: ${count("error")} errors, ${count("warning")} warnings`, problemList(problems)),
-    ...tables.map(({ name: title, columns, rows }) =>
-      section(title, `${title} (${rows.length})`, table(["id", "name", ...columns], rows.map((row) => [row.id, row.name, ...row.cells]))),
+function draw() {
+  if (!project) return;
+  const { view, group } = place();
+  const { problems } = project;
+  document.title = `${project.name} · Studio`;
+  byId("name").textContent = project.name;
+  const count = countOf(problems, "error") + countOf(problems, "warning");
+  byId("nav").replaceChildren(
+    ...Object.entries(VIEWS).map(([id, [name]]) =>
+      make("a", { href: `#${id}`, "aria-current": id === view ? "page" : undefined }, name, id === "checker" && count > 0 ? make("span", { className: "count" }, `${count}`) : null),
     ),
-    ...(settings.length ? [section("settings", "settings", table(["name", "value"], settings))] : []),
-    ...(rules.length ? [section("rules", "rules", table(["name", "value"], rules))] : []),
-  ];
-  byId("main").replaceChildren(...sections);
-  byId("nav").replaceChildren(...sections.map((node) => element("a", node.id, { href: `#${node.id}` })));
+  );
+
+  // The maker may be writing: the same field keeps the cursor.
+  const active = document.activeElement;
+  const key = active?.dataset?.key;
+  const cursor = key && "selectionStart" in active ? [active.selectionStart, active.selectionEnd] : null;
+  const scroll = window.scrollY;
+  const onSearch = (words) => {
+    search = words;
+    draw();
+  };
+  const context = { group, search, onSearch, say, isDrawing: () => drawing, refresh: (again) => (again ? load() : draw()) };
+  drawing = true;
+  byId("main").replaceChildren(...VIEWS[view][1](project, context));
+  drawing = false;
+  if (key) {
+    const field = [...byId("main").querySelectorAll("[data-key]")].find((node) => node.dataset.key === key);
+    field?.focus({ preventScroll: true });
+    if (cursor && field?.setSelectionRange) field.setSelectionRange(...cursor);
+  }
+  window.scrollTo(0, scroll);
 }
 
+// Only the last answer counts: an older one may come later.
+let asked = 0;
 async function load() {
+  const mine = ++asked;
   try {
     const response = await fetch("api/project");
-    const project = await response.json();
-    if (!response.ok) throw new Error(project.error);
-    draw(project);
-    byId("status").textContent = "";
+    const next = await response.json();
+    if (!response.ok) throw new Error(next.error);
+    if (mine !== asked) return;
+    project = next;
+    draw();
   } catch (error) {
-    byId("status").textContent = `Could not read the game: ${error.message}`;
+    say(`Could not read the game: ${error.message}`, true);
   }
 }
+
+window.addEventListener("hashchange", () => {
+  search = "";
+  draw();
+  window.scrollTo(0, 0);
+});
+window.addEventListener("beforeunload", (event) => {
+  if (hasDrafts()) event.preventDefault();
+});
+
+onHistory((last) => {
+  byId("undo").disabled = !last;
+  byId("undo").title = last ? `Undo: ${last.label}` : "";
+});
+byId("undo").addEventListener("click", async () => {
+  const result = await undo();
+  if (result.ok) say(`Undone: ${result.undone?.label ?? ""}`);
+  else say(`Could not undo: ${result.error}`, true);
+  await load();
+});
 
 byId("open").addEventListener("click", async () => {
   // Opened before asking: a browser only allows it right after the click.
@@ -73,10 +104,10 @@ byId("open").addEventListener("click", async () => {
     const { url, error } = await response.json();
     if (!response.ok) throw new Error(error);
     if (tab) tab.location = url;
-    else byId("status").textContent = `The game is at ${url}`;
+    else say(`The game is at ${url}`);
   } catch (error) {
     tab?.close();
-    byId("status").textContent = `Could not start the game: ${error.message}`;
+    say(`Could not start the game: ${error.message}`, true);
   }
 });
 

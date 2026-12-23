@@ -54,6 +54,8 @@ Last update: 2026-12-23.
 | E5 | A game in its own project: `create`, `terminal-void` command and a read-only studio (not on npm yet) | ✅ Done |
 | E6 | New projects start as a copy of Terminal Void | ✅ Done |
 | E7 | A game is only JSON and pictures, no code, so the studio can edit it | ✅ Done |
+| E8 | The studio edits texts and menu choices (icons, only in camp, auto-save) | ✅ Done |
+| E9 | The studio edits enemies, weapons, items and classes; then the map; then pictures and colors | Next |
 | 8 | Remove classes: pick a skill on each level up | Later |
 | 9 | Online: meet other players in the same place | Later |
 | 10 | Android app (the PWA from 6.3 can already be installed) | Later |

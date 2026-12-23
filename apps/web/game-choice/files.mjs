@@ -29,6 +29,9 @@ const readFolder = (dir, folder) => Object.fromEntries(jsonFiles(dir, folder).ma
 export const readData = (dir) => readFolder(dir, DATA_FOLDER);
 /** By language. */
 export const readTexts = (dir) => readFolder(dir, TEXTS_FOLDER);
+/** The languages with a file. */
+export const textLangs = (dir) => jsonFiles(dir, TEXTS_FOLDER).map((file) => file.slice(0, -".json".length));
+export const readText = (dir, lang) => readJson(dir, `${TEXTS_FOLDER}/${lang}.json`);
 export const readLook = (dir) => readJson(dir, LOOK_FILE);
 
 /** By kind and id, where each picture is. */

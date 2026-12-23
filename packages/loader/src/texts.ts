@@ -24,6 +24,8 @@ const STORY_BLANKS: Readonly<Record<StoryKey, readonly string[]>> = {
   "camp.made": [],
 };
 
+export const STORY_KEYS: readonly string[] = Object.keys(STORY_BLANKS);
+
 /** Lines with blanks outside the story, by place: `*` is any id. The blanks go in the order the app fills them. */
 const LINES: readonly { at: readonly string[]; blanks: readonly string[]; byName?: true }[] = [
   { at: ["content", "spells", "*", "description"], blanks: ["dice"] },
@@ -76,6 +78,12 @@ export function textsFrom(texts: unknown): unknown {
   });
 }
 
+/** What the game can fill in at this place of the texts. */
+export function blanksAt(path: readonly string[]): readonly string[] {
+  if (STEPS.every((key, i) => path[i] === key)) return ["hero"];
+  return LINES.find(({ at }) => at.length === path.length && at.every((key, i) => key === "*" || key === path[i]))?.blanks ?? [];
+}
+
 export interface WrongBlank {
   where: string;
   blank: string;
@@ -88,8 +96,7 @@ export function wrongBlanks(texts: unknown): WrongBlank[] {
   const found: WrongBlank[] = [];
   const look = (value: unknown, path: readonly string[]): void => {
     if (typeof value === "string") {
-      const isStep = STEPS.every((key, i) => path[i] === key);
-      const known = isStep ? ["hero"] : (LINES.find(({ at }) => at.length === path.length && at.every((key, i) => key === "*" || key === path[i]))?.blanks ?? []);
+      const known = blanksAt(path);
       for (const blank of names(value)) if (!known.includes(blank)) found.push({ where: path.join("."), blank, known });
     } else if (typeof value === "object" && value !== null) {
       for (const [key, inner] of Object.entries(value)) look(inner, [...path, key]);

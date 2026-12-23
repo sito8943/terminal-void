@@ -84,7 +84,7 @@ Keep the `~/tv-packages` folder: the project installs from it. After a new versi
 | `pnpm dev` | The game in the browser (`--port`, `--open`, `--host`) |
 | `pnpm play` | The game in the terminal; the kept game is in `.play/` |
 | `pnpm check` | What the checker says |
-| `pnpm studio` | A local page with everything the game has and the checker's report, updated as you edit. Only reads |
+| `pnpm studio` | A local page to change the texts and the menus, with undo; it also shows the rest of the game and the checker's report. What it saves goes to `texts/` and `look.json` |
 | `pnpm build` | The web app, in `dist/` |
 
 The project starts as a copy of Terminal Void with your names, so the steps above about what to change, and what to keep,
