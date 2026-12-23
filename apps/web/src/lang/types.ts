@@ -51,7 +51,7 @@ export type FeedbackTexts = { [K in FeedbackKey]: (p: FeedbackParams[K]) => stri
 
 export interface UiTexts {
   titles: Record<
-    "title" | "confirmNew" | "name" | "class" | "character" | "inventory" | "shop" | "log" | "menu" | "battle" | "encounter" | "camp" | "credits" | "skills" | "spells" | "settings" | "diceDetails",
+    "title" | "confirmNew" | "name" | "race" | "class" | "character" | "inventory" | "shop" | "log" | "menu" | "battle" | "encounter" | "camp" | "credits" | "skills" | "spells" | "settings" | "diceDetails",
     string
   >;
   options: Record<
@@ -100,6 +100,8 @@ export interface UiTexts {
     willBeLost: (name: string, level: number) => string;
     areYouSure: string;
     nameStory: string[];
+    /** Only in games with races. */
+    raceStory?: string[];
     classStory: string[];
     bagEmpty: string;
     /** "Equip Axe (1d10+2)". */
@@ -139,7 +141,10 @@ export interface UiTexts {
     /** Where the hero is: "Boot Sector · Cold Start". */
     location: (area: string, scenario: string) => string;
     character: (name: string, level: number) => string;
+    race: (name: string) => string;
     class: (name: string) => string;
+    /** What a race adds, one by one; `none` if it adds nothing. */
+    raceBonus: Record<"hpPerLevel" | "mpPerLevel" | "initiative" | "armor" | "attackBonus", (bonus: string) => string> & { none: string };
     titles: (list: string) => string;
     hp: (hp: number, max: number) => string;
     mp: (mp: number, max: number) => string;

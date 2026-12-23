@@ -5,11 +5,11 @@ import { idsOf, list, obj, rowsOf, str, textsOf, type Obj } from "../data";
 import { error, suggestion } from "../report";
 import type { Problem } from "../types";
 import { TABLES } from "./constants";
-import type { Reference } from "./types";
+import type { OptionalTable, Reference } from "./types";
 import { blocksOf, rewardsOf } from "./utils";
 
 /** Places that name a row of the `to` table. */
-const REFERENCES: readonly { to: TableName; find: (game: Obj) => Reference[] }[] = [
+const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) => Reference[] }[] = [
   {
     to: "classes",
     find: (g) => [
@@ -21,6 +21,8 @@ const REFERENCES: readonly { to: TableName; find: (game: Obj) => Reference[] }[]
       ...rowsOf(g.checks).map(([k, c]) => ({ where: `checks.${k}.expert`, id: c.expert })),
     ],
   },
+  // A game with races says which one older heroes get.
+  { to: "races", find: (g) => (g.races === undefined && g.defaultRace === undefined ? [] : [{ where: "defaultRace", id: g.defaultRace }]) },
   {
     to: "weapons",
     find: (g) => [

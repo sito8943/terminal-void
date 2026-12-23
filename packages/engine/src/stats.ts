@@ -13,12 +13,12 @@ export function xpToNextLevel({ rules }: GameData, level: number): number {
   return level >= rules.maxLevel || next === undefined ? Infinity : Math.round((next - (rules.xpTable[level - 1] ?? 0)) * rules.xpShare);
 }
 
-/** The whole hit die at level 1, its average (rounded up) on each later level, plus the Constitution bonus every time. */
+/** The whole hit die at level 1, its average (rounded up) on each later level, plus the Constitution bonus and `hpPerLevel` every time. */
 export const maxHp = ({ rules }: GameData, s: ClassStats, level: number): number =>
-  s.hitDie + rules.conBonus + (level - 1) * (s.hitDie / 2 + 1 + rules.conBonus);
+  s.hitDie + rules.conBonus + (level - 1) * (s.hitDie / 2 + 1 + rules.conBonus) + level * (s.hpPerLevel ?? 0);
 
 export const maxMp = ({ rules }: GameData, s: ClassStats, level: number): number =>
-  s.caster ? (rules.mpTable[Math.min(level, rules.maxLevel) - 1] ?? 0) : 0;
+  s.caster ? (rules.mpTable[Math.min(level, rules.maxLevel) - 1] ?? 0) + level * (s.mpPerLevel ?? 0) : 0;
 
 export const abilityBonus = (game: GameData, level: number): number => atLevel(game.rules.abilityBonus, level);
 

@@ -10,7 +10,7 @@ import type { BattlePhase, Character, GameState, Item } from "../types";
 export * from "../../../../games/terminal-void/src";
 export const {
   applyItem, ambushMax, areaOf, attackBonus, bossNear, checkBonus, checkChance, createCharacter, createEnemy, createGame,
-  createWeapon, damageBonus, deserialize, featureHere, gainXp, groupsIn, heal, isCaster, maxHp, maxMp, newGame, rollCheck,
+  createWeapon, damageBonus, deserialize, featureHere, gainXp, groupsIn, heal, isCaster, maxHp, maxMp, newGame, raceOf, rollCheck,
   rollEvent, sellPrice, shopOffers, skillDice, skillsOf, spellDc, spellDice, spellsOf, step, titlesOf, xpToNextLevel,
 } = createEngine(TERMINAL_VOID);
 export const { createGroup, spawnGroup } = bindGame(TERMINAL_VOID, { createGroup: createGroupOf, spawnGroup: spawnGroupOf });

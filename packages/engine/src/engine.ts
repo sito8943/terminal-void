@@ -2,7 +2,7 @@
 
 import { ambushMax, rest } from "./camp";
 import {
-  applyItem, createCharacter, createEnemy, createItem, createWeapon, gainXp, heal, restoreMp, titlesOf, winLegendary,
+  applyItem, createCharacter, createEnemy, createItem, createWeapon, gainXp, heal, raceOf, restoreMp, titlesOf, winLegendary,
 } from "./character";
 import { checkBonus, checkChance, rollCheck } from "./checks";
 import { explore, exploreThresholds, fight, move, rollEvent, sneak } from "./explore";
@@ -22,7 +22,7 @@ const FUNCTIONS = {
   abilityBonus, ambushMax, applyItem, areaOf, arrival, attackBonus, attacksPerAction, bossIn, bossNear, buy, canUseItem, checkBonus,
   checkChance, classSkills, classSpells, createCharacter, createEnemy, createGame, createItem,
   createWeapon, critRoll, damageBonus, deserialize, explore, exploreThresholds, featureHere, featureHurtDice, featureHurtMax, fight, gainXp,
-  groupsIn, heal, isCaster, isRoomKey, maxHp, maxMp, move, newGame, proficiency, rest, restoreMp, rollCheck, rollEvent, sell,
+  groupsIn, heal, isCaster, isRoomKey, maxHp, maxMp, move, newGame, proficiency, raceOf, rest, restoreMp, rollCheck, rollEvent, sell,
   sellPrice, shopOffers, skillDice, skillError, skillsOf, skillUsesLeft, sneak, spellAttack, spellDc, spellDice, spellError,
   spellsOf, step, tryFeature, titlesOf, weaponCrit, winLegendary, xpToNextLevel,
 };

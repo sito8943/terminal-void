@@ -22,6 +22,8 @@ export function resolveName(t: Locale, name: Name): string {
       return t.content.spells[name.id]?.name ?? name.id;
     case "class":
       return lookup(t.content.classes, name.id);
+    case "race":
+      return lookup(t.content.races ?? {}, name.id);
     case "item":
       return t.content.items[name.id]?.name ?? name.id;
     case "room":

@@ -110,7 +110,7 @@ apps/web/src/
   assets/       # images every game shares (none yet: a game's pictures are in its package)
   providers/    # GameProvider, SettingsProvider…
   components/   # reusable UI (Panel, OptionList, Prompt, MessageLine…)
-  views/        # one per screen (Title, CreateName, ChooseClass, GameMenu, Battle, Character, Inventory, Shop, Log)
+  views/        # one per screen (Title, CreateName, ChooseRace, ChooseClass, GameMenu, Battle, Character, Inventory, Shop, Log)
   layouts/      # TerminalLayout (history + panel + prompt)
   hooks/        # reusable hooks
   lib/

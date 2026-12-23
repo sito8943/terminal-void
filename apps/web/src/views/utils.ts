@@ -50,6 +50,9 @@ export const weaponStats = (t: Locale, w: Weapon): string =>
     .filter(Boolean)
     .join(", ");
 
+/** "+2", "-1". */
+export const signed = (n: number): string => (n > 0 ? `+${n}` : String(n));
+
 /** "Axe (1d10)". */
 export const weaponLabel = (t: Locale, w: Weapon): string => `${resolveName(t, { ref: "weapon", id: w.id })} (${weaponStats(t, w)})`;
 

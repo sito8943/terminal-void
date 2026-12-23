@@ -17,6 +17,7 @@ export const words: GameWords = {
     terminal: { goodbye: "Your game is kept. See you in the void." },
     lines: {
       nameStory: ["A new hero enters the terminal void...", "What is your name?"],
+      raceStory: ["The void remembers every bloodline...", "Choose where you come from"],
       classStory: ["Every hero walks a different path...", "Choose wisely. Your class shapes your journey"],
       bossNear: "A cold voice whispers behind the next door. Something powerful waits there: get ready before you go in.",
       reactionsDetail: "Shield goes up by itself when it stops a hit, for 2 MP",

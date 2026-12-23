@@ -15,7 +15,7 @@ import type { GameState } from "../types";
 import type { Action, StepResult } from "./types";
 
 export function step(game: GameData, state: GameState, action: Action, rng: Rng): StepResult {
-  if (action.type === "newGame") return newGame(game, state, action.name, action.classKey);
+  if (action.type === "newGame") return newGame(game, state, action.name, action.classKey, action.raceKey);
 
   const c = state.character;
   if (!c) return fail(state, line("error.noCharacter", "error"));

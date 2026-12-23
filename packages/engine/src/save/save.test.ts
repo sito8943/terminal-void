@@ -71,6 +71,7 @@ describe("save", () => {
     const state = deserialize(PYTHON_SAVE);
     expect(state?.character).toEqual({
       name: "Sito",
+      race: "human",
       stats: CLASSES.hunter,
       weapon: createWeapon("bow"),
       spareWeapons: [],

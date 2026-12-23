@@ -50,6 +50,7 @@ export const content: Content = {
   items: { potion: { name: "Potion", description: "Restores 2d4+2 HP." }, greater_potion: { name: "Greater Potion", description: "Restores 4d4+4 HP." } },
   titles: { wight_slayer: "Wight slayer" },
   classes: { warrior: "Warrior", hunter: "Hunter", rogue: "Rogue", mage: "Mage" },
+  races: { human: "Human", dwarf: "Dwarf", elf: "Elf", orc: "Orc" },
   areas: { boot_sector: "Boot Sector", deep_net: "Deep Net", kernel_abyss: "Kernel Abyss" },
   scenarios: {
     cold_start: "Cold Start",

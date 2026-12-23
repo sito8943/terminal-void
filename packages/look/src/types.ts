@@ -42,6 +42,8 @@ export interface ContentTexts {
   skills: Record<string, { name: string; description: string }>;
   items: Record<string, { name: string; description: string }>;
   classes: Record<string, string>;
+  /** Only in games with races. */
+  races?: Record<string, string>;
   titles: Record<string, string>;
   areas: Record<string, string>;
   scenarios: Record<string, string>;
@@ -84,6 +86,8 @@ export interface GameWords {
     lines: {
       nameStory: string[];
       classStory: string[];
+      /** Only in games with races. */
+      raceStory?: string[];
       /** The room before an undefeated boss. */
       bossNear: string;
       reactionsDetail: string;

@@ -1,7 +1,8 @@
 // Validation of external save data. Every parser returns null on invalid input.
 // Older formats name content ("War Hammer"); they are migrated to ids ("war_hammer").
 
-import { createItem, winLegendary } from "../character";
+import { createItem, raceOf, winLegendary } from "../character";
+import { withRace } from "../character/utils";
 import { flat } from "../dice";
 import { entryOf, type GameData } from "../game-data";
 import { maxHp, maxMp, xpToNextLevel } from "../stats";
@@ -86,16 +87,19 @@ export function rescale(game: GameData, c: Character): Character {
 
 export function parseCharacter(game: GameData, v: unknown): Character | null {
   if (!isObject(v) || !isStr(v.name)) return null;
-  const stats = parseStats(game, v.stats);
+  const cls = parseStats(game, v.stats);
   const weapon = parseWeapon(game, v.weapon);
-  if (!stats || !weapon || !Array.isArray(v.inventory)) return null;
+  if (!cls || !weapon || !Array.isArray(v.inventory)) return null;
   const inventory = v.inventory.map((i) => parseItem(game, i));
   if (inventory.some((i) => i === null)) return null;
   if (![v.level, v.hp, v.mp, v.xp, v.gold].every(isNum)) return null;
   if (!Array.isArray(v.defeatedEnemies) || !v.defeatedEnemies.every(isStr)) return null;
+  // Heroes from before the game had races (or whose race is gone) get the default one.
+  const race = raceOf(game, isStr(v.race) ? v.race : undefined);
   const character: Character = {
     name: v.name,
-    stats,
+    ...(race && { race: race.id }),
+    stats: withRace(cls, race),
     weapon,
     spareWeapons: parseSpareWeapons(game, v.spareWeapons, weapon),
     inventory: inventory as Item[],

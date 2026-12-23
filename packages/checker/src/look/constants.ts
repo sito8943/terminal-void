@@ -15,6 +15,7 @@ export const CONTENT: Readonly<Record<string, Field | Record<string, Field>>> = 
   enemies: "text",
   weapons: "text",
   classes: "text",
+  races: "text",
   titles: "text",
   areas: "text",
   scenarios: "text",

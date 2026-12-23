@@ -139,5 +139,6 @@ export const content: Content = {
   },
   titles: { wight_slayer: "Cazatumularios" },
   classes: { warrior: "Guerrero", hunter: "Cazador", rogue: "Pícaro", mage: "Mago" },
+  races: { human: "Humano", dwarf: "Enano", elf: "Elfo", orc: "Orco" },
   summons: { wight: ({ enemy, enemies }) => `${enemy} levanta a los muertos: ¡${enemies}!` },
 };

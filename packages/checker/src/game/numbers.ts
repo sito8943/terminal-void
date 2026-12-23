@@ -1,8 +1,9 @@
 // Dice, shares and summons that make sense.
 
 import { list, num, obj, rowsOf, type Obj } from "../data";
-import { error } from "../report";
+import { error, suggestion } from "../report";
 import type { Problem } from "../types";
+import { RACE_BONUSES } from "./constants";
 import { blocksOf, rewardsOf } from "./utils";
 import type { Reference } from "./types";
 
@@ -57,5 +58,12 @@ export function numbers(game: Obj): Problem[] {
   const summons = rowsOf(game.enemies)
     .filter(([, e]) => e.summons !== undefined && list(obj(e.summons).enemies).length === 0)
     .map(([k]) => error(`enemies.${k}.summons.enemies`, `It calls nobody. Add enemy ids, or remove "summons".`));
-  return [...dice, ...faces, ...shares, ...summons];
+  const races = rowsOf(game.races).flatMap(([k, race]) =>
+    Object.entries(race).filter(([name]) => name !== "id").flatMap(([name, value]) => {
+      const where = `races.${k}.${name}`;
+      if (!RACE_BONUSES.includes(name)) return [error(where, `A race can't change "${name}". ${suggestion(name, RACE_BONUSES)}`)];
+      return Number.isInteger(value) ? [] : [error(where, "This bonus must be a whole number.")];
+    }),
+  );
+  return [...races, ...dice, ...faces, ...shares, ...summons];
 }

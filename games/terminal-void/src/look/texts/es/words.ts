@@ -17,6 +17,7 @@ export const words: GameWords = {
     terminal: { goodbye: "Tu partida queda guardada. Nos vemos en el vacío." },
     lines: {
       nameStory: ["Un nuevo héroe entra en el vacío de la terminal...", "¿Cómo te llamas?"],
+      raceStory: ["El vacío recuerda cada linaje...", "Elige de dónde vienes."],
       classStory: ["Cada héroe recorre un camino distinto...", "Elige bien: tu clase define cómo creces."],
       bossNear: "Una voz fría susurra tras la próxima puerta. Algo poderoso espera ahí: prepárate antes de entrar.",
       reactionsDetail: "El Escudo aparece solo cuando evita un golpe, por 2 PM",
