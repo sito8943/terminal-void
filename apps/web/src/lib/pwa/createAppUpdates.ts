@@ -17,12 +17,15 @@ export function createAppUpdates(container: ServiceWorkerContainer, reload: () =
     start: async (script) => {
       const registration = await container.register(script);
       if (registration.waiting) announce(registration.waiting);
-      registration.addEventListener("updatefound", () => {
+      const follow = () => {
         const worker = registration.installing;
         worker?.addEventListener("statechange", () => {
           if (worker.state === "installed") announce(worker);
         });
-      });
+      };
+      // Opening the page also looks for a new version: its download may have started before this code runs.
+      follow();
+      registration.addEventListener("updatefound", follow);
     },
     subscribe: (onChange) => {
       listeners.add(onChange);

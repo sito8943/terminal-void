@@ -10,6 +10,9 @@
 }
 
 /* Design tokens. Components style themselves with Tailwind utilities built on these. */
+/* Small phones: what is not essential gives its room to the story. */
+@custom-variant short (@media (max-height: 700px));
+
 @theme {
   --color-bg: #0b0f0c;
   --color-fg: #b6f5c0;

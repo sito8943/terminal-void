@@ -1,11 +1,11 @@
 import {
-  attacksPerAction, nameOf, skillError, SKILLS, skillsOf, skillUsesLeft, SPELLS, spellError, spellsOf,
+  attacksPerAction, skillError, SKILLS, skillsOf, skillUsesLeft, SPELLS, spellError, spellsOf,
   type Action, type BattlePhase, type Character, type Skill, type Spell,
 } from "@terminal-void/engine";
-import { resolveName, type Locale } from "../lang";
+import type { Locale } from "../lang";
 import { BATTLE_ROOT } from "./constants";
 import type { BattleMenu, Option, ScreenView } from "./types";
-import { enemyLine as enemyText, heroLine, potionIds, spellDetail, tag } from "./utils";
+import { foeLine, heroLine, potionIds, spellDetail, tag, toFoe } from "./utils";
 
 /**
  * The hero's turn: what to do → which skill or spell → which enemy, until nothing is left or the player ends it. Only what
@@ -14,20 +14,19 @@ import { enemyLine as enemyText, heroLine, potionIds, spellDetail, tag } from ".
  */
 export function battleView(t: Locale, c: Character, battle: BattlePhase, menu: BattleMenu = BATTLE_ROOT): ScreenView {
   const { enemies, order, budget, effects } = battle;
-  const standing = enemies
-    .map((enemy, target) => ({ enemy, target, name: resolveName(t, nameOf(enemy)) }))
-    .filter(({ enemy }) => enemy.hp > 0);
-  const single = standing.length === 1;
   const { sheet, options, lines } = t.ui;
+  const foes = enemies.map((enemy, target) =>
+    toFoe(t, enemy, effects.marked === target && sheet.marked, !!effects.asleep[target] && sheet.asleep),
+  );
+  const standing = foes.map((foe, target) => ({ ...foe, target })).filter(({ enemy }) => enemy.hp > 0);
+  const single = standing.length === 1;
 
   const act = (label: string, action: Action, echo?: string): Option => ({ label, echo, effect: { kind: "action", action } });
   const open = (label: string, to: BattleMenu): Option => ({ label, effect: { kind: "battleMenu", menu: to } });
-  const enemyLine = ({ enemy, target }: (typeof standing)[number]) =>
-    tag(enemyText(t, enemy), effects.marked === target && sheet.marked, !!effects.asleep[target] && sheet.asleep);
 
   /** One option per enemy standing; `say` is the whole move ("Attack Goblin"). */
   const aim = (say: (enemy: string) => string, action: (target: number) => Action, who = standing): Option[] =>
-    who.map((s) => act(enemyLine(s), action(s.target), say(s.name)));
+    who.map((s) => act(foeLine(s), action(s.target), say(s.name)));
 
   const attackTargets = aim(lines.attackTarget, (target) => ({ type: "attack", target }));
   const attacks = budget.attacks + budget.actions * attacksPerAction(c);
@@ -119,18 +118,24 @@ export function battleView(t: Locale, c: Character, battle: BattlePhase, menu: B
     ...moves.flatMap((m) => m.targets.map(typed)),
   ];
 
-  const turns = order.flatMap((who) => (who === "hero" ? [c.name] : standing.filter((s) => s.target === who).map((s) => s.name)));
+  // Enemies of the same kind in a row are named once: "Skeleton 2 → 1 → Ada".
+  const turns = order.filter((who) => who === "hero" || (enemies[who]?.hp ?? 0) > 0).map((who, i, all) => {
+    if (who === "hero") return c.name;
+    const before = all[i - 1];
+    const enemy = enemies[who];
+    const repeated = typeof before === "number" && enemies[before]?.id === enemy?.id && enemy?.number;
+    return repeated ? String(repeated) : (foes[who]?.name ?? "");
+  });
   return {
     title: t.ui.titles.battle,
     tone: "bad",
     lines: [
       tag(heroLine(t, c), effects.hidden && sheet.hidden, effects.aiming && sheet.aiming, !effects.reactions && sheet.noReactions),
-      ...standing.map(enemyLine),
       sheet.turnOrder(turns),
       sheet.turnLeft({ action: budget.actions > 0, attacks: budget.attacks, bonus: budget.bonus }),
     ],
     ...step(),
     shortcuts,
-    enemies,
+    foes,
   };
 }

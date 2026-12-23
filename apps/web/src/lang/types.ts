@@ -178,6 +178,8 @@ export interface UiTexts {
     hpGold: (hp: number, max: number, gold: number) => string;
     goldWeapon: (gold: number, weapon: string, dice: string) => string;
     fighterHp: (name: string, hp: number, max: number) => string;
+    /** Under an enemy's picture. */
+    foeHp: (hp: number, max: number) => string;
     /** Everyone's turns, in order. */
     turnOrder: (names: string[]) => string;
     /** What the hero can still use this turn. */

@@ -35,7 +35,7 @@ describe("skills on screen", () => {
   it("shows who is hidden, marked and asleep", () => {
     const view = battleView(LOCALES.es, createCharacter("Ada", "hunter"), battle({ effects: { ...NO_EFFECTS, hidden: true, marked: 1, asleep: { 1: true } } }));
     expect(view.lines[0]).toMatch(/\(oculto\)$/);
-    expect(view.lines[2]).toMatch(/Lobo.*\(marcado, dormido\)$/);
+    expect(view.foes?.[1]?.notes).toEqual(["marcado", "dormido"]);
   });
 
   it("the character sheet names the skills; their own screen explains them, and what is still to learn", () => {

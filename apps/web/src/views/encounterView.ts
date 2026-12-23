@@ -1,7 +1,7 @@
 import type { Character, Enemy } from "@terminal-void/engine";
 import type { Locale } from "../lang";
 import type { ScreenView } from "./types";
-import { checkPercent, enemyLine, heroLine } from "./utils";
+import { checkPercent, heroLine, toFoe } from "./utils";
 
 /** Enemies that haven't seen the hero: fight them or try to sneak past. */
 export function encounterView(t: Locale, c: Character, enemies: Enemy[]): ScreenView {
@@ -9,9 +9,9 @@ export function encounterView(t: Locale, c: Character, enemies: Enemy[]): Screen
   return {
     title: t.ui.titles.encounter,
     tone: "warn",
-    lines: [heroLine(t, c), ...enemies.map((e) => enemyLine(t, e))],
+    lines: [heroLine(t, c)],
     question: lines.fightOrSneak,
-    enemies,
+    foes: enemies.map((e) => toFoe(t, e)),
     options: [
       { label: options.fight, detail: lines.fightDetail, effect: { kind: "action", action: { type: "fight" } } },
       {

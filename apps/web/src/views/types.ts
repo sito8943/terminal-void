@@ -32,6 +32,16 @@ export interface Option {
   effect: Effect;
 }
 
+/** An enemy as the player sees it. */
+export interface Foe {
+  enemy: Enemy;
+  name: string;
+  hp: string;
+  ac: string;
+  /** "marked", "asleep"… */
+  notes: string[];
+}
+
 export interface ScreenView {
   title: string;
   tone: Tone;
@@ -43,8 +53,8 @@ export interface ScreenView {
   shortcuts?: Option[];
   /** The highlight stays where it is while this is the same, even if the options change their text. */
   cursorKey?: string;
-  /** Who the hero is facing, to draw them. The text says the same in `lines`. */
-  enemies?: readonly Enemy[];
+  /** Who the hero is facing, fallen ones included. The web draws them; the terminal version writes them (`foeLine`). */
+  foes?: readonly Foe[];
   /** When set, free text is the answer (e.g. the character name). */
   prompt?: "name";
 }

@@ -138,6 +138,7 @@ export const ui: UiTexts = {
     hpGold: (hp, max, gold) => `PV ${hp}/${max}   Oro ${gold}`,
     goldWeapon: (gold, weapon, dice) => `Oro ${gold}   Arma: ${weapon} (${dice})`,
     fighterHp: (name, hp, max) => `${name}  PV ${hp}/${max}`,
+    foeHp: (hp, max) => `PV ${hp}/${max}`,
     turnOrder: (names) => `Turnos: ${names.join(" → ")}`,
     turnLeft: ({ action, attacks, bonus }) =>
       `Te queda este turno: ${[action && "acción", attacks > 0 && `${attacks} ataque${attacks > 1 ? "s" : ""}`, bonus && "acción adicional"].filter(Boolean).join(", ") || "nada"}`,

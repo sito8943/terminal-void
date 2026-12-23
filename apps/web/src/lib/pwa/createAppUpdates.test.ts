@@ -4,18 +4,22 @@ import { createAppUpdates } from "./createAppUpdates";
 
 const fakeWorker = () => Object.assign(new EventTarget(), { state: "installing", postMessage: vi.fn() });
 
-function setup({ controlled = true, waiting = false } = {}) {
+function setup({ controlled = true, waiting = false, installing = false } = {}) {
   const worker = fakeWorker();
-  const registration = Object.assign(new EventTarget(), { waiting: waiting ? worker : null, installing: worker });
+  const registration = Object.assign(new EventTarget(), { waiting: waiting ? worker : null, installing: installing ? worker : null });
   const container = Object.assign(new EventTarget(), { controller: controlled ? {} : null, register: async () => registration });
   const reload = vi.fn();
   const updates = createAppUpdates(container as unknown as ServiceWorkerContainer, reload);
-  const download = () => {
-    registration.dispatchEvent(new Event("updatefound"));
+  const finish = () => {
     worker.state = "installed";
     worker.dispatchEvent(new Event("statechange"));
   };
-  return { worker, container, reload, updates, download };
+  const download = () => {
+    registration.installing = worker;
+    registration.dispatchEvent(new Event("updatefound"));
+    finish();
+  };
+  return { worker, container, reload, updates, download, finish };
 }
 
 describe("createAppUpdates", () => {
@@ -37,6 +41,14 @@ describe("createAppUpdates", () => {
   it("finds one that was already waiting from another day", async () => {
     const { worker, updates } = setup({ waiting: true });
     await updates.start("sw.js");
+    expect(updates.waiting()).toBe(worker);
+  });
+
+  it("follows one that was already downloading when the game opened", async () => {
+    const { worker, updates, finish } = setup({ installing: true });
+    await updates.start("sw.js");
+    expect(updates.waiting()).toBeNull();
+    finish();
     expect(updates.waiting()).toBe(worker);
   });
 
