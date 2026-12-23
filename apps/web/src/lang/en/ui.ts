@@ -49,6 +49,7 @@ export const ui: UiTexts = {
     force: "Force the chest",
     decipher: "Decipher the inscription",
   },
+  terminal: { exit: "Exit", goodbye: "Your game is kept. See you in the void." },
   lines: {
     willBeLost: (name, level) => `${name} (level ${level}) will be lost.`,
     areYouSure: "Are you sure?",

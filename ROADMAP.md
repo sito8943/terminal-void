@@ -272,7 +272,7 @@ For whoever changes the code. Numbers live in `packages/engine/src/data/`.
   For sound, look at `sito-sound-provider` first.
 - Step 10: PWA or WebView, like the midterm APK.
 
-**Not ported from Python:** monsters from the D&D API (the engine can't use the network) and the "Exit" option.
+**Not ported from Python:** monsters from the D&D API (the engine can't use the network) and the "Exit" option on the web (the terminal version has it: `EXIT_COMMANDS`).
 
 **D&D material:** only from the SRD 5.2.1 (CC-BY-4.0). The attribution must stay word for word in the Credits screen and the README.
 The README also lists which parts come from D&D: update it when they change.

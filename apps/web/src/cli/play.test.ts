@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { LOCALES } from "../lang";
+import { sessionView } from "../lib/session";
+import { DEFAULT_SETTINGS } from "../lib/settings";
 import { newPlay, play } from "./play";
 import { parsePlay } from "./utils";
 
@@ -18,6 +21,20 @@ describe("terminal play", () => {
     const apart = [...START, ...WALK].reduce((s, c) => parsePlay(JSON.stringify(play(s, [c]).state))!, newPlay(7, "en"));
     expect(apart).toEqual(together);
     expect(together.draws).toBeGreaterThan(0);
+  });
+
+  it("exit leaves from any screen, keeps the game and ignores what comes after", () => {
+    const { state } = play(newPlay(7, "es"), ["nueva", "Ada", "guerrero"]);
+    expect(play(state, []).output).toMatch(/\n  0\. Salir$/);
+    for (const word of ["0", "exit", " Salir ", "quit"]) {
+      expect(play(state, [word, "1"])).toEqual({ state, output: LOCALES.es.ui.terminal.goodbye, exit: true });
+    }
+    expect(play(state, ["1"]).exit).toBe(false);
+  });
+
+  it("the web shows no exit", () => {
+    const { session } = newPlay(1, "en");
+    expect(sessionView({ t: LOCALES.en, dice: DEFAULT_SETTINGS.dice }, session).options.map((o) => o.label)).not.toContain("Exit");
   });
 
   it("rejects files that aren't a game", () => {

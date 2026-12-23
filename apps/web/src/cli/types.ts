@@ -13,4 +13,6 @@ export interface PlayState {
 export interface PlayResult {
   state: PlayState;
   output: string;
+  /** The player asked to leave. */
+  exit: boolean;
 }

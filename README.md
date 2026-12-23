@@ -24,7 +24,7 @@ pnpm build
 
 ### Play in the terminal
 
-`pnpm play` shows the same screens and takes the same commands as the web: a number or the start of an option. Ctrl+D leaves.
+`pnpm play` shows the same screens and takes the same commands as the web: a number or the start of an option. `0` or `exit` leaves from any screen.
 The game is kept after every command, apart from the one in the browser.
 
 ```bash

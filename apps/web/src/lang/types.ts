@@ -74,6 +74,8 @@ export interface UiTexts {
     | "makeCamp" | "breakCamp" | "rest" | "character" | "inventory" | "shop" | "log" | "save" | "mainMenu" | "credits" | "attack" | "skills" | "spells" | "flee" | "endTurn" | "reactionsOff" | "reactionsOn" | "equipYes" | "equipNo" | "fight" | "sneak" | "force" | "decipher",
     string
   >;
+  /** Only in the terminal version: the web has nothing to exit from. */
+  terminal: { exit: string; goodbye: string };
   lines: {
     willBeLost: (name: string, level: number) => string;
     areYouSure: string;
