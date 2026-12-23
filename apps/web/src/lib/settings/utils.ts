@@ -36,6 +36,7 @@ export function parseSettings(text: string | null | undefined, offered: readonly
     textSpeed: isKeyOf<TextSpeed>(TEXT_SPEEDS, stored.textSpeed) ? stored.textSpeed : DEFAULT_SETTINGS.textSpeed,
     battleLog: BATTLE_LOGS.find((value) => value === stored.battleLog) ?? DEFAULT_SETTINGS.battleLog,
     effects: typeof stored.effects === "boolean" ? stored.effects : DEFAULT_SETTINGS.effects,
+    autoSave: typeof stored.autoSave === "boolean" ? stored.autoSave : DEFAULT_SETTINGS.autoSave,
     tips: typeof stored.tips === "boolean" ? stored.tips : DEFAULT_SETTINGS.tips,
     seenTips: knownTips(stored.seenTips),
   };

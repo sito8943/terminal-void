@@ -75,6 +75,8 @@ export const ui: GenericUiTexts = {
     sfxVolume: (percent) => `Vol. efectos: ${percent}%`,
     uiVolume: (percent) => `Texto y menús: ${percent ? `${percent}%` : "no"}`,
     effects: (on) => `Efectos visuales: ${on ? "sí" : "no"}`,
+    autoSave: (on) => `Autoguardado: ${on ? "sí" : "no"}`,
+    autoSaveDetail: "Guarda la partida tras cada combate",
     tips: (on) => `Consejos: ${on ? "sí" : "no"}`,
     lessMotion: "Tu dispositivo pide menos movimiento",
     showAll: "Mostrar todos",

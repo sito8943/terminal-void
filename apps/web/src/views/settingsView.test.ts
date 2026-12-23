@@ -23,7 +23,7 @@ const change = (v: ScreenView, command: string): SettingChange | null => {
 describe("settingsView", () => {
   it("shows the value of each setting", () => {
     expect(labels(view({ textSpeed: "fast", effects: false, volume: { sfx: 60, ui: 0 }, dice: { ...base.dice, attack: false } }))).toEqual([
-      "Language: English", "Text speed: fast", "Dice details: 8 of 9", "Battle log: all", "Sound: on",
+      "Language: English", "Text speed: fast", "Dice details: 8 of 9", "Battle log: all", "Auto-save: off", "Sound: on",
       "Effects volume: 60%", "Typing and menus: off", "Screen effects: off", "Tips: on", "Back",
     ]);
   });
@@ -33,6 +33,7 @@ describe("settingsView", () => {
     expect(change(view({ textSpeed: "instant" }), "text")).toEqual({ key: "textSpeed", value: "slow" });
     expect(change(view(), "battle log")).toEqual({ key: "battleLog", value: "last" });
     expect(change(view({ battleLog: "last" }), "battle log")).toEqual({ key: "battleLog", value: "all" });
+    expect(change(view(), "auto")).toEqual({ key: "autoSave", value: true });
     expect(change(view(), "sound")).toEqual({ key: "sound", value: false });
     expect(change(view(), "effects")).toEqual({ key: "volume", channel: "sfx", value: 20 });
     expect(change(view(), "typing")).toEqual({ key: "volume", channel: "ui", value: 0 });
@@ -56,7 +57,7 @@ it("labels fit in one line on a narrow phone, or their value would be cut off", 
   for (const t of Object.values(LOCALES)) {
     const numbered = (v: ScreenView) => labels(v).map((label, i) => `[${i + 1}] ${label}`);
     const all = [true, false].flatMap((on) => [
-      ...speeds.flatMap((textSpeed) => numbered(settingsView(t, { ...base, textSpeed, sound: on, effects: on, dice: allDice(on) }))),
+      ...speeds.flatMap((textSpeed) => numbered(settingsView(t, { ...base, textSpeed, sound: on, effects: on, autoSave: on, dice: allDice(on) }))),
       ...numbered(settingsView(t, { ...base, battleLog: "last", volume: { sfx: 20, ui: 0 }, dice: { ...allDice(on), attack: !on } })),
       ...numbered(diceDetailsView(t, allDice(on))),
     ]);

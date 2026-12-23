@@ -106,6 +106,8 @@ export interface UiTexts {
     sfxVolume: (percent: number) => string;
     uiVolume: (percent: number) => string;
     effects: (on: boolean) => string;
+    autoSave: (on: boolean) => string;
+    autoSaveDetail: string;
     tips: (on: boolean) => string;
     lessMotion: string;
     showAll: string;

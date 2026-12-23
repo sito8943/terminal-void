@@ -32,6 +32,7 @@ export function settingsView(t: Locale, p: Preferences, langs: readonly LangCode
       },
       { label: texts.dice(shown, DICE_CATEGORIES.length), echo: t.ui.titles.diceDetails, effect: { kind: "go", screen: SCREENS.diceDetails } },
       { label: texts.battleLog(p.battleLog), detail: texts.battleLogDetail, effect: set({ key: "battleLog", value: nextOf(BATTLE_LOGS, p.battleLog) }) },
+      { label: texts.autoSave(p.autoSave), detail: texts.autoSaveDetail, effect: set({ key: "autoSave", value: !p.autoSave }) },
       { label: texts.sound(p.sound), effect: set({ key: "sound", value: !p.sound }) },
       volume("sfx", texts.sfxVolume(p.volume.sfx)),
       volume("ui", texts.uiVolume(p.volume.ui)),

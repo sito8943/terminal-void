@@ -29,6 +29,8 @@ export interface Settings {
   battleLog: BattleLog;
   /** Shake, flashes and the dark screen. */
   effects: boolean;
+  /** Save when a fight ends, however it ends. */
+  autoSave: boolean;
   /** Explain things the first time they happen. */
   tips: boolean;
   /** The tips already shown. */
@@ -53,6 +55,7 @@ export type SettingChange =
   | { key: "textSpeed"; value: TextSpeed }
   | { key: "battleLog"; value: BattleLog }
   | { key: "effects"; value: boolean }
+  | { key: "autoSave"; value: boolean }
   | { key: "tips"; value: boolean }
   | { key: "seenTips"; value: readonly TipId[] }
   | { key: "dice"; value: DiceVisibility }

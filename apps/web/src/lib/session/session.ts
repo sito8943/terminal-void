@@ -7,7 +7,7 @@ import { SCREENS } from "../screens";
 import { MAX_HEROES } from "./constants";
 import { freeSlot, heroesOf, playAs, withoutHero } from "./heroes";
 import type { Session, SessionContext, Turn } from "./types";
-import { echo, engineLine, feedbackLine } from "./utils";
+import { echo, engineLine, feedbackLine, fightEnded } from "./utils";
 
 const HAS_RACES = Object.keys(GAME.races ?? {}).length > 0;
 
@@ -100,9 +100,9 @@ function runEffect(ctx: SessionContext, session: Session, effect: Effect): Turn 
   }
 }
 
-function dispatch({ rng }: SessionContext, session: Session, action: Action): Turn {
+function dispatch({ rng, preferences }: SessionContext, session: Session, action: Action): Turn {
   const { state, messages } = step(session.game, action, rng);
-  return { session: { ...session, game: state }, entries: messages.map(engineLine), save: [] };
+  return { session: { ...session, game: state }, entries: messages.map(engineLine), save: preferences?.autoSave && fightEnded(session.game, state, messages) ? [session.slot] : [] };
 }
 
 const stay = (session: Session): Turn => ({ session, entries: [], save: [] });

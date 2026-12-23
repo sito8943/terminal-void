@@ -30,6 +30,7 @@ export const DEFAULT_SETTINGS: Settings = {
   textSpeed: "normal",
   battleLog: "all",
   effects: true,
+  autoSave: false,
   tips: true,
   seenTips: [],
 };
