@@ -16,6 +16,9 @@ importers:
       '@terminal-void/game':
         specifier: workspace:*
         version: link:../../games/terminal-void
+      '@terminal-void/look':
+        specifier: workspace:*
+        version: link:../../packages/look
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -56,6 +59,9 @@ importers:
       '@terminal-void/engine':
         specifier: workspace:*
         version: link:../../packages/engine
+      '@terminal-void/look':
+        specifier: workspace:*
+        version: link:../../packages/look
     devDependencies:
       typescript:
         specifier: ~5.9.3
@@ -72,6 +78,16 @@ importers:
       vitest:
         specifier: ^4.1.12
         version: 4.1.12(vite@8.3.8(esbuild@0.28.2)(jiti@2.7.0))
+
+  packages/look:
+    dependencies:
+      '@terminal-void/engine':
+        specifier: workspace:*
+        version: link:../engine
+    devDependencies:
+      typescript:
+        specifier: ~5.9.3
+        version: 5.9.3
 
 packages:
 

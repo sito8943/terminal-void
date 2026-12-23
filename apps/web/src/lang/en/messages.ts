@@ -1,12 +1,9 @@
 import { lead, mark, plus, rolled } from "../format";
 import { dice } from "./dice";
-import { featureTexts } from "../features";
-import type { MessageTexts } from "../types";
-import { content } from "./content";
+import type { GenericMessageTexts } from "../types";
 
-export const messages: MessageTexts = {
+export const messages: GenericMessageTexts = {
   "game.welcome": ({ hero, class: cls }) => `Welcome, ${hero} the ${cls}...`,
-  "game.waiting": () => "The terminal void has been waiting for you.",
   "game.carry": ({ weapon, potions }) => `You carry a ${weapon} and ${potions} potions. Use them wisely.`,
   "game.begins": () => "Your adventure begins now.",
 
@@ -49,48 +46,31 @@ export const messages: MessageTexts = {
   "move.room": ({ room }) => `You arrive at ${room}.`,
 
   "explore.roll": (p, show) => (show.explore ? mark(dice.explore(p)) : ""),
-  "explore.surprise.1": () => "Something leaps at you from the dark!",
   "explore.surprise.appears": ({ enemy }) => `A ${enemy} ambushes you!`,
   "explore.surprise.group": ({ enemies }) => `${enemies} ambush you!`,
-  "explore.battle.1": () => "A shadow moves between the lines of code...",
-  "explore.battle.2": () => "Something hostile is ahead. It hasn't noticed you yet.",
   "explore.battle.appears": ({ enemy }) => `You spot a ${enemy}.`,
   "explore.battle.group": ({ enemies }) => `You spot enemies: ${enemies}.`,
-  "explore.treasure.1": () => "Your foot hits something hard in the void...",
-  "explore.treasure.2": () => "It's a hidden treasure chest!",
   "explore.treasure.found": ({ gold, total, dice: d, diceRoll }, show) =>
     `${lead(show.treasure && rolled(d, diceRoll))}You found ${gold} gold! Total: ${total}`,
-  "explore.nothing.1": () => "You walk into the terminal void...",
-  "explore.nothing.2": () => "The air smells like burnt circuits.",
-  "explore.nothing.3": () => "Nothing happens. For now.",
 
   "check.sneak.success": (p, show) => `${lead(show.check && dice.check(p))}You slip past without a sound.`,
   "check.sneak.fail": (p, show) => `${lead(show.check && dice.check(p))}A step too loud: they hear you!`,
   "check.spot.success": (p, show) => `${lead(show.check && dice.check(p))}You notice it just in time: they don't surprise you.`,
   "check.spot.fail": (p, show) => `${lead(show.check && dice.check(p))}You see it too late!`,
 
-  "boss.intro.1": () => "The last door closes behind you. On the throne, a crowned corpse opens its eyes.",
-  "boss.intro.2": () => "\"Every process ends here. Yours too.\"",
-  "boss.appears": ({ enemy }) => `The ${enemy} rises!`,
-  "boss.raises": ({ enemy, enemies }) => `${enemy} raises the dead: ${enemies}!`,
-  "boss.loot": ({ weapon }) => `Something shines on the empty throne: ${weapon}! It's in your bag; equip it from the inventory.`,
-  "boss.ending.1": () => "The crown falls and rolls down the steps. For the first time, the Kernel Abyss is silent.",
-  "boss.ending.2": () => "One by one, the trapped processes let go. Lights turn on, room after room, all the way back to the edge of the void.",
-  "boss.ending.3": ({ hero }) => `On an old terminal, a single line appears: "process wight terminated by ${hero}".`,
-  "boss.title": () => "From now on you are known as Wight slayer.",
-  "boss.after": () => "The cursor keeps blinking. The void is still out there, and you can keep exploring it.",
+  "boss.raises": (p, _show, { summons }) => summons?.(p) ?? "",
 
-  "feature.success": (p, show, raw) => `${lead(show.check && dice.check(p))}${featureTexts(content.features, raw.feature)?.success ?? ""}`,
-  "feature.fail": (p, show, raw) => `${lead(show.check && dice.check(p))}${featureTexts(content.features, raw.feature)?.fail(0) ?? ""}`,
-  "feature.hurt": (p, show, raw) =>
-    `${lead(show.check && dice.check(p), show.damage && rolled(p.dice, p.diceRoll))}${featureTexts(content.features, raw.feature)?.fail(p.damage) ?? ""}`,
-  "feature.gold": ({ gold, total, dice: d, diceRoll }, show, raw) =>
-    `${lead(show.treasure && rolled(d, diceRoll))}${featureTexts(content.features, raw.feature)?.loot?.gold(gold, total) ?? ""}`,
-  "feature.item": ({ item }, _show, raw) => featureTexts(content.features, raw.feature)?.loot?.item(item) ?? "",
-  "feature.mana": ({ mp, dice: d, diceRoll }, show, raw) =>
-    `${lead(show.healing && rolled(d, diceRoll))}${featureTexts(content.features, raw.feature)?.mana?.gained(mp) ?? ""}`,
-  "feature.xp": ({ xp }, _show, raw) => featureTexts(content.features, raw.feature)?.xp?.gained(xp) ?? "",
-  "feature.manaFull": (_p, _show, raw) => featureTexts(content.features, raw.feature)?.mana?.full ?? "",
+  "feature.success": (p, show, { feature }) => `${lead(show.check && dice.check(p))}${feature?.success ?? ""}`,
+  "feature.fail": (p, show, { feature }) => `${lead(show.check && dice.check(p))}${feature?.fail(0) ?? ""}`,
+  "feature.hurt": (p, show, { feature }) =>
+    `${lead(show.check && dice.check(p), show.damage && rolled(p.dice, p.diceRoll))}${feature?.fail(p.damage) ?? ""}`,
+  "feature.gold": ({ gold, total, dice: d, diceRoll }, show, { feature }) =>
+    `${lead(show.treasure && rolled(d, diceRoll))}${feature?.loot?.gold(gold, total) ?? ""}`,
+  "feature.item": ({ item }, _show, { feature }) => feature?.loot?.item(item) ?? "",
+  "feature.mana": ({ mp, dice: d, diceRoll }, show, { feature }) =>
+    `${lead(show.healing && rolled(d, diceRoll))}${feature?.mana?.gained(mp) ?? ""}`,
+  "feature.xp": ({ xp }, _show, { feature }) => feature?.xp?.gained(xp) ?? "",
+  "feature.manaFull": (_p, _show, { feature }) => feature?.mana?.full ?? "",
 
   "battle.initiative": (p, show) => (show.initiative ? mark(dice.initiative(p)) : ""),
   "battle.order": ({ names }) => `Turn order: ${names}.`,
@@ -151,7 +131,6 @@ export const messages: MessageTexts = {
   "log.victory": ({ hero, enemy, xp, gold }) => `${hero} defeated ${enemy} (+${xp} XP, +${gold} gold)`,
   "log.defeat": ({ hero, enemy, gold }) => `${hero} was defeated by ${enemy}${gold ? ` (-${gold} gold)` : ""}`,
 
-  "camp.made": () => "You set up camp. The fire crackles in the void.",
   "camp.broken": ({ turns }) => `You pack up your camp after ${turns} rest${turns === 1 ? "" : "s"} and move on.`,
   "rest.start": ({ turn }) => `Rest #${turn}: you close your eyes...`,
   "rest.watch": (p, show) => (show.watch ? mark(dice.watch(p)) : ""),

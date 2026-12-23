@@ -1,8 +1,10 @@
+import { STORAGE_KEYS } from "../game";
+
 /** Sent to a downloaded version so it takes over now. pwa/sw.js waits for this same text. */
 export const ACTIVATE_MESSAGE = "activate";
 
 /** Left before the reload, so the new version can say it is new. */
-export const UPDATED_KEY = "terminal-void:updated";
+export const UPDATED_KEY = STORAGE_KEYS.updated;
 
 /** How often a game left open looks for a new version. It also looks every time the player comes back to it. */
 export const CHECK_INTERVAL_MS = 10 * 60 * 1000;

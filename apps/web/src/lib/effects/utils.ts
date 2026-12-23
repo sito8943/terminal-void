@@ -1,12 +1,13 @@
 import { entryOf, type Message, type Name, type Ref } from "@terminal-void/engine";
 import type { HistoryEntry } from "../session";
-import { ARRIVAL_KEYS, MAX_SOUNDS, MINOR_SOUNDS, SPELL_ELEMENTS } from "./constants";
+import { LOOK } from "../game";
+import { ARRIVAL_KEYS, MAX_SOUNDS, MINOR_SOUNDS } from "./constants";
 import type { Element, GameEffect, SoundKey } from "./types";
 
 const isEnemy = (name: Name): name is Ref => typeof name !== "string" && name.ref === "enemy";
 
 const elementOf = (spell: Name): Element | undefined =>
-  typeof spell === "string" ? undefined : entryOf<Element>(SPELL_ELEMENTS, spell.id);
+  typeof spell === "string" ? undefined : entryOf<Element>(LOOK.spellElements, spell.id);
 
 /** An attack that lands: on an enemy it flashes, on the hero the screen shakes. */
 const strike = (target: Name, damage: number, sound: SoundKey, critical = false, element?: Element): GameEffect =>

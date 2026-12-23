@@ -8,7 +8,8 @@ TypeScript port and continuation of the Python midterm
 
 ```
 packages/engine   pure rules (no I/O, no content) — step(game, state, action, rng) → { state, messages }
-games/terminal-void  the game as data: monsters, spells, map, numbers
+games/terminal-void  the game as data (monsters, spells, map, numbers) and its look (texts, colors, pictures, font, icons)
+packages/look     types of a game's look
 apps/web          React + Vite, terminal-style UI (also wrapped for Android)
 apps/server       online mode (placeholder, later)
 ```

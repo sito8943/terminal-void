@@ -3,8 +3,8 @@
 Each folder here is one game: plain data that the engine receives as `GameData`. The engine has the rules; a game says what
 exists and combines the building blocks below. A new skill, spell, item or room feature doesn't touch the engine.
 
-Ids are up to you. Their names and descriptions go in the language files of the app that plays the game
-(`apps/web/src/lang`).
+Ids are up to you. Their names, descriptions and pictures go in the game's `src/look/`
+(see [How a game looks and sounds](#how-a-game-looks-and-sounds)).
 
 ## Skills
 
@@ -70,7 +70,7 @@ A row of `features`, placed in a room with `feature`. `check` is an id of `check
 chest: { check: "force", retry: true, hurt: { sides: 4 }, rewards: [{ do: "loot", item: "potion", itemFrom: 11, gold: dice(5, 6, 10) }] },
 ```
 
-The language files need the words of every feature (`content.features`): TypeScript says which ones are missing.
+The game's texts need the words of every feature (`content.features`): TypeScript says which ones are missing.
 
 ## Enemies that call others
 
@@ -81,3 +81,61 @@ wight: { /* … */ boss: true, summons: { below: 0.5, enemies: ["skeleton", "ske
 ```
 
 `boss: true` is apart: beating it ends the story and gives the class's legendary weapon.
+
+## How a game looks and sounds
+
+Everything a player sees or hears that belongs to one game is in its `src/look/`, exported as `@terminal-void/game/look`
+(a `GameLook`, see `packages/look`). The app has the texts, sounds and layout every game shares. The rules never load the look.
+
+### Where the files go
+
+| File | What goes there |
+|---|---|
+| `src/look/app.ts` | Id, names, description, colors, font, icons. No asset imports: the app builds the page from it |
+| `src/look/texts/<lang>/content.ts` | Names and descriptions of everything in the game's data |
+| `src/look/texts/<lang>/story.ts` | Engine messages that tell this game's story |
+| `src/look/texts/<lang>/words.ts` | App texts that name this world |
+| `src/look/pictures.ts`, `src/look/assets/` | Area backgrounds and monsters (WebP) |
+| `src/look/elements.ts` | The element of each spell |
+| `src/look/credits.ts` | Extra lines of the Credits screen |
+| `src/look/index.ts` | `LOOK`: puts it all together |
+| `public/` | Font (with its license) and icons, served as they are |
+
+### Name, colors, font and icons
+
+```ts
+export const APP: AppLook = {
+  id: "terminal-void", // saves and offline cache: never change it once people play
+  name: "Terminal Void", shortName: "Terminal Void", description: "A text RPG inside a dead computer. Works without internet.",
+  colors: { bg: "#0b0f0c", fg: "#b6f5c0", dim: "#789c80", accent: "#5dff7a", good: "#5dff7a", bad: "#ff5d6c", warn: "#ffd65d", story: "#8fd3ff", dice: "#c4a7e7" },
+  font: { family: "Departure Mono", file: "fonts/DepartureMono-Regular.woff2" }, // .woff2, inside public/
+  icons: { page: { src: "icons/icon-192.png", type: "image/png" }, app: [{ src: "icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" }] },
+};
+```
+
+### Texts
+
+A game offers the languages it has texts for, among the ones the app knows (`en`, `es`). `defaultLang` must be one of them.
+With only one, Settings hides the language option. A missing name, room or line doesn't compile.
+
+```ts
+// content.ts
+enemies: { orc: "Orc" /* … */ },
+summons: { wight: ({ enemy, enemies }) => `${enemy} raises the dead: ${enemies}!` }, // one per enemy that `summons`
+// story.ts
+"boss.appears": ({ enemy }) => `The ${enemy} rises!`,
+// words.ts
+ui: { titles: { title: "Welcome to the Terminal Void" }, /* … */ },
+```
+
+### Pictures, elements, sounds and credits
+
+| Part | Example | Notes |
+|---|---|---|
+| Area | `boot_sector: { src: bootSector, focus: "68% 50%" }` | `focus` is a CSS `object-position`: what stays in view on a phone |
+| Enemy | `slime: { src: slime, height: 0.55 }` | `height` next to the tallest one (1) |
+| Element | `firebolt: "fire"` | `fire`, `cold`, `force` or `dark`: the spell's sound and color |
+| Sound | `sounds: { hit: [{ frequency: 190, durationMs: 25, gain: 0.12, waveform: "square", delayMs: 0, releaseMs: 60 }] }` | Optional. Replaces a standard sound, on the same volume |
+| Credits | `credits: [SRD_ATTRIBUTION]` | Same text in every language |
+
+Don't use Tailwind classes here: Tailwind doesn't read this folder.

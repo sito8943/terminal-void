@@ -1,0 +1,59 @@
+// The parts of the page that come from the game. Pure text: no files, no Node.
+
+import type { AppLook } from "@terminal-void/look";
+import { HEAD_MARK, MANIFEST_FILE, MONO_FALLBACK } from "./constants";
+
+const attribute = (text: string): string =>
+  text.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+
+/** Relative, so the build works from any address. */
+const address = (file: string): string => `./${file}`;
+
+/** The game's font and color tokens. Unlayered, so they win over the neutral ones of Tailwind's theme (global.css). */
+export function themeCss({ colors, font }: AppLook): string {
+  const family = JSON.stringify(font.family);
+  const tokens = Object.entries(colors).map(([name, value]) => `--color-${name}:${value};`);
+  return [
+    // block = never paint the fallback; the font is preloaded.
+    `@font-face{font-family:${family};src:url(${JSON.stringify(address(font.file))}) format("woff2");font-weight:400;font-style:normal;font-display:block}`,
+    `:root{${tokens.join("")}--font-mono:${family}, ${MONO_FALLBACK}}`,
+  ].join("\n");
+}
+
+export function headHtml(app: AppLook): string {
+  const { page } = app.icons;
+  return [
+    `<link rel="preload" href="${attribute(address(app.font.file))}" as="font" type="font/woff2" crossorigin />`,
+    `<meta name="theme-color" content="${attribute(app.colors.bg)}" />`,
+    `<meta name="description" content="${attribute(app.description)}" />`,
+    `<link rel="manifest" href="${address(MANIFEST_FILE)}" />`,
+    `<link rel="icon" type="${attribute(page.type)}" href="${attribute(address(page.src))}" />`,
+    `<link rel="apple-touch-icon" href="${attribute(address(page.src))}" />`,
+    `<title>${attribute(app.name)}</title>`,
+    `<style>\n${themeCss(app)}\n</style>`,
+  ].join("\n    ");
+}
+
+export function fillHtml(html: string, app: AppLook): string {
+  if (!html.includes(HEAD_MARK)) throw new Error(`index.html needs ${HEAD_MARK}`);
+  // A function, so a "$" in the game's texts stays as it is.
+  return html.replace(HEAD_MARK, () => headHtml(app));
+}
+
+/** What "install app" reads. No `id`: adding one would make browsers treat an installed game as another app. */
+export const manifestOf = ({ name, shortName, description, colors, icons }: AppLook) => ({
+  name,
+  short_name: shortName,
+  description,
+  start_url: "./",
+  scope: "./",
+  display: "standalone",
+  background_color: colors.bg,
+  theme_color: colors.bg,
+  icons: icons.app,
+});
+
+export const manifestText = (app: AppLook): string => `${JSON.stringify(manifestOf(app), null, 2)}\n`;
+
+/** Old caches are found by it: each game needs its own, and it must not change between versions. */
+export const cachePrefix = (id: string): string => `${id}-`;

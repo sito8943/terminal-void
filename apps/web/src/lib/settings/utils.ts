@@ -1,4 +1,4 @@
-import { LOCALES, type LangCode } from "../../lang";
+import { LANGS, type LangCode } from "../../lang";
 import { BATTLE_LOGS, DEFAULT_SETTINGS, DICE_CATEGORIES, TEXT_SPEEDS } from "./constants";
 import type { DiceVisibility, Settings, TextSpeed } from "./types";
 
@@ -7,8 +7,11 @@ const isRecord = (value: unknown): value is Record<string, unknown> => typeof va
 const isKeyOf = <K extends string>(table: Record<K, unknown>, value: unknown): value is K =>
   typeof value === "string" && Object.hasOwn(table, value);
 
-/** Validates stored settings: unknown or missing values fall back to the defaults. */
-export function parseSettings(text: string | null | undefined): Settings {
+/**
+ * Validates stored settings: unknown or missing values fall back to the defaults. A language the game doesn't offer is
+ * dropped, so the browser's (or the game's default) is used.
+ */
+export function parseSettings(text: string | null | undefined, offered: readonly LangCode[] = LANGS): Settings {
   let data: unknown;
   try {
     data = text ? JSON.parse(text) : null;
@@ -25,7 +28,7 @@ export function parseSettings(text: string | null | undefined): Settings {
   }
   return {
     dice,
-    lang: isKeyOf<LangCode>(LOCALES, stored.lang) ? stored.lang : DEFAULT_SETTINGS.lang,
+    lang: offered.find((lang) => lang === stored.lang) ?? DEFAULT_SETTINGS.lang,
     textSpeed: isKeyOf<TextSpeed>(TEXT_SPEEDS, stored.textSpeed) ? stored.textSpeed : DEFAULT_SETTINGS.textSpeed,
     battleLog: BATTLE_LOGS.find((value) => value === stored.battleLog) ?? DEFAULT_SETTINGS.battleLog,
     effects: typeof stored.effects === "boolean" ? stored.effects : DEFAULT_SETTINGS.effects,

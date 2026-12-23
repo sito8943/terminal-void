@@ -1,6 +1,5 @@
-import type { Locale } from "../types";
-import { content } from "./content";
+import type { GenericLocale } from "../types";
 import { messages } from "./messages";
 import { feedback, ui } from "./ui";
 
-export const es: Locale = { ui, feedback, messages, content };
+export const es: GenericLocale = { ui, feedback, messages };

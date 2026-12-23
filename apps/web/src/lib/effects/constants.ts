@@ -1,20 +1,6 @@
 import type { MessageKey } from "@terminal-void/engine";
-import type { SpellKey } from "@terminal-void/game";
-import type { SoundEventMap, ToneDefinition } from "sito-sound-provider";
-import type { Element, SoundKey } from "./types";
-
-export const SPELL_ELEMENTS: Record<SpellKey, Element> = {
-  firebolt: "fire",
-  burning_hands: "fire",
-  scorching_ray: "fire",
-  fireball: "fire",
-  cone_of_cold: "cold",
-  magic_missile: "force",
-  shield: "force",
-  sleep: "force",
-  vampiric_touch: "dark",
-  blight: "dark",
-};
+import type { ToneDefinition } from "sito-sound-provider";
+import type { Element, SoundKey, ToneSound } from "./types";
 
 /** Lines that bring enemies in: their pictures appear when one of these is typed. */
 export const ARRIVAL_KEYS: ReadonlySet<MessageKey> = new Set<MessageKey>([
@@ -45,12 +31,12 @@ export const MINOR_SOUNDS: ReadonlySet<SoundKey> = new Set<SoundKey>(["step", "a
 const note = (frequency: number, durationMs: number, gain: number, waveform: OscillatorType, delayMs = 0, releaseMs = 60): ToneDefinition => ({
   frequency, durationMs, gain, waveform, delayMs, releaseMs,
 });
-const sound = (...tones: ToneDefinition[]) => ({ type: "tone" as const, channelId: "sfx", tones });
+const sound = (...tones: ToneDefinition[]): ToneSound => ({ type: "tone", channelId: "sfx", tones });
 /** Typing and menus play all the time: very quiet, and with their own volume. */
-const uiSound = (...tones: ToneDefinition[]) => ({ type: "tone" as const, channelId: "ui", tones });
+const uiSound = (...tones: ToneDefinition[]): ToneSound => ({ type: "tone", channelId: "ui", tones });
 
-/** Every sound is made of notes: no audio files to download. */
-export const SOUNDS: SoundEventMap<SoundKey> = {
+/** The sounds of any game; a game can replace some (see sounds.ts). Made of notes: no audio files to download. */
+export const STANDARD_SOUNDS: Record<SoundKey, ToneSound> = {
   hit: sound(note(190, 25, 0.12, "square"), note(95, 40, 0.14, "triangle", 20)),
   crit: sound(note(240, 25, 0.14, "square"), note(120, 60, 0.16, "sawtooth", 25), note(55, 140, 0.22, "triangle", 50, 160)),
   miss: sound(note(720, 18, 0.03, "sine"), note(540, 18, 0.03, "sine", 28), note(380, 22, 0.025, "sine", 56)),

@@ -1,8 +1,7 @@
-import type { FeedbackTexts, UiTexts } from "../types";
+import type { GenericFeedbackTexts, GenericUiTexts } from "../types";
 
-export const ui: UiTexts = {
+export const ui: GenericUiTexts = {
   titles: {
-    title: "Bienvenido al Vacío de la Terminal",
     confirmNew: "Nueva partida",
     name: "Crea tu personaje",
     class: "Elige tu clase",
@@ -56,8 +55,6 @@ export const ui: UiTexts = {
     textSpeed: (speed) => `Velocidad: ${{ slow: "lenta", normal: "normal", fast: "rápida", instant: "al instante" }[speed]}`,
     speeds: { slow: "Lenta", normal: "Normal", fast: "Rápida", instant: "Al instante" },
     firstSpeed: {
-      title: "¿A qué velocidad habla el vacío?",
-      sample: (speed) => `Un cursor parpadea en la oscuridad. Algo te responde, letra a letra. (${speed})`,
       hint: "Elige una velocidad para probarla. Puedes cambiarla luego en Ajustes.",
       go: "Continuar",
     },
@@ -73,26 +70,22 @@ export const ui: UiTexts = {
     hideAll: "Ocultar todos",
     kinds: {
       explore: "Exploración", initiative: "Iniciativa", attack: "Ataque", damage: "Daño", healing: "Curación", watch: "Guardia",
-      flee: "Huida", treasure: "Tesoro", check: "Pruebas",
+      flee: "Huida", treasure: "Tesoro",
     },
     diceKind: (kind, shown) => `${kind}: ${shown ? "visible" : "oculto"}`,
   },
   update: {
     title: "Actualización del sistema",
-    story: ["Mientras jugabas, alguien reconstruyó el vacío.", "La versión nueva ya está en tu dispositivo."],
     now: "Actualizar ahora",
     nowDetail: (hero) => (hero ? `Antes se guarda la partida de ${hero}` : "Es solo un momento"),
     later: "Más tarde",
     laterDetail: "Se instala sola cuando cierres el juego y lo vuelvas a abrir",
-    steps: (hero) => [...(hero ? [`Guardando a ${hero}... OK`] : []), "Deteniendo procesos viejos... OK", "Despertando a los demonios... OK", "Reiniciando el vacío..."],
     failed: "No se pudo guardar tu partida, así que no se actualizó nada.",
   },
-  terminal: { exit: "Salir", goodbye: "Tu partida queda guardada. Nos vemos en el vacío." },
+  terminal: { exit: "Salir" },
   lines: {
     willBeLost: (name, level) => `Se perderá ${name} (nivel ${level}).`,
     areYouSure: "¿Seguro?",
-    nameStory: ["Un nuevo héroe entra en el vacío de la terminal...", "¿Cómo te llamas?"],
-    classStory: ["Cada héroe recorre un camino distinto...", "Elige bien: tu clase define cómo creces."],
     bagEmpty: "Tu bolsa está vacía.",
     equip: (weapon) => `Equipar ${weapon}`,
     equipNow: "¿La equipas ahora?",
@@ -109,10 +102,8 @@ export const ui: UiTexts = {
     fightOrSneak: "No te han visto. ¿Qué haces?",
     fightDetail: "Ganas XP y oro. Los sorprendes: tiran iniciativa con desventaja",
     sneakDetail: (percent) => `${percent}% de éxito. Sin XP ni oro; si fallas, tiras iniciativa con desventaja`,
-    bossNear: "Una voz fría susurra tras la próxima puerta. Algo poderoso espera ahí: prepárate antes de entrar.",
     usesLeft: (skill, left) => `${skill} (quedan ${left})`,
     usePotion: (potion) => `Usar ${potion}`,
-    reactionsDetail: "El Escudo aparece solo cuando evita un golpe, por 2 PM",
     areaLevels: (area, from, to) => `${area}: niveles ${from}–${to}`,
     list: (names) => [names.slice(0, -1).join(", "), names.at(-1)].filter(Boolean).join(" y "),
   },
@@ -170,8 +161,7 @@ export const ui: UiTexts = {
   },
 };
 
-export const feedback: FeedbackTexts = {
-  updated: () => "El vacío ha sido reconstruido. Estás en la versión nueva.",
+export const feedback: GenericFeedbackTexts = {
   loaded: ({ name }) => `Partida cargada: tu personaje es ${name}`,
   corruptSave: ({ backedUp }) =>
     backedUp

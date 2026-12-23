@@ -2,9 +2,9 @@ import {
   armorClass, diceAverage, entryOf, formatDice, nameOf,
   type Action, type BattlePhase, type Character, type Enemy, type GameState, type Message, type ShopOffer, type Weapon,
 } from "@terminal-void/engine";
-import { ITEMS } from "@terminal-void/game";
 import { featureTexts, resolveName, type Locale } from "../lang";
 import { canUseItem, checkChance, dataOf, featureHere, featureHurtMax, isCaster, maxHp, maxMp, spellDice } from "../lib/engine";
+import { GAME } from "../lib/game";
 import { SCREENS, type Screen } from "../lib/screens";
 import type { Foe, Option, ScreenView } from "./types";
 
@@ -104,7 +104,7 @@ export const lastFight = (log: readonly Message[]): readonly Message[] =>
 /** The kinds of potion the hero can drink now: with something to restore, and with the bonus action left. */
 export function potionIds(c: Character, { budget }: BattlePhase): string[] {
   if (!budget.bonus) return [];
-  const known = c.inventory.filter((i) => canUseItem(c, i)).map((i) => i.id).filter((id) => entryOf<unknown>(ITEMS, id) !== undefined);
+  const known = c.inventory.filter((i) => canUseItem(c, i)).map((i) => i.id).filter((id) => entryOf<unknown>(GAME.items, id) !== undefined);
   return [...new Set(known)];
 }
 

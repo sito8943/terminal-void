@@ -1,4 +1,4 @@
-import { LANG_NAMES, LOCALES, type LangCode, type Locale } from "../lang";
+import { LANG_NAMES, LANGS, LOCALES, type LangCode, type Locale } from "../lang";
 import { SCREENS } from "../lib/screens";
 import { BATTLE_LOGS, DICE_CATEGORIES, nextOf, nextVolume, TEXT_SPEEDS, VOLUME_STEPS, type Preferences, type SettingChange, type TextSpeed, type VolumeChannel } from "../lib/settings";
 import type { Effect, Option, ScreenView } from "./types";
@@ -6,10 +6,10 @@ import { backOption } from "./utils";
 
 const set = (change: SettingChange): Effect => ({ kind: "setting", change });
 
-/** Each option shows its value; picking it goes to the next one. */
-export function settingsView(t: Locale, p: Preferences): ScreenView {
+/** Each option shows its value; picking it goes to the next one. `langs`: the ones the game offers. */
+export function settingsView(t: Locale, p: Preferences, langs: readonly LangCode[] = LANGS): ScreenView {
   const texts = t.ui.settings;
-  const nextLang = nextOf(Object.keys(LOCALES) as LangCode[], p.lang);
+  const nextLang = nextOf(langs, p.lang);
   const shown = DICE_CATEGORIES.filter((c) => p.dice[c]).length;
   const volume = (channel: VolumeChannel, label: string): Option => ({
     label,
@@ -22,7 +22,9 @@ export function settingsView(t: Locale, p: Preferences): ScreenView {
     cursorKey: SCREENS.settings,
     options: [
       // In the other language: whoever needs this option may not read this one.
-      { label: texts.language(LANG_NAMES[p.lang]), detail: LOCALES[nextLang].ui.settings.switchHere, effect: set({ key: "lang", value: nextLang }) },
+      ...(langs.length > 1
+        ? [{ label: texts.language(LANG_NAMES[p.lang]), detail: LOCALES[nextLang].ui.settings.switchHere, effect: set({ key: "lang", value: nextLang }) }]
+        : []),
       {
         label: texts.textSpeed(p.reducedMotion ? "instant" : p.textSpeed),
         ...(p.reducedMotion && { detail: texts.lessMotion }),

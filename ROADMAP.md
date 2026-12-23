@@ -42,8 +42,8 @@ Last update: 2026-12-23.
 | 7.5 | Text speed asked the first time; the log shows every fight or only the last one | ✅ Done |
 | E1 | Engine: the game is a pack of data, in its own folder | ✅ Done |
 | E2 | Engine: skills, spells, items, room features and bosses made of building blocks | ✅ Done |
-| E3 | Engine: name, texts, colors, pictures and sounds come from the pack | Next |
-| E4 | Engine: a tiny second game as proof, a pack checker and a guide | Later |
+| E3 | Engine: name, texts, colors, pictures and sounds come from the pack | ✅ Done |
+| E4 | Engine: a tiny second game as proof, a pack checker and a guide | Next |
 | 8 | Remove classes: pick a skill on each level up | Later |
 | 9 | Online: meet other players in the same place | Later |
 | 10 | Android app (the PWA from 6.3 can already be installed) | Later |
@@ -310,12 +310,13 @@ features and summoning are building blocks, listed in [games/README.md](games/RE
 
 **Web**
 
-- One view builder per screen in `views/`; all texts in `lang/en` and `lang/es`.
+- One view builder per screen in `views/`. Texts every game shares are in `lang/en` and `lang/es`; the ones of this game are in
+  `games/terminal-void/src/look/texts`, and `lang/join.ts` puts them together. `lib/game` is the only place that imports the game.
 - Battle menus go move → which one → which enemy, and skip steps with nothing to choose. Spells with several `hits` ask for each one (`aimed`). The state (`BattleMenu`) lives in
   the session. Whole typed commands ("attack goblin 2") work through `ScreenView.shortcuts`.
 - `lib/session` turns what the player types or taps into the next state and history lines. `GameProvider` and the terminal version
   (`src/cli`, started by `play.mjs`) both use it, so they are the same game.
-- Area pictures: `assets/backgrounds`, one per area, chosen in `components/AreaBackground/constants.ts`. The text column darkens the
+- Area pictures: `games/terminal-void/src/look/assets/backgrounds`, one per area, chosen in `look/pictures.ts`. The text column darkens the
   picture (`bg-bg/80`); check the contrast of `dim` text again after changing a picture or that value.
 - Typed commands ignore capitals and accents, and in Spanish the "a" ("atacar goblin").
 - Touch screens (`pointer-coarse:`): options are buttons in two columns, and `CommandPrompt` only shows to ask for a name, so the
@@ -328,10 +329,11 @@ features and summoning are building blocks, listed in [games/README.md](games/RE
   dice, screen effects) and the sound provider (on or off, and the `sfx` and `ui` volumes). A new setting needs a default, a check in
   `parseSettings` and its texts. The device's "reduce motion" always wins. The terminal version has no settings screen, only `--lang`.
 
-- Monster pictures: `assets/monsters`, one per enemy, trimmed to the figure and up to 320 px high (WebP). `components/EnemyScene` draws
-  `ScreenView.foes`, with their name, HP and AC (the terminal version writes them instead); how tall each one is next to the others is in its `constants.ts`. A new enemy without a picture fails the type check.
+- Monster pictures: `games/terminal-void/src/look/assets/monsters`, one per enemy, trimmed to the figure and up to 320 px high (WebP). `components/EnemyScene` draws
+  `ScreenView.foes`, with their name, HP and AC (the terminal version writes them instead); how tall each one is next to the others is in the game's `look/pictures.ts`. A new enemy without a picture fails the type check.
   The full-size originals are only on the author's computer (`art/`, not in git).
-- PWA: `pwa/build.mjs` runs after `vite build` and writes `sw.js` from `pwa/sw.js`, with every file of the build to keep on the
+- PWA: a Vite plugin (`apps/web/pwa`) writes the page's title, icons, colors and font, and `manifest.webmanifest`, from the game's
+  `look/app.ts`. At the end of the build it writes `sw.js` from `pwa/sw.js`, with every file of the build to keep on the
   device. A new version downloads in the background. `UpdateDialog` offers it outside fights (`canInterrupt`),
   saves the game and reloads; after "Later" it takes over when every window is closed. The logic is in `lib/pwa/createAppUpdates.ts`. It is off in `pnpm dev`.
 - Sounds and effects: `lib/effects` maps message keys to a sound and a scene (`effectOf`); a new message without an entry plays nothing.

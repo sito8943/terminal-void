@@ -1,6 +1,7 @@
 import type { AudioChannelDefinition } from "sito-sound-provider";
+import { STORAGE_KEYS } from "../../lib/game";
 
-export const STORAGE_PREFIX = "terminal-void";
+export const STORAGE_PREFIX = STORAGE_KEYS.sound;
 
 /** No music yet. */
 export const CHANNELS: AudioChannelDefinition[] = [
