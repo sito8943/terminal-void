@@ -56,7 +56,7 @@ export const ui: GenericUiTexts = {
     textSpeed: (speed) => `Text speed: ${speed}`,
     speeds: { slow: "Slow", normal: "Normal", fast: "Fast", instant: "Instant" },
     firstSpeed: {
-      hint: "Pick a speed. You can change it later in Settings.",
+      hint: "Move through the speeds to try them. You can change it later in Settings.",
     },
     battleLog: (fights) => `Battle log: ${fights === "all" ? "all" : "last fight"}`,
     battleLogDetail: "Which fights you see in Log",
