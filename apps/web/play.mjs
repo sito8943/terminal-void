@@ -43,15 +43,19 @@ try {
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, JSON.stringify(state));
     console.log(result.output);
+    return result.exit;
   };
   run(positionals);
   if (positionals.length === 0 && process.stdin.isTTY) {
     const input = createInterface({ input: process.stdin, output: process.stdout, prompt: "\n> " });
     input.prompt();
     for await (const line of input) {
-      run([line]);
+      if (run([line])) break;
       input.prompt();
     }
+    // Otherwise the open keyboard input keeps the program running.
+    input.close();
+    process.stdin.destroy();
   }
 } catch (error) {
   console.error(error.message);

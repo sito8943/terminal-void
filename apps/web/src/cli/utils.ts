@@ -1,10 +1,14 @@
+import type { Locale } from "../lang";
 import type { ScreenView } from "../views";
+import { EXIT_COMMANDS } from "./constants";
 import type { PlayState } from "./types";
 
-/** The screen as plain text, with its options numbered like in the web. */
-export function screenText({ title, lines, question, options }: ScreenView): string {
+export const isExit = (command: string): boolean => EXIT_COMMANDS.includes(command.trim().toLowerCase());
+
+/** The screen as plain text, with its options numbered like in the web, plus the way out. */
+export function screenText(t: Locale, { title, lines, question, options }: ScreenView): string {
   const list = options.map((o, i) => `  ${i + 1}. ${o.label}${o.detail ? `  — ${o.detail}` : ""}`);
-  return [`\n[ ${title} ]`, ...lines, ...(question ? [question] : []), ...list].join("\n");
+  return [`\n[ ${title} ]`, ...lines, ...(question ? [question] : []), ...list, `  0. ${t.ui.terminal.exit}`].join("\n");
 }
 
 /** Reads a kept game; null if it isn't one. */

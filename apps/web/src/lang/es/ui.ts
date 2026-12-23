@@ -49,6 +49,7 @@ export const ui: UiTexts = {
     force: "Forzar el cofre",
     decipher: "Descifrar la inscripción",
   },
+  terminal: { exit: "Salir", goodbye: "Tu partida queda guardada. Nos vemos en el vacío." },
   lines: {
     willBeLost: (name, level) => `Se perderá ${name} (nivel ${level}).`,
     areYouSure: "¿Seguro?",
