@@ -1,5 +1,6 @@
 import { column } from "../format";
 import type { GenericFeedbackTexts, GenericUiTexts } from "../types";
+import { help } from "./help";
 
 export const ui: GenericUiTexts = {
   titles: {
@@ -20,8 +21,10 @@ export const ui: GenericUiTexts = {
     credits: "Créditos",
     settings: "Ajustes",
     diceDetails: "Detalles de los dados",
+    help: "Cómo se juega",
   },
   options: {
+    help: "Cómo se juega",
     continueGame: "Continuar partida",
     startGame: "Empezar partida",
     newGame: "Nueva partida",
@@ -83,6 +86,7 @@ export const ui: GenericUiTexts = {
     laterDetail: "Se instala sola cuando cierres el juego y lo vuelvas a abrir",
     failed: "No se pudo guardar tu partida, así que no se actualizó nada.",
   },
+  help,
   terminal: { exit: "Salir" },
   lines: {
     willBeLost: (name, level) => `Se perderá ${name} (nivel ${level}).`,

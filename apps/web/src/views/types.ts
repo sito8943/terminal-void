@@ -1,4 +1,5 @@
 import type { Action, Enemy, Tone } from "@terminal-void/engine";
+import type { HelpTopic } from "../lang";
 import type { Screen } from "../lib/screens";
 import type { SettingChange, TextSpeed } from "../lib/settings";
 
@@ -14,6 +15,8 @@ export type BattleMenu =
 
 /** What an option does. Buttons, typed numbers and typed commands all resolve to one of these. */
 export type Effect =
+  /** "How to play": the list of topics, or one of them. */
+  | { kind: "help"; from: Screen; topic?: HelpTopic }
   | { kind: "go"; screen: Screen }
   /** `then`: screen to go to if the action worked. */
   | { kind: "action"; action: Action; then?: Screen }
@@ -24,6 +27,13 @@ export type Effect =
   | { kind: "newGame" }
   | { kind: "save" }
   | { kind: "setting"; change: SettingChange; then?: Screen };
+
+/** Where the player is in "How to play". */
+export interface HelpPlace {
+  /** Where Back returns to. */
+  from: Screen;
+  topic?: HelpTopic;
+}
 
 export interface Option {
   label: string;
@@ -63,6 +73,8 @@ export interface ScreenView {
   startAt?: number;
   /** Long lists to look things up: shown at once, not typed. */
   instant?: boolean;
+  /** Text to read: the panel starts at its first line, even if that leaves the options below. */
+  fromTop?: boolean;
   /** Address of a picture of who the screen is about. The terminal version shows none. */
   portrait?: string;
   /** Who the hero is facing, fallen ones included. The web draws them; the terminal version writes them (`foeLine`). */

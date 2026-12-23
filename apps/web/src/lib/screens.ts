@@ -16,6 +16,7 @@ export const SCREENS = {
   bought: "bought",
   log: "log",
   credits: "credits",
+  help: "help",
   /** Asked once, the first time the game is opened. */
   textSpeed: "textSpeed",
   settings: "settings",

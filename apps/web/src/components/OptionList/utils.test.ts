@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createCharacter } from "../../lib/engine";
 import { LOCALES } from "../../lang";
 import { shopView } from "../../views/shopView";
-import { labelParts } from "./utils";
+import { isWide, labelParts } from "./utils";
 
 describe("labelParts", () => {
   it("splits columns, not words", () => {
@@ -14,4 +14,10 @@ describe("labelParts", () => {
     const offers = shopView(LOCALES[lang], createCharacter("Ada", "mage")).options.slice(0, -1);
     expect(offers.map((o) => labelParts(o.label).length)).toEqual(offers.map(() => 3));
   });
+});
+
+it("options with a detail or a long label take the whole width", () => {
+  expect(isWide({ label: "Attack" })).toBe(false);
+  expect(isWide({ label: "Attack", detail: "x" })).toBe(true);
+  expect(isWide({ label: "Warrior  HP 12   Armor 17  Sword · 1d8 (1–8)" })).toBe(true);
 });

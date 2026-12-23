@@ -1,6 +1,10 @@
+import type { HelpTopic } from "../lang";
 import type { BattleMenu } from "./types";
 
 /** Each face of the d20 watch roll is 5%. */
 export const WATCH_DIE_PERCENT = 5;
 
 export const BATTLE_ROOT: BattleMenu = { kind: "root" };
+
+/** The topics of "How to play", in order. */
+export const HELP_TOPICS: readonly HelpTopic[] = ["dice", "attack", "hp", "turn", "advantage", "magic", "camp", "levels"];

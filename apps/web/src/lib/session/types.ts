@@ -1,6 +1,6 @@
 import type { GameState, Message, Rng, Tone } from "@terminal-void/engine";
 import type { FeedbackKey, FeedbackParams, Locale } from "../../lang";
-import type { BattleMenu } from "../../views";
+import type { BattleMenu, HelpPlace } from "../../views";
 import type { Screen } from "../screens";
 import type { DiceVisibility, Preferences, SettingChange } from "../settings";
 
@@ -22,6 +22,8 @@ export interface Session {
   draftName: string;
   /** Race picked on its screen, until a class is chosen. */
   draftRace?: string;
+  /** The topic of "How to play" and where it was opened from. */
+  help?: HelpPlace;
 }
 
 /** What a session needs from outside to run a command. */
