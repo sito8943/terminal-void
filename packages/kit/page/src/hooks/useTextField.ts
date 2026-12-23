@@ -16,7 +16,7 @@ export function useTextField({ path, values }: TextRow, lang: string) {
   const send = async (text: string, was: TextValue | null) => {
     const value = fromField(text, isList);
     if (isSame(value, was) || (was === null && value.length === 0)) return changeDraft(key, () => undefined);
-    const result = await save({ file: textsFile(lang), path, value, was, label: [id, label].filter(Boolean).join(", ") });
+    const result = await save({ edits: [{ file: textsFile(lang), path, value, was }], label: [id, label].filter(Boolean).join(", ") });
     if (result.ok) {
       // Written on while it was being saved: that is a new change.
       changeDraft(key, (now) => (now && now.text !== text ? { text: now.text, was: value } : undefined));

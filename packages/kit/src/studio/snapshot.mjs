@@ -54,10 +54,28 @@ export function snapshotOf({ data, look, problems }, fallbackName) {
   };
 }
 
-/** What the page can edit: every text, and how the menus look (`null` if look.json can't be read). */
-export function editingOf({ look, texts, wanted, blanksAt, icons, keepText, campOptions }) {
+const idsOf = (table) => (isRecord(table) ? Object.keys(table) : []);
+
+/** The rooms as their file has them, and what can go in one. `null` if they can't be read. `places`: where each one was put. */
+function mapOf({ rooms, scenarios, areas, features, enemies, game }, places) {
+  if (!isRecord(rooms) || !isRecord(scenarios) || !isRecord(game)) return null;
+  return {
+    rooms,
+    scenarios,
+    areas: idsOf(areas),
+    features: idsOf(features),
+    bosses: idsOf(enemies).filter((id) => enemies[id]?.boss === true),
+    startRoom: game.startRoom ?? null,
+    places: isRecord(places) ? places : null,
+  };
+}
+
+/** What the page can edit: every text, the map, and how the menus look (`null` if look.json can't be read). */
+export function editingOf({ look, texts, data, wanted, blanksAt, icons, keepText, campOptions }, places) {
   return {
     langs: Object.keys(texts),
+    mainLang: look?.defaultLang ?? null,
+    map: mapOf(data, places),
     texts: textRows(texts, wanted, blanksAt),
     menus: look ? { options: look.options ?? null, campOnly: look.campOnly ?? null, autoSave: look.autoSave ?? null, colors: look.colors ?? {}, icons, keepText, campOptions } : null,
   };

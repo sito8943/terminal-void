@@ -8,7 +8,7 @@ pnpm install
 pnpm check                                   # what is wrong in the data and the look
 pnpm dev                                     # in the browser, updated as you edit
 pnpm play --new --seed 1 new Ada human mage  # in the terminal (name, race, class)
-pnpm studio                                  # a local page to change the texts and the menus, and see the rest
+pnpm studio                                  # a local page to draw the map and change the texts and the menus
 pnpm build                                   # the web app, in dist/: put it on any static host
 ```
 

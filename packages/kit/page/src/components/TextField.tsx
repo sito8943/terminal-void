@@ -10,7 +10,7 @@ export function TextField({ row, lang, problems }: { row: TextRow; lang: string;
   const { text, isList, conflict, write, store, saveMine, keepFile } = useTextField(row, lang);
   const notes = useId();
   const { id, label } = placeOf(row.path);
-  const wrong = problemsOfText(problems, lang, row.path);
+  const wrong = problemsOfText(problems, lang, row, WORDS.texts.missing);
   const hints = [row.blanks.length > 0 && WORDS.texts.fills(row.blanks), isList && WORDS.texts.onePerLine].filter(Boolean).join(". ");
 
   const onKeyDown = (event: KeyboardEvent) => {

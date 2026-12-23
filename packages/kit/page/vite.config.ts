@@ -6,5 +6,6 @@ export default defineConfig({
   root: import.meta.dirname,
   base: "./",
   plugins: [react()],
-  build: { outDir: "../dist/page", emptyOutDir: true },
+  // It is served from the same computer: its size is no wait.
+  build: { outDir: "../dist/page", emptyOutDir: true, chunkSizeWarningLimit: 1000 },
 });

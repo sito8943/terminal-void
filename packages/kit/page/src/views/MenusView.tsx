@@ -17,7 +17,7 @@ export function MenusView({ project: { editing, problems } }: ViewProps) {
   if (!menus) return <EmptyState title={words.broken} />;
 
   const change = async (path: string[], value: unknown, was: unknown, label: string) => {
-    const result = await save({ file: LOOK_FILE, path, value, was, label });
+    const result = await save({ edits: [{ file: LOOK_FILE, path, value, was }], label });
     if (result.ok) return;
     toast({ color: "error", message: result.conflict ? words.changed(result.error) : result.error });
     if (result.conflict) reload();

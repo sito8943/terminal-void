@@ -3,8 +3,8 @@ import { expect, it } from "vitest";
 import { textRows } from "../../../src/studio/texts.mjs";
 import { groupsOf, placeOf } from "../lang/labels";
 import { campList, optionValue, partsOf } from "./menus";
-import { withChange } from "./project";
-import { fromField, matches, toField } from "./texts";
+import { withEdit } from "./project";
+import { fromField, matches, problemsOfText, toField } from "./texts";
 import type { Path, Project, TextRow } from "./types";
 
 const texts = {
@@ -35,6 +35,14 @@ it("finds texts by their words, place or label", () => {
   expect(found("hall")).toEqual(["name", "description"]);
 });
 
+it("marks every empty text of something nobody wrote about", () => {
+  const problems = [{ level: "error" as const, where: "texts.es.content.rooms.hall", message: "Add { name, description }" }];
+  const [name, description] = rows.slice(2, 4) as [TextRow, TextRow];
+  expect(problemsOfText(problems, "es", description, "Missing")).toEqual([{ ...problems[0], message: "Missing" }]);
+  expect(problemsOfText(problems, "es", name, "Missing")).toEqual([]);
+  expect(problemsOfText(problems, "en", name, "Missing")).toEqual([]);
+});
+
 it("writes a list as lines", () => {
   expect(toField(["a", "b"])).toBe("a\nb");
   expect(fromField("a\n\nb\n", true)).toEqual(["a", "b"]);
@@ -57,11 +65,15 @@ it("keeps the camp's options in order", () => {
 
 it("shows a saved change before the files are read again", () => {
   const menus = { options: { save: "icon" }, campOnly: null, autoSave: null, colors: {}, icons: {}, keepText: [], campOptions: [] };
-  const project: Project = { name: "x", tables: [], settings: [], rules: [], problems: [], editing: { langs: ["en", "es"], texts: rows, menus } };
-  const after = (file: string, path: Path, value: unknown) => withChange(project, { file, path, value }).editing;
+  const project: Project = { name: "x", tables: [], settings: [], rules: [], problems: [], editing: { langs: ["en", "es"], mainLang: "en", texts: rows, menus, map: null } };
+  const after = (file: string, path: Path, value: unknown) => withEdit(project, { file, path, value }).editing;
   expect(after("texts/es.json", ["content", "enemies", "rat"], "Rata").texts[1]?.values).toEqual({ en: null, es: "Rata" });
   expect(after("look.json", ["options", "save"], null).menus?.options).toEqual({});
   expect(after("look.json", ["options", "log"], "both").menus?.options).toEqual({ save: "icon", log: "both" });
   expect(after("look.json", ["campOnly"], ["log"]).menus?.campOnly).toEqual(["log"]);
   expect(after("texts/fr.json", ["a"], "b")).toBe(project.editing);
+  // A new room, and one that is taken out.
+  expect(after("texts/en.json", ["content", "rooms", "cave", "name"], "Cave").texts.at(-1)).toEqual({ path: ["content", "rooms", "cave", "name"], blanks: [], values: { en: "Cave", es: null } });
+  expect(after("texts/en.json", ["content", "rooms", "hall"], null).texts[2]?.values).toEqual({ en: null, es: "Sala" });
+  expect(after("texts/en.json", ["content", "rooms", "hall"], { name: "Big hall" }).texts[2]?.values).toEqual({ en: "Big hall", es: "Sala" });
 });

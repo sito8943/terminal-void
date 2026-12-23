@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
-import { applyEdit } from "./edits.mjs";
+import { applyEdits } from "./edits.mjs";
 
 let dir;
 const read = (file) => readFileSync(join(dir, file), "utf8");
@@ -18,7 +18,7 @@ afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
 const status = (edit) => {
   try {
-    applyEdit(dir, edit);
+    applyEdits(dir, [edit]);
     return 200;
   } catch (error) {
     return error.status;
@@ -27,21 +27,21 @@ const status = (edit) => {
 
 it("writes a text, and takes it back", () => {
   const change = { file: "texts/en.json", path: ["story", "camp.made"], value: "A big fire.", was: "A fire." };
-  applyEdit(dir, change);
+  applyEdits(dir, [change]);
   expect(read("texts/en.json")).toBe('{ "story": { "camp.made": "A big fire." } }\n');
-  applyEdit(dir, { ...change, value: change.was, was: change.value });
+  applyEdits(dir, [{ ...change, value: change.was, was: change.value }]);
   expect(read("texts/en.json")).toBe('{ "story": { "camp.made": "A fire." } }\n');
 });
 
 it("adds and removes a menu choice", () => {
-  applyEdit(dir, { file: "look.json", path: ["options", "save"], value: "icon", was: null });
-  applyEdit(dir, { file: "look.json", path: ["autoSave"], value: null, was: true });
+  applyEdits(dir, [{ file: "look.json", path: ["options", "save"], value: "icon", was: null }]);
+  applyEdits(dir, [{ file: "look.json", path: ["autoSave"], value: null, was: true }]);
   expect(JSON.parse(read("look.json"))).toEqual({ id: "x", options: { save: "icon" } });
 });
 
 it("loses nothing written elsewhere meanwhile", () => {
   try {
-    applyEdit(dir, { file: "texts/en.json", path: ["story", "camp.made"], value: "Mine", was: "Old" });
+    applyEdits(dir, [{ file: "texts/en.json", path: ["story", "camp.made"], value: "Mine", was: "Old" }]);
     expect.unreachable();
   } catch (error) {
     expect(error).toMatchObject({ status: 409, more: { now: "A fire." } });
@@ -63,4 +63,19 @@ it("doesn't touch a broken file", () => {
   writeFileSync(join(dir, "texts/en.json"), "{,");
   expect(status({ file: "texts/en.json", path: ["story", "a"], value: "x" })).toBe(422);
   expect(read("texts/en.json")).toBe("{,");
+});
+
+it("does several as one: all or none", () => {
+  writeFileSync(join(dir, "data/rooms.json"), '{\n  "hall": { "exits": [] }\n}\n');
+  const cave = { file: "data/rooms.json", path: ["cave"], value: { exits: ["hall"] }, was: null };
+  const back = { file: "data/rooms.json", path: ["hall", "exits"], value: ["cave"], was: [] };
+  const place = { file: "studio.json", path: ["map"], value: { cave: [0, 10] }, was: null };
+  const wrong = { file: "texts/en.json", path: ["content", "rooms", "cave"], value: { name: "Cave" }, was: "something" };
+  expect(() => applyEdits(dir, [cave, back, place, wrong])).toThrow("also changed");
+  expect(read("data/rooms.json")).not.toContain("cave");
+  applyEdits(dir, [cave, back, place, { ...wrong, was: null }]);
+  expect(read("data/rooms.json")).toBe('{\n  "hall": { "exits": ["cave"] },\n  "cave": { "exits": ["hall"] }\n}\n');
+  expect(JSON.parse(read("studio.json"))).toEqual({ map: { cave: [0, 10] } });
+  expect(JSON.parse(read("texts/en.json")).content.rooms.cave).toEqual({ name: "Cave" });
+  expect(() => applyEdits(dir, [])).toThrow("can't change");
 });

@@ -1,6 +1,7 @@
+import { changedMap } from "./map";
 import { isTable, LOOK_FILE } from "./menus";
 import { isSame, textsFile } from "./texts";
-import type { Change, Menus, Project, TextValue } from "./types";
+import type { Edit, Menus, Path, Project, TextRow, TextValue } from "./types";
 
 function changedMenus(menus: Menus, [part, id]: readonly string[], value: unknown): Menus {
   if (part === "campOnly") return { ...menus, campOnly: value as string[] | null };
@@ -10,12 +11,28 @@ function changedMenus(menus: Menus, [part, id]: readonly string[], value: unknow
   return { ...menus, options: value === null ? others : { ...others, [id]: value } };
 }
 
-/** The project with a saved change in it, so the page doesn't wait until the files are read again. */
-export function withChange(project: Project, { file, path, value }: Pick<Change, "file" | "path" | "value">): Project {
+const isInside = (path: Path, place: Path): boolean => place.every((key, i) => path[i] === key);
+
+/** The texts in a value, with their places. */
+const leavesOf = (path: Path, value: unknown): (readonly [Path, unknown])[] =>
+  isTable(value) ? Object.entries(value).flatMap(([key, inner]) => leavesOf([...path, key], inner)) : [[path, value]];
+
+/** A text, or everything written under a place (a room that is added or taken out). A place nobody wrote in yet gets its row. */
+function changedTexts(rows: TextRow[], langs: readonly string[], lang: string, path: Path, value: unknown): TextRow[] {
+  const leaves = leavesOf(path, value).filter(([, text]) => text !== null);
+  const textAt = (place: Path) => (leaves.find(([leaf]) => isSame(leaf, place))?.[1] ?? null) as TextValue | null;
+  const changed = rows.map((row) => (isInside(row.path, path) ? { ...row, values: { ...row.values, [lang]: textAt(row.path) } } : row));
+  const added = leaves.filter(([leaf]) => !rows.some((row) => isSame(row.path, leaf)));
+  const nobody = Object.fromEntries(langs.map((name) => [name, null]));
+  return [...changed, ...added.map(([leaf]) => ({ path: leaf, blanks: [], values: { ...nobody, [lang]: textAt(leaf) } }))];
+}
+
+/** The project with a saved edit in it, so the page doesn't wait until the files are read again. */
+export function withEdit(project: Project, edit: Pick<Edit, "file" | "path" | "value">): Project {
   const { editing } = project;
+  const { file, path, value } = edit;
   if (file === LOOK_FILE) return editing.menus ? { ...project, editing: { ...editing, menus: changedMenus(editing.menus, path, value) } } : project;
   const lang = editing.langs.find((name) => textsFile(name) === file);
-  if (lang === undefined) return project;
-  const texts = editing.texts.map((row) => (isSame(row.path, path) ? { ...row, values: { ...row.values, [lang]: value as TextValue | null } } : row));
-  return { ...project, editing: { ...editing, texts } };
+  if (lang !== undefined) return { ...project, editing: { ...editing, texts: changedTexts(editing.texts, editing.langs, lang, path, value) } };
+  return editing.map ? { ...project, editing: { ...editing, map: changedMap(editing.map, edit) } } : project;
 }

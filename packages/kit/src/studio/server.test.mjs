@@ -9,7 +9,7 @@ import { createStudioServer, isLocal } from "./server.mjs";
 let studio;
 let page;
 const edits = [];
-const edit = (change) => {
+const edit = ([change]) => {
   if (change.was === "old") throw new EditError(409, "Changed", { now: "new" });
   edits.push(change);
 };
@@ -49,9 +49,9 @@ describe("the studio's server", () => {
   });
 
   it("passes on the changes, and says why one is not done", async () => {
-    expect((await ask("/api/edit", { method: "PUT", body: '{"value":"é"}' })).status).toBe(200);
+    expect((await ask("/api/edit", { method: "PUT", body: '{"edits":[{"value":"é"}]}' })).status).toBe(200);
     expect(edits).toEqual([{ value: "é" }]);
-    const refused = await ask("/api/edit", { method: "PUT", body: '{"was":"old"}' });
+    const refused = await ask("/api/edit", { method: "PUT", body: '{"edits":[{"was":"old"}]}' });
     expect([refused.status, JSON.parse(refused.body)]).toEqual([409, { error: "Changed", now: "new" }]);
     expect((await ask("/api/edit", { method: "PUT", body: "{" })).status).toBe(400);
   });

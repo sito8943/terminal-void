@@ -34,6 +34,28 @@ export interface Menus {
   campOptions: readonly string[];
 }
 
+export interface RoomData {
+  scenario: string;
+  exits: readonly string[];
+  feature?: string;
+  boss?: string;
+}
+
+export type Point = readonly [number, number];
+export type Places = Readonly<Record<string, Point>>;
+
+export interface GameMap {
+  rooms: Readonly<Record<string, RoomData>>;
+  scenarios: Readonly<Record<string, { area: string }>>;
+  areas: readonly string[];
+  features: readonly string[];
+  /** The enemies that can wait in a room. */
+  bosses: readonly string[];
+  startRoom: string | null;
+  /** Where the maker put the rooms, if they moved any. */
+  places: Places | null;
+}
+
 export interface DataTable {
   name: string;
   columns: string[];
@@ -47,15 +69,21 @@ export interface Project {
   settings: [string, string][];
   rules: [string, string][];
   problems: Problem[];
-  editing: { langs: string[]; texts: TextRow[]; menus: Menus | null };
+  /** A `null` part: its files can't be read. `mainLang`: the one players start with. */
+  editing: { langs: string[]; mainLang: string | null; texts: TextRow[]; menus: Menus | null; map: GameMap | null };
 }
 
 /** In `value` and `was`, `null` is "nothing there". */
-export interface Change {
+export interface Edit {
   file: string;
   path: Path;
   value: unknown;
   was: unknown;
+}
+
+/** What is saved, and undone, together. */
+export interface Change {
+  edits: readonly Edit[];
   /** What it is called when it is undone. */
   label: string;
 }
@@ -70,10 +98,10 @@ export interface Draft {
   now?: TextValue | null;
 }
 
-export type ViewId = "texts" | "menus" | "data" | "checker";
+export type ViewId = "map" | "texts" | "menus" | "data" | "checker";
 
 export interface ViewProps {
   project: Project;
-  /** The kind of text in the address. */
-  group: string | undefined;
+  /** What is open in it, from the address: a room, a kind of text. */
+  item: string | undefined;
 }

@@ -1,14 +1,23 @@
 // The studio of one game: reads it again after each change, and can start it.
-import { watch } from "node:fs";
-import { basename, sep } from "node:path";
-import { applyEdit } from "./edits.mjs";
+import { readFileSync, watch } from "node:fs";
+import { basename, join, sep } from "node:path";
+import { applyEdits, STUDIO_FILE } from "./edits.mjs";
 import { readyPage } from "./page.mjs";
 import { createStudioServer } from "./server.mjs";
 import { editingOf, snapshotOf } from "./snapshot.mjs";
 
 const SETTLE_MS = 200;
 /** What a game is made of. */
-const PARTS = ["look.json", "data", "texts", "pictures", "public"];
+const PARTS = ["look.json", "data", "texts", "pictures", "public", STUDIO_FILE];
+
+/** Where the maker put the rooms. A file that can't be read only loses that, and saving says what is wrong with it. */
+function readPlaces(dir) {
+  try {
+    return JSON.parse(readFileSync(join(dir, STUDIO_FILE), "utf8")).map;
+  } catch {
+    return undefined;
+  }
+}
 
 export async function startStudio(game, { inspectGame, loaderServer, readForEditing, startDevServer }, { port }) {
   let kept = null;
@@ -19,7 +28,7 @@ export async function startStudio(game, { inspectGame, loaderServer, readForEdit
     const vite = await loaderServer(game, { logLevel: "silent" });
     try {
       const found = await inspectGame(vite, game);
-      return { ...snapshotOf(found, basename(game.dir)), editing: editingOf(await readForEditing(vite, game, found.data)) };
+      return { ...snapshotOf(found, basename(game.dir)), editing: editingOf(await readForEditing(vite, game, found.data), readPlaces(game.dir)) };
     } finally {
       await vite.close();
     }
@@ -28,7 +37,7 @@ export async function startStudio(game, { inspectGame, loaderServer, readForEdit
     port,
     page: await readyPage(),
     snapshot: () => (kept ??= read()),
-    edit: (change) => applyEdit(game.dir, change),
+    edit: (edits) => applyEdits(game.dir, edits),
     openGame: async () => {
       // Next to the studio, or the next free one: the usual port may be taken by another game.
       playing ??= startDevServer({ port: port + 1, strictPort: false }).catch((error) => {

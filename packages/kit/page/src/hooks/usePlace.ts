@@ -9,8 +9,11 @@ const listen = (changed: () => void) => {
 
 const isView = (name: string | undefined): name is ViewId => name !== undefined && Object.hasOwn(WORDS.views, name);
 
-/** The part of the studio in the address: `#texts/rooms`. */
-export function usePlace(): { view: ViewId; group: string | undefined } {
-  const [view, group] = useSyncExternalStore(listen, () => window.location.hash).slice(1).split("/");
-  return { view: isView(view) ? view : "texts", group };
+/** The address of a part of the studio, with something open in it: `#map/old_mill`. */
+export const addressOf = (view: ViewId, item?: string): string => (item === undefined ? `#${view}` : `#${view}/${item}`);
+
+/** The part of the studio in the address. */
+export function usePlace(): { view: ViewId; item: string | undefined } {
+  const [view, item] = useSyncExternalStore(listen, () => window.location.hash).slice(1).split("/");
+  return { view: isView(view) ? view : "map", item };
 }

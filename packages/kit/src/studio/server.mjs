@@ -37,7 +37,7 @@ async function bodyOf(request) {
   }
 }
 
-/** `page`: the folder of the built page. `snapshot()`: what to show. `openGame()`: the address of the running game. `edit(change)`: writes it, or throws an EditError. */
+/** `page`: the folder of the built page. `snapshot()`: what to show. `openGame()`: the address of the running game. `edit(edits)`: writes them, or throws an EditError. */
 export async function createStudioServer({ page, snapshot, openGame, edit, port }) {
   const files = pageFiles(page);
   const listeners = new Set();
@@ -52,7 +52,7 @@ export async function createStudioServer({ page, snapshot, openGame, edit, port 
     const path = new URL(request.url, "http://localhost").pathname;
     if (request.method === "POST" && path === "/api/play") return json(response, 200, { url: await openGame() });
     if (request.method === "PUT" && path === "/api/edit") {
-      edit(await bodyOf(request));
+      edit((await bodyOf(request))?.edits);
       return json(response, 200, {});
     }
     if (request.method !== "GET") return json(response, 405, { error: "The studio doesn't do that" });
