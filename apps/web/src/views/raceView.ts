@@ -2,7 +2,7 @@ import type { RaceStats } from "@terminal-void/engine";
 import { resolveName, type Locale } from "../lang";
 import { GAME } from "../lib/game";
 import type { ScreenView } from "./types";
-import { signed } from "./utils";
+import { portraitOf, signed } from "./utils";
 
 const BONUSES = ["hpPerLevel", "mpPerLevel", "initiative", "armor", "attackBonus"] as const;
 
@@ -18,6 +18,7 @@ export function raceView(t: Locale): ScreenView {
     options: Object.entries(GAME.races ?? {}).map(([raceKey, race]) => ({
       label: resolveName(t, { ref: "race", id: raceKey }),
       detail: bonusText(t.ui.sheet, race),
+      portrait: portraitOf(raceKey),
       effect: { kind: "pickRace", raceKey },
     })),
   };

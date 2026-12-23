@@ -29,6 +29,8 @@ export interface Option {
   label: string;
   /** Dim explanation under the label. */
   detail?: string;
+  /** Address of a picture of it, seen before picking it. */
+  portrait?: string;
   /** What the history shows when picked (default: the label). */
   echo?: string;
   /** While highlighted, the screen types these lines at this speed instead of its own. */
@@ -61,6 +63,8 @@ export interface ScreenView {
   startAt?: number;
   /** Long lists to look things up: shown at once, not typed. */
   instant?: boolean;
+  /** Address of a picture of who the screen is about. The terminal version shows none. */
+  portrait?: string;
   /** Who the hero is facing, fallen ones included. The web draws them; the terminal version writes them (`foeLine`). */
   foes?: readonly Foe[];
   /** When set, free text is the answer (e.g. the character name). */

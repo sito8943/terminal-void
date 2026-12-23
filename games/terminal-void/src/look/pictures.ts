@@ -1,5 +1,5 @@
-import type { AreaPicture, EnemyPicture } from "@terminal-void/look";
-import type { EnemyKey } from "../constants";
+import type { AreaPicture, EnemyPicture, RacePicture } from "@terminal-void/look";
+import type { EnemyKey, RaceKey } from "../constants";
 import type { AreaKey } from "../world";
 import bootSector from "./assets/backgrounds/boot_sector.webp";
 import deepNet from "./assets/backgrounds/deep_net.webp";
@@ -37,4 +37,7 @@ const enemies: Record<EnemyKey, EnemyPicture> = {
   wight: { src: wight, height: 1 },
 };
 
-export const PICTURES = { areas, enemies };
+/** Portraits, from assets/races. */
+const races: Partial<Record<RaceKey, RacePicture>> = {};
+
+export const PICTURES = { areas, enemies, races: races as Record<string, RacePicture> };

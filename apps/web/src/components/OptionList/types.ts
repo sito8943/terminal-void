@@ -1,7 +1,7 @@
 import type { Option } from "../../views";
 
 /** Any list with labels: the options of a screen or those of a dialog. */
-export interface OptionListProps<T extends Pick<Option, "label" | "detail">> {
+export interface OptionListProps<T extends Pick<Option, "label" | "detail" | "portrait">> {
   options: T[];
   /** Highlighted option (keyboard cursor). */
   selected: number;

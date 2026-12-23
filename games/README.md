@@ -111,7 +111,7 @@ defaultRace: "human",
 ```
 
 `defaultRace` is needed with `races`: heroes saved before the game had them get it. If people already play, make it one that adds
-nothing. The names go in `content.races`, and the text of the screen in `words.ui.lines.raceStory`.
+nothing. The names go in `content.races`, the portraits (optional, square, transparent) in `pictures.races`: `{ dwarf: { src: dwarf } }`, and the text of the screen in `words.ui.lines.raceStory`.
 
 ## How a game looks and sounds
 

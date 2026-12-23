@@ -2,7 +2,7 @@ import { armorClass, entryOf, type Character } from "@terminal-void/engine";
 import { resolveName, type Locale } from "../lang";
 import { attackBonus, attacksPerAction, isCaster, maxHp, maxMp, raceOf, skillsOf, spellsOf, titlesOf, xpToNextLevel } from "../lib/engine";
 import { SCREENS } from "../lib/screens";
-import { backOption, weaponStats } from "./utils";
+import { backOption, portraitOf, weaponStats } from "./utils";
 import type { ScreenView } from "./types";
 
 export function characterView(t: Locale, c: Character): ScreenView {
@@ -13,6 +13,7 @@ export function characterView(t: Locale, c: Character): ScreenView {
   return {
     title: t.ui.titles.character,
     tone: "info",
+    portrait: portraitOf(race?.id),
     lines: [
       t.ui.sheet.character(c.name, c.level),
       ...(race ? [t.ui.sheet.race(resolveName(t, { ref: "race", id: race.id }))] : []),

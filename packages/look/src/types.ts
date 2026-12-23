@@ -155,9 +155,16 @@ export interface EnemyPicture {
   height: number;
 }
 
+/** A square portrait: the head and shoulders of someone of that race. */
+export interface RacePicture {
+  src: string;
+}
+
 export interface GamePictures {
   areas: Record<string, AreaPicture>;
   enemies: Record<string, EnemyPicture>;
+  /** Shown while picking a race and on the character sheet. A race without one shows none. */
+  races?: Record<string, RacePicture>;
 }
 
 /** What a spell is made of: decides its sound and its color. */

@@ -4,7 +4,7 @@ import {
 } from "@terminal-void/engine";
 import { featureTexts, resolveName, type Locale } from "../lang";
 import { canUseItem, checkChance, dataOf, featureHere, featureHurtMax, isCaster, maxHp, maxMp, spellDice } from "../lib/engine";
-import { GAME } from "../lib/game";
+import { GAME, LOOK } from "../lib/game";
 import { SCREENS, type Screen } from "../lib/screens";
 import type { Foe, Option, ScreenView } from "./types";
 
@@ -49,6 +49,9 @@ export const weaponStats = (t: Locale, w: Weapon): string =>
   [formatDice(w.damage), w.bonus && t.ui.sheet.magicBonus(w.bonus), w.crit && t.ui.sheet.critFrom(w.crit), w.spellBonus && t.ui.sheet.extraSpell(w.spellBonus)]
     .filter(Boolean)
     .join(", ");
+
+/** The picture of a race, if the game has one. */
+export const portraitOf = (race: string | undefined): string | undefined => LOOK.pictures.races?.[race ?? ""]?.src;
 
 /** "+2", "-1". */
 export const signed = (n: number): string => (n > 0 ? `+${n}` : String(n));

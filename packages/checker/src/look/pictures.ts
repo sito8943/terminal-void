@@ -16,14 +16,18 @@ export function pictures({ game, look }: Subject): Problem[] {
     ),
     ...damaging.filter((id) => elements[id] === undefined).map((id) => warning(`spellElements.${id}`, `A damage spell without an element: it sounds and looks like "force". Add "fire", "cold", "force" or "dark".`)),
   ];
+  // Optional as a whole: only when some races have one is another without it a mistake.
+  const portraits = obj(all.races);
+  const faceless = Object.keys(portraits).length === 0 ? [] : idsOf(game.races).filter((id) => str(obj(portraits[id]).src) === undefined);
   const unknown = [
     { where: "pictures.enemies", entries: obj(all.enemies), ids: idsOf(game.enemies) },
     { where: "pictures.areas", entries: obj(all.areas), ids: idsOf(game.areas) },
+    { where: "pictures.races", entries: portraits, ids: idsOf(game.races) },
     { where: "spellElements", entries: elements, ids: idsOf(game.spells) },
   ].flatMap(({ where, entries, ids }) =>
     Object.keys(entries)
       .filter((id) => !ids.includes(id))
       .map((id) => warning(`${where}.${id}`, `The game has no such id, so it is never used. ${suggestion(id, ids)}`)),
   );
-  return [...without, ...unknown];
+  return [...without, ...faceless.map((id) => warning(`pictures.races.${id}`, "Other races have a portrait and this one doesn't. Add one.")), ...unknown];
 }
