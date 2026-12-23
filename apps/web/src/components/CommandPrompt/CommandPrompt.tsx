@@ -24,6 +24,12 @@ export function CommandPrompt({ askName, onSubmit, onArrow, inputRef }: CommandP
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    // Browsers ignore Enter in a form whose button is disabled, and an empty prompt still picks the highlighted option.
+    if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      e.currentTarget.form?.requestSubmit();
+      return;
+    }
     if (!onArrow || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
     e.preventDefault();
     onArrow(e.key === "ArrowUp" ? -1 : 1);
