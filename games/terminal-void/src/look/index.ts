@@ -16,10 +16,10 @@ export const LOOK: GameLook = {
   spellElements: SPELL_ELEMENTS,
   // The mage attacks with spells: they go first, so Attack isn't hit by mistake.
   battleOrder: { mage: ["spells", "attack"] },
-  // The title and the game menu are icons, but for the ways out of the room (and Continue, that says who the hero is).
+  // The title and the game menu are icons, but for the ways out of the room, and the one that starts the game.
   options: {
     default: "both",
-    ...{ continue: "icon", heroes: "icon", newGame: "icon", settings: "icon", credits: "icon" },
+    ...{ heroes: "icon", newGame: "icon", settings: "icon", credits: "icon" },
     ...{ camp: "icon", map: "icon", character: "icon", inventory: "icon", shop: "icon", log: "icon", help: "icon", save: "icon", mainMenu: "icon" },
   },
   credits: [SRD_ATTRIBUTION],

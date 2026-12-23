@@ -6,7 +6,8 @@ import { isWide, labelParts } from "./utils";
 
 /**
  * A numbered list for mouse and keyboard; on touch screens, two columns of buttons (options with a detail or a long label take
- * both). Options that are only an icon come last (`iconsLast`) and share one row.
+ * both). Options that are only an icon come last (`iconsLast`) and share one row, that stays in
+ * view at the bottom of a panel that scrolls (so the list has no box of its own: the panel holds the row).
  */
 export function OptionList<T extends ListedOption>({ options, selected, onChoose, onHover, follow = true }: OptionListProps<T>) {
   const listRef = useRef<HTMLDivElement>(null);
@@ -33,13 +34,13 @@ export function OptionList<T extends ListedOption>({ options, selected, onChoose
   const mark = (i: number) => `${i === selected ? ">" : " "} [${i + 1}] `;
 
   return (
-    <div ref={listRef} className="mt-2 flow-root">
-      <ol className="list-none p-0 pointer-coarse:grid pointer-coarse:grid-flow-dense pointer-coarse:grid-cols-2 pointer-coarse:gap-2">
+    <div ref={listRef} className="contents">
+      <ol className="mt-2 flow-root list-none p-0 pointer-coarse:grid pointer-coarse:grid-flow-dense pointer-coarse:grid-cols-2 pointer-coarse:gap-2">
         {numbered.filter(({ show }) => show !== "icon").map(({ option, i, show }) => (
           <li key={i} className={isWide(option) ? "pointer-coarse:col-span-2" : undefined}>
             <button
               {...events(option, i)}
-              className={`block w-full cursor-pointer overflow-x-auto whitespace-pre py-1 text-left font-mono focus-visible:outline-none pointer-coarse:h-full pointer-coarse:min-h-11 pointer-coarse:whitespace-normal pointer-coarse:border pointer-coarse:border-dim pointer-coarse:px-3 pointer-coarse:py-2 pointer-coarse:active:border-accent pointer-coarse:active:bg-accent/20 ${color(i)}`}
+              className={`${small.length > 0 ? "scroll-mb-32" : ""} block w-full cursor-pointer overflow-x-auto whitespace-pre py-1 text-left font-mono focus-visible:outline-none pointer-coarse:h-full pointer-coarse:min-h-11 pointer-coarse:whitespace-normal pointer-coarse:border pointer-coarse:border-dim pointer-coarse:px-3 pointer-coarse:py-2 pointer-coarse:active:border-accent pointer-coarse:active:bg-accent/20 ${color(i)}`}
             >
               {/* Nothing is highlighted on touch screens, so each button has its own; with a mouse the panel shows it. */}
               {option.portrait && <img src={option.portrait} alt="" className="float-left mr-3 hidden size-16 object-contain pointer-coarse:block" />}
@@ -58,7 +59,7 @@ export function OptionList<T extends ListedOption>({ options, selected, onChoose
         ))}
       </ol>
       {small.length > 0 && (
-        <div className="flex flex-wrap items-center gap-x-[3ch]">
+        <div className="sticky -bottom-3 -mb-3 flex flex-wrap items-center gap-x-[3ch] bg-bg pb-3 short:-bottom-2 short:-mb-2 short:pb-2">
           <ol className="flex list-none flex-wrap gap-x-[2ch] p-0 pointer-coarse:mt-2 pointer-coarse:w-full pointer-coarse:gap-2">
             {small.map(({ option, i }) => (
               <li key={i} className="pointer-coarse:min-w-11 pointer-coarse:flex-1">
