@@ -7,17 +7,42 @@ import type { Message } from "./messages/types";
 
 export type { Message, MessageKey, MessageParams, Name, Names, Ref, RefKind } from "./messages/types";
 
-/** Base stats of a class and how they grow per level. `id` names it (translated by the UI). */
+/** What a class gives the hero. `id` names it (translated by the UI). */
 export interface ClassStats {
   id: string;
+  /** Faces of the die that gives HP on each level. */
+  hitDie: number;
+  /** Added to the initiative roll. */
+  initiative: number;
+  /** AC by level: [from this level, AC]. */
+  armor: readonly (readonly [number, number])[];
+  /** Added to weapon attack rolls (not to damage). */
+  attackBonus?: number;
+  /** Has MP. */
+  caster?: boolean;
+}
+
+/** Abilities enemies roll saves with. */
+export type SaveKey = "dex" | "con" | "wis";
+
+/** An enemy's fixed numbers. */
+export interface EnemyStats {
   hp: number;
-  mp: number;
-  atk: number;
-  defense: number;
-  hpMultiplier: number;
-  mpMultiplier: number;
-  atkMultiplier: number;
-  defenseMultiplier: number;
+  ac: number;
+  /** Added to its initiative roll. */
+  initiative: number;
+  /** `count`: how many it makes on each turn. */
+  attack: { bonus: number; damage: Dice; count: number };
+  /** Added to the d20 against the hero's spells. */
+  saves: Record<SaveKey, number>;
+  /** HP it recovers at the start of each of its turns. */
+  regenerates?: number;
+  /** Never sleeps, so Sleep doesn't work on it. */
+  sleepless?: boolean;
+  /** Raises the dead once. */
+  boss?: boolean;
+  xpReward: number;
+  goldReward: number;
 }
 
 /** Dice notation NdS+B. `count: 0` means a flat value (`bonus`). */
@@ -29,88 +54,96 @@ export interface Dice {
 
 export interface Weapon {
   id: string;
-  /** Rolled on every hit and added to attack power. */
+  /** Rolled on every hit; the hero's bonuses are added to it. */
   damage: Dice;
+  /** Added to attack and damage rolls. */
+  bonus?: number;
   /** Lowest attack d20 that is a critical hit (default: CRIT_ROLL). */
   crit?: number;
-  /** Extra DEF while wielding it. */
-  defense?: number;
-  /** Added to every spell cast while wielding it. */
-  spellPower?: number;
+  /** Added to spell attacks and to the save against the hero's spells. */
+  spellBonus?: number;
+  /** A boss's reward: better than anything in the shop, and it can't be sold. */
+  legendary?: boolean;
 }
 
-/** Spells never miss and can't be dodged; they cost MP. */
 export interface Spell {
   id: string;
   /** Class that knows it. */
   class: string;
   /** Hero level at which it is learned. */
   level: number;
-  /** `enemy`: one enemy, `enemies`: the ones standing, `random`: each hit picks one, `self`: the caster. */
-  target: "enemy" | "enemies" | "random" | "self";
+  target: "enemy" | "enemies" | "self";
+  /** MP. */
   cost: number;
-  /** Doesn't take the hero's turn. */
-  free?: boolean;
-  /** `random`: how many hits. */
+  /** `attack`: d20 + bonus against AC. An ability: the enemy saves, for half of the damage. `none`: always works. */
+  roll: "attack" | "none" | SaveKey;
+  /** Used by itself on an enemy's turn; the rest take the hero's action. */
+  reaction?: boolean;
+  /** How many times it hits; if the enemy falls, the rest go to the next one. */
   hits?: number;
   /** `enemies`: how many at most (default: all). */
   maxTargets?: number;
-  /** Damage (per hit) or healing at level 1, for the spells that roll it. */
+  /** Damage of each hit. */
   power?: Dice;
-  /** Added per level after the first (shared between `hits`). */
-  powerPerLevel?: number;
+  /** Rolls more dice at higher levels (see CANTRIP_LEVELS). */
+  cantrip?: boolean;
   /** Share of the damage dealt that heals the caster. */
   drain?: number;
-  /** Stops the next regeneration of the enemies it hits. */
+  /** Stops the next regeneration of the enemies it hurts. */
   fire?: boolean;
 }
 
-/** Class moves with limited uses per battle. No MP. */
+/** Class features. */
 export interface Skill {
   id: string;
   /** Class that knows it. */
   class: string;
   /** Hero level at which it is learned. */
   level: number;
-  target: "enemy" | "enemies" | "self";
-  /** Times it can be used in one battle. */
-  uses: number;
-  /** Doesn't take the hero's turn. */
-  free: boolean;
-  /** Works by itself when needed; the player never picks it. */
-  passive?: boolean;
-  /** Healing or extra damage at level 1, for the skills that roll. */
+  target: "enemy" | "self";
+  /** What it takes from the turn. `passive` and `reaction` work by themselves; the player never picks them. */
+  cost: "bonus" | "free" | "passive" | "reaction";
+  /** Times it can be used in one battle (no limit, if missing). */
+  uses?: number;
+  /** Healing or extra damage, for the ones that roll (see skillDice). */
   power?: Dice;
-  /** Added per level after the first. */
-  powerPerLevel?: number;
 }
 
-/** What the hero's skills left going in the current battle. */
+/** What lasts beyond one move in the current battle. */
 export interface BattleEffects {
   used: Partial<Record<SkillKey, number>>;
-  /** Until the end of the hero's next move: harder to hit, and an attack is a critical hit. */
+  /** Until the hero attacks: enemies attack with disadvantage, and the hero's next attack has advantage. */
   hidden: boolean;
-  /** Reckless Attack: less DEF until the hero's next move. */
-  reckless: boolean;
-  /** Uncanny Dodge: less damage taken until the end of the round. */
-  guarded: boolean;
-  /** Evasion: no enemy can hit until the end of the round. */
-  evading: boolean;
+  /** Steady Aim: the hero's next attack this turn has advantage. */
+  aiming: boolean;
   /** Position of the enemy with Hunter's Mark. */
   marked: number | null;
-  /** Shield spell: extra DEF until the end of the round. */
+  /** Shield spell: extra AC until the hero's next turn. */
   shielded: boolean;
-  /** Turns left asleep, by enemy position. Damage wakes them. */
-  asleep: Readonly<Record<number, number>>;
+  /** Enemies asleep, by position. */
+  asleep: Readonly<Record<number, boolean>>;
   /** Enemies that won't regenerate on their next turn, by position (fire). */
   burned: Readonly<Record<number, boolean>>;
-  /** Enemies that lose their next turn, by position (Cunning Strike). */
-  stunned: Readonly<Record<number, boolean>>;
-  /** Turns the boss has spent attacking or gathering power (see isCharged). */
-  bossTurns: number;
   /** The boss already raised the dead. */
   raised: boolean;
+  /** The hero uses reactions (Shield costs MP, so the player can turn them off). */
+  reactions: boolean;
 }
+
+/** What the hero has left this turn. */
+export interface TurnBudget {
+  actions: number;
+  /** Attacks left of the attack action in progress. */
+  attacks: number;
+  bonus: boolean;
+  /** Comes back at the start of the hero's turn. */
+  reaction: boolean;
+  /** Extra damage that works once per turn (Sneak Attack, Colossus Slayer). */
+  extra: boolean;
+}
+
+/** Someone with a turn: the hero, or an enemy by position. */
+export type Combatant = "hero" | number;
 
 export interface Item {
   id: string;
@@ -136,32 +169,24 @@ export interface Character {
   defeatedEnemies: string[];
 }
 
-export interface Enemy {
+export interface Enemy extends EnemyStats {
   id: string;
   /** Tells apart enemies of the same type in a group (Goblin 1, Goblin 2). */
   number?: number;
-  stats: ClassStats;
-  weapon: Weapon;
-  level: number;
-  hp: number;
-  xpReward: number;
-  goldReward: number;
-  /** Share of its max HP it recovers at the start of each of its turns (trolls). */
-  regenerates?: number;
-  /** Gathers power, raises the dead, and can't be put to sleep or dazed. */
-  boss?: boolean;
+  /** HP left; `hp` changes, `maxHp` doesn't. */
+  maxHp: number;
 }
 
 /**
  * `encounter`: enemies that haven't seen the hero, who can fight or sneak past.
  * `battle.enemies`: the whole group, defeated ones included (hp 0).
- * `battle.heroFirst`: initiative result — who acts first every round.
+ * `battle.order`: turns of each round, from the initiative rolls. The state only stops on the hero's turn.
  * `camp.turns`: rest turns taken in the current camp (ambush risk grows with it).
  */
 export type Phase =
   | { kind: "explore" }
   | { kind: "encounter"; enemies: Enemy[] }
-  | { kind: "battle"; enemies: Enemy[]; heroFirst: boolean; effects: BattleEffects }
+  | { kind: "battle"; enemies: Enemy[]; order: Combatant[]; budget: TurnBudget; effects: BattleEffects }
   | { kind: "camp"; turns: number };
 
 export type BattlePhase = Extract<Phase, { kind: "battle" }>;

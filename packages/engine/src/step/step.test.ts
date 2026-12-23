@@ -14,7 +14,7 @@ describe("engine properties", () => {
       const exits = ROOMS[state.room].exits;
       const action: Action =
         state.phase.kind === "battle"
-          ? { type: "attack" }
+          ? { type: state.phase.budget.actions > 0 ? "attack" : "endTurn" }
           : state.phase.kind === "encounter"
             ? { type: i % 2 ? "fight" : "sneak" }
             : { type: "move", to: exits[i % exits.length] ?? START_ROOM };

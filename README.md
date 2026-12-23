@@ -17,9 +17,42 @@ apps/server       online mode (placeholder, later)
 ```bash
 pnpm install
 pnpm dev        # web at http://localhost:5173
-pnpm test       # engine tests
+pnpm play       # the same game in the terminal
+pnpm test       # tests of every package
 pnpm build
 ```
+
+### Play in the terminal
+
+`pnpm play` shows the same screens and takes the same commands as the web: a number or the start of an option. Ctrl+D leaves.
+The game is kept after every command, apart from the one in the browser.
+
+```bash
+pnpm play                            # go on with the kept game
+pnpm play --new --lang es            # start again, in Spanish
+pnpm play --new --seed 7 new Ada mage   # type several commands at once and finish (good for scripts and AI agents)
+pnpm play --file other.json          # keep another game somewhere else
+```
+
+The same seed and the same commands always give the same game.
+
+## What comes from D&D
+
+Only material from the SRD 5.2.1 is used (see Credits). Its rules are also the reference when we balance the game.
+
+| Part of the game | From the SRD | Our own |
+|---|---|---|
+| Turns | Initiative, action, bonus action, reaction, surprise, advantage and disadvantage | Reactions work by themselves; skill uses come back after each battle |
+| Attacks | d20 + bonus against AC, critical hits, spell saves | No distances: an area spell reaches everyone, or the first two |
+| Monsters | HP, AC, attacks, saves and XP of Goblin, Goblin Minion, Kobold, Wolf, Skeleton, Ghoul, Ogre, Troll and Wight | Slime and Orc; gold; which groups appear; some special rules are left out |
+| Heroes | HP, proficiency and ability bonuses of the Fighter, Ranger, Rogue and Wizard | Armor by level, one main ability for everything |
+| Skills | Second Wind, Action Surge, Improved Critical, Extra Attack, Hunter's Mark, Colossus Slayer, Multiattack Defense, Sneak Attack, Steady Aim, Uncanny Dodge, Reliable Talent | Hide as a bonus action from level 1; Hunter's Mark costs nothing |
+| Spells | Fire Bolt, Magic Missile, Shield, Sleep, Burning Hands, Scorching Ray, Vampiric Touch, Fireball, Blight, Cone of Cold | MP instead of spell slots; Sleep simplified |
+| Weapons | Damage dice, +1 to +3 bonuses, each class only uses the ones it is trained with, names of the legendary ones (Vorpal Sword, Oathbow, Dagger of Venom, Staff of the Magi) | Twin Daggers, Shadow Blade, the special staffs, and the legendary numbers |
+| Potions, rest, shop | Healing dice, hit dice, selling for half the price | Prices, camp and its ambushes |
+| Levels | XP table up to level 20 | Only a third of that XP is needed |
+
+The full numbers are in the [roadmap](ROADMAP.md).
 
 ## Credits
 

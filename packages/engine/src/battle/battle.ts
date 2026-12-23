@@ -1,121 +1,91 @@
+// The player's moves in battle. Each one checks that it is possible, pays for it and leaves the rest of the turn open.
+
 import { applyItem } from "../character";
 import { rollCheck } from "../checks";
-import { FLEE_TARGET, SKILLS, SPELLS, type SkillKey, type SpellKey } from "../data";
+import { FLEE_TARGET, type SkillKey, type SpellKey } from "../data";
 import { d20, formatDice } from "../dice";
 import { fail, line, msg, namesOf, ref } from "../messages";
 import type { Rng } from "../rng";
 import { skillError } from "../skills";
 import { spellError } from "../spells";
+import { maxHp } from "../stats";
 import type { StepResult } from "../step/types";
-import type { BattlePhase, Character, Enemy, GameState, Message, Spell } from "../types";
-import type { Turn } from "./types";
-import { NO_EFFECTS } from "./constants";
-import { alive, castSpell, enemyStrike, firstAlive, heroStrike, playRound, record, resolve, rollInitiative, say, show, skillMove } from "./utils";
+import type { BattlePhase, Character, Enemy, GameState, Message } from "../types";
+import { FULL_BUDGET, NO_EFFECTS } from "./constants";
+import { heroAttack, heroSkill, heroSpell } from "./hero";
+import { resolve } from "./outcome";
+import { afterMove, openRound, passTurn, rollInitiative } from "./rounds";
+import type { BattleIntro } from "./types";
+import { alive, firstAlive, isStanding, openTurn, record, say, show, spend, withEffects } from "./utils";
 
-const newTurn = (character: Character, enemies: Enemy[], effects = NO_EFFECTS): Turn => ({ character, enemies, effects, messages: [], log: [] });
-
-/**
- * Starts a battle after the intro messages. A surprise attack gives one enemy (the first of the
- * group) a free strike before initiative is rolled.
- */
-export function startBattle(
-  state: GameState,
-  c: Character,
-  enemies: Enemy[],
-  rng: Rng,
-  opts: { surprise: boolean; intro: Message[] },
-): StepResult {
-  let turn = show(newTurn(c, enemies), ...opts.intro);
-  turn = record(turn, msg("log.started", { hero: c.name, enemy: namesOf(enemies), level: enemies[0]?.level ?? c.level }));
-  if (opts.surprise) turn = enemyStrike(turn, 0, rng);
-  if (turn.character.hp <= 0) return resolve(state, turn, false);
-  const init = rollInitiative(turn, rng);
-  return resolve(state, init.turn, init.heroFirst);
+/** Starts a battle after the intro messages: initiative, and the turns of whoever is faster than the hero. */
+export function startBattle(state: GameState, c: Character, enemies: Enemy[], rng: Rng, { surprised, intro }: BattleIntro): StepResult {
+  const opened = show(openTurn(c, { enemies, order: ["hero"], budget: FULL_BUDGET, effects: NO_EFFECTS }), ...intro);
+  const started = record(opened, msg("log.started", { hero: c.name, enemy: namesOf(enemies) }));
+  return resolve(state, openRound(rollInitiative(started, surprised, rng), rng));
 }
 
-/** An ambush: the hero may spot it in time (skill check); if not, the enemies start with a surprise attack. */
+/** An ambush: the hero may spot it in time (skill check); if not, they are surprised. */
 export function ambush(state: GameState, c: Character, enemies: Enemy[], rng: Rng, intro: Message[]): StepResult {
   const { success, ...check } = rollCheck(c, "spot", rng);
   const spotted = success ? msg("check.spot.success", check, "good") : msg("check.spot.fail", check, "bad");
-  return startBattle(state, c, enemies, rng, { surprise: !success, intro: [...intro, spotted] });
+  return startBattle(state, c, enemies, rng, { ...(!success && { surprised: "hero" }), intro: [...intro, spotted] });
 }
 
-/** Attacks the enemy at `target` (default: the first one standing). A bad target plays no round. */
-export function attack(
-  state: GameState,
-  c: Character,
-  battle: BattlePhase,
-  target: number | undefined,
-  rng: Rng,
-): StepResult {
+/** One weapon attack on the enemy at `target` (default: the first one standing). */
+export function attack(state: GameState, c: Character, battle: BattlePhase, target: number | undefined, rng: Rng): StepResult {
   const index = target ?? firstAlive(battle.enemies);
-  if (!((battle.enemies[index]?.hp ?? 0) > 0)) return fail(state, line("error.noTarget", "error"));
-  return playRound(state, newTurn(c, battle.enemies, battle.effects), battle.heroFirst, (t, r) => heroStrike(t, index, r), rng);
+  if (!isStanding(battle.enemies, index)) return fail(state, line("error.noTarget", "error"));
+  if (battle.budget.actions + battle.budget.attacks <= 0) return fail(state, line("error.noAction", "warn"));
+  return afterMove(state, heroAttack(openTurn(c, battle), index, rng), rng);
 }
 
-/** Casts a known spell, if possible (see spellError). Free ones (Shield) don't play a round. */
-export function cast(
-  state: GameState,
-  c: Character,
-  battle: BattlePhase,
-  spell: SpellKey,
-  target: number | undefined,
-  rng: Rng,
-): StepResult {
+/** Casts a known spell, if possible (see spellError). */
+export function cast(state: GameState, c: Character, battle: BattlePhase, spell: SpellKey, target: number | undefined, rng: Rng): StepResult {
   const index = target ?? firstAlive(battle.enemies);
   const error = spellError(c, battle, spell, index);
-  if (error) return fail(state, error);
-  const { free }: Spell = SPELLS[spell];
-  const move = (t: Turn, r: Rng): Turn => castSpell(t, spell, index, r);
-  const turn = newTurn(c, battle.enemies, battle.effects);
-  return free ? resolve(state, move(turn, rng), battle.heroFirst) : playRound(state, turn, battle.heroFirst, move, rng);
+  return error ? fail(state, error) : afterMove(state, heroSpell(openTurn(c, battle), spell, index, rng), rng);
 }
 
-/** Uses a class skill. Free ones (Second Wind, Hunter's Mark) don't play a round, so the hero still acts. */
-export function useSkill(
-  state: GameState,
-  c: Character,
-  battle: BattlePhase,
-  skill: SkillKey,
-  target: number | undefined,
-  rng: Rng,
-): StepResult {
+/** Uses a class feature, if possible (see skillError). */
+export function useSkill(state: GameState, c: Character, battle: BattlePhase, skill: SkillKey, target: number | undefined, rng: Rng): StepResult {
   const index = target ?? firstAlive(battle.enemies);
   const error = skillError(c, battle, skill, index);
-  if (error) return fail(state, error);
-  const move = (t: Turn, r: Rng): Turn => skillMove(t, skill, index, r);
-  const turn = newTurn(c, battle.enemies, battle.effects);
-  return SKILLS[skill].free ? resolve(state, move(turn, rng), battle.heroFirst) : playRound(state, turn, battle.heroFirst, move, rng);
+  return error ? fail(state, error) : afterMove(state, heroSkill(openTurn(c, battle), skill, index, rng), rng);
 }
 
-/** Drinks the first potion. With no potions, nothing happens (no round is played). */
-export function battlePotion(state: GameState, c: Character, battle: BattlePhase, rng: Rng): StepResult {
-  if (!c.inventory.some((i) => i.type === "potion")) return { state, messages: [line("battle.noPotions", "warn")] };
+/** Drinks a potion as a bonus action: the first one with this id, or the first one. */
+export function battlePotion(state: GameState, c: Character, battle: BattlePhase, id: string | undefined, rng: Rng): StepResult {
+  const index = c.inventory.findIndex((i) => i.type === "potion" && (id === undefined || i.id === id));
+  const potion = c.inventory[index];
+  if (!potion) return fail(state, line("battle.noPotions", "warn"));
+  if (!battle.budget.bonus) return fail(state, line("error.noBonus", "warn"));
+  if (c.hp >= maxHp(c.stats, c.level)) return fail(state, line("inventory.hpFull", "warn"));
 
-  const drink = (t: Turn, r: Rng): Turn => {
-    const index = t.character.inventory.findIndex((i) => i.type === "potion");
-    const potion = t.character.inventory[index];
-    if (!potion) return t;
-    const { character: healed, hpRoll } = applyItem(t.character, potion, r);
-    const character = { ...healed, inventory: t.character.inventory.filter((_, i) => i !== index) };
-    const hp = character.hp - t.character.hp;
-    const dice = potion.effect.hp ? formatDice(potion.effect.hp) : "";
-    const message = msg("battle.potion", { hero: c.name, item: ref("item", potion.id), hp, dice, diceRoll: hpRoll });
-    return say({ ...t, character }, message);
-  };
-  return playRound(state, newTurn(c, battle.enemies, battle.effects), battle.heroFirst, drink, rng);
+  const { character: healed, hpRoll } = applyItem(c, potion, rng);
+  const character = { ...healed, inventory: c.inventory.filter((_, i) => i !== index) };
+  const dice = potion.effect.hp ? formatDice(potion.effect.hp) : "";
+  const message = msg("battle.potion", { hero: c.name, item: ref("item", potion.id), hp: character.hp - c.hp, dice, diceRoll: hpRoll });
+  return afterMove(state, say(spend(openTurn(character, battle), { bonus: false }), message), rng);
 }
 
-/** d20 ≥ FLEE_TARGET escapes; otherwise the round goes on. */
+/** Takes the action: d20 ≥ FLEE_TARGET escapes. */
 export function flee(state: GameState, c: Character, battle: BattlePhase, rng: Rng): StepResult {
+  if (battle.budget.actions <= 0) return fail(state, line("error.noAction", "warn"));
   const names = { hero: c.name, enemy: namesOf(alive(battle.enemies)) };
-  const run = (t: Turn, r: Rng): Turn => {
-    const roll = d20(r);
-    if (roll < FLEE_TARGET) {
-      return record(show(t, msg("battle.fleeFailed", { roll, target: FLEE_TARGET })), msg("log.fleeFailed", names));
-    }
-    const escaped = show(t, msg("battle.flee.1", { roll, target: FLEE_TARGET }, "warn"), line("battle.flee.2", "warn"));
-    return { ...record(escaped, msg("log.fled", names)), escaped: true };
-  };
-  return playRound(state, newTurn(c, battle.enemies, battle.effects), battle.heroFirst, run, rng);
+  const turn = spend(openTurn(c, battle), { actions: battle.budget.actions - 1 });
+  const check = { roll: d20(rng), target: FLEE_TARGET };
+  if (check.roll < FLEE_TARGET) return afterMove(state, record(show(turn, msg("battle.fleeFailed", check)), msg("log.fleeFailed", names)), rng);
+  const escaped = show(turn, msg("battle.flee.1", check, "warn"), line("battle.flee.2", "warn"));
+  return resolve(state, { ...record(escaped, msg("log.fled", names)), escaped: true });
+}
+
+export const endTurn = (state: GameState, c: Character, battle: BattlePhase, rng: Rng): StepResult =>
+  resolve(state, passTurn(openTurn(c, battle), rng));
+
+/** The hero stops using reactions, or uses them again. Takes nothing from the turn. */
+export function toggleReactions(state: GameState, c: Character, battle: BattlePhase): StepResult {
+  const reactions = !battle.effects.reactions;
+  const turn = withEffects(openTurn(c, battle), { reactions });
+  return resolve(state, show(turn, line(reactions ? "battle.reactions.on" : "battle.reactions.off", "good")));
 }

@@ -1,11 +1,11 @@
 import { ambush, spawnGroup } from "../battle";
 import { heal, restoreMp } from "../character";
-import { REST_HEAL_EXTRA_DICE, REST_HEAL_SIDES, REST_MANA_EXTRA_DICE, REST_MANA_SIDES, REST_PERFECT_ROLL } from "../data";
+import { CON_BONUS, REST_MANA_SIDES, REST_PERFECT_ROLL } from "../data";
 import { d20, dice, formatDice, rollDice } from "../dice";
 import { line, msg, namesOf } from "../messages";
 import type { Rng } from "../rng";
 import { isCaster } from "../spells";
-import { maxHp, maxMp } from "../stats";
+import { halfLevel, maxHp, maxMp } from "../stats";
 import type { StepResult } from "../step/types";
 import type { Character, GameState } from "../types";
 import { ambushMax } from "./utils";
@@ -27,7 +27,7 @@ export function breakCamp(state: GameState, turns: number): StepResult {
 
 /**
  * One rest turn in camp. d20 watch roll: ≤ ambushMax(turns) ambush (battle, camp lost, no healing) ·
- * 20 full HP · otherwise heal (level+3)d8. Casters also recover MP: full on 20, else (level+3)d6. Every turn makes the next ambush more likely.
+ * 20 full HP · otherwise heal half of the hit dice. Casters also recover MP: full on 20, else some dice. Every turn makes the next ambush more likely.
  */
 export function rest(state: GameState, c: Character, turns: number, rng: Rng): StepResult {
   const max = maxHp(c.stats, c.level);
@@ -59,13 +59,13 @@ export function rest(state: GameState, c: Character, turns: number, rng: Rng): S
   let character = c;
   const messages = [...intro];
   if (c.hp < max) {
-    const healDice = dice(c.level + REST_HEAL_EXTRA_DICE, REST_HEAL_SIDES);
+    const healDice = dice(halfLevel(c.level), c.stats.hitDie, halfLevel(c.level) * CON_BONUS);
     const diceRoll = rollDice(rng, healDice);
     character = heal(character, diceRoll);
     messages.push(msg("rest.heal", { hp: character.hp - c.hp, dice: formatDice(healDice), diceRoll }, "good"));
   }
   if (needsMana) {
-    const manaDice = dice(c.level + REST_MANA_EXTRA_DICE, REST_MANA_SIDES);
+    const manaDice = dice(halfLevel(c.level), REST_MANA_SIDES);
     const diceRoll = rollDice(rng, manaDice);
     character = restoreMp(character, diceRoll);
     messages.push(msg("rest.mana", { mp: character.mp - c.mp, dice: formatDice(manaDice), diceRoll }, "good"));

@@ -3,6 +3,7 @@ import { createCharacter, createWeapon } from "@terminal-void/engine";
 import { LOCALES } from "../lang";
 import { SCREENS } from "../lib/screens";
 import { boughtView } from "./boughtView";
+import { characterView } from "./characterView";
 import { inventoryView } from "./inventoryView";
 import { shopView } from "./shopView";
 import { matchCommand } from "./utils";
@@ -12,10 +13,10 @@ const hero = { ...createCharacter("Ada", "warrior"), spareWeapons: [createWeapon
 describe("weapon bag", () => {
   it("the inventory shows the equipped weapon and equips the others", () => {
     const view = inventoryView(LOCALES.en, hero);
-    expect(view.lines).toContain("Equipped: Sword (1d8+1)");
+    expect(view.lines).toContain("Equipped: Sword (1d8)");
     expect(matchCommand(view, "equip axe")).toMatchObject({
-      label: "Equip Axe (1d10+2)",
-      detail: "Average damage 7.5; the equipped one does 5.5",
+      label: "Equip Axe (1d10)",
+      detail: "Average damage 5.5; the equipped one does 4.5",
       effect: { action: { type: "equip", id: "axe" } },
     });
   });
@@ -29,6 +30,15 @@ describe("weapon bag", () => {
       { kind: "action", action: { type: "equip", id: "axe" }, then: SCREENS.shop },
       { kind: "go", screen: SCREENS.shop },
     ]);
+  });
+
+  it("the boss's reward: title on the sheet, weapon in the bag but not in the shop", () => {
+    const winner = { ...hero, defeatedEnemies: ["wight"], spareWeapons: [createWeapon("vorpal_sword")] };
+    expect(characterView(LOCALES.en, winner).lines).toContain("Title: Wight slayer");
+    expect(characterView(LOCALES.es, winner).lines).toContain("Título: Cazatumularios");
+    expect(characterView(LOCALES.en, hero).lines.join()).not.toContain("Title");
+    expect(matchCommand(inventoryView(LOCALES.en, winner), "equip vorpal")?.label).toBe("Equip Vorpal Sword (1d10, +3 magic, crit 18+)");
+    expect(shopView(LOCALES.en, winner).options.map((o) => o.label).join()).not.toMatch(/Sell|Axe|Hammer/);
   });
 
   it("potions don't ask", () => {

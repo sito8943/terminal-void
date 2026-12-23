@@ -1,0 +1,61 @@
+// Terminal version of the game: same engine, screens and texts as the web. See "Play in the terminal" in the README.
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { createInterface } from "node:readline/promises";
+import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+import { createServer } from "vite";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: { new: { type: "boolean" }, seed: { type: "string" }, lang: { type: "string" }, file: { type: "string" } },
+});
+// pnpm changes the working directory; INIT_CWD is where the command was typed.
+const file = values.file ? resolve(process.env.INIT_CWD ?? ".", values.file) : resolve(here, ".play/game.json");
+
+const vite = await createServer({
+  root: here, configFile: false, logLevel: "error", appType: "custom",
+  server: { middlewareMode: true, hmr: false, ws: false, watch: null }, optimizeDeps: { noDiscovery: true },
+});
+try {
+  const { newPlay, parsePlay, play } = await vite.ssrLoadModule("/src/cli/index.ts");
+  const { LOCALES } = await vite.ssrLoadModule("/src/lang/index.ts");
+  if (values.lang && !(values.lang in LOCALES)) throw new Error(`Unknown language. Use: ${Object.keys(LOCALES).join(", ")}`);
+  if (values.seed && !Number.isInteger(Number(values.seed))) throw new Error("--seed needs a whole number");
+
+  const read = () => {
+    try {
+      return readFileSync(file, "utf8");
+    } catch (error) {
+      if (error.code === "ENOENT") return null;
+      throw error;
+    }
+  };
+  const kept = values.new ? null : read();
+  let state = kept === null ? newPlay(Number(values.seed ?? Math.floor(Math.random() * 2 ** 32)), values.lang ?? "en") : parsePlay(kept);
+  if (!state) throw new Error(`${file} is not a kept game. Start again with --new`);
+  if (values.lang) state = { ...state, lang: values.lang };
+
+  const run = (commands) => {
+    const result = play(state, commands);
+    state = result.state;
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, JSON.stringify(state));
+    console.log(result.output);
+  };
+  run(positionals);
+  if (positionals.length === 0 && process.stdin.isTTY) {
+    const input = createInterface({ input: process.stdin, output: process.stdout, prompt: "\n> " });
+    input.prompt();
+    for await (const line of input) {
+      run([line]);
+      input.prompt();
+    }
+  }
+} catch (error) {
+  console.error(error.message);
+  process.exitCode = 1;
+} finally {
+  await vite.close();
+}

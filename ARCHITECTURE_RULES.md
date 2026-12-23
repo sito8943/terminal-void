@@ -84,10 +84,12 @@ apps/web/src/
   hooks/        # reusable hooks
   lib/
     managers/   # SaveManager…
+    session/    # typed text or tapped option → next state (shared by the web and the terminal version)
     utils/
     screens.ts  # screen ids (see 9)
   lang/         # i18n resources
   styles/       # global.css
+  cli/          # terminal version (no React); play.mjs does its file and console I/O
 ```
 
 ## 8) Component / hook file structure

@@ -1,7 +1,7 @@
 # Terminal Void — roadmap
 
 What is done, what comes next, and how each part of the game works.
-Last update: 2026-12-22.
+Last update: 2026-12-23.
 
 ## At a glance
 
@@ -21,11 +21,13 @@ Last update: 2026-12-22.
 | 5.6.2 | More checks: locked chests to force, old inscriptions to decipher | ✅ Done |
 | 5.7 | Warrior, hunter and rogue learn skills at levels 3, 5 and 8 | ✅ Done |
 | 5.8 | Mage spells for levels 6, 7 and 8 | ✅ Done |
-| 5.9.1 | A boss in Panic Throne: the Lich | ✅ Done |
+| 5.9.1 | A boss in Panic Throne: the Lich (replaced by the Wight in 5.10) | ✅ Done |
 | 5.9.2 | Groups the D&D way: written groups of weaker monsters with all their HP, and the Kobold | ✅ Done |
 | 5.9.3 | Weapon bag: keep, equip and sell weapons | ✅ Done |
-| **5.9.4** | **Reward for beating the Lich: a legendary weapon per class, a title and an ending** | ⏭️ **Next** |
-| 6 | ASCII portraits for the hero and the monsters | Later |
+| 5.9.4 | Reward for beating the Lich: a legendary weapon per class, a title and an ending | ✅ Done |
+| 5.10 | Real D&D rules: turns, HP, monsters and areas, with the Wight as the boss | ✅ Done |
+| 5.11 | Play in the terminal (`pnpm play`), and fixes from playing full games | ✅ Done |
+| **6** | **ASCII portraits for the hero and the monsters** | ⏭️ **Next** |
 | 7 | Settings screen: language, text speed, which dice to show, sound | Later |
 | 8 | Remove classes: pick a skill on each level up | Later |
 | 9 | Online: meet other players in the same place | Later |
@@ -33,156 +35,187 @@ Last update: 2026-12-22.
 
 ## The game today
 
+Since step 5.10 the numbers and the turns follow the D&D SRD 5.2.1. What is ours says so.
+
+### Turns
+
+At the start of a fight, the hero and each enemy roll their own initiative (d20 + bonus) and then act one at a time, from
+high to low. Whoever is surprised rolls with disadvantage. The menu only opens on your turn. It stays open until you choose
+"End turn", or closes by itself when there is nothing left to use.
+
+| Type | What uses it |
+|---|---|
+| Action | Attack (two hits from level 5 for warrior and hunter), spells, flee (11 or more on a d20) |
+| Bonus action | Potion, Second Wind, Hunter's Mark, Hide, Steady Aim |
+| Reaction, by itself on the enemies' turns | Shield, when it stops the hit; Uncanny Dodge, on the first hit |
+| Free | Action Surge: one extra action, once per battle |
+
+- **Attack:** d20 + bonus against the target's armor (AC). 1 misses; 20 is a critical hit and rolls the damage dice twice.
+- **Advantage / disadvantage:** two d20, and the best / worst one counts.
+- **Spells:** some roll to attack, others make the enemy save for half of the damage. Magic Missile never misses.
+- The mage can turn reactions off during a fight to save MP.
+
 ### Classes
 
-| Class | Style | Moves from level 1 |
-|---|---|---|
-| Warrior | Tough, hits steadily | Second Wind (heals about 17% of its HP, keeps the turn), Action Surge (second strike at half damage) |
-| Hunter | Easy critical hits | Hunter's Mark (extra damage on one enemy), Volley (hits everyone at 80%) |
-| Rogue | Hard to hit | Sneak Attack (extra damage if first or hidden), Hide (dodges more, next attack crits) |
-| Mage | Fragile, strong spells that cost MP | See below |
+| Class | HP at level 1 / 8 / 10 | AC at level 1 / 8 | Style |
+|---|---|---|---|
+| Warrior | 12 / 68 / 84 | 17 / 19 | Best armor, heals itself |
+| Hunter | 12 / 68 / 84 | 14 / 16 | Hits most often, best against one enemy |
+| Rogue | 10 / 59 / 73 | 14 / 17 | Needs advantage: hide or aim, then strike |
+| Mage | 8 / 50 / 62 | 15 / 15 | Spells that cost MP (ours, instead of spell slots) |
 
-Skills have limited uses per battle. More are learned by level:
+Skills by level:
 
 | Level | Warrior | Hunter | Rogue |
 |---|---|---|---|
-| 3 | Cleave: a second enemy takes half damage | Colossus Slayer: extra damage to a hurt enemy | Cunning Strike: the enemy may lose its next turn |
-| 5 | Reckless Attack: crits on 15+, but −5 DEF until the next move | Horde Breaker: strike two different enemies | Uncanny Dodge: half damage this round, keeps the turn |
-| 8 | Indomitable: by itself, a killing blow leaves 1 HP | Multiattack: strike the same enemy twice | Evasion: nothing hits this round, keeps the turn |
+| 1 | Second Wind: 1d10 + level HP, twice per battle | Hunter's Mark: +1d6 on every hit on one enemy | Sneak Attack: +1d6 with advantage, one more die every two levels. Hide |
+| 2 | Action Surge | — | — |
+| 3 | Improved Critical: crits on 19 and 20 | Colossus Slayer: +1d8 once per turn to a hurt enemy | Steady Aim: sure advantage this turn |
+| 5 | Extra Attack | Extra Attack | Uncanny Dodge: half damage from one hit |
+| 7 | — | Multiattack Defense: after hitting you, an enemy's other attacks have disadvantage | Reliable Talent: never under 10 when sneaking or hiding |
 
-The mage learns spells, which never miss:
+Mage spells by level:
 
-| Level | Spell | Effect |
-|---|---|---|
-| 1 | Firebolt | Strong hit on one enemy. Fire: no regeneration on its next turn |
-| 1 | Magic Missile | Three darts at random enemies |
-| 1 | Shield | +5 DEF this round, keeps the turn |
-| 2 | Mend | Heals |
-| 3 | Sleep | An enemy may lose 2 turns; damage wakes it |
-| 4 | Burning Hands | Hits the first two enemies. Fire, like Firebolt |
-| 5 | Chain Lightning | Hits every enemy |
-| 6 | Vampiric Touch | Hits one enemy and heals half of the damage |
-| 7 | Fireball | Hits every enemy, harder than Chain Lightning. Fire, like Firebolt |
-| 8 | Disintegrate | The strongest hit on one enemy |
+| Level | Spell | MP | Effect |
+|---|---|---|---|
+| 1 | Fire Bolt | 0 | Attack, 1d10 (2d10 from level 5). Fire |
+| 1 | Magic Missile | 2 | Three darts of 1d4+1, never miss |
+| 1 | Shield | 2 | Reaction: +5 AC until your next turn |
+| 2 | Sleep | 2 | One enemy sleeps until it saves or is hurt. Not the undead |
+| 2 | Burning Hands | 2 | 3d6 to two enemies. Fire |
+| 3 | Scorching Ray | 3 | Three attacks of 2d6. Fire |
+| 5 | Vampiric Touch | 5 | Attack, 3d6, heals half |
+| 5 | Fireball | 5 | 8d6 to every enemy. Fire |
+| 7 | Blight | 6 | 8d8 to one enemy |
+| 9 | Cone of Cold | 7 | 8d8 to every enemy |
+
+Fire stops a Troll from regenerating on its next turn.
+
+### Monsters
+
+They have fixed stats and no level: a Goblin is always a Goblin.
+
+| Monster | HP | AC | Damage per hit | Hits per turn | XP | Numbers from |
+|---|---|---|---|---|---|---|
+| Slime | 9 | 8 | 1d6+1 | 1 | 25 | Ours |
+| Goblin Minion | 7 | 12 | 1d4+2 | 1 | 25 | SRD |
+| Kobold | 7 | 14 | 1d4+2 | 1 | 25 | SRD |
+| Goblin | 10 | 15 | 1d6+2 | 1 | 50 | SRD |
+| Wolf | 11 | 12 | 1d6+2 | 1 | 50 | SRD |
+| Skeleton | 13 | 14 | 1d6+3 | 1 | 50 | SRD |
+| Orc | 15 | 13 | 1d12+3 | 1 | 100 | Ours: it isn't in the SRD 5.2.1 |
+| Ghoul | 22 | 12 | 2d6+2 | 2 | 200 | SRD |
+| Ogre | 68 | 11 | 2d8+4 | 1 | 450 | SRD |
+| Troll | 94, heals 15 per turn | 15 | 2d6+4 | 3 | 1800 | SRD |
+| Wight (boss) | 82 | 14 | 2d8+2 | 2 | 700 | SRD |
+
+Special rules we left out: Pack Tactics (Wolf, Kobold), the Ghoul's paralysis, the Wight's Life Drain.
 
 ### Areas
 
-| Area | Alone | How many come |
+Each has a recommended level, shown before you walk in. Stronger groups show up as you level up.
+
+| Area | Level | Who comes |
 |---|---|---|
-| Boot Sector | Slime, Goblin | 1 (75%), 2 (25%) |
-| Deep Net | Goblin, Wolf, Orc | 1 (50%), 2 (25%), 3 (25%) |
-| Kernel Abyss | Skeleton, Ghoul, Ogre, Troll (regenerates) | 1 (50%), 2 (25%), 3 (25%) |
+| Boot Sector | 1–3 | One Slime, Kobold, Goblin Minion or Goblin. Pairs from level 2, three Minions from 3 |
+| Deep Net | 3–6 | Wolves, Orcs, Skeletons and Goblins, one to three; four Skeletons from level 5 |
+| Kernel Abyss | 6–10 | Ghouls, Ogres and Skeletons, one to four. From level 7, sometimes a Troll |
+
+**The Troll is there to flee from** or sneak past. Going back to an easy area is safe but gives little XP.
 
 Each area has 2 scenarios with 3 rooms each. The way goes from one area to the next.
 
-### Groups
-
-As in D&D, monsters in a group are weaker ones, but they keep all their HP. An enemy alone has your level. In a group they
-have **half your level** (rounded down, at least 1), and one less in the Kernel Abyss. The screen shows each one's level.
-
-The game rolls how many come, then picks one of these groups:
-
-| Area | Two | Three |
-|---|---|---|
-| Boot Sector | 2 Slimes · Slime + Goblin · Slime + Kobold · 2 Kobolds (from level 2) · Goblin + Kobold (from 3) | — |
-| Deep Net | 2 Kobolds · Goblin + Kobold · 2 Wolves (from 5) · Orc + Kobold (from 5) | 3 Kobolds · Goblin + 2 Kobolds (from 5) · Wolf + 2 Kobolds (from 7) |
-| Kernel Abyss | 2 Skeletons · Ogre + Kobold · Troll + Goblin | Skeleton + 2 Kobolds · Ghoul + 2 Kobolds · 3 Goblins (from 5) |
-
-### The Lich
+### The Wight
 
 It waits in Panic Throne, the last room, until you beat it. The room before warns you. You can't sneak past it; fleeing
-takes you back to that room, and if you lose it recovers all its HP. It is level 8, or your level if higher.
+takes you back to that room, and if you lose it recovers all its HP. Its stats are the SRD's.
 
-- **Power Word:** it attacks twice, then spends a turn gathering power, and its next attack does double damage.
-- **Raise Dead:** once, at half HP, it spends a turn calling two weak skeletons.
-- **Unshakable:** Sleep and Cunning Strike's daze don't work on it.
+- **Raise Dead:** once, at half HP, it spends its turn calling four Skeletons, which act from the next round. (The SRD's
+  Wight raises zombies.)
+- Sleep doesn't work on it.
 
-| Level | Warrior | Hunter | Rogue | Mage |
-|---|---|---|---|---|
-| 5 | 0% | 1% | 1% | 0% |
-| 8 | 32% | 71% | 57% | 40% |
-| 10 | 70% | 86% | 62% | 85% |
+Beating it gives 200 gold, 700 XP, the title "Wight slayer", an ending, and a legendary weapon for your class. The game goes
+on after that. The weapon goes to your bag and can't be sold, and the shop has no better one to offer.
 
-(Fights won in simulations, with full HP and MP, 2 potions and the best shop weapon for the level.)
+| Class | Legendary weapon (our numbers) | Best one in the shop |
+|---|---|---|
+| Warrior | Vorpal Sword: 1d10, +3, crits on 18+ | War Hammer: 1d10, +1 |
+| Hunter | Oathbow: 1d12, +3, crits on 19+ | Crossbow: 1d10, +1 |
+| Rogue | Dagger of Venom: 3d6, +2 | Shadow Blade: 2d4, +1 |
+| Mage | Staff of the Magi: 1d6, +2, +3 to spells | Void Staff: 1d6, +1, +2 to spells |
 
-### Main rules
+A "+1" weapon adds 1 to attack and damage rolls.
+
+### Other rules
 
 - **Walking:** each new room rolls a d20: 1 ambush, 2–13 enemies, 14–18 nothing, 19–20 treasure.
-- **Enemies ahead:** they haven't seen you, so you choose: fight, or sneak past (no fight, no XP or gold). If they hear you, they strike first.
-- **Ambush (walking or in camp):** you may spot it in time. If not, an enemy gets a free hit.
+- **Enemies ahead:** they haven't seen you. Fight, and they are surprised; or sneak past (no fight, no XP or gold). If they hear you, you are the one surprised.
+- **Ambush (walking or in camp):** you may spot it in time. If not, you are surprised.
 - **Locked chests:** one per area. Forcing one gives 15–40 gold or a potion. Each failure costs HP, but never kills, and you can try again.
 - **Old inscriptions:** one per area, a single try. The mage recovers MP; the others get a third of the XP for the next level.
 - **Skill checks:** d20 + bonus, 13 or more works. The best class adds 6 and the rest 1; everyone gets +1 every 3 levels.
-- **Attacking:** d20: 1 misses, 20 is a critical hit (some weapons crit earlier). The target dodges with d20 + DEF ≥ 20.
-- **Fleeing:** works on 11 or more.
-- **Camp:** each rest heals (and gives the mage MP), but the ambush risk grows every time.
+- **Camp:** each rest heals like half of your hit dice (and gives the mage MP), but the ambush risk grows every time.
 - **Losing:** you wake up at your last camp, healed, with half your gold.
-- **Shop:** potions, and weapons better than the best one you own. Hunter, rogue and mage also have their own.
+- **Levels:** up to 20. You need a third of the SRD's XP (ours: alone there are no quests, only fights).
+- **Shop:** Potion (2d4+2 HP, 15 gold), Greater Potion (4d4+4 HP, 40 gold), and your class's weapons, never cheaper than the best one you own.
 - **Weapons:** a weapon you buy goes to your bag and the game asks if you want to equip it. You can change weapon from the
-  inventory, walking or in camp, but not in battle. The shop buys the ones in your bag for half their price, as in D&D
-  (sword and starter weapons 20, axe 40, war hammer 75). Losing a fight never costs you weapons.
+  inventory, walking or in camp, but not in battle. The shop buys the ones in your bag for half their price, as in D&D.
+  Losing a fight never costs you weapons.
 
 | Check | Best class | Level 1: best / rest | Level 10: best / rest |
 |---|---|---|---|
-| Sneak | Rogue | 70% / 45% | 85% / 60% |
+| Sneak | Rogue | 70% / 45% | 100% / 60% |
 | Spot | Hunter | 70% / 45% | 85% / 60% |
 | Force | Warrior | 70% / 45% | 85% / 60% |
 | Decipher | Mage | 70% / 45% | 85% / 60% |
 
 ### Balance
 
-Fights won before and after step 5.9.2 (all the fights of the area, also the ones against a single enemy):
+Fights won in simulations with the real engine: full HP and MP, 2 potions, the weapon a hero could have at that level, and
+always fighting (never fleeing or sneaking). 300 fights per class and group.
 
-| Fight | Level | Warrior | Hunter | Rogue | Mage |
-|---|---|---|---|---|---|
-| Boot Sector | 1 | 100 → 99% | 99 → 99% | 98 → 98% | 97 → 96% |
-| Deep Net | 1 | 83 → 82% | 73 → 73% | 62 → 59% | 48 → 53% |
-| Deep Net | 5 | 97 → 99% | 95 → 96% | 83 → 88% | 74 → 79% |
-| Deep Net | 7 | 98 → 99% | 96 → 97% | 84 → 89% | 92 → 100% |
-| Kernel Abyss | 1 | 41 → 30% | 31 → 24% | 28 → 19% | 15 → 14% |
-| Kernel Abyss | 5 | 70 → 90% | 61 → 77% | 52 → 63% | 24 → 45% |
-| Kernel Abyss | 8 | 87 → 97% | 80 → 95% | 63 → 74% | 65 → 95% |
-| Kernel Abyss | 10 | 87 → 98% | 80 → 96% | 63 → 75% | 64 → 98% |
+| Fight | Level | Warrior | Hunter | Rogue | Mage | Fights to level up |
+|---|---|---|---|---|---|---|
+| Boot Sector | 1 | 96% | 98% | 96% | 97% | 3 |
+| Boot Sector | 3 | 100% | 100% | 100% | 100% | 13 |
+| Deep Net | 2 (too early) | 88% | 81% | 68% | 87% | 2 |
+| Deep Net | 3 | 97% | 95% | 95% | 98% | 6 |
+| Deep Net | 4 | 99% | 97% | 98% | 99% | 11 |
+| Deep Net | 6 | 100% | 100% | 100% | 100% | 19 |
+| Kernel Abyss | 5 (too early) | 96% | 91% | 88% | 96% | 6 |
+| Kernel Abyss | 6 | 99% | 97% | 92% | 99% | 7 |
+| Kernel Abyss | 8 | 91% | 95% | 88% | 92% | 6 |
+| Kernel Abyss | 10 | 94% | 97% | 92% | 96% | 8 |
+| Troll alone | 8 | 9% | 70% | 7% | 34% | |
+| Wight | 6 | 69% | 49% | 31% | 95% | |
+| Wight | 8 | 93% | 90% | 77% | 100% | |
+| Wight | 10 | 98% | 99% | 94% | 100% | |
 
-The tables below are older: they were measured with the previous groups.
+A won fight costs between a tenth and a third of the HP, so several in a row without resting are much harder than this.
 
-Share of fights won in simulations, starting with full HP and MP and 2 potions. Each row uses the weapon a
-hero could have at that level.
+### Full games
 
-| Fight | Level | Warrior | Hunter | Rogue | Mage |
-|---|---|---|---|---|---|
-| Deep Net | 1 | 76% | 73% | 70% | 72% |
-| Deep Net | 10 | 97% | 96% | 92% | 97% |
-| Kernel Abyss | 1 | 31% | 33% | 35% | 22% |
-| Kernel Abyss | 5 | 55% | 50% | 51% | 35% |
-| Kernel Abyss | 10 | 71% | 63% | 64% | 50% |
+Forty whole games, ten per class, from level 1 until the Wight falls. A simple bot plays with sensible fixed tactics: it hunts
+in the area for its level, rests, shops, and tries the Wight at level 8. All forty reach the ending. Averages per game:
 
-What the skills of step 5.7 changed in the Kernel Abyss (another simulated player, so compare only before and after):
-
-| Level | Warrior | Hunter | Rogue |
-|---|---|---|---|
-| 3 | 50 → 53% | 50 → 55% | 45 → 52% |
-| 5 | 55 → 58% | 48 → 60% | 44 → 59% |
-| 8 | 69 → 80% | 64 → 81% | 55 → 85% |
-| 10 | 71 → 82% | 62 → 80% | 55 → 85% |
-
-A later change gave the warrior a stronger Second Wind, following the D&D rule (1d10 + level) scaled to our HP. Same area,
-with one more simulated player: level 1, 32 → 40%; level 5, 58 → 71%; level 8, 80 → 88%; level 10, 82 → 89%.
-
-The mage with the spells of step 5.8, same area:
-
-| Level | Before | After |
-|---|---|---|
-| 6 | 42% | 50% |
-| 7 | 43% | 54% |
-| 8 | 55% | 71% |
-| 10 | 53% | 72% |
+| | Warrior | Hunter | Rogue | Mage |
+|---|---|---|---|---|
+| Fights | 55 | 54 | 57 | 57 |
+| Defeats | 0.3 | 2.7 | 4.0 | 2.7 |
+| Rests | 20 | 38 | 35 | 42 |
+| Potions used | 9 | 22 | 20 | 8 |
+| Tries at the Wight | 1.0 | 1.4 | 1.8 | 1.0 |
+| Gold at the end | 1062 | 580 | 430 | 911 |
 
 ## Open questions
 
-- The mage is behind in the Kernel Abyss at level 5: 45%, and the others 63–90%. From level 8 it isn't anymore.
-- The warrior is still the weakest against the Lich at level 8.
-- The Kernel Abyss may now be too easy from level 8, except for the rogue.
+- The warrior almost never loses a full game (0.3 defeats, the others 2.7–4).
+- After the best weapon (150 gold, around level 5) there is little to spend gold on.
+- Breaking camp and setting it up again puts the ambush risk back to 15%, so the growing risk can be avoided.
+- The Skeletons keep fighting after the Wight falls. Is that what we want?
+- The mage beats the Wight too easily: 95% at level 6, when the others win 31–69%. Fireball clears the skeletons.
+- The Troll is much easier for the hunter (70% at level 8) than for the rest.
+- Warrior and hunter learn nothing new after level 7.
 - Treasure is the same in every area.
 - Lint and CI are still missing (`plans/code-health.md`).
 - Idea: show the room where you would wake up.
@@ -193,38 +226,42 @@ For whoever changes the code. Numbers live in `packages/engine/src/data/`.
 
 **Engine**
 
-- Battle phase: `{ enemies, heroFirst, effects }`. Fallen enemies stay in the list with 0 HP so positions don't move.
-  `effects` holds what lasts in a fight: skill uses, hidden, marked, shielded, asleep, burned,
-  stunned, reckless, guarded, evading.
+- Battle phase: `{ enemies, order, budget, effects }`. The state only stops on the hero's turn: `order` is the initiative
+  ("hero" or an enemy's position), `budget` what is left this turn, and `effects` what lasts. Fallen enemies stay in the list
+  with 0 HP so positions don't move.
+- `battle/`: `battle.ts` the player's moves, `hero.ts` what they do, `enemies.ts` the enemies' turns and the hero's reactions,
+  `rounds.ts` initiative and turn order, `outcome.ts` victory, defeat and escape.
+- `canAct` decides when the turn passes by itself.
 - Encounter phase: `{ enemies }`, before a battle; only `fight` and `sneak` are allowed. Checks live in `checks/`, their numbers in `CHECKS`.
-- Boss: `boss` in `ROOMS` and `boss: true` in `ENEMIES`; rules in `BOSS_*` and `bossTurn`. The win is remembered through `defeatedEnemies`, so saves
-  didn't change. `effects.bossTurns` counts its attack and gather turns (`isCharged`), `effects.raised` the skeletons.
+- Boss: `boss` in `ROOMS` and `boss: true` in `ENEMIES`; the dead it raises in `BOSS_SUMMONS`. The win is remembered through `defeatedEnemies`.
+- Boss reward: `LEGENDARY_WEAPONS` and `TITLES`, given in `victory`. Titles come from `defeatedEnemies`.
 - Chests and inscriptions: `feature` in `ROOMS`, rules in `features/`. Each works once per hero.
-- A failed sneak gives the free strike directly, with no Spot roll.
-- Initiative is rolled once per battle, one roll for the whole enemy group. A surprise gives one free strike.
-- Groups: `groups` in `AREAS` (`minLevel`: hero level to meet them), level from `GROUP_LEVEL_SHARE` and `groupsBelow`. Only the
-  skeletons the Lich raises have less HP (`BOSS_SUMMON_HP`). Repeated types are numbered (Goblin 1, Goblin 2).
-- Enemies gain +1 ATK per level, +2 in the Kernel Abyss, and never DEF: with DEF, levelling up made fights harder.
-- Skills and spells have a `level`. `passive` skills (Indomitable) work by themselves and never show in the battle menu.
+- Groups: `groups` in `AREAS`, with `minLevel`, `maxLevel` and `weight`. Repeated types are numbered (Goblin 1, Goblin 2).
+- Skills have a `cost`: `bonus`, `free`, `passive` or `reaction`. The last two work by themselves and never show in the battle menu.
 - `skillError` and `spellError` say why a move can't be used. The engine rejects it and the UI hides skills with the same check.
-- Weapons can have `crit`, `defense` and `spellPower`. Goblins use `rusty_knife` so they don't get the dagger's DEF.
-- The shop offers weapons that cost more than your best one, or the same if they are of your class. `weapon` is the equipped one and
+- Hero numbers come from `stats.ts` (attack bonus, AC, spell save) and are never stored, so balance changes reach old saves.
+- The shop only offers weapons of your class that don't cost less than your best one. `weapon` is the equipped one and
   `spareWeapons` the rest of the bag; `sellPrice` is null for weapons the shop doesn't want. New starter weapons need a value in `STARTER_WEAPON_VALUES`.
 - Every roll travels in its message with its thresholds, so the UI can explain it or hide it.
 
 **Saves**
 
-- Version 4: character, room, respawn room, used-up rooms (`searched`) and spare weapons (both empty in older saves) and log. Versions 1–3 and the Python save are converted.
+- Version 5: character, room, respawn room, used-up rooms (`searched`), spare weapons and log. Versions 1–4 and the Python save
+  are converted: they keep level, gold, weapons and the share of XP to the next level, get full HP and MP, and lose the log.
+  Whoever beat the Lich counts as having beaten the Wight.
 - Loading always lands outside battle. Known weapons load with their current numbers.
 
 **Web**
 
 - One view builder per screen in `views/`; all texts in `lang/en` and `lang/es`.
 - Battle menus go move → which one → which enemy, and skip steps with nothing to choose. The state (`BattleMenu`) lives in
-  `GameProvider`. Whole typed commands ("attack goblin 2") work through `ScreenView.shortcuts`.
+  the session. Whole typed commands ("attack goblin 2") work through `ScreenView.shortcuts`.
+- `lib/session` turns what the player types or taps into the next state and history lines. `GameProvider` and the terminal version
+  (`src/cli`, started by `play.mjs`) both use it, so they are the same game.
+- Typed commands ignore capitals and accents, and in Spanish the "a" ("atacar goblin").
 - `useTypewriter` types the history first, then the panel, then shows the options. Enter, arrows or a click skip it.
   It respects prefers-reduced-motion.
-- Dice details have 10 categories that can be hidden (`SettingsProvider`); the screen to change them is step 7.
+- Dice details have 9 categories that can be hidden (`SettingsProvider`); the screen to change them is step 7.
 
 **Notes for later steps**
 
@@ -235,3 +272,4 @@ For whoever changes the code. Numbers live in `packages/engine/src/data/`.
 **Not ported from Python:** monsters from the D&D API (the engine can't use the network) and the "Exit" option.
 
 **D&D material:** only from the SRD 5.2.1 (CC-BY-4.0). The attribution must stay word for word in the Credits screen and the README.
+The README also lists which parts come from D&D: update it when they change.

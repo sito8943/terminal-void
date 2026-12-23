@@ -4,7 +4,7 @@ import type { Character, Message } from "../types";
 export type Obj = Record<string, unknown>;
 
 export interface SaveFile {
-  version: 4;
+  version: 5;
   character: Character;
   room: RoomKey;
   respawn: RoomKey;

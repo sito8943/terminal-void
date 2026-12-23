@@ -15,7 +15,11 @@ export type Action =
   | { type: "attack"; target?: number }
   | { type: "cast"; spell: SpellKey; target?: number }
   | { type: "skill"; skill: SkillKey; target?: number }
-  | { type: "usePotion" }
+  /** The first potion with this `id` (default: the first one). */
+  | { type: "usePotion"; id?: string }
+  | { type: "endTurn" }
+  /** Turns the hero's automatic reactions on or off. */
+  | { type: "toggleReactions" }
   | { type: "flee" }
   | { type: "useItem"; index: number }
   /** `id` of a weapon in the bag. */

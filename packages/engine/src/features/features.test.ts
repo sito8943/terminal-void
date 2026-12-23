@@ -39,15 +39,15 @@ describe("chest", () => {
   });
 
   it("a failure hurts and can be tried again", () => {
-    const r = step(at("heap_wastes"), FORCE, seq(d(11), 0.99, 0.99));
-    expect(r.messages[0]).toMatchObject({ key: "chest.fail", params: { damage: 8, dice: "2d4", roll: 11, bonus: 1, target: 13 } });
-    expect(r.state.character?.hp).toBe(72);
+    const r = step(at("heap_wastes"), FORCE, seq(d(11), 0.99));
+    expect(r.messages[0]).toMatchObject({ key: "chest.fail", params: { damage: 4, dice: "1d4", roll: 11, bonus: 1, target: 13 } });
+    expect(r.state.character?.hp).toBe(8);
     expect(featureHere(r.state)).toBe("chest");
   });
 
   it("never kills: needs more HP than it can cost", () => {
-    expect(keys(step(at("heap_wastes", { hp: 8 }), FORCE, never))).toEqual(["error.tooHurt"]);
-    expect(step(at("heap_wastes", { hp: 9 }), FORCE, seq(d(1), 0.99, 0.99)).state.character?.hp).toBe(1);
+    expect(keys(step(at("heap_wastes", { hp: 4 }), FORCE, never))).toEqual(["error.tooHurt"]);
+    expect(step(at("heap_wastes", { hp: 5 }), FORCE, seq(d(1), 0.99)).state.character?.hp).toBe(1);
   });
 
   it("the warrior is best at it", () => {
@@ -73,8 +73,8 @@ describe("inscription", () => {
     const refused = step(full, DECIPHER, never);
     expect(refused.state).toBe(full);
     expect(keys(refused)).toEqual(["inscription.manaFull"]);
-    const r = step(at("cache_shrine", { ...mage, mp: 10 }), DECIPHER, seq(d(7), 0, 0, 0, 0));
-    expect(r.state.character?.mp).toBe(14);
+    const r = step(at("cache_shrine", { ...mage, mp: 1 }), DECIPHER, seq(d(7), 0));
+    expect(r.state.character?.mp).toBe(2);
   });
 
   it("one try only", () => {

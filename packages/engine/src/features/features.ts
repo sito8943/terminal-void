@@ -1,12 +1,12 @@
 import { createItem, gainXp, restoreMp, takeDamage } from "../character";
 import { rollCheck } from "../checks";
-import { CHEST_GOLD_DICE, CHEST_POTION_ROLL, INSCRIPTION_MANA_EXTRA_DICE, INSCRIPTION_MANA_SIDES, INSCRIPTION_XP_SHARE } from "../data";
+import { CHEST_GOLD_DICE, CHEST_POTION_ROLL, INSCRIPTION_MANA_SIDES, INSCRIPTION_XP_SHARE } from "../data";
 import { d20, dice, formatDice, rollDice } from "../dice";
 import { fail, line, msg, ref } from "../messages";
 import { levelUpMessages } from "../progress";
 import type { Rng } from "../rng";
 import { isCaster } from "../spells";
-import { maxMp, xpToNextLevel } from "../stats";
+import { halfLevel, maxMp, xpToNextLevel } from "../stats";
 import type { StepResult } from "../step/types";
 import type { Character, GameState } from "../types";
 import { chestHurtDice, chestHurtMax, featureHere, useUp } from "./utils";
@@ -47,13 +47,14 @@ export function decipher(state: GameState, c: Character, rng: Rng): StepResult {
 
   const read = msg("inscription.read", check, "good");
   if (caster) {
-    const mana = dice(c.level + INSCRIPTION_MANA_EXTRA_DICE, INSCRIPTION_MANA_SIDES);
+    const mana = dice(halfLevel(c.level), INSCRIPTION_MANA_SIDES);
     const diceRoll = rollDice(rng, mana);
     const character = restoreMp(c, diceRoll);
     const gained = msg("inscription.mana", { mp: character.mp - c.mp, dice: formatDice(mana), diceRoll }, "good");
     return { state: { ...useUp(state), character }, messages: [read, gained] };
   }
-  const xp = Math.floor(xpToNextLevel(c.level) * INSCRIPTION_XP_SHARE);
+  const needed = xpToNextLevel(c.level);
+  const xp = Number.isFinite(needed) ? Math.floor(needed * INSCRIPTION_XP_SHARE) : 0;
   const character = gainXp(c, xp);
   return { state: { ...useUp(state), character }, messages: [read, msg("inscription.xp", { xp }, "good"), ...levelUpMessages(c, character)] };
 }

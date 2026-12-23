@@ -19,6 +19,13 @@ describe("skill checks", () => {
     expect(checkChance({ ...rogue, level: 99 }, "sneak")).toBe(1);
   });
 
+  it("Reliable Talent: the rogue never rolls under 10 from level 7", () => {
+    const expert = { ...rogue, level: 7 };
+    expect(rollCheck(expert, "sneak", seq(d(1)))).toMatchObject({ roll: 10, success: true });
+    expect(checkChance(expert, "sneak")).toBe(1);
+    expect(rollCheck(expert, "force", seq(d(1))).roll).toBe(1);
+  });
+
   it("succeeds when d20 + bonus reaches the target", () => {
     expect(rollCheck(warrior, "sneak", seq(d(12)))).toEqual({ roll: 12, bonus: 1, target: 13, success: true });
     expect(rollCheck(warrior, "sneak", seq(d(11))).success).toBe(false);

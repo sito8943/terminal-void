@@ -4,12 +4,12 @@ import { NARRATIVE_KEYS } from "../narrative";
 import { TONE_TEXT } from "../tones";
 import { parseMarked } from "./richText";
 import type { RichLine } from "./types";
-import type { HistoryLine } from "../../providers";
+import type { HistoryEntry } from "../session";
 
 /** Text + Tailwind classes of a history line in the given locale. Echoes (player input) show instantly. */
 export function renderLine(
   t: Locale,
-  l: HistoryLine,
+  l: HistoryEntry,
   show: DiceVisibility,
 ): RichLine & { className: string; instant?: boolean } {
   switch (l.type) {

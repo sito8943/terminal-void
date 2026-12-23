@@ -1,11 +1,12 @@
 // Validation of external save data. Every parser returns null on invalid input.
 // Older formats name content ("War Hammer"); they are migrated to ids ("war_hammer").
 
-import { ENEMIES, ITEMS, WEAPONS } from "../data";
+import { createItem, winLegendary } from "../character";
+import { CLASSES, ENEMIES, ITEMS, MAX_LEVEL, WEAPONS, type ItemKey } from "../data";
 import { flat } from "../dice";
-import { maxHp, maxMp } from "../stats";
-import type { Character, ClassStats, Dice, Item, Message, Weapon } from "../types";
-import { STAT_KEYS, TONES } from "./constants";
+import { maxHp, maxMp, xpToNextLevel } from "../stats";
+import type { Character, ClassStats, Dice, EnemyStats, Item, Message, Weapon } from "../types";
+import { OLD_XP_PER_LEVEL, RENAMED_ENEMIES, TONES } from "./constants";
 import type { Obj } from "./types";
 
 export const isObject = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -18,12 +19,11 @@ export const toId = (name: string): string => name.trim().toLowerCase().replace(
 /** `id`, or an id derived from a legacy `name`. */
 const idOf = (v: Obj): string | null => (isStr(v.id) ? v.id : isStr(v.name) ? toId(v.name) : null);
 
+/** The class's current stats, so older saves get balance changes too. Null for unknown classes. */
 export function parseStats(v: unknown): ClassStats | null {
-  if (!isObject(v)) return null;
-  const id = idOf(v);
-  if (!id || !STAT_KEYS.every((k) => isNum(v[k]))) return null;
-  const stats = Object.fromEntries(STAT_KEYS.map((k) => [k, v[k]])) as Omit<ClassStats, "id">;
-  return { id, ...stats };
+  const id = isObject(v) ? idOf(v) : null;
+  const key = id ? toId(id) : "";
+  return key in CLASSES ? { ...(CLASSES as Record<string, ClassStats>)[key]! } : null;
 }
 
 export function parseDice(v: unknown): Dice | null {
@@ -31,21 +31,15 @@ export function parseDice(v: unknown): Dice | null {
   return { count: v.count, sides: v.sides, bonus: v.bonus };
 }
 
-/**
- * Dice, or a legacy flat number: known content gets its current dice (bow 4 → 1d6+1),
- * unknown content keeps the flat value.
- */
-function parseAmount(v: unknown, current: Dice | undefined): Dice | null {
-  if (isNum(v)) return current ? { ...current } : flat(v);
-  return parseDice(v);
-}
+/** Dice, or a flat number from an old save. */
+const parseAmount = (v: unknown): Dice | null => (isNum(v) ? flat(v) : parseDice(v));
 
-/** Known weapons load as they are now (dice, crit, DEF), so older saves get balance changes too. */
+/** Known weapons load as they are now (dice and bonuses), so older saves get balance changes too. */
 export function parseWeapon(v: unknown): Weapon | null {
   if (!isObject(v)) return null;
   const id = idOf(v);
   const known = (WEAPONS as Record<string, Weapon>)[id ?? ""];
-  const damage = parseAmount(v.damage, known?.damage);
+  const damage = parseAmount(v.damage);
   if (!id || !damage) return null;
   return known ? { ...known, damage: { ...known.damage } } : { id, damage };
 }
@@ -57,18 +51,31 @@ export function parseSpareWeapons(v: unknown, equipped: Weapon): Weapon[] {
   return v.map(parseWeapon).filter((w): w is Weapon => w !== null && !seen.has(w.id) && !!seen.add(w.id));
 }
 
+/** Known items load as they are now, like weapons. */
 export function parseItem(v: unknown): Item | null {
   if (!isObject(v) || v.type !== "potion" || !isObject(v.effect)) return null;
   const id = idOf(v);
   if (!id) return null;
-  const known = (ITEMS as Record<string, Item>)[id]?.effect;
-  const hp = v.effect.hp === undefined ? null : parseAmount(v.effect.hp, known?.hp);
-  const mp = v.effect.mp === undefined ? null : parseAmount(v.effect.mp, known?.mp);
+  if (id in ITEMS) return createItem(id as ItemKey);
+  const hp = v.effect.hp === undefined ? null : parseAmount(v.effect.hp);
+  const mp = v.effect.mp === undefined ? null : parseAmount(v.effect.mp);
   return { id, type: "potion", effect: { ...(hp && { hp }), ...(mp && { mp }) } };
 }
 
-/** Known prefab enemies become ids; unknown names (e.g. D&D API monsters) are kept as-is. */
-const enemyRef = (name: string): string => (toId(name) in ENEMIES ? toId(name) : name);
+/** Known enemies become ids (and the old boss, the current one); unknown names (e.g. D&D API monsters) are kept as-is. */
+const enemyRef = (name: string): string => RENAMED_ENEMIES[toId(name)] ?? (toId(name) in ENEMIES ? toId(name) : name);
+
+/**
+ * Before v5 heroes had about ten times the HP and leveled up with much less XP: they keep their level and the same
+ * progress to the next one, and wake up with full HP and MP.
+ */
+export function rescale(c: Character): Character {
+  const level = Math.min(Math.max(Math.floor(c.level), 1), MAX_LEVEL);
+  const needed = xpToNextLevel(level);
+  const progress = Math.min(Math.max(c.xp / (OLD_XP_PER_LEVEL * c.level), 0), 1);
+  const xp = Number.isFinite(needed) ? Math.min(Math.floor(progress * needed), needed - 1) : 0;
+  return { ...c, level, xp, hp: maxHp(c.stats, level), mp: maxMp(c.stats, level) };
+}
 
 export function parseCharacter(v: unknown): Character | null {
   if (!isObject(v) || !isStr(v.name)) return null;
@@ -79,7 +86,7 @@ export function parseCharacter(v: unknown): Character | null {
   if (inventory.some((i) => i === null)) return null;
   if (![v.level, v.hp, v.mp, v.xp, v.gold].every(isNum)) return null;
   if (!Array.isArray(v.defeatedEnemies) || !v.defeatedEnemies.every(isStr)) return null;
-  return {
+  const character: Character = {
     name: v.name,
     stats,
     weapon,
@@ -92,6 +99,9 @@ export function parseCharacter(v: unknown): Character | null {
     gold: v.gold as number,
     defeatedEnemies: [...new Set((v.defeatedEnemies as string[]).map(enemyRef))].sort(),
   };
+  // Heroes who beat the boss before it had a reward get it now.
+  const beatBoss = character.defeatedEnemies.some((id) => (ENEMIES as Record<string, EnemyStats>)[id]?.boss);
+  return (beatBoss && winLegendary(character)?.character) || character;
 }
 
 /** Keeps only well-formed log messages (key + params object + known tone). */
@@ -110,29 +120,17 @@ export function fromPythonSave(d: Obj): Character | null {
   const level = isNum(d.level) ? d.level : 1;
   const items = Array.isArray(d.inventory.items) ? d.inventory.items : [];
 
-  const stats = parseStats({
-    name: c.name,
-    hp: c.hp,
-    mp: c.mp,
-    atk: c.atk,
-    defense: c.defense,
-    hpMultiplier: c.hp_multiplier,
-    mpMultiplier: c.mp_multiplier,
-    atkMultiplier: c.atk_multiplier,
-    defenseMultiplier: c.defense_multiplier,
-  });
-  if (!stats) return null;
-
-  return parseCharacter({
+  const imported = parseCharacter({
     name: d.name,
-    stats,
+    stats: { name: c.name },
     weapon: d.weapon,
     inventory: items.map((i: unknown) => (isObject(i) ? { name: i.name, type: i.item_type, effect: i.effect } : null)),
     level,
-    hp: isNum(d.hp) ? d.hp : maxHp(stats, level),
-    mp: isNum(d.mp) ? d.mp : maxMp(stats, level),
+    hp: 0,
+    mp: 0,
     xp: isNum(d.xp) ? d.xp : 0,
     gold: isNum(d.gold) ? d.gold : 0,
     defeatedEnemies: Array.isArray(d.defeated_enemies) ? d.defeated_enemies : [],
   });
+  return imported && rescale(imported);
 }

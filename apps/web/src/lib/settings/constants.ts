@@ -4,7 +4,6 @@ export const DICE_CATEGORIES: readonly DiceCategory[] = [
   "explore",
   "initiative",
   "attack",
-  "dodge",
   "damage",
   "healing",
   "watch",

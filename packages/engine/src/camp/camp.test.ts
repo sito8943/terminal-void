@@ -12,12 +12,12 @@ const inCamp = (hero: Partial<Character> = {}, turns = 0): GameState => ({
 
 describe("camp", () => {
   it("make camp → rest → break camp", () => {
-    let state = step(withHero({ hp: 50 }), { type: "makeCamp" }, never).state;
+    let state = step(withHero({ hp: 1 }), { type: "makeCamp" }, never).state;
     expect(state.phase).toEqual({ kind: "camp", turns: 0 });
-    state = step(state, { type: "rest" }, seq(d(10), 0, 0, 0, 0)).state;
-    state = step(state, { type: "rest" }, seq(d(10), 0, 0, 0, 0)).state;
+    state = step(state, { type: "rest" }, seq(d(10), 0)).state;
+    state = step(state, { type: "rest" }, seq(d(10), 0)).state;
     expect(state.phase).toEqual({ kind: "camp", turns: 2 });
-    expect(state.character?.hp).toBe(58);
+    expect(state.character?.hp).toBe(7);
     const r = step(state, { type: "breakCamp" }, never);
     expect(r.state.phase).toEqual({ kind: "explore" });
     expect(r.messages[0]).toMatchObject({ key: "camp.broken", params: { turns: 2 } });
@@ -37,11 +37,11 @@ describe("camp", () => {
       expect(r.messages[0]?.key).toBe("error.inCamp");
     }
     expect(step(s0, { type: "buy", kind: "item", key: "potion" }, never).state).toBe(s0);
-    expect(step(inCamp({ hp: 50 }), { type: "useItem", index: 0 }, never).state.character?.hp).toBe(80);
+    expect(step(inCamp({ hp: 5 }), { type: "useItem", index: 0 }, never).state.character?.hp).toBe(12);
   });
 
   it("rest and break camp need a camp", () => {
-    expect(step(withHero({ hp: 50 }), { type: "rest" }, never).messages[0]?.key).toBe("error.notCamping");
+    expect(step(withHero({ hp: 5 }), { type: "rest" }, never).messages[0]?.key).toBe("error.notCamping");
     expect(step(withHero(), { type: "breakCamp" }, never).messages[0]?.key).toBe("error.notCamping");
   });
 
@@ -57,63 +57,66 @@ describe("ambush risk", () => {
   });
 
   it("the same watch roll is safe early and an ambush later", () => {
-    const calm = step(inCamp({ hp: 50 }, 0), { type: "rest" }, seq(d(4), 0, 0, 0, 0));
+    const calm = step(inCamp({ hp: 5 }, 0), { type: "rest" }, seq(d(4), 0));
     expect(calm.state.phase).toEqual({ kind: "camp", turns: 1 });
     expect(calm.messages[1]).toMatchObject({ key: "rest.watch", params: { roll: 4, ambushMax: 3 } });
 
-    const ambush = step(inCamp({ hp: 50 }, 1), { type: "rest" }, seq(d(4), 0, 0, d(1), d(11), d(1), d(12), d(3)));
+    const ambush = step(inCamp({ hp: 5 }, 1), { type: "rest" }, seq(d(4), 0, d(1), d(12), d(12), d(3)));
     expect(ambush.state.phase).toMatchObject({ kind: "battle", enemies: [{ id: "slime" }] });
   });
 });
 
 describe("rest turn", () => {
-  it("calm: heals (level+3)d8", () => {
-    const { state, messages } = step(inCamp({ hp: 50 }), { type: "rest" }, seq(d(10), 0, 0, 0, 0));
-    expect(state.character?.hp).toBe(54);
+  it("calm: heals half of the hit dice", () => {
+    const { state, messages } = step(inCamp({ hp: 5 }), { type: "rest" }, seq(d(10), 0));
+    expect(state.character?.hp).toBe(8);
     expect(messages.map((m) => m.key)).toEqual(["rest.start", "rest.watch", "rest.heal"]);
     expect(messages[0]).toMatchObject({ params: { turn: 1 } });
-    expect(messages.at(-1)).toMatchObject({ params: { hp: 4, dice: "4d8", diceRoll: 4 } });
+    expect(messages.at(-1)).toMatchObject({ params: { hp: 3, dice: "1d10+2", diceRoll: 3 } });
   });
 
   it("more dice at higher levels, capped at max HP", () => {
-    // level 3 → 6d8, all 8s = 48; max HP at level 3 = 104, from 90 → +14
-    const { state, messages } = step(inCamp({ level: 3, hp: 90 }), { type: "rest" }, seq(d(10), ...Array(6).fill(0.99)));
-    expect(state.character?.hp).toBe(104);
-    expect(messages.at(-1)).toMatchObject({ params: { hp: 14, dice: "6d8", diceRoll: 48 } });
+    // level 3 → 2d10+4 = 24; max HP at level 3 = 28, from 20 → +8
+    const { state, messages } = step(inCamp({ level: 3, hp: 20 }), { type: "rest" }, seq(d(10), 0.99, 0.99));
+    expect(state.character?.hp).toBe(28);
+    expect(messages.at(-1)).toMatchObject({ params: { hp: 8, dice: "2d10+4", diceRoll: 24 } });
   });
 
   it("natural 20: perfect sleep, full HP", () => {
-    const { state, messages } = step(inCamp({ hp: 10 }), { type: "rest" }, seq(d(20)));
-    expect(state.character?.hp).toBe(80);
-    expect(messages.at(-1)).toMatchObject({ key: "rest.perfect", params: { hp: 70 } });
+    const { state, messages } = step(inCamp({ hp: 2 }), { type: "rest" }, seq(d(20)));
+    expect(state.character?.hp).toBe(12);
+    expect(messages.at(-1)).toMatchObject({ key: "rest.perfect", params: { hp: 10 } });
   });
 
-  it("ambushers come from the area's pool", () => {
-    const camping = { ...inCamp({ hp: 50 }), room: "broken_bridge" as const };
-    const { state } = step(camping, { type: "rest" }, seq(d(3), 0, 0.99, d(1), d(11), d(1), d(12), d(3)));
-    expect(state.phase).toMatchObject({ kind: "battle", enemies: [{ id: "orc" }] });
+  it("ambushers come from the area's groups", () => {
+    const camping = { ...inCamp({ hp: 5 }), room: "broken_bridge" as const };
+    const { state } = step(camping, { type: "rest" }, seq(d(3), 0.99, d(7), d(20), d(1), d(1), d(1)));
+    expect(state.phase).toMatchObject({ kind: "battle", enemies: [{ id: "goblin" }, { id: "goblin_minion" }, { id: "goblin_minion" }] });
   });
 
-  it("ambush: battle, camp lost, no healing, the enemy strikes first", () => {
-    const { state, messages } = step(inCamp({ hp: 50 }), { type: "rest" }, seq(d(3), 0, 0, d(1), d(11), d(1), d(12), d(3)));
-    expect(state.phase).toMatchObject({ kind: "battle", enemies: [createEnemy("slime")], heroFirst: true });
-    expect(state.character?.hp).toBe(45);
+  it("ambush: battle, camp lost, no healing, the hero is surprised", () => {
+    const { state, messages } = step(inCamp({ hp: 5 }), { type: "rest" }, seq(d(3), 0, d(1), d(18), d(4), d(3)));
+    expect(state.phase).toMatchObject({ kind: "battle", enemies: [createEnemy("slime")], order: ["hero", 0] });
+    expect(state.character?.hp).toBe(5);
     expect(messages.map((m) => m.key)).toEqual([
       "rest.start",
       "rest.watch",
       "rest.ambush.1",
       "rest.ambush.appears",
       "check.spot.fail",
-      "battle.hit",
       "battle.initiative",
-      "battle.first",
+      "battle.initiative",
+      "battle.order",
+      "battle.turn",
     ]);
+    expect(messages[5]?.params).toMatchObject({ roll: 4, other: 18, advantage: -1 });
   });
 
-  it("spotting the ambush in time avoids the free strike", () => {
-    const { state, messages } = step(inCamp({ hp: 50 }), { type: "rest" }, seq(d(3), 0, 0, d(7), d(12), d(3)));
-    expect(messages.map((m) => m.key).slice(3)).toEqual(["rest.ambush.appears", "check.spot.success", "battle.initiative", "battle.first"]);
-    expect(state.character?.hp).toBe(50);
+  it("spotting the ambush in time avoids the surprise", () => {
+    const { state, messages } = step(inCamp({ hp: 5 }), { type: "rest" }, seq(d(3), 0, d(7), d(12), d(3)));
+    expect(messages[4]?.key).toBe("check.spot.success");
+    expect(messages[5]?.params).toMatchObject({ roll: 12, advantage: 0 });
+    expect(state.character?.hp).toBe(5);
   });
 
   it("not needed at full HP (no roll, no turn spent)", () => {

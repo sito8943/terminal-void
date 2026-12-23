@@ -21,6 +21,12 @@ export function rolled(dice: string | undefined, result: number | undefined): st
   return dice && dice.includes("d") && result !== undefined ? `${dice}=${result}` : "";
 }
 
+/** Fixed amount after a roll: " + 3", " − 2", or "" for 0. */
+export const plus = (n: number | undefined): string => (!n ? "" : n > 0 ? ` + ${n}` : ` − ${-n}`);
+
+/** d20 with its bonus and total: "14 + 5 = 19". */
+export const total = (roll: number, bonus: number): string => (bonus ? `${roll}${plus(bonus)} = ${roll + bonus}` : String(roll));
+
 /** Joins the visible dice fragments in front of a line: "🎲 14 · 1d8+1=7 · " (marked). Hidden/empty ones are dropped. */
 export function lead(...parts: (string | false | undefined)[]): string {
   const visible = parts.filter((p): p is string => typeof p === "string" && p.length > 0);

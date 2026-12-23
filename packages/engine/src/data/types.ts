@@ -1,33 +1,23 @@
-import type { ClassStats } from "../types";
-import type { EnemyKey, WeaponKey } from "./constants";
+import type { EnemyKey } from "./constants";
 import type { AreaKey, RoomKey, ScenarioKey } from "./world";
-
-export interface EnemyTemplate {
-  weapon: WeaponKey;
-  xpReward: number;
-  goldReward: number;
-  regenerates?: number;
-  boss?: boolean;
-  stats: ClassStats;
-}
 
 export type EventKind = "surprise" | "battle" | "nothing" | "treasure";
 
-/** Enemies that come together. `minLevel`: the hero's level from which they show up (always, if missing). */
+/** Who comes, alone or together. */
 export interface GroupData {
   enemies: readonly EnemyKey[];
+  /** The hero's level from which they show up (always, if missing). */
   minLevel?: number;
+  /** The hero's last level at which they show up (always, if missing). */
+  maxLevel?: number;
+  /** How often, compared with the rest (default: 1). */
+  weight?: number;
 }
 
-/** `enemies`: who can show up alone in this area (exploring or ambushing a camp), all equally likely. */
 export interface AreaData {
-  enemies: readonly EnemyKey[];
-  /** How many attack at once; one is picked, so repeated sizes are more likely. */
-  groupSizes: readonly number[];
-  /** Who comes when there are two or more: one of these with that size, all equally likely. */
+  /** Recommended levels for a hero alone, first and last. */
+  levels: readonly [number, number];
   groups: readonly GroupData[];
-  /** Levels the groups here have below the usual (see GROUP_LEVEL_SHARE). */
-  groupsBelow?: number;
 }
 
 export interface ScenarioData {

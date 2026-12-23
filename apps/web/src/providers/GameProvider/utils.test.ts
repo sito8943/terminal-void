@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { echo } from "../../lib/session";
 import { HISTORY_LIMIT } from "./constants";
-import { appendHistory, echo, loadFeedback } from "./utils";
+import { appendHistory, loadFeedback } from "./utils";
 
 describe("appendHistory", () => {
   it("gives increasing ids that survive trimming", () => {
