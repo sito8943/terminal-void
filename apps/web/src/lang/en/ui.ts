@@ -1,6 +1,7 @@
 import { column } from "../format";
 import type { GenericFeedbackTexts, GenericUiTexts } from "../types";
 import { help } from "./help";
+import { tips } from "./tips";
 
 export const ui: GenericUiTexts = {
   titles: {
@@ -69,6 +70,7 @@ export const ui: GenericUiTexts = {
     sfxVolume: (percent) => `Effects volume: ${percent}%`,
     uiVolume: (percent) => `Typing and menus: ${percent ? `${percent}%` : "off"}`,
     effects: (on) => `Screen effects: ${on ? "on" : "off"}`,
+    tips: (on) => `Tips: ${on ? "on" : "off"}`,
     lessMotion: "Your device asks for less motion",
     showAll: "Show all",
     hideAll: "Hide all",
@@ -183,5 +185,6 @@ export const feedback: GenericFeedbackTexts = {
       : "Your saved game could not be read or copied. Saving a new game will replace it.",
   saved: () => "Game data saved.",
   saveFailed: () => "Could not save (storage unavailable).",
+  tip: ({ id }) => `Tip: ${tips[id]}`,
   invalidChoice: () => "Invalid choice.",
 };

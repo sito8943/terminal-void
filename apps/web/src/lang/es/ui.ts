@@ -1,6 +1,7 @@
 import { column } from "../format";
 import type { GenericFeedbackTexts, GenericUiTexts } from "../types";
 import { help } from "./help";
+import { tips } from "./tips";
 
 export const ui: GenericUiTexts = {
   titles: {
@@ -69,6 +70,7 @@ export const ui: GenericUiTexts = {
     sfxVolume: (percent) => `Vol. efectos: ${percent}%`,
     uiVolume: (percent) => `Texto y menús: ${percent ? `${percent}%` : "no"}`,
     effects: (on) => `Efectos visuales: ${on ? "sí" : "no"}`,
+    tips: (on) => `Consejos: ${on ? "sí" : "no"}`,
     lessMotion: "Tu dispositivo pide menos movimiento",
     showAll: "Mostrar todos",
     hideAll: "Ocultar todos",
@@ -183,5 +185,6 @@ export const feedback: GenericFeedbackTexts = {
       : "No se pudo leer ni copiar tu partida guardada. Si guardas una nueva, la reemplazará.",
   saved: () => "Partida guardada.",
   saveFailed: () => "No se pudo guardar (almacenamiento no disponible).",
+  tip: ({ id }) => `Consejo: ${tips[id]}`,
   invalidChoice: () => "Opción no válida.",
 };

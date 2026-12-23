@@ -24,7 +24,7 @@ describe("settingsView", () => {
   it("shows the value of each setting", () => {
     expect(labels(view({ textSpeed: "fast", effects: false, volume: { sfx: 60, ui: 0 }, dice: { ...base.dice, attack: false } }))).toEqual([
       "Language: English", "Text speed: fast", "Dice details: 8 of 9", "Battle log: all", "Sound: on",
-      "Effects volume: 60%", "Typing and menus: off", "Screen effects: off", "Back",
+      "Effects volume: 60%", "Typing and menus: off", "Screen effects: off", "Tips: on", "Back",
     ]);
   });
 

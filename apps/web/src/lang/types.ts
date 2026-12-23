@@ -1,8 +1,11 @@
 import type { MessageKey, MessageParams } from "@terminal-void/engine";
 import type { AnyFeatureTexts, ContentTexts, GameWords, LangCode, Resolved, StoryKey, SummonsText } from "@terminal-void/look";
 import type { BattleLog, DiceCategory, DiceVisibility, TextSpeed } from "../lib/settings";
+import type { TipId } from "../lib/tips";
 
 export type { AnyFeatureTexts, ContentTexts, LangCode };
+
+export type TipTexts = Record<TipId, string>;
 
 export type HelpTopic = "dice" | "attack" | "hp" | "turn" | "advantage" | "magic" | "camp" | "levels";
 
@@ -67,6 +70,7 @@ export interface FeedbackParams {
   saved: Record<string, never>;
   saveFailed: Record<string, never>;
   invalidChoice: Record<string, never>;
+  tip: { id: TipId };
 }
 
 export type FeedbackKey = keyof FeedbackParams;
@@ -100,6 +104,7 @@ export interface UiTexts {
     sfxVolume: (percent: number) => string;
     uiVolume: (percent: number) => string;
     effects: (on: boolean) => string;
+    tips: (on: boolean) => string;
     lessMotion: string;
     showAll: string;
     hideAll: string;

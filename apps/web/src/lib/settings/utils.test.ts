@@ -15,6 +15,12 @@ describe("parseSettings", () => {
     expect("bogus" in s.dice).toBe(false);
   });
 
+  it("loads settings from before the tips, and keeps only tips it knows", () => {
+    expect(parseSettings(JSON.stringify({ textSpeed: "fast" }))).toMatchObject({ tips: true, seenTips: [] });
+    expect(parseSettings(JSON.stringify({ tips: false, seenTips: ["camp", "nope", 3] }))).toMatchObject({ tips: false, seenTips: ["camp"] });
+    expect(parseSettings(JSON.stringify({ tips: "no", seenTips: "camp" }))).toEqual(DEFAULT_SETTINGS);
+  });
+
   it("reads language, text speed and screen effects, and rejects unknown ones", () => {
     const chosen = { lang: "es", textSpeed: "fast", battleLog: "last", effects: false };
     expect(parseSettings(JSON.stringify(chosen))).toMatchObject(chosen);

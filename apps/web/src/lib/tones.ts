@@ -19,3 +19,6 @@ export const TONE_BORDER: Record<Tone, string> = {
   warn: "border-warn",
   error: "border-bad",
 };
+
+/** A tip in the history: a bar on the side, so it doesn't read as part of the story. */
+export const TIP_CLASS = "my-2 border-l-2 border-accent pl-2 text-accent";
