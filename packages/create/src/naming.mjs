@@ -27,6 +27,8 @@ const greeting = (words) => (json, { name }, file) => replaced(json, /("titles":
 export const RENAMES = {
   "look.json": (json, { id, name }, file) =>
     [["id", id], ["name", name], ["shortName", name]].reduce((next, [key, value]) => replaced(next, new RegExp(`^(  "${key}": )"[^"]*"`, "m"), value, file), json),
+  // Only for the heroes people saved in the starter before its ids changed.
+  "data/game.json": (json) => json.replace(/,\n  "renamed(Enemies|Rooms)": \{[^}]*\}/g, ""),
   "texts/en.json": greeting("Welcome to"),
   "texts/es.json": greeting("Te damos la bienvenida a"),
 };

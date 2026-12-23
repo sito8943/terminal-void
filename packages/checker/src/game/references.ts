@@ -54,7 +54,11 @@ const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) =>
   { to: "scenarios", find: (g) => rowsOf(g.rooms).map(([k, r]) => ({ where: `rooms.${k}.scenario`, id: r.scenario })) },
   {
     to: "rooms",
-    find: (g) => [{ where: "startRoom", id: g.startRoom }, ...rowsOf(g.rooms).flatMap(([k, r]) => textsOf(r.exits, `rooms.${k}.exits`))],
+    find: (g) => [
+      { where: "startRoom", id: g.startRoom },
+      ...Object.entries(obj(g.renamedRooms)).map(([k, id]) => ({ where: `renamedRooms.${k}`, id })),
+      ...rowsOf(g.rooms).flatMap(([k, r]) => textsOf(r.exits, `rooms.${k}.exits`)),
+    ],
   },
   { to: "features", find: (g) => rowsOf(g.rooms).flatMap(([k, r]) => (r.feature === undefined ? [] : [{ where: `rooms.${k}.feature`, id: r.feature }])) },
   {

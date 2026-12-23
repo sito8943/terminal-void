@@ -18,6 +18,7 @@ describe("a new game", () => {
     make();
     expect(JSON.parse(read("package.json")).name).toBe("glass-hill");
     expect(JSON.parse(read("look.json"))).toMatchObject({ id: "glass-hill", name: "Glass Hill", shortName: "Glass Hill" });
+    expect(Object.keys(JSON.parse(read("data/game.json"))).filter((key) => key.startsWith("renamed"))).toEqual([]);
     expect(JSON.parse(read("texts/en.json")).words.ui.titles.title).toBe("Welcome to Glass Hill");
     expect(JSON.parse(read("texts/es.json")).words.ui.titles.title).toBe("Te damos la bienvenida a Glass Hill");
     expect(read(".gitignore")).toContain("node_modules");

@@ -73,6 +73,9 @@ const enemyRef = (game: GameData, name: string): string => {
   return renamed && entryOf(game.enemies, renamed) ? renamed : name;
 };
 
+/** The room a save names, with the id it has now. Anything else stays as it is. */
+export const roomRef = (game: GameData, v: unknown): unknown => (isStr(v) ? (entryOf(game.renamedRooms ?? {}, v) ?? v) : v);
+
 /**
  * Before v5 heroes had about ten times the HP and leveled up with much less XP: they keep their level and the same
  * progress to the next one, and wake up with full HP and MP.
@@ -122,10 +125,17 @@ const withNewParams = (m: unknown): unknown => {
   return added ? { ...m, params: { ...added, ...m.params } } : m;
 };
 
+/** Renamed rooms, also in what already happened. */
+const withRoomIds = (game: GameData, m: unknown): unknown => {
+  if (!isObject(m) || !isObject(m.params)) return m;
+  const params = Object.entries(m.params).map(([key, p]) => [key, isObject(p) && p.ref === "room" ? { ...p, id: roomRef(game, p.id) } : p]);
+  return { ...m, params: Object.fromEntries(params) };
+};
+
 /** Keeps only well-formed log messages (key + params object + known tone). */
-export function parseLog(v: unknown): Message[] {
+export function parseLog(game: GameData, v: unknown): Message[] {
   if (!Array.isArray(v)) return [];
-  return v.map(withNewParams).filter(
+  return v.map((m) => withRoomIds(game, withNewParams(m))).filter(
     (m): m is Message =>
       isObject(m) && isStr(m.key) && isObject(m.params) && (TONES as readonly unknown[]).includes(m.tone),
   );

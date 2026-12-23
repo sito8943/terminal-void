@@ -86,9 +86,10 @@ A row of `features`, placed in a room with `feature`. `check` is an id of `check
 
 The game's texts need the words of every feature (`content.features`): `check-game` says which ones are missing.
 
-## Saves of replaced enemies
+## Saves of replaced enemies and rooms
 
 `renamedEnemies` in `data/game.json` (old id → new id): saved heroes who beat the old one count the new one.
+`renamedRooms`, the same for rooms: heroes saved in the old one wake up in the new one. Without it, they go back to the start room.
 
 ## Enemies that call others
 
