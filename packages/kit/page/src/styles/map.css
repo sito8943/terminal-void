@@ -42,8 +42,12 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--sito-ui-space-1) var(--sito-ui-space-4);
+  max-width: calc(100% - 2 * var(--sito-ui-space-4));
   margin: 0;
-  padding: 0;
+  padding: var(--sito-ui-space-2) var(--sito-ui-space-3);
+  border: 1px solid var(--sito-ui-color-border);
+  border-radius: 0.75rem;
+  background: var(--studio-bar);
   font-size: 0.8125rem;
   list-style: none;
   pointer-events: none;
