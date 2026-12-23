@@ -1,5 +1,5 @@
 import { useMemo, useRef } from "react";
-import { AreaBackground, CommandPrompt, EnemyScene, HistoryLog, ScreenPanel, UpdateDialog, type HistoryLogLine } from "../../components";
+import { AreaBackground, CommandPrompt, EnemyScene, HistoryLog, MapPanel, ScreenPanel, UpdateDialog, type HistoryLogLine } from "../../components";
 import { useAppUpdate, useAutoScroll, lastTypedId, useLineEffects, useOptionCursor, useScreenSeq, useSettled, useTypewriter, useTypingSound, useVolumeSample } from "../../hooks";
 import { haveArrived } from "../../lib/effects";
 import { areaOf } from "../../lib/engine";
@@ -16,6 +16,7 @@ import { canInterrupt } from "./utils";
  * The panel waits for the history, then types its own text (again whenever it changes), then shows the options.
  * Any Enter, arrow or click skips all typing.
  * On touch screens the options are buttons, and the prompt only shows to ask for a name.
+ * The map takes the place of the history and the panel.
  * The enemies stand on top of the history, where nothing moves them while the text grows.
  * The picture of the current area is behind everything; the text column darkens it so the text stays readable.
  */
@@ -57,6 +58,7 @@ export function TerminalLayout() {
   useVolumeSample();
   const allDone = typewriter.done && panelTyper.done;
   const showOptions = panelTyper.done || preview !== undefined;
+  const map = typewriter.done ? view.map : undefined;
   const canChoose = typewriter.done && showOptions;
   const skipAll = () => {
     typewriter.skip();
@@ -120,11 +122,12 @@ export function TerminalLayout() {
         <AreaBackground area={areaOf(game.room)} />
         <main ref={columnRef} className="mx-auto flex h-dvh max-w-[80ch] flex-col bg-bg/80 px-4 pt-4" onClick={refocus}>
           {foes && <EnemyScene foes={foes} />}
-          <div ref={historyRef} className="min-h-0 flex-1 overflow-y-auto">
+          <div ref={historyRef} className={map ? "hidden" : "min-h-0 flex-1 overflow-y-auto"}>
             <HistoryLog lines={visible} onClick={typewriter.done ? undefined : typewriter.skip} />
           </div>
-          <div className="shrink-0 pb-4">
-            {typewriter.done && (
+          <div className={map ? "flex min-h-0 flex-1 flex-col pb-4" : "shrink-0 pb-4"}>
+            {map && <MapPanel view={view} map={map} selected={cursor.index} onChoose={chooseAndRefocus} onHover={cursor.select} />}
+            {typewriter.done && !map && (
               <ScreenPanel
                 view={view}
                 lines={panelLines}

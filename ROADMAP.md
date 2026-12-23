@@ -371,7 +371,8 @@ features and summoning are building blocks, listed in [games/README.md](games/RE
   `ScreenView.foes`, with their name, HP and AC (the terminal version writes them instead); how tall each one is next to the others is in the game's `look/pictures.ts`. A new enemy without a picture fails the type check.
   The full-size originals are only on the author's computer (`art/`, not in git).
 - Map: `GameState.visited` keeps the rooms; older saves get the way from the start to where the hero is, camped, searched or beat a boss
-  (`guessVisited`). `views/mapTree` turns any game's rooms into a tree and draws it as text, so a game does nothing to have a map.
+  (`guessVisited`). `views/mapTree` turns any game's rooms into ways (`ScreenView.map`), so a game does
+  nothing to have a map. `components/MapPanel` draws them on the whole screen; the terminal version, as text (`drawWay`).
 - Option icons: `Option.icon` names it, the game's `LOOK.options` says how it shows, and `lib/icons` has the drawings (16×16 texts).
   `iconsLast` moves the icon-only ones to the end in `sessionView`, so the numbers are the same in the web and the terminal.
 - Heroes: `Session.game` is the one being played and `others` the rest, each in a slot (`lib/session/heroes.ts`); the engine only knows

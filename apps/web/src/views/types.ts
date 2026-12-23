@@ -66,6 +66,21 @@ export interface Foe {
   notes: string[];
 }
 
+/** Something to know about a room of the map. */
+export interface MapNote {
+  text: string;
+  icon?: OptionIcon;
+}
+
+/** A room of the map. `here`: the hero is in it. `seen`: only from the room next to it. */
+export interface MapStop {
+  state: "here" | "visited" | "seen";
+  name: string;
+  notes: MapNote[];
+  /** Shorter ways that come out of it, besides the one that goes on. */
+  sides: MapStop[][];
+}
+
 export interface ScreenView {
   title: string;
   tone: Tone;
@@ -87,6 +102,8 @@ export interface ScreenView {
   portrait?: string;
   /** Who the hero is facing, fallen ones included. The web draws them; the terminal version writes them (`foeLine`). */
   foes?: readonly Foe[];
+  /** Ways through an area, from the start on. The web draws them on the whole screen; the terminal version, as text (`drawWay`). */
+  map?: readonly MapStop[][];
   /** When set, free text is the answer (e.g. the character name). */
   prompt?: "name";
 }
