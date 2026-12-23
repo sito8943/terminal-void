@@ -13,7 +13,7 @@
 @theme {
   --color-bg: #0b0f0c;
   --color-fg: #b6f5c0;
-  --color-dim: #5f7d65;
+  --color-dim: #789c80;
   --color-accent: #5dff7a;
   --color-good: #5dff7a;
   --color-bad: #ff5d6c;
@@ -21,7 +21,14 @@
   --color-story: #8fd3ff;
   /* Dice details (rolls, thresholds), apart from the story text. */
   --color-dice: #c4a7e7;
+  --animate-fade-in: fade-in 1.2s ease-out;
   --font-mono: "Departure Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
 }
 
 :root {

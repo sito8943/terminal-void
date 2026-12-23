@@ -1,5 +1,6 @@
 import { useMemo, useRef } from "react";
-import { CommandPrompt, HistoryLog, ScreenPanel, type HistoryLogLine } from "../../components";
+import { areaOf } from "@terminal-void/engine";
+import { AreaBackground, CommandPrompt, HistoryLog, ScreenPanel, type HistoryLogLine } from "../../components";
 import { useAutoScroll, useOptionCursor, useScreenSeq, useTypewriter } from "../../hooks";
 import { parseMarked, renderLine } from "../../lib/utils";
 import { useGame, useLocale, useSettings } from "../../providers";
@@ -12,9 +13,10 @@ import { hasFinePointer } from "./utils";
  * Keyboard: ↑/↓ move the highlight, Enter picks it (or runs what was typed).
  * The panel waits for the history, then types its own text (again whenever it changes), then shows the options.
  * Any Enter, arrow or click skips all typing.
+ * The picture of the current area is behind everything; the text column darkens it so the text stays readable.
  */
 export function TerminalLayout() {
-  const { view, history, choose, submit } = useGame();
+  const { game, view, history, choose, submit } = useGame();
   const { t } = useLocale();
   const { settings } = useSettings();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -78,7 +80,8 @@ export function TerminalLayout() {
   };
 
   return (
-    <main className="mx-auto flex h-dvh max-w-[80ch] flex-col px-4 pt-4" onClick={refocus}>
+    <main className="mx-auto flex h-dvh max-w-[80ch] flex-col bg-bg/80 px-4 pt-4" onClick={refocus}>
+      <AreaBackground area={areaOf(game.room)} />
       <div ref={historyRef} className="min-h-0 flex-1 overflow-y-auto">
         <HistoryLog lines={visible} onClick={typewriter.done ? undefined : typewriter.skip} />
       </div>
