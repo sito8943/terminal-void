@@ -53,6 +53,7 @@ export interface ContentTexts {
 
 /** UI-only feedback lines kept in the history (re-translated if the language changes). */
 export interface FeedbackParams {
+  updated: Record<string, never>;
   loaded: { name: string };
   corruptSave: { backedUp: boolean };
   saved: Record<string, never>;
@@ -74,6 +75,18 @@ export interface UiTexts {
     | "makeCamp" | "breakCamp" | "rest" | "character" | "inventory" | "shop" | "log" | "save" | "mainMenu" | "credits" | "attack" | "skills" | "spells" | "flee" | "endTurn" | "reactionsOff" | "reactionsOn" | "equipYes" | "equipNo" | "fight" | "sneak" | "force" | "decipher",
     string
   >;
+  /** Dialog for a new version of the web app. `hero`: whose game is saved first, or null. */
+  update: {
+    title: string;
+    story: string[];
+    now: string;
+    nowDetail: (hero: string | null) => string;
+    later: string;
+    laterDetail: string;
+    /** Reboot sequence, typed line by line. */
+    steps: (hero: string | null) => string[];
+    failed: string;
+  };
   /** Only in the terminal version: the web has nothing to exit from. */
   terminal: { exit: string; goodbye: string };
   lines: {

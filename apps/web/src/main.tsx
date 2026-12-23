@@ -1,7 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
-import { registerOffline } from "./lib/pwa";
+import { startAppUpdates } from "./lib/pwa";
 import "./styles/global.css";
 
 createRoot(document.getElementById("root")!).render(
@@ -10,4 +10,4 @@ createRoot(document.getElementById("root")!).render(
   </StrictMode>,
 );
 
-registerOffline();
+startAppUpdates();

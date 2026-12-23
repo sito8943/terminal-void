@@ -41,6 +41,7 @@ The same seed and the same commands always give the same game.
 `pnpm build` leaves an installable web app in `apps/web/dist`, ready for any static hosting with HTTPS. Open it once with internet and the
 whole game (under 1 MB) stays on the device. To install it: "Install app" in Chrome on Android, or Share → "Add to Home Screen" in Safari on iPhone.
 The game is saved on each device.
+When a new version is published, the game offers to update the next time it is open with internet.
 
 It is published by hand on Firebase Hosting (https://sito-terminal-void.web.app), from an updated `main`:
 

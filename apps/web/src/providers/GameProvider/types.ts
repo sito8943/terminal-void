@@ -9,6 +9,8 @@ export interface GameContextValue {
   game: GameState;
   view: ScreenView;
   history: HistoryLine[];
+  /** Saves now, apart from the Save option. False: it could not be written. */
+  save: () => boolean;
   /** Runs an option (tapped button or matched command). */
   choose: (option: Option) => void;
   /** Free text from the prompt: a name on the name screen, otherwise a command. */

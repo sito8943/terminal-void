@@ -1,11 +1,11 @@
 import { useMemo, useRef } from "react";
 import { areaOf } from "@terminal-void/engine";
-import { AreaBackground, CommandPrompt, EnemyScene, HistoryLog, ScreenPanel, type HistoryLogLine } from "../../components";
-import { useAutoScroll, useOptionCursor, useScreenSeq, useSettled, useTypewriter } from "../../hooks";
+import { AreaBackground, CommandPrompt, EnemyScene, HistoryLog, ScreenPanel, UpdateDialog, type HistoryLogLine } from "../../components";
+import { useAppUpdate, useAutoScroll, useOptionCursor, useScreenSeq, useSettled, useTypewriter } from "../../hooks";
 import { parseMarked, renderLine } from "../../lib/utils";
 import { useGame, useLocale, useSettings } from "../../providers";
 import type { Option } from "../../views";
-import { hasFinePointer } from "./utils";
+import { canInterrupt, hasFinePointer } from "./utils";
 
 /**
  * History on top in its own scroll box (typed out like a slow terminal); the screen panel and the prompt stay
@@ -17,9 +17,10 @@ import { hasFinePointer } from "./utils";
  * The picture of the current area is behind everything; the text column darkens it so the text stays readable.
  */
 export function TerminalLayout() {
-  const { game, view, history, choose, submit } = useGame();
+  const { game, view, history, save, choose, submit } = useGame();
   const { t } = useLocale();
   const { settings } = useSettings();
+  const update = useAppUpdate();
   const inputRef = useRef<HTMLInputElement>(null);
 
   // Lines that are only a hidden roll render as "" and are skipped.
@@ -53,6 +54,9 @@ export function TerminalLayout() {
     panelTyper.progress,
     allDone,
   ]);
+
+  // Once asked, it stays until answered; it never opens in the middle of a fight or of a text.
+  const askUpdate = useSettled(update.ready, !update.ready || (allDone && canInterrupt(game, view)));
 
   const visible: HistoryLogLine[] = rendered.flatMap((l) => {
     const text = typewriter.reveal(l);
@@ -105,6 +109,15 @@ export function TerminalLayout() {
         )}
         <CommandPrompt askName={view.prompt === "name"} onSubmit={onSubmit} onArrow={onArrow} inputRef={inputRef} />
       </div>
+      {askUpdate && (
+        <UpdateDialog
+          texts={t.ui.update}
+          hero={game.character?.name ?? null}
+          onSave={save}
+          onInstall={update.apply}
+          onLater={update.postpone}
+        />
+      )}
     </main>
   );
 }

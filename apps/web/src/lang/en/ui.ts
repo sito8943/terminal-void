@@ -49,6 +49,16 @@ export const ui: UiTexts = {
     force: "Force the chest",
     decipher: "Decipher the inscription",
   },
+  update: {
+    title: "System update",
+    story: ["While you were playing, someone rebuilt the void.", "The new version is already on your device."],
+    now: "Update now",
+    nowDetail: (hero) => (hero ? `${hero}'s game is saved first` : "It only takes a moment"),
+    later: "Later",
+    laterDetail: "It installs itself when you close the game and open it again",
+    steps: (hero) => [...(hero ? [`Saving ${hero}... OK`] : []), "Stopping old processes... OK", "Waking up the daemons... OK", "Rebooting the void..."],
+    failed: "Your game could not be saved, so nothing was updated.",
+  },
   terminal: { exit: "Exit", goodbye: "Your game is kept. See you in the void." },
   lines: {
     willBeLost: (name, level) => `${name} (level ${level}) will be lost.`,
@@ -132,6 +142,7 @@ export const ui: UiTexts = {
 };
 
 export const feedback: FeedbackTexts = {
+  updated: () => "The void has been rebuilt. You are on the new version.",
   loaded: ({ name }) => `Game data loaded: character name is ${name}`,
   corruptSave: ({ backedUp }) =>
     backedUp

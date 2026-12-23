@@ -49,6 +49,16 @@ export const ui: UiTexts = {
     force: "Forzar el cofre",
     decipher: "Descifrar la inscripción",
   },
+  update: {
+    title: "Actualización del sistema",
+    story: ["Mientras jugabas, alguien reconstruyó el vacío.", "La versión nueva ya está en tu dispositivo."],
+    now: "Actualizar ahora",
+    nowDetail: (hero) => (hero ? `Antes se guarda la partida de ${hero}` : "Es solo un momento"),
+    later: "Más tarde",
+    laterDetail: "Se instala sola cuando cierres el juego y lo vuelvas a abrir",
+    steps: (hero) => [...(hero ? [`Guardando a ${hero}... OK`] : []), "Deteniendo procesos viejos... OK", "Despertando a los demonios... OK", "Reiniciando el vacío..."],
+    failed: "No se pudo guardar tu partida, así que no se actualizó nada.",
+  },
   terminal: { exit: "Salir", goodbye: "Tu partida queda guardada. Nos vemos en el vacío." },
   lines: {
     willBeLost: (name, level) => `Se perderá ${name} (nivel ${level}).`,
@@ -132,6 +142,7 @@ export const ui: UiTexts = {
 };
 
 export const feedback: FeedbackTexts = {
+  updated: () => "El vacío ha sido reconstruido. Estás en la versión nueva.",
   loaded: ({ name }) => `Partida cargada: tu personaje es ${name}`,
   corruptSave: ({ backedUp }) =>
     backedUp
