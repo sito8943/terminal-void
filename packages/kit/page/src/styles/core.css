@@ -151,6 +151,23 @@
   color: var(--studio-warning);
 }
 
+.removable {
+  display: grid;
+  gap: var(--sito-ui-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.removable__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sito-ui-space-2);
+  padding: var(--sito-ui-space-1) var(--sito-ui-space-2) var(--sito-ui-space-1) var(--sito-ui-space-3);
+  border-radius: 0.5rem;
+  background: var(--sito-ui-color-default-light);
+}
+
 .card {
   margin-block: var(--sito-ui-space-3);
   padding: var(--sito-ui-space-3) var(--sito-ui-space-4);

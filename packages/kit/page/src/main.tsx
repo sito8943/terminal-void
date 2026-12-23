@@ -4,6 +4,7 @@ import "./styles/theme.css";
 import "./styles/core.css";
 import "./styles/studio.css";
 import "./styles/map.css";
+import "./styles/things.css";
 import { ToastProvider } from "@sito/ui";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";

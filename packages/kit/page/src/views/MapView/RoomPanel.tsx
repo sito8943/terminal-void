@@ -1,7 +1,7 @@
-import { faTrash, faXmark } from "@fortawesome/free-solid-svg-icons";
+import { faTrash } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { Button, IconButton } from "@sito/ui";
-import { FieldGroup, GameText, ProblemNote, SelectField, SidePanel } from "../../components";
+import { Button } from "@sito/ui";
+import { FieldGroup, GameText, ProblemNote, RemovableList, SelectField, SidePanel } from "../../components";
 import type { MapActions } from "../../hooks";
 import { langName, WORDS } from "../../lang";
 import { exitsOf, nameIn, problemsAt, rowAt, type GameMap, type Project } from "../../lib";
@@ -33,7 +33,7 @@ export function RoomPanel({ id, project, map, actions, onClose, onDelete }: Room
     <SidePanel
       title={actions.nameOf(id)}
       subtitle={<code className="hint">{id}</code>}
-      closeLabel={words.closePanel}
+      closeLabel={WORDS.closePanel}
       onClose={onClose}
       footer={
         // The game needs a room to start in: that one can't go.
@@ -77,14 +77,7 @@ export function RoomPanel({ id, project, map, actions, onClose, onDelete }: Room
       />
       <FieldGroup label={words.fields.paths}>
         {exits.length === 0 && <p className="hint">{words.noPaths}</p>}
-        <ul className="paths">
-          {exits.map((to) => (
-            <li key={to} className="paths__path">
-              {actions.nameOf(to)}
-              <IconButton size="sm" aria-label={words.removePath(actions.nameOf(to))} icon={<FontAwesomeIcon icon={faXmark} />} onClick={() => void actions.disconnect(id, to)} />
-            </li>
-          ))}
-        </ul>
+        <RemovableList items={exits.map((to) => ({ id: to, name: actions.nameOf(to) }))} removeLabel={words.removePath} onRemove={(to) => void actions.disconnect(id, to)} />
         {others.length > 0 && (
           <SelectField
             label={words.connectTo}

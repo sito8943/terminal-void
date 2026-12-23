@@ -1,4 +1,5 @@
 // What the studio shows of a game, as plain JSON. It knows no table by heart: any table in the data is shown.
+import { basename } from "node:path";
 import { FIRST_TABLES, RULES_KEY } from "./constants.mjs";
 import { textRows } from "./texts.mjs";
 
@@ -54,28 +55,22 @@ export function snapshotOf({ data, look, problems }, fallbackName) {
   };
 }
 
-const idsOf = (table) => (isRecord(table) ? Object.keys(table) : []);
+/** The address of each picture, as the page asks for it. */
+export const pictureAddress = (kind, file) => `pictures/${kind}/${basename(file)}`;
 
-/** The rooms as their file has them, and what can go in one. `null` if they can't be read. `places`: where each one was put. */
-function mapOf({ rooms, scenarios, areas, features, enemies, game }, places) {
-  if (!isRecord(rooms) || !isRecord(scenarios) || !isRecord(game)) return null;
-  return {
-    rooms,
-    scenarios,
-    areas: idsOf(areas),
-    features: idsOf(features),
-    bosses: idsOf(enemies).filter((id) => enemies[id]?.boss === true),
-    startRoom: game.startRoom ?? null,
-    places: isRecord(places) ? places : null,
-  };
-}
+const addressesOf = (pictures) => Object.fromEntries(Object.entries(pictures).map(([kind, files]) => [kind, Object.fromEntries(Object.entries(files).map(([id, file]) => [id, pictureAddress(kind, file)]))]));
 
-/** What the page can edit: every text, the map, and how the menus look (`null` if look.json can't be read). */
-export function editingOf({ look, texts, data, wanted, blanksAt, icons, keepText, campOptions }, places) {
+/**
+ * What the page can edit: every text, the data as its files have it (a table that can't be read is not there), and how the menus look (`null`
+ * if look.json can't be read). `places`: where the maker put each room.
+ */
+export function editingOf({ look, texts, data, pictures, wanted, blanksAt, icons, keepText, campOptions }, places) {
   return {
     langs: Object.keys(texts),
     mainLang: look?.defaultLang ?? null,
-    map: mapOf(data, places),
+    data,
+    places: isRecord(places) ? places : null,
+    pictures: addressesOf(pictures),
     texts: textRows(texts, wanted, blanksAt),
     menus: look ? { options: look.options ?? null, campOnly: look.campOnly ?? null, autoSave: look.autoSave ?? null, colors: look.colors ?? {}, icons, keepText, campOptions } : null,
   };

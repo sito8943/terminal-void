@@ -1,15 +1,30 @@
+import { dataFile, GAME, idsOf, tableOf, valueAt } from "./data";
 import { isTable } from "./menus";
-import { textsFile } from "./texts";
-import type { Edit, GameMap, Path, Places, Point, RoomData, TextRow } from "./types";
+import { textsFile, withoutWords } from "./texts";
+import type { Edit, Editing, GameMap, Places, Point, RoomData, TextRow } from "./types";
 
-const ROOMS_FILE = "data/rooms.json";
-const GAME_FILE = "data/game.json";
-const STUDIO_FILE = "studio.json";
+const ROOMS_FILE = dataFile("rooms");
+const GAME_FILE = dataFile(GAME);
+export const STUDIO_FILE = "studio.json";
 
 /** From one card to the next, with room for the path. */
 export const COLUMN = 280;
 export const ROW = 190;
 export const GRID = 20;
+
+/** The rooms as their file has them, and what can go in one. Undefined: they can't be read. */
+export function mapOf({ data: { rooms, scenarios, areas, features, enemies, game }, places }: Pick<Editing, "data" | "places">): GameMap | undefined {
+  if (!isTable(rooms) || !isTable(scenarios) || !isTable(game)) return undefined;
+  return {
+    rooms: rooms as GameMap["rooms"],
+    scenarios: scenarios as GameMap["scenarios"],
+    areas: idsOf(areas),
+    features: idsOf(features),
+    bosses: idsOf(enemies).filter((id) => valueAt(tableOf(enemies)[id], ["boss"]) === true),
+    startRoom: typeof game.startRoom === "string" ? game.startRoom : null,
+    places,
+  };
+}
 
 export const exitsOf = (map: GameMap, id: string): readonly string[] => {
   const exits: unknown = map.rooms[id]?.exits;
@@ -101,16 +116,6 @@ export const setInRoom = (map: GameMap, id: string, key: "scenario" | "feature" 
 
 export const startIn = (map: GameMap, id: string): Edit[] => [{ file: GAME_FILE, path: ["startRoom"], value: id, was: map.startRoom }];
 
-/** An id made from a name: `Café 2` → `cafe_2`, and one that no room has. */
-export function idFrom(name: string, taken: readonly string[]): string {
-  const plain = name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
-  const id = /^[a-z]/.test(plain) ? plain : `room${plain && `_${plain}`}`;
-  if (!taken.includes(id)) return id;
-  let n = 2;
-  while (taken.includes(`${id}_${n}`)) n += 1;
-  return `${id}_${n}`;
-}
-
 export interface NewRoom {
   id: string;
   scenario: string;
@@ -133,33 +138,11 @@ export function addRoom(map: GameMap, { id, scenario, names, from, at }: NewRoom
 
 /** Without the room, the ways to it, its texts and its place. */
 export function removeRoom(map: GameMap, texts: readonly TextRow[], langs: readonly string[], id: string): Edit[] {
-  const isIn = (path: Path) => path[0] === "content" && path[1] === "rooms" && path[2] === id;
-  const words = langs.flatMap((lang): Edit[] => {
-    const own = texts.filter(({ path, values }) => isIn(path) && values[lang] != null).map(({ path, values }) => [path[3] ?? "", values[lang]] as const);
-    return own.length > 0 ? [{ file: textsFile(lang), path: ["content", "rooms", id], value: null, was: Object.fromEntries(own) }] : [];
-  });
   const { [id]: _, ...places } = placesOf(map);
   return [
     ...Object.keys(map.rooms).filter((other) => other !== id).flatMap((other) => without(map, other, id)),
     { file: ROOMS_FILE, path: [id], value: null, was: map.rooms[id] ?? null },
-    ...words,
+    ...withoutWords(texts, langs, ["content", "rooms", id]),
     placesEdit(map, places),
   ];
-}
-
-/** An immutable copy with the value at a place changed, or taken out (`null`). */
-function withValue(table: unknown, [key = "", ...rest]: Path, value: unknown): unknown {
-  const { [key]: inner, ...others } = isTable(table) ? table : {};
-  if (rest.length === 0 && value === null) return others;
-  const next = rest.length > 0 ? withValue(inner, rest, value) : value;
-  // In its place: the order of the exits and of the rooms is the file's.
-  return isTable(table) && key in table ? { ...table, [key]: next } : { ...others, [key]: next };
-}
-
-/** The map with a saved edit in it. */
-export function changedMap(map: GameMap, { file, path, value }: Pick<Edit, "file" | "path" | "value">): GameMap {
-  if (file === ROOMS_FILE) return { ...map, rooms: withValue(map.rooms, path, value) as GameMap["rooms"] };
-  if (file === GAME_FILE) return { ...map, startRoom: value as string | null };
-  if (file === STUDIO_FILE) return { ...map, places: value as Places | null };
-  return map;
 }

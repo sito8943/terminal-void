@@ -1,8 +1,10 @@
 import { expect, it } from "vitest";
-import { addRoom, areConnected, changedMap, connect, disconnect, idFrom, moveRooms, placesOf, removeRoom, setInRoom, startIn } from "./map";
-import type { Edit, GameMap, TextRow } from "./types";
+import { changedData } from "./data";
+import { idFrom } from "./ids";
+import { addRoom, areConnected, connect, disconnect, mapOf, moveRooms, placesOf, removeRoom, setInRoom, startIn, STUDIO_FILE } from "./map";
+import type { Edit, Editing, GameMap, Places, TextRow } from "./types";
 
-const map: GameMap = {
+const data = {
   rooms: {
     gate: { scenario: "yard", exits: ["hall"] },
     hall: { scenario: "yard", exits: ["gate", "pit", "stair"] },
@@ -12,14 +14,23 @@ const map: GameMap = {
     lost: { scenario: "deep", exits: [] },
   },
   scenarios: { yard: { area: "top" }, deep: { area: "bottom" } },
-  areas: ["top", "bottom"],
-  features: [],
-  bosses: ["king"],
-  startRoom: "gate",
-  places: null,
+  areas: { top: {}, bottom: {} },
+  enemies: { rat: {}, king: { boss: true } },
+  game: { startRoom: "gate" },
 };
-const after = (edits: readonly Edit[], from = map) => edits.reduce(changedMap, from);
+type State = Pick<Editing, "data" | "places">;
+const read = (state: State): GameMap => mapOf(state) ?? expect.unreachable();
+const map = read({ data, places: null });
+/** What is on the map, back as files. */
+const stateOf = ({ rooms, startRoom, places }: GameMap): State => ({ data: { ...data, rooms, game: { startRoom } }, places });
+const change = (state: State, edit: Edit): State => (edit.file === STUDIO_FILE ? { ...state, places: edit.value as Places } : { ...state, data: changedData(state.data, edit) });
+const after = (edits: readonly Edit[], from = map) => read(edits.reduce(change, stateOf(from)));
 const undone = (edits: readonly Edit[]) => after(edits.map((edit) => ({ ...edit, value: edit.was, was: edit.value })).reverse(), after(edits));
+
+it("knows what can go in a room", () => {
+  expect(map).toMatchObject({ areas: ["top", "bottom"], features: [], bosses: ["king"], startRoom: "gate" });
+  expect(mapOf({ data: { ...data, rooms: undefined }, places: null })).toBeUndefined();
+});
 
 it("gives every room a place of its own", () => {
   const places = placesOf(map);
@@ -66,7 +77,7 @@ it("takes a room out with everything about it, and puts it back", () => {
   expect(Object.keys(next.rooms)).toEqual(["gate", "pit", "stair", "end", "lost"]);
   expect([next.rooms.gate?.exits, next.rooms.stair?.exits]).toEqual([[], ["end"]]);
   expect(next.places).not.toHaveProperty("hall");
-  expect(edits.filter(({ file }) => file.startsWith("texts/"))).toEqual([{ file: "texts/en.json", path: ["content", "rooms", "hall"], value: null, was: { name: "Hall" } }]);
+  expect(edits.filter(({ file }) => file.startsWith("texts/"))).toEqual([{ file: "texts/en.json", path: ["content", "rooms", "hall"], value: null, was: { name: "Hall" }, next: "gate" }]);
   expect(undone(edits)).toEqual(map);
 });
 
@@ -76,8 +87,8 @@ it("changes what is in a room, and where heroes start", () => {
 });
 
 it("makes ids from names", () => {
-  expect(idFrom("  El Café del Ñandú 2! ", [])).toBe("el_cafe_del_nandu_2");
-  expect(idFrom("Cave", ["cave", "cave_2"])).toBe("cave_3");
-  expect(idFrom("404", [])).toBe("room_404");
-  expect(idFrom("洞窟", [])).toBe("room");
+  expect(idFrom("  El Café del Ñandú 2! ", [], "room")).toBe("el_cafe_del_nandu_2");
+  expect(idFrom("Cave", ["cave", "cave_2"], "room")).toBe("cave_3");
+  expect(idFrom("404", [], "room")).toBe("room_404");
+  expect(idFrom("洞窟", [], "room")).toBe("room");
 });

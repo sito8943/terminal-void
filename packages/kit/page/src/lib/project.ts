@@ -1,7 +1,8 @@
-import { changedMap } from "./map";
+import { changedData } from "./data";
+import { STUDIO_FILE } from "./map";
 import { isTable, LOOK_FILE } from "./menus";
-import { isSame, textsFile } from "./texts";
-import type { Edit, Menus, Path, Project, TextRow, TextValue } from "./types";
+import { isInside, isSame, textsFile } from "./texts";
+import type { Edit, Menus, Path, Places, Project, TextRow, TextValue } from "./types";
 
 function changedMenus(menus: Menus, [part, id]: readonly string[], value: unknown): Menus {
   if (part === "campOnly") return { ...menus, campOnly: value as string[] | null };
@@ -10,8 +11,6 @@ function changedMenus(menus: Menus, [part, id]: readonly string[], value: unknow
   const { [id]: _, ...others } = isTable(menus.options) ? menus.options : {};
   return { ...menus, options: value === null ? others : { ...others, [id]: value } };
 }
-
-const isInside = (path: Path, place: Path): boolean => place.every((key, i) => path[i] === key);
 
 /** The texts in a value, with their places. */
 const leavesOf = (path: Path, value: unknown): (readonly [Path, unknown])[] =>
@@ -28,11 +27,12 @@ function changedTexts(rows: TextRow[], langs: readonly string[], lang: string, p
 }
 
 /** The project with a saved edit in it, so the page doesn't wait until the files are read again. */
-export function withEdit(project: Project, edit: Pick<Edit, "file" | "path" | "value">): Project {
+export function withEdit(project: Project, edit: Pick<Edit, "file" | "path" | "value" | "next">): Project {
   const { editing } = project;
   const { file, path, value } = edit;
   if (file === LOOK_FILE) return editing.menus ? { ...project, editing: { ...editing, menus: changedMenus(editing.menus, path, value) } } : project;
   const lang = editing.langs.find((name) => textsFile(name) === file);
   if (lang !== undefined) return { ...project, editing: { ...editing, texts: changedTexts(editing.texts, editing.langs, lang, path, value) } };
-  return editing.map ? { ...project, editing: { ...editing, map: changedMap(editing.map, edit) } } : project;
+  if (file === STUDIO_FILE) return { ...project, editing: { ...editing, places: value as Places | null } };
+  return { ...project, editing: { ...editing, data: changedData(editing.data, edit) } };
 }

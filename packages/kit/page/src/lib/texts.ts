@@ -1,5 +1,5 @@
 import { placeOf } from "../lang/labels";
-import type { Path, Problem, TextRow, TextValue } from "./types";
+import type { Edit, Path, Problem, TextRow, TextValue } from "./types";
 
 export const textsFile = (lang: string): string => `texts/${lang}.json`;
 export const keyOf = (lang: string, path: Path): string => JSON.stringify([lang, ...path]);
@@ -22,8 +22,30 @@ export function problemsOfText(problems: readonly Problem[], lang: string, { pat
   return parent && own.length === 0 && values[lang] == null ? [{ ...parent, message: missing }] : own;
 }
 
+export const isInside = (path: Path, place: Path): boolean => place.every((key, i) => path[i] === key);
+
 /** The row of a place, also when nothing is written there in any language. */
 export const rowAt = (rows: readonly TextRow[], path: Path): TextRow => rows.find((row) => isSame(row.path, path)) ?? { path, blanks: [], values: {} };
+
+/** What a language says right after a place, in the same list. */
+function nextOf(rows: readonly TextRow[], lang: string, place: Path): string | undefined {
+  const parent = place.slice(0, -1);
+  const keys = [...new Set(rows.filter(({ path, values }) => values[lang] != null && path.length >= place.length && isInside(path, parent)).map(({ path }) => path[parent.length]))];
+  return keys[keys.indexOf(place.at(-1)) + 1];
+}
+
+/** Everything written under a place, taken out of every language. */
+export function withoutWords(rows: readonly TextRow[], langs: readonly string[], place: Path): Edit[] {
+  const own = rows.filter(({ path }) => isInside(path, place));
+  return langs.flatMap((lang): Edit[] => {
+    const said = own.filter(({ values }) => values[lang] != null);
+    if (said.length === 0) return [];
+    const whole = said.find(({ path }) => path.length === place.length);
+    const was = whole ? whole.values[lang] : Object.fromEntries(said.map(({ path, values }) => [path[place.length] ?? "", values[lang]]));
+    const next = nextOf(rows, lang, place);
+    return [{ file: textsFile(lang), path: place, value: null, was, ...(next !== undefined && { next }) }];
+  });
+}
 
 /** What a thing of the game is called, in the first language that says it; its id if none does. */
 export function nameIn(rows: readonly TextRow[], lang: string | null, table: string, id: string): string {

@@ -29,7 +29,7 @@ export function NewRoomDialog({ draft: { from, at }, project, map, actions, onCl
   const add = async () => {
     if (saving || !name || !scenario) return;
     setSaving(true);
-    const id = idFrom(name, Object.keys(map.rooms));
+    const id = idFrom(name, Object.keys(map.rooms), "room");
     const isAdded = await actions.add({ id, scenario, names, from, at });
     setSaving(false);
     if (isAdded) onAdded(id);
@@ -52,7 +52,7 @@ export function NewRoomDialog({ draft: { from, at }, project, map, actions, onCl
         {langs.map((lang) => (
           <TextField
             key={lang}
-            label={langs.length > 1 ? words.nameIn(langName(lang)) : words.fields.name}
+            label={langs.length > 1 ? WORDS.nameIn(langName(lang)) : words.fields.name}
             lang={lang}
             required={lang === main}
             value={names[lang] ?? ""}
@@ -61,7 +61,7 @@ export function NewRoomDialog({ draft: { from, at }, project, map, actions, onCl
         ))}
         {scenarios.length > 0 ? <ScenarioPicker project={project} map={map} value={scenario} onPick={setScenario} /> : <Note tone="error">{words.noScenario}</Note>}
       </div>
-      <DialogActions primaryText={words.create} primaryType="submit" cancelText={words.cancel} onCancel={onClose} isLoading={saving} disabled={!name || !scenario} alignEnd />
+      <DialogActions primaryText={words.create} primaryType="submit" cancelText={WORDS.cancel} onCancel={onClose} isLoading={saving} disabled={!name || !scenario} alignEnd />
     </Dialog>
   );
 }

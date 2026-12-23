@@ -3,17 +3,21 @@ import { rangeOfDice, readDice } from "../lib";
 import { Field, useDraft, type Commit, type FieldProps } from "./core";
 
 interface DiceFieldProps extends Omit<FieldProps, "hint"> {
+  /** Empty: none. */
   value: string;
-  onCommit: Commit<string>;
+  isRequired?: boolean;
+  "data-key"?: string;
+  /** `null`: it was emptied. */
+  onCommit: Commit<string | null>;
 }
 
 /** Dice, like 2d4+2, and what they can roll: not everybody reads dice. */
-export function DiceField({ label, isLabelHidden, error, warning, value, onCommit }: DiceFieldProps) {
-  const { input, isWrong } = useDraft({ text: value, read: readDice, onCommit });
+export function DiceField({ label, isLabelHidden, error, warning, value, isRequired = false, onCommit, ...rest }: DiceFieldProps) {
+  const { input, isWrong } = useDraft({ text: value, read: (text) => (text.trim() === "" && !isRequired ? null : readDice(text)), onCommit });
   const range = rangeOfDice(input.value);
   return (
     <Field {...{ label, isLabelHidden, warning }} hint={range && WORDS.dice.range(...range)} error={isWrong ? WORDS.dice.wrong : error}>
-      {(control) => <input {...input} {...control} className="control control--number" autoComplete="off" spellCheck={false} />}
+      {(control) => <input {...rest} {...input} {...control} className="control control--number" autoComplete="off" spellCheck={false} aria-required={isRequired} />}
     </Field>
   );
 }

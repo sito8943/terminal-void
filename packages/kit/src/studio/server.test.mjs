@@ -19,7 +19,9 @@ beforeAll(async () => {
   writeFileSync(join(page, "index.html"), "<p>The studio</p>");
   writeFileSync(join(page, "assets/page.js"), "run();");
   writeFileSync(join(page, "notes.txt"), "Not for the page");
-  studio = await createStudioServer({ page, port: 0, snapshot: async () => ({ name: "Glass Hill" }), openGame: async () => "http://localhost:1/", edit });
+  writeFileSync(join(page, "a bat.svg"), "<svg/>");
+  const pictureAt = (address) => (address === "/pictures/enemies/a bat.svg" ? join(page, "a bat.svg") : undefined);
+  studio = await createStudioServer({ page, port: 0, snapshot: async () => ({ name: "Glass Hill" }), pictureAt, openGame: async () => "http://localhost:1/", edit });
 });
 afterAll(async () => {
   await studio.close();
@@ -31,7 +33,7 @@ const ask = (path, { method = "GET", headers = {}, body: sent } = {}) =>
     request(new URL(path, studio.url), { method, headers }, (response) => {
       let body = "";
       response.on("data", (chunk) => (body += chunk));
-      response.on("end", () => done({ status: response.statusCode, body }));
+      response.on("end", () => done({ status: response.statusCode, headers: response.headers, body }));
     })
       .on("error", fail)
       .end(sent);
@@ -54,6 +56,13 @@ describe("the studio's server", () => {
     const refused = await ask("/api/edit", { method: "PUT", body: '{"edits":[{"was":"old"}]}' });
     expect([refused.status, JSON.parse(refused.body)]).toEqual([409, { error: "Changed", now: "new" }]);
     expect((await ask("/api/edit", { method: "PUT", body: "{" })).status).toBe(400);
+  });
+
+  it("serves the pictures of the game, and runs nothing in them", async () => {
+    const { body, headers } = await ask("/pictures/enemies/a%20bat.svg");
+    expect([body, headers["content-type"], headers["content-security-policy"]]).toEqual(["<svg/>", "image/svg+xml", "sandbox"]);
+    expect((await ask("/pictures/enemies/rat.svg")).status).toBe(404);
+    expect((await ask("/pictures/%")).status).toBe(404);
   });
 
   it("serves nothing else", async () => {
