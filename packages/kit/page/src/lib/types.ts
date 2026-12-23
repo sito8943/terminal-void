@@ -56,6 +56,47 @@ export interface GameMap {
   places: Places | null;
 }
 
+/** By file of data/, what it holds. */
+export type GameTables = Readonly<Record<string, unknown>>;
+
+// The rows as their files have them: dice are texts, and anything may be missing.
+
+export interface EnemyData {
+  hp?: number;
+  ac?: number;
+  initiative?: number;
+  attack?: { bonus?: number; damage?: string; count?: number };
+  saves?: { dex?: number; con?: number; wis?: number };
+  regenerates?: number;
+  sleepless?: boolean;
+  boss?: boolean;
+  summons?: { below?: number; enemies?: readonly string[] };
+  xpReward?: number;
+  goldReward?: number;
+}
+export interface WeaponData {
+  damage?: string;
+  bonus?: number;
+  crit?: number;
+  spellBonus?: number;
+  legendary?: boolean;
+}
+export interface ItemData {
+  type?: string;
+  effect?: { hp?: string; mp?: string };
+}
+export interface ClassData {
+  hitDie?: number;
+  initiative?: number;
+  /** [from this level, AC] */
+  armor?: readonly (readonly [number, number])[];
+  attackBonus?: number;
+  caster?: boolean;
+  hpPerLevel?: number;
+  mpPerLevel?: number;
+}
+export type ThingTable = "enemies" | "weapons" | "items" | "classes";
+
 export interface DataTable {
   name: string;
   columns: string[];
@@ -69,8 +110,23 @@ export interface Project {
   settings: [string, string][];
   rules: [string, string][];
   problems: Problem[];
-  /** A `null` part: its files can't be read. `mainLang`: the one players start with. */
-  editing: { langs: string[]; mainLang: string | null; texts: TextRow[]; menus: Menus | null; map: GameMap | null };
+  editing: Editing;
+}
+
+/** What can be changed. */
+export interface Editing {
+  langs: string[];
+  /** The one players start with. */
+  mainLang: string | null;
+  texts: TextRow[];
+  /** `null`: look.json can't be read. */
+  menus: Menus | null;
+  /** Without the tables that can't be read. */
+  data: GameTables;
+  /** Where the maker put the rooms, if they moved any. */
+  places: Places | null;
+  /** By kind and id, the address of each picture. */
+  pictures: Readonly<Record<string, Readonly<Record<string, string>>>>;
 }
 
 /** In `value` and `was`, `null` is "nothing there". */
@@ -79,6 +135,8 @@ export interface Edit {
   path: Path;
   value: unknown;
   was: unknown;
+  /** What comes after what is taken out, so undoing puts it back in its place. */
+  next?: string;
 }
 
 /** What is saved, and undone, together. */
@@ -98,10 +156,11 @@ export interface Draft {
   now?: TextValue | null;
 }
 
-export type ViewId = "map" | "texts" | "menus" | "data" | "checker";
+export type ViewId = "map" | ThingTable | "texts" | "menus" | "data" | "checker";
 
 export interface ViewProps {
   project: Project;
+  view: ViewId;
   /** What is open in it, from the address: a room, a kind of text. */
   item: string | undefined;
 }

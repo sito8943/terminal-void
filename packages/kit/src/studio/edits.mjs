@@ -12,11 +12,15 @@ const isRecord = (value) => typeof value === "object" && value !== null && !Arra
 /** A text, a list of lines, or a table of them. */
 const isText = (value) => typeof value === "string" || (Array.isArray(value) && value.every((line) => typeof line === "string")) || (isRecord(value) && Object.values(value).every(isText));
 
+/** What data/game.json says about rooms, enemies, weapons, items and classes. */
+const GAME_PARTS = ["startRoom", "potionItem", "starterPotions", "starterWeapons", "legendaryWeapons", "titles", "shopItems", "shopWeapons", "starterWeaponValues", "renamedEnemies"];
+
 /** By file, the places the studio can change. */
 const ALLOWED = {
   "look.json": ([part]) => ["options", "campOnly", "autoSave"].includes(part),
-  "data/rooms.json": () => true,
-  "data/game.json": (path) => path.length === 1 && path[0] === "startRoom",
+  ...Object.fromEntries(["rooms", "enemies", "weapons", "items", "classes"].map((table) => [`data/${table}.json`, () => true])),
+  "data/areas.json": (path) => path.length === 2 && path[1] === "groups",
+  "data/game.json": ([part]) => GAME_PARTS.includes(part),
   [STUDIO_FILE]: ([part]) => part === "map",
 };
 
@@ -33,7 +37,7 @@ function isAllowed(edit) {
   if (!isRecord(edit)) return false;
   const { file, path, value } = edit;
   if (typeof file !== "string" || !Array.isArray(path) || path.length === 0 || !path.every((key) => typeof key === "string")) return false;
-  if (value === undefined) return false;
+  if (value === undefined || !(edit.next === undefined || typeof edit.next === "string")) return false;
   if (TEXTS_FILE.test(file)) return path.length > 1 && (value === null || isText(value));
   return Object.hasOwn(ALLOWED, file) && ALLOWED[file](path);
 }
@@ -46,7 +50,7 @@ function sourceOf(dir, file) {
 }
 
 /** The source with one more edit in it. */
-function edited(source, { file, path, value, was = null }) {
+function edited(source, { file, path, value, was = null, next: following }) {
   let json;
   try {
     json = JSON.parse(source);
@@ -57,7 +61,7 @@ function edited(source, { file, path, value, was = null }) {
   if (!isDeepStrictEqual(now, was)) throw new EditError(409, `This also changed in ${file}`, { now });
   let next;
   try {
-    next = setIn(source, path, value ?? undefined);
+    next = setIn(source, path, value ?? undefined, following);
   } catch (error) {
     throw new EditError(422, `${file}: ${error.message}`);
   }
@@ -68,7 +72,7 @@ function edited(source, { file, path, value, was = null }) {
 
 /**
  * All of them, in order, or none. In each one, `file` and `path`: the place. `value`: what goes there. `was`: what the page saw there, so
- * nothing written elsewhere meanwhile is lost. In both, `null` is "nothing there".
+ * nothing written elsewhere meanwhile is lost. `next`: the key a new one goes before (at the end, without it). In both values, `null` is "nothing there".
  */
 export function applyEdits(dir, edits) {
   if (!Array.isArray(edits) || edits.length === 0 || !edits.every(isAllowed)) throw new EditError(400, "The studio can't change that");

@@ -55,8 +55,13 @@ function rewrite(source, { start, end, members }, value) {
 /** Of two members with the same key, JSON.parse keeps the last one. */
 const memberAt = (node, key) => node.members.findLastIndex((member) => member.key === key);
 
-function insert(source, node, key, value) {
+function insert(source, node, key, value, next) {
   const text = `${JSON.stringify(key)}: ${write(value)}`;
+  const following = next === undefined ? undefined : node.members[memberAt(node, next)];
+  if (following) {
+    const at = following.keyStart;
+    return `${source.slice(0, at)}${text},${/\s*$/.exec(source.slice(node.start + 1, at))[0] || " "}${source.slice(at)}`;
+  }
   const last = node.members.at(-1);
   if (!last) return `${source.slice(0, node.start)}{ ${text} }${source.slice(node.end)}`;
   const gap = /\s*$/.exec(source.slice(node.start + 1, last.keyStart))[0];
@@ -73,8 +78,8 @@ function remove(source, node, index) {
 /** The value at a place, `undefined` if there is none. */
 export const valueAt = (json, path) => path.reduce((value, key) => (typeof value === "object" && value !== null && Object.hasOwn(value, key) ? value[key] : undefined), json);
 
-/** The source with the value at `path` changed, added with what is missing on the way, or taken out (`undefined`). */
-export function setIn(source, path, value) {
+/** The source with the value at `path` changed, added with what is missing on the way, or taken out (`undefined`). `next`: the key a new one goes before. */
+export function setIn(source, path, value, next) {
   let node = scan(source, 0);
   for (const [i, key] of path.entries()) {
     if (!node.isObject) throw new Error(`${path.slice(0, i).join(".") || "The file"} is not a table`);
@@ -82,7 +87,7 @@ export function setIn(source, path, value) {
     const isLast = i === path.length - 1;
     if (index < 0) {
       if (value === undefined) return source;
-      return insert(source, node, key, path.slice(i + 1).reduceRight((inner, name) => ({ [name]: inner }), value));
+      return insert(source, node, key, path.slice(i + 1).reduceRight((inner, name) => ({ [name]: inner }), value), isLast ? next : undefined);
     }
     if (isLast && value === undefined) return remove(source, node, index);
     node = node.members[index].value;

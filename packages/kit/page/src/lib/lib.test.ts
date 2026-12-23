@@ -65,13 +65,13 @@ it("keeps the camp's options in order", () => {
 
 it("shows a saved change before the files are read again", () => {
   const menus = { options: { save: "icon" }, campOnly: null, autoSave: null, colors: {}, icons: {}, keepText: [], campOptions: [] };
-  const project: Project = { name: "x", tables: [], settings: [], rules: [], problems: [], editing: { langs: ["en", "es"], mainLang: "en", texts: rows, menus, map: null } };
+  const project: Project = { name: "x", tables: [], settings: [], rules: [], problems: [], editing: { langs: ["en", "es"], mainLang: "en", texts: rows, menus, data: {}, places: null, pictures: {} } };
   const after = (file: string, path: Path, value: unknown) => withEdit(project, { file, path, value }).editing;
   expect(after("texts/es.json", ["content", "enemies", "rat"], "Rata").texts[1]?.values).toEqual({ en: null, es: "Rata" });
   expect(after("look.json", ["options", "save"], null).menus?.options).toEqual({});
   expect(after("look.json", ["options", "log"], "both").menus?.options).toEqual({ save: "icon", log: "both" });
   expect(after("look.json", ["campOnly"], ["log"]).menus?.campOnly).toEqual(["log"]);
-  expect(after("texts/fr.json", ["a"], "b")).toBe(project.editing);
+  expect(after("texts/fr.json", ["a"], "b")).toEqual(project.editing);
   // A new room, and one that is taken out.
   expect(after("texts/en.json", ["content", "rooms", "cave", "name"], "Cave").texts.at(-1)).toEqual({ path: ["content", "rooms", "cave", "name"], blanks: [], values: { en: "Cave", es: null } });
   expect(after("texts/en.json", ["content", "rooms", "hall"], null).texts[2]?.values).toEqual({ en: null, es: "Sala" });

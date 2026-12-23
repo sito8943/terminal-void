@@ -1,5 +1,5 @@
 // What the studio needs to edit a game: its files as they are written, and what the engine knows about them.
-import { brokenFiles, DATA_FOLDER, dataNames, LOOK_FILE, readLook, readTable, readText, TEXTS_FOLDER, textLangs } from "../game-choice/index.mjs";
+import { brokenFiles, DATA_FOLDER, dataNames, findPictures, LOOK_FILE, readLook, readTable, readText, TEXTS_FOLDER, textLangs } from "../game-choice/index.mjs";
 
 /** `data`: the game's, if it loaded. A file that isn't JSON is left out: the problems name it. */
 export async function readForEditing(vite, game, data) {
@@ -13,6 +13,8 @@ export async function readForEditing(vite, game, data) {
     look: broken.includes(LOOK_FILE) ? undefined : readLook(game.dir),
     texts: Object.fromEntries(langs.map((lang) => [lang, readText(game.dir, lang)])),
     data: Object.fromEntries(tables.map((name) => [name, readTable(game.dir, name)])),
+    /** By kind and id, the file of each picture. */
+    pictures: findPictures(game.dir),
     wanted: [...(data ? wantedTexts(data) : []), ...STORY_KEYS.map((key) => ["story", key])],
     blanksAt,
     icons: ICONS,

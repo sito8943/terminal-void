@@ -5,6 +5,7 @@ export { Field } from "./Field";
 export { FieldGroup } from "./FieldGroup";
 export { Note } from "./Note";
 export { NumberField } from "./NumberField";
+export { RemovableList } from "./RemovableList";
 export { SearchField } from "./SearchField";
 export { SelectField } from "./SelectField";
 export { SidePanel } from "./SidePanel";

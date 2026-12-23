@@ -1,0 +1,128 @@
+/* The enemies, weapons, items and classes: cards, and the form of the open one. */
+.things {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto;
+  height: 100%;
+}
+.things__list {
+  overflow-y: auto;
+  padding: 0 var(--sito-ui-space-5) 4rem;
+}
+.things__bar {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sito-ui-space-3);
+  padding-block: var(--sito-ui-space-1);
+  background: var(--studio-page);
+}
+.things__bar .search {
+  flex: 1;
+  min-width: 0;
+}
+.things__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--sito-ui-space-3);
+}
+
+.thing {
+  display: flex;
+  gap: var(--sito-ui-space-3);
+  min-width: 0;
+  padding: var(--sito-ui-space-3);
+  border: 1px solid var(--sito-ui-color-border);
+  border-radius: 0.75rem;
+  background: var(--sito-ui-color-surface);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color var(--sito-ui-motion-duration-press) var(--sito-ui-motion-easing-standard);
+}
+.thing:hover,
+.thing[aria-current] {
+  border-color: var(--studio-accent);
+}
+.thing[aria-current] {
+  box-shadow: 0 0 0 1px var(--studio-accent);
+}
+/* Dark in both themes: the pictures are made for the game's dark screen. */
+.thing__picture {
+  flex: none;
+  width: 4.5rem;
+  height: 4.5rem;
+  padding: var(--sito-ui-space-1);
+  border-radius: 0.5rem;
+  background: #131318;
+}
+.thing__picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.thing__text {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 0.125rem;
+  min-width: 0;
+}
+.thing__name {
+  overflow-wrap: anywhere;
+}
+.thing__fact {
+  color: var(--sito-ui-color-text-muted);
+  font-size: 0.8125rem;
+}
+.thing__badge {
+  margin-top: var(--sito-ui-space-1);
+  padding: 0.125rem var(--sito-ui-space-2);
+  border-radius: 0.5rem;
+  background: var(--sito-ui-color-primary-light);
+  color: var(--studio-accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--sito-ui-space-3);
+}
+.numbers input {
+  max-width: none;
+}
+.levels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 2rem;
+  align-items: end;
+  gap: var(--sito-ui-space-3);
+}
+.levels > .field {
+  align-self: start;
+}
+.link {
+  color: var(--studio-accent);
+  font-size: 0.875rem;
+}
+
+/* On a phone the form takes the place of the cards. */
+@media (max-width: 48rem) {
+  .things__list {
+    padding-inline: var(--sito-ui-space-4);
+  }
+  .things:has(> .panel) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .things:has(> .panel) > .things__list {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .thing {
+    transition: none;
+  }
+}

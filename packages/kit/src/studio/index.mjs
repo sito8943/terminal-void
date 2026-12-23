@@ -4,7 +4,7 @@ import { basename, join, sep } from "node:path";
 import { applyEdits, STUDIO_FILE } from "./edits.mjs";
 import { readyPage } from "./page.mjs";
 import { createStudioServer } from "./server.mjs";
-import { editingOf, snapshotOf } from "./snapshot.mjs";
+import { editingOf, pictureAddress, snapshotOf } from "./snapshot.mjs";
 
 const SETTLE_MS = 200;
 /** What a game is made of. */
@@ -22,13 +22,17 @@ function readPlaces(dir) {
 export async function startStudio(game, { inspectGame, loaderServer, readForEditing, startDevServer }, { port }) {
   let kept = null;
   let playing = null;
+  /** By address, the pictures of the last reading: only these are served. */
+  let pictures = new Map();
 
   // A new loader each time, so nothing of the last reading is left over.
   const read = async () => {
     const vite = await loaderServer(game, { logLevel: "silent" });
     try {
       const found = await inspectGame(vite, game);
-      return { ...snapshotOf(found, basename(game.dir)), editing: editingOf(await readForEditing(vite, game, found.data), readPlaces(game.dir)) };
+      const editable = await readForEditing(vite, game, found.data);
+      pictures = new Map(Object.entries(editable.pictures).flatMap(([kind, files]) => Object.values(files).map((file) => [`/${pictureAddress(kind, file)}`, file])));
+      return { ...snapshotOf(found, basename(game.dir)), editing: editingOf(editable, readPlaces(game.dir)) };
     } finally {
       await vite.close();
     }
@@ -37,6 +41,7 @@ export async function startStudio(game, { inspectGame, loaderServer, readForEdit
     port,
     page: await readyPage(),
     snapshot: () => (kept ??= read()),
+    pictureAt: (address) => pictures.get(address),
     edit: (edits) => applyEdits(game.dir, edits),
     openGame: async () => {
       // Next to the studio, or the next free one: the usual port may be taken by another game.

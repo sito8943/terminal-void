@@ -11,10 +11,12 @@ interface GameTextProps {
   problems: readonly Problem[];
   /** Shows the language as its label. */
   hasLabel?: boolean;
+  /** What the text is, when nothing around it says so. */
+  label?: string;
 }
 
 /** A text of the game in one language. It is saved when the maker leaves it, or with Enter. */
-export function GameText({ row, lang, problems, hasLabel = false }: GameTextProps) {
+export function GameText({ row, lang, problems, hasLabel = false, label: what }: GameTextProps) {
   const { text, isList, conflict, write, store, saveMine, keepFile } = useTextField(row, lang);
   const { id, label } = placeOf(row.path);
   const wrong = problemsOfText(problems, lang, row, WORDS.texts.missing);
@@ -31,7 +33,7 @@ export function GameText({ row, lang, problems, hasLabel = false }: GameTextProp
   return (
     <div className="game-text">
       <TextAreaField
-        label={hasLabel ? langName(lang) : [id, label, langName(lang)].filter(Boolean).join(", ")}
+        label={hasLabel ? [what, langName(lang)].filter(Boolean).join(", ") : [id, label, langName(lang)].filter(Boolean).join(", ")}
         isLabelHidden={!hasLabel}
         hint={[row.blanks.length > 0 && WORDS.texts.fills(row.blanks), isList && WORDS.texts.onePerLine].filter(Boolean).join(". ")}
         error={said("error").join(" ")}

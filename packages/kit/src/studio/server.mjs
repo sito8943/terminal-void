@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, sep } from "node:path";
-import { PAGE_TYPES } from "./constants.mjs";
+import { PAGE_TYPES, PICTURE_TYPES } from "./constants.mjs";
 import { EditError } from "./edits.mjs";
 
 /** Address → file and type of what the page is made of. Only these are served. */
@@ -17,6 +17,15 @@ const pageFiles = (dir) =>
 export function isLocal({ host, origin }, port) {
   const hosts = [`localhost:${port}`, `127.0.0.1:${port}`];
   return hosts.includes(host) && (origin === undefined || hosts.some((local) => origin === `http://${local}`));
+}
+
+/** An address that isn't written well is nobody's. */
+function decoded(path) {
+  try {
+    return decodeURIComponent(path);
+  } catch {
+    return path;
+  }
 }
 
 /** Much more than any text of a game. */
@@ -37,8 +46,8 @@ async function bodyOf(request) {
   }
 }
 
-/** `page`: the folder of the built page. `snapshot()`: what to show. `openGame()`: the address of the running game. `edit(edits)`: writes them, or throws an EditError. */
-export async function createStudioServer({ page, snapshot, openGame, edit, port }) {
+/** `page`: the folder of the built page. `snapshot()`: what to show. `pictureAt(address)`: the file of a picture of the game, if it has it. `openGame()`: the address of the running game. `edit(edits)`: writes them, or throws an EditError. */
+export async function createStudioServer({ page, snapshot, pictureAt, openGame, edit, port }) {
   const files = pageFiles(page);
   const listeners = new Set();
   const send = (response, status, type, body) => {
@@ -63,6 +72,12 @@ export async function createStudioServer({ page, snapshot, openGame, edit, port 
       listeners.add(response);
       request.on("close", () => listeners.delete(response));
       return;
+    }
+    const picture = pictureAt(decoded(path));
+    // An svg can hold scripts: they never run here.
+    if (picture) {
+      response.setHeader("Content-Security-Policy", "sandbox");
+      return send(response, 200, PICTURE_TYPES[extname(picture).toLowerCase()], readFileSync(picture));
     }
     const found = files.get(path);
     if (found) return send(response, 200, found.type, readFileSync(found.file));

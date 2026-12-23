@@ -1,0 +1,63 @@
+import { WORDS } from "../../lang";
+import { blockersOf, inGame, keysWith, problemsAt, tableOf, thingAt, type Problem, type Project, type ThingTable } from "../../lib";
+
+type NameOf = (id: string, table?: string) => string;
+
+export const rowOf = ({ editing }: Project, table: ThingTable, id: string): Readonly<Record<string, unknown>> => tableOf(tableOf(editing.data[table])[id]);
+
+/** Its own problems, and those of what the game says about it elsewhere. Those of its texts are next to each text. */
+export function problemsOfThing({ problems }: Project, table: ThingTable, id: string): Problem[] {
+  const places: Record<ThingTable, readonly string[]> = {
+    enemies: [`pictures.enemies.${id}`],
+    weapons: [`shopWeapons.${id}`, `starterWeaponValues.${id}`],
+    items: [`shopItems.${id}`],
+    classes: [`starterWeapons.${id}`, `legendaryWeapons.${id}`],
+  };
+  return [`${table}.${id}`, ...places[table]].flatMap((where) => problemsAt(problems, where));
+}
+
+const isText = (value: unknown): value is string => typeof value === "string" && value !== "";
+const plus = (bonus: number | undefined): string => (bonus ? ` ${bonus > 0 ? "+" : "−"} ${Math.abs(bonus)}` : "");
+
+/** The first things to know of one, for its card. */
+export function factsOf({ editing: { data } }: Project, table: ThingTable, id: string, nameOf: NameOf): string[] {
+  const words = WORDS.things.facts;
+  const priced = (price: unknown) => typeof price === "number" && words.price(price);
+  const facts: Record<ThingTable, () => unknown[]> = {
+    enemies: () => {
+      const { hp, ac, attack } = thingAt(data, "enemies", id);
+      return [words.enemy(hp, ac), attack?.damage && words.damage(attack.damage, attack.count ?? 1)];
+    },
+    weapons: () => {
+      const { damage, bonus } = thingAt(data, "weapons", id);
+      const users = new Set([...keysWith(data, "starterWeapons", id), ...keysWith(data, "legendaryWeapons", id), inGame(data, "shopWeapons", id, "class")]);
+      return [damage && words.damage(damage + plus(bonus), 1), [...users].filter(isText).map((one) => nameOf(one, "classes")).join(", "), priced(inGame(data, "shopWeapons", id, "price"))];
+    },
+    items: () => {
+      const { hp, mp } = thingAt(data, "items", id).effect ?? {};
+      return [hp && words.heals(hp, "HP"), mp && words.heals(mp, "MP"), priced(inGame(data, "shopItems", id))];
+    },
+    classes: () => {
+      const { hitDie } = thingAt(data, "classes", id);
+      const weapon = inGame(data, "starterWeapons", id);
+      return [hitDie !== undefined && words.hitDie(hitDie), isText(weapon) && nameOf(weapon, "weapons")];
+    },
+  };
+  return facts[table]().filter(isText);
+}
+
+/** What makes one different from the rest. */
+export function badgesOf(project: Project, table: ThingTable, id: string): string[] {
+  const row = rowOf(project, table, id);
+  return (["boss", "legendary", "caster"] as const).filter((badge) => row[badge] === true).map((badge) => WORDS.things.badges[badge]);
+}
+
+const BLOCKER_TABLES = { starts: "classes", carried: "items", found: "features", last: "classes", spells: "spells", skills: "skills", checks: "checks" };
+
+/** Why it can't be deleted, in sentences. */
+export const whyNotDelete = ({ editing: { data } }: Project, table: ThingTable, id: string, nameOf: NameOf): string[] =>
+  blockersOf(data, table, id).map(({ why, ids }) => WORDS.things.blocked[why](ids.map((one) => nameOf(one, BLOCKER_TABLES[why])).join(", ")));
+
+/** Something the file says and the game doesn't have stays in the list, or it would look like another one. */
+export const optionsOf = (ids: readonly string[], own: unknown, nameOf: (id: string) => string) =>
+  (!isText(own) || ids.includes(own) ? ids : [own, ...ids]).map((value) => ({ value, label: nameOf(value) }));

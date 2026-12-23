@@ -1,10 +1,10 @@
 import { EmptyState } from "@sito/ui";
 import { ReactFlowProvider } from "@xyflow/react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { ConfirmDialog } from "../../components";
 import { addressOf, useMap } from "../../hooks";
 import { WORDS } from "../../lang";
-import type { GameMap, Project, ViewProps } from "../../lib";
+import { mapOf, type GameMap, type Project, type ViewProps } from "../../lib";
 import { Canvas } from "./Canvas";
 import { NewRoomDialog } from "./NewRoomDialog";
 import { RoomPanel } from "./RoomPanel";
@@ -45,9 +45,9 @@ function Editor({ project, map, selected }: { project: Project; map: GameMap; se
       )}
       {deleting !== undefined && (
         <ConfirmDialog
-          title={words.deleteTitle(actions.nameOf(deleting))}
+          title={WORDS.deleteTitle(actions.nameOf(deleting))}
           confirmText={words.delete}
-          cancelText={words.cancel}
+          cancelText={WORDS.cancel}
           closeLabel={WORDS.close}
           onConfirm={() => void remove()}
           onCancel={() => setDeleting(undefined)}
@@ -61,7 +61,8 @@ function Editor({ project, map, selected }: { project: Project; map: GameMap; se
 
 /** The rooms of the game as cards, the ways between them as lines, and the open one's form at the side. */
 export function MapView({ project, item }: ViewProps) {
-  const { map } = project.editing;
+  const { data, places } = project.editing;
+  const map = useMemo(() => mapOf({ data, places }), [data, places]);
   if (!map) return <EmptyState title={WORDS.map.broken} />;
   return (
     <ReactFlowProvider>

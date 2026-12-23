@@ -1,0 +1,50 @@
+import { DiceField, FieldGroup } from "../../../components";
+import { WORDS } from "../../../lang";
+import { thingAt } from "../../../lib";
+import { NumberIn, SwitchIn } from "../fields";
+import type { FormProps } from "../types";
+import { EnemyCalls } from "./EnemyCalls";
+import { EnemyPlaces } from "./EnemyPlaces";
+
+export function EnemyForm(props: FormProps) {
+  const { id, project, actions } = props;
+  const words = WORDS.things.enemy;
+  const { attack } = thingAt(project.editing.data, "enemies", id);
+  return (
+    <>
+      <div className="numbers">
+        <NumberIn {...props} path={["hp"]} label={words.hp} min={1} />
+        <NumberIn {...props} path={["ac"]} label={words.ac} hint={words.acHint} min={0} />
+        <NumberIn {...props} path={["initiative"]} label={words.initiative} hint={words.initiativeHint} />
+      </div>
+      <FieldGroup label={words.attack}>
+        <div className="numbers">
+          <DiceField label={words.damage} data-key="attack.damage" isRequired value={attack?.damage ?? ""} onCommit={(dice) => actions.set(id, ["attack", "damage"], dice, words.damage)} />
+          <NumberIn {...props} path={["attack", "bonus"]} label={words.toHit} hint={words.toHitHint} />
+          <NumberIn {...props} path={["attack", "count"]} label={words.attacks} min={1} max={10} />
+        </div>
+      </FieldGroup>
+      <FieldGroup label={words.saves}>
+        <p className="hint">{words.savesHint}</p>
+        <div className="numbers">
+          {(["dex", "con", "wis"] as const).map((save) => (
+            <NumberIn key={save} {...props} path={["saves", save]} label={words.saveNames[save]} />
+          ))}
+        </div>
+      </FieldGroup>
+      <FieldGroup label={words.rewards}>
+        <div className="numbers">
+          <NumberIn {...props} path={["xpReward"]} label={words.xp} min={0} />
+          <NumberIn {...props} path={["goldReward"]} label={words.gold} min={0} />
+        </div>
+      </FieldGroup>
+      <EnemyPlaces {...props} />
+      <FieldGroup label={words.special}>
+        <SwitchIn {...props} path={["boss"]} label={words.boss} hint={words.bossHint} />
+        <SwitchIn {...props} path={["sleepless"]} label={words.sleepless} hint={words.sleeplessHint} />
+        <NumberIn {...props} path={["regenerates"]} label={words.regenerates} hint={words.regeneratesHint} min={0} isOptional />
+      </FieldGroup>
+      <EnemyCalls {...props} />
+    </>
+  );
+}
