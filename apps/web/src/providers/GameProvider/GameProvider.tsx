@@ -3,6 +3,7 @@ import { createRng } from "@terminal-void/engine";
 import { SaveManager } from "../../lib/managers";
 import { justUpdated } from "../../lib/pwa";
 import { chooseOption, feedbackLine, MAX_HEROES, sessionView, submitText, type HistoryEntry, type Session, type Turn } from "../../lib/session";
+import { tipFor } from "../../lib/tips";
 import type { Option } from "../../views";
 import { useLocale } from "../LocaleProvider";
 import { GameContext } from "./GameContext";
@@ -40,7 +41,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
   // and consume the RNG twice.
   const apply = (turn: Turn) => {
     setSession(turn.session);
-    print(turn.entries);
+    // A settings change is never a moment for a tip (and two changes at once would undo each other).
+    const tip = preferences.tips && !turn.setting ? tipFor(session, turn, preferences.seenTips) : null;
+    print(tip ? [...turn.entries, feedbackLine("tip", { id: tip }, "info")] : turn.entries);
+    if (tip) change({ key: "seenTips", value: [...preferences.seenTips, tip] });
     if (turn.setting) change(turn.setting);
     print(keep(turn));
   };

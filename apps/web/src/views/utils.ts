@@ -1,8 +1,9 @@
 import {
   armorClass, diceAverage, entryOf, formatDice, nameOf,
-  type Action, type BattlePhase, type Character, type Enemy, type GameState, type Message, type ShopOffer, type Weapon,
+  type Action, type BattlePhase, type Character, type Dice, type Enemy, type GameState, type Message, type ShopOffer, type Weapon,
 } from "@terminal-void/engine";
 import { featureTexts, resolveName, type Locale } from "../lang";
+import { range } from "../lang/format";
 import { canUseItem, checkChance, dataOf, featureHere, featureHurtMax, isCaster, maxHp, maxMp, raceOf, spellDice } from "../lib/engine";
 import { GAME, LOOK } from "../lib/game";
 import { SCREENS, type Screen } from "../lib/screens";
@@ -44,9 +45,13 @@ export function itemLabel(t: Locale, id: string): string {
   return item ? `${item.name}  (${item.description})` : id;
 }
 
-/** "1d10, +1 magic, crit 18+" — damage dice plus the weapon's bonuses, if any. */
+/** "1d4+1 (2–5)": the dice and the least and most they can give. A flat value stays as it is. */
+export const diceWithRange = (d: Dice): string =>
+  d.count === 0 ? formatDice(d) : `${formatDice(d)} (${range(d.count + d.bonus, d.count * d.sides + d.bonus)})`;
+
+/** "1d10 (1–10), +1 magic, crit 18+" — damage dice plus the weapon's bonuses, if any. */
 export const weaponStats = (t: Locale, w: Weapon): string =>
-  [formatDice(w.damage), w.bonus && t.ui.sheet.magicBonus(w.bonus), w.crit && t.ui.sheet.critFrom(w.crit), w.spellBonus && t.ui.sheet.extraSpell(w.spellBonus)]
+  [diceWithRange(w.damage), w.bonus && t.ui.sheet.magicBonus(w.bonus), w.crit && t.ui.sheet.critFrom(w.crit), w.spellBonus && t.ui.sheet.extraSpell(w.spellBonus)]
     .filter(Boolean)
     .join(", ");
 
@@ -64,8 +69,8 @@ export function heroDetail(t: Locale, { character: c, room }: GameState): string
 /** "+2", "-1". */
 export const signed = (n: number): string => (n > 0 ? `+${n}` : String(n));
 
-/** "Axe (1d10)". */
-export const weaponLabel = (t: Locale, w: Weapon): string => `${resolveName(t, { ref: "weapon", id: w.id })} (${weaponStats(t, w)})`;
+/** "Axe · 1d10 (1–10)". No brackets around: the dice have their own. */
+export const weaponLabel = (t: Locale, w: Weapon): string => `${resolveName(t, { ref: "weapon", id: w.id })} · ${weaponStats(t, w)}`;
 
 const averageDamage = (w: Weapon): number => diceAverage(w.damage) + (w.bonus ?? 0);
 
@@ -86,11 +91,12 @@ export const tag = (text: string, ...labels: (string | false)[]): string => {
   return on ? `${text}   (${on})` : text;
 };
 
-/** "Sito  HP 12/12  AC 17", and MP for casters. */
+/** "Sito  HP 12/12  Armor 17", and MP for casters. */
 export function heroLine(t: Locale, c: Character): string {
   const { sheet } = t.ui;
   const line = `${sheet.fighterHp(c.name, c.hp, maxHp(c.stats, c.level))}   ${sheet.ac(armorClass(c))}`;
-  return isCaster(c) ? `${line}   ${sheet.mp(c.mp, maxMp(c.stats, c.level))}` : line;
+  // The MP wrap as a whole on narrow phones, not between the name and the number.
+  return isCaster(c) ? `${line}   ${sheet.mp(c.mp, maxMp(c.stats, c.level)).replace(" ", "\u00a0")}` : line;
 }
 
 export const toFoe = (t: Locale, enemy: Enemy, ...notes: (string | false)[]): Foe => ({
@@ -101,7 +107,7 @@ export const toFoe = (t: Locale, enemy: Enemy, ...notes: (string | false)[]): Fo
   notes: notes.filter((note) => note !== false),
 });
 
-/** "Goblin 2  HP 10/10   AC: 15   (marked)". */
+/** "Goblin 2  HP 10/10   Armor 15   (marked)". */
 export const foeLine = ({ name, hp, ac, notes }: Foe): string => tag(`${name}  ${hp}   ${ac}`, ...notes);
 
 /** "Goblin 1 ×2, Goblin 2" */

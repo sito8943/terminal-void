@@ -13,6 +13,7 @@ import { creditsView } from "./creditsView";
 import { diceDetailsView } from "./diceDetailsView";
 import { encounterView } from "./encounterView";
 import { confirmDeleteView, deleteHeroView, heroesView } from "./heroesView";
+import { helpView } from "./helpView";
 import { inventoryView } from "./inventoryView";
 import { logView } from "./logView";
 import { mapView } from "./mapView";
@@ -25,7 +26,17 @@ import { skillsView } from "./skillsView";
 import { spellsView } from "./spellsView";
 import { textSpeedView } from "./textSpeedView";
 import { titleView } from "./titleView";
-import type { BattleMenu, ScreenView } from "./types";
+import type { BattleMenu, HelpPlace, ScreenView } from "./types";
+
+/** What only some screens need. */
+interface ViewExtras {
+  draftRace?: string;
+  mapArea?: string;
+  help?: HelpPlace;
+  heroes?: readonly Hero[];
+  /** Slot of the hero about to be deleted. */
+  deleting?: number;
+}
 
 /** Current screen. Battles and encounters override everything while the engine is in that phase. */
 export function buildView(
@@ -35,7 +46,7 @@ export function buildView(
   show: DiceVisibility,
   menu: BattleMenu = BATTLE_ROOT,
   preferences?: Preferences,
-  { draftRace, mapArea, heroes = [], deleting }: { draftRace?: string; mapArea?: string; heroes?: readonly Hero[]; deleting?: number } = {},
+  { draftRace, mapArea, help, heroes = [], deleting }: ViewExtras = {},
 ): ScreenView {
   const c = game.character;
   if (c && game.phase.kind === "battle") return battleView(t, c, game.phase, menu);
@@ -54,6 +65,8 @@ export function buildView(
       return preferences ? diceDetailsView(t, preferences.dice) : titleView(t, game, false);
     case SCREENS.textSpeed:
       return preferences ? textSpeedView(t, preferences.textSpeed) : titleView(t, game, false);
+    case SCREENS.help:
+      return helpView(t, help);
     case SCREENS.credits:
       return creditsView(t);
     case SCREENS.heroes:

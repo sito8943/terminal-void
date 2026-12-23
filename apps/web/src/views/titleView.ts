@@ -17,6 +17,7 @@ export function titleView(t: Locale, game: GameState, hasSettings: boolean): Scr
         : { label: t.ui.options.startGame, effect: { kind: "continue" } },
       ...(c ? [{ label: t.ui.options.heroes, effect: { kind: "go", screen: SCREENS.heroes } } as const] : []),
       { label: t.ui.options.newGame, effect: { kind: "newGame" } },
+      { label: t.ui.options.help, effect: { kind: "help", from: SCREENS.title } },
       ...(hasSettings ? [{ label: t.ui.options.settings, effect: { kind: "go", screen: SCREENS.settings } } as const] : []),
       { label: t.ui.options.credits, effect: { kind: "go", screen: SCREENS.credits } },
     ],

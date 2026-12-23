@@ -1,5 +1,7 @@
 import { column } from "../format";
 import type { GenericFeedbackTexts, GenericUiTexts } from "../types";
+import { help } from "./help";
+import { tips } from "./tips";
 
 export const ui: GenericUiTexts = {
   titles: {
@@ -22,8 +24,10 @@ export const ui: GenericUiTexts = {
     credits: "Créditos",
     settings: "Ajustes",
     diceDetails: "Detalles de los dados",
+    help: "Cómo se juega",
   },
   options: {
+    help: "Cómo se juega",
     continueGame: "Continuar partida",
     startGame: "Empezar partida",
     newGame: "Nueva partida",
@@ -71,6 +75,7 @@ export const ui: GenericUiTexts = {
     sfxVolume: (percent) => `Vol. efectos: ${percent}%`,
     uiVolume: (percent) => `Texto y menús: ${percent ? `${percent}%` : "no"}`,
     effects: (on) => `Efectos visuales: ${on ? "sí" : "no"}`,
+    tips: (on) => `Consejos: ${on ? "sí" : "no"}`,
     lessMotion: "Tu dispositivo pide menos movimiento",
     showAll: "Mostrar todos",
     hideAll: "Ocultar todos",
@@ -88,6 +93,7 @@ export const ui: GenericUiTexts = {
     laterDetail: "Se instala sola cuando cierres el juego y lo vuelvas a abrir",
     failed: "No se pudo guardar tu partida, así que no se actualizó nada.",
   },
+  help,
   terminal: { exit: "Salir" },
   lines: {
     willBeLost: (name, level) => `Se perderá ${name} (nivel ${level}) para siempre.`,
@@ -132,7 +138,7 @@ export const ui: GenericUiTexts = {
       hpPerLevel: (bonus) => `${bonus} PV por nivel`,
       mpPerLevel: (bonus) => `${bonus} PM por nivel (magos)`,
       initiative: (bonus) => `${bonus} a la iniciativa`,
-      armor: (bonus) => `${bonus} CA`,
+      armor: (bonus) => `${bonus} de armadura`,
       attackBonus: (bonus) => `${bonus} a las tiradas de ataque con arma`,
       none: "Sin bonificación",
     },
@@ -151,13 +157,13 @@ export const ui: GenericUiTexts = {
     learnedAt: (level, name) => `Nivel ${level}: ${name}`,
     manaAmount: (mp) => `${mp} PM`,
     attackBonus: (bonus, attacks) => `Ataque: +${bonus}${attacks > 1 ? `, ${attacks} ataques por turno` : ""}`,
-    ac: (ac) => `CA: ${ac}`,
+    ac: (ac) => `Armadura ${ac}`,
     xp: (xp, next) => (Number.isFinite(next) ? `XP: ${xp}/${next}` : "XP: último nivel"),
     gold: (gold) => `Oro: ${gold}`,
     defeated: (names) => `Derrotados: ${names || "Ninguno"}`,
     weapon: (name, dice) => `Arma: ${name}, Daño: ${dice}`,
     hpGold: (hp, max, gold) => `PV ${hp}/${max}   Oro ${gold}`,
-    goldWeapon: (gold, weapon, dice) => `Oro ${gold}   Arma: ${weapon} (${dice})`,
+    goldWeapon: (gold, weapon, dice) => `Oro ${gold}   Arma: ${weapon} · ${dice}`,
     fighterHp: (name, hp, max) => `${name}  PV ${hp}/${max}`,
     foeHp: (hp, max) => `PV ${hp}/${max}`,
     turnOrder: (names) => `Turnos: ${names.join(" → ")}`,
@@ -165,9 +171,9 @@ export const ui: GenericUiTexts = {
       `Te queda este turno: ${[action && "acción", attacks > 0 && `${attacks} ataque${attacks > 1 ? "s" : ""}`, bonus && "acción adicional"].filter(Boolean).join(", ") || "nada"}`,
     campTurns: (turns) => `Descansos: ${turns}`,
     ambushRisk: (percent) => `Riesgo de emboscada en el próximo descanso: ${percent}%`,
-    classOption: (name, hp, ac, weapon) => `${column(name, 9)} PV ${String(hp).padEnd(4)} CA ${String(ac).padEnd(3)} ${weapon}`,
+    classOption: (name, hp, ac, weapon) => `${column(name, 9)} PV ${String(hp).padEnd(4)} Armadura ${String(ac).padEnd(3)} ${weapon}`,
     owned: (count) => (count > 0 ? `Tienes ${count}` : "No tienes ninguna"),
-    shopOption: (name, detail, price) => `${name.padEnd(18)}  ${detail.padEnd(24)}  ${price} o`,
+    shopOption: (name, detail, price) => `${name.padEnd(18)}  ${detail.padEnd(32)}  ${price} o`,
     sellOption: (weapon, price) => `Vender ${weapon}   +${price} o`,
     equipped: (weapon) => `Equipada: ${weapon}`,
     inBag: (weapon) => `En tu bolsa: ${weapon}`,
@@ -196,5 +202,6 @@ export const feedback: GenericFeedbackTexts = {
       : "No se pudo leer ni copiar tu partida guardada. Si guardas una nueva, la reemplazará.",
   saved: () => "Partida guardada.",
   saveFailed: () => "No se pudo guardar (almacenamiento no disponible).",
+  tip: ({ id }) => `Consejo: ${tips[id]}`,
   invalidChoice: () => "Opción no válida.",
 };

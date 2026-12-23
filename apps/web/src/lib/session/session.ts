@@ -49,6 +49,8 @@ function runEffect(ctx: SessionContext, session: Session, effect: Effect): Turn 
       if (!effect.then || turn.session.game === game) return turn;
       return { ...turn, session: { ...turn.session, screen: effect.then } };
     }
+    case "help":
+      return stay({ ...session, screen: SCREENS.help, help: { from: effect.from, topic: effect.topic } });
     case "battleMenu":
       return stay({ ...session, battleMenu: effect.menu });
     case "map":

@@ -1,23 +1,23 @@
 import { useEffect, useRef } from "react";
 import type { Option } from "../../views";
 import type { OptionListProps } from "./types";
-import { labelParts } from "./utils";
+import { isWide, labelParts } from "./utils";
 
-/** A numbered list for mouse and keyboard; on touch screens, two columns of buttons (options with a detail take both). */
-export function OptionList<T extends Pick<Option, "label" | "detail" | "portrait">>({ options, selected, onChoose, onHover }: OptionListProps<T>) {
+/** A numbered list for mouse and keyboard; on touch screens, two columns of buttons (options with a detail or a long label take both). */
+export function OptionList<T extends Pick<Option, "label" | "detail" | "portrait">>({ options, selected, onChoose, onHover, follow = true }: OptionListProps<T>) {
   const listRef = useRef<HTMLOListElement>(null);
 
   // Long panels scroll on their own: keep the highlighted option in view while moving with the arrows.
   useEffect(() => {
-    listRef.current?.children[selected]?.scrollIntoView({ block: "nearest" });
-  }, [selected]);
+    if (follow) listRef.current?.children[selected]?.scrollIntoView({ block: "nearest" });
+  }, [selected, follow]);
 
   return (
     <ol ref={listRef} className="mt-2 flow-root list-none p-0 pointer-coarse:grid pointer-coarse:grid-flow-dense pointer-coarse:grid-cols-2 pointer-coarse:gap-2">
       {options.map((option, i) => {
         const active = i === selected;
         return (
-          <li key={i} className={option.detail ? "pointer-coarse:col-span-2" : undefined}>
+          <li key={i} className={isWide(option) ? "pointer-coarse:col-span-2" : undefined}>
             <button
               type="button"
               tabIndex={-1}

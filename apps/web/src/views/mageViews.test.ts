@@ -16,7 +16,7 @@ describe("mage screens", () => {
   it("Spells → Fire Bolt → enemy; Shield isn't there because it works by itself", () => {
     const group = battle([{ ...createEnemy("wolf"), hp: 0 }, createEnemy("orc"), createEnemy("goblin")]);
     const root = battleView(LOCALES.en, mage, group);
-    expect(root.lines[0]).toContain("MP: 4/4");
+    expect(root.lines[0]).toContain("MP:\u00a04/4");
     expect(root.options.map((o) => o.label)).toEqual(["Spells", "Attack", "Flee", "Turn reactions off", "End turn"]);
     expect(matchCommand(root, "1")?.effect).toEqual({ kind: "battleMenu", menu: { kind: "spells" } });
     expect(matchCommand(root, "attack goblin")?.effect).toEqual({ kind: "action", action: { type: "attack", target: 2 } });

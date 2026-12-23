@@ -45,7 +45,7 @@ describe("skills on screen", () => {
     const rogue = createCharacter("Ada", "rogue");
     const sheet = characterView(LOCALES.en, rogue);
     expect(sheet.lines.at(-1)).toBe("Skills: Sneak Attack, Hide");
-    expect(sheet.lines).toEqual(expect.arrayContaining(["Attack: +5", "AC: 14", "XP: 0/100"]));
+    expect(sheet.lines).toEqual(expect.arrayContaining(["Attack: +5", "Armor 14", "XP: 0/100"]));
     expect(characterView(LOCALES.en, { ...createCharacter("Ada", "warrior"), level: 20 }).lines).toEqual(expect.arrayContaining(["Attack: +11, 2 attacks per turn", "XP: last level"]));
     const skills = buildView(LOCALES.en, { ...createGame(), character: rogue }, SCREENS.skills, DEFAULT_SETTINGS.dice);
     expect(skills.lines[0]).toMatch(/^Sneak Attack: by itself/);
@@ -62,10 +62,10 @@ describe("dice details", () => {
   const { messages } = LOCALES.en;
   const attack = { attacker: "Ada", target: "Orc", roll: 14, other: 0, advantage: 0, bonus: 5, ac: 13, crit: 20 };
 
-  it("an attack shows the roll, the AC and the damage", () => {
+  it("an attack shows the roll, the armor and the damage", () => {
     const hit = messages["battle.hit"]({ ...attack, damage: 8, plus: 3, dice: "1d8", diceRoll: 5 }, DEFAULT_SETTINGS.dice);
-    expect(hit).toContain("🎲 14 + 5 = 19 vs AC 13 · 1d8=5 + 3");
-    expect(messages["battle.miss"]({ ...attack, roll: 3, other: 9, advantage: -1 }, DEFAULT_SETTINGS.dice)).toContain("3 + 5 = 8 (disadvantage: 3, 9) vs AC 13");
+    expect(hit).toContain("🎲 14 + 5 = 19 vs armor 13 · 1d8=5 + 3");
+    expect(messages["battle.miss"]({ ...attack, roll: 3, other: 9, advantage: -1 }, DEFAULT_SETTINGS.dice)).toContain("3 + 5 = 8 (disadvantage: 3, 9) vs armor 13");
     expect(messages["battle.hit"]({ ...attack, damage: 8, plus: 3, dice: "1d8", diceRoll: 5 }, { ...DEFAULT_SETTINGS.dice, attack: false, damage: false })).toBe("Ada hits Orc for 8 damage.");
   });
 

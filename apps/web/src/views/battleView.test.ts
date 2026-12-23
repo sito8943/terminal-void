@@ -18,7 +18,7 @@ describe("battleView", () => {
     const view = battleView(LOCALES.en, hero, battle([createEnemy("orc")], { order: [0, "hero"] }));
     expect(view.options.map((o) => o.label)).toEqual(["Attack", "Flee", "End turn"]);
     expect(view.options[0]?.effect).toEqual({ kind: "action", action: { type: "attack" } });
-    expect(view.lines).toEqual(["Ada  HP 12/12   AC: 17", "Turns: Orc → Ada", "Left this turn: action, bonus action"]);
+    expect(view.lines).toEqual(["Ada  HP 12/12   Armor 17", "Turns: Orc → Ada", "Left this turn: action, bonus action"]);
   });
 
   it("only lists what is left this turn", () => {
@@ -68,7 +68,7 @@ describe("battleView", () => {
     const view = battleView(LOCALES.en, hero, group, { kind: "attack" });
     expect(view.lines).toEqual(root.lines); // same text, so the panel isn't typed again
     expect(view.question).toBe("Attack which enemy?");
-    expect(view.options.map((o) => o.label)).toEqual(["Wolf  HP 11/11   AC: 12", "Goblin 2  HP 4/10   AC: 15", "Back"]);
+    expect(view.options.map((o) => o.label)).toEqual(["Wolf  HP 11/11   Armor 12", "Goblin 2  HP 4/10   Armor 15", "Back"]);
     expect(matchOption(view.options, "2")).toMatchObject({ echo: "Attack Goblin 2", effect: { action: { type: "attack", target: 2 } } });
     expect(view.options.at(-1)?.effect).toEqual({ kind: "battleMenu", menu: { kind: "root" } });
   });

@@ -33,6 +33,7 @@ export function menuView(t: Locale, game: GameState): ScreenView {
       { label: t.ui.options.inventory, effect: { kind: "go", screen: SCREENS.inventory } },
       { label: t.ui.options.shop, effect: { kind: "go", screen: SCREENS.shop } },
       { label: t.ui.options.log, effect: { kind: "go", screen: SCREENS.log } },
+      { label: t.ui.options.help, effect: { kind: "help", from: SCREENS.menu } },
       { label: t.ui.options.save, effect: { kind: "save" } },
       { label: t.ui.options.mainMenu, effect: { kind: "go", screen: SCREENS.title } },
     ],

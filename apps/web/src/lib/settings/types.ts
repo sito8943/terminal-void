@@ -1,4 +1,5 @@
 import type { LangCode } from "../../lang";
+import type { TipId } from "../tips";
 
 /** Kinds of dice detail the player can show or hide. */
 export type DiceCategory =
@@ -28,6 +29,10 @@ export interface Settings {
   battleLog: BattleLog;
   /** Shake, flashes and the dark screen. */
   effects: boolean;
+  /** Explain things the first time they happen. */
+  tips: boolean;
+  /** The tips already shown. */
+  seenTips: readonly TipId[];
 }
 
 /** Sound channels with their own volume: the game, and typing and menus. */
@@ -48,6 +53,8 @@ export type SettingChange =
   | { key: "textSpeed"; value: TextSpeed }
   | { key: "battleLog"; value: BattleLog }
   | { key: "effects"; value: boolean }
+  | { key: "tips"; value: boolean }
+  | { key: "seenTips"; value: readonly TipId[] }
   | { key: "dice"; value: DiceVisibility }
   | { key: "sound"; value: boolean }
   | { key: "volume"; channel: VolumeChannel; value: number };

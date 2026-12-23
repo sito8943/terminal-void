@@ -1,7 +1,7 @@
 import { formatMessage, type Locale } from "../../lang";
 import type { DiceVisibility } from "../settings";
 import { NARRATIVE_KEYS } from "../narrative";
-import { TONE_TEXT } from "../tones";
+import { TIP_CLASS, TONE_TEXT } from "../tones";
 import { parseMarked } from "./richText";
 import type { RichLine } from "./types";
 import type { HistoryEntry } from "../session";
@@ -19,6 +19,8 @@ export function renderLine(
       const italic = NARRATIVE_KEYS.has(l.message.key) ? " italic" : "";
       return { ...parseMarked(formatMessage(t, l.message, show)), className: TONE_TEXT[l.message.tone] + italic };
     case "feedback": {
+      // A tip stands apart from the story, and is there at once: nothing waits for it to be typed.
+      if (l.key === "tip") return { text: t.feedback.tip(l.params), spans: [], className: TIP_CLASS, instant: true };
       const render = t.feedback[l.key] as (p: object) => string;
       return { text: render(l.params), spans: [], className: TONE_TEXT[l.tone] };
     }

@@ -1,0 +1,42 @@
+import { describe, expect, it } from "vitest";
+import { LOCALES } from "../lang";
+import { createGame } from "../lib/engine";
+import { SCREENS } from "../lib/screens";
+import { createSession, sessionView, submitText, type Session } from "../lib/session";
+import { DEFAULT_SETTINGS } from "../lib/settings";
+import { HELP_TOPICS } from "./constants";
+import { helpView } from "./helpView";
+
+const t = LOCALES.en;
+const ctx = { t, dice: DEFAULT_SETTINGS.dice, rng: () => 0.5 };
+const run = (commands: string[], from: Session = createSession(createGame())) =>
+  commands.reduce((s, command) => submitText(ctx, s, command).session, from);
+const title = (s: Session) => sessionView(ctx, s).title;
+
+describe("how to play", () => {
+  it("opens from the title and goes back there", () => {
+    const list = run(["how to play"]);
+    expect(title(list)).toBe("How to play");
+    expect(title(run(["dice"], list))).toBe("Dice");
+    expect(title(run(["dice", "back"], list))).toBe("How to play");
+    expect(run(["dice", "back", "back"], list).screen).toBe(SCREENS.title);
+  });
+
+  it("opens from the game menu, right before Save, and goes back there", () => {
+    const menu = run(["new", "Ada", "human", "warrior"]);
+    const labels = sessionView(ctx, menu).options.map((o) => o.label);
+    expect(labels[labels.indexOf("Save") - 1]).toBe("How to play");
+    expect(run(["how", "back"], menu).screen).toBe(SCREENS.menu);
+  });
+
+  it("has every topic in every language, with the game's numbers", () => {
+    for (const locale of Object.values(LOCALES)) {
+      for (const topic of HELP_TOPICS) {
+        const view = helpView(locale, { from: SCREENS.title, topic });
+        expect(view.lines.length).toBeGreaterThan(2);
+        expect(view.lines.join()).not.toMatch(/undefined|NaN/);
+      }
+    }
+    expect(helpView(t, { from: SCREENS.title, topic: "camp" }).lines.join()).toContain("15% on the first rest, more each time, up to 50%");
+  });
+});

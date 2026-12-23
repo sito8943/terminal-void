@@ -40,6 +40,7 @@ export function settingsView(t: Locale, p: Preferences, langs: readonly LangCode
         ...(p.reducedMotion && { detail: texts.lessMotion }),
         effect: set({ key: "effects", value: p.reducedMotion ? p.effects : !p.effects }),
       },
+      { label: texts.tips(p.tips), effect: set({ key: "tips", value: !p.tips }) },
       backOption(t, SCREENS.title),
     ],
   };

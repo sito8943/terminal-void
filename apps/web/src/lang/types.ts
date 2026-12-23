@@ -1,8 +1,35 @@
 import type { MessageKey, MessageParams } from "@terminal-void/engine";
 import type { AnyFeatureTexts, ContentTexts, GameWords, LangCode, Resolved, StoryKey, SummonsText } from "@terminal-void/look";
 import type { BattleLog, DiceCategory, DiceVisibility, TextSpeed } from "../lib/settings";
+import type { TipId } from "../lib/tips";
 
 export type { AnyFeatureTexts, ContentTexts, LangCode };
+
+export type TipTexts = Record<TipId, string>;
+
+export type HelpTopic = "dice" | "attack" | "hp" | "turn" | "advantage" | "magic" | "camp" | "levels";
+
+/** What the help says in numbers, from the game's rules. Percentages are whole. */
+export interface HelpNumbers {
+  fumble: number;
+  crit: number;
+  flee: number;
+  goldLost: number;
+  firstRisk: number;
+  maxRisk: number;
+  perfect: number;
+  maxLevel: number;
+  /** Some spell never misses. */
+  sureSpells: boolean;
+  /** Some spell raises a shield by itself. */
+  shieldSpells: boolean;
+}
+
+/** "How to play". */
+export interface HelpTexts {
+  intro: string;
+  topics: Record<HelpTopic, { title: string; lines: (n: HelpNumbers) => string[] }>;
+}
 
 /** What some lines need from the language's own content, besides the names in their params. */
 export interface MessageExtra {
@@ -45,6 +72,7 @@ export interface FeedbackParams {
   saved: Record<string, never>;
   saveFailed: Record<string, never>;
   invalidChoice: Record<string, never>;
+  tip: { id: TipId };
 }
 
 export type FeedbackKey = keyof FeedbackParams;
@@ -53,12 +81,12 @@ export type FeedbackTexts = { [K in FeedbackKey]: (p: FeedbackParams[K]) => stri
 
 export interface UiTexts {
   titles: Record<
-    "title" | "heroes" | "deleteHero" | "name" | "race" | "class" | "character" | "map" | "inventory" | "shop" | "log" | "menu" | "battle" | "encounter" | "camp" | "credits" | "skills" | "spells" | "settings" | "diceDetails",
+    "title" | "heroes" | "deleteHero" | "name" | "race" | "class" | "character" | "map" | "inventory" | "shop" | "log" | "menu" | "battle" | "encounter" | "camp" | "credits" | "skills" | "spells" | "settings" | "diceDetails" | "help",
     string
   >;
   options: Record<
     | "continueGame" | "startGame" | "newGame" | "heroes" | "deleteHero" | "confirmYes" | "confirmNo" | "back"
-    | "makeCamp" | "breakCamp" | "rest" | "map" | "character" | "inventory" | "shop" | "log" | "save" | "mainMenu" | "credits" | "attack" | "skills" | "spells" | "flee" | "endTurn" | "reactionsOff" | "reactionsOn" | "equipYes" | "equipNo" | "fight" | "sneak" | "settings",
+    | "makeCamp" | "breakCamp" | "rest" | "map" | "character" | "inventory" | "shop" | "log" | "save" | "mainMenu" | "credits" | "attack" | "skills" | "spells" | "flee" | "endTurn" | "reactionsOff" | "reactionsOn" | "equipYes" | "equipNo" | "fight" | "sneak" | "settings" | "help",
     string
   >;
   /** Settings screen: every option says its value, so labels must fit in a narrow phone (settingsView.test.ts checks it). */
@@ -78,6 +106,7 @@ export interface UiTexts {
     sfxVolume: (percent: number) => string;
     uiVolume: (percent: number) => string;
     effects: (on: boolean) => string;
+    tips: (on: boolean) => string;
     lessMotion: string;
     showAll: string;
     hideAll: string;
@@ -96,6 +125,7 @@ export interface UiTexts {
     steps: (hero: string | null) => string[];
     failed: string;
   };
+  help: HelpTexts;
   /** Only in the terminal version: the web has nothing to exit from. */
   terminal: { exit: string; goodbye: string };
   lines: {

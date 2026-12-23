@@ -14,7 +14,7 @@ export const content: Content = {
   },
   spells: {
     wick_flame: { name: "Wick Flame", description: (dice) => `attack: ${dice} damage. Fire: stops regeneration for a turn` },
-    lantern_ward: { name: "Lantern Ward", description: () => "reaction: +4 AC until your next turn, by itself when it stops a hit" },
+    lantern_ward: { name: "Lantern Ward", description: () => "reaction: +4 armor until your next turn, by itself when it stops a hit" },
     tide_lullaby: { name: "Tide Lullaby", description: () => "an enemy that fails its save sleeps; damage wakes it up" },
     beacon_burst: { name: "Beacon Burst", description: (dice) => `${dice} damage to every enemy, half if they save. Fire: stops regeneration for a turn` },
   },

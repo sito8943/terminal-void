@@ -11,7 +11,7 @@ export const dice: DiceTexts = {
       ? `🎲 Exploration roll: ${roll} (${range(1, s)} ambush · ${range(s + 1, b)} battle · ${range(b + 1, n)} nothing · ${range(n + 1, 20)} treasure)`
       : known(roll) ? `🎲 Exploration roll: ${roll}` : "",
   initiative: ({ name, ...p }) => `🎲 Initiative: ${name} ${d20(p)}`,
-  attack: (p) => `🎲 ${d20(p)} vs AC ${p.ac}`,
+  attack: (p) => `🎲 ${d20(p)} vs armor ${p.ac}`,
   save: ({ roll, bonus, dc }) => `save 🎲 ${total(roll, bonus)} (resists on ${dc}+)`,
   watch: ({ roll, ambushMax, perfect }) =>
     known(roll, ambushMax, perfect)

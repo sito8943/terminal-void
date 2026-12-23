@@ -11,7 +11,7 @@ export const dice: DiceTexts = {
       ? `🎲 Tirada de exploración: ${roll} (${range(1, s)} emboscada · ${range(s + 1, b)} combate · ${range(b + 1, n)} nada · ${range(n + 1, 20)} tesoro)`
       : known(roll) ? `🎲 Tirada de exploración: ${roll}` : "",
   initiative: ({ name, ...p }) => `🎲 Iniciativa: ${name} ${d20(p)}`,
-  attack: (p) => `🎲 ${d20(p)} contra CA ${p.ac}`,
+  attack: (p) => `🎲 ${d20(p)} contra armadura ${p.ac}`,
   save: ({ roll, bonus, dc }) => `salvación 🎲 ${total(roll, bonus)} (resiste con ${dc}+)`,
   watch: ({ roll, ambushMax, perfect }) =>
     known(roll, ambushMax, perfect)

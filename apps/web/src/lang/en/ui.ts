@@ -1,5 +1,7 @@
 import { column } from "../format";
 import type { GenericFeedbackTexts, GenericUiTexts } from "../types";
+import { help } from "./help";
+import { tips } from "./tips";
 
 export const ui: GenericUiTexts = {
   titles: {
@@ -22,8 +24,10 @@ export const ui: GenericUiTexts = {
     credits: "Credits",
     settings: "Settings",
     diceDetails: "Dice details",
+    help: "How to play",
   },
   options: {
+    help: "How to play",
     continueGame: "Continue Game",
     startGame: "Start Game",
     newGame: "New Game",
@@ -71,6 +75,7 @@ export const ui: GenericUiTexts = {
     sfxVolume: (percent) => `Effects volume: ${percent}%`,
     uiVolume: (percent) => `Typing and menus: ${percent ? `${percent}%` : "off"}`,
     effects: (on) => `Screen effects: ${on ? "on" : "off"}`,
+    tips: (on) => `Tips: ${on ? "on" : "off"}`,
     lessMotion: "Your device asks for less motion",
     showAll: "Show all",
     hideAll: "Hide all",
@@ -88,6 +93,7 @@ export const ui: GenericUiTexts = {
     laterDetail: "It installs itself when you close the game and open it again",
     failed: "Your game could not be saved, so nothing was updated.",
   },
+  help,
   terminal: { exit: "Exit" },
   lines: {
     willBeLost: (name, level) => `${name} (level ${level}) will be lost forever.`,
@@ -132,7 +138,7 @@ export const ui: GenericUiTexts = {
       hpPerLevel: (bonus) => `${bonus} HP per level`,
       mpPerLevel: (bonus) => `${bonus} MP per level (casters)`,
       initiative: (bonus) => `${bonus} to initiative`,
-      armor: (bonus) => `${bonus} AC`,
+      armor: (bonus) => `${bonus} armor`,
       attackBonus: (bonus) => `${bonus} to weapon attack rolls`,
       none: "No bonus",
     },
@@ -151,13 +157,13 @@ export const ui: GenericUiTexts = {
     learnedAt: (level, name) => `Level ${level}: ${name}`,
     manaAmount: (mp) => `${mp} MP`,
     attackBonus: (bonus, attacks) => `Attack: +${bonus}${attacks > 1 ? `, ${attacks} attacks per turn` : ""}`,
-    ac: (ac) => `AC: ${ac}`,
+    ac: (ac) => `Armor ${ac}`,
     xp: (xp, next) => (Number.isFinite(next) ? `XP: ${xp}/${next}` : "XP: last level"),
     gold: (gold) => `Gold: ${gold}`,
     defeated: (names) => `Defeated: ${names || "None"}`,
     weapon: (name, dice) => `Weapon: ${name}, Damage: ${dice}`,
     hpGold: (hp, max, gold) => `HP ${hp}/${max}   Gold ${gold}`,
-    goldWeapon: (gold, weapon, dice) => `Gold ${gold}   Weapon: ${weapon} (${dice})`,
+    goldWeapon: (gold, weapon, dice) => `Gold ${gold}   Weapon: ${weapon} · ${dice}`,
     fighterHp: (name, hp, max) => `${name}  HP ${hp}/${max}`,
     foeHp: (hp, max) => `HP ${hp}/${max}`,
     turnOrder: (names) => `Turns: ${names.join(" → ")}`,
@@ -165,9 +171,9 @@ export const ui: GenericUiTexts = {
       `Left this turn: ${[action && "action", attacks > 0 && `${attacks} attack${attacks > 1 ? "s" : ""}`, bonus && "bonus action"].filter(Boolean).join(", ") || "nothing"}`,
     campTurns: (turns) => `Rests taken: ${turns}`,
     ambushRisk: (percent) => `Ambush risk next rest: ${percent}%`,
-    classOption: (name, hp, ac, weapon) => `${column(name, 8)} HP ${String(hp).padEnd(4)} AC ${String(ac).padEnd(3)} ${weapon}`,
+    classOption: (name, hp, ac, weapon) => `${column(name, 8)} HP ${String(hp).padEnd(4)} Armor ${String(ac).padEnd(3)} ${weapon}`,
     owned: (count) => `You have ${count || "none"}`,
-    shopOption: (name, detail, price) => `${name.padEnd(14)}  ${detail.padEnd(24)}  ${price} g`,
+    shopOption: (name, detail, price) => `${name.padEnd(14)}  ${detail.padEnd(32)}  ${price} g`,
     sellOption: (weapon, price) => `Sell ${weapon}   +${price} g`,
     equipped: (weapon) => `Equipped: ${weapon}`,
     inBag: (weapon) => `In your bag: ${weapon}`,
@@ -196,5 +202,6 @@ export const feedback: GenericFeedbackTexts = {
       : "Your saved game could not be read or copied. Saving a new game will replace it.",
   saved: () => "Game data saved.",
   saveFailed: () => "Could not save (storage unavailable).",
+  tip: ({ id }) => `Tip: ${tips[id]}`,
   invalidChoice: () => "Invalid choice.",
 };

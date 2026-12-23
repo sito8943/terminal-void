@@ -1,4 +1,5 @@
 import { LANGS, type LangCode } from "../../lang";
+import { TIP_IDS } from "../tips/constants";
 import { BATTLE_LOGS, DEFAULT_SETTINGS, DICE_CATEGORIES, TEXT_SPEEDS } from "./constants";
 import type { DiceVisibility, Settings, TextSpeed } from "./types";
 
@@ -6,6 +7,9 @@ const isRecord = (value: unknown): value is Record<string, unknown> => typeof va
 
 const isKeyOf = <K extends string>(table: Record<K, unknown>, value: unknown): value is K =>
   typeof value === "string" && Object.hasOwn(table, value);
+
+/** The tips among the stored values that still exist. */
+const knownTips = (value: unknown) => (Array.isArray(value) ? TIP_IDS.filter((id) => value.includes(id)) : DEFAULT_SETTINGS.seenTips);
 
 /**
  * Validates stored settings: unknown or missing values fall back to the defaults. A language the game doesn't offer is
@@ -32,6 +36,8 @@ export function parseSettings(text: string | null | undefined, offered: readonly
     textSpeed: isKeyOf<TextSpeed>(TEXT_SPEEDS, stored.textSpeed) ? stored.textSpeed : DEFAULT_SETTINGS.textSpeed,
     battleLog: BATTLE_LOGS.find((value) => value === stored.battleLog) ?? DEFAULT_SETTINGS.battleLog,
     effects: typeof stored.effects === "boolean" ? stored.effects : DEFAULT_SETTINGS.effects,
+    tips: typeof stored.tips === "boolean" ? stored.tips : DEFAULT_SETTINGS.tips,
+    seenTips: knownTips(stored.seenTips),
   };
 }
 
