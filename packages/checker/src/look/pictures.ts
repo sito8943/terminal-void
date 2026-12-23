@@ -12,7 +12,7 @@ export function pictures({ game, look }: Subject): Problem[] {
     ...(["enemies", "areas"] as const).flatMap((table) =>
       idsOf(game[table])
         .filter((id) => str(obj(obj(all[table])[id]).src) === undefined)
-        .map((id) => warning(`pictures.${table}.${id}`, "It has no picture: the screen shows none. Add one.")),
+        .map((id) => warning(`pictures.${table}.${id}`, `It has no picture: the screen shows none. Put one in pictures/${table}/${id}.webp (or .png, .svg).`)),
     ),
     ...damaging.filter((id) => elements[id] === undefined).map((id) => warning(`spellElements.${id}`, `A damage spell without an element: it sounds and looks like "force". Add "fire", "cold", "force" or "dark".`)),
   ];

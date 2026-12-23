@@ -1,0 +1,172 @@
+{
+  "content": {
+    "enemies": {
+      "slime": "Limo",
+      "goblin_minion": "Esbirro goblin",
+      "goblin": "Goblin",
+      "kobold": "Kóbold",
+      "wolf": "Lobo",
+      "orc": "Orco",
+      "skeleton": "Esqueleto",
+      "ghoul": "Necrófago",
+      "ogre": "Ogro",
+      "troll": "Trol",
+      "wight": "Tumulario"
+    },
+    "weapons": {
+      "dagger": "Daga",
+      "sword": "Espada",
+      "bow": "Arco",
+      "staff": "Bastón",
+      "axe": "Hacha",
+      "war_hammer": "Martillo de guerra",
+      "longbow": "Arco largo",
+      "crossbow": "Ballesta",
+      "twin_daggers": "Dagas gemelas",
+      "shadow_blade": "Hoja sombría",
+      "ember_staff": "Bastón de ascuas",
+      "void_staff": "Bastón del vacío",
+      "vorpal_sword": "Espada vorpal",
+      "oathbow": "Arco del juramento",
+      "venom_dagger": "Daga venenosa",
+      "magi_staff": "Bastón de los magos"
+    },
+    "spells": {
+      "firebolt": { "name": "Descarga de fuego", "description": "ataque: {dice} de daño. Fuego: impide regenerarse un turno" },
+      "magic_missile": { "name": "Proyectil mágico", "description": "3 dardos de {dice} de daño; nunca fallan" },
+      "shield": { "name": "Escudo", "description": "reacción: +5 de armadura hasta tu próximo turno, por sí solo cuando evita un golpe" },
+      "sleep": { "name": "Dormir", "description": "un enemigo que falle su salvación se duerme; el daño lo despierta" },
+      "burning_hands": {
+        "name": "Manos ardientes",
+        "description": "{dice} de daño a los dos primeros enemigos, la mitad si se salvan. Fuego: impide regenerarse un turno"
+      },
+      "scorching_ray": { "name": "Rayo abrasador", "description": "3 ataques de {dice} de daño. Fuego: impide regenerarse un turno" },
+      "vampiric_touch": { "name": "Toque vampírico", "description": "ataque: {dice} de daño, y recuperas la mitad" },
+      "fireball": { "name": "Bola de fuego", "description": "{dice} de daño a todos los enemigos, la mitad si se salvan. Fuego: impide regenerarse un turno" },
+      "blight": { "name": "Marchitar", "description": "{dice} de daño a un enemigo, la mitad si se salva" },
+      "cone_of_cold": { "name": "Cono de frío", "description": "{dice} de daño a todos los enemigos, la mitad si se salvan" }
+    },
+    "skills": {
+      "second_wind": { "name": "Segundo aliento", "description": "acción adicional: recuperas 1d10 + tu nivel de PV" },
+      "action_surge": { "name": "Oleada de acción", "description": "una acción más este turno" },
+      "improved_critical": { "name": "Crítico mejorado", "description": "por sí solo: golpes críticos con 19 y 20" },
+      "extra_attack": { "name": "Ataque adicional", "description": "por sí solo: dos ataques con cada acción de atacar" },
+      "hunters_mark": { "name": "Marca del cazador", "description": "acción adicional: +1d6 de daño con cada golpe a ese enemigo, hasta que caiga" },
+      "colossus_slayer": { "name": "Matacolosos", "description": "por sí solo, una vez por turno: +1d8 de daño a un enemigo ya herido" },
+      "extra_shot": { "name": "Ataque adicional", "description": "por sí solo: dos ataques con cada acción de atacar" },
+      "multiattack_defense": {
+        "name": "Defensa contra ataques múltiples",
+        "description": "por sí sola: un enemigo que te golpea tiene desventaja en sus otros ataques de ese turno"
+      },
+      "sneak_attack": { "name": "Ataque furtivo", "description": "por sí solo, una vez por turno: daño extra cuando atacas con ventaja" },
+      "hide": { "name": "Esconderse", "description": "acción adicional, con tirada: te atacan con desventaja y tu próximo ataque tiene ventaja" },
+      "steady_aim": { "name": "Puntería firme", "description": "acción adicional: ventaja en tu próximo ataque de este turno" },
+      "uncanny_dodge": { "name": "Esquiva asombrosa", "description": "reacción: mitad de daño del primer golpe, por sí sola" },
+      "reliable_talent": { "name": "Talento fiable", "description": "por sí solo: nunca sacas menos de 10 al escabullirte o esconderte" }
+    },
+    "items": {
+      "potion": { "name": "Poción", "description": "Restaura 2d4+2 PV." },
+      "greater_potion": { "name": "Poción mayor", "description": "Restaura 4d4+4 PV." }
+    },
+    "areas": { "boot_sector": "Sector de Arranque", "deep_net": "Red Profunda", "kernel_abyss": "Abismo del Kernel" },
+    "scenarios": {
+      "cold_start": "Arranque en Frío",
+      "memory_banks": "Bancos de Memoria",
+      "dead_links": "Enlaces Muertos",
+      "null_cathedral": "Catedral Nula",
+      "ring_zero": "Anillo Cero",
+      "panic_pits": "Fosas del Pánico"
+    },
+    "features": {
+      "chest": {
+        "name": "Cofre",
+        "here": "Hay un cofre cerrado.",
+        "option": "Forzar el cofre",
+        "detail": "{percent}% de éxito. Oro o una poción; cada fallo cuesta hasta {hp} PV",
+        "success": "¡La cerradura cede con un crujido!",
+        "fail": "La cerradura aguanta y te haces daño: {damage} de daño.",
+        "loot": { "gold": "¡Dentro hay {gold} de oro! Total: {total}", "item": "¡Dentro hay una {item}!" }
+      },
+      "inscription": {
+        "name": "Inscripción",
+        "here": "Una vieja inscripción brilla en la pared.",
+        "option": "Descifrar la inscripción",
+        "detail": "{percent}% de éxito, un solo intento. Da {mana ? PM : XP}",
+        "success": "Los viejos símbolos empiezan a tener sentido...",
+        "fail": "Los símbolos se apagan antes de que los entiendas.",
+        "mana": { "gained": "Su magia fluye hacia ti: +{mp} PM.", "full": "Ya tienes los PM al máximo. Vuelve cuando los necesites." },
+        "xp": { "gained": "Aprendes algo nuevo: +{xp} XP." }
+      }
+    },
+    "rooms": {
+      "edge_of_void": { "name": "Borde del Vacío", "description": "Un cursor parpadea sobre la nada. Aquí despierta cada héroe." },
+      "prompt_plaza": { "name": "Plaza del Prompt", "description": "Una plaza vacía de glifos verdes que espera un comando que nunca llega." },
+      "bios_hall": { "name": "Salón de la BIOS", "description": "Ajustes antiguos tallados en piedra. Nadie recuerda la contraseña." },
+      "stack_ruins": { "name": "Ruinas de la Pila", "description": "Marcos apilados sobre marcos. El de arriba cruje cuando lo pisas." },
+      "heap_wastes": { "name": "Páramo del Heap", "description": "Asignaciones perdidas se mueven como dunas. Aquí nada se liberó jamás." },
+      "cache_shrine": { "name": "Santuario de Caché", "description": "Luz tibia. Todo resulta familiar, como si ya hubieras estado aquí." },
+      "broken_bridge": { "name": "Puente Roto", "description": "Un cartel cuelga de la baranda: 404. El otro lado sigue ahí. Casi entero." },
+      "link_rot_marsh": { "name": "Ciénaga de Enlaces Podridos", "description": "Hipervínculos muertos se pudren en el agua, todavía subrayados." },
+      "echo_server": { "name": "Servidor de Eco", "description": "Todo lo que dices vuelve. A veces antes de que lo digas." },
+      "null_nave": { "name": "Nave Nula", "description": "Bancos de nada miran a un altar de nada. El silencio pesa." },
+      "daemon_crypt": { "name": "Cripta de los Daemons", "description": "Procesos viejos duermen aquí. Algunos aún escuchan en sus puertos." },
+      "root_altar": { "name": "Altar de Root", "description": "Un único prompt brilla en la oscuridad: #. Quien llegue aquí puede hacerlo todo." },
+      "syscall_gate": {
+        "name": "Puerta de Syscall",
+        "description": "El altar se abre a una escalera negra. Abajo nada pide permiso. Un héroe débil debería volver atrás."
+      },
+      "interrupt_hall": { "name": "Salón de Interrupciones", "description": "Suenan campanas sin orden. Cada una significa que algo, en algún lugar, tuvo que parar." },
+      "scheduler_wheel": { "name": "Rueda del Planificador", "description": "Una rueda enorme reparte a cada uno su porción de tiempo. La tuya se acorta." },
+      "zombie_pens": { "name": "Corrales de Zombis", "description": "Procesos terminados esperan tras las rejas a un padre que nunca llega." },
+      "core_dump": { "name": "Volcado de Memoria", "description": "Todo lo que alguna vez falló acabó aquí. El montón aún está tibio." },
+      "panic_throne": { "name": "Trono del Pánico", "description": "Un trono vacío y una línea tallada encima: not syncing." }
+    },
+    "titles": { "wight_slayer": "Cazatumularios" },
+    "classes": { "warrior": "Guerrero", "hunter": "Cazador", "rogue": "Pícaro", "mage": "Mago" },
+    "races": { "human": "Humano", "dwarf": "Enano", "elf": "Elfo", "orc": "Orco" },
+    "summons": { "wight": "{enemy} levanta a los muertos: ¡{enemies}!" }
+  },
+  "story": {
+    "game.waiting": "El vacío de la terminal te estaba esperando.",
+    "explore.surprise.1": "¡Algo salta sobre ti desde la oscuridad!",
+    "explore.battle.1": "Una sombra se mueve entre las líneas de código...",
+    "explore.battle.2": "Hay algo hostil más adelante. Aún no te ha visto.",
+    "explore.treasure.1": "Tu pie golpea algo duro en el vacío...",
+    "explore.treasure.2": "¡Es un cofre del tesoro escondido!",
+    "explore.nothing.1": "Caminas hacia el vacío de la terminal...",
+    "explore.nothing.2": "El aire huele a circuitos quemados.",
+    "explore.nothing.3": "No pasa nada. Por ahora.",
+    "boss.intro.1": "La última puerta se cierra detrás de ti. En el trono, un cadáver coronado abre los ojos.",
+    "boss.intro.2": "«Todo proceso termina aquí. El tuyo también.»",
+    "boss.appears": "¡{enemy} se levanta!",
+    "boss.loot": "Algo brilla en el trono vacío: ¡{weapon}! Está en tu bolsa: equipa el arma desde el inventario.",
+    "boss.ending.1": "La corona cae y rueda por los escalones. Por primera vez, el Abismo del Kernel guarda silencio.",
+    "boss.ending.2": "Uno a uno, los procesos atrapados se liberan. Las luces se encienden, sala tras sala, hasta el borde del vacío.",
+    "boss.ending.3": "En una vieja terminal aparece una sola línea: «proceso tumulario terminado por {hero}».",
+    "boss.title": "Desde hoy te conocen como Cazatumularios.",
+    "boss.after": "El cursor sigue parpadeando. El vacío sigue ahí fuera, y puedes seguir explorándolo.",
+    "camp.made": "Montas el campamento. El fuego crepita en el vacío."
+  },
+  "words": {
+    "ui": {
+      "titles": { "title": "Bienvenido al Vacío de la Terminal" },
+      "settings": {
+        "firstSpeed": { "title": "¿A qué velocidad habla el vacío?", "sample": "Un cursor parpadea en la oscuridad. Algo te responde, letra a letra. ({speed})" },
+        "kinds": { "check": "Pruebas" }
+      },
+      "update": {
+        "story": ["Mientras jugabas, alguien reconstruyó el vacío.", "La versión nueva ya está en tu dispositivo."],
+        "steps": ["Guardando a {hero}... OK", "Deteniendo procesos viejos... OK", "Despertando a los demonios... OK", "Reiniciando el vacío..."]
+      },
+      "terminal": { "goodbye": "Tu partida queda guardada. Nos vemos en el vacío." },
+      "lines": {
+        "nameStory": ["Un nuevo héroe entra en el vacío de la terminal...", "¿Cómo te llamas?"],
+        "raceStory": ["El vacío recuerda cada linaje...", "Elige de dónde vienes."],
+        "classStory": ["Cada héroe recorre un camino distinto...", "Elige bien: tu clase define cómo creces."],
+        "bossNear": "Una voz fría susurra tras la próxima puerta. Algo poderoso espera ahí: prepárate antes de entrar.",
+        "reactionsDetail": "El Escudo aparece solo cuando evita un golpe, por 2 PM"
+      }
+    },
+    "feedback": { "updated": "El vacío ha sido reconstruido. Estás en la versión nueva." }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "wick_flame": { "class": "lampkeeper", "level": 1, "target": "enemy", "cost": 0, "roll": "attack", "power": "1d8+1", "cantrip": true, "fire": true },
+  "lantern_ward": { "class": "lampkeeper", "level": 1, "target": "self", "cost": 2, "roll": "none", "reaction": true, "shield": { "ac": 4 } },
+  "tide_lullaby": { "class": "lampkeeper", "level": 2, "target": "enemy", "cost": 2, "roll": "wis", "status": "asleep" },
+  "beacon_burst": { "class": "lampkeeper", "level": 3, "target": "enemies", "cost": 4, "roll": "dex", "power": "3d6", "fire": true }
+}

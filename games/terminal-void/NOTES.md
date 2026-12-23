@@ -1,0 +1,49 @@
+# Notes on Terminal Void's numbers
+
+Why the numbers in `data/` are what they are. The scale is the one of the D&D SRD 5.2.1 (CC-BY-4.0, see the credits in `look.json`):
+HP, AC, attack bonuses, damage dice and XP. What the SRD doesn't have, or we changed, is here.
+
+## Weapons, classes and races
+
+- `bonus` (+1, +2, +3) is added to attack and damage rolls, as in D&D magic weapons.
+- Ours: `twin_daggers`, `shadow_blade`, `ember_staff`, `void_staff`. The legendary ones have names from the SRD and our numbers; the
+  boss gives one per class.
+- `armor` is the AC from each level on. The warrior is a Fighter with the Defense style (+1), the hunter a Ranger with the Archery
+  style, the mage a Wizard with Mage Armor on.
+- The dwarf's bonus is the SRD's Dwarven Toughness; the elf's and the orc's are ours. Heroes from before there were races are human: it
+  adds nothing, so they stay as they were.
+
+## Spells and skills
+
+- Wizard spells of the SRD, learned at the level a wizard could cast them. The MP costs are ours, and so is who gets hit: there are no
+  distances, so an area reaches every enemy or the first `maxTargets`.
+- Fighter, Ranger and Rogue features of the SRD. Ours: uses come back after each battle (not each rest), the hunter marks without
+  spending spell slots, and the rogue hides as a bonus action from level 1 (level 2 in the SRD).
+
+## Enemies
+
+- Fixed stats, no level: a goblin is always a goblin. HP, AC, attacks, saves and XP from the SRD; the gold is ours.
+- Not included: special rules like the wolf's Pack Tactics or the ghoul's paralysis. Damage of two types is added in one roll.
+- Ours: `slime` (the closest one, the Gray Ooze, is too much for a level 1 hero alone) and `orc` (the SRD 5.2.1 has none).
+- `wight`, the boss: below half its HP it calls four skeletons, once. It replaced `lich` (`renamedEnemies` in `game.json`).
+- `troll` in the Kernel Abyss: most heroes alone should flee or sneak past it.
+
+## Shop, checks and what there is in rooms
+
+- The shop only offers the weapons each class is trained with, and none cheaper than the best one the player owns. Starter weapons it
+  never offers are worth the same as the sword.
+- Checks: `sneak` walks past enemies that haven't seen the hero, `spot` notices an ambush in time, `force` opens a chest, `decipher`
+  reads an inscription.
+- `chest`: 15–40 gold, or a potion on a d20 of 11 or more. It can be forced again, at 1d4 HP per failure every two levels.
+- `inscription`: one try. MP for casters, a third of the XP to the next level for the rest.
+
+## Rules
+
+- `xpShare`: a hero needs this share of the SRD's XP, because walking alone there are no quests, only fights.
+- `mpTable`: MP instead of spell slots.
+- `exploreTable`: a d20. Ambush 5%, battle 60%, nothing 25%, treasure 10%.
+- `treasureDice`: 5–20 gold.
+- `fumbleRoll` always misses; `critRoll` always hits and rolls the damage dice twice. Some weapons and skills crit earlier.
+- `fleeTarget`: 50%.
+- `restAmbushBase`, `restAmbushCap`: the first rest is ambushed on 1–3 (15%), the second on 1–4 (20%), up to 1–10 (50%).
+- A calm rest heals like spending half of the hero's hit dice, and casters recover a die of `restManaSides` as many times.

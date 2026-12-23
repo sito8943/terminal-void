@@ -1,0 +1,4 @@
+{
+  "potion": { "type": "potion", "effect": { "hp": "2d4+2" } },
+  "greater_potion": { "type": "potion", "effect": { "hp": "4d4+4" } }
+}

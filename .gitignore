@@ -7,8 +7,8 @@ dist-*
 .env*
 !.env.example
 .firebase
-# Written by the create tool when it is packed, from games/drowned-bell.
+# Written by the create tool when it is packed, from games/terminal-void.
 /packages/create/template
 .cache
-# Full-size images as the generator made them; the game uses the small copies in games/terminal-void/src/look/assets.
+# Full-size images as the generator made them; the game uses the small copies in games/terminal-void/pictures.
 /art

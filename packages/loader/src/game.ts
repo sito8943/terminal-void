@@ -1,0 +1,27 @@
+import type { Dice, GameData } from "@terminal-void/engine";
+import { isObj, mapValues, type Obj } from "./data";
+
+/** Tables whose rows carry their own id. In the files it is only the name of the row. */
+const WITH_ID: ReadonlySet<string> = new Set(["weapons", "classes", "races", "spells", "skills", "items"]);
+
+const DICE = /^(\d+)d(\d+)([+-]\d+)?$/;
+
+/** "2d4+2" → the dice the engine rolls. Null if it isn't written like that. */
+export function parseDice(text: string): Dice | null {
+  const found = DICE.exec(text.replaceAll(" ", ""));
+  return found && { count: Number(found[1]), sides: Number(found[2]), bonus: Number(found[3] ?? 0) };
+}
+
+/** Every text written like dice becomes dice, however deep. */
+function withDice(value: unknown): unknown {
+  if (typeof value === "string") return parseDice(value) ?? value;
+  if (Array.isArray(value)) return value.map(withDice);
+  return mapValues(value, withDice);
+}
+
+/** `files`: by name, what each file of `data/` holds. The things of `game.json` go on their own; each other file is a table. */
+export function gameFrom({ game, ...tables }: Obj): GameData {
+  const all = Object.entries(tables).map(([name, rows]) => [name, WITH_ID.has(name) ? mapValues(rows, (row, id) => (isObj(row) ? { id, ...row } : row)) : rows]);
+  // The checker says what is wrong in it.
+  return withDice({ ...(isObj(game) && game), ...Object.fromEntries(all) }) as GameData;
+}

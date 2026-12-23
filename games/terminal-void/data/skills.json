@@ -1,0 +1,33 @@
+{
+  "second_wind": { "class": "warrior", "level": 1, "target": "self", "cost": "bonus", "uses": 2, "effects": [{ "do": "heal", "dice": "1d10", "perLevel": 1 }] },
+  "action_surge": { "class": "warrior", "level": 2, "target": "self", "cost": "free", "uses": 1, "effects": [{ "do": "extraActions", "count": 1 }] },
+  "improved_critical": { "class": "warrior", "level": 3, "target": "self", "cost": "passive", "effects": [{ "do": "critFrom", "roll": 19 }] },
+  "extra_attack": { "class": "warrior", "level": 5, "target": "self", "cost": "passive", "effects": [{ "do": "attacks", "count": 2 }] },
+  "hunters_mark": {
+    "class": "hunter",
+    "level": 1,
+    "target": "enemy",
+    "cost": "bonus",
+    "effects": [{ "do": "markEnemy" }, { "do": "extraDamage", "dice": "1d6", "when": "marked" }]
+  },
+  "colossus_slayer": {
+    "class": "hunter",
+    "level": 3,
+    "target": "self",
+    "cost": "passive",
+    "effects": [{ "do": "extraDamage", "dice": "1d8", "when": "wounded", "oncePerTurn": true }]
+  },
+  "extra_shot": { "class": "hunter", "level": 5, "target": "self", "cost": "passive", "effects": [{ "do": "attacks", "count": 2 }] },
+  "multiattack_defense": { "class": "hunter", "level": 7, "target": "self", "cost": "passive", "effects": [{ "do": "guardAfterHit" }] },
+  "sneak_attack": {
+    "class": "rogue",
+    "level": 1,
+    "target": "self",
+    "cost": "passive",
+    "effects": [{ "do": "extraDamage", "dice": "1d6", "when": "advantage", "oncePerTurn": true, "moreDieEvery": 2 }]
+  },
+  "hide": { "class": "rogue", "level": 1, "target": "self", "cost": "bonus", "effects": [{ "do": "conceal", "check": "sneak" }] },
+  "steady_aim": { "class": "rogue", "level": 3, "target": "self", "cost": "bonus", "effects": [{ "do": "aim" }] },
+  "uncanny_dodge": { "class": "rogue", "level": 5, "target": "self", "cost": "reaction", "effects": [{ "do": "softenHit", "takes": 0.5 }] },
+  "reliable_talent": { "class": "rogue", "level": 7, "target": "self", "cost": "passive", "effects": [{ "do": "minimumRoll", "roll": 10 }] }
+}

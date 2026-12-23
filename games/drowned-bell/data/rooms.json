@@ -1,0 +1,8 @@
+{
+  "old_quay": { "scenario": "low_street", "exits": ["eel_street"] },
+  "eel_street": { "scenario": "low_street", "exits": ["old_quay", "wreck_yard", "salt_chapel"] },
+  "wreck_yard": { "scenario": "low_street", "exits": ["eel_street"], "feature": "wreck" },
+  "salt_chapel": { "scenario": "low_street", "exits": ["eel_street", "trench_stair"], "feature": "vigil_lamp" },
+  "trench_stair": { "scenario": "sunken_stair", "exits": ["salt_chapel", "bell_floor"] },
+  "bell_floor": { "scenario": "sunken_stair", "exits": ["trench_stair"], "boss": "sexton" }
+}

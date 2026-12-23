@@ -1,0 +1,6 @@
+{
+  "warrior": { "hitDie": 10, "initiative": 1, "armor": [[1, 17], [5, 19]] },
+  "hunter": { "hitDie": 10, "initiative": 3, "armor": [[1, 14], [5, 16]], "attackBonus": 2 },
+  "rogue": { "hitDie": 8, "initiative": 3, "armor": [[1, 14], [4, 15], [5, 16], [8, 17]] },
+  "mage": { "hitDie": 6, "initiative": 2, "armor": [[1, 15]], "caster": true }
+}

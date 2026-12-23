@@ -1,0 +1,6 @@
+{
+  "sneak": { "expert": "rogue", "target": 13 },
+  "spot": { "expert": "hunter", "target": 13 },
+  "force": { "expert": "warrior", "target": 13 },
+  "decipher": { "expert": "mage", "target": 13 }
+}

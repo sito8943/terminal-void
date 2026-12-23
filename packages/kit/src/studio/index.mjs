@@ -1,10 +1,12 @@
 // The studio of one game: reads it again after each change, and can start it.
 import { watch } from "node:fs";
-import { basename, join } from "node:path";
+import { basename, sep } from "node:path";
 import { createStudioServer } from "./server.mjs";
 import { snapshotOf } from "./snapshot.mjs";
 
 const SETTLE_MS = 200;
+/** What a game is made of. */
+const PARTS = ["look.json", "data", "texts", "pictures", "public"];
 
 export async function startStudio(game, { inspectGame, loaderServer, startDevServer }, { port }) {
   let kept = null;
@@ -40,7 +42,8 @@ export async function startStudio(game, { inspectGame, loaderServer, startDevSer
       server.changed();
     }, SETTLE_MS);
   };
-  const watchers = ["src", "public"].map((folder) => watch(join(game.dir, folder), { recursive: true }, changed));
+  // The whole folder, so a file or a folder added later counts too; not what the tools write in it.
+  const watchers = [watch(game.dir, { recursive: true }, (_event, file) => file && PARTS.includes(file.split(sep)[0]) && changed())];
 
   return {
     url: server.url,

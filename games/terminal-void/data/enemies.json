@@ -1,0 +1,107 @@
+{
+  "slime": {
+    "hp": 9,
+    "ac": 8,
+    "initiative": -2,
+    "attack": { "bonus": 3, "damage": "1d6+1", "count": 1 },
+    "saves": { "dex": -2, "con": 1, "wis": -2 },
+    "xpReward": 25,
+    "goldReward": 2
+  },
+  "goblin_minion": {
+    "hp": 7,
+    "ac": 12,
+    "initiative": 2,
+    "attack": { "bonus": 4, "damage": "1d4+2", "count": 1 },
+    "saves": { "dex": 2, "con": 0, "wis": -1 },
+    "xpReward": 25,
+    "goldReward": 3
+  },
+  "kobold": {
+    "hp": 7,
+    "ac": 14,
+    "initiative": 2,
+    "attack": { "bonus": 4, "damage": "1d4+2", "count": 1 },
+    "saves": { "dex": 2, "con": -1, "wis": -2 },
+    "xpReward": 25,
+    "goldReward": 3
+  },
+  "goblin": {
+    "hp": 10,
+    "ac": 15,
+    "initiative": 2,
+    "attack": { "bonus": 4, "damage": "1d6+2", "count": 1 },
+    "saves": { "dex": 2, "con": 0, "wis": -1 },
+    "xpReward": 50,
+    "goldReward": 6
+  },
+  "wolf": {
+    "hp": 11,
+    "ac": 12,
+    "initiative": 2,
+    "attack": { "bonus": 4, "damage": "1d6+2", "count": 1 },
+    "saves": { "dex": 2, "con": 1, "wis": 1 },
+    "xpReward": 50,
+    "goldReward": 4
+  },
+  "skeleton": {
+    "hp": 13,
+    "ac": 14,
+    "initiative": 3,
+    "attack": { "bonus": 5, "damage": "1d6+3", "count": 1 },
+    "saves": { "dex": 3, "con": 2, "wis": -1 },
+    "sleepless": true,
+    "xpReward": 50,
+    "goldReward": 8
+  },
+  "orc": {
+    "hp": 15,
+    "ac": 13,
+    "initiative": 1,
+    "attack": { "bonus": 5, "damage": "1d12+3", "count": 1 },
+    "saves": { "dex": 1, "con": 3, "wis": 0 },
+    "xpReward": 100,
+    "goldReward": 12
+  },
+  "ghoul": {
+    "hp": 22,
+    "ac": 12,
+    "initiative": 2,
+    "attack": { "bonus": 4, "damage": "2d6+2", "count": 2 },
+    "saves": { "dex": 2, "con": 0, "wis": 0 },
+    "sleepless": true,
+    "xpReward": 200,
+    "goldReward": 15
+  },
+  "ogre": {
+    "hp": 68,
+    "ac": 11,
+    "initiative": -1,
+    "attack": { "bonus": 6, "damage": "2d8+4", "count": 1 },
+    "saves": { "dex": -1, "con": 3, "wis": -2 },
+    "xpReward": 450,
+    "goldReward": 30
+  },
+  "troll": {
+    "hp": 94,
+    "ac": 15,
+    "initiative": 1,
+    "attack": { "bonus": 7, "damage": "2d6+4", "count": 3 },
+    "saves": { "dex": 1, "con": 5, "wis": -1 },
+    "regenerates": 15,
+    "xpReward": 1800,
+    "goldReward": 100
+  },
+  "wight": {
+    "hp": 82,
+    "ac": 14,
+    "initiative": 2,
+    "attack": { "bonus": 4, "damage": "2d8+2", "count": 2 },
+    "saves": { "dex": 2, "con": 3, "wis": 1 },
+    "sleepless": true,
+    "boss": true,
+    "summons": { "below": 0.5, "enemies": ["skeleton", "skeleton", "skeleton", "skeleton"] },
+    "xpReward": 700,
+    "goldReward": 200
+  }
+}

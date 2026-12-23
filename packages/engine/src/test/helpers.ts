@@ -1,13 +1,13 @@
-import { TERMINAL_VOID, type ClassKey, type EnemyKey } from "../../../../games/terminal-void/src";
 import { createGroup as createGroupOf, FULL_BUDGET, NO_EFFECTS, spawnGroup as spawnGroupOf } from "../battle";
 import { createEngine } from "../engine";
 import { flat } from "../dice";
 import { bindGame } from "../game-data";
 import type { Rng } from "../rng";
 import type { BattlePhase, Character, GameState, Item } from "../types";
+import { TERMINAL_VOID, type ClassKey, type EnemyKey } from "./terminalVoid";
 
 // The engine tests play Terminal Void: its content, and the engine already bound to it.
-export * from "../../../../games/terminal-void/src";
+export * from "./terminalVoid";
 export const {
   applyItem, ambushMax, areaOf, attackBonus, bossNear, checkBonus, checkChance, createCharacter, createEnemy, createGame,
   createWeapon, damageBonus, deserialize, featureHere, gainXp, groupsIn, heal, isCaster, maxHp, maxMp, newGame, pathTo, raceOf, rollCheck,

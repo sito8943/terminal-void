@@ -1,0 +1,16 @@
+{
+  "startRoom": "old_quay",
+  "potionItem": "salt_tonic",
+  "starterPotions": 2,
+  "starterWeapons": { "diver": "gaff_harpoon", "lampkeeper": "tin_lantern" },
+  "legendaryWeapons": { "diver": "leviathan_tooth", "lampkeeper": "first_flame" },
+  "titles": { "bell_silencer": "sexton" },
+  "shopItems": { "salt_tonic": 12, "ember_rum": 28 },
+  "shopWeapons": {
+    "barbed_harpoon": { "price": 40, "class": "diver" },
+    "whaling_iron": { "price": 120, "class": "diver" },
+    "brass_lantern": { "price": 40, "class": "lampkeeper" },
+    "storm_lantern": { "price": 120, "class": "lampkeeper" }
+  },
+  "starterWeaponValues": { "gaff_harpoon": 20, "tin_lantern": 20 }
+}

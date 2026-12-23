@@ -1,7 +1,10 @@
 # Make your own game
 
-Copy `terminal-void`, give it your names, and change one thing at a time. You write data and texts. You don't touch the engine
-or the app. You need Node 22.13, pnpm and some TypeScript. All commands run in the root of the repo.
+A game is JSON files and pictures: you change names, numbers and sentences, and there is no code. Start from a copy of Terminal Void
+and change one thing at a time. You need Node 22.13 and pnpm.
+
+[In your own project](#in-your-own-project) is the way for a game of yours. The steps below are the same in both; here, all commands run
+in the root of this repo.
 
 ## 1. Copy and rename
 
@@ -11,12 +14,8 @@ Here the new game is called `glass-hill`. The name of the folder is what you wri
 rsync -a --exclude node_modules games/terminal-void/ games/glass-hill/
 ```
 
-Then change these:
-
-| File | Change |
-|---|---|
-| `games/glass-hill/package.json` | `"name": "@glass-hill/game"` |
-| `games/glass-hill/src/look/app.ts` | `id: "glass-hill"`, `name`, `shortName`, `description` |
+Then, in `games/glass-hill/look.json`, change `id` (to `glass-hill`), `name`, `shortName` and `description`; and in
+`games/glass-hill/package.json`, `"name": "@glass-hill/game"`.
 
 The `id` names the saved games and the offline cache. Use lowercase letters, numbers and hyphens, the same as the folder.
 Never change it once people play.
@@ -34,34 +33,31 @@ GAME=glass-hill pnpm --silent play walk fight                              # go 
 ## 3. Change one thing at a time
 
 The order matters: each step uses ids from the one before. After each step run `pnpm check-game glass-hill`: it says what is
-missing, so you can follow its list. In the code, TypeScript also marks a missing text or a mistyped id.
+missing, so you can follow its list.
 
-| Step | What | Files in `games/glass-hill/src` |
+| Step | What | Files in `games/glass-hill/` |
 |---|---|---|
-| 1 | Rooms: areas, scenarios, exits, the start room | `world.ts`, then their names in `look/texts/en/content.ts` (and `es/`) |
-| 2 | Enemies: numbers, groups per area, the boss | `constants.ts` (`ENEMIES`, `TITLES`), `world.ts` |
-| 3 | Classes and their weapons, the shop, and [races](README.md#races) if you want them | `constants.ts` |
-| 4 | Skills, spells, potions, checks, room features | `constants.ts` ([the building blocks](README.md)) |
-| 5 | Story, words and credits | `look/texts/en/story.ts`, `words.ts`, `look/credits.ts` |
-| 6 | Pictures, colors, sounds, icon | `look/pictures.ts`, `look/assets/`, `look/app.ts`, `look/sounds.ts`, `look/elements.ts`, `public/` |
+| 1 | Rooms: areas, scenarios, exits, the start room | `data/areas.json`, `scenarios.json`, `rooms.json`, `game.json`; their names in `texts/` |
+| 2 | Enemies: numbers, groups per area, the boss | `data/enemies.json`, `areas.json`, `game.json` (`titles`) |
+| 3 | Classes and their weapons, the shop, and [races](README.md#races) if you want them | `data/classes.json`, `weapons.json`, `races.json`, `game.json` |
+| 4 | Skills, spells, potions, checks, room features | `data/skills.json`, `spells.json`, `items.json`, `checks.json`, `features.json` ([the building blocks](README.md)) |
+| 5 | Story, words and credits | `texts/` (`story`, `words`), `look.json` (`credits`) |
+| 6 | Pictures, colors, sounds, icon | `pictures/`, `look.json`, `public/` |
 
-The numbers of the rules (levels, XP, dice to explore, rest) are in `rules.ts`.
+The numbers of the rules (levels, XP, dice to explore, rest) are in `data/rules.json`. `NOTES.md` says why Terminal Void's numbers are
+what they are.
 
-Terminal Void has its texts in English and Spanish. For only one, delete the other folder in `look/texts/` and take it out of
-`look/index.ts`. The Drowned Bell (`games/drowned-bell`) is a much smaller game to look at: one language, no races.
+Things to know:
 
-Three things to know:
+- Keep the checks `sneak` and `spot`: the rules ask for them.
+- Keep the SRD attribution in the `credits` of `look.json`: the rules come from the SRD, and its license asks for it, word for word.
+- Terminal Void has its texts in English and Spanish. For only one, delete the other file in `texts/`.
+- JSON is strict: names between double quotes, and no comma after the last thing of a list. The checker says which file is broken.
+- The Drowned Bell (`games/drowned-bell`) is a much smaller game to look at: one language, no races.
 
-- The checks `sneak` and `spot`: the rules ask for them.
-- The SRD attribution in `look/credits.ts`: the rules come from the SRD, and its license asks for it, word for word.
-- `src/world.test.ts` tests Terminal Void's own map, so it fails once you change yours. Delete it:
-  `rm games/glass-hill/src/world.test.ts`. The checker looks at the map of any game.
-
-## 4. Test and build
+## 4. Build
 
 ```bash
-pnpm --filter @glass-hill/game typecheck
-pnpm --filter @glass-hill/game test
 GAME=glass-hill pnpm build          # the web app is in apps/web/dist-glass-hill
 ```
 
@@ -69,7 +65,7 @@ Only Terminal Void is built into `apps/web/dist`, which is what `firebase.json` 
 
 ## In your own project
 
-The game doesn't have to live in this repo. A project of its own holds only the game (`src/`, `public/`); the engine, the web
+The game doesn't have to live in this repo. A project of its own holds only the game; the engine, the web
 app, the checker and the tools are dependencies. You don't fork anything.
 
 The packages aren't published yet, so first pack them here:
@@ -81,8 +77,7 @@ cd ~/games && /tmp/tv-create/node_modules/.bin/create-terminal-void glass-hill -
 cd glass-hill && pnpm install
 ```
 
-Keep the `~/tv-packages` folder: the project installs from it. With npm instead of pnpm, `npm install` may need
-`--legacy-peer-deps` (npm 10 fails on vitest without it). After a new version of the engine, pack again and reinstall.
+Keep the `~/tv-packages` folder: the project installs from it. After a new version of the engine, pack again and reinstall.
 
 | Command | What it does |
 |---|---|
@@ -93,7 +88,7 @@ Keep the `~/tv-packages` folder: the project installs from it. With npm instead 
 | `pnpm build` | The web app, in `dist/` |
 
 The project starts as a copy of Terminal Void with your names, so the steps above about what to change, and what to keep,
-apply to it (its files are in `src/`).
+apply to it (its files are in the project's folder).
 
 To try the tools of this repo on a game folder somewhere else (it needs its own `node_modules`):
 `GAME_DIR=/path/to/game pnpm dev` (also `build`, `play` and `check-game`).
@@ -112,9 +107,11 @@ To try the tools of this repo on a game folder somewhere else (it needs its own 
 | `defaultRace: This needs the id of a race.` | Say which race older heroes get, or remove `races` |
 | `skills.x.effects: The player uses it, but it has no block to use.` | Add a block, or set `cost: "passive"` |
 | `rules.xpTable: It has 5 levels and maxLevel is 6.` | Add a number to `xpTable` and `mpTable` |
-| `texts.en.content.enemies.reef_crab: This text is missing.` | Add the name in `content.ts` |
+| `texts.en.content.enemies.reef_crab: This text is missing.` | Add the name in `texts/en.json` |
 | `enemies.reef_crab: Nobody can meet it.` | Put it in a group, or delete it |
-| `look.id: It is "drowned-bell" and the folder is "glass-hill".` | Change `id` in `look/app.ts` |
+| `look.id: It is "drowned-bell" and the folder is "glass-hill".` | Change `id` in `look.json` |
+| `texts.en.story.boss.appears: Nothing fills {enmy}, so players would read it as it is.` | Fix the blank: `{enemy}` |
+| `data/items.json: … can't be read` | A quote, comma or bracket is missing or left over near that place |
 | `look.colors.dim: Hard to read on bg: contrast 3.1:1` | Use a lighter color |
 
 ## Play it from the terminal to try things

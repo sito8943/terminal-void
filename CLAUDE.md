@@ -24,7 +24,10 @@ TS port + continuation of the Python midterm RPG
   project, and the studio. `packages/create`: writes that project from `games/terminal-void`, the starter. `pnpm pack-kit <folder>` packs
   everything such a project installs. The app's tools are in `apps/web/tooling`; `GAME_DIR=<path>` points them at a folder.
 - `games/drowned-bell`: a second, tiny game (`GAME=drowned-bell pnpm dev|build|play`); how to make one: `games/GUIDE.md`.
-- `games/terminal-void` (`@terminal-void/game`): the content and the numbers of the rules (`constants.ts`, `world.ts`, `rules.ts`), put together as `TERMINAL_VOID` in `game.ts`. Its name, texts, colors, font, pictures and sounds are in `src/look/` (`@terminal-void/game/look`) and `public/`. It exports its data also as `GAME` and its look as `LOOK`, like every game.
+- `games/terminal-void`: the content, as JSON: `data/` (one file per table, `rules.json`, `game.json`), `texts/<lang>.json`, `look.json`,
+  `pictures/<kind>/<id>.webp`, `public/`. No code in a game. `NOTES.md`: why its numbers are what they are.
+- `packages/loader` (`@terminal-void/loader`): makes the `GameData` and the `GameLook` from those files (dice, blanks of the texts).
+  `apps/web/game-choice` reads them and gives the app `#game` and `#game/look`.
 - `packages/look` (`@terminal-void/look`): types of a game's look.
 - `apps/web`: Vite/React UI. `GameProvider`+`useGame`, `SaveManager`, one view builder per screen in `views/`, shared strings in `lang/` (en, es), neutral tokens in `styles/global.css`, the game in `lib/game`.
 - `apps/server`: online server (reuses engine, authoritative). Build last.
@@ -38,7 +41,7 @@ TS port + continuation of the Python midterm RPG
 - UI (`apps/web`) only renders state/messages and sends actions. Same action from typed command or tapped button (options = buttons = typed commands).
 - Online server (`apps/server`) reuses the engine and is the authority. Build last.
 - Every engine feature ships with vitest tests (fixed RNG).
-- Engine emits message keys + content ids, no text; web translates (`lang/en`, `lang/es`, plus the game's `look/texts`). Web imports packages by name, never deep paths, and only `src/lib/game` imports the game (`#game`: Terminal Void unless `GAME=` chose another); bound engine functions come from `src/lib/engine`.
+- Engine emits message keys + content ids, no text; web translates (`lang/en`, `lang/es`, plus the game's `texts/`). Web imports packages by name, never deep paths, and only `src/lib/game` imports the game (`#game`: Terminal Void unless `GAME=` chose another); bound engine functions come from `src/lib/engine`.
 - Validate external data (localStorage, imported saves) via `deserialize` (returns `null` on invalid).
 - New UI motion respects prefers-reduced-motion.
 

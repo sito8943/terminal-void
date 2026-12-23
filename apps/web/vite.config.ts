@@ -1,15 +1,15 @@
-import { defineConfig, runnerImport, searchForWorkspaceRoot } from "vite";
+import { defineConfig, searchForWorkspaceRoot } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import type { AppLook } from "@terminal-void/look";
-import { chooseGame, DEFAULT_GAME, WEB_DIR } from "./game-choice/index.mjs";
+import { chooseGame, DEFAULT_GAME, gameFiles, readLook, WEB_DIR } from "./game-choice/index.mjs";
 import { gameLook, restartOn } from "./pwa";
 
-export default defineConfig(async ({ mode }) => {
+export default defineConfig(({ mode }) => {
   // The tests are about the app with the default game, whatever GAME says.
   const game = chooseGame(mode === "test" ? DEFAULT_GAME : undefined);
-  // Only the part of the look without pictures: the page is made from it before the app exists.
-  const { module } = await runnerImport<{ APP: AppLook }>(game.lookApp);
+  // The page is made from it before the app exists.
+  const app = readLook(game.dir) as AppLook;
 
   return {
     // Relative paths: the build works from any address, also inside a folder (GitHub Pages).
@@ -24,7 +24,7 @@ export default defineConfig(async ({ mode }) => {
       server: { fs: { allow: [searchForWorkspaceRoot(game.dir), WEB_DIR] } },
     }),
     // One React, whoever asks for it.
-    resolve: { alias: game.alias, dedupe: ["react", "react-dom"] },
+    resolve: { dedupe: ["react", "react-dom"] },
     // The only page. Without this the dev server also scans the pages built for other games.
     // `include`: installed, the scan doesn't follow this app's own files to the packages they import.
     optimizeDeps: {
@@ -33,6 +33,6 @@ export default defineConfig(async ({ mode }) => {
     },
     // Said here because an installed app has no tsconfig.json.
     esbuild: { jsx: "automatic" as const },
-    plugins: [react(), tailwindcss(), gameLook(module.APP), restartOn(game.lookApp)],
+    plugins: [gameFiles(game), react(), tailwindcss(), gameLook(app), restartOn(game.lookFile)],
   };
 });

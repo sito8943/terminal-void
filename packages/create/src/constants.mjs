@@ -7,18 +7,13 @@ export const CREATE_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 export const STARTER_SOURCE = resolve(CREATE_DIR, "../../games/terminal-void");
 export const PACKED_TEMPLATE = join(CREATE_DIR, "template");
 
-/** What a project takes from the starter. The rest (package.json, tsconfig.json…) is in files/. */
-export const STARTER_FOLDERS = ["src", "public"];
-/** Only for the engine's repo: it tests Terminal Void's own map, so it would fail as soon as the maker changes theirs. */
-export const REPO_ONLY = ["src/world.test.ts"];
-
-/** What the starter calls itself. */
-export const STARTER_NAME = "Terminal Void";
+/** What a project takes from the starter. The rest (package.json, README.md…) is in files/. */
+export const STARTER_PARTS = ["look.json", "data", "texts", "pictures", "public"];
 
 export const ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 /** The packed engine packages, for `--tarballs`. */
-export const ENGINE_PACKAGES = ["engine", "look", "checker", "web", "kit"];
+export const ENGINE_PACKAGES = ["engine", "look", "loader", "checker", "web", "kit"];
 
 export const USAGE = `Usage: create-terminal-void <my-game> [--name "My Game"] [--tarballs <folder>]
 

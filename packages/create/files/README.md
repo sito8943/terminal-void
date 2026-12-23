@@ -1,6 +1,6 @@
 # {{name}}
 
-A text RPG made with the Terminal Void engine. This project holds only the game: data, texts, pictures, sounds and `public/`.
+A text RPG made with the Terminal Void engine. This project holds only the game: JSON files and pictures, no code.
 It starts as a full copy of Terminal Void, to change piece by piece.
 
 ```bash
@@ -9,25 +9,27 @@ pnpm check                                   # what is wrong in the data and the
 pnpm dev                                     # in the browser, updated as you edit
 pnpm play --new --seed 1 new Ada human mage  # in the terminal (name, race, class)
 pnpm studio                                  # a local page with everything the game has
-pnpm typecheck && pnpm test
 pnpm build                                   # the web app, in dist/: put it on any static host
 ```
 
 ## Where things are
 
-| File in `src/` | What it has |
+| Where | What it has |
 |---|---|
-| `constants.ts` | Classes, weapons, spells, skills, items, enemies, shop, checks |
-| `world.ts` | Areas, scenarios, rooms |
-| `rules.ts` | The numbers of the rules |
-| `look/` | Name, colors, texts (English and Spanish), pictures, sounds, credits, and how the menus look |
+| `data/` | What exists, one file per table: classes, weapons, spells, skills, items, enemies, areas, rooms… |
+| `data/game.json` | The start room, the starter weapons, the shop, the titles |
+| `data/rules.json` | The numbers of the rules |
+| `texts/` | One file per language. For only one, delete the other |
+| `look.json` | Name, colors, icons, credits, and how the menus look |
+| `pictures/` | Areas, enemies and races. Each picture is named like the id of what it shows: `pictures/enemies/goblin.webp` |
+| `public/` | The icon and the font |
 
-Only one language? Delete the folder of the other in `look/texts/`, and take it out of `look/index.ts`.
-The icon and the font are in `public/`; their names, in `look/app.ts`.
+Dice are written `"2d4+2"`. In the texts, `{enemy}` is a blank that the game fills. JSON is strict: names between double quotes, and no
+comma after the last thing of a list. `pnpm check` says which file is broken, and what is missing.
 
 Keep two things:
 
 - The checks `sneak` and `spot`: the rules ask for them.
-- The SRD attribution in `look/credits.ts`: the rules come from the SRD, and its license asks for it, word for word.
+- The SRD attribution in the `credits` of `look.json`: the rules come from the SRD, and its license asks for it, word for word.
 
-The `id` in `look/app.ts` names the saved games and the offline cache. Never change it once people play.
+The `id` in `look.json` names the saved games and the offline cache. Never change it once people play.

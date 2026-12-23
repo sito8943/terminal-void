@@ -1,0 +1,4 @@
+{
+  "wreck": { "check": "salvage", "retry": true, "hurt": { "sides": 4 }, "rewards": [{ "do": "loot", "item": "ember_rum", "itemFrom": 13, "gold": "3d6+8" }] },
+  "vigil_lamp": { "check": "kindle", "rewards": [{ "do": "mana", "sides": 6, "only": "casters" }, { "do": "xp", "share": 0.25, "only": "others" }] }
+}

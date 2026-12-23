@@ -1,7 +1,7 @@
 // The web app's dev server, build and Vite server for scripts, for the game `GAME_DIR` or `GAME` says.
 import { resolve } from "node:path";
 import { build, createServer, preview } from "vite";
-import { WEB_DIR } from "../game-choice/index.mjs";
+import { gameFiles, WEB_DIR } from "../game-choice/index.mjs";
 
 export { WEB_DIR };
 
@@ -28,7 +28,7 @@ export const loaderServer = (game, options) =>
     logLevel: "error",
     appType: "custom",
     cacheDir: game?.cacheDir,
-    resolve: { alias: game?.alias ?? [] },
+    plugins: game ? [gameFiles(game)] : [],
     esbuild: { jsx: "automatic" },
     server: { middlewareMode: true, hmr: false, ws: false, watch: null },
     optimizeDeps: { noDiscovery: true },
