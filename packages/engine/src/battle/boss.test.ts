@@ -7,7 +7,7 @@ import { step } from "../step";
 import { d, heroOf, inBattle, keysOf, never, seq, withHero } from "../test/helpers";
 import type { BattlePhase, Character, GameState } from "../types";
 import { bossNear } from "../world";
-import { NO_EFFECTS } from ".";
+import { FULL_BUDGET, NO_EFFECTS } from ".";
 
 const ATTACK = { type: "attack" } as const;
 const END = { type: "endTurn" } as const;
@@ -86,10 +86,38 @@ describe("boss reward", () => {
 
   it("the ending, the title, and the game goes on", () => {
     const r = win("warrior");
-    expect(keysOf(r).slice(-6)).toEqual(["boss.loot", "boss.ending.1", "boss.ending.2", "boss.ending.3", "boss.title", "boss.after"]);
+    expect(keysOf(r).slice(-6)).toEqual(["boss.loot", "boss.title", "boss.ending.1", "boss.ending.2", "boss.ending.3", "boss.after"]);
     expect(titlesOf(r.state.character!)).toEqual(["wight_slayer"]);
     expect(titlesOf(heroOf("warrior", 1))).toEqual([]);
     expect(r.state).toMatchObject({ room: "panic_throne", phase: { kind: "explore" }, character: { defeatedEnemies: ["wight"] } });
+  });
+
+  describe("when its skeletons are still standing", () => {
+    const withDead = (hp: number) => {
+      const s = facing("rogue", 1, { hp, gold: 0 }, true);
+      const phase = s.phase as BattlePhase;
+      const skeleton = (inBattle("skeleton").phase as BattlePhase).enemies[0]!;
+      return step({ ...s, phase: { ...phase, enemies: [...phase.enemies, skeleton], order: ["hero", 0, 1] } }, { ...ATTACK, target: 0 }, seq(d(12)));
+    };
+
+    it("the weapon and the title come at once, the ending waits", () => {
+      const r = withDead(50);
+      expect(r.state).toMatchObject({ phase: { kind: "battle" }, character: { defeatedEnemies: ["wight"], spareWeapons: [{ id: "venom_dagger" }] } });
+      expect(keysOf(r)).toEqual(expect.arrayContaining(["battle.rewards", "boss.loot", "boss.title"]));
+      expect(keysOf(r)).not.toContain("boss.ending.1");
+    });
+
+    it("losing to them or fleeing still counts as beating the boss", () => {
+      const on = withDead(1).state;
+      const lost = step(on, END, seq(d(19), 0));
+      expect(lost.state).toMatchObject({ phase: { kind: "explore" }, room: on.respawn, character: { defeatedEnemies: ["wight"] } });
+      expect(keysOf(lost)).toContain("battle.defeat.2");
+      expect(keysOf(lost).at(-1)).toBe("boss.after");
+      const ready = { ...on, phase: { ...(on.phase as BattlePhase), budget: FULL_BUDGET } };
+      const fled = step(ready, { type: "flee" }, seq(d(11)));
+      expect(fled.state).toMatchObject({ room: "panic_throne", phase: { kind: "explore" } });
+      expect(keysOf(fled).at(-1)).toBe("boss.after");
+    });
   });
 
   it("never gives the weapon twice", () => {

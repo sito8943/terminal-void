@@ -10,8 +10,9 @@ import { attacksPerAction, critRoll, skillDice, skillsOf } from "../skills";
 import { spellDice } from "../spells";
 import { attackBonus, damageBonus, spellAttack, spellDc } from "../stats";
 import type { Spell } from "../types";
+import { hurtEnemy } from "./damage";
 import type { Advantage, Turn } from "./types";
-import { alive, firstAlive, hurtEnemy, isStanding, rollAttack, say, spend, withEffects } from "./utils";
+import { alive, firstAlive, isStanding, rollAttack, say, spend, withEffects } from "./utils";
 
 /** The hero attacks better a sleeping enemy, from hiding, or after aiming. */
 const heroAdvantage = ({ effects }: Turn, index: number): Advantage =>
