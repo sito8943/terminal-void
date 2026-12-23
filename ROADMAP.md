@@ -56,7 +56,7 @@ Last update: 2026-12-23.
 | E7 | A game is only JSON and pictures, no code, so the studio can edit it | ✅ Done |
 | E8 | The studio edits texts and menu choices (icons, only in camp, auto-save) | ✅ Done |
 | E9 | The studio is a canvas made with `@sito/ui`: rooms are cards, paths are lines, and a room's form is at the side | ✅ Done |
-| E9.1 | The studio's own core components (`packages/kit/page/src/components/core`): fields, switch, note, card, side panel, confirmation. They know nothing about games, to move into `@sito/ui` later (sito8943/ui#103) | ✅ Done |
+| E9.1 | The studio's own core components (`packages/kit/page/src/components/core`): fields, switch, note, card, side panel, confirmation. They know nothing about games, so other apps can share them later | ✅ Done |
 | E10 | The studio edits enemies, weapons, items and classes; then areas and scenarios; then pictures and colors | Next |
 | E11 | On npm, with a guide for non-coders. Before: the engine's name, the license, and the licenses of what the studio's page bundles (React, React Flow, Font Awesome, `@sito/ui`) | Later |
 | 8 | Remove classes: pick a skill on each level up | Later |
