@@ -8,7 +8,8 @@
   "scripts": {
     "build": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "prepack": "node ../../scripts/build-dist.mjs"
   },
   "dependencies": {
     "@terminal-void/engine": "workspace:*",
@@ -17,5 +18,18 @@
   "devDependencies": {
     "typescript": "~5.9.3",
     "vitest": "^4.1.12"
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    }
   }
 }
