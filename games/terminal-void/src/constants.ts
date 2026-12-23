@@ -1,7 +1,7 @@
 // Terminal Void's content. The scale is the one of the D&D SRD 5.2.1 (CC-BY-4.0, see README): HP, AC, attack bonuses, damage dice and XP.
 // What the SRD doesn't have, or we changed, says so next to it. The numbers of the rules are in rules.ts.
 
-import { dice, type CheckData, type ClassStats, type EnemyStats, type FeatureData, type Item, type ShopWeaponData, type Skill, type Spell, type Weapon } from "@terminal-void/engine";
+import { dice, type CheckData, type ClassStats, type EnemyStats, type FeatureData, type Item, type RaceStats, type ShopWeaponData, type Skill, type Spell, type Weapon } from "@terminal-void/engine";
 
 // --- Weapons ---
 // `bonus` (+1, +2, +3) is added to attack and damage rolls, as in D&D magic weapons. The hero's own bonuses are apart (see the engine's stats.ts).
@@ -41,6 +41,21 @@ export const CLASSES = {
 export type ClassKey = keyof typeof CLASSES;
 
 export const CLASS_KEYS = Object.keys(CLASSES) as ClassKey[];
+
+// --- Races ---
+// Added to the class. The dwarf's is the SRD's Dwarven Toughness; the elf's and the orc's are ours.
+
+export const RACES = {
+  human: { id: "human" },
+  dwarf: { id: "dwarf", hpPerLevel: 1 },
+  elf: { id: "elf", initiative: 2 },
+  orc: { id: "orc", attackBonus: 1 },
+} satisfies Record<string, RaceStats>;
+
+export type RaceKey = keyof typeof RACES;
+
+/** Heroes from before there were races are human: it adds nothing, so they stay as they were. */
+export const DEFAULT_RACE: RaceKey = "human";
 
 export const STARTER_WEAPONS: Record<ClassKey, WeaponKey> = {
   warrior: "sword",

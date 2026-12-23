@@ -5,6 +5,7 @@ export const ui: GenericUiTexts = {
   titles: {
     confirmNew: "New Game",
     name: "Create Your Character",
+    race: "Choose Your Race",
     class: "Choose Your Class",
     character: "Character",
     inventory: "Inventory",
@@ -110,7 +111,16 @@ export const ui: GenericUiTexts = {
   sheet: {
     location: (area, scenario) => `${area} · ${scenario}`,
     character: (name, level) => `Character: ${name} (level ${level})`,
+    race: (name) => `Race: ${name}`,
     class: (name) => `Class: ${name}`,
+    raceBonus: {
+      hpPerLevel: (bonus) => `${bonus} HP per level`,
+      mpPerLevel: (bonus) => `${bonus} MP per level (casters)`,
+      initiative: (bonus) => `${bonus} to initiative`,
+      armor: (bonus) => `${bonus} AC`,
+      attackBonus: (bonus) => `${bonus} to weapon attack rolls`,
+      none: "No bonus",
+    },
     titles: (list) => `Title: ${list}`,
     hp: (hp, max) => `HP: ${hp}/${max}`,
     mp: (mp, max) => `MP: ${mp}/${max}`,

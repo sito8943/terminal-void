@@ -3,3 +3,6 @@ export interface Reference {
   where: string;
   id: unknown;
 }
+
+/** Tables a game may leave out. */
+export type OptionalTable = "races";

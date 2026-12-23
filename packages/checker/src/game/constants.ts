@@ -1,6 +1,7 @@
 import type { TableName } from "@terminal-void/engine";
 import type { Obj } from "../data";
 import type { Rule } from "../report";
+import type { OptionalTable } from "./types";
 import { classes } from "./classes";
 import { levels } from "./levels";
 import { map } from "./map";
@@ -22,9 +23,10 @@ export const GAME_RULES: readonly Rule<Obj>[] = [
 ];
 
 /** What a row of each table is, and whether it names itself with an `id`. */
-export const TABLES: Readonly<Record<TableName, { noun: string; row: "object" | "string" | "number"; hasId?: boolean }>> = {
+export const TABLES: Readonly<Record<TableName | OptionalTable, { noun: string; row: "object" | "string" | "number"; hasId?: boolean; optional?: boolean }>> = {
   weapons: { noun: "weapon", row: "object", hasId: true },
   classes: { noun: "class", row: "object", hasId: true },
+  races: { noun: "race", row: "object", hasId: true, optional: true },
   starterWeapons: { noun: "starter weapon", row: "string" },
   legendaryWeapons: { noun: "legendary weapon", row: "string" },
   spells: { noun: "spell", row: "object", hasId: true },
@@ -42,6 +44,8 @@ export const TABLES: Readonly<Record<TableName, { noun: string; row: "object" | 
   checks: { noun: "check", row: "object" },
 };
 
+/** What a race can add. */
+export const RACE_BONUSES = ["hpPerLevel", "mpPerLevel", "initiative", "armor", "attackBonus"];
 export const SKILL_BLOCKS = ["heal", "extraActions", "markEnemy", "conceal", "aim", "critFrom", "attacks", "extraDamage", "guardAfterHit", "minimumRoll", "softenHit"];
 export const REWARDS = ["loot", "mana", "xp"];
 export const SPELL_ROLLS = ["attack", "none", "dex", "con", "wis"];

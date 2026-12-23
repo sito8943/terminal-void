@@ -40,6 +40,7 @@ Last update: 2026-12-23.
 | 7.3 | The shop says how many of each potion you already have | ✅ Done |
 | 7.4 | On phones: options are buttons, and the keyboard only opens to type your name | ✅ Done |
 | 7.5 | Text speed asked the first time; the log shows every fight or only the last one | ✅ Done |
+| 7.6 | Races: human, dwarf, elf and orc. Each game defines its own, or none | ✅ Done |
 | E1 | Engine: the game is a pack of data, in its own folder | ✅ Done |
 | E2 | Engine: skills, spells, items, room features and bosses made of building blocks | ✅ Done |
 | E3 | Engine: name, texts, colors, pictures and sounds come from the pack | ✅ Done |
@@ -100,6 +101,17 @@ high to low. Whoever is surprised rolls with disadvantage. The menu only opens o
 - **Spells:** some roll to attack, others make the enemy save for half of the damage. Magic Missile never misses.
   Its darts, and the rays of Scorching Ray, can go to one enemy or be split. If a target has already fallen, the dart goes to the next enemy (ours: in D&D Magic Missile's would be lost).
 - The mage can turn reactions off during a fight to save MP.
+
+### Races
+
+Picked after the name. They add to the class; saved heroes from before are human, with the same numbers.
+
+| Race | Adds |
+|---|---|
+| Human | Nothing |
+| Dwarf | +1 HP per level (from the SRD) |
+| Elf | +2 to initiative (ours) |
+| Orc | +1 to weapon attack rolls, not to spells (ours) |
 
 ### Classes
 

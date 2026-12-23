@@ -16,6 +16,7 @@ import { inventoryView } from "./inventoryView";
 import { logView } from "./logView";
 import { menuView } from "./menuView";
 import { nameView } from "./nameView";
+import { raceView } from "./raceView";
 import { settingsView } from "./settingsView";
 import { shopView } from "./shopView";
 import { skillsView } from "./skillsView";
@@ -32,6 +33,7 @@ export function buildView(
   show: DiceVisibility,
   menu: BattleMenu = BATTLE_ROOT,
   preferences?: Preferences,
+  draftRace?: string,
 ): ScreenView {
   const c = game.character;
   if (c && game.phase.kind === "battle") return battleView(t, c, game.phase, menu);
@@ -57,7 +59,9 @@ export function buildView(
     case SCREENS.name:
       return nameView(t);
     case SCREENS.class:
-      return classView(t);
+      return classView(t, draftRace);
+    case SCREENS.race:
+      return raceView(t);
     case SCREENS.log:
       return logView(t, game, show, (preferences ?? DEFAULT_SETTINGS).battleLog);
     case SCREENS.character:

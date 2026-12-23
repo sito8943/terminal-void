@@ -20,6 +20,8 @@ export interface Session {
   battleMenu: BattleMenu;
   /** Name typed on the name screen, until a class is chosen. */
   draftName: string;
+  /** Race picked on its screen, until a class is chosen. */
+  draftRace?: string;
 }
 
 /** What a session needs from outside to run a command. */

@@ -91,6 +91,27 @@ wight: { /* … */ boss: true, summons: { below: 0.5, enemies: ["skeleton", "ske
 
 `boss: true` is apart: beating it ends the story and gives the class's legendary weapon.
 
+## Races
+
+Optional. With `races` in the game's data, the player picks one after the name and before the class; without it, nobody is asked.
+A race adds to the numbers of the class. It can have any of these, or none:
+
+| Field | What it adds |
+|---|---|
+| `hpPerLevel` | Max HP for every level |
+| `mpPerLevel` | Max MP for every level, only for casters |
+| `initiative` | To the initiative roll |
+| `armor` | To AC |
+| `attackBonus` | To weapon attack rolls (not to damage) |
+
+```ts
+races: { human: { id: "human" }, dwarf: { id: "dwarf", hpPerLevel: 1 } },
+defaultRace: "human",
+```
+
+`defaultRace` is needed with `races`: heroes saved before the game had them get it. If people already play, make it one that adds
+nothing. The names go in `content.races`, and the text of the screen in `words.ui.lines.raceStory`.
+
 ## How a game looks and sounds
 
 Everything a player sees or hears that belongs to one game is in its `src/look/`, exported as `@terminal-void/game/look`

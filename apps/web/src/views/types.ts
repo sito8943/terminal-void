@@ -18,6 +18,7 @@ export type Effect =
   /** `then`: screen to go to if the action worked. */
   | { kind: "action"; action: Action; then?: Screen }
   | { kind: "battleMenu"; menu: BattleMenu }
+  | { kind: "pickRace"; raceKey: string }
   | { kind: "create"; classKey: string }
   | { kind: "continue" }
   | { kind: "newGame" }

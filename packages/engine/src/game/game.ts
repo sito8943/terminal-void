@@ -9,13 +9,14 @@ export function createGame({ startRoom }: GameData): GameState {
 }
 
 /** Validates the name and replaces any current character with a new one. */
-export function newGame(game: GameData, state: GameState, rawName: string, classKey: string): StepResult {
+export function newGame(game: GameData, state: GameState, rawName: string, classKey: string, raceKey?: string): StepResult {
   const name = rawName.trim();
   const error = validateName(name);
   if (error) return fail(state, error);
   if (!entryOf(game.classes, classKey)) return fail(state, msg("error.unknownClass", { class: classKey }, "error"));
+  if (raceKey !== undefined && !entryOf(game.races ?? {}, raceKey)) return fail(state, msg("error.unknownRace", { race: raceKey }, "error"));
 
-  const character = createCharacter(game, name, classKey);
+  const character = createCharacter(game, name, classKey, raceKey);
   return {
     state: { ...state, character, phase: { kind: "explore" }, room: game.startRoom, respawn: game.startRoom, searched: [] },
     messages: [

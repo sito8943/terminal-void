@@ -2,6 +2,8 @@
 export const SCREENS = {
   title: "title",
   name: "name",
+  /** Only in games with races. */
+  race: "race",
   class: "class",
   confirmNew: "confirmNew",
   menu: "menu",

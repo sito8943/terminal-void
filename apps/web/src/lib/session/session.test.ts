@@ -13,10 +13,29 @@ const type = (session: Session, ...inputs: string[]): Turn =>
 
 describe("session", () => {
   it("creates a hero from typed text and asks to save", () => {
-    const turn = type(createSession(createGame()), "new", "Ada", "warrior");
-    expect(turn.session).toMatchObject({ screen: "menu", game: { character: { name: "Ada", stats: { id: "warrior" } } } });
+    const turn = type(createSession(createGame()), "new", "Ada", "dwarf", "warrior");
+    expect(turn.session).toMatchObject({ screen: "menu", game: { character: { name: "Ada", race: "dwarf", hp: 13, stats: { id: "warrior" } } } });
     expect(turn.save).toBe(true);
     expect(turn.entries[0]).toMatchObject({ type: "echo" });
+  });
+
+  it("asks for the race, says what it adds, and the classes already count it", () => {
+    const race = type(createSession(createGame()), "new", "Ada").session;
+    expect(sessionView(ctx, race).options.map((o) => [o.label, o.detail])).toEqual([
+      ["Human", "No bonus"],
+      ["Dwarf", "+1 HP per level"],
+      ["Elf", "+2 to initiative"],
+      ["Orc", "+1 to weapon attack rolls"],
+    ]);
+    const labels = (name: string) => sessionView(ctx, type(race, name).session).options.map((o) => o.label);
+    expect(labels("human")[0]).toMatch(/Warrior +HP 12 /);
+    expect(labels("dwarf")[0]).toMatch(/Warrior +HP 13 /);
+  });
+
+  it("a hero kept without a race reads as human", () => {
+    const { session } = type(createSession(createGame()), "new", "Ada", "human", "mage");
+    const { race: _, ...character } = session.game.character!;
+    expect(sessionView(ctx, { ...session, screen: "character", game: { ...session.game, character } }).lines).toContain("Race: Human");
   });
 
   it("an unknown command or a bad name changes nothing and says why", () => {
@@ -40,7 +59,7 @@ describe("session", () => {
   });
 
   it("asks before replacing a hero", () => {
-    const { session } = type(createSession(createGame()), "new", "Ada", "mage");
+    const { session } = type(createSession(createGame()), "new", "Ada", "human", "mage");
     const asked = type({ ...session, screen: "title" }, "new");
     expect(asked.session.screen).toBe("confirmNew");
     expect(asked.save).toBe(false);

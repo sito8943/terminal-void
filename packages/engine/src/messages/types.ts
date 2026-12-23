@@ -2,7 +2,7 @@ import type { CheckRoll } from "../checks/types";
 import type { Tone } from "../types";
 
 /** Content that the UI translates by id. */
-export type RefKind = "enemy" | "weapon" | "spell" | "skill" | "item" | "class" | "area" | "scenario" | "room" | "feature";
+export type RefKind = "enemy" | "weapon" | "spell" | "skill" | "item" | "class" | "race" | "area" | "scenario" | "room" | "feature";
 
 export interface Ref {
   ref: RefKind;
@@ -67,6 +67,7 @@ export interface MessageParams {
   "error.inBattle": None;
   "error.notInBattle": None;
   "error.unknownClass": { class: string };
+  "error.unknownRace": { race: string };
   "error.nameEmpty": None;
   "error.nameShort": { min: number };
   "error.nameLetters": None;

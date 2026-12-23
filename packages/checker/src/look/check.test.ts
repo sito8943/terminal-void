@@ -52,6 +52,12 @@ describe("checkLook", () => {
     ]);
   });
 
+  it("asks for the names of the races, when there are any", () => {
+    const data = { races: { elf: { id: "elf" } }, defaultRace: "elf" };
+    expect(check({}, data).map((p) => p.where)).toEqual(["texts.en.content.races.elf"]);
+    expect(check({ "texts.en.content.races": { elf: "Elf" } }, data)).toEqual([]);
+  });
+
   it("never throws", () => {
     for (const value of [undefined, null, 7, "x", []]) {
       for (const key of Object.keys(look())) expect(() => check({ [key]: value })).not.toThrow();

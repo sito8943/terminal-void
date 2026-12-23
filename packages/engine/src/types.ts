@@ -18,6 +18,25 @@ export interface ClassStats {
   attackBonus?: number;
   /** Has MP. */
   caster?: boolean;
+  /** Added to max HP for every level. */
+  hpPerLevel?: number;
+  /** Added to a caster's max MP for every level. */
+  mpPerLevel?: number;
+}
+
+/** What a race adds to the class of the hero. `id` names it. A game may have no races. */
+export interface RaceStats {
+  id: string;
+  /** Max HP for every level. */
+  hpPerLevel?: number;
+  /** Max MP for every level, only for casters. */
+  mpPerLevel?: number;
+  /** Added to the initiative roll. */
+  initiative?: number;
+  /** Added to AC. */
+  armor?: number;
+  /** Added to weapon attack rolls (not to damage). */
+  attackBonus?: number;
 }
 
 /** Abilities enemies roll saves with. */
@@ -189,6 +208,9 @@ export interface Item {
 export interface Character {
   /** Player-chosen name (never translated). */
   name: string;
+  /** Missing in games without races. */
+  race?: string;
+  /** The class's, with what the race adds. */
   stats: ClassStats;
   /** The equipped one. */
   weapon: Weapon;

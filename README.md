@@ -38,7 +38,7 @@ The game is kept after every command, apart from the one in the browser.
 ```bash
 pnpm play                            # go on with the kept game
 pnpm play --new --lang es            # start again, in Spanish
-pnpm play --new --seed 7 new Ada mage   # type several commands at once and finish (good for scripts and AI agents)
+pnpm play --new --seed 7 new Ada human mage   # type several commands at once and finish (good for scripts and AI agents)
 pnpm play --file other.json          # keep another game somewhere else
 ```
 
@@ -67,6 +67,7 @@ Only material from the SRD 5.2.1 is used (see Credits). Its rules are also the r
 | Attacks | d20 + bonus against AC, critical hits, spell saves | No distances: an area spell reaches everyone, or the first two |
 | Monsters | HP, AC, attacks, saves and XP of Goblin, Goblin Minion, Kobold, Wolf, Skeleton, Ghoul, Ogre, Troll and Wight | Slime and Orc; gold; which groups appear; some special rules are left out |
 | Heroes | HP, proficiency and ability bonuses of the Fighter, Ranger, Rogue and Wizard | Armor by level, one main ability for everything |
+| Races | Dwarf: +1 HP per level (Dwarven Toughness) | Elf and orc bonuses; the rest of what races do in D&D is left out |
 | Skills | Second Wind, Action Surge, Improved Critical, Extra Attack, Hunter's Mark, Colossus Slayer, Multiattack Defense, Sneak Attack, Steady Aim, Uncanny Dodge, Reliable Talent | Hide as a bonus action from level 1; Hunter's Mark costs nothing |
 | Spells | Fire Bolt, Magic Missile, Shield, Sleep, Burning Hands, Scorching Ray, Vampiric Touch, Fireball, Blight, Cone of Cold | MP instead of spell slots; Sleep simplified; a dart or ray whose target has fallen goes to the next enemy |
 | Weapons | Damage dice, +1 to +3 bonuses, each class only uses the ones it is trained with, names of the legendary ones (Vorpal Sword, Oathbow, Dagger of Venom, Staff of the Magi) | Twin Daggers, Shadow Blade, the special staffs, and the legendary numbers |

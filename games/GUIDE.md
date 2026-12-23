@@ -40,7 +40,7 @@ missing, so you can follow its list. In the code, TypeScript also marks a missin
 |---|---|---|
 | 1 | Rooms: areas, scenarios, exits, the start room | `world.ts`, then their names in `look/texts/en/content.ts` |
 | 2 | Enemies: numbers, groups per area, the boss | `constants.ts` (`ENEMIES`, `TITLES`), `world.ts` |
-| 3 | Classes and their weapons, the shop | `constants.ts` |
+| 3 | Classes and their weapons, the shop, and [races](README.md#races) if you want them | `constants.ts` |
 | 4 | Skills, spells, potions, checks, room features | `constants.ts` ([the building blocks](README.md)) |
 | 5 | Story, words and credits | `look/texts/en/story.ts`, `words.ts`, `look/credits.ts` |
 | 6 | Pictures, colors, sounds, icon | `look/pictures.ts`, `look/assets/`, `look/app.ts`, `look/sounds.ts`, `look/elements.ts`, `public/` |
@@ -75,6 +75,7 @@ Only Terminal Void is built into `apps/web/dist`, which is what `firebase.json` 
 | `rooms.cellar: No way leads here from "old_quay".` | Add an exit to it, and one back |
 | `areas.bell_trench.groups: Nobody can show up for a hero of level 5.` | Add a group, or widen `minLevel` / `maxLevel` |
 | `starterWeapons.diver: The class "diver" has no starter weapon.` | Add it to `starterWeapons` |
+| `defaultRace: This needs the id of a race.` | Say which race older heroes get, or remove `races` |
 | `skills.x.effects: The player uses it, but it has no block to use.` | Add a block, or set `cost: "passive"` |
 | `rules.xpTable: It has 5 levels and maxLevel is 6.` | Add a number to `xpTable` and `mpTable` |
 | `texts.en.content.enemies.reef_crab: This text is missing.` | Add the name in `content.ts` |

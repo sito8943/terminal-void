@@ -11,6 +11,7 @@ export const messages: GenericMessageTexts = {
   "error.inBattle": () => "¡No puedes hacer eso en mitad de un combate!",
   "error.notInBattle": () => "Aquí no hay nada contra lo que luchar.",
   "error.unknownClass": ({ class: cls }) => `Clase desconocida: ${cls}`,
+  "error.unknownRace": ({ race }) => `Raza desconocida: ${race}`,
   "error.nameEmpty": () => "Tu personaje necesita un nombre. ¡Venga, no seas tímido!",
   "error.nameShort": ({ min }) => `¡Muy corto! El nombre necesita al menos ${min} letras.`,
   "error.nameLetters": () => "El nombre solo puede tener letras y espacios. ¡Nada de símbolos raros!",

@@ -1,13 +1,16 @@
 import { validateName, type Action } from "@terminal-void/engine";
 import { BATTLE_ROOT, buildView, matchCommand, type Effect, type Option, type ScreenView } from "../../views";
 import { step } from "../engine";
+import { GAME } from "../game";
 import { SCREENS } from "../screens";
 import type { Session, SessionContext, Turn } from "./types";
 import { echo, engineLine, feedbackLine } from "./utils";
 
+const HAS_RACES = Object.keys(GAME.races ?? {}).length > 0;
+
 /** The screen the player sees now. */
 export const sessionView = ({ t, dice, preferences }: Pick<SessionContext, "t" | "dice" | "preferences">, s: Session): ScreenView =>
-  buildView(t, s.game, s.screen, dice, s.battleMenu, preferences);
+  buildView(t, s.game, s.screen, dice, s.battleMenu, preferences, s.draftRace);
 
 /** Runs an option (tapped button or matched command). */
 export function chooseOption(ctx: SessionContext, session: Session, option: Option): Turn {
@@ -31,7 +34,7 @@ function submitName(session: Session, text: string): Turn {
   const name = text.trim();
   const error = validateName(name);
   if (error) return { ...stay(session), entries: [echo(name), engineLine(error)] };
-  return { ...stay({ ...session, draftName: name, screen: SCREENS.class }), entries: [echo(name)] };
+  return { ...stay({ ...session, draftName: name, draftRace: undefined, screen: HAS_RACES ? SCREENS.race : SCREENS.class }), entries: [echo(name)] };
 }
 
 function runEffect(ctx: SessionContext, session: Session, effect: Effect): Turn {
@@ -50,8 +53,10 @@ function runEffect(ctx: SessionContext, session: Session, effect: Effect): Turn 
       return stay({ ...session, screen: game.character ? SCREENS.menu : SCREENS.name });
     case "newGame":
       return stay({ ...session, screen: game.character ? SCREENS.confirmNew : SCREENS.name });
+    case "pickRace":
+      return stay({ ...session, draftRace: effect.raceKey, screen: SCREENS.class });
     case "create": {
-      const turn = dispatch(ctx, session, { type: "newGame", name: session.draftName, classKey: effect.classKey });
+      const turn = dispatch(ctx, session, { type: "newGame", name: session.draftName, classKey: effect.classKey, raceKey: session.draftRace });
       if (!turn.session.game.character || turn.session.game === game) return turn;
       return { ...turn, session: { ...turn.session, screen: SCREENS.menu }, save: true };
     }
