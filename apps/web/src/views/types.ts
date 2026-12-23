@@ -22,7 +22,7 @@ export type Effect =
   | { kind: "continue" }
   | { kind: "newGame" }
   | { kind: "save" }
-  | { kind: "setting"; change: SettingChange };
+  | { kind: "setting"; change: SettingChange; then?: Screen };
 
 export interface Option {
   label: string;
@@ -54,6 +54,8 @@ export interface ScreenView {
   shortcuts?: Option[];
   /** The highlight stays where it is while this is the same, even if the options change their text. */
   cursorKey?: string;
+  /** Long lists to look things up: shown at once, not typed. */
+  instant?: boolean;
   /** Who the hero is facing, fallen ones included. The web draws them; the terminal version writes them (`foeLine`). */
   foes?: readonly Foe[];
   /** When set, free text is the answer (e.g. the character name). */

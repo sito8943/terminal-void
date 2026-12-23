@@ -47,7 +47,7 @@ export function TerminalLayout() {
     () => (typewriter.done ? view.lines.map((text, i) => ({ id: screenSeq * 1000 + i, ...parseMarked(text) })) : []),
     [typewriter.done, screenSeq], // screenSeq already tracks the content of view.lines
   );
-  const panelTyper = useTypewriter(panelLines, TEXT_SPEEDS[settings.textSpeed]);
+  const panelTyper = useTypewriter(panelLines, view.instant ? 0 : TEXT_SPEEDS[settings.textSpeed]);
   useTypingSound(typewriter.done ? panelTyper : typewriter);
   useVolumeSample();
   const allDone = typewriter.done && panelTyper.done;

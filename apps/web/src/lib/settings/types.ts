@@ -16,12 +16,16 @@ export type DiceVisibility = Record<DiceCategory, boolean>;
 
 export type TextSpeed = "slow" | "normal" | "fast" | "instant";
 
+/** Which fights the log screen shows. */
+export type BattleLog = "all" | "last";
+
 /** What the browser remembers. The sound provider remembers its own part (on or off, and volumes). */
 export interface Settings {
   dice: DiceVisibility;
   /** Null: the browser's language. */
   lang: LangCode | null;
   textSpeed: TextSpeed;
+  battleLog: BattleLog;
   /** Shake, flashes and the dark screen. */
   effects: boolean;
 }
@@ -42,6 +46,7 @@ export interface Preferences extends Settings {
 export type SettingChange =
   | { key: "lang"; value: LangCode }
   | { key: "textSpeed"; value: TextSpeed }
+  | { key: "battleLog"; value: BattleLog }
   | { key: "effects"; value: boolean }
   | { key: "dice"; value: DiceVisibility }
   | { key: "sound"; value: boolean }

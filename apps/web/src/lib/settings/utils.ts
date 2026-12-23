@@ -1,5 +1,5 @@
 import { LOCALES, type LangCode } from "../../lang";
-import { DEFAULT_SETTINGS, DICE_CATEGORIES, TEXT_SPEEDS } from "./constants";
+import { BATTLE_LOGS, DEFAULT_SETTINGS, DICE_CATEGORIES, TEXT_SPEEDS } from "./constants";
 import type { DiceVisibility, Settings, TextSpeed } from "./types";
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
@@ -27,6 +27,7 @@ export function parseSettings(text: string | null | undefined): Settings {
     dice,
     lang: isKeyOf<LangCode>(LOCALES, stored.lang) ? stored.lang : DEFAULT_SETTINGS.lang,
     textSpeed: isKeyOf<TextSpeed>(TEXT_SPEEDS, stored.textSpeed) ? stored.textSpeed : DEFAULT_SETTINGS.textSpeed,
+    battleLog: BATTLE_LOGS.find((value) => value === stored.battleLog) ?? DEFAULT_SETTINGS.battleLog,
     effects: typeof stored.effects === "boolean" ? stored.effects : DEFAULT_SETTINGS.effects,
   };
 }

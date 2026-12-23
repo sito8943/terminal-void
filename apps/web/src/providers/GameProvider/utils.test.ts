@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { echo } from "../../lib/session";
 import { HISTORY_LIMIT } from "./constants";
-import { appendHistory, loadFeedback } from "./utils";
+import { SCREENS } from "../../lib/screens";
+import { appendHistory, firstScreen, loadFeedback } from "./utils";
 
 describe("appendHistory", () => {
   it("gives increasing ids that survive trimming", () => {
@@ -20,4 +21,10 @@ describe("loadFeedback", () => {
       { type: "feedback", key: "corruptSave", params: { backedUp: true }, tone: "error" },
     ]);
   });
+});
+
+it("asks for the text speed only to new players whose text is typed", () => {
+  expect(firstScreen(true, { reducedMotion: false })).toBe(SCREENS.textSpeed);
+  expect(firstScreen(true, { reducedMotion: true })).toBe(SCREENS.title);
+  expect(firstScreen(false, { reducedMotion: false })).toBe(SCREENS.title);
 });

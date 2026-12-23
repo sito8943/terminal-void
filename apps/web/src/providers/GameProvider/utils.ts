@@ -1,9 +1,15 @@
 import type { LoadResult } from "../../lib/managers";
 import { feedbackLine, type HistoryEntry } from "../../lib/session";
+import { SCREENS, type Screen } from "../../lib/screens";
+import type { Preferences } from "../../lib/settings";
 import { HISTORY_LIMIT } from "./constants";
 import type { HistoryLine } from "./types";
 
 export const randomSeed = (): number => crypto.getRandomValues(new Uint32Array(1))[0] ?? 1;
+
+/** New players choose the text speed first. Not when the device asks for less motion: there the text always comes at once. */
+export const firstScreen = (newPlayer: boolean, { reducedMotion }: Pick<Preferences, "reducedMotion">): Screen =>
+  newPlayer && !reducedMotion ? SCREENS.textSpeed : SCREENS.title;
 
 /** First history lines after trying to load the save. */
 export function loadFeedback(loaded: LoadResult): HistoryEntry[] {

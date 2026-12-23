@@ -58,7 +58,7 @@ function runEffect(ctx: SessionContext, session: Session, effect: Effect): Turn 
     case "save":
       return { ...stay(session), save: true };
     case "setting":
-      return { ...stay(session), setting: effect.change };
+      return { ...stay(effect.then ? { ...session, screen: effect.then } : session), setting: effect.change };
   }
 }
 

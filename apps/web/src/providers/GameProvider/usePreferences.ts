@@ -5,8 +5,8 @@ import { useSettings } from "../SettingsProvider";
 import { useSound, volumeOf } from "../SoundProvider";
 
 /** What the settings screen shows and changes, wherever each part is kept. */
-export function usePreferences(): { preferences: Preferences; change: (change: SettingChange) => void } {
-  const { settings, update } = useSettings();
+export function usePreferences(): { preferences: Preferences; isNew: boolean; change: (change: SettingChange) => void } {
+  const { settings, isNew, update } = useSettings();
   const { lang } = useLocale();
   const { soundEnabled, setSoundEnabled, channels, setChannelVolume } = useSound();
 
@@ -29,6 +29,7 @@ export function usePreferences(): { preferences: Preferences; change: (change: S
       volume: { sfx: volumeOf(channels, "sfx"), ui: volumeOf(channels, "ui") },
       reducedMotion: prefersReducedMotion(),
     },
+    isNew,
     change,
   };
 }
