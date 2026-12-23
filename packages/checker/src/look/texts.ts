@@ -55,6 +55,25 @@ function language(game: Obj, lang: string, texts: Obj): Problem[] {
   ];
 }
 
+const places = (path: string[], wanted: Field | Record<string, Field>): string[][] =>
+  typeof wanted === "string" ? [path] : Object.keys(wanted).map((name) => [...path, name]);
+
+/** Where each name and line of what is in the game's data goes, in the texts of a language. */
+export function wantedTexts(data: unknown): string[][] {
+  const game = obj(data);
+  return [
+    ...Object.entries(CONTENT).flatMap(([table, wanted]) => idsOf(game[table]).flatMap((id) => places(["content", table, id], wanted))),
+    ...rowsOf(game.features).flatMap(([id, feature]) =>
+      list(feature.rewards).flatMap((reward) => {
+        const kind = str(obj(reward).do) ?? "";
+        const wanted = REWARD_WORDS[kind];
+        return wanted ? places(["content", "features", id, kind], wanted) : [];
+      }),
+    ),
+    ...rowsOf(game.enemies).filter(([, enemy]) => enemy.summons !== undefined).map(([id]) => ["content", "summons", id]),
+  ];
+}
+
 /** Every language offered has every name and line, and the default one is among them. */
 export function texts({ game, look }: Subject): Problem[] {
   const all = obj(look.texts);

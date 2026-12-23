@@ -1,14 +1,15 @@
 // The studio of one game: reads it again after each change, and can start it.
 import { watch } from "node:fs";
 import { basename, sep } from "node:path";
+import { applyEdit } from "./edits.mjs";
 import { createStudioServer } from "./server.mjs";
-import { snapshotOf } from "./snapshot.mjs";
+import { editingOf, snapshotOf } from "./snapshot.mjs";
 
 const SETTLE_MS = 200;
 /** What a game is made of. */
 const PARTS = ["look.json", "data", "texts", "pictures", "public"];
 
-export async function startStudio(game, { inspectGame, loaderServer, startDevServer }, { port }) {
+export async function startStudio(game, { inspectGame, loaderServer, readForEditing, startDevServer }, { port }) {
   let kept = null;
   let playing = null;
 
@@ -16,7 +17,8 @@ export async function startStudio(game, { inspectGame, loaderServer, startDevSer
   const read = async () => {
     const vite = await loaderServer(game, { logLevel: "silent" });
     try {
-      return snapshotOf(await inspectGame(vite, game), basename(game.dir));
+      const found = await inspectGame(vite, game);
+      return { ...snapshotOf(found, basename(game.dir)), editing: editingOf(await readForEditing(vite, game, found.data)) };
     } finally {
       await vite.close();
     }
@@ -24,6 +26,7 @@ export async function startStudio(game, { inspectGame, loaderServer, startDevSer
   const server = await createStudioServer({
     port,
     snapshot: () => (kept ??= read()),
+    edit: (change) => applyEdit(game.dir, change),
     openGame: async () => {
       // Next to the studio, or the next free one: the usual port may be taken by another game.
       playing ??= startDevServer({ port: port + 1, strictPort: false }).catch((error) => {

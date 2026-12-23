@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { game, look } from "../test/helpers";
 import { checkLook } from "./check";
 import { checkFiles } from "./files";
+import { wantedTexts } from "./texts";
 
 const check = (changes: Record<string, unknown>, data: Record<string, unknown> = {}) => checkLook(game(data), look(changes));
 
@@ -107,4 +108,15 @@ describe("checkFiles", () => {
     expect(checkFiles(withFont, (file) => file === "icon.svg").map((p) => p.where)).toEqual(["look.font.file"]);
     expect(checkFiles(look(), () => false).map((p) => p.where)).toEqual(["look.icons.page.src", "look.icons.app[0].src"]);
   });
+});
+
+it("lists every text the data needs, and the look of the tests has them", () => {
+  const paths = wantedTexts(game()).map((path) => path.join("."));
+  expect(paths).toContain("content.enemies.rat");
+  expect(new Set(paths).size).toBe(paths.length);
+  const missing = check({ "texts.en.content": {} });
+  // Without any text, the checker complains about the same things.
+  const found = missing.map(({ where }) => where.replace("texts.en.", "")).filter((where) => where.startsWith("content."));
+  expect(found.filter((where) => !paths.some((path) => path === where || path.startsWith(`${where}.`)))).toEqual([]);
+  expect(paths.filter((path) => !found.some((where) => path === where || path.startsWith(`${where}.`)))).toEqual([]);
 });

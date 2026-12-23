@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { gameFrom, lookFrom, wrongBlanks } from ".";
+import { blanksAt, gameFrom, lookFrom, wrongBlanks } from ".";
 import { parseDice } from "./game";
 import { textsFrom } from "./texts";
 
@@ -72,4 +72,11 @@ it("never throws, whatever the files hold", () => {
     expect(() => lookFrom(value, { en: value }, { areas: {}, enemies: {}, races: {} })).not.toThrow();
     expect(() => wrongBlanks(value)).not.toThrow();
   }
+});
+
+it("says which blanks a place has", () => {
+  expect(blanksAt(["story", "boss.appears"])).toEqual(["enemy"]);
+  expect(blanksAt(["content", "spells", "any", "description"])).toEqual(["dice"]);
+  expect(blanksAt(["words", "ui", "update", "steps"])).toEqual(["hero"]);
+  expect(blanksAt(["content", "rooms", "any", "name"])).toEqual([]);
 });

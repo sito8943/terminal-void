@@ -1,14 +1,20 @@
 import { request } from "node:http";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { EditError } from "./edits.mjs";
 import { createStudioServer, isLocal } from "./server.mjs";
 
 let studio;
+const edits = [];
+const edit = (change) => {
+  if (change.was === "old") throw new EditError(409, "Changed", { now: "new" });
+  edits.push(change);
+};
 beforeAll(async () => {
-  studio = await createStudioServer({ port: 0, snapshot: async () => ({ name: "Glass Hill" }), openGame: async () => "http://localhost:1/" });
+  studio = await createStudioServer({ port: 0, snapshot: async () => ({ name: "Glass Hill" }), openGame: async () => "http://localhost:1/", edit });
 });
 afterAll(() => studio.close());
 
-const ask = (path, { method = "GET", headers = {} } = {}) =>
+const ask = (path, { method = "GET", headers = {}, body: sent } = {}) =>
   new Promise((done, fail) => {
     request(new URL(path, studio.url), { method, headers }, (response) => {
       let body = "";
@@ -16,7 +22,7 @@ const ask = (path, { method = "GET", headers = {} } = {}) =>
       response.on("end", () => done({ status: response.statusCode, body }));
     })
       .on("error", fail)
-      .end();
+      .end(sent);
   });
 
 describe("the studio's server", () => {
@@ -30,13 +36,32 @@ describe("the studio's server", () => {
     expect(JSON.parse((await ask("/api/play", { method: "POST" })).body)).toEqual({ url: "http://localhost:1/" });
   });
 
-  it("serves nothing else and changes nothing", async () => {
+  it("passes on the changes, and says why one is not done", async () => {
+    expect((await ask("/api/edit", { method: "PUT", body: '{"value":"é"}' })).status).toBe(200);
+    expect(edits).toEqual([{ value: "é" }]);
+    const refused = await ask("/api/edit", { method: "PUT", body: '{"was":"old"}' });
+    expect([refused.status, JSON.parse(refused.body)]).toEqual([409, { error: "Changed", now: "new" }]);
+    expect((await ask("/api/edit", { method: "PUT", body: "{" })).status).toBe(400);
+  });
+
+  it("serves nothing else", async () => {
     expect((await ask("/../server.mjs")).status).toBe(404);
     expect((await ask("/api/project", { method: "PUT" })).status).toBe(405);
   });
 
+  it("serves every script the page asks for", async () => {
+    const found = ["/studio.js"];
+    for (const path of found) {
+      const { status, body } = await ask(path);
+      expect(status, path).toBe(200);
+      for (const [, file] of body.matchAll(/from "\.(\/[a-z]+\.js)"/g)) if (!found.includes(file)) found.push(file);
+    }
+    expect(found.length).toBeGreaterThan(1);
+  });
+
   it("refuses other sites", async () => {
     expect((await ask("/api/project", { headers: { host: "evil.example" } })).status).toBe(403);
+    expect((await ask("/api/edit", { method: "PUT", headers: { origin: "https://evil.example" }, body: "{}" })).status).toBe(403);
     expect((await ask("/api/play", { method: "POST", headers: { origin: "https://evil.example" } })).status).toBe(403);
   });
 });
