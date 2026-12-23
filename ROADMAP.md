@@ -43,7 +43,7 @@ Last update: 2026-12-23.
 | E1 | Engine: the game is a pack of data, in its own folder | ✅ Done |
 | E2 | Engine: skills, spells, items, room features and bosses made of building blocks | ✅ Done |
 | E3 | Engine: name, texts, colors, pictures and sounds come from the pack | ✅ Done |
-| E4 | Engine: a tiny second game as proof, a pack checker and a guide | Next |
+| E4 | Engine: a tiny second game as proof, a pack checker and a guide | ✅ Done |
 | 8 | Remove classes: pick a skill on each level up | Later |
 | 9 | Online: meet other players in the same place | Later |
 | 10 | Android app (the PWA from 6.3 can already be installed) | Later |
@@ -301,11 +301,22 @@ features and summoning are building blocks, listed in [games/README.md](games/RE
   `spareWeapons` the rest of the bag; `sellPrice` is null for weapons the shop doesn't want. New starter weapons need a value in `STARTER_WEAPON_VALUES`.
 - Every roll travels in its message with its thresholds, so the UI can explain it or hide it.
 
+**Games and the checker (E4)**
+
+- The app imports `#game` and `#game/look`. `apps/web/package.json` points them at Terminal Void, so nothing needs to be set.
+  `GAME=<folder>` adds a Vite alias (`apps/web/game-choice`, used by Vite, `play` and `check-game`). Other games build into
+  `apps/web/dist-<folder>`. The tests always run with Terminal Void.
+- A kept terminal game says whose it is. The ones from before count as Terminal Void's.
+- `packages/checker`: `checkGame`, `checkLook` and `checkFiles` are pure and never throw. `pnpm check-game` runs them.
+- The Drowned Bell (`games/drowned-bell`): 2 classes, 6 rooms, 5 enemies, 5 levels, English only, system font, SVG pictures.
+  Against its boss, a hero with full HP wins about 70–90% at level 4 and 87–99% at level 5 (simulated).
+
 **Saves**
+
 
 - Version 5: character, room, respawn room, used-up rooms (`searched`), spare weapons and log. Versions 1–4 and the Python save
   are converted: they keep level, gold, weapons and the share of XP to the next level, get full HP and MP, and lose the log.
-  Whoever beat the Lich counts as having beaten the Wight.
+  Whoever beat the Lich counts as having beaten the Wight (`renamedEnemies` of the game).
 - Loading always lands outside battle. Known weapons load with their current numbers.
 
 **Web**

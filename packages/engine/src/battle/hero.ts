@@ -7,7 +7,7 @@ import { lookup, type GameData } from "../game-data";
 import { msg, nameOf, ref } from "../messages";
 import type { Rng } from "../rng";
 import type { EffectOf, KnownEffect } from "../skills/types";
-import { attacksPerAction, critRoll, effectDice, knownEffects } from "../skills/utils";
+import { attacksPerAction, critRoll, effectDice, knownEffects, wasted } from "../skills/utils";
 import { isImmune, spellDice } from "../spells/utils";
 import { attackBonus, damageBonus, spellAttack, spellDc } from "../stats";
 import type { DamageCondition, Message, SkillEffect, Status } from "../types";
@@ -123,7 +123,9 @@ export function heroSkill(game: GameData, before: Turn, key: string, index: numb
   const used = { ...before.effects.used, [key]: (before.effects.used[key] ?? 0) + 1 };
   const { cost, effects } = lookup(game, "skills", key);
   const paid = spend(withEffects(before, { used }), cost === "bonus" ? { bonus: false } : {});
-  return effects.reduce((turn, effect) => useEffect(game, turn, key, effect, index, rng), paid);
+  // A block that would do nothing now (healing at full HP) stays out; skillError refuses the skill if they all would.
+  const useful = effects.filter((effect) => !wasted(game, before.character, before, effect));
+  return useful.reduce((turn, effect) => useEffect(game, turn, key, effect, index, rng), paid);
 }
 
 /** Damage of a spell to the enemy at `index`, once it is rolled: fire stops regeneration and drains heal the hero. */

@@ -6,7 +6,7 @@ import { flat } from "../dice";
 import { entryOf, type GameData } from "../game-data";
 import { maxHp, maxMp, xpToNextLevel } from "../stats";
 import type { Character, ClassStats, Dice, Item, Message, Weapon } from "../types";
-import { ADDED_PARAMS, OLD_XP_PER_LEVEL, RENAMED_ENEMIES, TONES } from "./constants";
+import { ADDED_PARAMS, OLD_XP_PER_LEVEL, TONES } from "./constants";
 import type { Obj } from "./types";
 
 export const isObject = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -22,7 +22,8 @@ const idOf = (v: Obj): string | null => (isStr(v.id) ? v.id : isStr(v.name) ? to
 /** The class's current stats, so older saves get balance changes too. Null for unknown classes. */
 export function parseStats(game: GameData, v: unknown): ClassStats | null {
   const id = isObject(v) ? idOf(v) : null;
-  const stats = entryOf(game.classes, id ? toId(id) : "");
+  // As it is first: a game's own ids may have capitals. Old saves have the name ("Warrior").
+  const stats = id ? (entryOf(game.classes, id) ?? entryOf(game.classes, toId(id))) : undefined;
   return stats ? { ...stats } : null;
 }
 
@@ -62,11 +63,12 @@ export function parseItem(game: GameData, v: unknown): Item | null {
   return { id, type: "potion", effect: { ...(hp && { hp }), ...(mp && { mp }) } };
 }
 
-/** Known enemies become ids (and the old boss, the current one); unknown names (e.g. D&D API monsters) are kept as-is. */
+/** Known enemies become ids (and replaced ones, the current one); unknown names (e.g. D&D API monsters) are kept as-is. */
 const enemyRef = (game: GameData, name: string): string => {
+  if (entryOf(game.enemies, name)) return name;
   const id = toId(name);
   if (entryOf(game.enemies, id)) return id;
-  const renamed = RENAMED_ENEMIES[id];
+  const renamed = entryOf(game.renamedEnemies ?? {}, id);
   return renamed && entryOf(game.enemies, renamed) ? renamed : name;
 };
 

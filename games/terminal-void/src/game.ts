@@ -2,7 +2,7 @@
 
 import type { GameData } from "@terminal-void/engine";
 import {
-  CHECKS, CLASSES, ENEMIES, FEATURES, ITEMS, LEGENDARY_WEAPONS, POTION_ITEM, SHOP_ITEMS, SHOP_WEAPONS, SKILLS, SPELLS,
+  CHECKS, CLASSES, ENEMIES, FEATURES, ITEMS, LEGENDARY_WEAPONS, POTION_ITEM, RENAMED_ENEMIES, SHOP_ITEMS, SHOP_WEAPONS, SKILLS, SPELLS,
   STARTER_POTIONS, STARTER_WEAPON_VALUES, STARTER_WEAPONS, TITLES, WEAPONS,
 } from "./constants";
 import { RULES } from "./rules";
@@ -30,4 +30,8 @@ export const TERMINAL_VOID: GameData = {
   potionItem: POTION_ITEM,
   starterPotions: STARTER_POTIONS,
   rules: RULES,
+  renamedEnemies: RENAMED_ENEMIES,
 };
+
+/** The name the app loads any game's data by. */
+export const GAME = TERMINAL_VOID;

@@ -30,6 +30,13 @@ describe("the page of a game", () => {
     expect(html).not.toContain("game-head");
   });
 
+  it("uses the system's monospace font when the game has none", () => {
+    const plain = fillHtml("<!-- game-head -->", { ...OTHER, font: undefined });
+    expect(plain).not.toContain("preload");
+    expect(plain).not.toContain("@font-face");
+    expect(plain).toContain('--color-dice:#009;--font-mono:ui-monospace, "SF Mono", Menlo, Consolas, monospace}');
+  });
+
   it("fails without the place to put it", () => {
     expect(() => fillHtml("<head></head>", OTHER)).toThrow("game-head");
   });

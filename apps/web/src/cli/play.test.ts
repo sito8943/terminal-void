@@ -3,7 +3,7 @@ import { LOCALES } from "../lang";
 import { sessionView } from "../lib/session";
 import { DEFAULT_SETTINGS } from "../lib/settings";
 import { newPlay, play } from "./play";
-import { parsePlay } from "./utils";
+import { otherGame, parsePlay } from "./utils";
 
 const START = ["new", "Ada", "warrior"];
 const WALK = ["walk", "1", "1", "1", "1", "1"];
@@ -39,5 +39,13 @@ describe("terminal play", () => {
 
   it("rejects files that aren't a game", () => {
     for (const text of ["", "{", "null", "{}", '{"seed":1}']) expect(parsePlay(text)).toBeNull();
+  });
+
+  it("knows whose a kept game is; the ones from before games were marked are the first one's", () => {
+    const state = newPlay(1, "en");
+    expect(otherGame(state)).toBeNull();
+    expect(otherGame(state, "some-other")).toBe("terminal-void");
+    expect(otherGame({ ...state, game: undefined })).toBeNull();
+    expect(otherGame({ ...state, game: undefined }, "some-other")).toBe("terminal-void");
   });
 });

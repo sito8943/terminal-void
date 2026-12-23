@@ -90,6 +90,14 @@ describe("a made-up game", () => {
     expect(createEngine(TERMINAL_VOID).deserialize(text)).toBeNull();
   });
 
+  it("loads saves of ids written its own way, and renames only its own replaced enemies", () => {
+    const game: GameData = { ...TINY, classes: { oldWitch: { ...TINY.classes.witch!, id: "oldWitch" } }, renamedEnemies: { mouse: "rat" } };
+    const own = createEngine({ ...game, starterWeapons: { oldWitch: "club" } });
+    const hero = { ...own.createCharacter("Ada", "oldWitch"), defeatedEnemies: ["mouse", "lich"] };
+    const loaded = own.deserialize(publicApi.serialize({ ...own.createGame(), character: hero }));
+    expect(loaded?.character).toMatchObject({ stats: { id: "oldWitch" }, defeatedEnemies: ["lich", "rat"] });
+  });
+
   it("says which table has no such id", () => {
     expect(() => engine.createEnemy("wolf")).toThrow('Unknown id "wolf" in the game\'s "enemies" table');
     expect(() => engine.createEnemy("toString")).toThrow("Unknown id");
@@ -116,6 +124,14 @@ describe("a made-up game's own building blocks", () => {
     expect(r.state.character?.hp).toBe(6);
     expect(keysOf(r)).toEqual(["battle.skill.heal"]);
     expect(keysOf(engine.step(facing(hero("knight"), "tank"), { type: "skill", skill: "grit" }, seq(0)))).toEqual(["inventory.hpFull"]);
+  });
+
+  it("a skill with two blocks runs only the ones that do something", () => {
+    const skills = { breath: { id: "breath", class: "knight", level: 1, target: "self", cost: "bonus", effects: [{ do: "heal", dice: flat(3) }, { do: "aim" }] } } as const;
+    const own = createEngine({ ...TINY, skills });
+    const use = { type: "skill", skill: "breath" } as const;
+    expect(keysOf(own.step(facing(hero("knight"), "tank"), use, never))).toEqual(["battle.skill.aim"]);
+    expect(keysOf(own.step(facing(hero("knight", { hp: 1 }), "tank"), use, seq(0)))).toEqual(["battle.skill.heal", "battle.skill.aim"]);
   });
 
   it("three attacks per action, extra damage once per turn on a wounded enemy, and a reaction that softens the hit", () => {

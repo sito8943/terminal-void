@@ -132,7 +132,8 @@ export interface AppLook {
   shortName: string;
   description: string;
   colors: Record<ColorToken, string>;
-  font: GameFont;
+  /** Without it, the system's monospace font. */
+  font?: GameFont;
   icons: GameIcons;
 }
 

@@ -1,6 +1,7 @@
 import type { Locale } from "../lang";
+import { LOOK } from "../lib/game";
 import { foeLine, type ScreenView } from "../views";
-import { EXIT_COMMANDS } from "./constants";
+import { EXIT_COMMANDS, UNMARKED_GAME } from "./constants";
 import type { PlayState } from "./types";
 
 export const isExit = (command: string): boolean => EXIT_COMMANDS.includes(command.trim().toLowerCase());
@@ -20,4 +21,9 @@ export function parsePlay(text: string): PlayState | null {
   } catch {
     return null;
   }
+}
+
+/** The id of the game a kept game belongs to, if it isn't `current`; else null. */
+export function otherGame({ game = UNMARKED_GAME }: PlayState, current: string = LOOK.id): string | null {
+  return game === current ? null : game;
 }

@@ -1,5 +1,6 @@
 node_modules
 dist
+dist-*
 .play
 *.tsbuildinfo
 .DS_Store

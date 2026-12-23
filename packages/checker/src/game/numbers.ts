@@ -1,0 +1,61 @@
+// Dice, shares and summons that make sense.
+
+import { list, num, obj, rowsOf, type Obj } from "../data";
+import { error } from "../report";
+import type { Problem } from "../types";
+import { blocksOf, rewardsOf } from "./utils";
+import type { Reference } from "./types";
+
+const whole = (v: unknown, from: number): boolean => Number.isInteger(v) && (v as number) >= from;
+
+/** Every place that rolls dice. */
+const diceOf = (game: Obj): { where: string; dice: unknown }[] => [
+  ...rowsOf(game.weapons).map(([k, w]) => ({ where: `weapons.${k}.damage`, dice: w.damage })),
+  ...rowsOf(game.items).flatMap(([k, i]) => Object.entries(obj(i.effect)).map(([what, dice]) => ({ where: `items.${k}.effect.${what}`, dice }))),
+  ...rowsOf(game.enemies).map(([k, e]) => ({ where: `enemies.${k}.attack.damage`, dice: obj(e.attack).damage })),
+  ...rowsOf(game.spells).flatMap(([k, s]) => (s.power === undefined ? [] : [{ where: `spells.${k}.power`, dice: s.power }])),
+  ...rowsOf(game.skills).flatMap(([k, s]) =>
+    blocksOf(s).filter((b) => b.do === "heal" || b.do === "extraDamage").map((b) => ({ where: `skills.${k}.effects`, dice: b.dice })),
+  ),
+  ...rowsOf(game.features).flatMap(([k, f]) => rewardsOf(f).filter((r) => r.do === "loot").map((r) => ({ where: `features.${k}.rewards`, dice: r.gold }))),
+  { where: "rules.treasureDice", dice: obj(game.rules).treasureDice },
+];
+
+/** Dice written as their number of faces. */
+const facesOf = (game: Obj): Reference[] => [
+  ...rowsOf(game.classes).map(([k, c]) => ({ where: `classes.${k}.hitDie`, id: c.hitDie })),
+  ...rowsOf(game.features).flatMap(([k, f]) => [
+    ...(f.hurt === undefined ? [] : [{ where: `features.${k}.hurt.sides`, id: obj(f.hurt).sides }]),
+    ...rewardsOf(f).filter((r) => r.do === "mana").map((r) => ({ where: `features.${k}.rewards`, id: r.sides })),
+  ]),
+  { where: "rules.restManaSides", id: obj(game.rules).restManaSides },
+];
+
+/** Parts of a whole: 0.5 is half. */
+const sharesOf = (game: Obj): Reference[] => {
+  const rules = obj(game.rules);
+  return [
+    ...(["xpShare", "sellShare", "defeatGoldLoss"] as const).map((name) => ({ where: `rules.${name}`, id: rules[name] })),
+    ...rowsOf(game.skills).flatMap(([k, s]) => blocksOf(s).filter((b) => b.do === "softenHit").map((b) => ({ where: `skills.${k}.effects`, id: b.takes }))),
+    ...rowsOf(game.spells).flatMap(([k, s]) => (s.drain === undefined ? [] : [{ where: `spells.${k}.drain`, id: s.drain }])),
+    ...rowsOf(game.features).flatMap(([k, f]) => rewardsOf(f).filter((r) => r.do === "xp").map((r) => ({ where: `features.${k}.rewards`, id: r.share }))),
+    ...rowsOf(game.enemies).flatMap(([k, e]) => (e.summons === undefined ? [] : [{ where: `enemies.${k}.summons.below`, id: obj(e.summons).below }])),
+  ];
+};
+
+export function numbers(game: Obj): Problem[] {
+  const dice = diceOf(game).flatMap(({ where, dice }) => {
+    const { count, sides, bonus } = obj(dice);
+    const fine = whole(count, 0) && whole(sides, (count as number) > 0 ? 1 : 0) && num(bonus) !== undefined;
+    return fine ? [] : [error(where, "These dice can't be rolled. Use dice(count, sides, bonus) with whole numbers: count 0 or more, sides 1 or more.")];
+  });
+  const faces = facesOf(game).flatMap(({ where, id }) => (whole(id, 1) ? [] : [error(where, "A die needs 1 face or more (a whole number).")]));
+  const shares = sharesOf(game).flatMap(({ where, id }) => {
+    const share = num(id);
+    return share !== undefined && share >= 0 && share <= 1 ? [] : [error(where, `This is a share, from 0 to 1 (0.5 is half). It is ${String(id)}.`)];
+  });
+  const summons = rowsOf(game.enemies)
+    .filter(([, e]) => e.summons !== undefined && list(obj(e.summons).enemies).length === 0)
+    .map(([k]) => error(`enemies.${k}.summons.enemies`, `It calls nobody. Add enemy ids, or remove "summons".`));
+  return [...dice, ...faces, ...shares, ...summons];
+}

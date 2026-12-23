@@ -6,5 +6,5 @@
     "types": ["vite/client"],
     "noEmit": true
   },
-  "include": ["src", "pwa", "vite.config.ts"]
+  "include": ["src", "pwa", "game-choice", "vite.config.ts"]
 }

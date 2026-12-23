@@ -1,5 +1,10 @@
 # Games
 
+**To make a new game, follow [the guide](GUIDE.md).** This page is the reference.
+
+The app plays Terminal Void unless `GAME=<folder>` says otherwise: `GAME=drowned-bell pnpm dev` (also `build` and `play`).
+`pnpm check-game [folder]` explains the mistakes in a game's data and look (all games without a name).
+
 Each folder here is one game: plain data that the engine receives as `GameData`. The engine has the rules; a game says what
 exists and combines the building blocks below. A new skill, spell, item or room feature doesn't touch the engine.
 
@@ -72,6 +77,10 @@ chest: { check: "force", retry: true, hurt: { sides: 4 }, rewards: [{ do: "loot"
 
 The game's texts need the words of every feature (`content.features`): TypeScript says which ones are missing.
 
+## Saves of replaced enemies
+
+`renamedEnemies` in `GameData` (old id → new id): saved heroes who beat the old one count the new one.
+
 ## Enemies that call others
 
 `summons`: on its turn, at `below` this share of its HP or less, it calls these enemies, once.
@@ -91,7 +100,7 @@ Everything a player sees or hears that belongs to one game is in its `src/look/`
 
 | File | What goes there |
 |---|---|
-| `src/look/app.ts` | Id, names, description, colors, font, icons. No asset imports: the app builds the page from it |
+| `src/look/app.ts` | Id, names, description, colors, font (optional), icons. No asset imports: the app builds the page from it |
 | `src/look/texts/<lang>/content.ts` | Names and descriptions of everything in the game's data |
 | `src/look/texts/<lang>/story.ts` | Engine messages that tell this game's story |
 | `src/look/texts/<lang>/words.ts` | App texts that name this world |
@@ -108,7 +117,7 @@ export const APP: AppLook = {
   id: "terminal-void", // saves and offline cache: never change it once people play
   name: "Terminal Void", shortName: "Terminal Void", description: "A text RPG inside a dead computer. Works without internet.",
   colors: { bg: "#0b0f0c", fg: "#b6f5c0", dim: "#789c80", accent: "#5dff7a", good: "#5dff7a", bad: "#ff5d6c", warn: "#ffd65d", story: "#8fd3ff", dice: "#c4a7e7" },
-  font: { family: "Departure Mono", file: "fonts/DepartureMono-Regular.woff2" }, // .woff2, inside public/
+  font: { family: "Departure Mono", file: "fonts/DepartureMono-Regular.woff2" }, // optional: .woff2 inside public/. Without it, the system's monospace
   icons: { page: { src: "icons/icon-192.png", type: "image/png" }, app: [{ src: "icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" }] },
 };
 ```

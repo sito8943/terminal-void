@@ -1,6 +1,6 @@
 // The parts of the page that come from the game. Pure text: no files, no Node.
 
-import type { AppLook } from "@terminal-void/look";
+import type { AppLook, GameFont } from "@terminal-void/look";
 import { HEAD_MARK, MANIFEST_FILE, MONO_FALLBACK } from "./constants";
 
 const attribute = (text: string): string =>
@@ -9,21 +9,24 @@ const attribute = (text: string): string =>
 /** Relative, so the build works from any address. */
 const address = (file: string): string => `./${file}`;
 
+// block = never paint the fallback; the font is preloaded.
+const fontFace = ({ family, file }: GameFont): string =>
+  `@font-face{font-family:${JSON.stringify(family)};src:url(${JSON.stringify(address(file))}) format("woff2");font-weight:400;font-style:normal;font-display:block}`;
+
+const fontPreload = ({ file }: GameFont): string =>
+  `<link rel="preload" href="${attribute(address(file))}" as="font" type="font/woff2" crossorigin />`;
+
 /** The game's font and color tokens. Unlayered, so they win over the neutral ones of Tailwind's theme (global.css). */
 export function themeCss({ colors, font }: AppLook): string {
-  const family = JSON.stringify(font.family);
   const tokens = Object.entries(colors).map(([name, value]) => `--color-${name}:${value};`);
-  return [
-    // block = never paint the fallback; the font is preloaded.
-    `@font-face{font-family:${family};src:url(${JSON.stringify(address(font.file))}) format("woff2");font-weight:400;font-style:normal;font-display:block}`,
-    `:root{${tokens.join("")}--font-mono:${family}, ${MONO_FALLBACK}}`,
-  ].join("\n");
+  const mono = font ? `${JSON.stringify(font.family)}, ${MONO_FALLBACK}` : MONO_FALLBACK;
+  return [...(font ? [fontFace(font)] : []), `:root{${tokens.join("")}--font-mono:${mono}}`].join("\n");
 }
 
 export function headHtml(app: AppLook): string {
   const { page } = app.icons;
   return [
-    `<link rel="preload" href="${attribute(address(app.font.file))}" as="font" type="font/woff2" crossorigin />`,
+    ...(app.font ? [fontPreload(app.font)] : []),
     `<meta name="theme-color" content="${attribute(app.colors.bg)}" />`,
     `<meta name="description" content="${attribute(app.description)}" />`,
     `<link rel="manifest" href="${address(MANIFEST_FILE)}" />`,

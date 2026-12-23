@@ -141,6 +141,9 @@ export type EnemyKey = keyof typeof ENEMIES;
 
 export const ENEMY_KEYS = Object.keys(ENEMIES) as EnemyKey[];
 
+/** Enemies that another one replaced: saves where the old one was beaten count the new one. */
+export const RENAMED_ENEMIES = { lich: "wight" } satisfies Record<string, EnemyKey>;
+
 // --- Titles ---
 
 /** Titles on the character sheet, each for defeating one enemy. */

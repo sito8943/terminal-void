@@ -1,0 +1,51 @@
+import type { TableName } from "@terminal-void/engine";
+import type { Obj } from "../data";
+import type { Rule } from "../report";
+import { classes } from "./classes";
+import { levels } from "./levels";
+import { map } from "./map";
+import { moves } from "./moves";
+import { numbers } from "./numbers";
+import { references } from "./references";
+import { tables } from "./tables";
+import { unused } from "./unused";
+
+export const GAME_RULES: readonly Rule<Obj>[] = [
+  { topic: "tables", find: tables },
+  { topic: "references", find: references },
+  { topic: "classes", find: classes },
+  { topic: "skills and spells", find: moves },
+  { topic: "map", find: map },
+  { topic: "level tables", find: levels },
+  { topic: "numbers", find: numbers },
+  { topic: "unused content", find: unused },
+];
+
+/** What a row of each table is, and whether it names itself with an `id`. */
+export const TABLES: Readonly<Record<TableName, { noun: string; row: "object" | "string" | "number"; hasId?: boolean }>> = {
+  weapons: { noun: "weapon", row: "object", hasId: true },
+  classes: { noun: "class", row: "object", hasId: true },
+  starterWeapons: { noun: "starter weapon", row: "string" },
+  legendaryWeapons: { noun: "legendary weapon", row: "string" },
+  spells: { noun: "spell", row: "object", hasId: true },
+  skills: { noun: "skill", row: "object", hasId: true },
+  items: { noun: "item", row: "object", hasId: true },
+  enemies: { noun: "enemy", row: "object" },
+  titles: { noun: "title", row: "string" },
+  shopItems: { noun: "shop price", row: "number" },
+  shopWeapons: { noun: "shop weapon", row: "object" },
+  starterWeaponValues: { noun: "starter weapon value", row: "number" },
+  areas: { noun: "area", row: "object" },
+  scenarios: { noun: "scenario", row: "object" },
+  rooms: { noun: "room", row: "object" },
+  features: { noun: "room feature", row: "object" },
+  checks: { noun: "check", row: "object" },
+};
+
+export const SKILL_BLOCKS = ["heal", "extraActions", "markEnemy", "conceal", "aim", "critFrom", "attacks", "extraDamage", "guardAfterHit", "minimumRoll", "softenHit"];
+export const REWARDS = ["loot", "mana", "xp"];
+export const SPELL_ROLLS = ["attack", "none", "dex", "con", "wis"];
+export const SAVE_ROLLS = ["dex", "con", "wis"];
+export const EVENTS = ["surprise", "battle", "nothing", "treasure"];
+/** The checks the rules themselves ask for. */
+export const REQUIRED_CHECKS = ["sneak", "spot"];
