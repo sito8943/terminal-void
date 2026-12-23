@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { createCharacter, createGame, type ClassKey, type GameState, type RoomKey } from "@terminal-void/engine";
+import { type GameState } from "@terminal-void/engine";
+import type { ClassKey, RoomKey } from "@terminal-void/game";
+import { createCharacter, createGame } from "../lib/engine";
 import { LOCALES } from "../lang";
 import { menuView } from "./menuView";
 import { matchCommand } from "./utils";

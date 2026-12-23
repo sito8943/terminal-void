@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { step } from "../step";
-import { createWeapon } from "../character";
-import { inBattle, never, withHero } from "../test/helpers";
+import { createWeapon, inBattle, never, step, withHero } from "../test/helpers";
 
 describe("inventory", () => {
   it("uses a potion when hurt", () => {

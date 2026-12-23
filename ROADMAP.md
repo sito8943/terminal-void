@@ -39,8 +39,8 @@ Last update: 2026-12-23.
 | 7.2 | A target for each dart of Magic Missile and each ray of Scorching Ray | ✅ Done |
 | 7.3 | The shop says how many of each potion you already have | ✅ Done |
 | 7.4 | On phones: options are buttons, and the keyboard only opens to type your name | ✅ Done |
-| E1 | Engine: the game is a pack of data, in its own folder | Next |
-| E2 | Engine: skills, spells, items, room features and bosses made of building blocks | Later |
+| E1 | Engine: the game is a pack of data, in its own folder | ✅ Done |
+| E2 | Engine: skills, spells, items, room features and bosses made of building blocks | Next |
 | E3 | Engine: name, texts, colors, pictures and sounds come from the pack | Later |
 | E4 | Engine: a tiny second game as proof, a pack checker and a guide | Later |
 | 8 | Remove classes: pick a skill on each level up | Later |
@@ -269,7 +269,8 @@ in the area for its level, rests, shops, and tries the Wight at level 8. All for
 
 ## Technical notes
 
-For whoever changes the code. Numbers live in `packages/engine/src/data/`.
+For whoever changes the code. The rules are in `packages/engine` and receive the game as data (`GameData`); Terminal Void's
+content and numbers live in `games/terminal-void/src` (`constants.ts`, `world.ts`, `rules.ts`).
 
 **Engine**
 
@@ -279,7 +280,9 @@ For whoever changes the code. Numbers live in `packages/engine/src/data/`.
 - `battle/`: `battle.ts` the player's moves, `hero.ts` what they do, `enemies.ts` the enemies' turns and the hero's reactions,
   `damage.ts` hurting enemies and the reward for each, `rounds.ts` initiative and turn order, `outcome.ts` victory, defeat and escape.
 - `canAct` decides when the turn passes by itself.
-- Encounter phase: `{ enemies }`, before a battle; only `fight` and `sneak` are allowed. Checks live in `checks/`, their numbers in `CHECKS`.
+- `createEngine(game)` gives every public function with the game already in it; the web does it once, in `lib/engine`.
+  Some skills and spells still have their own rules by id (`sneak_attack`, `sleep`, `shield`…); making them data is the next step.
+- Encounter phase: `{ enemies }`, before a battle; only `fight` and `sneak` are allowed. Checks live in `checks/`, their numbers in the game's `CHECKS`.
 - Boss: `boss` in `ROOMS` and `boss: true` in `ENEMIES`; the dead it raises in `BOSS_SUMMONS`. The win is remembered through `defeatedEnemies`.
 - Boss reward: `LEGENDARY_WEAPONS` and `TITLES`, given as it falls, like all rewards (`battle/damage.ts`). Titles come from `defeatedEnemies`.
 - Chests and inscriptions: `feature` in `ROOMS`, rules in `features/`. Each works once per hero.

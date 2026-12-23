@@ -1,8 +1,6 @@
 // Shared engine types. Everything is plain data (JSON-serializable) and treated as immutable.
 // The engine holds no user-facing text: content has ids, messages have keys (see messages/types.ts).
 
-import type { SkillKey } from "./data/constants";
-import type { RoomKey } from "./data/world";
 import type { Message } from "./messages/types";
 
 export type { Message, MessageKey, MessageParams, Name, Names, Ref, RefKind } from "./messages/types";
@@ -111,7 +109,7 @@ export interface Skill {
 
 /** What lasts beyond one move in the current battle. */
 export interface BattleEffects {
-  used: Partial<Record<SkillKey, number>>;
+  used: Partial<Record<string, number>>;
   /** Until the hero attacks: enemies attack with disadvantage, and the hero's next attack has advantage. */
   hidden: boolean;
   /** Steady Aim: the hero's next attack this turn has advantage. */
@@ -195,11 +193,11 @@ export interface GameState {
   character: Character | null;
   phase: Phase;
   /** Room the hero stands in. */
-  room: RoomKey;
-  /** Where the hero wakes up after a defeat: the last room where they made camp, else START_ROOM. */
-  respawn: RoomKey;
+  room: string;
+  /** Where the hero wakes up after a defeat: the last room where they made camp, else the start room. */
+  respawn: string;
   /** Rooms whose chest or inscription is already used up. */
-  searched: RoomKey[];
+  searched: string[];
   /** Battle log, oldest first, capped at LOG_LIMIT entries. */
   log: Message[];
 }

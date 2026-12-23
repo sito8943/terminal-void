@@ -1,5 +1,6 @@
-import { classSpells, maxMp, SPELLS, spellsOf, type Character } from "@terminal-void/engine";
-import type { Locale } from "../lang";
+import type { Character } from "@terminal-void/engine";
+import { resolveName, type Locale } from "../lang";
+import { classSpells, dataOf, maxMp, spellsOf } from "../lib/engine";
 import { SCREENS } from "../lib/screens";
 import type { ScreenView } from "./types";
 import { backOption, spellDetail } from "./utils";
@@ -11,12 +12,12 @@ export function spellsView(t: Locale, c: Character): ScreenView {
     tone: "info",
     lines: [
       t.ui.sheet.mp(c.mp, maxMp(c.stats, c.level)),
-      ...spellsOf(c).map((k) => {
-        return `${t.ui.sheet.spellCost(t.content.spells[k].name, SPELLS[k].cost)}: ${spellDetail(t, c, k)}`;
+      ...spellsOf(c).map((id) => {
+        return `${t.ui.sheet.spellCost(resolveName(t, { ref: "spell", id }), dataOf("spells", id).cost)}: ${spellDetail(t, c, id)}`;
       }),
       ...classSpells(c)
-        .filter((k) => SPELLS[k].level > c.level)
-        .map((k) => t.ui.sheet.learnedAt(SPELLS[k].level, t.content.spells[k].name)),
+        .filter((k) => dataOf("spells", k).level > c.level)
+        .map((id) => t.ui.sheet.learnedAt(dataOf("spells", id).level, resolveName(t, { ref: "spell", id }))),
     ],
     options: [backOption(t, SCREENS.character)],
   };

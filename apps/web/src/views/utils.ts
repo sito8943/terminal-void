@@ -1,8 +1,10 @@
 import {
-  armorClass, checkChance, chestHurtMax, diceAverage, featureHere, formatDice, isCaster, ITEMS, maxHp, maxMp, nameOf, SKILLS, spellDice,
-  type Action, type BattlePhase, type Character, type CheckKey, type Enemy, type GameState, type ItemKey, type ShopOffer, type Skill, type SkillKey, type SpellKey, type Weapon,
+  armorClass, diceAverage, entryOf, formatDice, nameOf,
+  type Action, type BattlePhase, type Character, type CheckKey, type Enemy, type GameState, type ShopOffer, type Weapon,
 } from "@terminal-void/engine";
+import { ITEMS } from "@terminal-void/game";
 import { resolveName, type Locale } from "../lang";
+import { checkChance, chestHurtMax, dataOf, featureHere, isCaster, maxHp, maxMp, spellDice } from "../lib/engine";
 import { SCREENS, type Screen } from "../lib/screens";
 import type { Foe, Option, ScreenView } from "./types";
 
@@ -26,7 +28,7 @@ export function matchCommand(view: Pick<ScreenView, "options" | "shortcuts">, in
   return matchOption(view.shortcuts ?? [], input);
 }
 
-/** Shop offer → buy action (keeps the item/weapon key types narrow). */
+/** Shop offer → buy action. */
 export const buyAction = (o: ShopOffer): Action =>
   o.kind === "item" ? { type: "buy", kind: "item", key: o.key } : { type: "buy", kind: "weapon", key: o.key };
 
@@ -38,7 +40,7 @@ export const backOption = (t: Locale, screen: Screen = SCREENS.menu): Option => 
 
 /** "Potion  (Restores 30 HP.)" — unknown items show their id. */
 export function itemLabel(t: Locale, id: string): string {
-  const item = (t.content.items as Record<string, { name: string; description: string }>)[id];
+  const item = entryOf(t.content.items, id);
   return item ? `${item.name}  (${item.description})` : id;
 }
 
@@ -60,8 +62,8 @@ export const compareWeapon = (t: Locale, c: Character, w: Weapon): string =>
 /** [name, detail] of a shop offer in the given locale. */
 export function offerText(t: Locale, o: ShopOffer): [string, string] {
   return o.kind === "item"
-    ? [t.content.items[o.key].name, t.content.items[o.key].description]
-    : [t.content.weapons[o.key], t.ui.sheet.damage(weaponStats(t, o.weapon))];
+    ? [resolveName(t, { ref: "item", id: o.key }), entryOf(t.content.items, o.key)?.description ?? ""]
+    : [resolveName(t, { ref: "weapon", id: o.key }), t.ui.sheet.damage(weaponStats(t, o.weapon))];
 }
 
 /** "Goblin  HP 27/27   (marked)" — adds the labels that are on. */
@@ -96,14 +98,14 @@ export const countNames = (names: string[]): string =>
     .join(", ");
 
 /** The kinds of potion the hero can drink now: hurt, and with the bonus action left. */
-export function potionIds(c: Character, { budget }: BattlePhase): ItemKey[] {
+export function potionIds(c: Character, { budget }: BattlePhase): string[] {
   if (!budget.bonus || c.hp >= maxHp(c.stats, c.level)) return [];
-  const known = c.inventory.map((i) => i.id).filter((id): id is ItemKey => id in ITEMS);
+  const known = c.inventory.map((i) => i.id).filter((id) => entryOf<unknown>(ITEMS, id) !== undefined);
   return [...new Set(known)];
 }
 
 /** Times a skill can be used per battle; null if there is no limit. */
-export const usesOf = (key: SkillKey): number | null => (SKILLS[key] as Skill).uses ?? null;
+export const usesOf = (key: string): number | null => dataOf("skills", key).uses ?? null;
 
 /** Chance of a skill check, in whole percent. */
 export const checkPercent = (c: Character, key: CheckKey): number => Math.round(checkChance(c, key) * 100);
@@ -129,7 +131,7 @@ export function featureText(t: Locale, game: GameState): { line: string; option:
 }
 
 /** A spell's effect in words, with this hero's dice. */
-export function spellDetail(t: Locale, c: Character, key: SpellKey): string {
+export function spellDetail(t: Locale, c: Character, key: string): string {
   const power = spellDice(c, key);
-  return t.content.spells[key].description(power ? formatDice(power) : "");
+  return entryOf(t.content.spells, key)?.description(power ? formatDice(power) : "") ?? "";
 }

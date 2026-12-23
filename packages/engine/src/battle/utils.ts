@@ -1,5 +1,5 @@
-import { CRIT_ROLL, FUMBLE_ROLL } from "../data";
 import { d20 } from "../dice";
+import type { GameData } from "../game-data";
 import type { Rng } from "../rng";
 import type { BattlePhase, Character, Enemy, Message } from "../types";
 import type { Advantage, AttackOutcome, D20Roll, Turn } from "./types";
@@ -45,8 +45,15 @@ export function rollD20(rng: Rng, advantage: Advantage = 0): D20Roll {
 }
 
 /** d20 + bonus against AC. A 1 always misses and a `crit` always hits. */
-export function rollAttack(rng: Rng, bonus: number, ac: number, crit = CRIT_ROLL, advantage: Advantage = 0): AttackOutcome {
+export function rollAttack(
+  { rules }: GameData,
+  rng: Rng,
+  bonus: number,
+  ac: number,
+  crit = rules.critRoll,
+  advantage: Advantage = 0,
+): AttackOutcome {
   const d = rollD20(rng, advantage);
-  const hits = d.roll !== FUMBLE_ROLL && d.roll + bonus >= ac;
+  const hits = d.roll > rules.fumbleRoll && d.roll + bonus >= ac;
   return { check: { ...d, bonus, ac, crit }, result: d.roll >= crit ? "crit" : hits ? "hit" : "miss" };
 }

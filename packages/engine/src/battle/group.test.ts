@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createGroup, spawnGroup } from ".";
+import { createGroup, groupsIn, spawnGroup } from "../test/helpers";
 import { createRng } from "../rng";
-import { groupsIn } from "../world";
 
 describe("groups", () => {
   it("numbers the repeated ones, with all their HP", () => {

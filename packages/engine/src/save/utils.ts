@@ -2,10 +2,10 @@
 // Older formats name content ("War Hammer"); they are migrated to ids ("war_hammer").
 
 import { createItem, winLegendary } from "../character";
-import { CLASSES, ENEMIES, ITEMS, MAX_LEVEL, WEAPONS, type ItemKey } from "../data";
 import { flat } from "../dice";
+import { entryOf, type GameData } from "../game-data";
 import { maxHp, maxMp, xpToNextLevel } from "../stats";
-import type { Character, ClassStats, Dice, EnemyStats, Item, Message, Weapon } from "../types";
+import type { Character, ClassStats, Dice, Item, Message, Weapon } from "../types";
 import { OLD_XP_PER_LEVEL, RENAMED_ENEMIES, TONES } from "./constants";
 import type { Obj } from "./types";
 
@@ -20,10 +20,10 @@ export const toId = (name: string): string => name.trim().toLowerCase().replace(
 const idOf = (v: Obj): string | null => (isStr(v.id) ? v.id : isStr(v.name) ? toId(v.name) : null);
 
 /** The class's current stats, so older saves get balance changes too. Null for unknown classes. */
-export function parseStats(v: unknown): ClassStats | null {
+export function parseStats(game: GameData, v: unknown): ClassStats | null {
   const id = isObject(v) ? idOf(v) : null;
-  const key = id ? toId(id) : "";
-  return key in CLASSES ? { ...(CLASSES as Record<string, ClassStats>)[key]! } : null;
+  const stats = entryOf(game.classes, id ? toId(id) : "");
+  return stats ? { ...stats } : null;
 }
 
 export function parseDice(v: unknown): Dice | null {
@@ -35,54 +35,59 @@ export function parseDice(v: unknown): Dice | null {
 const parseAmount = (v: unknown): Dice | null => (isNum(v) ? flat(v) : parseDice(v));
 
 /** Known weapons load as they are now (dice and bonuses), so older saves get balance changes too. */
-export function parseWeapon(v: unknown): Weapon | null {
+export function parseWeapon(game: GameData, v: unknown): Weapon | null {
   if (!isObject(v)) return null;
   const id = idOf(v);
-  const known = (WEAPONS as Record<string, Weapon>)[id ?? ""];
+  const known = entryOf(game.weapons, id ?? "");
   const damage = parseAmount(v.damage);
   if (!id || !damage) return null;
   return known ? { ...known, damage: { ...known.damage } } : { id, damage };
 }
 
 /** The bag's weapons. Missing in older saves; broken or repeated ones are left out. */
-export function parseSpareWeapons(v: unknown, equipped: Weapon): Weapon[] {
+export function parseSpareWeapons(game: GameData, v: unknown, equipped: Weapon): Weapon[] {
   if (!Array.isArray(v)) return [];
   const seen = new Set([equipped.id]);
-  return v.map(parseWeapon).filter((w): w is Weapon => w !== null && !seen.has(w.id) && !!seen.add(w.id));
+  return v.map((w) => parseWeapon(game, w)).filter((w): w is Weapon => w !== null && !seen.has(w.id) && !!seen.add(w.id));
 }
 
 /** Known items load as they are now, like weapons. */
-export function parseItem(v: unknown): Item | null {
+export function parseItem(game: GameData, v: unknown): Item | null {
   if (!isObject(v) || v.type !== "potion" || !isObject(v.effect)) return null;
   const id = idOf(v);
   if (!id) return null;
-  if (id in ITEMS) return createItem(id as ItemKey);
+  if (entryOf(game.items, id)) return createItem(game, id);
   const hp = v.effect.hp === undefined ? null : parseAmount(v.effect.hp);
   const mp = v.effect.mp === undefined ? null : parseAmount(v.effect.mp);
   return { id, type: "potion", effect: { ...(hp && { hp }), ...(mp && { mp }) } };
 }
 
 /** Known enemies become ids (and the old boss, the current one); unknown names (e.g. D&D API monsters) are kept as-is. */
-const enemyRef = (name: string): string => RENAMED_ENEMIES[toId(name)] ?? (toId(name) in ENEMIES ? toId(name) : name);
+const enemyRef = (game: GameData, name: string): string => {
+  const id = toId(name);
+  if (entryOf(game.enemies, id)) return id;
+  const renamed = RENAMED_ENEMIES[id];
+  return renamed && entryOf(game.enemies, renamed) ? renamed : name;
+};
 
 /**
  * Before v5 heroes had about ten times the HP and leveled up with much less XP: they keep their level and the same
  * progress to the next one, and wake up with full HP and MP.
  */
-export function rescale(c: Character): Character {
-  const level = Math.min(Math.max(Math.floor(c.level), 1), MAX_LEVEL);
-  const needed = xpToNextLevel(level);
+export function rescale(game: GameData, c: Character): Character {
+  const level = Math.min(Math.max(Math.floor(c.level), 1), game.rules.maxLevel);
+  const needed = xpToNextLevel(game, level);
   const progress = Math.min(Math.max(c.xp / (OLD_XP_PER_LEVEL * c.level), 0), 1);
   const xp = Number.isFinite(needed) ? Math.min(Math.floor(progress * needed), needed - 1) : 0;
-  return { ...c, level, xp, hp: maxHp(c.stats, level), mp: maxMp(c.stats, level) };
+  return { ...c, level, xp, hp: maxHp(game, c.stats, level), mp: maxMp(game, c.stats, level) };
 }
 
-export function parseCharacter(v: unknown): Character | null {
+export function parseCharacter(game: GameData, v: unknown): Character | null {
   if (!isObject(v) || !isStr(v.name)) return null;
-  const stats = parseStats(v.stats);
-  const weapon = parseWeapon(v.weapon);
+  const stats = parseStats(game, v.stats);
+  const weapon = parseWeapon(game, v.weapon);
   if (!stats || !weapon || !Array.isArray(v.inventory)) return null;
-  const inventory = v.inventory.map(parseItem);
+  const inventory = v.inventory.map((i) => parseItem(game, i));
   if (inventory.some((i) => i === null)) return null;
   if (![v.level, v.hp, v.mp, v.xp, v.gold].every(isNum)) return null;
   if (!Array.isArray(v.defeatedEnemies) || !v.defeatedEnemies.every(isStr)) return null;
@@ -90,18 +95,18 @@ export function parseCharacter(v: unknown): Character | null {
     name: v.name,
     stats,
     weapon,
-    spareWeapons: parseSpareWeapons(v.spareWeapons, weapon),
+    spareWeapons: parseSpareWeapons(game, v.spareWeapons, weapon),
     inventory: inventory as Item[],
     level: v.level as number,
     hp: v.hp as number,
     mp: v.mp as number,
     xp: v.xp as number,
     gold: v.gold as number,
-    defeatedEnemies: [...new Set((v.defeatedEnemies as string[]).map(enemyRef))].sort(),
+    defeatedEnemies: [...new Set((v.defeatedEnemies as string[]).map((name) => enemyRef(game, name)))].sort(),
   };
   // Heroes who beat the boss before it had a reward get it now.
-  const beatBoss = character.defeatedEnemies.some((id) => (ENEMIES as Record<string, EnemyStats>)[id]?.boss);
-  return (beatBoss && winLegendary(character)?.character) || character;
+  const beatBoss = character.defeatedEnemies.some((id) => entryOf(game.enemies, id)?.boss);
+  return (beatBoss && winLegendary(game, character)?.character) || character;
 }
 
 /** Keeps only well-formed log messages (key + params object + known tone). */
@@ -114,13 +119,13 @@ export function parseLog(v: unknown): Message[] {
 }
 
 /** Python midterm save (snake_case, Character.to_dict). */
-export function fromPythonSave(d: Obj): Character | null {
+export function fromPythonSave(game: GameData, d: Obj): Character | null {
   const c = d.cclass;
   if (!isObject(c) || !isObject(d.inventory)) return null;
   const level = isNum(d.level) ? d.level : 1;
   const items = Array.isArray(d.inventory.items) ? d.inventory.items : [];
 
-  const imported = parseCharacter({
+  const imported = parseCharacter(game, {
     name: d.name,
     stats: { name: c.name },
     weapon: d.weapon,
@@ -132,5 +137,5 @@ export function fromPythonSave(d: Obj): Character | null {
     gold: isNum(d.gold) ? d.gold : 0,
     defeatedEnemies: Array.isArray(d.defeated_enemies) ? d.defeated_enemies : [],
   });
-  return imported && rescale(imported);
+  return imported && rescale(game, imported);
 }

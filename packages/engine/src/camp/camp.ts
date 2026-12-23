@@ -1,7 +1,7 @@
 import { ambush, spawnGroup } from "../battle";
 import { heal, restoreMp } from "../character";
-import { CON_BONUS, REST_MANA_SIDES, REST_PERFECT_ROLL } from "../data";
 import { d20, dice, formatDice, rollDice } from "../dice";
+import type { GameData } from "../game-data";
 import { line, msg, namesOf } from "../messages";
 import type { Rng } from "../rng";
 import { isCaster } from "../spells";
@@ -29,28 +29,29 @@ export function breakCamp(state: GameState, turns: number): StepResult {
  * One rest turn in camp. d20 watch roll: ≤ ambushMax(turns) ambush (battle, camp lost, no healing) ·
  * 20 full HP · otherwise heal half of the hit dice. Casters also recover MP: full on 20, else some dice. Every turn makes the next ambush more likely.
  */
-export function rest(state: GameState, c: Character, turns: number, rng: Rng): StepResult {
-  const max = maxHp(c.stats, c.level);
-  const maxMana = maxMp(c.stats, c.level);
-  const needsMana = isCaster(c) && c.mp < maxMana;
+export function rest(game: GameData, state: GameState, c: Character, turns: number, rng: Rng): StepResult {
+  const { conBonus, restManaSides, restPerfectRoll } = game.rules;
+  const max = maxHp(game, c.stats, c.level);
+  const maxMana = maxMp(game, c.stats, c.level);
+  const needsMana = isCaster(game, c) && c.mp < maxMana;
   if (c.hp >= max && !needsMana) return { state, messages: [line("rest.notNeeded", "warn")] };
 
   const roll = d20(rng);
-  const risk = ambushMax(turns);
-  const intro = [msg("rest.start", { turn: turns + 1 }, "story"), msg("rest.watch", { roll, ambushMax: risk, perfect: REST_PERFECT_ROLL })];
+  const risk = ambushMax(game, turns);
+  const intro = [msg("rest.start", { turn: turns + 1 }, "story"), msg("rest.watch", { roll, ambushMax: risk, perfect: restPerfectRoll })];
 
   if (roll <= risk) {
-    const enemies = spawnGroup(state.room, c.level, rng);
+    const enemies = spawnGroup(game, state.room, c.level, rng);
     const names = namesOf(enemies);
     const appears = Array.isArray(names)
       ? msg("rest.ambush.group", { enemies: names }, "bad")
       : msg("rest.ambush.appears", { enemy: names }, "bad");
-    return ambush(state, c, enemies, rng, [...intro, line("rest.ambush.1", "bad"), appears]);
+    return ambush(game, state, c, enemies, rng, [...intro, line("rest.ambush.1", "bad"), appears]);
   }
 
   const phase = { kind: "camp" as const, turns: turns + 1 };
 
-  if (roll === REST_PERFECT_ROLL) {
+  if (roll === restPerfectRoll) {
     const character = { ...c, hp: max, ...(needsMana && { mp: maxMana }) };
     const mana = needsMana ? [msg("rest.manaFull", { mp: maxMana - c.mp }, "good")] : [];
     return { state: { ...state, character, phase }, messages: [...intro, msg("rest.perfect", { hp: max - c.hp }, "good"), ...mana] };
@@ -59,15 +60,15 @@ export function rest(state: GameState, c: Character, turns: number, rng: Rng): S
   let character = c;
   const messages = [...intro];
   if (c.hp < max) {
-    const healDice = dice(halfLevel(c.level), c.stats.hitDie, halfLevel(c.level) * CON_BONUS);
+    const healDice = dice(halfLevel(c.level), c.stats.hitDie, halfLevel(c.level) * conBonus);
     const diceRoll = rollDice(rng, healDice);
-    character = heal(character, diceRoll);
+    character = heal(game, character, diceRoll);
     messages.push(msg("rest.heal", { hp: character.hp - c.hp, dice: formatDice(healDice), diceRoll }, "good"));
   }
   if (needsMana) {
-    const manaDice = dice(halfLevel(c.level), REST_MANA_SIDES);
+    const manaDice = dice(halfLevel(c.level), restManaSides);
     const diceRoll = rollDice(rng, manaDice);
-    character = restoreMp(character, diceRoll);
+    character = restoreMp(game, character, diceRoll);
     messages.push(msg("rest.mana", { mp: character.mp - c.mp, dice: formatDice(manaDice), diceRoll }, "good"));
   }
   return { state: { ...state, character, phase }, messages };

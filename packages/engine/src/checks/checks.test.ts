@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkBonus, checkChance, rollCheck } from ".";
-import { createCharacter } from "../character";
-import { d, seq } from "../test/helpers";
+import { checkBonus, checkChance, createCharacter, d, rollCheck, seq } from "../test/helpers";
 
 const rogue = createCharacter("Ada", "rogue");
 const warrior = createCharacter("Ada", "warrior");

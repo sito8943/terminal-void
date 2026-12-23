@@ -1,4 +1,5 @@
-import type { MessageKey, SpellKey } from "@terminal-void/engine";
+import type { MessageKey } from "@terminal-void/engine";
+import type { SpellKey } from "@terminal-void/game";
 import type { SoundEventMap, ToneDefinition } from "sito-sound-provider";
 import type { Element, SoundKey } from "./types";
 

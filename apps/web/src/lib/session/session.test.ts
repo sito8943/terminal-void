@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createGame, createRng } from "@terminal-void/engine";
+import { createRng } from "@terminal-void/engine";
+import { createGame } from "../engine";
 import { LOCALES } from "../../lang";
 import { DEFAULT_SETTINGS, type Preferences } from "../settings";
 import { sessionView, submitText } from "./session";

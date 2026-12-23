@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createCharacter, createEnemy, FULL_BUDGET, NO_EFFECTS, type BattlePhase, type Enemy } from "@terminal-void/engine";
+import { FULL_BUDGET, NO_EFFECTS, type BattlePhase, type Enemy } from "@terminal-void/engine";
+import { createCharacter, createEnemy } from "../lib/engine";
 import { LOCALES } from "../lang";
 import { battleView } from "./battleView";
 import { characterView } from "./characterView";

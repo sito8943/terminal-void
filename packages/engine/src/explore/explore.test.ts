@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { rollEvent } from ".";
-import { createCharacter } from "../character";
-import { createGame } from "../game";
 import type { Rng } from "../rng";
-import { step, type Action } from "../step";
-import { d, never, seq, withHero } from "../test/helpers";
-import type { RoomKey } from "../data";
+import { type Action } from "../step";
+import { type RoomKey, createCharacter, createGame, d, never, rollEvent, seq, step, withHero } from "../test/helpers";
 import type { Character, GameState } from "../types";
 
 const SLIME = { ref: "enemy", id: "slime" };

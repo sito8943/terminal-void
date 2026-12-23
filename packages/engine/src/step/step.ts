@@ -5,6 +5,7 @@ import { attack, battlePotion, cast, endTurn, flee, toggleReactions, useSkill } 
 import { fight, move, sneak } from "../explore";
 import { decipher, force } from "../features";
 import { newGame } from "../game";
+import type { GameData } from "../game-data";
 import { equip, useItem } from "../inventory";
 import { breakCamp, makeCamp, rest } from "../camp";
 import { fail, line } from "../messages";
@@ -13,8 +14,8 @@ import { buy, sell } from "../shop";
 import type { GameState } from "../types";
 import type { Action, StepResult } from "./types";
 
-export function step(state: GameState, action: Action, rng: Rng): StepResult {
-  if (action.type === "newGame") return newGame(state, action.name, action.classKey);
+export function step(game: GameData, state: GameState, action: Action, rng: Rng): StepResult {
+  if (action.type === "newGame") return newGame(game, state, action.name, action.classKey);
 
   const c = state.character;
   if (!c) return fail(state, line("error.noCharacter", "error"));
@@ -23,19 +24,19 @@ export function step(state: GameState, action: Action, rng: Rng): StepResult {
     const battle = state.phase;
     switch (action.type) {
       case "attack":
-        return attack(state, c, battle, action.target, rng);
+        return attack(game, state, c, battle, action.target, rng);
       case "cast":
-        return cast(state, c, battle, action.spell, action.target, rng);
+        return cast(game, state, c, battle, action.spell, action.target, rng);
       case "skill":
-        return useSkill(state, c, battle, action.skill, action.target, rng);
+        return useSkill(game, state, c, battle, action.skill, action.target, rng);
       case "usePotion":
-        return battlePotion(state, c, battle, action.id, rng);
+        return battlePotion(game, state, c, battle, action.id, rng);
       case "flee":
-        return flee(state, c, battle, rng);
+        return flee(game, state, c, battle, rng);
       case "endTurn":
-        return endTurn(state, c, battle, rng);
+        return endTurn(game, state, c, battle, rng);
       case "toggleReactions":
-        return toggleReactions(state, c, battle);
+        return toggleReactions(game, state, c, battle);
       default:
         return fail(state, line("error.inBattle", "error"));
     }
@@ -45,9 +46,9 @@ export function step(state: GameState, action: Action, rng: Rng): StepResult {
     const { enemies } = state.phase;
     switch (action.type) {
       case "fight":
-        return fight(state, c, enemies, rng);
+        return fight(game, state, c, enemies, rng);
       case "sneak":
-        return sneak(state, c, enemies, rng);
+        return sneak(game, state, c, enemies, rng);
       default:
         return fail(state, line("error.inEncounter", "error"));
     }
@@ -57,11 +58,11 @@ export function step(state: GameState, action: Action, rng: Rng): StepResult {
     const { turns } = state.phase;
     switch (action.type) {
       case "rest":
-        return rest(state, c, turns, rng);
+        return rest(game, state, c, turns, rng);
       case "breakCamp":
         return breakCamp(state, turns);
       case "useItem":
-        return useItem(state, c, action.index, rng);
+        return useItem(game, state, c, action.index, rng);
       case "equip":
         return equip(state, c, action.id);
       default:
@@ -71,19 +72,19 @@ export function step(state: GameState, action: Action, rng: Rng): StepResult {
 
   switch (action.type) {
     case "move":
-      return move(state, c, action.to, rng);
+      return move(game, state, c, action.to, rng);
     case "force":
-      return force(state, c, rng);
+      return force(game, state, c, rng);
     case "decipher":
-      return decipher(state, c, rng);
+      return decipher(game, state, c, rng);
     case "makeCamp":
       return makeCamp(state);
     case "useItem":
-      return useItem(state, c, action.index, rng);
+      return useItem(game, state, c, action.index, rng);
     case "buy":
-      return buy(state, c, action.kind, action.key);
+      return buy(game, state, c, action.kind, action.key);
     case "sell":
-      return sell(state, c, action.id);
+      return sell(game, state, c, action.id);
     case "equip":
       return equip(state, c, action.id);
     case "rest":

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createCharacter, createEnemy, createGame, type GameState } from "@terminal-void/engine";
+import { type GameState } from "@terminal-void/engine";
+import { createCharacter, createEnemy, createGame } from "../lib/engine";
 import { LOCALES } from "../lang";
 import { SCREENS } from "../lib/screens";
 import { DEFAULT_SETTINGS } from "../lib/settings";

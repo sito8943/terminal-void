@@ -1,4 +1,3 @@
-import type { ClassKey, ItemKey, RoomKey, SkillKey, SpellKey, WeaponKey } from "../data";
 import type { GameState, Message } from "../types";
 
 /**
@@ -6,8 +5,8 @@ import type { GameState, Message } from "../types";
  * A spell that hits several times also takes a list, one target per hit; the last one repeats if the list is short.
  */
 export type Action =
-  | { type: "newGame"; name: string; classKey: ClassKey }
-  | { type: "move"; to: RoomKey }
+  | { type: "newGame"; name: string; classKey: string }
+  | { type: "move"; to: string }
   | { type: "fight" }
   | { type: "sneak" }
   | { type: "force" }
@@ -16,8 +15,8 @@ export type Action =
   | { type: "rest" }
   | { type: "breakCamp" }
   | { type: "attack"; target?: number }
-  | { type: "cast"; spell: SpellKey; target?: number | number[] }
-  | { type: "skill"; skill: SkillKey; target?: number }
+  | { type: "cast"; spell: string; target?: number | number[] }
+  | { type: "skill"; skill: string; target?: number }
   /** The first potion with this `id` (default: the first one). */
   | { type: "usePotion"; id?: string }
   | { type: "endTurn" }
@@ -28,8 +27,8 @@ export type Action =
   /** `id` of a weapon in the bag. */
   | { type: "equip"; id: string }
   | { type: "sell"; id: string }
-  | { type: "buy"; kind: "item"; key: ItemKey }
-  | { type: "buy"; kind: "weapon"; key: WeaponKey };
+  | { type: "buy"; kind: "item"; key: string }
+  | { type: "buy"; kind: "weapon"; key: string };
 
 export interface StepResult {
   state: GameState;

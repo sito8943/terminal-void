@@ -1,8 +1,8 @@
 import { useMemo, useRef } from "react";
-import { areaOf } from "@terminal-void/engine";
 import { AreaBackground, CommandPrompt, EnemyScene, HistoryLog, ScreenPanel, UpdateDialog, type HistoryLogLine } from "../../components";
 import { useAppUpdate, useAutoScroll, lastTypedId, useLineEffects, useOptionCursor, useScreenSeq, useSettled, useTypewriter, useTypingSound, useVolumeSample } from "../../hooks";
 import { haveArrived } from "../../lib/effects";
+import { areaOf } from "../../lib/engine";
 import { TEXT_SPEEDS } from "../../lib/settings";
 import { hasFinePointer, parseMarked, renderLine } from "../../lib/utils";
 import { useGame, useLocale, useSettings, useSound } from "../../providers";

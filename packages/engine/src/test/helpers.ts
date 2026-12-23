@@ -1,11 +1,19 @@
-import { createGroup, FULL_BUDGET, NO_EFFECTS } from "../battle";
-import { createCharacter } from "../character";
-import type { ClassKey, EnemyKey } from "../data";
-import { createGame } from "../game";
-import type { Rng } from "../rng";
+import { TERMINAL_VOID, type ClassKey, type EnemyKey } from "../../../../games/terminal-void/src";
+import { createGroup as createGroupOf, FULL_BUDGET, NO_EFFECTS, spawnGroup as spawnGroupOf } from "../battle";
+import { createEngine } from "../engine";
 import { flat } from "../dice";
-import { maxHp, maxMp } from "../stats";
+import { bindGame } from "../game-data";
+import type { Rng } from "../rng";
 import type { BattlePhase, Character, GameState, Item } from "../types";
+
+// The engine tests play Terminal Void: its content, and the engine already bound to it.
+export * from "../../../../games/terminal-void/src";
+export const {
+  applyItem, ambushMax, areaOf, attackBonus, bossNear, checkBonus, checkChance, createCharacter, createEnemy, createGame,
+  createWeapon, damageBonus, deserialize, featureHere, gainXp, groupsIn, heal, isCaster, maxHp, maxMp, newGame, rollCheck,
+  rollEvent, sellPrice, shopOffers, skillDice, skillsOf, spellDc, spellDice, spellsOf, step, titlesOf, xpToNextLevel,
+} = createEngine(TERMINAL_VOID);
+export const { createGroup, spawnGroup } = bindGame(TERMINAL_VOID, { createGroup: createGroupOf, spawnGroup: spawnGroupOf });
 
 /** RNG that returns the given values in order, cycling. */
 export function seq(...values: number[]): Rng {

@@ -1,27 +1,29 @@
-import { CANTRIP_LEVELS, SPELL_KEYS, SPELLS, type SpellKey } from "../data";
+import { lookup, type GameData } from "../game-data";
 import { line, msg, nameOf } from "../messages";
-import type { BattlePhase, Character, Dice, Message, Spell } from "../types";
+import type { BattlePhase, Character, Dice, Message } from "../types";
 
 /** Every spell of the hero's class, learned or not. */
-export const classSpells = (c: Character): SpellKey[] => SPELL_KEYS.filter((k) => SPELLS[k].class === c.stats.id);
+export const classSpells = (game: GameData, c: Character): string[] =>
+  Object.keys(game.spells).filter((k) => lookup(game, "spells", k).class === c.stats.id);
 
 /** Spells the hero knows at their level. */
-export const spellsOf = (c: Character): SpellKey[] => classSpells(c).filter((k) => SPELLS[k].level <= c.level);
+export const spellsOf = (game: GameData, c: Character): string[] =>
+  classSpells(game, c).filter((k) => lookup(game, "spells", k).level <= c.level);
 
 /** Casters use MP; for everyone else it stays hidden. */
-export const isCaster = (c: Character): boolean => classSpells(c).length > 0;
+export const isCaster = (game: GameData, c: Character): boolean => classSpells(game, c).length > 0;
 
 /** What each hit of a spell rolls for this hero. Null if it doesn't roll. */
-export function spellDice(c: Character, key: SpellKey): Dice | null {
-  const { power, cantrip }: Spell = SPELLS[key];
+export function spellDice(game: GameData, c: Character, key: string): Dice | null {
+  const { power, cantrip } = lookup(game, "spells", key);
   if (!power || !cantrip) return power ?? null;
-  return { ...power, count: power.count + CANTRIP_LEVELS.filter((level) => c.level >= level).length };
+  return { ...power, count: power.count + game.rules.cantripLevels.filter((level) => c.level >= level).length };
 }
 
 /** Why the hero can't cast this now, or null if they can. `target` only matters for spells aimed at one enemy. */
-export function spellError(c: Character, battle: BattlePhase, key: SpellKey, target: number): Message | null {
-  if (!spellsOf(c).includes(key)) return line("error.unknownSpell", "error");
-  const { cost, target: aim, reaction }: Spell = SPELLS[key];
+export function spellError(game: GameData, c: Character, battle: BattlePhase, key: string, target: number): Message | null {
+  if (!spellsOf(game, c).includes(key)) return line("error.unknownSpell", "error");
+  const { cost, target: aim, reaction } = lookup(game, "spells", key);
   if (reaction) return line("error.reaction", "warn");
   if (battle.budget.actions <= 0) return line("error.noAction", "warn");
   if (c.mp < cost) return msg("error.notEnoughMana", { cost }, "error");

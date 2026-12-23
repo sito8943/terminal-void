@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
-import { createGame, createRng } from "@terminal-void/engine";
+import { createRng } from "@terminal-void/engine";
+import { createGame } from "../../lib/engine";
 import { SaveManager } from "../../lib/managers";
 import { justUpdated } from "../../lib/pwa";
 import { chooseOption, createSession, feedbackLine, sessionView, submitText, type HistoryEntry, type Session, type Turn } from "../../lib/session";

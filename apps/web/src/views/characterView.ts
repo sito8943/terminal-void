@@ -1,13 +1,14 @@
-import { armorClass, attackBonus, attacksPerAction, isCaster, maxHp, maxMp, skillsOf, spellsOf, titlesOf, xpToNextLevel, type Character } from "@terminal-void/engine";
+import { armorClass, entryOf, type Character } from "@terminal-void/engine";
 import { resolveName, type Locale } from "../lang";
+import { attackBonus, attacksPerAction, isCaster, maxHp, maxMp, skillsOf, spellsOf, titlesOf, xpToNextLevel } from "../lib/engine";
 import { SCREENS } from "../lib/screens";
 import { backOption, weaponStats } from "./utils";
 import type { ScreenView } from "./types";
 
 export function characterView(t: Locale, c: Character): ScreenView {
-  const skills = skillsOf(c).map((k) => t.content.skills[k].name);
-  const spells = spellsOf(c).map((k) => t.content.spells[k].name);
-  const titles = titlesOf(c).map((k) => t.content.titles[k]);
+  const skills = skillsOf(c).map((id) => resolveName(t, { ref: "skill", id }));
+  const spells = spellsOf(c).map((id) => resolveName(t, { ref: "spell", id }));
+  const titles = titlesOf(c).map((k) => entryOf(t.content.titles, k) ?? k);
   return {
     title: t.ui.titles.character,
     tone: "info",

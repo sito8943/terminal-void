@@ -1,14 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { featureHere } from ".";
-import { createCharacter } from "../character";
-import { AREA_KEYS, ROOM_KEYS, ROOMS, type RoomKey } from "../data";
-import { createGame, newGame } from "../game";
-import { deserialize, serialize } from "../save";
-import { xpToNextLevel } from "../stats";
-import { step } from "../step";
-import { d, never, seq, withHero } from "../test/helpers";
+import { serialize } from "../save";
+import { AREA_KEYS, ROOMS, ROOM_KEYS, type RoomKey, areaOf, createCharacter, createGame, d, deserialize, featureHere, never, newGame, seq, step, withHero, xpToNextLevel } from "../test/helpers";
 import type { Character, GameState } from "../types";
-import { areaOf } from "../world";
 
 const FORCE = { type: "force" } as const;
 const DECIPHER = { type: "decipher" } as const;

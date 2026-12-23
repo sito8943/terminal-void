@@ -1,17 +1,5 @@
-import type {
-  AreaKey,
-  ClassKey,
-  EnemyKey,
-  ItemKey,
-  MessageKey,
-  MessageParams,
-  RoomKey,
-  ScenarioKey,
-  SkillKey,
-  SpellKey,
-  TitleKey,
-  WeaponKey,
-} from "@terminal-void/engine";
+import type { MessageKey, MessageParams } from "@terminal-void/engine";
+import type { AreaKey, ClassKey, EnemyKey, ItemKey, RoomKey, ScenarioKey, SkillKey, SpellKey, TitleKey, WeaponKey } from "@terminal-void/game";
 import type { DiceCategory, DiceVisibility, TextSpeed } from "../lib/settings";
 
 export type LangCode = "en" | "es";

@@ -1,5 +1,6 @@
-import { classSkills, SKILLS, skillsOf, type Character } from "@terminal-void/engine";
-import type { Locale } from "../lang";
+import { entryOf, type Character } from "@terminal-void/engine";
+import { resolveName, type Locale } from "../lang";
+import { classSkills, dataOf, skillsOf } from "../lib/engine";
 import { SCREENS } from "../lib/screens";
 import type { ScreenView } from "./types";
 import { backOption, usesOf } from "./utils";
@@ -10,10 +11,10 @@ export function skillsView(t: Locale, c: Character): ScreenView {
     title: t.ui.titles.skills,
     tone: "info",
     lines: [
-      ...skillsOf(c).map((k) => t.ui.sheet.skill(t.content.skills[k].name, usesOf(k), t.content.skills[k].description)),
+      ...skillsOf(c).map((id) => t.ui.sheet.skill(resolveName(t, { ref: "skill", id }), usesOf(id), entryOf(t.content.skills, id)?.description ?? "")),
       ...classSkills(c)
-        .filter((k) => SKILLS[k].level > c.level)
-        .map((k) => t.ui.sheet.learnedAt(SKILLS[k].level, t.content.skills[k].name)),
+        .filter((k) => dataOf("skills", k).level > c.level)
+        .map((id) => t.ui.sheet.learnedAt(dataOf("skills", id).level, resolveName(t, { ref: "skill", id }))),
     ],
     options: [backOption(t, SCREENS.character)],
   };

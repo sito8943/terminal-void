@@ -1,5 +1,7 @@
-import { armorClass, CLASS_KEYS, createCharacter, isCaster } from "@terminal-void/engine";
+import { armorClass } from "@terminal-void/engine";
+import { CLASS_KEYS } from "@terminal-void/game";
 import type { Locale } from "../lang";
+import { createCharacter, isCaster } from "../lib/engine";
 import type { ScreenView } from "./types";
 import { weaponLabel } from "./utils";
 

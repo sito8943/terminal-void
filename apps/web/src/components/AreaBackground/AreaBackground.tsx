@@ -1,9 +1,12 @@
+import { entryOf } from "@terminal-void/engine";
 import { AREA_IMAGES } from "./constants";
 import type { AreaBackgroundProps } from "./types";
 
 /** Picture of the current area behind the whole screen. Decoration only: hidden from screen readers. */
 export function AreaBackground({ area }: AreaBackgroundProps) {
-  const { src, focus } = AREA_IMAGES[area];
+  const image = entryOf(AREA_IMAGES, area);
+  if (!image) return null;
+  const { src, focus } = image;
   // A new key per area, so the fade-in plays again.
   return (
     <img

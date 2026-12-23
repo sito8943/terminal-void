@@ -7,7 +7,8 @@ TypeScript port and continuation of the Python midterm
 ## Structure
 
 ```
-packages/engine   pure game logic (no I/O) — step(state, action, rng) → { state, messages }
+packages/engine   pure rules (no I/O, no content) — step(game, state, action, rng) → { state, messages }
+games/terminal-void  the game as data: monsters, spells, map, numbers
 apps/web          React + Vite, terminal-style UI (also wrapped for Android)
 apps/server       online mode (placeholder, later)
 ```
