@@ -1,50 +1,67 @@
 import { describe, expect, it } from "vitest";
-import { createCharacter, createEnemy, NO_EFFECTS, type BattlePhase, type Enemy } from "@terminal-void/engine";
+import { createCharacter, createEnemy, FULL_BUDGET, NO_EFFECTS, type BattlePhase, type Enemy } from "@terminal-void/engine";
 import { LOCALES } from "../lang";
 import { battleView } from "./battleView";
 import { matchCommand, matchOption } from "./utils";
 
 const hero = createCharacter("Ada", "warrior");
-const goblin = (number: number, hp = 30) => ({ ...createEnemy("goblin"), number, hp });
-const battle = (enemies: Enemy[], heroFirst: boolean): BattlePhase => ({ kind: "battle", enemies, heroFirst, effects: NO_EFFECTS });
+const hurt = { ...hero, hp: 3 };
+const goblin = (number: number, hp = 10) => ({ ...createEnemy("goblin"), number, hp });
+const battle = (enemies: Enemy[], over: Partial<BattlePhase> = {}): BattlePhase => ({
+  kind: "battle", enemies, order: ["hero", ...enemies.keys()], budget: FULL_BUDGET, effects: NO_EFFECTS, ...over,
+});
+const labels = (c: typeof hero, b: BattlePhase) => battleView(LOCALES.en, c, b).options.map((o) => o.label);
 
 describe("battleView", () => {
   it("a single enemy keeps the plain Attack option", () => {
-    const view = battleView(LOCALES.en, hero, battle([createEnemy("orc")], false));
-    expect(view.options.map((o) => o.label)).toEqual(["Attack", "Skills", "Use potion", "Flee"]);
+    const view = battleView(LOCALES.en, hero, battle([createEnemy("orc")], { order: [0, "hero"] }));
+    expect(view.options.map((o) => o.label)).toEqual(["Attack", "Flee", "End turn"]);
     expect(view.options[0]?.effect).toEqual({ kind: "action", action: { type: "attack" } });
-    expect(view.lines.at(-1)).toBe("Initiative: Orc acts first");
+    expect(view.lines).toEqual(["Ada  HP 12/12   AC: 17", "Orc  HP 15/15   AC: 13", "Turns: Orc → Ada", "Left this turn: action, bonus action"]);
+  });
+
+  it("only lists what is left this turn", () => {
+    const orc = [createEnemy("orc")];
+    expect(labels(hurt, battle(orc))).toEqual(["Attack", "Skills", "Use Potion", "Flee", "End turn"]);
+    expect(labels(hurt, battle(orc, { budget: { ...FULL_BUDGET, bonus: false } }))).toEqual(["Attack", "Flee", "End turn"]);
+    expect(labels(hurt, battle(orc, { budget: { ...FULL_BUDGET, actions: 0 } }))).toEqual(["Skills", "Use Potion", "End turn"]);
+    const veteran = { ...hero, level: 5, hp: 44 };
+    expect(labels(veteran, battle(orc))[0]).toBe("Attack (2 left)");
+    const midway = battle(orc, { budget: { ...FULL_BUDGET, actions: 0, attacks: 1 } });
+    expect(labels(veteran, midway)).toEqual(["Attack", "Skills", "End turn"]);
+    expect(battleView(LOCALES.es, veteran, midway).lines.at(-1)).toBe("Te queda este turno: 1 ataque, acción adicional");
+  });
+
+  it("one option per kind of potion", () => {
+    const inventory = ["potion", "greater_potion", "potion"].map((id) => ({ ...hero.inventory[0]!, id }));
+    const view = battleView(LOCALES.en, { ...hurt, inventory }, battle([createEnemy("orc")]));
+    expect(matchCommand(view, "use greater")?.effect).toEqual({ kind: "action", action: { type: "usePotion", id: "greater_potion" } });
+    expect(view.options.filter((o) => o.label.startsWith("Use"))).toHaveLength(2);
   });
 
   it("a group: Attack, then the enemy, with a way back", () => {
-    const group = battle([goblin(1, 0), createEnemy("wolf"), goblin(2)], false);
+    const group = battle([goblin(1, 0), createEnemy("wolf"), goblin(2, 4)], { order: [0, 2, "hero", 1] });
     const root = battleView(LOCALES.en, hero, group);
-    expect(root.options.map((o) => o.label)).toEqual(["Attack", "Skills", "Use potion", "Flee"]);
     expect(root.options[0]?.effect).toEqual({ kind: "battleMenu", menu: { kind: "attack" } });
-    expect(root.lines.at(-1)).toBe("Initiative: the enemies act first");
+    expect(root.lines).toContain("Turns: Goblin 2 → Ada → Wolf"); // the fallen have no turn
 
     const view = battleView(LOCALES.en, hero, group, { kind: "attack" });
     expect(view.lines).toEqual(root.lines); // same text, so the panel isn't typed again
     expect(view.question).toBe("Attack which enemy?");
-    expect(view.options.map((o) => o.label)).toEqual(["Wolf (level 1)  HP 70/70", "Goblin 2 (level 1)  HP 30/60", "Back"]);
+    expect(view.options.map((o) => o.label)).toEqual(["Wolf  HP 11/11   AC: 12", "Goblin 2  HP 4/10   AC: 15", "Back"]);
     expect(matchOption(view.options, "2")).toMatchObject({ echo: "Attack Goblin 2", effect: { action: { type: "attack", target: 2 } } });
     expect(view.options.at(-1)?.effect).toEqual({ kind: "battleMenu", menu: { kind: "root" } });
   });
 
   it("whole commands work typed from any menu; numbers only pick what is listed", () => {
-    const view = battleView(LOCALES.en, hero, battle([createEnemy("wolf"), goblin(2)], false));
+    const hunter = createCharacter("Ada", "hunter");
+    const view = battleView(LOCALES.en, hunter, battle([createEnemy("wolf"), goblin(2)]));
     expect(matchCommand(view, "attack")?.effect).toEqual({ kind: "battleMenu", menu: { kind: "attack" } });
     expect(matchCommand(view, "attack goblin 2")?.effect).toEqual({ kind: "action", action: { type: "attack", target: 1 } });
-    expect(matchCommand(view, "action surge")?.effect).toEqual({ kind: "battleMenu", menu: { kind: "skill", skill: "action_surge" } });
-    expect(matchCommand(view, "action surge wolf")?.effect).toEqual({ kind: "action", action: { type: "skill", skill: "action_surge", target: 0 } });
-    expect(matchCommand(view, "7")).toBeUndefined();
+    expect(matchCommand(view, "hunter's mark wolf")?.effect).toEqual({ kind: "action", action: { type: "skill", skill: "hunters_mark", target: 0 } });
+    expect(matchCommand(view, "end")?.effect).toEqual({ kind: "action", action: { type: "endTurn" } });
+    expect(matchCommand(view, "9")).toBeUndefined();
     expect(matchCommand(view, "dance")).toBeUndefined();
-  });
-
-  it("shows when the boss is gathering power", () => {
-    const boss = (bossTurns: number) => battleView(LOCALES.en, hero, { ...battle([createEnemy("lich", 8)], true), effects: { ...NO_EFFECTS, bossTurns } });
-    expect(boss(3).lines[1]).toMatch(/^Lich .*\(gathering power\)$/);
-    expect(boss(2).lines[1]).not.toMatch(/gathering/);
   });
 
   it("joins group names in both languages", () => {

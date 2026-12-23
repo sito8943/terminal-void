@@ -1,4 +1,4 @@
-import { AREAS, GROUP_LEVEL_SHARE, ROOM_KEYS, ROOMS, SCENARIOS, type AreaKey, type EnemyKey, type RoomKey } from "../data";
+import { AREAS, ROOM_KEYS, ROOMS, SCENARIOS, type AreaKey, type EnemyKey, type GroupData, type RoomKey } from "../data";
 import { msg, ref } from "../messages";
 import type { Character, Message } from "../types";
 
@@ -6,18 +6,9 @@ export const isRoomKey = (v: unknown): v is RoomKey => (ROOM_KEYS as readonly un
 
 export const areaOf = (room: RoomKey): AreaKey => SCENARIOS[ROOMS[room].scenario].area;
 
-/** Every set of `size` enemies that can show up in this room for a hero of this level. */
-export function enemySets(room: RoomKey, size: number, level: number): (readonly EnemyKey[])[] {
-  const { enemies, groups } = AREAS[areaOf(room)];
-  if (size === 1) return enemies.map((key) => [key]);
-  return groups.filter((g) => g.enemies.length === size && level >= (g.minLevel ?? 1)).map((g) => g.enemies);
-}
-
-/** Level of the enemies in this room: the hero's for one alone, lower for a group. */
-export function enemyLevel(room: RoomKey, size: number, level: number): number {
-  if (size === 1) return level;
-  return Math.max(1, Math.floor(level * GROUP_LEVEL_SHARE) - (AREAS[areaOf(room)].groupsBelow ?? 0));
-}
+/** Who can show up in this room for a hero of this level. */
+export const groupsIn = (room: RoomKey, level: number): GroupData[] =>
+  AREAS[areaOf(room)].groups.filter(({ minLevel = 1, maxLevel = Infinity }) => level >= minLevel && level <= maxLevel);
 
 /** The boss waiting in this room, or null if there is none or the hero already defeated it. */
 export function bossIn(room: RoomKey, c: Character): EnemyKey | null {

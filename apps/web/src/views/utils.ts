@@ -1,6 +1,6 @@
 import {
-  checkChance, chestHurtMax, diceAverage, featureHere, formatDice, isCaster, spellDice,
-  type Action, type Character, type CheckKey, type GameState, type ShopOffer, type SpellKey, type Weapon,
+  armorClass, checkChance, chestHurtMax, diceAverage, featureHere, formatDice, isCaster, ITEMS, maxHp, maxMp, nameOf, SKILLS, spellDice,
+  type Action, type BattlePhase, type Character, type CheckKey, type Enemy, type GameState, type ItemKey, type ShopOffer, type Skill, type SkillKey, type SpellKey, type Weapon,
 } from "@terminal-void/engine";
 import { resolveName, type Locale } from "../lang";
 import { SCREENS, type Screen } from "../lib/screens";
@@ -38,18 +38,20 @@ export function itemLabel(t: Locale, id: string): string {
   return item ? `${item.name}  (${item.description})` : id;
 }
 
-/** "1d8+2, crit 17+" — damage dice plus the weapon's bonuses, if any. */
+/** "1d10, +1 magic, crit 18+" — damage dice plus the weapon's bonuses, if any. */
 export const weaponStats = (t: Locale, w: Weapon): string =>
-  [formatDice(w.damage), w.crit && t.ui.sheet.critFrom(w.crit), w.defense && t.ui.sheet.extraDef(w.defense), w.spellPower && t.ui.sheet.extraSpell(w.spellPower)]
+  [formatDice(w.damage), w.bonus && t.ui.sheet.magicBonus(w.bonus), w.crit && t.ui.sheet.critFrom(w.crit), w.spellBonus && t.ui.sheet.extraSpell(w.spellBonus)]
     .filter(Boolean)
     .join(", ");
 
-/** "Axe (1d10+2)". */
+/** "Axe (1d10)". */
 export const weaponLabel = (t: Locale, w: Weapon): string => `${resolveName(t, { ref: "weapon", id: w.id })} (${weaponStats(t, w)})`;
+
+const averageDamage = (w: Weapon): number => diceAverage(w.damage) + (w.bonus ?? 0);
 
 /** Average damage of a weapon next to the equipped one's. */
 export const compareWeapon = (t: Locale, c: Character, w: Weapon): string =>
-  t.ui.sheet.compareDamage(diceAverage(w.damage), diceAverage(c.weapon.damage));
+  t.ui.sheet.compareDamage(averageDamage(w), averageDamage(c.weapon));
 
 /** [name, detail] of a shop offer in the given locale. */
 export function offerText(t: Locale, o: ShopOffer): [string, string] {
@@ -63,6 +65,27 @@ export const tag = (text: string, ...labels: (string | false)[]): string => {
   const on = labels.filter(Boolean).join(", ");
   return on ? `${text}   (${on})` : text;
 };
+
+/** "Sito  HP 12/12  AC 17", and MP for casters. */
+export function heroLine(t: Locale, c: Character): string {
+  const { sheet } = t.ui;
+  const line = `${sheet.fighterHp(c.name, c.hp, maxHp(c.stats, c.level))}   ${sheet.ac(armorClass(c))}`;
+  return isCaster(c) ? `${line}   ${sheet.mp(c.mp, maxMp(c.stats, c.level))}` : line;
+}
+
+/** "Goblin 2  HP 10/10  AC 15". */
+export const enemyLine = (t: Locale, e: Enemy): string =>
+  `${t.ui.sheet.fighterHp(resolveName(t, nameOf(e)), e.hp, e.maxHp)}   ${t.ui.sheet.ac(e.ac)}`;
+
+/** The kinds of potion the hero can drink now: hurt, and with the bonus action left. */
+export function potionIds(c: Character, { budget }: BattlePhase): ItemKey[] {
+  if (!budget.bonus || c.hp >= maxHp(c.stats, c.level)) return [];
+  const known = c.inventory.map((i) => i.id).filter((id): id is ItemKey => id in ITEMS);
+  return [...new Set(known)];
+}
+
+/** Times a skill can be used per battle; null if there is no limit. */
+export const usesOf = (key: SkillKey): number | null => (SKILLS[key] as Skill).uses ?? null;
 
 /** Chance of a skill check, in whole percent. */
 export const checkPercent = (c: Character, key: CheckKey): number => Math.round(checkChance(c, key) * 100);

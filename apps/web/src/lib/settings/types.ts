@@ -3,7 +3,6 @@ export type DiceCategory =
   | "explore"
   | "initiative"
   | "attack"
-  | "dodge"
   | "damage"
   | "healing"
   | "watch"

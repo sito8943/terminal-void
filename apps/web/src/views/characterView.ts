@@ -1,4 +1,4 @@
-import { attackPower, isCaster, maxHp, maxMp, skillsOf, spellsOf, titlesOf, totalDefense, xpToNextLevel, type Character } from "@terminal-void/engine";
+import { armorClass, attackBonus, attacksPerAction, isCaster, maxHp, maxMp, skillsOf, spellsOf, titlesOf, xpToNextLevel, type Character } from "@terminal-void/engine";
 import { resolveName, type Locale } from "../lang";
 import { SCREENS } from "../lib/screens";
 import { backOption, weaponStats } from "./utils";
@@ -17,8 +17,8 @@ export function characterView(t: Locale, c: Character): ScreenView {
       ...(titles.length > 0 ? [t.ui.sheet.titles(titles.join(", "))] : []),
       t.ui.sheet.hp(c.hp, maxHp(c.stats, c.level)),
       ...(isCaster(c) ? [t.ui.sheet.mp(c.mp, maxMp(c.stats, c.level))] : []),
-      t.ui.sheet.atk(attackPower(c.stats, c.level)),
-      t.ui.sheet.def(totalDefense(c)),
+      t.ui.sheet.attackBonus(attackBonus(c), attacksPerAction(c)),
+      t.ui.sheet.ac(armorClass(c)),
       t.ui.sheet.xp(c.xp, xpToNextLevel(c.level)),
       t.ui.sheet.gold(c.gold),
       t.ui.sheet.defeated(c.defeatedEnemies.map((id) => resolveName(t, { ref: "enemy", id })).join(", ")),

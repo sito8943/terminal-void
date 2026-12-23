@@ -1,25 +1,25 @@
-// Character and enemy helpers (port of models/*.py). All functions return new objects.
+// Character and enemy helpers. All functions return new objects.
 
 import {
   CLASSES,
   ENEMIES,
   ITEMS,
   LEGENDARY_WEAPONS,
+  MAX_LEVEL,
   STARTER_POTIONS,
   STARTER_WEAPONS,
   TITLES,
   WEAPONS,
   type ClassKey,
   type EnemyKey,
-  type EnemyTemplate,
   type TitleKey,
 } from "../data";
 import { line, msg } from "../messages/utils";
 import { NAME_MIN_LENGTH, NAME_PATTERN } from "./constants";
 import { rollDice } from "../dice";
 import type { Rng } from "../rng";
-import { attackPower, maxHp, maxMp, xpToNextLevel } from "../stats";
-import type { Character, ClassStats, Enemy, Item, Message, Weapon } from "../types";
+import { maxHp, maxMp, xpToNextLevel } from "../stats";
+import type { Character, ClassStats, Enemy, EnemyStats, Item, Message, Weapon } from "../types";
 
 /** Returns the first validation error for a character name, or null when valid. */
 export function validateName(name: string): Message | null {
@@ -57,38 +57,17 @@ export function createCharacter(name: string, classKey: ClassKey): Character {
   };
 }
 
-/** `hpShare`: part of its normal HP (the ones a boss raises have less). */
-export function createEnemy(key: EnemyKey, level = 1, hpShare = 1): Enemy {
-  const t: EnemyTemplate = ENEMIES[key];
-  const stats: ClassStats = { ...t.stats, hp: Math.round(t.stats.hp * hpShare), hpMultiplier: t.stats.hpMultiplier * hpShare };
-  return {
-    id: key,
-    stats,
-    weapon: createWeapon(t.weapon),
-    level,
-    hp: maxHp(stats, level),
-    xpReward: t.xpReward + Math.floor(xpToNextLevel(level) / 3),
-    goldReward: t.goldReward,
-    ...(t.regenerates && { regenerates: t.regenerates }),
-    ...(t.boss && { boss: true }),
-  };
-}
-
-/**
- * Attack damage: attack power + weapon dice. A critical hit rolls the weapon dice twice as hard
- * (the roll is doubled, attack power is not).
- */
-export function rollDamage(attacker: Character | Enemy, rng: Rng, multiplier = 1): { damage: number; weaponRoll: number } {
-  const weaponRoll = rollDice(rng, attacker.weapon.damage) * multiplier;
-  return { damage: attackPower(attacker.stats, attacker.level) + weaponRoll, weaponRoll };
+export function createEnemy(key: EnemyKey): Enemy {
+  const stats: EnemyStats = ENEMIES[key];
+  return { ...stats, attack: { ...stats.attack }, saves: { ...stats.saves }, id: key, maxHp: stats.hp };
 }
 
 export function takeDamage<T extends Character | Enemy>(target: T, damage: number): T {
   return { ...target, hp: Math.max(target.hp - damage, 0) };
 }
 
-export function heal<T extends Character | Enemy>(target: T, amount: number): T {
-  return { ...target, hp: Math.min(target.hp + amount, maxHp(target.stats, target.level)) };
+export function heal(c: Character, amount: number): Character {
+  return { ...c, hp: Math.min(c.hp + amount, maxHp(c.stats, c.level)) };
 }
 
 export function restoreMp(c: Character, amount: number): Character {
@@ -109,7 +88,7 @@ export function applyItem(c: Character, item: Item, rng: Rng): { character: Char
 
 /**
  * Adds XP and levels up as many times as needed.
- * Each level adds the extra max HP/MP to the current values, but does not refill them.
+ * Each level adds the extra max HP/MP to the current values, but does not refill them. No XP is kept at the last level.
  */
 export function gainXp(c: Character, amount: number): Character {
   let { level, xp, hp, mp } = c;
@@ -120,7 +99,7 @@ export function gainXp(c: Character, amount: number): Character {
     mp += maxMp(c.stats, level + 1) - maxMp(c.stats, level);
     level += 1;
   }
-  return { ...c, level, xp, hp, mp };
+  return { ...c, level, xp: level >= MAX_LEVEL ? 0 : xp, hp, mp };
 }
 
 export function addDefeated(c: Character, enemyId: string): Character {

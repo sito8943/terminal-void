@@ -13,7 +13,7 @@ describe("menuView", () => {
     const view = menuView(LOCALES.en, at("heap_wastes"));
     expect(view.lines).toContain("There is a locked chest here.");
     expect(matchCommand(view, "force")).toMatchObject({
-      detail: "70% chance. Gold or a potion; each failure costs up to 8 HP",
+      detail: "70% chance. Gold or a potion; each failure costs up to 4 HP",
       effect: { kind: "action", action: { type: "force" } },
     });
   });
@@ -26,8 +26,13 @@ describe("menuView", () => {
   it("warns about the boss behind the next door until it is defeated", () => {
     const door = at("core_dump");
     expect(menuView(LOCALES.en, door).lines.at(-1)).toMatch(/Something powerful waits/);
-    const won = { ...door, character: { ...door.character!, defeatedEnemies: ["lich"] } };
+    const won = { ...door, character: { ...door.character!, defeatedEnemies: ["wight"] } };
     expect(menuView(LOCALES.en, won).lines.join()).not.toMatch(/Something powerful/);
+  });
+
+  it("tells the levels of another area before walking into it", () => {
+    const exits = menuView(LOCALES.en, at("cache_shrine")).options.filter((o) => o.label.startsWith("Walk"));
+    expect(exits.map((o) => o.detail)).toEqual([undefined, "Deep Net: levels 3–6"]);
   });
 
   it("nothing once used up, or in other rooms", () => {

@@ -1,4 +1,4 @@
-import { bossNear, ROOMS, SCENARIOS, type GameState } from "@terminal-void/engine";
+import { areaOf, AREAS, bossNear, ROOMS, SCENARIOS, type GameState } from "@terminal-void/engine";
 import type { Locale } from "../lang";
 import { SCREENS } from "../lib/screens";
 import type { Option, ScreenView } from "./types";
@@ -12,6 +12,7 @@ export function menuView(t: Locale, game: GameState): ScreenView {
   const walk = exits.map(
     (to): Option => ({
       label: t.ui.lines.walkTo(t.content.rooms[to].name),
+      ...(areaOf(to) !== areaOf(room) && { detail: t.ui.lines.areaLevels(t.content.areas[areaOf(to)], ...AREAS[areaOf(to)].levels) }),
       effect: { kind: "action", action: { type: "move", to } },
     }),
   );

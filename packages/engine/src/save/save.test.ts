@@ -4,8 +4,9 @@ import { deserialize, serialize } from ".";
 import { createGame } from "../game";
 import { CLASSES } from "../data";
 import { msg, ref } from "../messages";
+import { xpToNextLevel } from "../stats";
 
-const POTION_DICE = { count: 4, sides: 6, bonus: 16 };
+const POTION_DICE = { count: 2, sides: 4, bonus: 2 };
 
 // game_data.json written by the Python midterm
 const PYTHON_SAVE = JSON.stringify({
@@ -23,7 +24,7 @@ const PYTHON_SAVE = JSON.stringify({
 
 describe("save", () => {
   it("round-trips character and log", () => {
-    const state = { ...createGame(), character: createCharacter("Sito", "rogue"), log: [msg("battle.hit", { attacker: "Sito", target: ref("enemy", "slime"), damage: 3, roll: 11, fumble: 1, crit: 20, dodgeRoll: 1, defense: 0, dodgeTarget: 20, dice: "1d4+1", diceRoll: 3 })] };
+    const state = { ...createGame(), character: createCharacter("Sito", "rogue"), log: [msg("battle.hit", { attacker: "Sito", target: ref("enemy", "slime"), damage: 6, plus: 3, roll: 11, other: 0, advantage: 0, bonus: 5, ac: 8, crit: 20, dice: "1d4", diceRoll: 3 })] };
     expect(deserialize(serialize(state))).toEqual(state);
   });
 
@@ -41,9 +42,10 @@ describe("save", () => {
     expect(load([sword, sword, 7, { id: "axe" }, createWeapon("dagger")])).toEqual(["sword"]);
   });
 
-  it("heroes who beat the Lich before it had a reward get the weapon when loading, once", () => {
+  it("whoever beat the old boss, the Lich, beat the Wight and gets its weapon, once", () => {
     const text = serialize({ ...createGame(), character: { ...createCharacter("Sito", "rogue"), defeatedEnemies: ["lich"] } });
     const loaded = deserialize(text)!;
+    expect(loaded.character?.defeatedEnemies).toEqual(["wight"]);
     expect(loaded.character?.spareWeapons).toEqual([createWeapon("venom_dagger")]);
     expect(deserialize(serialize(loaded))).toEqual(loaded);
   });
@@ -72,15 +74,12 @@ describe("save", () => {
     const state = deserialize(PYTHON_SAVE);
     expect(state?.character).toEqual({
       name: "Sito",
-      stats: {
-        id: "hunter", hp: 80, mp: 30, atk: 11, defense: 1,
-        hpMultiplier: 1.2, mpMultiplier: 0.8, atkMultiplier: 1.2, defenseMultiplier: 0.4,
-      },
-      // flat Python numbers become the current dice
-      weapon: { id: "bow", damage: { count: 1, sides: 8, bonus: 2 }, crit: 17 },
+      stats: CLASSES.hunter,
+      weapon: createWeapon("bow"),
       spareWeapons: [],
-      inventory: [{ id: "potion", type: "potion", effect: { hp: { count: 4, sides: 6, bonus: 16 } } }],
-      level: 3, hp: 73, mp: 38, xp: 64, gold: 105,
+      inventory: [{ id: "potion", type: "potion", effect: { hp: POTION_DICE } }],
+      // same level, same share of the way to the next one (64 of 150), full HP
+      level: 3, hp: 28, mp: 0, xp: 256, gold: 105,
       // known prefab enemies become ids; unknown (D&D API) names stay as they were
       defeatedEnemies: ["Bandit", "Boar", "slime"],
     });
@@ -101,8 +100,8 @@ describe("save", () => {
     });
     const state = deserialize(v1);
     expect(state?.character?.stats.id).toBe("warrior");
-    expect(state?.character?.weapon).toEqual({ id: "war_hammer", damage: { count: 2, sides: 8, bonus: 1 } });
-    expect(state?.character?.inventory).toEqual([{ id: "potion", type: "potion", effect: { hp: { count: 4, sides: 6, bonus: 16 } } }]);
+    expect(state?.character?.weapon).toEqual(createWeapon("war_hammer"));
+    expect(state?.character?.inventory).toEqual([{ id: "potion", type: "potion", effect: { hp: POTION_DICE } }]);
     expect(state?.character?.defeatedEnemies).toEqual(["orc"]);
     expect(state?.log).toEqual([]);
   });
@@ -123,6 +122,15 @@ describe("save", () => {
     expect(deserialize(JSON.stringify(save))?.character?.weapon).toEqual(createCharacter("Sito", "rogue").weapon);
     save.character.weapon = { id: "dagger", damage: "lots" };
     expect(deserialize(JSON.stringify(save))).toBeNull();
+  });
+
+  it("before v5: keeps level, gold and weapons, rescales HP and XP, and drops the log", () => {
+    const save = JSON.parse(serialize({ ...createGame(), character: { ...createCharacter("Sito", "warrior"), level: 8, gold: 90 } }));
+    const old = { ...save, version: 4, log: [{ key: "battle.dodge", params: {}, tone: "warn" }], character: { ...save.character, hp: 200, xp: 200, stats: { id: "warrior", hp: 100 } } };
+    const state = deserialize(JSON.stringify(old));
+    expect(state?.character).toMatchObject({ level: 8, gold: 90, hp: 68, xp: Math.floor(xpToNextLevel(8) / 2), stats: CLASSES.warrior });
+    expect(state?.log).toEqual([]);
+    expect(deserialize(JSON.stringify({ ...old, character: { ...old.character, level: 34 } }))?.character).toMatchObject({ level: 20, xp: 0 });
   });
 
   it("drops malformed log entries", () => {

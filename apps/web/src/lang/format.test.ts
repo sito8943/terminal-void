@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DICE_END, DICE_START, lead, mark, range, rolled } from "./format";
+import { DICE_END, DICE_START, lead, mark, plus, range, rolled, total } from "./format";
 
 describe("format", () => {
   it("rolled: dice and result, nothing for flat or missing", () => {
@@ -16,6 +16,11 @@ describe("format", () => {
   it("mark wraps non-empty text only", () => {
     expect(mark("x")).toBe(`${DICE_START}x${DICE_END}`);
     expect(mark("")).toBe("");
+  });
+
+  it("bonuses and totals", () => {
+    expect([plus(3), plus(-2), plus(0)]).toEqual([" + 3", " − 2", ""]);
+    expect([total(14, 5), total(9, -2), total(7, 0)]).toEqual(["14 + 5 = 19", "9 − 2 = 7", "7"]);
   });
 
   it("range", () => {

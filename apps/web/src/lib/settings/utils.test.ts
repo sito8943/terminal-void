@@ -9,8 +9,8 @@ describe("parseSettings", () => {
   });
 
   it("keeps valid stored values and ignores the rest", () => {
-    const s = parseSettings(JSON.stringify({ dice: { dodge: false, attack: "no", bogus: false } }));
-    expect(s.dice.dodge).toBe(false);
+    const s = parseSettings(JSON.stringify({ dice: { damage: false, attack: "no", bogus: false } }));
+    expect(s.dice.damage).toBe(false);
     expect(s.dice.attack).toBe(true);
     expect("bogus" in s.dice).toBe(false);
   });

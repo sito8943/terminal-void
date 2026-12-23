@@ -5,8 +5,8 @@ import { inBattle, never, withHero } from "../test/helpers";
 
 describe("inventory", () => {
   it("uses a potion when hurt", () => {
-    const { state, messages } = step(withHero({ hp: 70 }), { type: "useItem", index: 0 }, never);
-    expect(state.character?.hp).toBe(80);
+    const { state, messages } = step(withHero({ hp: 2 }), { type: "useItem", index: 0 }, never);
+    expect(state.character?.hp).toBe(12);
     expect(state.character?.inventory).toHaveLength(1);
     expect(messages[0]).toMatchObject({ key: "inventory.used", params: { item: { ref: "item", id: "potion" }, hp: 10 } });
   });

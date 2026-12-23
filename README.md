@@ -27,15 +27,17 @@ Only material from the SRD 5.2.1 is used (see Credits). Its rules are also the r
 
 | Part of the game | From the SRD | Our own |
 |---|---|---|
-| Dice | d20 attacks, critical hits on 20, NdS+B damage, skill checks | Dodge roll, check targets |
-| Monsters | Kobold, Goblin, Wolf, Skeleton, Ghoul, Ogre, Troll, Lich | Slime and Orc; for now, the numbers of every monster |
-| Groups | Several weak monsters that keep all their HP | Which groups appear in each area |
-| Skills | Most names and ideas (Second Wind, Action Surge, Sneak Attack, Hunter's Mark...) | Volley and, for now, the numbers |
-| Spells | Names and ideas (Magic Missile, Shield, Fireball...) | MP instead of spell slots and, for now, the numbers |
-| Legendary weapons | Vorpal Sword, Oathbow, Dagger of Venom, Staff of the Magi | Their numbers |
-| Shop | Weapons are bought back for half their price | Prices |
+| Turns | Initiative, action, bonus action, reaction, surprise, advantage and disadvantage | Reactions work by themselves; skill uses come back after each battle |
+| Attacks | d20 + bonus against AC, critical hits, spell saves | No distances: an area spell reaches everyone, or the first two |
+| Monsters | HP, AC, attacks, saves and XP of Goblin, Goblin Minion, Kobold, Wolf, Skeleton, Ghoul, Ogre, Troll and Wight | Slime and Orc; gold; which groups appear; some special rules are left out |
+| Heroes | HP, proficiency and ability bonuses of the Fighter, Ranger, Rogue and Wizard | Armor by level, one main ability for everything |
+| Skills | Second Wind, Action Surge, Improved Critical, Extra Attack, Hunter's Mark, Colossus Slayer, Multiattack Defense, Sneak Attack, Steady Aim, Uncanny Dodge, Reliable Talent | Hide as a bonus action from level 1; Hunter's Mark costs nothing |
+| Spells | Fire Bolt, Magic Missile, Shield, Sleep, Burning Hands, Scorching Ray, Vampiric Touch, Fireball, Blight, Cone of Cold | MP instead of spell slots; Sleep simplified |
+| Weapons | Damage dice, +1 to +3 bonuses, names of the legendary ones (Vorpal Sword, Oathbow, Dagger of Venom, Staff of the Magi) | Twin Daggers, Shadow Blade, the special staffs, and the legendary numbers |
+| Potions, rest, shop | Healing dice, hit dice, selling for half the price | Prices, camp and its ambushes |
+| Levels | XP table up to level 20 | Only a third of that XP is needed |
 
-Step 5.10 of the [roadmap](ROADMAP.md) replaces most of "our own" numbers and turn rules with the ones in the SRD.
+The full numbers are in the [roadmap](ROADMAP.md).
 
 ## Credits
 

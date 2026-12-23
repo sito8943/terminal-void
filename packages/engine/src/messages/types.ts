@@ -23,17 +23,23 @@ type None = Record<string, never>;
  * Every roll travels with the numbers that decide it (thresholds), so the UI can explain it —
  * or hide it, per category, in settings.
  */
-/** Attack d20 and its thresholds: `fumble` always misses, `crit` is a critical hit. */
+/**
+ * Attack d20 (+ `bonus`) against the target's `ac`; `crit` or more is a critical hit. With `advantage` 1 the best of two d20
+ * counts and with -1 the worst; `other` is the one that didn't (0 if only one was rolled).
+ */
 interface AttackRoll {
   roll: number;
-  fumble: number;
+  other: number;
+  advantage: number;
+  bonus: number;
+  ac: number;
   crit: number;
 }
-/** Defender's d20 + DEF against `dodgeTarget`. */
-interface DodgeRoll {
-  dodgeRoll: number;
-  defense: number;
-  dodgeTarget: number;
+/** A save: d20 + `bonus` at `dc` or more resists. */
+interface SaveRoll {
+  roll: number;
+  bonus: number;
+  dc: number;
 }
 /** A dice expression ("1d8+1") and what it rolled. */
 interface DiceRoll {
@@ -73,16 +79,19 @@ export interface MessageParams {
   "error.tooHurt": { hp: number };
   "error.noTarget": None;
   "error.unknownSpell": None;
-  "error.alreadyShielded": None;
+  /** Reactions work by themselves on the enemies' turns. */
+  "error.reaction": None;
+  "error.noAction": None;
+  "error.noBonus": None;
   "error.alreadyAsleep": None;
   "error.unshakable": { enemy: Name };
   "error.unknownSkill": None;
   "error.skillSpent": { skill: Name };
-  "error.sneakNotReady": None;
   "error.skillPassive": { skill: Name };
-  "error.needsTwo": None;
-  "error.targetUnhurt": None;
-  "error.alreadyEvading": None;
+  "error.alreadyHidden": None;
+  "error.alreadyMarked": None;
+  /** Steady Aim with no attack left to use it. */
+  "error.nothingToAim": None;
   "error.notEnoughMana": { cost: number };
 
   // moving between rooms (a new area/scenario gets a heading first)
@@ -117,13 +126,8 @@ export interface MessageParams {
   // boss
   "boss.intro.1": None;
   "boss.intro.2": None;
-  "boss.appears": { enemy: Name; level: number };
-  /** It only gathers power this turn; its next attack is stronger. */
-  "boss.charges": { enemy: Name };
-  "boss.powerWord": { enemy: Name };
+  "boss.appears": { enemy: Name };
   "boss.raises": { enemy: Name; enemies: Name[] };
-  /** A daze that doesn't work on it. */
-  "boss.unshaken": { enemy: Name };
   "boss.loot": { weapon: Name };
   "boss.ending.1": None;
   "boss.ending.2": None;
@@ -143,26 +147,33 @@ export interface MessageParams {
   "inscription.manaFull": None;
 
   // battle
-  "battle.initiative": { hero: string; heroRoll: number; enemy: Names; enemyRoll: number };
-  "battle.first": { name: Name };
-  "battle.first.group": None;
-  /** `dice`/`diceRoll`: weapon damage roll. A hit also carries the failed dodge attempt. */
-  "battle.hit": { attacker: Name; target: Name; damage: number } & AttackRoll & DodgeRoll & DiceRoll;
-  "battle.crit": { attacker: Name; target: Name; damage: number } & AttackRoll & DiceRoll;
-  "battle.miss": { attacker: Name } & AttackRoll;
-  "battle.dodge": { attacker: Name; target: Name } & AttackRoll & DodgeRoll;
+  /** One per fighter, in the order of their turns. */
+  "battle.initiative": { name: Name; roll: number; other: number; advantage: number; bonus: number };
+  "battle.order": { names: Name[] };
+  /** The enemies are done and the menu opens again. */
+  "battle.turn": { hero: string };
+  /** `dice`/`diceRoll`: weapon damage roll; `plus`: the attacker's fixed damage on top of it. */
+  "battle.hit": { attacker: Name; target: Name; damage: number; plus: number } & AttackRoll & DiceRoll;
+  "battle.crit": { attacker: Name; target: Name; damage: number; plus: number } & AttackRoll & DiceRoll;
+  "battle.miss": { attacker: Name; target: Name } & AttackRoll;
   /** `hp`: actually healed (capped at max HP), `diceRoll`: what the potion rolled. */
   "battle.potion": { hero: string; item: Name; hp: number } & DiceRoll;
   "battle.noPotions": None;
-  /** Spells always land, so there is no attack or dodge roll. One message per enemy hit. */
+  /** Spells that need no roll. One message per hit. */
   "battle.spell.hit": { attacker: Name; target: Name; spell: Name; damage: number } & DiceRoll;
+  "battle.spell.strike": { attacker: Name; target: Name; spell: Name; damage: number } & AttackRoll & DiceRoll;
+  "battle.spell.miss": { attacker: Name; target: Name; spell: Name } & AttackRoll;
+  /** Announces a spell whose saves follow. */
+  "battle.spell.cast": { hero: string; spell: Name };
+  "battle.spell.burst": { target: Name; damage: number } & SaveRoll & DiceRoll;
+  /** The save works: half of the damage. */
+  "battle.spell.half": { target: Name; damage: number } & SaveRoll & DiceRoll;
   /** Follows the hit of a spell that heals the caster with part of the damage. */
   "battle.spell.drain": { hero: string; hp: number };
-  "battle.spell.heal": { hero: string; spell: Name; hp: number } & DiceRoll;
-  "battle.spell.shield": { hero: string; defense: number };
-  /** d20 at `needed` or more puts the enemy to sleep. */
-  "battle.spell.sleep": { hero: string; target: Name; roll: number; needed: number };
-  "battle.spell.resist": { target: Name; roll: number; needed: number };
+  /** Shield, by itself: `ac` is what it adds. */
+  "battle.spell.shield": { hero: string; ac: number; cost: number };
+  "battle.spell.sleep": { hero: string; target: Name } & SaveRoll;
+  "battle.spell.resist": { target: Name } & SaveRoll;
   /** The enemy skips its turn. */
   "battle.asleep": { enemy: Name };
   "battle.wakes": { enemy: Name };
@@ -170,21 +181,16 @@ export interface MessageParams {
   /** Fire kept it from regenerating this turn. */
   "battle.burned": { enemy: Name };
   "battle.spell.learned": { spell: Name };
-  /** Announces a skill whose strikes follow. */
-  "battle.skill.use": { hero: string; skill: Name };
   "battle.skill.heal": { hero: string; skill: Name; hp: number } & DiceRoll;
-  "battle.skill.hide": { hero: string };
+  "battle.skill.surge": { hero: string };
+  "battle.skill.hide": { hero: string } & CheckRoll;
+  "battle.skill.hideFail": { hero: string } & CheckRoll;
+  "battle.skill.aim": { hero: string };
   "battle.skill.mark": { hero: string; target: Name };
-  "battle.skill.guard": { hero: string };
-  "battle.skill.evade": { hero: string };
-  /** An enemy's attack during Evasion: no roll. */
-  "battle.skill.evaded": { hero: string; attacker: Name };
-  /** d20 at `needed` or more makes the enemy lose its next turn. */
-  "battle.skill.stun": { target: Name; roll: number; needed: number };
-  "battle.skill.stunFail": { target: Name; roll: number; needed: number };
-  "battle.stunned": { enemy: Name };
-  /** Indomitable: a blow that should have been the last one. */
-  "battle.skill.endure": { hero: string };
+  /** Uncanny Dodge, by itself: the hit that follows deals half. */
+  "battle.skill.dodge": { hero: string; attacker: Name };
+  "battle.reactions.on": None;
+  "battle.reactions.off": None;
   "battle.skill.learned": { skill: Name };
   /** Damage a skill adds to a strike that landed. */
   "battle.skill.extra": { skill: Name; target: Name; damage: number } & DiceRoll;
@@ -203,7 +209,7 @@ export interface MessageParams {
   "battle.goldLost": { gold: number; total: number };
 
   // battle log only
-  "log.started": { hero: string; enemy: Names; level: number };
+  "log.started": { hero: string; enemy: Names };
   "log.fleeFailed": { hero: string; enemy: Names };
   "log.fled": { hero: string; enemy: Names };
   "log.victory": { hero: string; enemy: Names; xp: number; gold: number };

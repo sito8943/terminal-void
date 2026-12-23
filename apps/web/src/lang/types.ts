@@ -30,14 +30,12 @@ export type MessageTexts = { [K in MessageKey]: (p: Resolved<MessageParams[K]>, 
  */
 export interface DiceTexts {
   explore: (p: { roll: number; surpriseMax: number; battleMax: number; nothingMax: number }) => string;
-  initiative: (p: { hero: string; heroRoll: number; enemy: string; enemyRoll: number }) => string;
-  attack: (p: { roll: number; fumble: number; crit: number }) => string;
-  dodge: (p: { dodgeRoll: number; defense: number; dodgeTarget: number }) => string;
+  initiative: (p: { name: string; roll: number; other: number; advantage: number; bonus: number }) => string;
+  attack: (p: { roll: number; other: number; advantage: number; bonus: number; ac: number }) => string;
+  save: (p: { roll: number; bonus: number; dc: number }) => string;
   watch: (p: { roll: number; ambushMax: number; perfect: number }) => string;
   flee: (p: { roll: number; target: number }) => string;
   check: (p: { roll: number; bonus: number; target: number }) => string;
-  sleep: (p: { roll: number; needed: number }) => string;
-  stun: (p: { roll: number; needed: number }) => string;
 }
 
 export interface ContentTexts {
@@ -73,7 +71,7 @@ export interface UiTexts {
   >;
   options: Record<
     | "continueGame" | "startGame" | "newGame" | "confirmYes" | "confirmNo" | "back"
-    | "makeCamp" | "breakCamp" | "rest" | "character" | "inventory" | "shop" | "log" | "save" | "mainMenu" | "credits" | "attack" | "skills" | "spells" | "usePotion" | "flee" | "equipYes" | "equipNo" | "fight" | "sneak" | "force" | "decipher",
+    | "makeCamp" | "breakCamp" | "rest" | "character" | "inventory" | "shop" | "log" | "save" | "mainMenu" | "credits" | "attack" | "skills" | "spells" | "flee" | "endTurn" | "reactionsOff" | "reactionsOn" | "equipYes" | "equipNo" | "fight" | "sneak" | "force" | "decipher",
     string
   >;
   lines: {
@@ -107,8 +105,12 @@ export interface UiTexts {
     inscriptionHere: string;
     forceDetail: (percent: number, hp: number) => string;
     decipherDetail: (percent: number, mana: boolean) => string;
-    /** "Hide (1 left)". */
+    /** "Second Wind (1 left)". */
     usesLeft: (skill: string, left: number) => string;
+    usePotion: (potion: string) => string;
+    reactionsDetail: string;
+    /** Recommended levels of the area behind an exit. */
+    areaLevels: (area: string, from: number, to: number) => string;
     /** Joins several names: "Goblin 1, Wolf and Orc". */
     list: (names: string[]) => string;
   };
@@ -124,23 +126,19 @@ export interface UiTexts {
     /** Names only; the details have their own screen. */
     spells: (list: string) => string;
     skills: (list: string) => string;
-    /** "Hide (1 per battle): …" */
-    skill: (name: string, uses: number, description: string) => string;
+    /** "Action Surge (1 per battle): …"; no uses for the ones without a limit. */
+    skill: (name: string, uses: number | null, description: string) => string;
     hidden: string;
     marked: string;
-    shielded: string;
     asleep: string;
-    stunned: string;
-    charged: string;
-    reckless: string;
-    guarded: string;
-    evading: string;
+    aiming: string;
+    noReactions: string;
     /** A spell the hero will learn: "Level 3: Sleep". */
     learnedAt: (level: number, name: string) => string;
     /** Amount of MP: "40 MP". */
     manaAmount: (mp: number) => string;
-    atk: (atk: number) => string;
-    def: (def: number) => string;
+    attackBonus: (bonus: number, attacks: number) => string;
+    ac: (ac: number) => string;
     xp: (xp: number, next: number) => string;
     gold: (gold: number) => string;
     defeated: (names: string) => string;
@@ -148,12 +146,13 @@ export interface UiTexts {
     hpGold: (hp: number, max: number, gold: number) => string;
     goldWeapon: (gold: number, weapon: string, dice: string) => string;
     fighterHp: (name: string, hp: number, max: number) => string;
-    enemyName: (name: string, level: number) => string;
-    actsFirst: (name: string) => string;
-    enemiesFirst: string;
+    /** Everyone's turns, in order. */
+    turnOrder: (names: string[]) => string;
+    /** What the hero can still use this turn. */
+    turnLeft: (left: { action: boolean; attacks: number; bonus: boolean }) => string;
     campTurns: (turns: number) => string;
     ambushRisk: (percent: number) => string;
-    classOption: (name: string, hp: number, atk: number, def: number, weapon: string) => string;
+    classOption: (name: string, hp: number, ac: number, weapon: string) => string;
     shopOption: (name: string, detail: string, price: number) => string;
     sellOption: (weapon: string, price: number) => string;
     equipped: (weapon: string) => string;
@@ -161,9 +160,9 @@ export interface UiTexts {
     /** Average weapon damage: this one's and the equipped one's. */
     compareDamage: (average: number, current: number) => string;
     damage: (dice: string) => string;
-    /** Weapon bonuses: lowest d20 that crits, extra DEF. */
+    /** Weapon bonuses: to attack and damage, lowest d20 that crits, spells. */
     critFrom: (roll: number) => string;
-    extraDef: (def: number) => string;
+    magicBonus: (bonus: number) => string;
     extraSpell: (power: number) => string;
   };
   prompt: Record<"name" | "command" | "nameLabel" | "commandLabel", string>;

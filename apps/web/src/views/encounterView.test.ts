@@ -23,9 +23,9 @@ describe("encounterView", () => {
     expect(view("es", "warrior").options.map((o) => o.label)).toEqual(["Luchar", "Pasar a escondidas"]);
   });
 
-  it("shows each enemy's level", () => {
-    expect(view("en", "warrior").lines).toContain("Orc (level 1)  HP 90/90");
-    expect(view("es", "warrior").lines).toContain("Orco (nivel 1)  PV 90/90");
+  it("shows each enemy's HP and AC", () => {
+    expect(view("en", "warrior").lines).toContain("Orc  HP 15/15   AC: 13");
+    expect(view("es", "warrior").lines).toContain("Orco  PV 15/15   CA: 13");
   });
 
   it("shows this hero's chance to sneak", () => {
