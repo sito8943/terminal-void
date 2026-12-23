@@ -39,6 +39,7 @@ Last update: 2026-12-23.
 | 7.2 | A target for each dart of Magic Missile and each ray of Scorching Ray | ✅ Done |
 | 7.3 | The shop says how many of each potion you already have | ✅ Done |
 | 7.4 | On phones: options are buttons, and the keyboard only opens to type your name | ✅ Done |
+| 7.5 | Text speed asked the first time; the log shows every fight or only the last one | ✅ Done |
 | E1 | Engine: the game is a pack of data, in its own folder | ✅ Done |
 | E2 | Engine: skills, spells, items, room features and bosses made of building blocks | Next |
 | E3 | Engine: name, texts, colors, pictures and sounds come from the pack | Later |
@@ -315,6 +316,7 @@ content and numbers live in `games/terminal-void/src` (`constants.ts`, `world.ts
   on-screen keyboard stays closed. With a mouse it is the numbered list and the prompt, as always.
 - `useTypewriter` types the history first, then the panel, then shows the options. Enter, arrows or a click skip it.
   It respects prefers-reduced-motion.
+- New players (no save, no settings) start at `textSpeedView`. `ScreenView.instant` shows a screen without typing it (the log).
 - Settings: `settingsView` and `diceDetailsView`, opened from the main menu. Picking an option goes to its next value through one effect
   (`setting`), and leaves nothing in the history. `usePreferences` joins what each provider keeps: `SettingsProvider` (language, text speed,
   dice, screen effects) and the sound provider (on or off, and the `sfx` and `ui` volumes). A new setting needs a default, a check in

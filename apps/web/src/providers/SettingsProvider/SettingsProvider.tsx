@@ -6,6 +6,7 @@ import type { SettingsContextValue } from "./types";
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const [manager] = useState(() => new SettingsManager());
+  const [isNew] = useState(() => manager.isNew());
   const [settings, setSettings] = useState<Settings>(() => manager.load());
 
   const update = (changes: Partial<Settings>) => {
@@ -14,6 +15,6 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     manager.save(next);
   };
 
-  const value: SettingsContextValue = { settings, update };
+  const value: SettingsContextValue = { settings, isNew, update };
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
 }

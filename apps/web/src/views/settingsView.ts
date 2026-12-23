@@ -1,6 +1,6 @@
 import { LANG_NAMES, LOCALES, type LangCode, type Locale } from "../lang";
 import { SCREENS } from "../lib/screens";
-import { DICE_CATEGORIES, nextOf, nextVolume, TEXT_SPEEDS, VOLUME_STEPS, type Preferences, type SettingChange, type TextSpeed, type VolumeChannel } from "../lib/settings";
+import { BATTLE_LOGS, DICE_CATEGORIES, nextOf, nextVolume, TEXT_SPEEDS, VOLUME_STEPS, type Preferences, type SettingChange, type TextSpeed, type VolumeChannel } from "../lib/settings";
 import type { Effect, Option, ScreenView } from "./types";
 import { backOption } from "./utils";
 
@@ -29,6 +29,7 @@ export function settingsView(t: Locale, p: Preferences): ScreenView {
         effect: set({ key: "textSpeed", value: p.reducedMotion ? p.textSpeed : nextOf(Object.keys(TEXT_SPEEDS) as TextSpeed[], p.textSpeed) }),
       },
       { label: texts.dice(shown, DICE_CATEGORIES.length), echo: t.ui.titles.diceDetails, effect: { kind: "go", screen: SCREENS.diceDetails } },
+      { label: texts.battleLog(p.battleLog), detail: texts.battleLogDetail, effect: set({ key: "battleLog", value: nextOf(BATTLE_LOGS, p.battleLog) }) },
       { label: texts.sound(p.sound), effect: set({ key: "sound", value: !p.sound }) },
       volume("sfx", texts.sfxVolume(p.volume.sfx)),
       volume("ui", texts.uiVolume(p.volume.ui)),

@@ -1,6 +1,6 @@
 import type { MessageKey, MessageParams } from "@terminal-void/engine";
 import type { AreaKey, ClassKey, EnemyKey, ItemKey, RoomKey, ScenarioKey, SkillKey, SpellKey, TitleKey, WeaponKey } from "@terminal-void/game";
-import type { DiceCategory, DiceVisibility, TextSpeed } from "../lib/settings";
+import type { BattleLog, DiceCategory, DiceVisibility, TextSpeed } from "../lib/settings";
 
 export type LangCode = "en" | "es";
 
@@ -69,6 +69,12 @@ export interface UiTexts {
     /** Offers this language to whoever has another one. */
     switchHere: string;
     textSpeed: (speed: TextSpeed) => string;
+    /** The speeds on their own, as options. */
+    speeds: Record<TextSpeed, string>;
+    /** Asked the first time the game is opened. */
+    firstSpeed: { title: string; sample: (speed: string) => string; hint: string; go: string };
+    battleLog: (fights: BattleLog) => string;
+    battleLogDetail: string;
     dice: (shown: number, total: number) => string;
     sound: (on: boolean) => string;
     sfxVolume: (percent: number) => string;

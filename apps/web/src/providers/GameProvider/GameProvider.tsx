@@ -9,16 +9,18 @@ import { useLocale } from "../LocaleProvider";
 import { GameContext } from "./GameContext";
 import type { GameContextValue, HistoryLine } from "./types";
 import { usePreferences } from "./usePreferences";
-import { appendHistory, loadFeedback, randomSeed } from "./utils";
+import { appendHistory, firstScreen, loadFeedback, randomSeed } from "./utils";
 
 /** Owns the game session (engine state, RNG, UI screen), the history and saving. */
 export function GameProvider({ children }: { children: ReactNode }) {
   const { t } = useLocale();
-  const { preferences, change } = usePreferences();
+  const { preferences, isNew, change } = usePreferences();
   const [saveManager] = useState(() => new SaveManager());
   const [rng] = useState(() => createRng(randomSeed()));
   const [loaded] = useState(() => saveManager.load());
-  const [session, setSession] = useState<Session>(() => createSession(loaded.status === "ok" ? loaded.state : createGame()));
+  const [session, setSession] = useState<Session>(() =>
+    createSession(loaded.status === "ok" ? loaded.state : createGame(), firstScreen(isNew && loaded.status === "empty", preferences)),
+  );
   const [history, setHistory] = useState<HistoryLine[]>(() => appendHistory([], [...(justUpdated ? [feedbackLine("updated", {}, "story")] : []), ...loadFeedback(loaded)]));
 
   const ctx = { t, dice: preferences.dice, rng, preferences };

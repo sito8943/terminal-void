@@ -12,6 +12,16 @@ export class SettingsManager {
     this.storage = storage;
   }
 
+  /** Nothing was ever saved here. */
+  isNew(): boolean {
+    try {
+      return this.storage?.getItem(this.key) == null;
+    } catch (error) {
+      console.warn("Could not read the settings", error);
+      return true;
+    }
+  }
+
   load(): Settings {
     try {
       return parseSettings(this.storage?.getItem(this.key));

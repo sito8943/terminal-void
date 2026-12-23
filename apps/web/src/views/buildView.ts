@@ -1,7 +1,7 @@
 import type { GameState } from "@terminal-void/engine";
 import type { Locale } from "../lang";
 import { SCREENS, type Screen } from "../lib/screens";
-import type { DiceVisibility, Preferences } from "../lib/settings";
+import { DEFAULT_SETTINGS, type DiceVisibility, type Preferences } from "../lib/settings";
 import { BATTLE_ROOT } from "./constants";
 import { battleView } from "./battleView";
 import { boughtView } from "./boughtView";
@@ -20,6 +20,7 @@ import { settingsView } from "./settingsView";
 import { shopView } from "./shopView";
 import { skillsView } from "./skillsView";
 import { spellsView } from "./spellsView";
+import { textSpeedView } from "./textSpeedView";
 import { titleView } from "./titleView";
 import type { BattleMenu, ScreenView } from "./types";
 
@@ -47,6 +48,8 @@ export function buildView(
       return preferences ? settingsView(t, preferences) : titleView(t, game, false);
     case SCREENS.diceDetails:
       return preferences ? diceDetailsView(t, preferences.dice) : titleView(t, game, false);
+    case SCREENS.textSpeed:
+      return preferences ? textSpeedView(t, preferences.textSpeed) : titleView(t, game, false);
     case SCREENS.credits:
       return creditsView(t);
     case SCREENS.confirmNew:
@@ -56,7 +59,7 @@ export function buildView(
     case SCREENS.class:
       return classView(t);
     case SCREENS.log:
-      return logView(t, game, show);
+      return logView(t, game, show, (preferences ?? DEFAULT_SETTINGS).battleLog);
     case SCREENS.character:
       return c ? characterView(t, c) : menuView(t, game);
     case SCREENS.skills:

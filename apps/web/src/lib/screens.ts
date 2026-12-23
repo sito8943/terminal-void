@@ -14,6 +14,8 @@ export const SCREENS = {
   bought: "bought",
   log: "log",
   credits: "credits",
+  /** Asked once, the first time the game is opened. */
+  textSpeed: "textSpeed",
   settings: "settings",
   diceDetails: "diceDetails",
 } as const;

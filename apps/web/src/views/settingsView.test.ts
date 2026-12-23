@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { LOCALES } from "../lang";
 import { allDice, DEFAULT_SETTINGS, TEXT_SPEEDS, type Preferences, type SettingChange, type TextSpeed } from "../lib/settings";
+import { createGame } from "../lib/engine";
+import { SCREENS } from "../lib/screens";
 import { diceDetailsView } from "./diceDetailsView";
+import { logView } from "./logView";
+import { textSpeedView } from "./textSpeedView";
 import { settingsView } from "./settingsView";
 import type { ScreenView } from "./types";
 import { matchCommand } from "./utils";
@@ -19,7 +23,7 @@ const change = (v: ScreenView, command: string): SettingChange | null => {
 describe("settingsView", () => {
   it("shows the value of each setting", () => {
     expect(labels(view({ textSpeed: "fast", effects: false, volume: { sfx: 60, ui: 0 }, dice: { ...base.dice, attack: false } }))).toEqual([
-      "Language: English", "Text speed: fast", "Dice details: 8 of 9", "Sound: on",
+      "Language: English", "Text speed: fast", "Dice details: 8 of 9", "Battle log: all", "Sound: on",
       "Effects volume: 60%", "Typing and menus: off", "Screen effects: off", "Back",
     ]);
   });
@@ -27,6 +31,8 @@ describe("settingsView", () => {
   it("picking one goes to its next value", () => {
     expect(change(view(), "language")).toEqual({ key: "lang", value: "es" });
     expect(change(view({ textSpeed: "instant" }), "text")).toEqual({ key: "textSpeed", value: "slow" });
+    expect(change(view(), "battle log")).toEqual({ key: "battleLog", value: "last" });
+    expect(change(view({ battleLog: "last" }), "battle log")).toEqual({ key: "battleLog", value: "all" });
     expect(change(view(), "sound")).toEqual({ key: "sound", value: false });
     expect(change(view(), "effects")).toEqual({ key: "volume", channel: "sfx", value: 20 });
     expect(change(view(), "typing")).toEqual({ key: "volume", channel: "ui", value: 0 });
@@ -51,7 +57,7 @@ it("labels fit in one line on a narrow phone, or their value would be cut off", 
     const numbered = (v: ScreenView) => labels(v).map((label, i) => `[${i + 1}] ${label}`);
     const all = [true, false].flatMap((on) => [
       ...speeds.flatMap((textSpeed) => numbered(settingsView(t, { ...base, textSpeed, sound: on, effects: on, dice: allDice(on) }))),
-      ...numbered(settingsView(t, { ...base, volume: { sfx: 20, ui: 0 }, dice: { ...allDice(on), attack: !on } })),
+      ...numbered(settingsView(t, { ...base, battleLog: "last", volume: { sfx: 20, ui: 0 }, dice: { ...allDice(on), attack: !on } })),
       ...numbered(diceDetailsView(t, allDice(on))),
     ]);
     expect(all.filter((label) => label.length > 26)).toEqual([]);
@@ -65,4 +71,30 @@ describe("diceDetailsView", () => {
     expect(change(v, "damage")).toEqual({ key: "dice", value: { ...base.dice, damage: false } });
     expect(labels(diceDetailsView(LOCALES.en, { ...base.dice, damage: false }))).toContain("Damage: hidden");
   });
+});
+
+describe("logView", () => {
+  const started = (enemy: string) => ({ key: "log.started", params: { hero: "Ada", enemy }, tone: "info" }) as const;
+  const fled = (enemy: string) => ({ key: "log.fled", params: { hero: "Ada", enemy }, tone: "info" }) as const;
+  const lines = (log: ReturnType<typeof started | typeof fled>[], fights: "all" | "last") =>
+    logView(LOCALES.en, { ...createGame(), log }, base.dice, fights).lines;
+
+  it("shows every fight kept, or only the last one", () => {
+    const log = [started("Orc"), fled("Orc"), started("Wolf"), fled("Wolf")];
+    expect(lines(log, "all")).toHaveLength(4);
+    expect(lines(log, "last")).toEqual(lines(log.slice(2), "all"));
+  });
+
+  it("shows what is left when the start of the last fight is no longer kept, and says when it is empty", () => {
+    expect(lines([fled("Orc")], "last")).toHaveLength(1);
+    expect(lines([], "last")).toEqual(["The log is empty."]);
+  });
+});
+
+it("first time: each speed can be tried, and going on keeps the current one", () => {
+  const v = textSpeedView(LOCALES.en, "fast");
+  expect(labels(v)).toEqual(["Slow", "Normal", "Fast", "Instant", "Continue"]);
+  expect(v.lines[0]).toContain("(Fast)");
+  expect(matchCommand(v, "slow")?.effect).toEqual({ kind: "setting", change: { key: "textSpeed", value: "slow" } });
+  expect(matchCommand(v, "continue")?.effect).toEqual({ kind: "setting", change: { key: "textSpeed", value: "fast" }, then: SCREENS.title });
 });

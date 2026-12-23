@@ -16,9 +16,9 @@ describe("parseSettings", () => {
   });
 
   it("reads language, text speed and screen effects, and rejects unknown ones", () => {
-    const chosen = { lang: "es", textSpeed: "fast", effects: false };
+    const chosen = { lang: "es", textSpeed: "fast", battleLog: "last", effects: false };
     expect(parseSettings(JSON.stringify(chosen))).toMatchObject(chosen);
-    expect(parseSettings(JSON.stringify({ lang: "toString", textSpeed: 3, effects: "no" }))).toEqual(DEFAULT_SETTINGS);
+    expect(parseSettings(JSON.stringify({ lang: "toString", textSpeed: 3, battleLog: "some", effects: "no" }))).toEqual(DEFAULT_SETTINGS);
   });
 });
 

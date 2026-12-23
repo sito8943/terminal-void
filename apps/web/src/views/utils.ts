@@ -1,6 +1,6 @@
 import {
   armorClass, diceAverage, entryOf, formatDice, nameOf,
-  type Action, type BattlePhase, type Character, type CheckKey, type Enemy, type GameState, type ShopOffer, type Weapon,
+  type Action, type BattlePhase, type Character, type CheckKey, type Enemy, type GameState, type Message, type ShopOffer, type Weapon,
 } from "@terminal-void/engine";
 import { ITEMS } from "@terminal-void/game";
 import { resolveName, type Locale } from "../lang";
@@ -96,6 +96,10 @@ export const countNames = (names: string[]): string =>
     .map((name) => ({ name, times: names.filter((n) => n === name).length }))
     .map(({ name, times }) => (times > 1 ? `${name} ×${times}` : name))
     .join(", ");
+
+/** The log from the start of the last fight on (all of it if the start is no longer kept). */
+export const lastFight = (log: readonly Message[]): readonly Message[] =>
+  log.slice(Math.max(log.map((m) => m.key).lastIndexOf("log.started"), 0));
 
 /** The kinds of potion the hero can drink now: hurt, and with the bonus action left. */
 export function potionIds(c: Character, { budget }: BattlePhase): string[] {
