@@ -20,8 +20,8 @@ const vite = await createServer({
 });
 try {
   const { newPlay, parsePlay, play } = await vite.ssrLoadModule("/src/cli/index.ts");
-  const { LOCALES } = await vite.ssrLoadModule("/src/lang/index.ts");
-  if (values.lang && !(values.lang in LOCALES)) throw new Error(`Unknown language. Use: ${Object.keys(LOCALES).join(", ")}`);
+  const { DEFAULT_LANG, LANGS } = await vite.ssrLoadModule("/src/lang/index.ts");
+  if (values.lang && !LANGS.includes(values.lang)) throw new Error(`Unknown language. Use: ${LANGS.join(", ")}`);
   if (values.seed && !Number.isInteger(Number(values.seed))) throw new Error("--seed needs a whole number");
 
   const read = () => {
@@ -33,7 +33,7 @@ try {
     }
   };
   const kept = values.new ? null : read();
-  let state = kept === null ? newPlay(Number(values.seed ?? Math.floor(Math.random() * 2 ** 32)), values.lang ?? "en") : parsePlay(kept);
+  let state = kept === null ? newPlay(Number(values.seed ?? Math.floor(Math.random() * 2 ** 32)), values.lang ?? DEFAULT_LANG) : parsePlay(kept);
   if (!state) throw new Error(`${file} is not a kept game. Start again with --new`);
   if (values.lang) state = { ...state, lang: values.lang };
 

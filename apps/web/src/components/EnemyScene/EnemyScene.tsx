@@ -15,7 +15,7 @@ export function EnemyScene({ foes }: EnemySceneProps) {
           <li key={i} aria-hidden={fallen || undefined} className="flex min-w-0 max-w-44 flex-1 flex-col">
             <div className="relative flex h-[min(7rem,13dvh)] items-end justify-center border-b border-dim px-1 sm:h-[min(10rem,20dvh)]">
               {image && (
-                <img src={image.src} alt="" data-enemy={enemyTag(enemy)} className={`min-w-0 object-contain object-bottom ${image.height} ${fade}`} />
+                <img src={image.src} alt="" data-enemy={enemyTag(enemy)} className={`min-w-0 object-contain object-bottom ${fade}`} style={{ height: `${image.height * 100}%` }} />
               )}
             </div>
             <div className={`pt-1 text-center text-xs leading-4 max-[380px]:text-[10px] max-[380px]:leading-3.5 ${fade}`}>

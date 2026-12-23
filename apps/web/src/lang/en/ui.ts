@@ -1,8 +1,7 @@
-import type { FeedbackTexts, UiTexts } from "../types";
+import type { GenericFeedbackTexts, GenericUiTexts } from "../types";
 
-export const ui: UiTexts = {
+export const ui: GenericUiTexts = {
   titles: {
-    title: "Welcome to the Terminal Void",
     confirmNew: "New Game",
     name: "Create Your Character",
     class: "Choose Your Class",
@@ -56,8 +55,6 @@ export const ui: UiTexts = {
     textSpeed: (speed) => `Text speed: ${speed}`,
     speeds: { slow: "Slow", normal: "Normal", fast: "Fast", instant: "Instant" },
     firstSpeed: {
-      title: "How fast should the void speak?",
-      sample: (speed) => `A cursor blinks in the dark. Something types back, letter by letter. (${speed})`,
       hint: "Pick a speed to try it. You can change it later in Settings.",
       go: "Continue",
     },
@@ -73,26 +70,22 @@ export const ui: UiTexts = {
     hideAll: "Hide all",
     kinds: {
       explore: "Exploring", initiative: "Initiative", attack: "Attack", damage: "Damage", healing: "Healing", watch: "Night watch",
-      flee: "Fleeing", treasure: "Treasure", check: "Sneak, chests",
+      flee: "Fleeing", treasure: "Treasure",
     },
     diceKind: (kind, shown) => `${kind}: ${shown ? "shown" : "hidden"}`,
   },
   update: {
     title: "System update",
-    story: ["While you were playing, someone rebuilt the void.", "The new version is already on your device."],
     now: "Update now",
     nowDetail: (hero) => (hero ? `${hero}'s game is saved first` : "It only takes a moment"),
     later: "Later",
     laterDetail: "It installs itself when you close the game and open it again",
-    steps: (hero) => [...(hero ? [`Saving ${hero}... OK`] : []), "Stopping old processes... OK", "Waking up the daemons... OK", "Rebooting the void..."],
     failed: "Your game could not be saved, so nothing was updated.",
   },
-  terminal: { exit: "Exit", goodbye: "Your game is kept. See you in the void." },
+  terminal: { exit: "Exit" },
   lines: {
     willBeLost: (name, level) => `${name} (level ${level}) will be lost.`,
     areYouSure: "Are you sure?",
-    nameStory: ["A new hero enters the terminal void...", "What is your name?"],
-    classStory: ["Every hero walks a different path...", "Choose wisely. Your class shapes your journey"],
     bagEmpty: "Your bag is empty.",
     equip: (weapon) => `Equip ${weapon}`,
     equipNow: "Equip it now?",
@@ -109,10 +102,8 @@ export const ui: UiTexts = {
     fightOrSneak: "They haven't seen you. What do you do?",
     fightDetail: "Win XP and gold. They are surprised: disadvantage on their initiative",
     sneakDetail: (percent) => `${percent}% chance. No XP or gold; if you fail, you roll initiative with disadvantage`,
-    bossNear: "A cold voice whispers behind the next door. Something powerful waits there: get ready before you go in.",
     usesLeft: (skill, left) => `${skill} (${left} left)`,
     usePotion: (potion) => `Use ${potion}`,
-    reactionsDetail: "Shield goes up by itself when it stops a hit, for 2 MP",
     areaLevels: (area, from, to) => `${area}: levels ${from}–${to}`,
     list: (names) => [names.slice(0, -1).join(", "), names.at(-1)].filter(Boolean).join(" and "),
   },
@@ -170,8 +161,7 @@ export const ui: UiTexts = {
   },
 };
 
-export const feedback: FeedbackTexts = {
-  updated: () => "The void has been rebuilt. You are on the new version.",
+export const feedback: GenericFeedbackTexts = {
   loaded: ({ name }) => `Game data loaded: character name is ${name}`,
   corruptSave: ({ backedUp }) =>
     backedUp

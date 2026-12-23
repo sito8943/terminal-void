@@ -1,13 +1,15 @@
 import type { Ref } from "@terminal-void/engine";
+import type { Element, SoundKey } from "@terminal-void/look";
+import type { ToneDefinition } from "sito-sound-provider";
 
-/** What a spell is made of: decides its sound and its color. */
-export type Element = "fire" | "cold" | "force" | "dark";
+export type { Element, SoundKey };
 
-export type SoundKey =
-  | "hit" | "crit" | "miss" | "hurt" | "heal" | "shield" | "fall" | "levelUp" | "treasure" | "boss" | "defeat"
-  | "step" | "alert" | "fight" | "turn" | "flee" | "fleeFailed" | "coins" | "equip" | "save"
-  | "type" | "move" | "select"
-  | Element;
+/** A sound as the web plays it: notes on a volume channel. */
+export interface ToneSound {
+  type: "tone";
+  channelId: string;
+  tones: ToneDefinition[];
+}
 
 /** What moves on screen. `target`: the enemy it happens to. */
 export type SceneEffect =

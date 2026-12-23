@@ -1,6 +1,6 @@
 // Service worker: keeps the whole game on the device, so it opens without internet.
-// build.mjs fills in the version and the file list.
-const PREFIX = "terminal-void-";
+// build.mjs fills in the game's prefix, the version and the file list.
+const PREFIX = __PREFIX__;
 const CACHE = PREFIX + "__VERSION__";
 const FILES = __FILES__;
 const PAGE = "./";

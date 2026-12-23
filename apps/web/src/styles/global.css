@@ -1,31 +1,23 @@
 @import "tailwindcss";
 
-/* Departure Mono (SIL OFL, public/fonts). Preloaded in index.html; block = never paint the fallback. */
-@font-face {
-  font-family: "Departure Mono";
-  src: url("/fonts/DepartureMono-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: block;
-}
-
 /* Design tokens. Components style themselves with Tailwind utilities built on these. */
 /* Small phones: what is not essential gives its room to the story. */
 @custom-variant short (@media (max-height: 700px));
 
+/* Neutral values: Tailwind needs the tokens declared. The game's colors and font are written into the page (pwa/). */
 @theme {
-  --color-bg: #0b0f0c;
-  --color-fg: #b6f5c0;
-  --color-dim: #789c80;
-  --color-accent: #5dff7a;
-  --color-good: #5dff7a;
-  --color-bad: #ff5d6c;
-  --color-warn: #ffd65d;
-  --color-story: #8fd3ff;
+  --color-bg: #000000;
+  --color-fg: #e6e6e6;
+  --color-dim: #8c8c8c;
+  --color-accent: #ffffff;
+  --color-good: #7fc97f;
+  --color-bad: #e57373;
+  --color-warn: #e5c07b;
+  --color-story: #8ab4d8;
   /* Dice details (rolls, thresholds), apart from the story text. */
-  --color-dice: #c4a7e7;
+  --color-dice: #b7a0d0;
   --animate-fade-in: fade-in 1.2s ease-out;
-  --font-mono: "Departure Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   @keyframes fade-in {
     from {

@@ -1,46 +1,26 @@
 import type { MessageKey, MessageParams } from "@terminal-void/engine";
-import type { FEATURES, AreaKey, ClassKey, EnemyKey, FeatureKey, ItemKey, RoomKey, ScenarioKey, SkillKey, SpellKey, TitleKey, WeaponKey } from "@terminal-void/game";
+import type { AnyFeatureTexts, ContentTexts, GameWords, LangCode, Resolved, StoryKey, SummonsText } from "@terminal-void/look";
 import type { BattleLog, DiceCategory, DiceVisibility, TextSpeed } from "../lib/settings";
 
-export type LangCode = "en" | "es";
+export type { AnyFeatureTexts, ContentTexts, LangCode };
 
-/** Message params after names are resolved to text. */
-type Resolved<P> = { [K in keyof P]: P[K] extends number ? number : string };
+/** What some lines need from the language's own content, besides the names in their params. */
+export interface MessageExtra {
+  /** The room feature the message is about. */
+  feature?: AnyFeatureTexts;
+  /** The line of the enemy that calls others. */
+  summons?: SummonsText;
+}
 
 /**
- * One translation per engine message key — TS fails if a locale misses one. `show` says which dice
- * details the player wants to see; a message that is only a roll returns "" when hidden.
+ * One line per engine message key — TS fails if a locale misses one. `show` says which dice details the player wants to see;
+ * a message that is only a roll returns "" when hidden.
  */
 export type MessageTexts = {
-  [K in MessageKey]: K extends `feature.${string}`
-    ? // These also get the params as the engine sent them: the words depend on which feature it is.
-      (p: Resolved<MessageParams[K]>, show: DiceVisibility, raw: MessageParams[K]) => string
+  [K in MessageKey]: K extends `feature.${string}` | "boss.raises"
+    ? (p: Resolved<MessageParams[K]>, show: DiceVisibility, extra: MessageExtra) => string
     : (p: Resolved<MessageParams[K]>, show: DiceVisibility) => string;
 };
-
-/** The words of something to try in a room. */
-export interface BaseFeatureTexts {
-  name: string;
-  /** Line of the room that has it. */
-  here: string;
-  /** Option that tries it, and what it means: the chance, what a failure can cost and whether the hero uses magic. */
-  option: string;
-  detail: (p: { percent: number; hp: number; mana: boolean }) => string;
-  success: string;
-  fail: (damage: number) => string;
-}
-
-/** The words each kind of reward needs. */
-export interface FeatureRewardTexts {
-  loot: { gold: (gold: number, total: number) => string; item: (item: string) => string };
-  mana: { gained: (mp: number) => string; full: string };
-  xp: { gained: (xp: number) => string };
-}
-
-/** Exactly the words this feature's rewards need. */
-export type FeatureTexts<K extends FeatureKey> = BaseFeatureTexts & Pick<FeatureRewardTexts, (typeof FEATURES)[K]["rewards"][number]["do"]>;
-
-export type AnyFeatureTexts = BaseFeatureTexts & Partial<FeatureRewardTexts>;
 
 /**
  * Dice detail fragments per locale. Each returns "" when a value is missing (old log entries).
@@ -53,20 +33,6 @@ export interface DiceTexts {
   watch: (p: { roll: number; ambushMax: number; perfect: number }) => string;
   flee: (p: { roll: number; target: number }) => string;
   check: (p: { roll: number; bonus: number; target: number }) => string;
-}
-
-export interface ContentTexts {
-  enemies: Record<EnemyKey, string>;
-  weapons: Record<WeaponKey, string>;
-  spells: Record<SpellKey, { name: string; description: (dice: string) => string }>;
-  skills: Record<SkillKey, { name: string; description: string }>;
-  items: Record<ItemKey, { name: string; description: string }>;
-  classes: Record<ClassKey, string>;
-  titles: Record<TitleKey, string>;
-  areas: Record<AreaKey, string>;
-  scenarios: Record<ScenarioKey, string>;
-  rooms: Record<RoomKey, { name: string; description: string }>;
-  features: { [K in FeatureKey]: FeatureTexts<K> };
 }
 
 /** UI-only feedback lines kept in the history (re-translated if the language changes). */
@@ -233,3 +199,21 @@ export interface Locale {
   messages: MessageTexts;
   content: ContentTexts;
 }
+
+/** Keys of `W` are left out of `T`, at any depth. Functions and lists are whole values. */
+type Without<T, W> = {
+  [K in keyof T as K extends keyof W ? (IsBranch<W[K]> extends true ? K : never) : K]: K extends keyof W ? Without<T[K], W[K]> : T[K];
+};
+
+type IsBranch<V> = V extends ((...args: never[]) => unknown) | readonly unknown[] ? false : V extends object ? true : false;
+
+/** What every game shares: a `Locale` without what the game's package writes (its words, story and content). */
+export interface GenericLocale {
+  ui: Without<UiTexts, GameWords["ui"]>;
+  feedback: Without<FeedbackTexts, GameWords["feedback"]>;
+  messages: Omit<MessageTexts, StoryKey>;
+}
+
+export type GenericUiTexts = GenericLocale["ui"];
+export type GenericFeedbackTexts = GenericLocale["feedback"];
+export type GenericMessageTexts = GenericLocale["messages"];

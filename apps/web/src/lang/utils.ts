@@ -1,8 +1,8 @@
-import type { Message, Name, Names } from "@terminal-void/engine";
+import { entryOf, type Message, type Name, type Names } from "@terminal-void/engine";
 import type { DiceVisibility } from "../lib/settings";
-import { DEFAULT_LANG, LOCALES } from "./constants";
+import { DEFAULT_LANG, LANGS } from "./constants";
 import { featureTexts } from "./features";
-import type { LangCode, Locale } from "./types";
+import type { LangCode, Locale, MessageExtra } from "./types";
 
 const lookup = (table: Record<string, string>, id: string): string => table[id] ?? id;
 
@@ -17,15 +17,15 @@ export function resolveName(t: Locale, name: Name): string {
     case "weapon":
       return lookup(t.content.weapons, name.id);
     case "skill":
-      return (t.content.skills as Record<string, { name: string }>)[name.id]?.name ?? name.id;
+      return t.content.skills[name.id]?.name ?? name.id;
     case "spell":
-      return (t.content.spells as Record<string, { name: string }>)[name.id]?.name ?? name.id;
+      return t.content.spells[name.id]?.name ?? name.id;
     case "class":
       return lookup(t.content.classes, name.id);
     case "item":
-      return (t.content.items as Record<string, { name: string }>)[name.id]?.name ?? name.id;
+      return t.content.items[name.id]?.name ?? name.id;
     case "room":
-      return (t.content.rooms as Record<string, { name: string }>)[name.id]?.name ?? name.id;
+      return t.content.rooms[name.id]?.name ?? name.id;
     case "area":
       return lookup(t.content.areas, name.id);
     case "scenario":
@@ -39,20 +39,33 @@ export function resolveName(t: Locale, name: Name): string {
 export const resolveNames = (t: Locale, names: Names): string =>
   Array.isArray(names) ? t.ui.lines.list(names.map((n) => resolveName(t, n))) : resolveName(t, names);
 
+const extraOf = (t: Locale, params: object): MessageExtra => {
+  const { feature, enemy } = params as { feature?: Name; enemy?: Name };
+  return {
+    feature: feature === undefined ? undefined : featureTexts(t.content.features, feature),
+    summons: typeof enemy === "object" ? entryOf(t.content.summons, enemy.id) : undefined,
+  };
+};
+
 /** Engine message → text in the given locale, with the dice details `show` allows ("" if nothing to show). */
 export function formatMessage(t: Locale, message: Message, show: DiceVisibility): string {
   const params = Object.fromEntries(
     Object.entries(message.params).map(([k, v]) => [k, typeof v === "number" ? v : resolveNames(t, v as Names)]),
   );
-  const render = t.messages[message.key] as (p: typeof params, s: DiceVisibility, raw: object) => string;
-  return render(params, show, message.params);
+  const render = t.messages[message.key] as (p: typeof params, s: DiceVisibility, extra: MessageExtra) => string;
+  return render(params, show, extraOf(t, message.params));
 }
 
-/** First supported language in the browser's preferences, else the default. */
-export function detectLang(languages: readonly string[]): LangCode {
+/** First offered language in the browser's preferences, else the default. */
+export function detectLang(
+  languages: readonly string[],
+  offered: readonly LangCode[] = LANGS,
+  fallback: LangCode = DEFAULT_LANG,
+): LangCode {
   for (const tag of languages) {
     const code = tag.slice(0, 2).toLowerCase();
-    if (code in LOCALES) return code as LangCode;
+    const found = offered.find((lang) => lang === code);
+    if (found) return found;
   }
-  return DEFAULT_LANG;
+  return fallback;
 }

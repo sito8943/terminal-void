@@ -1,6 +1,6 @@
-import type { ContentTexts } from "../types";
+import type { Content } from "../../types";
 
-export const content: ContentTexts = {
+export const content: Content = {
   enemies: { slime: "Slime", goblin_minion: "Goblin Minion", goblin: "Goblin", kobold: "Kobold", wolf: "Wolf", orc: "Orc", skeleton: "Skeleton", ghoul: "Ghoul", ogre: "Ogre", troll: "Troll", wight: "Wight" },
   weapons: {
     dagger: "Dagger",
@@ -136,4 +136,5 @@ export const content: ContentTexts = {
       description: "An empty throne, and one line carved above it: not syncing.",
     },
   },
+  summons: { wight: ({ enemy, enemies }) => `${enemy} raises the dead: ${enemies}!` },
 };

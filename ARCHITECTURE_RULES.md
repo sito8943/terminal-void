@@ -7,7 +7,8 @@ Exceptions must be documented in the commit/PR notes.
 Two layers, two rule sets:
 
 - `packages/engine` — pure domain logic (sections 1–3).
-- `games/*` — one package per game: its content as plain data (sections 2–3).
+- `games/*` — one package per game: its content as plain data, and its look (sections 2–3).
+- `packages/look` — types only: what a game's look must provide to the app (section 3).
 - `apps/web` (and later `apps/server`) — UI / I/O shell (sections 4–9).
 
 ---
@@ -57,7 +58,9 @@ packages/engine/src/
 ```
 
 - Do not declare reusable types/constants/helpers inside logic files; move them to siblings.
-- Public API only through `index.ts`. The web imports from `@terminal-void/engine` and `@terminal-void/game`, never deep paths.
+- Public API only through `index.ts`. The web imports `@terminal-void/engine`, `@terminal-void/look`, `@terminal-void/game` and
+  `@terminal-void/game/look`, never deep paths. Only `apps/web/src/lib/game` imports the two last ones (tests may too).
+  **Exception:** `vite.config.ts` reads the game's `look/app.ts` by path, so Vite can bundle it before the app exists.
 
 ```txt
 games/terminal-void/src/
@@ -67,7 +70,12 @@ games/terminal-void/src/
   types.ts           # engine shapes with this game's ids
   game.ts            # TERMINAL_VOID: GameData
   index.ts           # package public API
+  look/              # `@terminal-void/game/look`: texts, colors, font, pictures, sounds (see games/README.md)
+games/terminal-void/public/   # font and icons
+packages/look/src/     # types of a game's look
 ```
+
+- `@terminal-void/game` (the rules' data) never imports `look/`: the engine's tests load it in plain Node.
 
 ---
 
@@ -88,21 +96,24 @@ games/terminal-void/src/
 ## 6) Styling (Tailwind + global theme)
 
 - Tailwind CSS for component styling (`className` utilities).
-- Theme tokens (colors per message tone, font, spacing) as CSS variables in `src/styles/global.css`.
+- Theme tokens (colors per message tone, font, spacing) as CSS variables in `src/styles/global.css`, with neutral values.
+  The game's colors and font are written into the page by `apps/web/pwa`.
+- No game name, story words, colors or pictures in `apps/web`: they come from the game's look.
 - Global CSS stays minimal and token-oriented.
 
 ## 7) Web folder structure
 
 ```txt
 apps/web/src/
-  assets/       # images, imported by the component that shows them
+  assets/       # images every game shares (none yet: a game's pictures are in its package)
   providers/    # GameProvider, SettingsProvider…
   components/   # reusable UI (Panel, OptionList, Prompt, MessageLine…)
   views/        # one per screen (Title, CreateName, ChooseClass, GameMenu, Battle, Character, Inventory, Shop, Log)
   layouts/      # TerminalLayout (history + panel + prompt)
   hooks/        # reusable hooks
   lib/
-    engine/     # the engine bound to the game this app plays
+    game/       # the one place that says which game this app plays, and its storage keys
+    engine/     # the engine bound to that game
     managers/   # SaveManager…
     pwa/        # turns on offline play (the service worker itself is in apps/web/pwa)
     session/    # typed text or tapped option → next state (shared by the web and the terminal version)
@@ -141,13 +152,14 @@ FeatureName/
 - The engine holds **no user-facing text**. Content has ids (`{ id: "war_hammer" }`), messages are
   `{ key, params, tone }` with names as `Ref`s (`{ ref: "enemy", id: "orc" }`); the player's name is a plain string.
 - Every message key and its params are declared in `packages/engine/src/messages/types.ts`.
-- Translations live in `apps/web/src/lang/<code>/` (`ui.ts`, `messages.ts`, `content.ts`).
-  `Locale` types make TS fail if a language misses a key — add the key to every locale in the same change.
+- Texts every game shares live in `apps/web/src/lang/<code>/` (`ui.ts`, `messages.ts`, `dice.ts`). Texts of one game
+  (content, story messages, words that name its world) live in `games/<game>/src/look/texts/<code>/`. `lang/join.ts` joins them.
+  Types make TS fail if a language misses a key or defines it on both sides — add the key to every locale in the same change.
 - History and log are stored as data (keys/params), never as rendered text, so they re-translate on language change.
 - Dice details: messages carry every roll and its thresholds; the web decides what to show via
   `settings.dice` (per category). A message that is only a roll renders "" when hidden and is skipped.
-- Current languages: `en`, `es`. Active language comes from `LocaleProvider`: the one chosen in the settings,
-  or the browser's.
+- Current languages: `en`, `es`; a game offers the ones it has texts for. Active language comes from `LocaleProvider`:
+  the one chosen in the settings, or the browser's, or the game's `defaultLang`.
 
 ## 11) Implementation discipline
 

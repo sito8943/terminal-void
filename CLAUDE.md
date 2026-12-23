@@ -19,8 +19,9 @@ TS port + continuation of the Python midterm RPG
 ## Structure
 
 - `packages/engine`: pure game logic, one folder per domain (`character`, `game`, `explore`, `battle`, `inventory`, `shop`, `save`, `step`, `dice`…); public API via `index.ts` only. It holds no content: a game is plain data (`GameData`) it receives, as the first parameter or through `createEngine(game)`.
-- `games/terminal-void` (`@terminal-void/game`): the content and the numbers of the rules (`constants.ts`, `world.ts`, `rules.ts`), put together as `TERMINAL_VOID` in `game.ts`.
-- `apps/web`: Vite/React UI. `GameProvider`+`useGame`, `SaveManager`, one view builder per screen in `views/`, strings in `lang/` (en, es), tokens in `styles/global.css`.
+- `games/terminal-void` (`@terminal-void/game`): the content and the numbers of the rules (`constants.ts`, `world.ts`, `rules.ts`), put together as `TERMINAL_VOID` in `game.ts`. Its name, texts, colors, font, pictures and sounds are in `src/look/` (`@terminal-void/game/look`) and `public/`.
+- `packages/look` (`@terminal-void/look`): types of a game's look.
+- `apps/web`: Vite/React UI. `GameProvider`+`useGame`, `SaveManager`, one view builder per screen in `views/`, shared strings in `lang/` (en, es), neutral tokens in `styles/global.css`, the game in `lib/game`.
 - `apps/server`: online server (reuses engine, authoritative). Build last.
 - `ARCHITECTURE_RULES.md` (root) is the full rulebook.
 
@@ -32,7 +33,7 @@ TS port + continuation of the Python midterm RPG
 - UI (`apps/web`) only renders state/messages and sends actions. Same action from typed command or tapped button (options = buttons = typed commands).
 - Online server (`apps/server`) reuses the engine and is the authority. Build last.
 - Every engine feature ships with vitest tests (fixed RNG).
-- Engine emits message keys + content ids, no text; web translates (`lang/en`, `lang/es`). Web imports `@terminal-void/engine` and `@terminal-void/game`, never deep paths; bound engine functions come from `src/lib/engine`.
+- Engine emits message keys + content ids, no text; web translates (`lang/en`, `lang/es`, plus the game's `look/texts`). Web imports packages by name, never deep paths, and only `src/lib/game` imports the game; bound engine functions come from `src/lib/engine`.
 - Validate external data (localStorage, imported saves) via `deserialize` (returns `null` on invalid).
 - New UI motion respects prefers-reduced-motion.
 

@@ -1,0 +1,192 @@
+import type { MessageParams } from "@terminal-void/engine";
+
+// --- Languages ---
+
+/** The languages an app can be translated to. A game offers the ones it has texts for. */
+export type LangCode = "en" | "es";
+
+/** Message params after names are resolved to text. */
+export type Resolved<P> = { [K in keyof P]: P[K] extends number ? number : string };
+
+// --- Content: the names and descriptions of what the game's data declares ---
+
+/** The words of something to try in a room. */
+export interface BaseFeatureTexts {
+  name: string;
+  /** Line of the room that has it. */
+  here: string;
+  /** Option that tries it, and what it means: the chance, what a failure can cost and whether the hero uses magic. */
+  option: string;
+  detail: (p: { percent: number; hp: number; mana: boolean }) => string;
+  success: string;
+  fail: (damage: number) => string;
+}
+
+/** The words each kind of reward needs. */
+export interface FeatureRewardTexts {
+  loot: { gold: (gold: number, total: number) => string; item: (item: string) => string };
+  mana: { gained: (mp: number) => string; full: string };
+  xp: { gained: (xp: number) => string };
+}
+
+export type AnyFeatureTexts = BaseFeatureTexts & Partial<FeatureRewardTexts>;
+
+/** The line of an enemy that calls others (names already resolved). */
+export type SummonsText = (p: Resolved<MessageParams["boss.raises"]>) => string;
+
+/** Ids are plain text here. A game narrows them with its own, so a missing text doesn't compile. */
+export interface ContentTexts {
+  enemies: Record<string, string>;
+  weapons: Record<string, string>;
+  spells: Record<string, { name: string; description: (dice: string) => string }>;
+  skills: Record<string, { name: string; description: string }>;
+  items: Record<string, { name: string; description: string }>;
+  classes: Record<string, string>;
+  titles: Record<string, string>;
+  areas: Record<string, string>;
+  scenarios: Record<string, string>;
+  rooms: Record<string, { name: string; description: string }>;
+  features: Record<string, AnyFeatureTexts>;
+  /** One line for each enemy that `summons` others. */
+  summons: Record<string, SummonsText>;
+}
+
+// --- Story: engine messages that tell this game's story ---
+
+export type StoryKey =
+  | "game.waiting"
+  | "explore.surprise.1"
+  | "explore.battle.1" | "explore.battle.2"
+  | "explore.treasure.1" | "explore.treasure.2"
+  | "explore.nothing.1" | "explore.nothing.2" | "explore.nothing.3"
+  | "boss.intro.1" | "boss.intro.2" | "boss.appears" | "boss.loot"
+  | "boss.ending.1" | "boss.ending.2" | "boss.ending.3" | "boss.title" | "boss.after"
+  | "camp.made";
+
+export type StoryTexts = { [K in StoryKey]: (p: Resolved<MessageParams[K]>) => string };
+
+// --- Words: the app's own texts that name this world ---
+
+/** Same shape as the app's texts, with only the keys that belong to the game. */
+export interface GameWords {
+  ui: {
+    titles: { title: string };
+    settings: {
+      /** Asked the first time the game is opened. */
+      firstSpeed: { title: string; sample: (speed: string) => string };
+      /** Name of the `check` dice. */
+      kinds: { check: string };
+    };
+    /** Dialog for a new version. `steps`: reboot sequence, typed line by line. */
+    update: { story: string[]; steps: (hero: string | null) => string[] };
+    /** Only in the terminal version. */
+    terminal: { goodbye: string };
+    lines: {
+      nameStory: string[];
+      classStory: string[];
+      /** The room before an undefeated boss. */
+      bossNear: string;
+      reactionsDetail: string;
+    };
+  };
+  feedback: { updated: () => string };
+}
+
+export interface GameTexts {
+  content: ContentTexts;
+  story: StoryTexts;
+  words: GameWords;
+}
+
+// --- Colors, font and icons ---
+
+/** `dice`: rolls and thresholds, apart from the story text. */
+export type ColorToken = "bg" | "fg" | "dim" | "accent" | "good" | "bad" | "warn" | "story" | "dice";
+
+export interface GameFont {
+  family: string;
+  /** A .woff2 file inside the game's `public/`. */
+  file: string;
+}
+
+export interface AppIcon {
+  /** File inside the game's `public/`. */
+  src: string;
+  sizes: string;
+  type: string;
+  purpose: "any" | "maskable" | "monochrome";
+}
+
+export interface GameIcons {
+  /** Browser tab and iPhone home screen. */
+  page: { src: string; type: string };
+  /** The installed app. */
+  app: readonly AppIcon[];
+}
+
+/** The part that needs no asset files: the page, the manifest and the offline cache are made from it. */
+export interface AppLook {
+  /** Names the saved data and the offline cache. Changing it loses the players' games. */
+  id: string;
+  name: string;
+  shortName: string;
+  description: string;
+  colors: Record<ColorToken, string>;
+  font: GameFont;
+  icons: GameIcons;
+}
+
+// --- Pictures, elements and sounds ---
+
+export interface AreaPicture {
+  src: string;
+  /** CSS object-position: which part stays in view when a phone crops the sides. */
+  focus: string;
+}
+
+export interface EnemyPicture {
+  src: string;
+  /** Height next to the tallest one (1), so a small monster looks small beside a big one. */
+  height: number;
+}
+
+export interface GamePictures {
+  areas: Record<string, AreaPicture>;
+  enemies: Record<string, EnemyPicture>;
+}
+
+/** What a spell is made of: decides its sound and its color. */
+export type Element = "fire" | "cold" | "force" | "dark";
+
+export type SoundKey =
+  | "hit" | "crit" | "miss" | "hurt" | "heal" | "shield" | "fall" | "levelUp" | "treasure" | "boss" | "defeat"
+  | "step" | "alert" | "fight" | "turn" | "flee" | "fleeFailed" | "coins" | "equip" | "save"
+  | "type" | "move" | "select"
+  | Element;
+
+/** One synthesized note. */
+export interface Note {
+  frequency: number;
+  durationMs: number;
+  gain: number;
+  waveform: "sine" | "square" | "sawtooth" | "triangle";
+  delayMs: number;
+  releaseMs: number;
+}
+
+// --- The whole look ---
+
+/** At least one language; `defaultLang` is one of them. */
+export type GameLanguages = {
+  [L in LangCode]: { defaultLang: L; texts: Partial<Record<LangCode, GameTexts>> & Record<L, GameTexts> };
+}[LangCode];
+
+export type GameLook = AppLook & GameLanguages & {
+  pictures: GamePictures;
+  /** Spell id → element. */
+  spellElements: Record<string, Element>;
+  /** Notes that replace a standard sound. */
+  sounds?: Partial<Record<SoundKey, Note[]>>;
+  /** Extra lines of the credits screen, the same in every language. */
+  credits: readonly string[];
+};
