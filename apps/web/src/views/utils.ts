@@ -129,3 +129,7 @@ export function spellDetail(t: Locale, c: Character, key: string): string {
   const power = spellDice(c, key);
   return entryOf(t.content.spells, key)?.description(power ? formatDice(power) : "") ?? "";
 }
+
+/** The options of every key: those of the keys in `first` in that order, then the rest as written. None is lost or doubled. */
+export const inOrder = <K extends string>(byKey: Record<K, Option[]>, first: readonly K[] = []): Option[] =>
+  [...new Set([...first, ...(Object.keys(byKey) as K[])])].flatMap((key) => byKey[key] ?? []);
