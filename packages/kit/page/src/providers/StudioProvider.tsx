@@ -1,7 +1,7 @@
 import { useToast } from "@sito/ui";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { WORDS } from "../lang";
-import { fetchProject, onFilesChanged, sendChange, withChange, type Change, type Draft, type Project, type Result } from "../lib";
+import { fetchProject, onFilesChanged, sendChange, withEdit, type Change, type Draft, type Project, type Result } from "../lib";
 import { StudioContext, type Studio } from "./StudioContext";
 
 export function StudioProvider({ children }: { children: ReactNode }) {
@@ -32,11 +32,11 @@ export function StudioProvider({ children }: { children: ReactNode }) {
 
   // One at a time, in order: two changes to the same place would not see each other.
   const queue = useRef<Promise<unknown>>(Promise.resolve());
-  const send = useCallback((change: Change): Promise<Result> => {
+  const send = useCallback((change: Pick<Change, "edits">): Promise<Result> => {
     const result = queue.current.then(() => sendChange(change));
     queue.current = result;
     return result.then((done) => {
-      if (done.ok) setProject((current) => current && withChange(current, change));
+      if (done.ok) setProject((current) => current && change.edits.reduce(withEdit, current));
       return done;
     });
   }, []);
@@ -46,7 +46,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       const result = await send(change);
       if (result.ok) {
         setHistory((all) => [...all, change]);
-        setStatus(WORDS.saved(change.file));
+        setStatus(WORDS.saved(change.label));
       }
       return result;
     },
@@ -57,7 +57,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   const undo = useCallback(async () => {
     if (!last) return;
     setHistory((all) => all.filter((change) => change !== last));
-    const result = await send({ ...last, value: last.was, was: last.value });
+    const result = await send({ edits: last.edits.map((edit) => ({ ...edit, value: edit.was, was: edit.value })).reverse() });
     if (result.ok) setStatus(WORDS.undone(last.label));
     else toast({ color: "error", message: WORDS.undoFailed(result.error) });
   }, [last, send, toast]);

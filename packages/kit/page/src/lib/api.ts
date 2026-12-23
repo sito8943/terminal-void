@@ -12,10 +12,10 @@ export const fetchProject = async (): Promise<Project> => answerOf(await fetch("
 /** The address of the running game. */
 export const startGame = async (): Promise<string> => (await answerOf<{ url: string }>(await fetch("api/play", { method: "POST" }))).url;
 
-export async function sendChange({ file, path, value, was }: Change): Promise<Result> {
+export async function sendChange({ edits }: Pick<Change, "edits">): Promise<Result> {
   let response: Response;
   try {
-    response = await fetch("api/edit", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ file, path, value, was }) });
+    response = await fetch("api/edit", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ edits }) });
   } catch {
     return { ok: false, conflict: false, error: WORDS.notRunning };
   }

@@ -1,22 +1,29 @@
-/* The tokens of @sito/ui, with a dark side: it follows the computer. What is not here keeps the library's value. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --sito-ui-color-scheme: dark;
-    --sito-ui-color-text: #ececee;
-    --sito-ui-color-text-muted: #a3a8b3;
-    --sito-ui-color-surface: #1b1c1f;
-    --sito-ui-color-border: #3a3d44;
-
-    --sito-ui-color-default-text: #ececee;
-    --sito-ui-color-default-light: #26282c;
-    --sito-ui-color-default-default: #2f3238;
-    --sito-ui-color-default-hover: #3a3e45;
-  }
-}
-
-/* Text on the page needs more contrast than the library's fills. */
+/* The tokens of @sito/ui for the studio, with a dark side that follows the computer. What is not here keeps the library's value. */
 :root {
-  --studio-page: light-dark(#f7f8fa, #131416);
+  --sito-ui-color-scheme: light dark;
+  --sito-ui-color-text: light-dark(#17171c, #ededf2);
+  --sito-ui-color-text-muted: light-dark(#5b5f6b, #a2a3b0);
+  --sito-ui-color-surface: light-dark(#ffffff, #1e1e25);
+  --sito-ui-color-border: light-dark(#dcdee6, #33333e);
+
+  --sito-ui-color-default-text: var(--sito-ui-color-text);
+  --sito-ui-color-default-light: light-dark(#f0f1f5, #26262f);
+  --sito-ui-color-default-default: light-dark(#e6e7ee, #2e2e39);
+  --sito-ui-color-default-hover: light-dark(#dbdde6, #393946);
+
+  /* Violet: red is for what deletes. */
+  --sito-ui-color-primary-text: #ffffff;
+  --sito-ui-color-primary-light: light-dark(#6d3fe01a, #9b7bff26);
+  --sito-ui-color-primary-default: #6d3fe0;
+  --sito-ui-color-primary-hover: #5b30c9;
+
+  --sito-ui-color-error-text: light-dark(#ffffff, #2a0907);
+  --sito-ui-color-error-default: light-dark(#c4161c, #ff8078);
+  --sito-ui-color-error-hover: light-dark(#a51217, #ff9a93);
+
+  --studio-page: light-dark(#fafafc, #131318);
+  --studio-bar: light-dark(#ffffff, #18181e);
+  --studio-accent: light-dark(#6d3fe0, #a78bff);
   --studio-error: light-dark(#b00020, #ff8f87);
   --studio-warning: light-dark(#765000, #ffd166);
 }

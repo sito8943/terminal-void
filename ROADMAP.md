@@ -55,7 +55,9 @@ Last update: 2026-12-23.
 | E6 | New projects start as a copy of Terminal Void | ✅ Done |
 | E7 | A game is only JSON and pictures, no code, so the studio can edit it | ✅ Done |
 | E8 | The studio edits texts and menu choices (icons, only in camp, auto-save) | ✅ Done |
-| E9 | The studio edits enemies, weapons, items and classes; then the map; then pictures and colors | Next |
+| E9 | The studio is a canvas made with `@sito/ui`: rooms are cards, paths are lines, and a room's form is at the side | ✅ Done |
+| E10 | The studio edits enemies, weapons, items and classes; then areas and scenarios; then pictures and colors | Next |
+| E11 | On npm, with a guide for non-coders. Before: the engine's name, the license, and the licenses of what the studio's page bundles (React, React Flow, Font Awesome, `@sito/ui`) | Later |
 | 8 | Remove classes: pick a skill on each level up | Later |
 | 9 | Online: meet other players in the same place | Later |
 | 10 | Android app (the PWA from 6.3 can already be installed) | Later |

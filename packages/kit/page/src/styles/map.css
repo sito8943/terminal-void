@@ -1,0 +1,289 @@
+/* A color for each area. */
+.tone-0 {
+  --tone: light-dark(#6d3fe0, #a78bff);
+}
+.tone-1 {
+  --tone: light-dark(#0b73c7, #5cb8ff);
+}
+.tone-2 {
+  --tone: light-dark(#c2410c, #ff9d66);
+}
+.tone-3 {
+  --tone: light-dark(#0f7a4d, #5fd6a0);
+}
+.tone-4 {
+  --tone: light-dark(#b4246f, #ff8cc3);
+}
+.tone-5 {
+  --tone: light-dark(#8a6400, #f2c94c);
+}
+.dot {
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--tone);
+}
+
+.map {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  height: 100%;
+}
+.map__canvas {
+  position: relative;
+  min-width: 0;
+  --xy-background-pattern-dots-color: light-dark(#cfd1dc, #34343f);
+}
+.map__areas {
+  position: absolute;
+  top: var(--sito-ui-space-4);
+  left: var(--sito-ui-space-4);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sito-ui-space-1) var(--sito-ui-space-4);
+  margin: 0;
+  padding: 0;
+  font-size: 0.8125rem;
+  list-style: none;
+  pointer-events: none;
+}
+.map__areas li {
+  display: flex;
+  align-items: center;
+  gap: var(--sito-ui-space-2);
+}
+.map__help {
+  position: absolute;
+  bottom: var(--sito-ui-space-2);
+  left: var(--sito-ui-space-4);
+  right: 7rem;
+  margin: 0;
+  pointer-events: none;
+}
+
+.room-card {
+  width: 200px;
+  padding: var(--sito-ui-space-3);
+  border: 1px solid var(--sito-ui-color-border);
+  border-radius: 0.75rem;
+  background:
+    radial-gradient(circle at 100% 0, color-mix(in srgb, var(--tone) 28%, transparent), transparent 65%),
+    var(--sito-ui-color-surface);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 8%);
+  cursor: grab;
+}
+.room-card:hover {
+  border-color: var(--tone);
+}
+.room-card--open {
+  border-color: var(--tone);
+  box-shadow: 0 0 0 2px var(--tone);
+}
+.room-card__name {
+  display: flex;
+  align-items: center;
+  gap: var(--sito-ui-space-2);
+  font-size: 0.9375rem;
+}
+.room-card__title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.room-card__scenario {
+  color: var(--sito-ui-color-text-muted);
+  font-size: 0.8125rem;
+}
+.room-card__things {
+  display: grid;
+  gap: var(--sito-ui-space-1);
+  margin: var(--sito-ui-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.room-card__thing {
+  display: flex;
+  align-items: center;
+  gap: var(--sito-ui-space-2);
+  padding: 0.25rem var(--sito-ui-space-2);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--sito-ui-color-default-default) 70%, transparent);
+  font-size: 0.8125rem;
+}
+.room-card__thing--boss {
+  color: var(--studio-error);
+}
+
+.react-flow__node:focus-visible {
+  outline: none;
+}
+.react-flow__node:focus-visible .room-card {
+  outline: 2px solid var(--studio-accent);
+  outline-offset: 3px;
+}
+.react-flow__handle {
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2px solid var(--sito-ui-color-surface);
+  border-radius: 50%;
+  background: var(--tone);
+  opacity: 0;
+  transition: opacity var(--sito-ui-motion-duration-press);
+}
+.react-flow__node:hover .react-flow__handle,
+.react-flow__node.selected .react-flow__handle,
+.react-flow__handle.connectingto {
+  opacity: 1;
+}
+/* Easier to hit than what is seen of it. */
+.react-flow__handle::after {
+  position: absolute;
+  inset: -0.5rem;
+  content: "";
+}
+.react-flow__edge-path,
+.react-flow__connection-path {
+  stroke: light-dark(#8b8d9c, #7d7d90);
+  stroke-width: 2;
+}
+.react-flow__edge:hover .react-flow__edge-path,
+.react-flow__edge.selected .react-flow__edge-path,
+.react-flow__edge:focus-visible .react-flow__edge-path,
+.react-flow__connection-path {
+  stroke: var(--studio-accent);
+}
+.way--broken .react-flow__edge-path {
+  stroke: var(--studio-error);
+  stroke-dasharray: 6 5;
+}
+.react-flow__attribution,
+.react-flow__attribution a {
+  background: none;
+  color: var(--sito-ui-color-text-muted);
+}
+
+.toolbar {
+  position: absolute;
+  bottom: 2.5rem;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: var(--sito-ui-space-1);
+  max-width: calc(100% - 2rem);
+  padding: var(--sito-ui-space-2);
+  border: 1px solid var(--sito-ui-color-border);
+  border-radius: 1rem;
+  background: var(--studio-bar);
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 16%);
+  transform: translateX(-50%);
+}
+.toolbar .control {
+  width: 11rem;
+  min-width: 0;
+}
+.toolbar__zoom {
+  min-width: 3rem;
+  color: var(--sito-ui-color-text-muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  width: 24rem;
+  min-height: 0;
+  border-inline-start: 1px solid var(--sito-ui-color-border);
+  background: var(--studio-bar);
+}
+.panel__head {
+  display: flex;
+  align-items: start;
+  gap: var(--sito-ui-space-2);
+  padding: var(--sito-ui-space-4) var(--sito-ui-space-5) var(--sito-ui-space-2);
+}
+.panel__heading {
+  flex: 1;
+  min-width: 0;
+}
+.panel__title {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.panel__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 var(--sito-ui-space-5) var(--sito-ui-space-5);
+}
+.panel__part {
+  display: grid;
+  gap: var(--sito-ui-space-2);
+  margin-top: var(--sito-ui-space-4);
+}
+.panel__label {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.panel__paths {
+  display: grid;
+  gap: var(--sito-ui-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.panel__path {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sito-ui-space-2);
+  padding: var(--sito-ui-space-1) var(--sito-ui-space-2) var(--sito-ui-space-1) var(--sito-ui-space-3);
+  border-radius: 0.5rem;
+  background: var(--sito-ui-color-default-light);
+}
+.panel__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--sito-ui-space-2);
+  padding: var(--sito-ui-space-3) var(--sito-ui-space-5);
+  border-top: 1px solid var(--sito-ui-color-border);
+}
+.form {
+  margin-bottom: var(--sito-ui-space-5);
+}
+
+@media (max-width: 62rem) {
+  .map__help {
+    display: none;
+  }
+  .toolbar {
+    bottom: var(--sito-ui-space-5);
+  }
+}
+/* On a phone the form goes under the map. */
+@media (max-width: 48rem) {
+  .map {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  .map:has(> .panel) {
+    grid-template-rows: minmax(0, 2fr) minmax(0, 3fr);
+  }
+  .map:has(> .panel) .toolbar {
+    display: none;
+  }
+  .panel {
+    width: auto;
+    border-top: 1px solid var(--sito-ui-color-border);
+    border-inline-start: 0;
+  }
+  .toolbar .control {
+    width: 8rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .react-flow__handle {
+    transition: none;
+  }
+}

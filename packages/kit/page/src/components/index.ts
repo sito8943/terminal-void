@@ -1,5 +1,6 @@
 export { Count } from "./Count";
-export { Header } from "./Header";
+export { Sidebar } from "./Sidebar";
+export { TopBar } from "./TopBar";
 export { OptionRow } from "./OptionRow";
 export { OptionSample } from "./OptionSample";
 export { Picker } from "./Picker";

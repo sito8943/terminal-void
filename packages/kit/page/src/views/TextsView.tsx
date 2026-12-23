@@ -36,7 +36,7 @@ const Things = ({ rows, ...rest }: RowsProps) =>
   );
 
 /** Every text of the game, each language next to the others. */
-export function TextsView({ project: { editing, problems }, group }: ViewProps) {
+export function TextsView({ project: { editing, problems }, item: group }: ViewProps) {
   const [search, setSearch] = useState("");
   const { texts, langs } = editing;
   const words = WORDS.texts;
@@ -46,7 +46,7 @@ export function TextsView({ project: { editing, problems }, group }: ViewProps) 
   const shown = group !== undefined && groups.includes(group) ? group : groups[0];
   const isSearching = search.trim() !== "";
   const inGroup = (name: string) => texts.filter(({ path }) => placeOf(path).group === name);
-  const wrongIn = (name: string) => inGroup(name).filter(({ path }) => langs.some((lang) => problemsOfText(problems, lang, path).length > 0)).length;
+  const wrongIn = (name: string) => inGroup(name).filter((row) => langs.some((lang) => problemsOfText(problems, lang, row, words.missing).length > 0)).length;
   const found = groups
     .filter((name) => isSearching || name === shown)
     .map((name) => ({ name, rows: isSearching ? inGroup(name).filter((row) => matches(row, search)) : inGroup(name) }))

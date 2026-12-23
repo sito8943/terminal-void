@@ -15,7 +15,22 @@ export const isSame = (a: unknown, b: unknown): boolean => JSON.stringify(a) ===
 export const problemsAt = (problems: readonly Problem[], where: string): Problem[] =>
   problems.filter((problem) => problem.where === where || problem.where.startsWith(`${where}.`) || problem.where.startsWith(`${where}[`));
 
-export const problemsOfText = (problems: readonly Problem[], lang: string, path: Path): Problem[] => problemsAt(problems, `texts.${lang}.${path.join(".")}`);
+/** Those of a text. When nothing of its thing is written, the checker says it once, for all of them: each empty one is told. */
+export function problemsOfText(problems: readonly Problem[], lang: string, { path, values }: TextRow, missing: string): Problem[] {
+  const own = problemsAt(problems, `texts.${lang}.${path.join(".")}`);
+  const parent = problems.find(({ where }) => path[0] === "content" && where === `texts.${lang}.${path.slice(0, -1).join(".")}`);
+  return parent && own.length === 0 && values[lang] == null ? [{ ...parent, message: missing }] : own;
+}
+
+/** The row of a place, also when nothing is written there in any language. */
+export const rowAt = (rows: readonly TextRow[], path: Path): TextRow => rows.find((row) => isSame(row.path, path)) ?? { path, blanks: [], values: {} };
+
+/** What a thing of the game is called, in the first language that says it; its id if none does. */
+export function nameIn(rows: readonly TextRow[], lang: string | null, table: string, id: string): string {
+  const row = rows.find(({ path }) => path[0] === "content" && path[1] === table && path[2] === id && (path.length === 3 || (path.length === 4 && path[3] === "name")));
+  const names = [lang === null ? null : row?.values[lang], ...Object.values(row?.values ?? {})];
+  return names.find((name): name is string => typeof name === "string" && name !== "") ?? id;
+}
 
 /** Whether a row has the words the maker looks for: in its texts, its place or its label. */
 export function matches({ path, values }: TextRow, search: string): boolean {
