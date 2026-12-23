@@ -1,0 +1,35 @@
+// The web app's dev server, build and Vite server for scripts, for the game `GAME_DIR` or `GAME` says.
+import { resolve } from "node:path";
+import { build, createServer, preview } from "vite";
+import { WEB_DIR } from "../game-choice/index.mjs";
+
+export { WEB_DIR };
+
+// `runner`: the app may be installed in node_modules, where Vite shouldn't write a bundled config.
+const config = () => ({ root: WEB_DIR, configFile: resolve(WEB_DIR, "vite.config.ts"), configLoader: "runner" });
+
+export async function startDevServer({ port, host, open } = {}) {
+  const server = await createServer({ ...config(), server: { port, host, open, strictPort: port !== undefined } });
+  await server.listen();
+  return server;
+}
+
+export const buildGame = () => build(config());
+
+/** Serves what `build` wrote. */
+export const previewGame = ({ port, host } = {}) => preview({ ...config(), preview: { port, host, strictPort: port !== undefined } });
+
+/** A server that only loads TypeScript into Node: no port, no watching. */
+export const loaderServer = (game, options) =>
+  createServer({
+    root: WEB_DIR,
+    configFile: false,
+    logLevel: "error",
+    appType: "custom",
+    cacheDir: game?.cacheDir,
+    resolve: { alias: game?.alias ?? [] },
+    esbuild: { jsx: "automatic" },
+    server: { middlewareMode: true, hmr: false, ws: false, watch: null },
+    optimizeDeps: { noDiscovery: true },
+    ...options,
+  });

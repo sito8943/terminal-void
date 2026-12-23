@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Said here because an installed app is inside node_modules, which Tailwind doesn't read on its own. */
+@source "..";
 
 /* Design tokens. Components style themselves with Tailwind utilities built on these. */
 /* Small phones: what is not essential gives its room to the story. */
