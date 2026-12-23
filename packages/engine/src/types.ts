@@ -253,6 +253,8 @@ export interface GameState {
   phase: Phase;
   /** Room the hero stands in. */
   room: string;
+  /** Rooms the hero has been in, in the order they were found. The map shows them. */
+  visited: string[];
   /** Where the hero wakes up after a defeat: the last room where they made camp, else the start room. */
   respawn: string;
   /** Rooms whose feature is already used up. */

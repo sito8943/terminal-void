@@ -10,7 +10,7 @@ const HAS_RACES = Object.keys(GAME.races ?? {}).length > 0;
 
 /** The screen the player sees now. */
 export const sessionView = ({ t, dice, preferences }: Pick<SessionContext, "t" | "dice" | "preferences">, s: Session): ScreenView =>
-  buildView(t, s.game, s.screen, dice, s.battleMenu, preferences, s.draftRace);
+  buildView(t, s.game, s.screen, dice, s.battleMenu, preferences, s);
 
 /** Runs an option (tapped button or matched command). */
 export function chooseOption(ctx: SessionContext, session: Session, option: Option): Turn {
@@ -41,7 +41,7 @@ function runEffect(ctx: SessionContext, session: Session, effect: Effect): Turn 
   const { game } = session;
   switch (effect.kind) {
     case "go":
-      return stay({ ...session, screen: effect.screen });
+      return stay({ ...session, mapArea: undefined, screen: effect.screen });
     case "action": {
       const turn = dispatch(ctx, { ...session, battleMenu: BATTLE_ROOT }, effect.action);
       if (!effect.then || turn.session.game === game) return turn;
@@ -49,6 +49,8 @@ function runEffect(ctx: SessionContext, session: Session, effect: Effect): Turn 
     }
     case "battleMenu":
       return stay({ ...session, battleMenu: effect.menu });
+    case "map":
+      return stay({ ...session, mapArea: effect.area, screen: SCREENS.map });
     case "continue":
       return stay({ ...session, screen: game.character ? SCREENS.menu : SCREENS.name });
     case "newGame":

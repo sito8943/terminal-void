@@ -1,4 +1,5 @@
 import type { Locale } from "../lang";
+import { guessVisited } from "../lib/engine";
 import { LOOK } from "../lib/game";
 import { foeLine, type ScreenView } from "../views";
 import { EXIT_COMMANDS, UNMARKED_GAME } from "./constants";
@@ -17,7 +18,10 @@ export function parsePlay(text: string): PlayState | null {
   try {
     const state = JSON.parse(text) as Partial<PlayState> | null;
     const ok = typeof state?.seed === "number" && typeof state.draws === "number" && !!state.lang && !!state.session?.game?.phase;
-    return ok ? (state as PlayState) : null;
+    if (!ok) return null;
+    const { session, ...rest } = state as PlayState;
+    // Games kept before the map don't say which rooms were visited.
+    return { ...rest, session: { ...session, game: { ...session.game, visited: session.game.visited ?? guessVisited(session.game) } } };
   } catch {
     return null;
   }

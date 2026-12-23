@@ -16,13 +16,13 @@ import { attacksPerAction, classSkills, critRoll, skillDice, skillError, skillsO
 import { classSpells, isCaster, spellDice, spellError, spellsOf } from "./spells";
 import { abilityBonus, attackBonus, damageBonus, maxHp, maxMp, proficiency, spellAttack, spellDc, weaponCrit, xpToNextLevel } from "./stats";
 import { step } from "./step";
-import { areaOf, arrival, bossIn, bossNear, groupsIn, isRoomKey } from "./world";
+import { areaOf, arrival, bossIn, bossNear, groupsIn, guessVisited, isRoomKey, pathTo } from "./world";
 
 const FUNCTIONS = {
   abilityBonus, ambushMax, applyItem, areaOf, arrival, attackBonus, attacksPerAction, bossIn, bossNear, buy, canUseItem, checkBonus,
   checkChance, classSkills, classSpells, createCharacter, createEnemy, createGame, createItem,
   createWeapon, critRoll, damageBonus, deserialize, explore, exploreThresholds, featureHere, featureHurtDice, featureHurtMax, fight, gainXp,
-  groupsIn, heal, isCaster, isRoomKey, maxHp, maxMp, move, newGame, proficiency, raceOf, rest, restoreMp, rollCheck, rollEvent, sell,
+  groupsIn, guessVisited, heal, isCaster, isRoomKey, maxHp, maxMp, move, newGame, pathTo, proficiency, raceOf, rest, restoreMp, rollCheck, rollEvent, sell,
   sellPrice, shopOffers, skillDice, skillError, skillsOf, skillUsesLeft, sneak, spellAttack, spellDc, spellDice, spellError,
   spellsOf, step, tryFeature, titlesOf, weaponCrit, winLegendary, xpToNextLevel,
 };

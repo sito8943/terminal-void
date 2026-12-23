@@ -78,7 +78,7 @@ describe("explore", () => {
   it("nothing: only the room changes", () => {
     const s0 = withHero();
     const r = step(s0, WALK, seq(d(14)));
-    expect(r.state).toEqual({ ...s0, room: "prompt_plaza" });
+    expect(r.state).toEqual({ ...s0, room: "prompt_plaza", visited: ["edge_of_void", "prompt_plaza"] });
     expect(r.messages.map((m) => m.key)).toEqual(["move.room", "explore.roll", "explore.nothing.1", "explore.nothing.2", "explore.nothing.3"]);
   });
 

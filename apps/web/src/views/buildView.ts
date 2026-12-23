@@ -14,6 +14,7 @@ import { diceDetailsView } from "./diceDetailsView";
 import { encounterView } from "./encounterView";
 import { inventoryView } from "./inventoryView";
 import { logView } from "./logView";
+import { mapView } from "./mapView";
 import { menuView } from "./menuView";
 import { nameView } from "./nameView";
 import { raceView } from "./raceView";
@@ -33,7 +34,7 @@ export function buildView(
   show: DiceVisibility,
   menu: BattleMenu = BATTLE_ROOT,
   preferences?: Preferences,
-  draftRace?: string,
+  { draftRace, mapArea }: { draftRace?: string; mapArea?: string } = {},
 ): ScreenView {
   const c = game.character;
   if (c && game.phase.kind === "battle") return battleView(t, c, game.phase, menu);
@@ -74,6 +75,8 @@ export function buildView(
       return c ? inventoryView(t, c) : menuView(t, game);
     case SCREENS.shop:
       return c ? shopView(t, c) : menuView(t, game);
+    case SCREENS.map:
+      return c ? mapView(t, game, mapArea) : menuView(t, game);
     case SCREENS.bought:
       return c ? boughtView(t, c) : menuView(t, game);
     case SCREENS.menu:

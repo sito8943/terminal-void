@@ -28,6 +28,7 @@ export function menuView(t: Locale, game: GameState): ScreenView {
       ...walk,
       ...(feature ? [feature.option] : []),
       { label: t.ui.options.makeCamp, effect: { kind: "action", action: { type: "makeCamp" } } },
+      { label: t.ui.options.map, effect: { kind: "go", screen: SCREENS.map } },
       { label: t.ui.options.character, effect: { kind: "go", screen: SCREENS.character } },
       { label: t.ui.options.inventory, effect: { kind: "go", screen: SCREENS.inventory } },
       { label: t.ui.options.shop, effect: { kind: "go", screen: SCREENS.shop } },
