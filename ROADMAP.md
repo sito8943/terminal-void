@@ -27,6 +27,7 @@ Last update: 2026-12-23.
 | 5.9.4 | Reward for beating the Lich: a legendary weapon per class, a title and an ending | ✅ Done |
 | 5.10 | Real D&D rules: turns, HP, monsters and areas, with the Wight as the boss | ✅ Done |
 | 5.11 | Play in the terminal (`pnpm play`), and fixes from playing full games | ✅ Done |
+| 5.12 | XP and gold for each enemy as it falls | ✅ Done |
 | **6** | **ASCII portraits for the hero and the monsters** | ⏭️ **Next** |
 | 7 | Settings screen: language, text speed, which dice to show, sound | Later |
 | 8 | Remove classes: pick a skill on each level up | Later |
@@ -128,7 +129,8 @@ Each area has 2 scenarios with 3 rooms each. The way goes from one area to the n
 ### The Wight
 
 It waits in Panic Throne, the last room, until you beat it. The room before warns you. You can't sneak past it; fleeing
-takes you back to that room, and if you lose it recovers all its HP. Its stats are the SRD's.
+takes you back to that room, and if you lose it recovers all its HP. Once it falls it is beaten for good, even if its Skeletons
+then beat you. Its stats are the SRD's.
 
 - **Raise Dead:** once, at half HP, it spends its turn calling four Skeletons, which act from the next round. (The SRD's
   Wight raises zombies.)
@@ -155,6 +157,7 @@ A "+1" weapon adds 1 to attack and damage rolls.
 - **Old inscriptions:** one per area, a single try. The mage recovers MP; the others get a third of the XP for the next level.
 - **Skill checks:** d20 + bonus, 13 or more works. The best class adds 6 and the rest 1; everyone gets +1 every 3 levels.
 - **Camp:** each rest heals like half of your hit dice (and gives the mage MP), but the ambush risk grows every time.
+- **Rewards:** each enemy gives its XP and gold the moment it falls. You keep them if you then flee or lose (losing still costs half your gold), and you can level up in the middle of a fight.
 - **Losing:** you wake up at your last camp, healed, with half your gold.
 - **Levels:** up to 20. You need a third of the SRD's XP (ours: alone there are no quests, only fights).
 - **Shop:** Potion (2d4+2 HP, 15 gold), Greater Potion (4d4+4 HP, 40 gold), and your class's weapons, never cheaper than the best one you own.
@@ -230,11 +233,11 @@ For whoever changes the code. Numbers live in `packages/engine/src/data/`.
   ("hero" or an enemy's position), `budget` what is left this turn, and `effects` what lasts. Fallen enemies stay in the list
   with 0 HP so positions don't move.
 - `battle/`: `battle.ts` the player's moves, `hero.ts` what they do, `enemies.ts` the enemies' turns and the hero's reactions,
-  `rounds.ts` initiative and turn order, `outcome.ts` victory, defeat and escape.
+  `damage.ts` hurting enemies and the reward for each, `rounds.ts` initiative and turn order, `outcome.ts` victory, defeat and escape.
 - `canAct` decides when the turn passes by itself.
 - Encounter phase: `{ enemies }`, before a battle; only `fight` and `sneak` are allowed. Checks live in `checks/`, their numbers in `CHECKS`.
 - Boss: `boss` in `ROOMS` and `boss: true` in `ENEMIES`; the dead it raises in `BOSS_SUMMONS`. The win is remembered through `defeatedEnemies`.
-- Boss reward: `LEGENDARY_WEAPONS` and `TITLES`, given in `victory`. Titles come from `defeatedEnemies`.
+- Boss reward: `LEGENDARY_WEAPONS` and `TITLES`, given as it falls, like all rewards (`battle/damage.ts`). Titles come from `defeatedEnemies`.
 - Chests and inscriptions: `feature` in `ROOMS`, rules in `features/`. Each works once per hero.
 - Groups: `groups` in `AREAS`, with `minLevel`, `maxLevel` and `weight`. Repeated types are numbered (Goblin 1, Goblin 2).
 - Skills have a `cost`: `bonus`, `free`, `passive` or `reaction`. The last two work by themselves and never show in the battle menu.

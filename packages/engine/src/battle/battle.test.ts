@@ -127,14 +127,31 @@ describe("enemies' turns", () => {
 });
 
 describe("the end of a battle", () => {
-  it("victory: XP and gold of the whole group, no healing", () => {
+  it("each enemy gives its XP and gold as it falls; victory doesn't heal", () => {
     const s0 = inBattle(["goblin_minion", "goblin_minion"], { hp: 3, xp: 0 });
-    const one = step(s0, ATTACK, seq(d(12))).state;
+    const first = step(s0, ATTACK, seq(d(12)));
+    expect(keysOf(first).slice(0, 3)).toEqual(["battle.hit", "battle.victory", "battle.rewards"]);
+    const one = first.state;
+    expect(one).toMatchObject({ phase: { kind: "battle" }, character: { xp: 25, gold: 3, defeatedEnemies: ["goblin_minion"] } });
     const again = step(one, END, seq(d(2))).state;
     const r = step(again, ATTACK, seq(d(12)));
     expect(keysOf(r)).toEqual(["battle.hit", "battle.victory", "battle.rewards"]);
     expect(r.state).toMatchObject({ phase: { kind: "explore" }, character: { hp: 3, xp: 50, gold: 6, defeatedEnemies: ["goblin_minion"] } });
     expect(r.state.log.at(-1)?.key).toBe("log.victory");
+  });
+
+  it("what was earned stays after losing or fleeing", () => {
+    const s0 = inBattle(["goblin_minion", "ogre"], { hp: 1, xp: 0, gold: 0 });
+    const one = step(s0, { ...ATTACK, target: 0 }, seq(d(12))).state;
+    const lost = step(one, END, seq(d(19), 0, 0)).state;
+    expect(lost).toMatchObject({ phase: { kind: "explore" }, character: { xp: 25, gold: 2, defeatedEnemies: ["goblin_minion"] } });
+    const next = { ...one, phase: { ...battle(one), budget: FULL_BUDGET } };
+    expect(step(next, { type: "flee" }, seq(d(11))).state).toMatchObject({ phase: { kind: "explore" }, character: { xp: 25, gold: 3 } });
+  });
+
+  it("levelling up in the middle of a battle adds the new HP at once", () => {
+    const r = step(inBattle(["goblin_minion", "ogre"], { xp: 90 }), { ...ATTACK, target: 0 }, seq(d(12)));
+    expect(r.state).toMatchObject({ phase: { kind: "battle" }, character: { level: 2, xp: 15, hp: 20 } });
   });
 
   it("levelling up", () => {

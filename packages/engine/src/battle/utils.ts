@@ -1,6 +1,5 @@
 import { CRIT_ROLL, FUMBLE_ROLL } from "../data";
 import { d20 } from "../dice";
-import { msg, nameOf } from "../messages";
 import type { Rng } from "../rng";
 import type { BattlePhase, Character, Enemy, Message } from "../types";
 import type { Advantage, AttackOutcome, D20Roll, Turn } from "./types";
@@ -50,15 +49,4 @@ export function rollAttack(rng: Rng, bonus: number, ac: number, crit = CRIT_ROLL
   const d = rollD20(rng, advantage);
   const hits = d.roll !== FUMBLE_ROLL && d.roll + bonus >= ac;
   return { check: { ...d, bonus, ac, crit }, result: d.roll >= crit ? "crit" : hits ? "hit" : "miss" };
-}
-
-/** Takes HP from the enemy at `index`, wakes it up, and says so if it falls. */
-export function hurtEnemy(turn: Turn, index: number, damage: number): Turn {
-  const enemy = turn.enemies[index];
-  if (!enemy || enemy.hp <= 0 || damage <= 0) return turn;
-  const hurt = { ...enemy, hp: Math.max(enemy.hp - damage, 0) };
-  const next = { ...turn, enemies: turn.enemies.map((e, i) => (i === index ? hurt : e)) };
-  if (hurt.hp <= 0) return show(next, msg("battle.victory", { enemy: nameOf(enemy) }, "good"));
-  if (!turn.effects.asleep[index]) return next;
-  return say(withEffects(next, { asleep: { ...turn.effects.asleep, [index]: false } }), msg("battle.wakes", { enemy: nameOf(enemy) }));
 }
