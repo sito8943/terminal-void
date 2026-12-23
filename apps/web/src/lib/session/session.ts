@@ -5,8 +5,8 @@ import type { Session, SessionContext, Turn } from "./types";
 import { echo, engineLine, feedbackLine } from "./utils";
 
 /** The screen the player sees now. */
-export const sessionView = ({ t, dice }: Pick<SessionContext, "t" | "dice">, s: Session): ScreenView =>
-  buildView(t, s.game, s.screen, dice, s.battleMenu);
+export const sessionView = ({ t, dice, sound }: Pick<SessionContext, "t" | "dice" | "sound">, s: Session): ScreenView =>
+  buildView(t, s.game, s.screen, dice, s.battleMenu, sound);
 
 /** Runs an option (tapped button or matched command). */
 export function chooseOption(ctx: SessionContext, session: Session, option: Option): Turn {
@@ -56,6 +56,8 @@ function runEffect(ctx: SessionContext, session: Session, effect: Effect): Turn 
     }
     case "save":
       return { ...stay(session), save: true };
+    case "toggleSound":
+      return { ...stay(session), toggleSound: true };
   }
 }
 

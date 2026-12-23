@@ -32,32 +32,42 @@ Last update: 2026-12-23.
 | 6.2 | Pixel art for the monsters, in encounters and battles | ✅ Done |
 | 6.3 | Installable web app (PWA) that works without internet | ✅ Done |
 | 6.3.1 | Update dialog for new versions of the web app | ✅ Done |
-| **6.4** | **Sounds, with `sito-sound-provider`** | ⏭️ **Next** |
-| **6.5** | **Screen effects: shake, flash, miss** | ⏭️ **Next**, with 6.4 |
-| 7 | Settings screen: language, text speed, which dice to show, volume and effects | Later |
+| 6.4 | Sounds, with `sito-sound-provider` | ✅ Done |
+| 6.5 | Screen effects: shake, flash, miss | ✅ Done |
+| **7** | **Settings screen: language, text speed, which dice to show, volume and effects** | ⏭️ **Next** |
 | 8 | Remove classes: pick a skill on each level up | Later |
 | 9 | Online: meet other players in the same place | Later |
 | 10 | Android app (the PWA from 6.3 can already be installed) | Later |
 
-## Sounds and screen effects (steps 6.4 and 6.5)
+## Sounds and screen effects
 
-A first idea, to agree on before building. The game has no sound yet.
+Each one plays when its line appears on the screen. Only on the web: the terminal version has none.
 
 | When | Sound | On screen |
 |---|---|---|
 | You hit an enemy | Short, dry hit | The enemy's picture flashes |
-| Critical hit | Lower, stronger hit | Flash and a small shake |
-| Someone misses | Soft swish | The picture steps aside |
-| You get hurt | Low buzz | The screen shakes, more with more damage |
+| Critical hit | Stronger hit | Bigger flash and a small shake |
+| Someone misses | Soft swish | If it was you, the enemy steps aside |
+| You get hurt | Low buzz | The screen shakes, more with more damage, with a red glow |
 | Healing | Rising notes | Green glow |
 | Spell | One sound per kind: fire, ice, force... | Flash in its color |
-| An enemy falls | Falling notes | The picture fades out in pixels |
+| An enemy falls | Falling notes | The picture breaks into pixels |
 | Level up, treasure | Short fanfare | Golden glow |
 | The Wight appears | Deep bell | The screen goes dark, then the Wight |
-| Defeat | Power-off sound | The screen closes like an old monitor |
+| Defeat | Power-off sound | The screen closes like an old monitor, and comes back where you wake up |
+| Walking | Two steps | |
+| Enemies appear | Short alert | |
+| A fight starts | Three low notes | |
+| Your turn | Soft ping | |
+| Fleeing | Quick steps that fade away, or steps and a thud if it fails | |
+| Buying or selling | Coins | |
+| Equipping a weapon | Metal click | |
+| Saving | Small disk sound | |
+| Text typing, menus and arrows | Very quiet clicks | |
 
-- `sito-sound-provider` makes sounds from notes, without audio files, so they add almost no weight and work without internet.
-- Sound can be turned off. With "reduce motion" on, there is no shake and no flash.
+- The sounds are made from notes, without audio files, so they add almost no weight and work without internet.
+- "Sound: on / off" is in the main menu, and the browser remembers it.
+- With "reduce motion" on, the sounds play but nothing moves or flashes.
 
 ## The game today
 
@@ -299,12 +309,15 @@ For whoever changes the code. Numbers live in `packages/engine/src/data/`.
 - PWA: `pwa/build.mjs` runs after `vite build` and writes `sw.js` from `pwa/sw.js`, with every file of the build to keep on the
   device. A new version downloads in the background. `UpdateDialog` offers it outside fights (`canInterrupt`),
   saves the game and reloads; after "Later" it takes over when every window is closed. The logic is in `lib/pwa/createAppUpdates.ts`. It is off in `pnpm dev`.
+- Sounds and effects: `lib/effects` maps message keys to a sound and a scene (`effectOf`); a new message without an entry plays nothing.
+  `useLineEffects` plays them when the line is typed; several lines at once play at most 3 sounds (`MINOR_SOUNDS` are left out first) and one shake.
+  Typing (`useTypingSound`) and menu clicks use the `ui` channel, apart from `sfx`, so step 7 can give them their own volume. `stage.ts` moves the page,
+  `shatter.ts` breaks a picture. Enemies are found by `data-enemy`. Browsers only allow sound after the first tap or key.
+- `sito-sound-provider` must be 0.4.0 or later: older ones ship TypeScript source that fails our stricter type check.
 - The build uses relative paths, so it can be served from any address or folder. It needs HTTPS (or localhost) to be installed.
 
 **Notes for later steps**
 
-- Steps 6.4 and 6.5: the engine already says what happened in its messages (`battle.*` keys), so one map from message key to sound and
-  effect is enough. Play each one when its line is typed, not when the action runs. Browsers only allow sound after the first tap or key.
 - Step 7: language, text speed (`CHAR_DELAY_MS`) and dice visibility (`setDiceVisible`) are ready; only the screen is missing.
   `sito-sound-provider` already keeps the volume and mute of each channel.
 - Step 10: WebView, like the midterm APK, only if the PWA is not enough.

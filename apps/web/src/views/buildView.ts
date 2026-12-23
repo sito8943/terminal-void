@@ -22,7 +22,14 @@ import { titleView } from "./titleView";
 import type { BattleMenu, ScreenView } from "./types";
 
 /** Current screen. Battles and encounters override everything while the engine is in that phase. */
-export function buildView(t: Locale, game: GameState, screen: Screen, show: DiceVisibility, menu: BattleMenu = BATTLE_ROOT): ScreenView {
+export function buildView(
+  t: Locale,
+  game: GameState,
+  screen: Screen,
+  show: DiceVisibility,
+  menu: BattleMenu = BATTLE_ROOT,
+  sound?: boolean,
+): ScreenView {
   const c = game.character;
   if (c && game.phase.kind === "battle") return battleView(t, c, game.phase, menu);
   if (c && game.phase.kind === "encounter") return encounterView(t, c, game.phase.enemies);
@@ -33,7 +40,7 @@ export function buildView(t: Locale, game: GameState, screen: Screen, show: Dice
 
   switch (screen) {
     case SCREENS.title:
-      return titleView(t, game);
+      return titleView(t, game, sound);
     case SCREENS.credits:
       return creditsView(t);
     case SCREENS.confirmNew:

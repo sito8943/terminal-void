@@ -27,6 +27,8 @@ export interface SessionContext {
   t: Locale;
   dice: DiceVisibility;
   rng: Rng;
+  /** Whether the sound is on; left out where there is no sound. */
+  sound?: boolean;
 }
 
 export interface Turn {
@@ -35,4 +37,6 @@ export interface Turn {
   entries: HistoryEntry[];
   /** The game has to be saved now (saving is up to whoever runs the session). */
   save: boolean;
+  /** The player turned the sound on or off (also up to whoever runs the session). */
+  toggleSound?: boolean;
 }

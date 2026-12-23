@@ -28,6 +28,15 @@ describe("session", () => {
     expect(sessionView(ctx, naming).prompt).toBe("name");
   });
 
+  it("the title turns the sound on and off, only where there is sound", () => {
+    const start = createSession(createGame());
+    const labels = (sound?: boolean) => sessionView({ ...ctx, sound }, start).options.map((o) => o.label);
+    expect(labels()).not.toContain("Sound: on");
+    expect(labels(true)).toContain("Sound: on");
+    expect(labels(false)).toContain("Sound: off");
+    expect(submitText({ ...ctx, sound: true }, start, "sound")).toMatchObject({ toggleSound: true, session: start });
+  });
+
   it("asks before replacing a hero", () => {
     const { session } = type(createSession(createGame()), "new", "Ada", "mage");
     const asked = type({ ...session, screen: "title" }, "new");
