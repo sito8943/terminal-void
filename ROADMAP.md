@@ -52,6 +52,7 @@ Last update: 2026-12-23.
 | E3 | Engine: name, texts, colors, pictures and sounds come from the pack | ✅ Done |
 | E4 | Engine: a tiny second game as proof, a pack checker and a guide | ✅ Done |
 | E5 | A game in its own project: `create`, `terminal-void` command and a read-only studio (not on npm yet) | ✅ Done |
+| E6 | New projects start as a copy of Terminal Void | ✅ Done |
 | 8 | Remove classes: pick a skill on each level up | Later |
 | 9 | Online: meet other players in the same place | Later |
 | 10 | Android app (the PWA from 6.3 can already be installed) | Later |

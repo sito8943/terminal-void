@@ -1,6 +1,6 @@
 # Make your own game
 
-Copy `drowned-bell`, give it your names, and change one thing at a time. You write data and texts. You don't touch the engine
+Copy `terminal-void`, give it your names, and change one thing at a time. You write data and texts. You don't touch the engine
 or the app. You need Node 22.13, pnpm and some TypeScript. All commands run in the root of the repo.
 
 ## 1. Copy and rename
@@ -8,7 +8,7 @@ or the app. You need Node 22.13, pnpm and some TypeScript. All commands run in t
 Here the new game is called `glass-hill`. The name of the folder is what you write in `GAME=`.
 
 ```bash
-rsync -a --exclude node_modules games/drowned-bell/ games/glass-hill/
+rsync -a --exclude node_modules games/terminal-void/ games/glass-hill/
 ```
 
 Then change these:
@@ -27,7 +27,7 @@ Never change it once people play.
 pnpm install
 pnpm check-game glass-hill
 GAME=glass-hill pnpm dev                                                   # web, http://localhost:5173
-GAME=glass-hill pnpm --silent play --new --seed 1 new Ada diver            # terminal
+GAME=glass-hill pnpm --silent play --new --seed 1 new Ada human mage            # terminal
 GAME=glass-hill pnpm --silent play walk fight                              # go on with the kept game
 ```
 
@@ -38,7 +38,7 @@ missing, so you can follow its list. In the code, TypeScript also marks a missin
 
 | Step | What | Files in `games/glass-hill/src` |
 |---|---|---|
-| 1 | Rooms: areas, scenarios, exits, the start room | `world.ts`, then their names in `look/texts/en/content.ts` |
+| 1 | Rooms: areas, scenarios, exits, the start room | `world.ts`, then their names in `look/texts/en/content.ts` (and `es/`) |
 | 2 | Enemies: numbers, groups per area, the boss | `constants.ts` (`ENEMIES`, `TITLES`), `world.ts` |
 | 3 | Classes and their weapons, the shop, and [races](README.md#races) if you want them | `constants.ts` |
 | 4 | Skills, spells, potions, checks, room features | `constants.ts` ([the building blocks](README.md)) |
@@ -47,12 +47,15 @@ missing, so you can follow its list. In the code, TypeScript also marks a missin
 
 The numbers of the rules (levels, XP, dice to explore, rest) are in `rules.ts`.
 
-Three things to keep:
+Terminal Void has its texts in English and Spanish. For only one, delete the other folder in `look/texts/` and take it out of
+`look/index.ts`. The Drowned Bell (`games/drowned-bell`) is a much smaller game to look at: one language, no races.
+
+Three things to know:
 
 - The checks `sneak` and `spot`: the rules ask for them.
 - The SRD attribution in `look/credits.ts`: the rules come from the SRD, and its license asks for it, word for word.
-- `src/ids.test.ts` only says that The Drowned Bell shares no id with Terminal Void. Delete it if you don't care:
-  `rm games/glass-hill/src/ids.test.ts`.
+- `src/world.test.ts` tests Terminal Void's own map, so it fails once you change yours. Delete it:
+  `rm games/glass-hill/src/world.test.ts`. The checker looks at the map of any game.
 
 ## 4. Test and build
 
@@ -89,7 +92,7 @@ Keep the `~/tv-packages` folder: the project installs from it. With npm instead 
 | `pnpm studio` | A local page with everything the game has and the checker's report, updated as you edit. Only reads |
 | `pnpm build` | The web app, in `dist/` |
 
-The project starts as a copy of The Drowned Bell with your names, so the steps above about what to change, and what to keep,
+The project starts as a copy of Terminal Void with your names, so the steps above about what to change, and what to keep,
 apply to it (its files are in `src/`).
 
 To try the tools of this repo on a game folder somewhere else (it needs its own `node_modules`):

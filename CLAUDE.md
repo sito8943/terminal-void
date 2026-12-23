@@ -21,7 +21,7 @@ TS port + continuation of the Python midterm RPG
 - `packages/engine`: pure game logic, one folder per domain (`character`, `game`, `explore`, `battle`, `inventory`, `shop`, `save`, `step`, `dice`…); public API via `index.ts` only. It holds no content: a game is plain data (`GameData`) it receives, as the first parameter or through `createEngine(game)`.
 - `packages/checker` (`@terminal-void/checker`): explains mistakes in a game's data (`pnpm check-game`).
 - `packages/kit` (`@terminal-void/kit`): the `terminal-void` command (dev, play, check, studio, build) for a game in its own
-  project, and the studio. `packages/create`: writes that project from `games/drowned-bell`. `pnpm pack-kit <folder>` packs
+  project, and the studio. `packages/create`: writes that project from `games/terminal-void`, the starter. `pnpm pack-kit <folder>` packs
   everything such a project installs. The app's tools are in `apps/web/tooling`; `GAME_DIR=<path>` points them at a folder.
 - `games/drowned-bell`: a second, tiny game (`GAME=drowned-bell pnpm dev|build|play`); how to make one: `games/GUIDE.md`.
 - `games/terminal-void` (`@terminal-void/game`): the content and the numbers of the rules (`constants.ts`, `world.ts`, `rules.ts`), put together as `TERMINAL_VOID` in `game.ts`. Its name, texts, colors, font, pictures and sounds are in `src/look/` (`@terminal-void/game/look`) and `public/`. It exports its data also as `GAME` and its look as `LOOK`, like every game.

@@ -9,7 +9,7 @@ TypeScript port and continuation of the Python midterm
 ```
 packages/engine   pure rules (no I/O, no content) — step(game, state, action, rng) → { state, messages }
 games/terminal-void  the game as data (monsters, spells, map, numbers) and its look (texts, colors, pictures, font, icons)
-games/drowned-bell   a second, tiny game: proof that the engine plays another world, and the one to copy
+games/drowned-bell   a second, tiny game: proof that the engine plays another world
 packages/look     types of a game's look
 packages/checker  explains the mistakes in a game's data and look
 apps/web          React + Vite, terminal-style UI (also wrapped for Android)

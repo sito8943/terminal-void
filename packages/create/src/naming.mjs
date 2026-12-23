@@ -20,7 +20,13 @@ const replaced = (code, pattern, value, file) => {
   return code.replace(pattern, () => value);
 };
 
-/** The starter's files that say its name, with the new game's. The SRD attribution is never touched. */
+/** In comments, where the name is only a mention. */
+const mention = (code, { name }) => code.replaceAll(STARTER_NAME, () => name).replaceAll("@terminal-void/game/look", "src/look");
+
+/** The title screen's greeting, without the article the starter has. */
+const greeting = (pattern, before, file) => (code, { name }) => replaced(code, pattern, `title: ${JSON.stringify(before + name)}`, file);
+
+/** The starter's files that say its name, with the new game's. The SRD attribution and the story are never touched. */
 export const RENAMES = {
   "src/look/app.ts": (code, { id, name }) => {
     const file = "src/look/app.ts";
@@ -28,13 +34,13 @@ export const RENAMES = {
     next = replaced(next, /\bname: "[^"]*"/, `name: ${JSON.stringify(name)}`, file);
     return replaced(next, /\bshortName: "[^"]*"/, `shortName: ${JSON.stringify(name)}`, file);
   },
-  "src/look/credits.ts": (code, { name }) =>
-    replaced(code, /export const GAME_CREDITS = "[^"]*";/, `export const GAME_CREDITS = ${JSON.stringify(name)};`, "src/look/credits.ts"),
-  "src/look/index.ts": (code, { name }) => code.replaceAll(STARTER_NAME, () => name).replaceAll("@drowned-bell/game/look", "src/look"),
-  "src/look/texts/en/words.ts": (code, { name }) => code.replaceAll(STARTER_NAME, () => name),
-  "src/look/types.ts": (code, { name }) => code.replaceAll(STARTER_NAME, () => name),
-  "src/constants.ts": (code, { name }) => code.replaceAll(STARTER_NAME, () => name),
-  "src/index.ts": (code, { name }) => code.replaceAll(STARTER_NAME, () => name),
-  "src/types.ts": (code, { name }) => code.replaceAll(STARTER_NAME, () => name),
-  "src/rules.ts": (code, { name }) => code.replaceAll(STARTER_NAME, () => name),
+  "src/look/texts/en/words.ts": greeting(/\btitle: "Welcome [^"]*"/, "Welcome to ", "src/look/texts/en/words.ts"),
+  "src/look/texts/es/words.ts": greeting(/\btitle: "[^"]*Terminal[^"]*"/, "Te damos la bienvenida a ", "src/look/texts/es/words.ts"),
+  "src/game.ts": (code) => replaced(code, /\bTERMINAL_VOID\b/g, "MY_GAME", "src/game.ts"),
+  "src/look/index.ts": mention,
+  "src/look/types.ts": mention,
+  "src/constants.ts": mention,
+  "src/index.ts": mention,
+  "src/types.ts": mention,
+  "src/rules.ts": mention,
 };
