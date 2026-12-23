@@ -42,6 +42,7 @@ Last update: 2026-12-23.
 | 7.5 | Text speed asked the first time; the log shows every fight or only the last one | ✅ Done |
 | 7.6 | Races: human, dwarf, elf and orc. Each game defines its own, or none | ✅ Done |
 | 7.7 | A portrait for each race, while picking it and on the character sheet | ✅ Done |
+| 7.8 | Tutorial: "How to play", tips the first time something happens, and clearer dice and armor text | ✅ Done |
 | E1 | Engine: the game is a pack of data, in its own folder | ✅ Done |
 | E2 | Engine: skills, spells, items, room features and bosses made of building blocks | ✅ Done |
 | E3 | Engine: name, texts, colors, pictures and sounds come from the pack | ✅ Done |
@@ -324,6 +325,15 @@ features and summoning are building blocks, listed in [games/README.md](games/RE
 - `packages/checker`: `checkGame`, `checkLook` and `checkFiles` are pure and never throw. `pnpm check-game` runs them.
 - The Drowned Bell (`games/drowned-bell`): 2 classes, 6 rooms, 5 enemies, 5 levels, English only, system font, SVG pictures.
   Against its boss, a hero with full HP wins about 70–90% at level 4 and 87–99% at level 5 (simulated).
+
+**Tutorial (7.8)**
+
+- "How to play" is `views/helpView.ts`; its texts are in `lang/<code>/help.ts` and take their numbers from the game's rules.
+  The magic topic is left out if no class has spells.
+- Tips: `lib/tips` picks at most one per action from the session before and after and the engine's messages. The history
+  keeps them as key + id. What was seen and the on/off switch are settings, not part of the save. The terminal has none.
+  A hero past level 1 is not told the basic ones.
+- Weapon dice are shown with their range (`diceWithRange`); armor is spelled out, except in the dice details.
 
 **Saves**
 
