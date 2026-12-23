@@ -3,9 +3,9 @@
 import { takeDamage } from "../character";
 import { critDice, d20, formatDice, rollDice } from "../dice";
 import { lookup, type GameData } from "../game-data";
-import { msg, nameOf } from "../messages";
+import { msg, nameOf, ref } from "../messages";
 import type { Rng } from "../rng";
-import { skillsOf } from "../skills";
+import { knownEffects } from "../skills/utils";
 import { spellsOf } from "../spells";
 import { armorClass, spellDc } from "../stats";
 import type { Enemy } from "../types";
@@ -13,35 +13,43 @@ import { createGroup } from "./group";
 import type { Advantage, Turn } from "./types";
 import { rollAttack, say, spend, withEffects } from "./utils";
 
-/** Shield goes up by itself when it turns this hit into a miss. */
-function canShield(game: GameData, turn: Turn, total: number, ac: number): boolean {
+/** The first shield spell the hero can raise that turns this hit into a miss, or null. */
+function shieldFor(game: GameData, turn: Turn, total: number, ac: number): { key: string; ac: number; cost: number } | null {
   const { character: c, budget, effects } = turn;
-  return effects.reactions && budget.reaction && total < ac + game.rules.shieldAc && spellsOf(game, c).includes("shield") && c.mp >= lookup(game, "spells", "shield").cost;
+  if (!effects.reactions || !budget.reaction) return null;
+  const shields = spellsOf(game, c).flatMap((key) => {
+    const { shield, cost } = lookup(game, "spells", key);
+    return shield ? [{ key, ac: shield.ac, cost }] : [];
+  });
+  return shields.find((s) => total < ac + s.ac && c.mp >= s.cost) ?? null;
 }
 
 /** One attack on the hero. Returns whether it hit. */
 function enemyAttack(game: GameData, before: Turn, enemy: Enemy, advantage: Advantage, rng: Rng): { turn: Turn; hit: boolean } {
-  const { shieldAc, dodgeDamage } = game.rules;
   let turn = before;
   const c = turn.character;
   const names = { attacker: nameOf(enemy), target: c.name };
   const { bonus, damage: power } = enemy.attack;
-  const ac = armorClass(c) + (turn.effects.shielded ? shieldAc : 0);
+  const ac = armorClass(c) + turn.effects.shield;
   const { check, result } = rollAttack(game, rng, bonus, ac, undefined, advantage);
+  const shield = result === "hit" ? shieldFor(game, turn, check.roll + bonus, ac) : null;
 
-  if (result === "hit" && canShield(game, turn, check.roll + bonus, ac)) {
-    const { cost } = lookup(game, "spells", "shield");
-    turn = spend(withEffects({ ...turn, character: { ...c, mp: c.mp - cost } }, { shielded: true }), { reaction: false });
-    turn = say(turn, msg("battle.spell.shield", { hero: c.name, ac: shieldAc, cost }, "good"));
-    return { turn: say(turn, msg("battle.miss", { ...names, ...check, ac: ac + shieldAc }, "warn")), hit: false };
+  if (shield) {
+    const { key, cost } = shield;
+    turn = spend(withEffects({ ...turn, character: { ...c, mp: c.mp - cost } }, { shield: shield.ac }), { reaction: false });
+    turn = say(turn, msg("battle.spell.shield", { hero: c.name, spell: ref("spell", key), ac: shield.ac, cost }, "good"));
+    return { turn: say(turn, msg("battle.miss", { ...names, ...check, ac: ac + shield.ac }, "warn")), hit: false };
   }
   if (result === "miss") return { turn: say(turn, msg("battle.miss", { ...names, ...check }, "warn")), hit: false };
 
   const dice = result === "crit" ? critDice(power) : power;
   const total = rollDice(rng, dice);
-  const dodges = turn.effects.reactions && turn.budget.reaction && skillsOf(game, c).includes("uncanny_dodge");
-  if (dodges) turn = say(spend(turn, { reaction: false }), msg("battle.skill.dodge", { hero: c.name, attacker: nameOf(enemy) }, "good"));
-  const damage = dodges ? Math.floor(total * dodgeDamage) : total;
+  const soften = turn.effects.reactions && turn.budget.reaction ? knownEffects(game, c, "softenHit")[0]?.effect : undefined;
+  if (soften) {
+    const params = { hero: c.name, attacker: nameOf(enemy), share: soften.takes };
+    turn = say(spend(turn, { reaction: false }), msg("battle.skill.dodge", params, "good"));
+  }
+  const damage = soften ? Math.floor(total * soften.takes) : total;
   const params = { ...names, damage, plus: 0, ...check, dice: formatDice(dice), diceRoll: total };
   const message = result === "crit" ? msg("battle.crit", params, "warn") : msg("battle.hit", params);
   return { turn: { ...say(turn, message), character: takeDamage(turn.character, damage) }, hit: true };
@@ -67,14 +75,21 @@ function sleepOn(game: GameData, turn: Turn, index: number, enemy: Enemy, rng: R
   return say(withEffects(next, { asleep: { ...next.effects.asleep, [index]: false } }), msg("battle.wakes", { enemy: nameOf(enemy) }));
 }
 
-/** The dead it raises act after everyone else, from the next round. */
-function raiseDead(game: GameData, turn: Turn, boss: Enemy): Turn {
-  const dead = createGroup(game, game.bossSummons);
-  const raised = withEffects(
-    { ...turn, enemies: [...turn.enemies, ...dead], order: [...turn.order, ...dead.map((_, i) => turn.enemies.length + i)] },
-    { raised: true },
+/** The enemies this one is ready to call, or null. */
+function calls(turn: Turn, index: number, enemy: Enemy): readonly string[] | null {
+  const { summons } = enemy;
+  if (!summons || turn.effects.summoned[index]) return null;
+  return enemy.hp <= enemy.maxHp * summons.below ? summons.enemies : null;
+}
+
+/** The ones called act after everyone else, from the next round. */
+function summon(game: GameData, turn: Turn, index: number, caller: Enemy, keys: readonly string[]): Turn {
+  const called = createGroup(game, keys);
+  const joined = withEffects(
+    { ...turn, enemies: [...turn.enemies, ...called], order: [...turn.order, ...called.map((_, i) => turn.enemies.length + i)] },
+    { summoned: { ...turn.effects.summoned, [index]: true } },
   );
-  return say(raised, msg("boss.raises", { enemy: nameOf(boss), enemies: dead.map(nameOf) }, "bad"));
+  return say(joined, msg("boss.raises", { enemy: nameOf(caller), enemies: called.map(nameOf) }, "bad"));
 }
 
 /** The enemy at `index` takes its whole turn. */
@@ -83,9 +98,10 @@ export function enemyTurn(game: GameData, before: Turn, index: number, rng: Rng)
   if (!enemy || enemy.hp <= 0) return before;
   let turn = regenerate(before, index, enemy);
   if (turn.effects.asleep[index]) return sleepOn(game, turn, index, enemy, rng);
-  if (enemy.boss && !turn.effects.raised && enemy.hp <= enemy.maxHp * game.rules.bossSummonBelow) return raiseDead(game, turn, enemy);
+  const called = calls(turn, index, enemy);
+  if (called) return summon(game, turn, index, enemy, called);
 
-  const wary = skillsOf(game, turn.character).includes("multiattack_defense");
+  const wary = knownEffects(game, turn.character, "guardAfterHit").length > 0;
   let wasHit = false;
   for (let n = 0; n < enemy.attack.count && turn.character.hp > 0; n++) {
     const advantage = turn.effects.hidden || (wary && wasHit) ? -1 : 0;

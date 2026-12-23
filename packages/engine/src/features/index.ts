@@ -1,2 +1,2 @@
 export * from "./features";
-export * from "./utils";
+export { featureHere, featureHurtDice, featureHurtMax, useUp } from "./utils";

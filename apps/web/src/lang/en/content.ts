@@ -59,6 +59,27 @@ export const content: ContentTexts = {
     ring_zero: "Ring Zero",
     panic_pits: "Panic Pits",
   },
+  features: {
+    chest: {
+      name: "Chest",
+      here: "There is a locked chest here.",
+      option: "Force the chest",
+      detail: ({ percent, hp }) => `${percent}% chance. Gold or a potion; each failure costs up to ${hp} HP`,
+      success: "The lock gives way with a crack!",
+      fail: (damage) => `The lock holds and you hurt yourself: ${damage} damage.`,
+      loot: { gold: (gold, total) => `You found ${gold} gold inside! Total: ${total}`, item: (item) => `There is a ${item} inside!` },
+    },
+    inscription: {
+      name: "Inscription",
+      here: "An old inscription glows on the wall.",
+      option: "Decipher the inscription",
+      detail: ({ percent, mana }) => `${percent}% chance, one try. Gives ${mana ? "MP" : "XP"}`,
+      success: "The old symbols start to make sense...",
+      fail: () => "The symbols fade before you understand them.",
+      mana: { gained: (mp) => `Their magic flows into you: +${mp} MP.`, full: "Your MP is already full. Come back when you need it." },
+      xp: { gained: (xp) => `You learn something new: +${xp} XP.` },
+    },
+  },
   rooms: {
     edge_of_void: {
       name: "Edge of the Void",

@@ -1,7 +1,7 @@
 // Terminal Void's content. The scale is the one of the D&D SRD 5.2.1 (CC-BY-4.0, see README): HP, AC, attack bonuses, damage dice and XP.
 // What the SRD doesn't have, or we changed, says so next to it. The numbers of the rules are in rules.ts.
 
-import { dice, type CheckData, type CheckKey, type ClassStats, type EnemyStats, type Item, type ShopWeaponData, type Skill, type Spell, type Weapon } from "@terminal-void/engine";
+import { dice, type CheckData, type ClassStats, type EnemyStats, type FeatureData, type Item, type ShopWeaponData, type Skill, type Spell, type Weapon } from "@terminal-void/engine";
 
 // --- Weapons ---
 // `bonus` (+1, +2, +3) is added to attack and damage rolls, as in D&D magic weapons. The hero's own bonuses are apart (see the engine's stats.ts).
@@ -51,7 +51,7 @@ export const STARTER_WEAPONS: Record<ClassKey, WeaponKey> = {
 
 export const STARTER_POTIONS = 2;
 
-/** What new heroes carry and chests hold. */
+/** What new heroes carry; chests can hold it too. */
 export const POTION_ITEM = "potion" satisfies string;
 
 /** What each class wins from a boss. */
@@ -69,8 +69,8 @@ export const LEGENDARY_WEAPONS: Record<ClassKey, WeaponKey> = {
 export const SPELLS = {
   firebolt: { id: "firebolt", class: "mage", level: 1, target: "enemy", cost: 0, roll: "attack", power: dice(1, 10), cantrip: true, fire: true },
   magic_missile: { id: "magic_missile", class: "mage", level: 1, target: "enemy", hits: 3, cost: 2, roll: "none", power: dice(1, 4, 1) },
-  shield: { id: "shield", class: "mage", level: 1, target: "self", cost: 2, roll: "none", reaction: true },
-  sleep: { id: "sleep", class: "mage", level: 2, target: "enemy", cost: 2, roll: "wis" },
+  shield: { id: "shield", class: "mage", level: 1, target: "self", cost: 2, roll: "none", reaction: true, shield: { ac: 5 } },
+  sleep: { id: "sleep", class: "mage", level: 2, target: "enemy", cost: 2, roll: "wis", status: "asleep" },
   burning_hands: { id: "burning_hands", class: "mage", level: 2, target: "enemies", maxTargets: 2, cost: 2, roll: "dex", power: dice(3, 6), fire: true },
   scorching_ray: { id: "scorching_ray", class: "mage", level: 3, target: "enemy", hits: 3, cost: 3, roll: "attack", power: dice(2, 6), fire: true },
   vampiric_touch: { id: "vampiric_touch", class: "mage", level: 5, target: "enemy", cost: 5, roll: "attack", power: dice(3, 6), drain: 0.5 },
@@ -88,19 +88,19 @@ export const SPELL_KEYS = Object.keys(SPELLS) as SpellKey[];
 // without spending spell slots, and the rogue hides as a bonus action from level 1 (level 2 in the SRD).
 
 export const SKILLS = {
-  second_wind: { id: "second_wind", class: "warrior", level: 1, target: "self", cost: "bonus", uses: 2, power: dice(1, 10) },
-  action_surge: { id: "action_surge", class: "warrior", level: 2, target: "self", cost: "free", uses: 1 },
-  improved_critical: { id: "improved_critical", class: "warrior", level: 3, target: "self", cost: "passive" },
-  extra_attack: { id: "extra_attack", class: "warrior", level: 5, target: "self", cost: "passive" },
-  hunters_mark: { id: "hunters_mark", class: "hunter", level: 1, target: "enemy", cost: "bonus", power: dice(1, 6) },
-  colossus_slayer: { id: "colossus_slayer", class: "hunter", level: 3, target: "self", cost: "passive", power: dice(1, 8) },
-  extra_shot: { id: "extra_shot", class: "hunter", level: 5, target: "self", cost: "passive" },
-  multiattack_defense: { id: "multiattack_defense", class: "hunter", level: 7, target: "self", cost: "passive" },
-  sneak_attack: { id: "sneak_attack", class: "rogue", level: 1, target: "self", cost: "passive", power: dice(1, 6) },
-  hide: { id: "hide", class: "rogue", level: 1, target: "self", cost: "bonus" },
-  steady_aim: { id: "steady_aim", class: "rogue", level: 3, target: "self", cost: "bonus" },
-  uncanny_dodge: { id: "uncanny_dodge", class: "rogue", level: 5, target: "self", cost: "reaction" },
-  reliable_talent: { id: "reliable_talent", class: "rogue", level: 7, target: "self", cost: "passive" },
+  second_wind: { id: "second_wind", class: "warrior", level: 1, target: "self", cost: "bonus", uses: 2, effects: [{ do: "heal", dice: dice(1, 10), perLevel: 1 }] },
+  action_surge: { id: "action_surge", class: "warrior", level: 2, target: "self", cost: "free", uses: 1, effects: [{ do: "extraActions", count: 1 }] },
+  improved_critical: { id: "improved_critical", class: "warrior", level: 3, target: "self", cost: "passive", effects: [{ do: "critFrom", roll: 19 }] },
+  extra_attack: { id: "extra_attack", class: "warrior", level: 5, target: "self", cost: "passive", effects: [{ do: "attacks", count: 2 }] },
+  hunters_mark: { id: "hunters_mark", class: "hunter", level: 1, target: "enemy", cost: "bonus", effects: [{ do: "markEnemy" }, { do: "extraDamage", dice: dice(1, 6), when: "marked" }] },
+  colossus_slayer: { id: "colossus_slayer", class: "hunter", level: 3, target: "self", cost: "passive", effects: [{ do: "extraDamage", dice: dice(1, 8), when: "wounded", oncePerTurn: true }] },
+  extra_shot: { id: "extra_shot", class: "hunter", level: 5, target: "self", cost: "passive", effects: [{ do: "attacks", count: 2 }] },
+  multiattack_defense: { id: "multiattack_defense", class: "hunter", level: 7, target: "self", cost: "passive", effects: [{ do: "guardAfterHit" }] },
+  sneak_attack: { id: "sneak_attack", class: "rogue", level: 1, target: "self", cost: "passive", effects: [{ do: "extraDamage", dice: dice(1, 6), when: "advantage", oncePerTurn: true, moreDieEvery: 2 }] },
+  hide: { id: "hide", class: "rogue", level: 1, target: "self", cost: "bonus", effects: [{ do: "conceal", check: "sneak" }] },
+  steady_aim: { id: "steady_aim", class: "rogue", level: 3, target: "self", cost: "bonus", effects: [{ do: "aim" }] },
+  uncanny_dodge: { id: "uncanny_dodge", class: "rogue", level: 5, target: "self", cost: "reaction", effects: [{ do: "softenHit", takes: 0.5 }] },
+  reliable_talent: { id: "reliable_talent", class: "rogue", level: 7, target: "self", cost: "passive", effects: [{ do: "minimumRoll", roll: 10 }] },
 } satisfies Record<string, Skill>;
 
 export type SkillKey = keyof typeof SKILLS;
@@ -133,17 +133,15 @@ export const ENEMIES = {
   ghoul: { hp: 22, ac: 12, initiative: 2, attack: { bonus: 4, damage: dice(2, 6, 2), count: 2 }, saves: { dex: 2, con: 0, wis: 0 }, sleepless: true, xpReward: 200, goldReward: 15 },
   ogre: { hp: 68, ac: 11, initiative: -1, attack: { bonus: 6, damage: dice(2, 8, 4), count: 1 }, saves: { dex: -1, con: 3, wis: -2 }, xpReward: 450, goldReward: 30 },
   troll: { hp: 94, ac: 15, initiative: 1, attack: { bonus: 7, damage: dice(2, 6, 4), count: 3 }, saves: { dex: 1, con: 5, wis: -1 }, regenerates: 15, xpReward: 1800, goldReward: 100 },
-  wight: { hp: 82, ac: 14, initiative: 2, attack: { bonus: 4, damage: dice(2, 8, 2), count: 2 }, saves: { dex: 2, con: 3, wis: 1 }, sleepless: true, boss: true, xpReward: 700, goldReward: 200 },
+  // The boss. Raise Dead: below half its HP it calls four skeletons, once.
+  wight: { hp: 82, ac: 14, initiative: 2, attack: { bonus: 4, damage: dice(2, 8, 2), count: 2 }, saves: { dex: 2, con: 3, wis: 1 }, sleepless: true, boss: true, summons: { below: 0.5, enemies: ["skeleton", "skeleton", "skeleton", "skeleton"] }, xpReward: 700, goldReward: 200 },
 } satisfies Record<string, EnemyStats>;
 
 export type EnemyKey = keyof typeof ENEMIES;
 
 export const ENEMY_KEYS = Object.keys(ENEMIES) as EnemyKey[];
 
-// --- Boss ---
-
-/** Raise Dead: the dead the boss calls. */
-export const BOSS_SUMMONS: readonly EnemyKey[] = ["skeleton", "skeleton", "skeleton", "skeleton"];
+// --- Titles ---
 
 /** Titles on the character sheet, each for defeating one enemy. */
 export const TITLES = { wight_slayer: "wight" } satisfies Record<string, EnemyKey>;
@@ -178,4 +176,15 @@ export const CHECKS = {
   spot: { expert: "hunter", target: 13 }, // notice an ambush in time
   force: { expert: "warrior", target: 13 }, // open a locked chest
   decipher: { expert: "mage", target: 13 }, // read an old inscription
-} satisfies Record<CheckKey, CheckData & { expert: ClassKey }>;
+} satisfies Record<string, CheckData & { expert: ClassKey }>;
+
+// --- What there is to try in a room (roadmap step 5.6) ---
+
+export const FEATURES = {
+  // A locked chest: 15–40 gold, or a potion on a d20 of 11+. It can be forced again, at 1d4 HP per failure every two levels.
+  chest: { check: "force", retry: true, hurt: { sides: 4 }, rewards: [{ do: "loot", item: POTION_ITEM, itemFrom: 11, gold: dice(5, 6, 10) }] },
+  // An old inscription, one try: MP for casters, a third of the XP to the next level for the rest.
+  inscription: { check: "decipher", rewards: [{ do: "mana", sides: 8, only: "casters" }, { do: "xp", share: 1 / 3, only: "others" }] },
+} satisfies Record<string, FeatureData>;
+
+export type FeatureKey = keyof typeof FEATURES;

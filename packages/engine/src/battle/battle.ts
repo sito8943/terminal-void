@@ -1,14 +1,13 @@
 // The player's moves in battle. Each one checks that it is possible, pays for it and leaves the rest of the turn open.
 
-import { applyItem } from "../character";
 import { rollCheck } from "../checks";
-import { d20, formatDice } from "../dice";
+import { d20 } from "../dice";
 import type { GameData } from "../game-data";
-import { fail, line, msg, namesOf, ref } from "../messages";
+import { canUseItem, drink, itemWasted, potionMessage } from "../inventory/utils";
+import { fail, line, msg, namesOf } from "../messages";
 import type { Rng } from "../rng";
 import { skillError } from "../skills";
 import { spellError } from "../spells";
-import { maxHp } from "../stats";
 import type { StepResult } from "../step/types";
 import type { BattlePhase, Character, Enemy, GameState, Message } from "../types";
 import { FULL_BUDGET, NO_EFFECTS } from "./constants";
@@ -61,13 +60,10 @@ export function battlePotion(game: GameData, state: GameState, c: Character, bat
   const potion = c.inventory[index];
   if (!potion) return fail(state, line("battle.noPotions", "warn"));
   if (!battle.budget.bonus) return fail(state, line("error.noBonus", "warn"));
-  if (c.hp >= maxHp(game, c.stats, c.level)) return fail(state, line("inventory.hpFull", "warn"));
+  if (!canUseItem(game, c, potion)) return fail(state, itemWasted(game, c, potion));
 
-  const { character: healed, hpRoll } = applyItem(game, c, potion, rng);
-  const character = { ...healed, inventory: c.inventory.filter((_, i) => i !== index) };
-  const dice = potion.effect.hp ? formatDice(potion.effect.hp) : "";
-  const message = msg("battle.potion", { hero: c.name, item: ref("item", potion.id), hp: character.hp - c.hp, dice, diceRoll: hpRoll });
-  return afterMove(game, state, say(spend(openTurn(character, battle), { bonus: false }), message), rng);
+  const { character, drunk } = drink(game, c, potion, index, rng);
+  return afterMove(game, state, say(spend(openTurn(character, battle), { bonus: false }), potionMessage(c.name, potion, drunk)), rng);
 }
 
 /** Takes the action: a high enough d20 escapes. */

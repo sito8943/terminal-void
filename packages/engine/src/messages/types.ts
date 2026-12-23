@@ -2,7 +2,7 @@ import type { CheckRoll } from "../checks/types";
 import type { Tone } from "../types";
 
 /** Content that the UI translates by id. */
-export type RefKind = "enemy" | "weapon" | "spell" | "skill" | "item" | "class" | "area" | "scenario" | "room";
+export type RefKind = "enemy" | "weapon" | "spell" | "skill" | "item" | "class" | "area" | "scenario" | "room" | "feature";
 
 export interface Ref {
   ref: RefKind;
@@ -47,6 +47,13 @@ interface DiceRoll {
   diceRoll: number;
 }
 
+/** MP given back by an item and what its dice rolled. */
+interface ManaRestored {
+  mp: number;
+  mpDice: string;
+  mpRoll: number;
+}
+
 /** Every message the engine can emit, with its params. The UI must translate all of them. */
 export interface MessageParams {
   // new game
@@ -73,8 +80,7 @@ export interface MessageParams {
   "error.notSellable": None;
   "error.notEnoughGold": { price: number };
   "error.noExit": None;
-  "error.noChest": None;
-  "error.noInscription": None;
+  "error.noFeature": None;
   /** `hp`: what a failed try could cost. */
   "error.tooHurt": { hp: number };
   "error.noTarget": None;
@@ -90,7 +96,7 @@ export interface MessageParams {
   "error.skillPassive": { skill: Name };
   "error.alreadyHidden": None;
   "error.alreadyMarked": None;
-  /** Steady Aim with no attack left to use it. */
+  /** Aiming with no attack left to use it. */
   "error.nothingToAim": None;
   "error.notEnoughMana": { cost: number };
 
@@ -135,16 +141,17 @@ export interface MessageParams {
   "boss.title": None;
   "boss.after": None;
 
-  // chests and inscriptions
-  "chest.opened": CheckRoll;
-  "chest.gold": { gold: number; total: number } & DiceRoll;
-  "chest.potion": { item: Name };
-  "chest.fail": { damage: number } & CheckRoll & DiceRoll;
-  "inscription.read": CheckRoll;
-  "inscription.mana": { mp: number } & DiceRoll;
-  "inscription.xp": { xp: number };
-  "inscription.fail": CheckRoll;
-  "inscription.manaFull": None;
+  // what there is to try in rooms; the words of each feature are in the content texts
+  "feature.success": { feature: Name } & CheckRoll;
+  "feature.fail": { feature: Name } & CheckRoll;
+  /** A failure that costs HP. */
+  "feature.hurt": { feature: Name; damage: number } & CheckRoll & DiceRoll;
+  "feature.gold": { feature: Name; gold: number; total: number } & DiceRoll;
+  "feature.item": { feature: Name; item: Name };
+  "feature.mana": { feature: Name; mp: number } & DiceRoll;
+  "feature.xp": { feature: Name; xp: number };
+  /** All it gives is MP, and it is already full. */
+  "feature.manaFull": { feature: Name };
 
   // battle
   /** One per fighter, in the order of their turns. */
@@ -158,6 +165,9 @@ export interface MessageParams {
   "battle.miss": { attacker: Name; target: Name } & AttackRoll;
   /** `hp`: actually healed (capped at max HP), `diceRoll`: what the potion rolled. */
   "battle.potion": { hero: string; item: Name; hp: number } & DiceRoll;
+  "battle.potion.mp": { hero: string; item: Name } & ManaRestored;
+  /** A potion of both: `dice`/`diceRoll` are the HP's. */
+  "battle.potion.both": { hero: string; item: Name; hp: number } & DiceRoll & ManaRestored;
   "battle.noPotions": None;
   /** Spells that need no roll. One message per hit. */
   "battle.spell.hit": { attacker: Name; target: Name; spell: Name; damage: number } & DiceRoll;
@@ -170,8 +180,8 @@ export interface MessageParams {
   "battle.spell.half": { target: Name; damage: number } & SaveRoll & DiceRoll;
   /** Follows the hit of a spell that heals the caster with part of the damage. */
   "battle.spell.drain": { hero: string; hp: number };
-  /** Shield, by itself: `ac` is what it adds. */
-  "battle.spell.shield": { hero: string; ac: number; cost: number };
+  /** A shield spell, by itself: `ac` is what it adds. */
+  "battle.spell.shield": { hero: string; spell: Name; ac: number; cost: number };
   "battle.spell.sleep": { hero: string; target: Name } & SaveRoll;
   "battle.spell.resist": { target: Name } & SaveRoll;
   /** The enemy skips its turn. */
@@ -187,8 +197,8 @@ export interface MessageParams {
   "battle.skill.hideFail": { hero: string } & CheckRoll;
   "battle.skill.aim": { hero: string };
   "battle.skill.mark": { hero: string; target: Name };
-  /** Uncanny Dodge, by itself: the hit that follows deals half. */
-  "battle.skill.dodge": { hero: string; attacker: Name };
+  /** A reaction skill, by itself: the hero takes only this `share` of the hit that follows. */
+  "battle.skill.dodge": { hero: string; attacker: Name; share: number };
   "battle.reactions.on": None;
   "battle.reactions.off": None;
   "battle.skill.learned": { skill: Name };
@@ -233,7 +243,11 @@ export interface MessageParams {
 
   // inventory & shop
   "inventory.hpFull": None;
+  "inventory.mpFull": None;
+  "inventory.hpMpFull": None;
   "inventory.used": { item: Name; hp: number } & DiceRoll;
+  "inventory.used.mp": { item: Name } & ManaRestored;
+  "inventory.used.both": { item: Name; hp: number } & DiceRoll & ManaRestored;
   "inventory.equipped": { weapon: Name; old: Name };
   "shop.bought": { item: Name; price: number };
   "shop.sold": { item: Name; price: number };

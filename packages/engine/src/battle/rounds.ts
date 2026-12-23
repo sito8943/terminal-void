@@ -1,10 +1,10 @@
 // Turn order. The state only ever stops on the hero's turn: ending it plays every enemy's turn until it comes back.
 
 import type { GameData } from "../game-data";
+import { canUseItem } from "../inventory/utils";
 import { msg, nameOf } from "../messages";
 import type { Rng } from "../rng";
 import { skillError } from "../skills";
-import { maxHp } from "../stats";
 import type { BattlePhase, Combatant, GameState } from "../types";
 import type { StepResult } from "../step/types";
 import { FULL_BUDGET } from "./constants";
@@ -30,7 +30,7 @@ const enemyTurns = (game: GameData, turn: Turn, who: readonly Combatant[], rng: 
 
 /** The hero's turn starts: everything is available again and the shield goes down. */
 const heroTurn = (turn: Turn): Turn => {
-  const ready = { ...withEffects(turn, { shielded: false, aiming: false }), budget: FULL_BUDGET };
+  const ready = { ...withEffects(turn, { shield: 0, aiming: false }), budget: FULL_BUDGET };
   return goesOn(ready) ? show(ready, msg("battle.turn", { hero: turn.character.name })) : ready;
 };
 
@@ -48,7 +48,7 @@ export function passTurn(game: GameData, turn: Turn, rng: Rng): Turn {
 export function canAct(game: GameData, { character: c, enemies, order, budget, effects }: Turn): boolean {
   if (budget.actions > 0 || budget.attacks > 0) return true;
   const battle: BattlePhase = { kind: "battle", enemies, order, budget, effects };
-  if (budget.bonus && c.hp < maxHp(game, c.stats, c.level) && c.inventory.some((i) => i.type === "potion")) return true;
+  if (budget.bonus && c.inventory.some((i) => i.type === "potion" && canUseItem(game, c, i))) return true;
   return Object.keys(game.skills).some((k) => skillError(game, c, battle, k, firstAlive(enemies)) === null);
 }
 

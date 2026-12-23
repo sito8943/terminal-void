@@ -2,9 +2,11 @@
 
 import { describe, expect, it } from "vitest";
 import { createEngine } from "../engine";
-import { dice } from "../dice";
+import { FULL_BUDGET, NO_EFFECTS } from "../battle";
+import { dice, flat } from "../dice";
 import * as publicApi from "../index";
-import { d, keysOf, seq, TERMINAL_VOID } from "../test/helpers";
+import { d, keysOf, never, seq, TERMINAL_VOID } from "../test/helpers";
+import type { BattlePhase, Character, GameState } from "../types";
 import type { GameData } from "./types";
 
 const check = { expert: "knight", target: 10 };
@@ -17,11 +19,27 @@ const TINY: GameData = {
   },
   starterWeapons: { knight: "club", witch: "club" },
   legendaryWeapons: {},
-  spells: { spark: { id: "spark", class: "witch", level: 1, target: "enemy", cost: 0, roll: "attack", power: dice(1, 8) } },
-  skills: {},
-  items: { tonic: { id: "tonic", type: "potion", effect: { hp: dice(0, 0, 5) } } },
+  spells: {
+    spark: { id: "spark", class: "witch", level: 1, target: "enemy", cost: 0, roll: "attack", power: dice(1, 8) },
+    lullaby: { id: "lullaby", class: "witch", level: 1, target: "enemy", cost: 1, roll: "wis", status: "asleep" },
+    ward: { id: "ward", class: "witch", level: 1, target: "self", cost: 2, roll: "none", reaction: true, shield: { ac: 7 } },
+  },
+  skills: {
+    grit: { id: "grit", class: "knight", level: 1, target: "self", cost: "bonus", effects: [{ do: "heal", dice: flat(3), perLevel: 2 }] },
+    flurry: { id: "flurry", class: "knight", level: 1, target: "self", cost: "passive", effects: [{ do: "attacks", count: 3 }] },
+    gouge: { id: "gouge", class: "knight", level: 1, target: "self", cost: "passive", effects: [{ do: "extraDamage", dice: flat(7), when: "wounded", oncePerTurn: true }] },
+    brace: { id: "brace", class: "knight", level: 1, target: "self", cost: "reaction", effects: [{ do: "softenHit", takes: 0.25 }] },
+  },
+  items: {
+    tonic: { id: "tonic", type: "potion", effect: { hp: flat(5) } },
+    ether: { id: "ether", type: "potion", effect: { mp: flat(3) } },
+    elixir: { id: "elixir", type: "potion", effect: { hp: flat(5), mp: flat(3) } },
+  },
   enemies: {
     rat: { hp: 4, ac: 5, initiative: -5, attack: { bonus: 0, damage: dice(0, 0, 1), count: 1 }, saves: { dex: 0, con: 0, wis: 0 }, xpReward: 10, goldReward: 1 },
+    tank: { hp: 200, ac: 5, initiative: -5, attack: { bonus: 20, damage: flat(8), count: 1 }, saves: { dex: 0, con: 0, wis: 0 }, xpReward: 10, goldReward: 1 },
+    brute: { hp: 200, ac: 5, initiative: -5, attack: { bonus: 0, damage: flat(8), count: 1 }, saves: { dex: 0, con: 0, wis: 0 }, sleepless: true, xpReward: 10, goldReward: 1 },
+    queen: { hp: 30, ac: 5, initiative: -5, attack: { bonus: 0, damage: flat(1), count: 1 }, saves: { dex: 0, con: 0, wis: 0 }, summons: { below: 0.5, enemies: ["rat", "rat"] }, xpReward: 10, goldReward: 1 },
   },
   titles: {},
   shopItems: { tonic: 3 },
@@ -29,12 +47,18 @@ const TINY: GameData = {
   starterWeaponValues: {},
   areas: { cellar: { levels: [1, 3], groups: [{ enemies: ["rat"] }] } },
   scenarios: { damp: { area: "cellar" } },
-  rooms: { gate: { scenario: "damp", exits: ["hall"] }, hall: { scenario: "damp", exits: ["gate"] } },
-  checks: { sneak: check, spot: check, force: check, decipher: check },
+  rooms: { gate: { scenario: "damp", exits: ["hall"] }, hall: { scenario: "damp", exits: ["gate"], feature: "well" } },
+  features: {
+    well: {
+      check: "pray",
+      hurt: { sides: 2 },
+      rewards: [{ do: "loot", item: "ether", itemFrom: 11, gold: flat(9) }, { do: "mana", sides: 4, only: "casters" }, { do: "xp", share: 0.5, only: "others" }],
+    },
+  },
+  checks: { sneak: check, spot: check, pray: { expert: "witch", target: 10 } },
   startRoom: "gate",
   potionItem: "tonic",
   starterPotions: 1,
-  bossSummons: [],
   rules: TERMINAL_VOID.rules,
 };
 
@@ -71,6 +95,94 @@ describe("a made-up game", () => {
     expect(() => engine.createEnemy("toString")).toThrow("Unknown id");
     const refused = engine.step(engine.createGame(), { type: "newGame", name: "Ada", classKey: "warrior" }, seq(0));
     expect(keysOf(refused)).toEqual(["error.unknownClass"]);
+  });
+});
+
+describe("a made-up game's own building blocks", () => {
+  const engine = createEngine(TINY);
+  const hero = (classKey: "knight" | "witch", over: Partial<Character> = {}): Character => ({ ...engine.createCharacter("Ada", classKey), ...over });
+  const at = (character: Character): GameState => ({ ...engine.createGame(), character, room: "hall" });
+  const facing = (character: Character, enemy: string, over: Partial<BattlePhase> = {}): GameState => ({
+    ...at(character),
+    phase: { kind: "battle", enemies: [engine.createEnemy(enemy)], order: ["hero", 0], budget: FULL_BUDGET, effects: NO_EFFECTS, ...over },
+  });
+  const battle = ({ phase }: GameState): BattlePhase => {
+    if (phase.kind !== "battle") throw new Error("not in battle");
+    return phase;
+  };
+
+  it("a heal skill, refused at full HP", () => {
+    const r = engine.step(facing(hero("knight", { hp: 1 }), "tank"), { type: "skill", skill: "grit" }, seq(0));
+    expect(r.state.character?.hp).toBe(6);
+    expect(keysOf(r)).toEqual(["battle.skill.heal"]);
+    expect(keysOf(engine.step(facing(hero("knight"), "tank"), { type: "skill", skill: "grit" }, seq(0)))).toEqual(["inventory.hpFull"]);
+  });
+
+  it("three attacks per action, extra damage once per turn on a wounded enemy, and a reaction that softens the hit", () => {
+    const first = engine.step(facing(hero("knight"), "tank"), { type: "attack" }, seq(d(15)));
+    expect(keysOf(first)).toEqual(["battle.hit"]);
+    expect(battle(first.state).budget.attacks).toBe(2);
+
+    const second = engine.step(first.state, { type: "attack" }, seq(d(15)));
+    expect(second.messages[1]).toMatchObject({ key: "battle.skill.extra", params: { skill: { ref: "skill", id: "gouge" }, damage: 7 } });
+
+    // The third spends the last attack, so the turn passes by itself.
+    const third = engine.step(second.state, { type: "attack" }, seq(d(15)));
+    expect(keysOf(third)).toEqual(["battle.hit", "battle.skill.dodge", "battle.hit", "battle.turn"]);
+    expect(third.messages[1]).toMatchObject({ params: { share: 0.25 } });
+    expect(third.state.character?.hp).toBe(14 - 2);
+  });
+
+  it("a sleep-like spell, and enemies immune to it", () => {
+    const cast = { type: "cast", spell: "lullaby" } as const;
+    const r = engine.step(facing(hero("witch"), "tank"), cast, seq(d(2)));
+    expect(keysOf(r)).toEqual(["battle.spell.sleep", "battle.asleep", "battle.turn"]);
+    expect(battle(r.state).effects.asleep[0]).toBe(true);
+    expect(keysOf(engine.step(facing(hero("witch"), "brute"), cast, seq(0)))).toEqual(["error.unshakable"]);
+  });
+
+  it("an automatic shield with its own name and AC", () => {
+    const r = engine.step(facing(hero("witch"), "brute"), { type: "endTurn" }, seq(d(15)));
+    expect(r.messages[0]).toMatchObject({ key: "battle.spell.shield", params: { spell: { ref: "spell", id: "ward" }, ac: 7, cost: 2 } });
+    expect(keysOf(r)).toEqual(["battle.spell.shield", "battle.miss", "battle.turn"]);
+    expect(r.state.character).toMatchObject({ hp: 8, mp: 2 });
+    expect(battle(r.state).effects.shield).toBe(0);
+  });
+
+  it("potions of MP, or of HP and MP, usable while something they restore isn't full", () => {
+    const witch = hero("witch", { mp: 1, inventory: [engine.createItem("ether"), engine.createItem("elixir")] });
+    const drunk = engine.step(at(witch), { type: "useItem", index: 0 }, seq(0));
+    expect(drunk.messages[0]).toMatchObject({ key: "inventory.used.mp", params: { mp: 3 } });
+    expect(drunk.state.character).toMatchObject({ mp: 4, inventory: [{ id: "elixir" }] });
+    expect(keysOf(engine.step(drunk.state, { type: "useItem", index: 0 }, never))).toEqual(["inventory.hpMpFull"]);
+
+    const both = engine.step(at({ ...witch, hp: 1 }), { type: "useItem", index: 1 }, seq(0));
+    expect(both.messages[0]).toMatchObject({ key: "inventory.used.both", params: { hp: 5, mp: 3 } });
+    const fighting = engine.step(facing(witch, "tank"), { type: "usePotion", id: "ether" }, seq(0));
+    expect(keysOf(fighting)).toEqual(["battle.potion.mp"]);
+    const full = engine.step(facing(hero("knight", { inventory: [engine.createItem("ether")] }), "tank"), { type: "usePotion" }, never);
+    expect(keysOf(full)).toEqual(["inventory.mpFull"]);
+  });
+
+  it("its own room feature, with its own check", () => {
+    const opened = engine.step(at(hero("knight")), { type: "tryFeature" }, seq(d(15), d(11)));
+    expect(keysOf(opened)).toEqual(["feature.success", "feature.item", "feature.xp"]);
+    expect(opened.state.character?.inventory.at(-1)?.id).toBe("ether");
+    expect(opened.state.searched).toEqual(["hall"]);
+
+    const failed = engine.step(at(hero("knight")), { type: "tryFeature" }, seq(d(1)));
+    expect(failed.messages[0]).toMatchObject({ key: "feature.hurt", params: { feature: { ref: "feature", id: "well" }, damage: 1, target: 10 } });
+    expect(failed.state.searched).toEqual(["hall"]);
+  });
+
+  it("an enemy that summons others, once", () => {
+    const hurt = facing(hero("knight", { hp: 100 }), "queen");
+    const phase = battle(hurt);
+    const state: GameState = { ...hurt, phase: { ...phase, enemies: phase.enemies.map((e) => ({ ...e, hp: 15 })) } };
+    const r = engine.step(state, { type: "endTurn" }, seq(d(2)));
+    expect(keysOf(r)).toEqual(["boss.raises", "battle.turn"]);
+    expect(battle(r.state).enemies.map((e) => e.id)).toEqual(["queen", "rat", "rat"]);
+    expect(keysOf(engine.step(r.state, { type: "endTurn" }, seq(d(2))))).not.toContain("boss.raises");
   });
 });
 

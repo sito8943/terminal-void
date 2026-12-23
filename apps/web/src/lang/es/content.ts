@@ -57,6 +57,27 @@ export const content: ContentTexts = {
     ring_zero: "Anillo Cero",
     panic_pits: "Fosas del Pánico",
   },
+  features: {
+    chest: {
+      name: "Cofre",
+      here: "Hay un cofre cerrado.",
+      option: "Forzar el cofre",
+      detail: ({ percent, hp }) => `${percent}% de éxito. Oro o una poción; cada fallo cuesta hasta ${hp} PV`,
+      success: "¡La cerradura cede con un crujido!",
+      fail: (damage) => `La cerradura aguanta y te haces daño: ${damage} de daño.`,
+      loot: { gold: (gold, total) => `¡Dentro hay ${gold} de oro! Total: ${total}`, item: (item) => `¡Dentro hay una ${item}!` },
+    },
+    inscription: {
+      name: "Inscripción",
+      here: "Una vieja inscripción brilla en la pared.",
+      option: "Descifrar la inscripción",
+      detail: ({ percent, mana }) => `${percent}% de éxito, un solo intento. Da ${mana ? "PM" : "XP"}`,
+      success: "Los viejos símbolos empiezan a tener sentido...",
+      fail: () => "Los símbolos se apagan antes de que los entiendas.",
+      mana: { gained: (mp) => `Su magia fluye hacia ti: +${mp} PM.`, full: "Ya tienes los PM al máximo. Vuelve cuando los necesites." },
+      xp: { gained: (xp) => `Aprendes algo nuevo: +${xp} XP.` },
+    },
+  },
   rooms: {
     edge_of_void: {
       name: "Borde del Vacío",

@@ -14,6 +14,8 @@ export * from "./checks";
 export * from "./features";
 export * from "./explore";
 export * from "./camp";
+export { canUseItem } from "./inventory";
+export type * from "./inventory";
 export * from "./shop";
 export * from "./spells";
 export * from "./skills";

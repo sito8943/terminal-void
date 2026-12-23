@@ -130,6 +130,18 @@ describe("save", () => {
     expect(deserialize(JSON.stringify({ ...old, character: { ...old.character, level: 34 } }))?.character).toMatchObject({ level: 20, xp: 0 });
   });
 
+  it("gives old log lines the params they didn't have", () => {
+    const save = JSON.parse(serialize({ ...createGame(), character: createCharacter("Sito", "mage") }));
+    const log = [
+      { key: "battle.spell.shield", params: { hero: "Sito", ac: 5, cost: 2 }, tone: "good" },
+      { key: "battle.skill.dodge", params: { hero: "Sito", attacker: ref("enemy", "orc") }, tone: "good" },
+    ];
+    expect(deserialize(JSON.stringify({ ...save, log }))?.log).toMatchObject([
+      { params: { spell: ref("spell", "shield"), ac: 5 } },
+      { params: { share: 0.5 } },
+    ]);
+  });
+
   it("drops malformed log entries", () => {
     const save = JSON.parse(serialize({ ...createGame(), character: createCharacter("Sito", "rogue") }));
     save.log = [{ key: "battle.noPotions", params: {}, tone: "warn" }, "old string", { key: 1 }];

@@ -6,7 +6,7 @@ import { flat } from "../dice";
 import { entryOf, type GameData } from "../game-data";
 import { maxHp, maxMp, xpToNextLevel } from "../stats";
 import type { Character, ClassStats, Dice, Item, Message, Weapon } from "../types";
-import { OLD_XP_PER_LEVEL, RENAMED_ENEMIES, TONES } from "./constants";
+import { ADDED_PARAMS, OLD_XP_PER_LEVEL, RENAMED_ENEMIES, TONES } from "./constants";
 import type { Obj } from "./types";
 
 export const isObject = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -109,10 +109,17 @@ export function parseCharacter(game: GameData, v: unknown): Character | null {
   return (beatBoss && winLegendary(game, character)?.character) || character;
 }
 
+/** Gives old log messages the params they didn't have. */
+const withNewParams = (m: unknown): unknown => {
+  if (!isObject(m) || !isStr(m.key) || !isObject(m.params)) return m;
+  const added = entryOf(ADDED_PARAMS, m.key);
+  return added ? { ...m, params: { ...added, ...m.params } } : m;
+};
+
 /** Keeps only well-formed log messages (key + params object + known tone). */
 export function parseLog(v: unknown): Message[] {
   if (!Array.isArray(v)) return [];
-  return v.filter(
+  return v.map(withNewParams).filter(
     (m): m is Message =>
       isObject(m) && isStr(m.key) && isObject(m.params) && (TONES as readonly unknown[]).includes(m.tone),
   );

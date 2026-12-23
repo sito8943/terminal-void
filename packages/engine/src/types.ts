@@ -35,10 +35,12 @@ export interface EnemyStats {
   saves: Record<SaveKey, number>;
   /** HP it recovers at the start of each of its turns. */
   regenerates?: number;
-  /** Never sleeps, so Sleep doesn't work on it. */
+  /** Never sleeps: the `asleep` status doesn't work on it. */
   sleepless?: boolean;
-  /** Raises the dead once. */
+  /** Its death ends the story: it gives the class's legendary weapon and a title, and nobody stays in its room without beating it. */
   boss?: boolean;
+  /** Calls these enemies once, on its turn, at this share of its HP or less. */
+  summons?: { below: number; enemies: readonly string[] };
   xpReward: number;
   goldReward: number;
 }
@@ -89,7 +91,14 @@ export interface Spell {
   drain?: number;
   /** Stops the next regeneration of the enemies it hurts. */
   fire?: boolean;
+  /** Puts on the enemies that fail their save instead of doing damage (needs a save `roll`). `sleepless` ones are immune to `asleep`. */
+  status?: Status;
+  /** For a `reaction` spell: raised by itself when it turns a hit into a miss, adding this AC until the hero's next turn. */
+  shield?: { ac: number };
 }
+
+/** What a spell can leave on an enemy. `asleep`: loses its turns until it saves (wisdom) or is hurt. */
+export type Status = "asleep";
 
 /** Class features. */
 export interface Skill {
@@ -103,28 +112,56 @@ export interface Skill {
   cost: "bonus" | "free" | "passive" | "reaction";
   /** Times it can be used in one battle (no limit, if missing). */
   uses?: number;
-  /** Healing or extra damage, for the ones that roll (see skillDice). */
-  power?: Dice;
+  /** What it does: one or more building blocks. */
+  effects: readonly SkillEffect[];
 }
+
+/** When extra damage lands: on the marked enemy, if the attack had advantage, or on an enemy already wounded. */
+export type DamageCondition = "marked" | "advantage" | "wounded";
+
+/** The building blocks of a skill (games/README.md shows each one). The first five are used by the player. */
+export type SkillEffect =
+  /** Heals the hero; `perLevel` is added to the roll for every level of the hero. */
+  | { do: "heal"; dice: Dice; perLevel?: number }
+  /** More actions this turn. */
+  | { do: "extraActions"; count: number }
+  /** Marks one enemy, for the extra damage with the `marked` condition. */
+  | { do: "markEnemy" }
+  /** A check to hide: enemies attack with disadvantage and the hero's next attack has advantage. */
+  | { do: "conceal"; check: string }
+  /** Advantage on the next attack of this turn. */
+  | { do: "aim" }
+  /** Passive: attacks are critical hits from this d20 on. */
+  | { do: "critFrom"; roll: number }
+  /** Passive: attacks in one attack action. */
+  | { do: "attacks"; count: number }
+  /** Passive: extra damage on a weapon hit. `oncePerTurn` ones share one use per turn; one more die every `moreDieEvery` levels. */
+  | { do: "extraDamage"; dice: Dice; when: DamageCondition; oncePerTurn?: boolean; moreDieEvery?: number }
+  /** Passive: an enemy that hits the hero has disadvantage on the rest of its attacks that turn. */
+  | { do: "guardAfterHit" }
+  /** Passive: a lower d20 counts as this in the checks the hero's class is best at. */
+  | { do: "minimumRoll"; roll: number }
+  /** Reaction, by itself: the hero takes this share of a hit. */
+  | { do: "softenHit"; takes: number };
 
 /** What lasts beyond one move in the current battle. */
 export interface BattleEffects {
   used: Partial<Record<string, number>>;
   /** Until the hero attacks: enemies attack with disadvantage, and the hero's next attack has advantage. */
   hidden: boolean;
-  /** Steady Aim: the hero's next attack this turn has advantage. */
+  /** Aimed: the hero's next attack this turn has advantage. */
   aiming: boolean;
-  /** Position of the enemy with Hunter's Mark. */
+  /** Position of the marked enemy. */
   marked: number | null;
-  /** Shield spell: extra AC until the hero's next turn. */
-  shielded: boolean;
+  /** Extra AC of the shield spell that is up until the hero's next turn (0: none). */
+  shield: number;
   /** Enemies asleep, by position. */
   asleep: Readonly<Record<number, boolean>>;
   /** Enemies that won't regenerate on their next turn, by position (fire). */
   burned: Readonly<Record<number, boolean>>;
-  /** The boss already raised the dead. */
-  raised: boolean;
-  /** The hero uses reactions (Shield costs MP, so the player can turn them off). */
+  /** Enemies that already called others, by position. */
+  summoned: Readonly<Record<number, boolean>>;
+  /** The hero uses reactions (they can cost MP, so the player can turn them off). */
   reactions: boolean;
 }
 
@@ -136,7 +173,7 @@ export interface TurnBudget {
   bonus: boolean;
   /** Comes back at the start of the hero's turn. */
   reaction: boolean;
-  /** Extra damage that works once per turn (Sneak Attack, Colossus Slayer). */
+  /** Extra damage that works once per turn. */
   extra: boolean;
 }
 
@@ -196,7 +233,7 @@ export interface GameState {
   room: string;
   /** Where the hero wakes up after a defeat: the last room where they made camp, else the start room. */
   respawn: string;
-  /** Rooms whose chest or inscription is already used up. */
+  /** Rooms whose feature is already used up. */
   searched: string[];
   /** Battle log, oldest first, capped at LOG_LIMIT entries. */
   log: Message[];

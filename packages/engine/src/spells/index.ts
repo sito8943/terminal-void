@@ -1,1 +1,1 @@
-export * from "./utils";
+export { classSpells, isCaster, spellDice, spellError, spellsOf } from "./utils";

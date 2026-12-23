@@ -6,10 +6,11 @@ import {
 } from "./character";
 import { checkBonus, checkChance, rollCheck } from "./checks";
 import { explore, exploreThresholds, fight, move, rollEvent, sneak } from "./explore";
-import { chestHurtDice, chestHurtMax, decipher, featureHere, force } from "./features";
+import { featureHere, featureHurtDice, featureHurtMax, tryFeature } from "./features";
 import { createGame, newGame } from "./game";
 import { bindGame, type GameData } from "./game-data";
 import { deserialize } from "./save";
+import { canUseItem } from "./inventory";
 import { buy, sell, sellPrice, shopOffers } from "./shop";
 import { attacksPerAction, classSkills, critRoll, skillDice, skillError, skillsOf, skillUsesLeft } from "./skills";
 import { classSpells, isCaster, spellDice, spellError, spellsOf } from "./spells";
@@ -18,12 +19,12 @@ import { step } from "./step";
 import { areaOf, arrival, bossIn, bossNear, groupsIn, isRoomKey } from "./world";
 
 const FUNCTIONS = {
-  abilityBonus, ambushMax, applyItem, areaOf, arrival, attackBonus, attacksPerAction, bossIn, bossNear, buy, checkBonus,
-  checkChance, chestHurtDice, chestHurtMax, classSkills, classSpells, createCharacter, createEnemy, createGame, createItem,
-  createWeapon, critRoll, damageBonus, decipher, deserialize, explore, exploreThresholds, featureHere, fight, force, gainXp,
+  abilityBonus, ambushMax, applyItem, areaOf, arrival, attackBonus, attacksPerAction, bossIn, bossNear, buy, canUseItem, checkBonus,
+  checkChance, classSkills, classSpells, createCharacter, createEnemy, createGame, createItem,
+  createWeapon, critRoll, damageBonus, deserialize, explore, exploreThresholds, featureHere, featureHurtDice, featureHurtMax, fight, gainXp,
   groupsIn, heal, isCaster, isRoomKey, maxHp, maxMp, move, newGame, proficiency, rest, restoreMp, rollCheck, rollEvent, sell,
   sellPrice, shopOffers, skillDice, skillError, skillsOf, skillUsesLeft, sneak, spellAttack, spellDc, spellDice, spellError,
-  spellsOf, step, titlesOf, weaponCrit, winLegendary, xpToNextLevel,
+  spellsOf, step, tryFeature, titlesOf, weaponCrit, winLegendary, xpToNextLevel,
 };
 
 /** The engine of one game: the public functions without their `game` parameter. */
