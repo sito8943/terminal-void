@@ -20,7 +20,9 @@ describe("a new game", () => {
     expect(read("src/look/app.ts")).toContain('id: "glass-hill"');
     expect(read("src/look/app.ts")).toContain('name: "Glass Hill"');
     expect(read("src/look/app.ts")).toContain('shortName: "Glass Hill"');
-    expect(read("src/look/texts/en/words.ts")).toContain('title: "Glass Hill"');
+    expect(read("src/look/texts/en/words.ts")).toContain('title: "Welcome to Glass Hill"');
+    expect(read("src/look/texts/es/words.ts")).toContain('title: "Te damos la bienvenida a Glass Hill"');
+    expect(read("src/game.ts")).toContain("export const GAME = MY_GAME;");
     expect(read(".gitignore")).toContain("node_modules");
   });
 
@@ -30,9 +32,9 @@ describe("a new game", () => {
     expect(attribution(read("src/look/credits.ts"))).toBe(attribution(readFileSync(join(STARTER_SOURCE, "src/look/credits.ts"), "utf8")));
   });
 
-  it("depends on nothing of Terminal Void's content", () => {
+  it("is on its own: no dependency on the repo's game, nor the tests of its map", () => {
     make();
-    expect(existsSync(join(root, "glass-hill/src/ids.test.ts"))).toBe(false);
+    expect(existsSync(join(root, "glass-hill/src/world.test.ts"))).toBe(false);
     const manifest = JSON.parse(read("package.json"));
     expect(Object.keys({ ...manifest.dependencies, ...manifest.devDependencies })).not.toContain("@terminal-void/game");
     expect(manifest.dependencies["@terminal-void/engine"]).toBe("0.0.0");
