@@ -41,7 +41,7 @@ describe("menuView", () => {
     expect(matchCommand(menuView(LOCALES.en, at("heap_wastes", "warrior", ["heap_wastes"])), "force")).toBeUndefined();
     const plain = menuView(LOCALES.en, at("prompt_plaza"));
     expect(plain.lines).toHaveLength(3);
-    expect(plain.lines[2]).toMatch(/HP \d+\/\d+ .*AC/);
+    expect(plain.lines[2]).toMatch(/HP \d+\/\d+ .*Armor/);
     expect(matchCommand(plain, "force")).toBeUndefined();
   });
 });

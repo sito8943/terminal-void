@@ -45,7 +45,7 @@ describe("skills on screen", () => {
     const rogue = createCharacter("Ada", "rogue");
     const sheet = characterView(LOCALES.en, rogue);
     expect(sheet.lines.at(-1)).toBe("Skills: Sneak Attack, Hide");
-    expect(sheet.lines).toEqual(expect.arrayContaining(["Attack: +5", "AC: 14", "XP: 0/100"]));
+    expect(sheet.lines).toEqual(expect.arrayContaining(["Attack: +5", "Armor 14", "XP: 0/100"]));
     expect(characterView(LOCALES.en, { ...createCharacter("Ada", "warrior"), level: 20 }).lines).toEqual(expect.arrayContaining(["Attack: +11, 2 attacks per turn", "XP: last level"]));
     const skills = buildView(LOCALES.en, { ...createGame(), character: rogue }, SCREENS.skills, DEFAULT_SETTINGS.dice);
     expect(skills.lines[0]).toMatch(/^Sneak Attack: by itself/);

@@ -23,7 +23,7 @@ export const content: Content = {
   spells: {
     firebolt: { name: "Fire Bolt", description: (dice) => `attack: ${dice} damage. Fire: stops regeneration for a turn` },
     magic_missile: { name: "Magic Missile", description: (dice) => `3 darts of ${dice} damage; never misses` },
-    shield: { name: "Shield", description: () => "reaction: +5 AC until your next turn, by itself when it stops a hit" },
+    shield: { name: "Shield", description: () => "reaction: +5 armor until your next turn, by itself when it stops a hit" },
     sleep: { name: "Sleep", description: () => "an enemy that fails its save sleeps; damage wakes it up" },
     burning_hands: { name: "Burning Hands", description: (dice) => `${dice} damage to the first two enemies, half if they save. Fire: stops regeneration for a turn` },
     scorching_ray: { name: "Scorching Ray", description: (dice) => `3 attacks of ${dice} damage. Fire: stops regeneration for a turn` },

@@ -24,9 +24,9 @@ describe("encounterView", () => {
     expect(view("es", "warrior").options.map((o) => o.label)).toEqual(["Luchar", "Pasar a escondidas"]);
   });
 
-  it("shows each enemy's HP and AC", () => {
-    expect(view("en", "warrior").foes?.map(foeLine)).toEqual(["Orc  HP 15/15   AC: 13"]);
-    expect(view("es", "warrior").foes?.map(foeLine)).toEqual(["Orco  PV 15/15   CA: 13"]);
+  it("shows each enemy's HP and armor", () => {
+    expect(view("en", "warrior").foes?.map(foeLine)).toEqual(["Orc  HP 15/15   Armor 13"]);
+    expect(view("es", "warrior").foes?.map(foeLine)).toEqual(["Orco  PV 15/15   Armadura 13"]);
   });
 
   it("says who to draw", () => {

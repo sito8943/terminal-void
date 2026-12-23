@@ -23,7 +23,7 @@ export const content: Content = {
   spells: {
     firebolt: { name: "Descarga de fuego", description: (dice) => `ataque: ${dice} de daño. Fuego: impide regenerarse un turno` },
     magic_missile: { name: "Proyectil mágico", description: (dice) => `3 dardos de ${dice} de daño; nunca fallan` },
-    shield: { name: "Escudo", description: () => "reacción: +5 CA hasta tu próximo turno, por sí solo cuando evita un golpe" },
+    shield: { name: "Escudo", description: () => "reacción: +5 de armadura hasta tu próximo turno, por sí solo cuando evita un golpe" },
     sleep: { name: "Dormir", description: () => "un enemigo que falle su salvación se duerme; el daño lo despierta" },
     burning_hands: { name: "Manos ardientes", description: (dice) => `${dice} de daño a los dos primeros enemigos, la mitad si se salvan. Fuego: impide regenerarse un turno` },
     scorching_ray: { name: "Rayo abrasador", description: (dice) => `3 ataques de ${dice} de daño. Fuego: impide regenerarse un turno` },
