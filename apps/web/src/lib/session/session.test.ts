@@ -60,6 +60,12 @@ describe("session", () => {
     expect(turn).toEqual({ session, entries: [], save: [], setting: { key: "sound", value: false } });
   });
 
+  it("the hero saves in camp, not on the way", () => {
+    const hero = type(createSession(createGame()), "new", "Ada", "human", "warrior").session;
+    expect(type(hero, "save").save).toEqual([]);
+    expect(type(hero, "make camp", "save").save).toEqual([1]);
+  });
+
   it("saves when a fight ends, only if the player asked for it", () => {
     const hero = type(createSession(createGame()), "new", "Ada", "human", "warrior").session;
     const goblin = { ...createEnemy("goblin"), hp: 1 };

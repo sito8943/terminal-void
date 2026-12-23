@@ -22,10 +22,10 @@ describe("how to play", () => {
     expect(run(["dice", "back", "back"], list).screen).toBe(SCREENS.title);
   });
 
-  it("opens from the game menu, right before Save, and goes back there", () => {
+  it("opens from the game menu, right before Main Menu, and goes back there", () => {
     const menu = run(["new", "Ada", "human", "warrior"]);
     const labels = sessionView(ctx, menu).options.map((o) => o.label);
-    expect(labels[labels.indexOf("Save") - 1]).toBe("How to play");
+    expect(labels[labels.indexOf("Main Menu") - 1]).toBe("How to play");
     expect(run(["how", "back"], menu).screen).toBe(SCREENS.menu);
   });
 

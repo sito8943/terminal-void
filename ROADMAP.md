@@ -46,7 +46,7 @@ Last update: 2026-12-23.
 | 7.9 | A map of each area, with the rooms already visited and the ones next to them | ✅ Done |
 | 7.10 | Several saved heroes: up to six, each with their own game; continue, create and delete them from the title | ✅ Done |
 | 7.11 | Icons for the options: each game chooses, option by option, icon and text, only the icon or only the text | ✅ Done |
-| 7.12 | Auto-save after each battle, in the settings (off by default) | ✅ Done |
+| 7.12 | Saving is done in camp, and after each battle if the player turns auto-save on (off by default) | ✅ Done |
 | E1 | Engine: the game is a pack of data, in its own folder | ✅ Done |
 | E2 | Engine: skills, spells, items, room features and bosses made of building blocks | ✅ Done |
 | E3 | Engine: name, texts, colors, pictures and sounds come from the pack | ✅ Done |

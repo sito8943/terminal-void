@@ -6,6 +6,6 @@ export const tips: TipTexts = {
   turn: "En cada turno tienes 1 acción (atacar, hechizo o huir) y 1 acción adicional (poción o ciertas habilidades).",
   armor: "Un ataque acierta si un d20 más una bonificación llega a la armadura del objetivo. Fallar es normal.",
   magic: "Los hechizos gastan PM. Los que no tienen precio son gratis. Descansar en el campamento devuelve PM.",
-  camp: "Descansar te cura, pero pueden emboscarte, cada vez con más probabilidad. Si caes, despiertas aquí.",
+  camp: "Descansar te cura, pero pueden emboscarte, cada vez con más probabilidad. Si caes, despiertas aquí. También puedes guardar la partida.",
   level: "Nivel nuevo: más PV máximos. Abre Personaje para ver tus números.",
 };
