@@ -1,6 +1,6 @@
 import type { Action, Enemy, Tone } from "@terminal-void/engine";
 import type { Screen } from "../lib/screens";
-import type { SettingChange } from "../lib/settings";
+import type { SettingChange, TextSpeed } from "../lib/settings";
 
 /** Where the player is while picking a battle move: what to do → which skill or spell → which enemy. */
 export type BattleMenu =
@@ -30,6 +30,8 @@ export interface Option {
   detail?: string;
   /** What the history shows when picked (default: the label). */
   echo?: string;
+  /** While highlighted, the screen types these lines at this speed instead of its own. */
+  preview?: { lines: string[]; speed: TextSpeed };
   effect: Effect;
 }
 
@@ -54,6 +56,8 @@ export interface ScreenView {
   shortcuts?: Option[];
   /** The highlight stays where it is while this is the same, even if the options change their text. */
   cursorKey?: string;
+  /** Option highlighted at first (default: the first one). */
+  startAt?: number;
   /** Long lists to look things up: shown at once, not typed. */
   instant?: boolean;
   /** Who the hero is facing, fallen ones included. The web draws them; the terminal version writes them (`foeLine`). */

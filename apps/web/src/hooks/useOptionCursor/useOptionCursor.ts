@@ -3,12 +3,12 @@ import type { OptionCursor } from "./types";
 import { wrapIndex } from "./utils";
 
 /**
- * Keyboard highlight over a list of options. Resets to the first option whenever `screenKey`
+ * Keyboard highlight over a list of options. Resets to `startAt` whenever `screenKey`
  * changes (new screen or different options).
  */
-export function useOptionCursor(count: number, screenKey: string): OptionCursor {
-  const [state, setState] = useState({ key: screenKey, index: 0 });
-  const index = count <= 0 ? -1 : state.key === screenKey ? Math.min(state.index, count - 1) : 0;
+export function useOptionCursor(count: number, screenKey: string, startAt = 0): OptionCursor {
+  const [state, setState] = useState({ key: screenKey, index: startAt });
+  const index = count <= 0 ? -1 : state.key === screenKey ? Math.min(state.index, count - 1) : startAt;
 
   return {
     index,

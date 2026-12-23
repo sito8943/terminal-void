@@ -91,9 +91,11 @@ describe("logView", () => {
   });
 });
 
-it("first time: picking a speed saves it and goes on to the title", () => {
+it("first time: highlighting a speed previews it, and picking it saves it and goes on to the title", () => {
   const v = textSpeedView(LOCALES.en, "fast");
   expect(labels(v)).toEqual(["Slow", "Normal", "Fast", "Instant"]);
   expect(v.lines[0]).toContain("(Fast)");
+  expect(v.options[v.startAt ?? 0]?.label).toBe("Fast");
+  expect(v.options[0]?.preview).toEqual({ lines: [expect.stringContaining("(Slow)")], speed: "slow" });
   expect(matchCommand(v, "slow")?.effect).toEqual({ kind: "setting", change: { key: "textSpeed", value: "slow" }, then: SCREENS.title });
 });

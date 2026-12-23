@@ -41,22 +41,28 @@ export function TerminalLayout() {
   // Enemies appear with the line that brings them in; after that they change once the whole turn is typed.
   const foes = useSettled(view.foes, (shown) => typewriter.done || (!shown && haveArrived(history, typedId)));
 
+  const cursor = useOptionCursor(view.options.length, view.cursorKey ?? `${view.title}|${view.options.map((o) => o.label).join("|")}`, view.startAt);
+  // Options with a preview stay in view while it types, so the highlight can move on at once.
+  const preview = view.options[cursor.index]?.preview;
+  const lines = preview?.lines ?? view.lines;
+
   // Panel text gets new ids whenever the screen or its text changes, so its typewriter starts over.
-  const screenSeq = useScreenSeq(`${view.title}\n${view.lines.join("\n")}`);
+  const screenSeq = useScreenSeq(`${view.title}\n${lines.join("\n")}`);
   const panelLines = useMemo(
-    () => (typewriter.done ? view.lines.map((text, i) => ({ id: screenSeq * 1000 + i, ...parseMarked(text) })) : []),
-    [typewriter.done, screenSeq], // screenSeq already tracks the content of view.lines
+    () => (typewriter.done ? lines.map((text, i) => ({ id: screenSeq * 1000 + i, ...parseMarked(text) })) : []),
+    [typewriter.done, screenSeq], // screenSeq already tracks the content of lines
   );
-  const panelTyper = useTypewriter(panelLines, view.instant ? 0 : TEXT_SPEEDS[settings.textSpeed]);
+  const panelTyper = useTypewriter(panelLines, view.instant ? 0 : TEXT_SPEEDS[preview?.speed ?? settings.textSpeed]);
   useTypingSound(typewriter.done ? panelTyper : typewriter);
   useVolumeSample();
   const allDone = typewriter.done && panelTyper.done;
+  const showOptions = panelTyper.done || preview !== undefined;
+  const canChoose = typewriter.done && showOptions;
   const skipAll = () => {
     typewriter.skip();
     panelTyper.skip();
   };
 
-  const cursor = useOptionCursor(view.options.length, view.cursorKey ?? `${view.title}|${view.options.map((o) => o.label).join("|")}`);
   const historyRef = useAutoScroll<HTMLDivElement>([
     history,
     view.title,
@@ -85,7 +91,7 @@ export function TerminalLayout() {
   };
 
   const onSubmit = (text: string) => {
-    if (!allDone) {
+    if (!canChoose) {
       skipAll();
       if (text.trim()) run(text); // fast players never wait
       return;
@@ -96,7 +102,7 @@ export function TerminalLayout() {
   };
 
   const onArrow = (delta: -1 | 1) => {
-    if (!allDone) return skipAll();
+    if (!canChoose) return skipAll();
     playSound("move");
     cursor.move(delta);
   };
@@ -123,7 +129,7 @@ export function TerminalLayout() {
                 view={view}
                 lines={panelLines}
                 reveal={panelTyper.reveal}
-                showOptions={panelTyper.done}
+                showOptions={showOptions}
                 onSkip={panelTyper.done ? undefined : skipAll}
                 selected={cursor.index}
                 onChoose={chooseAndRefocus}
