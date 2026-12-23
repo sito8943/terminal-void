@@ -48,6 +48,8 @@ export const ui: UiTexts = {
     sneak: "Sneak past",
     force: "Force the chest",
     decipher: "Decipher the inscription",
+    soundOn: "Sound: on",
+    soundOff: "Sound: off",
   },
   update: {
     title: "System update",

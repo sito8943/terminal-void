@@ -1,0 +1,55 @@
+import { describe, expect, it } from "vitest";
+import type { Message, MessageKey, MessageParams, Ref } from "@terminal-void/engine";
+import { engineLine } from "../session";
+import { effectOf, enemyTag, haveArrived, readEffects, soundsToPlay } from "./utils";
+
+const goblin: Ref = { ref: "enemy", id: "goblin", number: 2 };
+const line = <K extends MessageKey>(key: K, params: Partial<MessageParams[K]>) => ({ key, params, tone: "info" }) as unknown as Message;
+
+describe("effectOf", () => {
+  it("a blow on an enemy hits its picture; one on the hero shakes the screen", () => {
+    expect(effectOf(line("battle.hit", { target: goblin, damage: 6 }))).toEqual({
+      sound: "hit",
+      scene: { kind: "strike", target: goblin, critical: false, element: undefined },
+    });
+    expect(effectOf(line("battle.crit", { target: "Ada", damage: 9 }))).toEqual({ sound: "hurt", scene: { kind: "hurt", damage: 9 } });
+  });
+
+  it("only enemies step aside", () => {
+    expect(effectOf(line("battle.miss", { target: goblin }))?.scene).toEqual({ kind: "dodge", target: goblin });
+    expect(effectOf(line("battle.miss", { target: "Ada" }))).toEqual({ sound: "miss", scene: undefined });
+  });
+
+  it("nothing for plain text", () => {
+    expect(effectOf(line("move.room", {}))).toBeNull();
+  });
+});
+
+describe("readEffects", () => {
+  it("the damage of an area spell keeps its element, also in later lines", () => {
+    const cast = engineLine(line("battle.spell.cast", { hero: "Ada", spell: { ref: "spell", id: "fireball" } }));
+    const burst = engineLine(line("battle.spell.burst", { target: goblin, damage: 20 }));
+    expect(readEffects([cast, burst]).effects[0]?.sound).toBe("fire");
+    expect(readEffects([burst], readEffects([cast]).cast).effects[0]?.sound).toBe("fire");
+  });
+
+  it("ignores what the player types", () => {
+    expect(readEffects([{ type: "echo", text: "> Attack" }]).effects).toEqual([]);
+  });
+});
+
+it("enemies arrive with their own line", () => {
+  const history = ["move.room", "boss.appears", "battle.order"].map((key, id) => ({ ...engineLine(line(key as MessageKey, {})), id }));
+  expect(haveArrived(history, 0)).toBe(false);
+  expect(haveArrived(history, 1)).toBe(true);
+  expect(haveArrived(history.slice(0, 1), 0)).toBe(false);
+});
+
+it("soundsToPlay keeps the last three, once each", () => {
+  const effects = (["hit", "miss", "hurt", "miss", "fall", "levelUp"] as const).map((sound) => ({ sound }));
+  expect(soundsToPlay(effects)).toEqual(["miss", "fall", "levelUp"]);
+});
+
+it("enemyTag tells apart the enemies of a group", () => {
+  expect([enemyTag(goblin), enemyTag({ id: "orc" })]).toEqual(["goblin-2", "orc-0"]);
+});

@@ -19,7 +19,8 @@ export type Effect =
   | { kind: "create"; classKey: ClassKey }
   | { kind: "continue" }
   | { kind: "newGame" }
-  | { kind: "save" };
+  | { kind: "save" }
+  | { kind: "toggleSound" };
 
 export interface Option {
   label: string;

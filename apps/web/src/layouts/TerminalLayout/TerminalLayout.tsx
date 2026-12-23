@@ -1,7 +1,8 @@
 import { useMemo, useRef } from "react";
 import { areaOf } from "@terminal-void/engine";
 import { AreaBackground, CommandPrompt, EnemyScene, HistoryLog, ScreenPanel, UpdateDialog, type HistoryLogLine } from "../../components";
-import { useAppUpdate, useAutoScroll, useOptionCursor, useScreenSeq, useSettled, useTypewriter } from "../../hooks";
+import { useAppUpdate, useAutoScroll, lastTypedId, useLineEffects, useOptionCursor, useScreenSeq, useSettled, useTypewriter } from "../../hooks";
+import { haveArrived } from "../../lib/effects";
 import { parseMarked, renderLine } from "../../lib/utils";
 import { useGame, useLocale, useSettings } from "../../providers";
 import type { Option } from "../../views";
@@ -29,9 +30,13 @@ export function TerminalLayout() {
     [history, t, settings.dice],
   );
   const typewriter = useTypewriter(rendered);
+  const screenRef = useRef<HTMLDivElement>(null);
+  const columnRef = useRef<HTMLElement>(null);
+  const typedId = lastTypedId(rendered, typewriter, history.at(-1)?.id ?? -1);
+  useLineEffects(history, typedId, screenRef, columnRef);
 
-  // Enemies appear and fall once the text that tells it is typed.
-  const enemies = useSettled(view.enemies, typewriter.done);
+  // Enemies appear with the line that brings them in; after that they change once the whole turn is typed.
+  const enemies = useSettled(view.enemies, (shown) => typewriter.done || (!shown && haveArrived(history, typedId)));
 
   // Panel text gets new ids whenever the screen or its text changes, so its typewriter starts over.
   const screenSeq = useScreenSeq(`${view.title}\n${view.lines.join("\n")}`);
@@ -88,36 +93,41 @@ export function TerminalLayout() {
   };
 
   return (
-    <main className="mx-auto flex h-dvh max-w-[80ch] flex-col bg-bg/80 px-4 pt-4" onClick={refocus}>
-      <AreaBackground area={areaOf(game.room)} />
-      {enemies && <EnemyScene enemies={enemies} />}
-      <div ref={historyRef} className="min-h-0 flex-1 overflow-y-auto">
-        <HistoryLog lines={visible} onClick={typewriter.done ? undefined : typewriter.skip} />
+    // The effects move the inner box; the outer one hides what would stick out.
+    <div className="h-dvh overflow-hidden">
+      <div ref={screenRef} className="relative isolate h-full">
+        <AreaBackground area={areaOf(game.room)} />
+        <main ref={columnRef} className="mx-auto flex h-dvh max-w-[80ch] flex-col bg-bg/80 px-4 pt-4" onClick={refocus}>
+          {enemies && <EnemyScene enemies={enemies} />}
+          <div ref={historyRef} className="min-h-0 flex-1 overflow-y-auto">
+            <HistoryLog lines={visible} onClick={typewriter.done ? undefined : typewriter.skip} />
+          </div>
+          <div className="shrink-0 pb-4">
+            {typewriter.done && (
+              <ScreenPanel
+                view={view}
+                lines={panelLines}
+                reveal={panelTyper.reveal}
+                showOptions={panelTyper.done}
+                onSkip={panelTyper.done ? undefined : skipAll}
+                selected={cursor.index}
+                onChoose={chooseAndRefocus}
+                onHover={cursor.select}
+              />
+            )}
+            <CommandPrompt askName={view.prompt === "name"} onSubmit={onSubmit} onArrow={onArrow} inputRef={inputRef} />
+          </div>
+          {askUpdate && (
+            <UpdateDialog
+              texts={t.ui.update}
+              hero={game.character?.name ?? null}
+              onSave={save}
+              onInstall={update.apply}
+              onLater={update.postpone}
+            />
+          )}
+        </main>
       </div>
-      <div className="shrink-0 pb-4">
-        {typewriter.done && (
-          <ScreenPanel
-            view={view}
-            lines={panelLines}
-            reveal={panelTyper.reveal}
-            showOptions={panelTyper.done}
-            onSkip={panelTyper.done ? undefined : skipAll}
-            selected={cursor.index}
-            onChoose={chooseAndRefocus}
-            onHover={cursor.select}
-          />
-        )}
-        <CommandPrompt askName={view.prompt === "name"} onSubmit={onSubmit} onArrow={onArrow} inputRef={inputRef} />
-      </div>
-      {askUpdate && (
-        <UpdateDialog
-          texts={t.ui.update}
-          hero={game.character?.name ?? null}
-          onSave={save}
-          onInstall={update.apply}
-          onLater={update.postpone}
-        />
-      )}
-    </main>
+    </div>
   );
 }

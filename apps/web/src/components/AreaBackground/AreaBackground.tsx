@@ -1,7 +1,7 @@
 import { AREA_IMAGES } from "./constants";
 import type { AreaBackgroundProps } from "./types";
 
-/** Picture of the current area behind the whole page. Decoration only: hidden from screen readers. */
+/** Picture of the current area behind the whole screen. Decoration only: hidden from screen readers. */
 export function AreaBackground({ area }: AreaBackgroundProps) {
   const { src, focus } = AREA_IMAGES[area];
   // A new key per area, so the fade-in plays again.
@@ -11,7 +11,7 @@ export function AreaBackground({ area }: AreaBackgroundProps) {
       src={src}
       alt=""
       aria-hidden="true"
-      className={`pointer-events-none fixed inset-0 -z-10 size-full object-cover motion-safe:animate-fade-in ${focus}`}
+      className={`pointer-events-none absolute inset-0 -z-10 size-full object-cover motion-safe:animate-fade-in ${focus}`}
     />
   );
 }

@@ -6,6 +6,7 @@ import { chooseOption, createSession, feedbackLine, sessionView, submitText, typ
 import type { Option } from "../../views";
 import { useLocale } from "../LocaleProvider";
 import { useSettings } from "../SettingsProvider";
+import { useSound } from "../SoundProvider";
 import { GameContext } from "./GameContext";
 import type { GameContextValue, HistoryLine } from "./types";
 import { appendHistory, loadFeedback, randomSeed } from "./utils";
@@ -14,13 +15,14 @@ import { appendHistory, loadFeedback, randomSeed } from "./utils";
 export function GameProvider({ children }: { children: ReactNode }) {
   const { t } = useLocale();
   const { settings } = useSettings();
+  const { soundEnabled, setSoundEnabled } = useSound();
   const [saveManager] = useState(() => new SaveManager());
   const [rng] = useState(() => createRng(randomSeed()));
   const [loaded] = useState(() => saveManager.load());
   const [session, setSession] = useState<Session>(() => createSession(loaded.status === "ok" ? loaded.state : createGame()));
   const [history, setHistory] = useState<HistoryLine[]>(() => appendHistory([], [...(justUpdated ? [feedbackLine("updated", {}, "story")] : []), ...loadFeedback(loaded)]));
 
-  const ctx = { t, dice: settings.dice, rng };
+  const ctx = { t, dice: settings.dice, rng, sound: soundEnabled };
   const print = (entries: HistoryEntry[]) => setHistory((h) => appendHistory(h, entries));
 
   // Turns use the current render's `session`, not a state updater: StrictMode would run updaters twice
@@ -28,6 +30,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const apply = (turn: Turn) => {
     setSession(turn.session);
     print(turn.entries);
+    if (turn.toggleSound) setSoundEnabled(!soundEnabled);
     if (turn.save) print([saveManager.save(turn.session.game) ? feedbackLine("saved", {}, "good") : feedbackLine("saveFailed", {}, "error")]);
   };
 
