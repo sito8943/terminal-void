@@ -1,7 +1,7 @@
 import type { GameState } from "@terminal-void/engine";
 import type { Locale } from "../lang";
 import { SCREENS, type Screen } from "../lib/screens";
-import type { DiceVisibility } from "../lib/settings";
+import type { DiceVisibility, Preferences } from "../lib/settings";
 import { BATTLE_ROOT } from "./constants";
 import { battleView } from "./battleView";
 import { boughtView } from "./boughtView";
@@ -10,11 +10,13 @@ import { characterView } from "./characterView";
 import { classView } from "./classView";
 import { confirmNewView } from "./confirmNewView";
 import { creditsView } from "./creditsView";
+import { diceDetailsView } from "./diceDetailsView";
 import { encounterView } from "./encounterView";
 import { inventoryView } from "./inventoryView";
 import { logView } from "./logView";
 import { menuView } from "./menuView";
 import { nameView } from "./nameView";
+import { settingsView } from "./settingsView";
 import { shopView } from "./shopView";
 import { skillsView } from "./skillsView";
 import { spellsView } from "./spellsView";
@@ -28,7 +30,7 @@ export function buildView(
   screen: Screen,
   show: DiceVisibility,
   menu: BattleMenu = BATTLE_ROOT,
-  sound?: boolean,
+  preferences?: Preferences,
 ): ScreenView {
   const c = game.character;
   if (c && game.phase.kind === "battle") return battleView(t, c, game.phase, menu);
@@ -40,7 +42,11 @@ export function buildView(
 
   switch (screen) {
     case SCREENS.title:
-      return titleView(t, game, sound);
+      return titleView(t, game, preferences !== undefined);
+    case SCREENS.settings:
+      return preferences ? settingsView(t, preferences) : titleView(t, game, false);
+    case SCREENS.diceDetails:
+      return preferences ? diceDetailsView(t, preferences.dice) : titleView(t, game, false);
     case SCREENS.credits:
       return creditsView(t);
     case SCREENS.confirmNew:

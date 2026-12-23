@@ -1,4 +1,4 @@
-import type { DiceCategory, Settings } from "./types";
+import type { DiceCategory, Settings, TextSpeed, VolumeChannel } from "./types";
 
 export const DICE_CATEGORIES: readonly DiceCategory[] = [
   "explore",
@@ -12,7 +12,19 @@ export const DICE_CATEGORIES: readonly DiceCategory[] = [
   "check",
 ];
 
+/** Delay per letter in ms. Normal is the Python game's slow_print. */
+export const TEXT_SPEEDS: Record<TextSpeed, number> = { slow: 55, normal: 30, fast: 12, instant: 0 };
+
+/** Volumes to choose from. Typing and menus can be silent on their own. */
+export const VOLUME_STEPS: Record<VolumeChannel, readonly number[]> = {
+  sfx: [20, 40, 60, 80, 100],
+  ui: [0, 20, 40, 60, 80, 100],
+};
+
 /** Everything visible by default. */
 export const DEFAULT_SETTINGS: Settings = {
   dice: Object.fromEntries(DICE_CATEGORIES.map((c) => [c, true])) as Settings["dice"],
+  lang: null,
+  textSpeed: "normal",
+  effects: true,
 };

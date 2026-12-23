@@ -127,8 +127,8 @@ FeatureName/
 - History and log are stored as data (keys/params), never as rendered text, so they re-translate on language change.
 - Dice details: messages carry every roll and its thresholds; the web decides what to show via
   `settings.dice` (per category). A message that is only a roll renders "" when hidden and is skipped.
-- Current languages: `en`, `es`. Active language comes from `LocaleProvider` (browser language for now;
-  selector in roadmap step 7).
+- Current languages: `en`, `es`. Active language comes from `LocaleProvider`: the one chosen in the settings,
+  or the browser's.
 
 ## 11) Implementation discipline
 

@@ -14,6 +14,8 @@ export const SCREENS = {
   bought: "bought",
   log: "log",
   credits: "credits",
+  settings: "settings",
+  diceDetails: "diceDetails",
 } as const;
 
 export type Screen = (typeof SCREENS)[keyof typeof SCREENS];

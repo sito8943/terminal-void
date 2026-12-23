@@ -34,7 +34,7 @@ Last update: 2026-12-23.
 | 6.3.1 | Update dialog for new versions of the web app | ✅ Done |
 | 6.4 | Sounds, with `sito-sound-provider` | ✅ Done |
 | 6.5 | Screen effects: shake, flash, miss | ✅ Done |
-| **7** | **Settings screen: language, text speed, which dice to show, volume and effects** | ⏭️ **Next** |
+| 7 | Settings screen: language, text speed, which dice to show, volume and effects | ✅ Done |
 | 8 | Remove classes: pick a skill on each level up | Later |
 | 9 | Online: meet other players in the same place | Later |
 | 10 | Android app (the PWA from 6.3 can already be installed) | Later |
@@ -66,7 +66,7 @@ Each one plays when its line appears on the screen. Only on the web: the termina
 | Text typing, menus and arrows | Very quiet clicks | |
 
 - The sounds are made from notes, without audio files, so they add almost no weight and work without internet.
-- "Sound: on / off" is in the main menu, and the browser remembers it.
+- Sound, volumes and screen effects are in Settings, in the main menu.
 - With "reduce motion" on, the sounds play but nothing moves or flashes.
 
 ## The game today
@@ -301,7 +301,10 @@ For whoever changes the code. Numbers live in `packages/engine/src/data/`.
 - Typed commands ignore capitals and accents, and in Spanish the "a" ("atacar goblin").
 - `useTypewriter` types the history first, then the panel, then shows the options. Enter, arrows or a click skip it.
   It respects prefers-reduced-motion.
-- Dice details have 9 categories that can be hidden (`SettingsProvider`); the screen to change them is step 7.
+- Settings: `settingsView` and `diceDetailsView`, opened from the main menu. Picking an option goes to its next value through one effect
+  (`setting`), and leaves nothing in the history. `usePreferences` joins what each provider keeps: `SettingsProvider` (language, text speed,
+  dice, screen effects) and the sound provider (on or off, and the `sfx` and `ui` volumes). A new setting needs a default, a check in
+  `parseSettings` and its texts. The device's "reduce motion" always wins. The terminal version has no settings screen, only `--lang`.
 
 - Monster pictures: `assets/monsters`, one per enemy, trimmed to the figure and up to 320 px high (WebP). `components/EnemyScene` draws
   `ScreenView.enemies`; how tall each one is next to the others is in its `constants.ts`. A new enemy without a picture fails the type check.
@@ -311,15 +314,13 @@ For whoever changes the code. Numbers live in `packages/engine/src/data/`.
   saves the game and reloads; after "Later" it takes over when every window is closed. The logic is in `lib/pwa/createAppUpdates.ts`. It is off in `pnpm dev`.
 - Sounds and effects: `lib/effects` maps message keys to a sound and a scene (`effectOf`); a new message without an entry plays nothing.
   `useLineEffects` plays them when the line is typed; several lines at once play at most 3 sounds (`MINOR_SOUNDS` are left out first) and one shake.
-  Typing (`useTypingSound`) and menu clicks use the `ui` channel, apart from `sfx`, so step 7 can give them their own volume. `stage.ts` moves the page,
+  Typing (`useTypingSound`) and menu clicks use the `ui` channel, apart from `sfx`, with their own volume. `stage.ts` moves the page,
   `shatter.ts` breaks a picture. Enemies are found by `data-enemy`. Browsers only allow sound after the first tap or key.
 - `sito-sound-provider` must be 0.4.0 or later: older ones ship TypeScript source that fails our stricter type check.
 - The build uses relative paths, so it can be served from any address or folder. It needs HTTPS (or localhost) to be installed.
 
 **Notes for later steps**
 
-- Step 7: language, text speed (`CHAR_DELAY_MS`) and dice visibility (`setDiceVisible`) are ready; only the screen is missing.
-  `sito-sound-provider` already keeps the volume and mute of each channel.
 - Step 10: WebView, like the midterm APK, only if the PWA is not enough.
 
 **Not ported from Python:** monsters from the D&D API (the engine can't use the network) and the "Exit" option on the web (the terminal version has it: `EXIT_COMMANDS`).

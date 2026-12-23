@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { CHAR_DELAY_MS } from "./constants";
+import { DEFAULT_SETTINGS, TEXT_SPEEDS } from "../../lib/settings";
+import { prefersReducedMotion } from "../../lib/utils";
 import type { Cursor, Typewriter, TypewriterLine } from "./types";
-import { advance, isDone, prefersReducedMotion, reveal } from "./utils";
+import { advance, isDone, reveal } from "./utils";
 
-/** Reveals new lines character by character, like a slow terminal. Old lines stay as they are. */
-export function useTypewriter(lines: TypewriterLine[], delay: number = CHAR_DELAY_MS): Typewriter {
+/** Reveals new lines character by character, like a slow terminal. Old lines stay as they are. `delay`: ms per letter, 0 for all at once. */
+export function useTypewriter(lines: TypewriterLine[], delay: number = TEXT_SPEEDS[DEFAULT_SETTINGS.textSpeed]): Typewriter {
   const [cursor, setCursor] = useState<Cursor>(() => ({ id: lines[0]?.id ?? 0, char: 0 }));
   const done = isDone(lines, cursor);
 

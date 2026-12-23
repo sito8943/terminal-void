@@ -1,5 +1,6 @@
 import type { Action, ClassKey, Enemy, SkillKey, SpellKey, Tone } from "@terminal-void/engine";
 import type { Screen } from "../lib/screens";
+import type { SettingChange } from "../lib/settings";
 
 /** Where the player is while picking a battle move: what to do → which skill or spell → which enemy. */
 export type BattleMenu =
@@ -20,7 +21,7 @@ export type Effect =
   | { kind: "continue" }
   | { kind: "newGame" }
   | { kind: "save" }
-  | { kind: "toggleSound" };
+  | { kind: "setting"; change: SettingChange };
 
 export interface Option {
   label: string;
@@ -40,6 +41,8 @@ export interface ScreenView {
   options: Option[];
   /** Not listed, but typing their label works: "attack goblin" without going through the menus. */
   shortcuts?: Option[];
+  /** The highlight stays where it is while this is the same, even if the options change their text. */
+  cursorKey?: string;
   /** Who the hero is facing, to draw them. The text says the same in `lines`. */
   enemies?: readonly Enemy[];
   /** When set, free text is the answer (e.g. the character name). */

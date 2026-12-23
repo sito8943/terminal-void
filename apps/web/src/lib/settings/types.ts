@@ -1,4 +1,6 @@
-/** Kinds of dice detail the player can show or hide (settings, roadmap step 7 adds the screen). */
+import type { LangCode } from "../../lang";
+
+/** Kinds of dice detail the player can show or hide. */
 export type DiceCategory =
   | "explore"
   | "initiative"
@@ -12,6 +14,35 @@ export type DiceCategory =
 
 export type DiceVisibility = Record<DiceCategory, boolean>;
 
+export type TextSpeed = "slow" | "normal" | "fast" | "instant";
+
+/** What the browser remembers. The sound provider remembers its own part (on or off, and volumes). */
 export interface Settings {
   dice: DiceVisibility;
+  /** Null: the browser's language. */
+  lang: LangCode | null;
+  textSpeed: TextSpeed;
+  /** Shake, flashes and the dark screen. */
+  effects: boolean;
 }
+
+/** Sound channels with their own volume: the game, and typing and menus. */
+export type VolumeChannel = "sfx" | "ui";
+
+/** Everything the settings screen shows. */
+export interface Preferences extends Settings {
+  lang: LangCode;
+  sound: boolean;
+  volume: Record<VolumeChannel, number>;
+  /** The device asks for less motion: it wins over `effects` and `textSpeed`. */
+  reducedMotion: boolean;
+}
+
+/** One change made in the settings screen. */
+export type SettingChange =
+  | { key: "lang"; value: LangCode }
+  | { key: "textSpeed"; value: TextSpeed }
+  | { key: "effects"; value: boolean }
+  | { key: "dice"; value: DiceVisibility }
+  | { key: "sound"; value: boolean }
+  | { key: "volume"; channel: VolumeChannel; value: number };

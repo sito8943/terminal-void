@@ -1,5 +1,11 @@
-import { DEFAULT_SETTINGS, DICE_CATEGORIES } from "./constants";
-import type { Settings } from "./types";
+import { LOCALES, type LangCode } from "../../lang";
+import { DEFAULT_SETTINGS, DICE_CATEGORIES, TEXT_SPEEDS } from "./constants";
+import type { DiceVisibility, Settings, TextSpeed } from "./types";
+
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
+
+const isKeyOf = <K extends string>(table: Record<K, unknown>, value: unknown): value is K =>
+  typeof value === "string" && Object.hasOwn(table, value);
 
 /** Validates stored settings: unknown or missing values fall back to the defaults. */
 export function parseSettings(text: string | null | undefined): Settings {
@@ -9,13 +15,30 @@ export function parseSettings(text: string | null | undefined): Settings {
   } catch {
     data = null;
   }
-  const stored = typeof data === "object" && data !== null ? (data as { dice?: unknown }).dice : undefined;
+  const stored = isRecord(data) ? data : {};
   const dice = { ...DEFAULT_SETTINGS.dice };
-  if (typeof stored === "object" && stored !== null) {
+  if (isRecord(stored.dice)) {
     for (const c of DICE_CATEGORIES) {
-      const v = (stored as Record<string, unknown>)[c];
+      const v = stored.dice[c];
       if (typeof v === "boolean") dice[c] = v;
     }
   }
-  return { dice };
+  return {
+    dice,
+    lang: isKeyOf<LangCode>(LOCALES, stored.lang) ? stored.lang : DEFAULT_SETTINGS.lang,
+    textSpeed: isKeyOf<TextSpeed>(TEXT_SPEEDS, stored.textSpeed) ? stored.textSpeed : DEFAULT_SETTINGS.textSpeed,
+    effects: typeof stored.effects === "boolean" ? stored.effects : DEFAULT_SETTINGS.effects,
+  };
 }
+
+/** The value after this one, and the first again after the last. */
+export const nextOf = <T>(values: readonly T[], current: T): T =>
+  values[(values.indexOf(current) + 1) % values.length] ?? current;
+
+/** The next volume up, and the lowest again after the highest. */
+export const nextVolume = (steps: readonly number[], current: number): number =>
+  steps.find((step) => step > current) ?? steps[0] ?? current;
+
+/** Every kind of dice detail shown or hidden at once. */
+export const allDice = (visible: boolean): DiceVisibility =>
+  Object.fromEntries(DICE_CATEGORIES.map((c) => [c, visible])) as DiceVisibility;

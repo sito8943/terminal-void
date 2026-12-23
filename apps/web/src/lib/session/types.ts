@@ -2,7 +2,7 @@ import type { GameState, Message, Rng, Tone } from "@terminal-void/engine";
 import type { FeedbackKey, FeedbackParams, Locale } from "../../lang";
 import type { BattleMenu } from "../../views";
 import type { Screen } from "../screens";
-import type { DiceVisibility } from "../settings";
+import type { DiceVisibility, Preferences, SettingChange } from "../settings";
 
 /**
  * A history line, stored as data so it re-translates if the language changes:
@@ -27,8 +27,8 @@ export interface SessionContext {
   t: Locale;
   dice: DiceVisibility;
   rng: Rng;
-  /** Whether the sound is on; left out where there is no sound. */
-  sound?: boolean;
+  /** For the settings screen; left out where there is none (the terminal version). */
+  preferences?: Preferences;
 }
 
 export interface Turn {
@@ -37,6 +37,6 @@ export interface Turn {
   entries: HistoryEntry[];
   /** The game has to be saved now (saving is up to whoever runs the session). */
   save: boolean;
-  /** The player turned the sound on or off (also up to whoever runs the session). */
-  toggleSound?: boolean;
+  /** The player changed a setting (also up to whoever runs the session). */
+  setting?: SettingChange;
 }
