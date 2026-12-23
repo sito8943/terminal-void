@@ -1,0 +1,4 @@
+{
+  "salt_tonic": { "type": "potion", "effect": { "hp": "1d8+4" } },
+  "ember_rum": { "type": "potion", "effect": { "hp": "1d6+2", "mp": "1d6+3" } }
+}

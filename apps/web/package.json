@@ -3,10 +3,6 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "imports": {
-    "#game": "@terminal-void/game",
-    "#game/look": "@terminal-void/game/look"
-  },
   "scripts": {
     "dev": "vite",
     "play": "node play.mjs",
@@ -20,6 +16,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "@terminal-void/checker": "workspace:*",
     "@terminal-void/engine": "workspace:*",
+    "@terminal-void/loader": "workspace:*",
     "@terminal-void/look": "workspace:*",
     "@vitejs/plugin-react": "^5.2.0",
     "react": "^19.3.1",
@@ -29,7 +26,6 @@
     "vite": "^7.3.8"
   },
   "devDependencies": {
-    "@terminal-void/game": "workspace:*",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "typescript": "~5.9.3",

@@ -1,0 +1,25 @@
+import type { GameLook } from "@terminal-void/look";
+import { mapValues, obj, type Obj } from "./data";
+import { textsFrom } from "./texts";
+
+/** By kind and id, the address of each picture. A picture is found by the name of its file. */
+export type PictureFiles = Readonly<Record<"areas" | "enemies" | "races", Readonly<Record<string, string>>>>;
+
+/** For the pictures `look.json` says nothing about. */
+const DEFAULTS = { areas: { focus: "50% 50%" }, enemies: { height: 1 }, races: {} } as const;
+
+/** `look`: what look.json holds. `texts`: each file of `texts/`, by language. */
+export function lookFrom(look: unknown, texts: Obj, files: PictureFiles): GameLook {
+  const { pictures, ...rest } = obj(look);
+  const table = (kind: keyof PictureFiles) => {
+    const said = obj(obj(pictures)[kind]);
+    const ids = [...new Set([...Object.keys(said), ...Object.keys(files[kind])])];
+    return Object.fromEntries(ids.map((id) => [id, { src: files[kind][id], ...DEFAULTS[kind], ...obj(said[id]) }]));
+  };
+  // The checker says what is wrong in it.
+  return {
+    ...rest,
+    texts: mapValues(texts, textsFrom),
+    pictures: { areas: table("areas"), enemies: table("enemies"), races: table("races") },
+  } as unknown as GameLook;
+}

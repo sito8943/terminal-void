@@ -64,20 +64,19 @@ packages/engine/src/
 
 - Do not declare reusable types/constants/helpers inside logic files; move them to siblings.
 - Public API only through `index.ts`. The web imports `@terminal-void/engine`, `@terminal-void/look`, `#game` and
-  `#game/look`, never deep paths. Only `apps/web/src/lib/game` imports the two last ones (tests may name a game's package).
+  `#game/look`, never deep paths. Only `apps/web/src/lib/game` imports the two last ones (tests may read a game's files).
   `#game` is Terminal Void unless `GAME=<folder>` or `GAME_DIR=<path>` chose another one (`apps/web/game-choice`).
-  **Exception:** `vite.config.ts` reads the game's `look/app.ts` by path, so it can make the page before the app exists.
+- A game holds no code: JSON files and pictures. `apps/web/game-choice` reads them, `packages/loader` turns them into `GameData` and
+  `GameLook`, and `packages/checker` explains their mistakes (TypeScript can't: ids are plain text).
 
 ```txt
-games/terminal-void/src/
-  constants.ts       # weapons, classes, spells, skills, items, enemies, shop, checks
-  world.ts           # areas, scenarios, rooms
-  rules.ts           # the numbers of the rules
-  types.ts           # engine shapes with this game's ids
-  game.ts            # TERMINAL_VOID: GameData
-  index.ts           # package public API
-  look/              # `@terminal-void/game/look`: texts, colors, font, pictures, sounds (see games/README.md)
-games/terminal-void/public/   # font and icons
+games/terminal-void/
+  data/              # one file per table, game.json (start, shop, titles…) and rules.json (the numbers of the rules)
+  texts/<code>.json  # content, story and words of each language
+  look.json          # name, colors, font, icons, credits, how the menus look (see games/README.md)
+  pictures/          # areas/, enemies/, races/: named like the id of what they show
+  public/            # font and icons
+packages/loader/src/   # those files → GameData and GameLook
 packages/look/src/     # types of a game's look
 ```
 
@@ -159,8 +158,8 @@ FeatureName/
   `{ key, params, tone }` with names as `Ref`s (`{ ref: "enemy", id: "orc" }`); the player's name is a plain string.
 - Every message key and its params are declared in `packages/engine/src/messages/types.ts`.
 - Texts every game shares live in `apps/web/src/lang/<code>/` (`ui.ts`, `messages.ts`, `dice.ts`). Texts of one game
-  (content, story messages, words that name its world) live in `games/<game>/src/look/texts/<code>/`. `lang/join.ts` joins them.
-  Types make TS fail if a language misses a key or defines it on both sides — add the key to every locale in the same change.
+  (content, story messages, words that name its world) live in `games/<game>/texts/<code>.json`. `lang/join.ts` joins them.
+  For the shared ones, types make TS fail if a language misses a key; for a game's, `check-game` says it — add the key to every locale in the same change.
 - History and log are stored as data (keys/params), never as rendered text, so they re-translate on language change.
 - Dice details: messages carry every roll and its thresholds; the web decides what to show via
   `settings.dice` (per category). A message that is only a roll renders "" when hidden and is skipped.

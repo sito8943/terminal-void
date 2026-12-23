@@ -32,7 +32,7 @@ function packageJson(id, tarballDir) {
   const dependencies = versions(base.dependencies);
   const rest = Object.fromEntries(Object.entries(files).filter(([name]) => !(name in dependencies)));
   return {
-    manifest: { name: id, ...base, dependencies, devDependencies: { ...versions(base.devDependencies), ...rest } },
+    manifest: { name: id, ...base, dependencies, ...(Object.keys(rest).length > 0 && { devDependencies: rest }) },
     overrides: files,
   };
 }
@@ -63,11 +63,10 @@ export function createGame({ target, id, name, tarballDir }) {
   copyStarter(templateDir(), dir);
   for (const [file, rename] of Object.entries(RENAMES)) {
     const path = join(dir, file);
-    writeFileSync(path, rename(readFileSync(path, "utf8"), { id, name: title }));
+    writeFileSync(path, rename(readFileSync(path, "utf8"), { id, name: title }, file));
   }
   const fill = (file) => readFileSync(join(CREATE_DIR, "files", file), "utf8").replaceAll("{{name}}", () => title);
   writeFileSync(join(dir, "package.json"), `${JSON.stringify(manifest, null, 2)}\n`);
-  writeFileSync(join(dir, "tsconfig.json"), fill("tsconfig.json"));
   writeFileSync(join(dir, "README.md"), fill("README.md"));
   writeFileSync(join(dir, "pnpm-workspace.yaml"), pnpmSettings(overrides));
   // Named without its dot in files/: npm leaves .gitignore files out of packages.

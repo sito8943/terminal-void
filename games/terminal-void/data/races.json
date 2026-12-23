@@ -1,0 +1,6 @@
+{
+  "human": {},
+  "dwarf": { "hpPerLevel": 1 },
+  "elf": { "initiative": 2 },
+  "orc": { "attackBonus": 1 }
+}

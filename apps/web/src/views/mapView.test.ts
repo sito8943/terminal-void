@@ -1,13 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { GameState } from "@terminal-void/engine";
-import type { RoomKey } from "@terminal-void/game";
 import { LOCALES } from "../lang";
 import { createCharacter, createGame, pathTo } from "../lib/engine";
 import { GAME } from "../lib/game";
 import { drawWay } from "./mapTree";
 import { mapView } from "./mapView";
 
-const at = (room: RoomKey, over: Partial<GameState> = {}): GameState => ({ ...createGame(), character: createCharacter("Ada", "mage"), room, visited: pathTo(room), ...over });
+const at = (room: string, over: Partial<GameState> = {}): GameState => ({ ...createGame(), character: createCharacter("Ada", "mage"), room, visited: pathTo(room), ...over });
 const drawing = (game: GameState, area?: string) => mapView(LOCALES.en, game, area).map?.flatMap(drawWay);
 
 describe("mapView", () => {

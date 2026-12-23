@@ -1,0 +1,8 @@
+{
+  "cold_start": { "area": "boot_sector" },
+  "memory_banks": { "area": "boot_sector" },
+  "dead_links": { "area": "deep_net" },
+  "null_cathedral": { "area": "deep_net" },
+  "ring_zero": { "area": "kernel_abyss" },
+  "panic_pits": { "area": "kernel_abyss" }
+}

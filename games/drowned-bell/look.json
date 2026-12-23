@@ -1,0 +1,58 @@
+{
+  "id": "drowned-bell",
+  "name": "The Drowned Bell",
+  "shortName": "Drowned Bell",
+  "description": "A short text RPG in a village under the tide. Works without internet.",
+  "colors": {
+    "bg": "#061220",
+    "fg": "#d5e6f3",
+    "dim": "#86a3bd",
+    "accent": "#ffb545",
+    "good": "#8fd9a8",
+    "bad": "#ff8078",
+    "warn": "#ffd479",
+    "story": "#8fcfea",
+    "dice": "#c6b4ec"
+  },
+  "icons": {
+    "page": { "src": "icons/icon.svg", "type": "image/svg+xml" },
+    "app": [
+      { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+      { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+    ]
+  },
+  "defaultLang": "en",
+  "spellElements": { "wick_flame": "fire", "lantern_ward": "force", "tide_lullaby": "cold", "beacon_burst": "fire" },
+  "battleOrder": { "lampkeeper": ["spells", "attack"] },
+  "sounds": {
+    "step": [
+      { "frequency": 520, "durationMs": 20, "gain": 0.07, "waveform": "sine", "delayMs": 0, "releaseMs": 60 },
+      { "frequency": 390, "durationMs": 20, "gain": 0.06, "waveform": "sine", "delayMs": 180, "releaseMs": 60 }
+    ],
+    "heal": [
+      { "frequency": 294, "durationMs": 90, "gain": 0.07, "waveform": "sine", "delayMs": 0, "releaseMs": 160 },
+      { "frequency": 440, "durationMs": 90, "gain": 0.06, "waveform": "sine", "delayMs": 110, "releaseMs": 160 },
+      { "frequency": 587, "durationMs": 180, "gain": 0.05, "waveform": "sine", "delayMs": 220, "releaseMs": 260 }
+    ],
+    "boss": [
+      { "frequency": 98, "durationMs": 700, "gain": 0.22, "waveform": "sine", "delayMs": 0, "releaseMs": 1600 },
+      { "frequency": 233, "durationMs": 500, "gain": 0.08, "waveform": "sine", "delayMs": 0, "releaseMs": 1400 },
+      { "frequency": 311, "durationMs": 300, "gain": 0.05, "waveform": "sine", "delayMs": 0, "releaseMs": 900 },
+      { "frequency": 98, "durationMs": 700, "gain": 0.18, "waveform": "sine", "delayMs": 900, "releaseMs": 1600 }
+    ]
+  },
+  "credits": [
+    "The Drowned Bell: a short game made to show that the engine plays more than one world.",
+    "This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode."
+  ],
+  "pictures": {
+    "areas": { "flooded_village": { "focus": "50% 50%" }, "bell_trench": { "focus": "66% 50%" } },
+    "enemies": {
+      "reef_crab": { "height": 0.5 },
+      "needle_fish": { "height": 0.45 },
+      "drowned_sailor": { "height": 0.85 },
+      "kelp_strangler": { "height": 0.95 },
+      "sexton": { "height": 1 }
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -17,31 +17,29 @@ describe("a new game", () => {
   it("has its own name", () => {
     make();
     expect(JSON.parse(read("package.json")).name).toBe("glass-hill");
-    expect(read("src/look/app.ts")).toContain('id: "glass-hill"');
-    expect(read("src/look/app.ts")).toContain('name: "Glass Hill"');
-    expect(read("src/look/app.ts")).toContain('shortName: "Glass Hill"');
-    expect(read("src/look/texts/en/words.ts")).toContain('title: "Welcome to Glass Hill"');
-    expect(read("src/look/texts/es/words.ts")).toContain('title: "Te damos la bienvenida a Glass Hill"');
-    expect(read("src/game.ts")).toContain("export const GAME = MY_GAME;");
+    expect(JSON.parse(read("look.json"))).toMatchObject({ id: "glass-hill", name: "Glass Hill", shortName: "Glass Hill" });
+    expect(JSON.parse(read("texts/en.json")).words.ui.titles.title).toBe("Welcome to Glass Hill");
+    expect(JSON.parse(read("texts/es.json")).words.ui.titles.title).toBe("Te damos la bienvenida a Glass Hill");
     expect(read(".gitignore")).toContain("node_modules");
   });
 
   it("keeps the SRD attribution word for word", () => {
     make({ name: "Hill & Sea" });
-    const attribution = (code) => code.split("\n").find((line) => line.includes("System Reference Document"));
-    expect(attribution(read("src/look/credits.ts"))).toBe(attribution(readFileSync(join(STARTER_SOURCE, "src/look/credits.ts"), "utf8")));
+    const { credits } = JSON.parse(readFileSync(join(STARTER_SOURCE, "look.json"), "utf8"));
+    expect(credits.join()).toContain("System Reference Document");
+    expect(JSON.parse(read("look.json")).credits).toEqual(credits);
   });
 
-  it("is on its own: no dependency on the repo's game, nor the tests of its map", () => {
+  it("holds only the game: no code, and no dependency on the repo's", () => {
     make();
-    expect(existsSync(join(root, "glass-hill/src/world.test.ts"))).toBe(false);
+    expect(readdirSync(join(root, "glass-hill"), { recursive: true }).filter((file) => /\.[mc]?[jt]sx?$/.test(file))).toEqual([]);
     const manifest = JSON.parse(read("package.json"));
     expect(Object.keys({ ...manifest.dependencies, ...manifest.devDependencies })).not.toContain("@terminal-void/game");
-    expect(manifest.dependencies["@terminal-void/engine"]).toBe("0.0.0");
+    expect(manifest.dependencies).toEqual({ "@terminal-void/kit": "0.0.0" });
   });
 
   it("tells pnpm and npm where the tarballs are", () => {
-    for (const short of ["engine", "look", "checker", "web", "kit"]) writeFileSync(join(root, `terminal-void-${short}-0.0.0.tgz`), "");
+    for (const short of ["engine", "look", "loader", "checker", "web", "kit"]) writeFileSync(join(root, `terminal-void-${short}-0.0.0.tgz`), "");
     make({ tarballDir: root });
     const file = `file:${join(root, "terminal-void-web-0.0.0.tgz")}`;
     expect(JSON.parse(read("package.json")).devDependencies["@terminal-void/web"]).toBe(file);

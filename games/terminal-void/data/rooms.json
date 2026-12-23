@@ -1,0 +1,20 @@
+{
+  "edge_of_void": { "scenario": "cold_start", "exits": ["prompt_plaza"] },
+  "prompt_plaza": { "scenario": "cold_start", "exits": ["edge_of_void", "bios_hall"] },
+  "bios_hall": { "scenario": "cold_start", "exits": ["prompt_plaza", "stack_ruins"] },
+  "stack_ruins": { "scenario": "memory_banks", "exits": ["bios_hall", "heap_wastes"] },
+  "heap_wastes": { "scenario": "memory_banks", "exits": ["stack_ruins", "cache_shrine"], "feature": "chest" },
+  "cache_shrine": { "scenario": "memory_banks", "exits": ["heap_wastes", "broken_bridge"], "feature": "inscription" },
+  "broken_bridge": { "scenario": "dead_links", "exits": ["cache_shrine", "link_rot_marsh"] },
+  "link_rot_marsh": { "scenario": "dead_links", "exits": ["broken_bridge", "echo_server", "null_nave"] },
+  "echo_server": { "scenario": "dead_links", "exits": ["link_rot_marsh"], "feature": "chest" },
+  "null_nave": { "scenario": "null_cathedral", "exits": ["link_rot_marsh", "daemon_crypt"] },
+  "daemon_crypt": { "scenario": "null_cathedral", "exits": ["null_nave", "root_altar"], "feature": "inscription" },
+  "root_altar": { "scenario": "null_cathedral", "exits": ["daemon_crypt", "syscall_gate"] },
+  "syscall_gate": { "scenario": "ring_zero", "exits": ["root_altar", "interrupt_hall"] },
+  "interrupt_hall": { "scenario": "ring_zero", "exits": ["syscall_gate", "scheduler_wheel", "zombie_pens"] },
+  "scheduler_wheel": { "scenario": "ring_zero", "exits": ["interrupt_hall"], "feature": "chest" },
+  "zombie_pens": { "scenario": "panic_pits", "exits": ["interrupt_hall", "core_dump"] },
+  "core_dump": { "scenario": "panic_pits", "exits": ["zombie_pens", "panic_throne"], "feature": "inscription" },
+  "panic_throne": { "scenario": "panic_pits", "exits": ["core_dump"], "boss": "wight" }
+}

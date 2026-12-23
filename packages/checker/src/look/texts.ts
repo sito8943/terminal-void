@@ -8,7 +8,7 @@ const missing = (value: unknown, field: Field): boolean => (field === "text" ? s
 
 /** The fields of one entry that are not there. */
 function fields(where: string, entry: unknown, wanted: Field | Record<string, Field>): Problem[] {
-  if (typeof wanted === "string") return missing(entry, wanted) ? [error(where, `This ${wanted === "text" ? "text" : "line (a function)"} is missing. Add it.`)] : [];
+  if (typeof wanted === "string") return missing(entry, wanted) ? [error(where, "This text is missing. Add it.")] : [];
   if (!isObj(entry)) return [error(where, `The texts are missing. Add { ${Object.keys(wanted).join(", ")} }.`)];
   return Object.entries(wanted).flatMap(([name, field]) => fields(`${where}.${name}`, entry[name], field));
 }
@@ -50,7 +50,7 @@ function language(game: Obj, lang: string, texts: Obj): Problem[] {
   return [
     ...parts,
     ...tables,
-    ...summoners.filter((id) => typeof lines[id] !== "function").map((id) => error(`${where}.${id}`, `"${id}" calls others, so it needs its line (a function). Add it.`)),
+    ...summoners.filter((id) => typeof lines[id] !== "function").map((id) => error(`${where}.${id}`, `"${id}" calls others, so it needs its line. Add it.`)),
     ...extra(where, lines, summoners, "enemy that summons"),
   ];
 }

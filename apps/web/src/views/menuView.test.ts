@@ -1,13 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { type GameState } from "@terminal-void/engine";
-import type { ClassKey, RoomKey } from "@terminal-void/game";
 import type { CampOption } from "@terminal-void/look";
 import { createCharacter, createGame } from "../lib/engine";
 import { LOCALES } from "../lang";
 import { menuView } from "./menuView";
 import { matchCommand } from "./utils";
 
-const at = (room: RoomKey, classKey: ClassKey = "warrior", searched: RoomKey[] = []): GameState => ({
+const at = (room: string, classKey: string = "warrior", searched: string[] = []): GameState => ({
   ...createGame(), character: createCharacter("Ada", classKey), room, searched,
 });
 

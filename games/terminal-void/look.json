@@ -1,0 +1,80 @@
+{
+  "id": "terminal-void",
+  "name": "Terminal Void",
+  "shortName": "Terminal Void",
+  "description": "A text RPG inside a dead computer. Works without internet.",
+  "colors": {
+    "bg": "#0b0f0c",
+    "fg": "#b6f5c0",
+    "dim": "#789c80",
+    "accent": "#5dff7a",
+    "good": "#5dff7a",
+    "bad": "#ff5d6c",
+    "warn": "#ffd65d",
+    "story": "#8fd3ff",
+    "dice": "#c4a7e7"
+  },
+  "font": { "family": "Departure Mono", "file": "fonts/DepartureMono-Regular.woff2" },
+  "icons": {
+    "page": { "src": "icons/icon-192.png", "type": "image/png" },
+    "app": [
+      { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+      { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+      { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ]
+  },
+  "defaultLang": "en",
+  "spellElements": {
+    "firebolt": "fire",
+    "burning_hands": "fire",
+    "scorching_ray": "fire",
+    "fireball": "fire",
+    "cone_of_cold": "cold",
+    "magic_missile": "force",
+    "shield": "force",
+    "sleep": "force",
+    "vampiric_touch": "dark",
+    "blight": "dark"
+  },
+  "battleOrder": { "mage": ["spells", "attack"] },
+  "options": {
+    "default": "both",
+    "walk": { "wide": true },
+    "leave": { "wide": true },
+    "boss": { "wide": true },
+    "heroes": "icon",
+    "newGame": "icon",
+    "settings": "icon",
+    "credits": "icon",
+    "camp": "icon",
+    "map": "icon",
+    "character": "icon",
+    "inventory": "icon",
+    "shop": "icon",
+    "log": "icon",
+    "help": "icon",
+    "save": "icon",
+    "mainMenu": "icon"
+  },
+  "campOnly": ["character", "inventory", "log", "save"],
+  "autoSave": true,
+  "credits": [
+    "This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode."
+  ],
+  "pictures": {
+    "areas": { "boot_sector": { "focus": "50% 50%" }, "deep_net": { "focus": "68% 50%" }, "kernel_abyss": { "focus": "68% 50%" } },
+    "enemies": {
+      "slime": { "height": 0.55 },
+      "goblin_minion": { "height": 0.6 },
+      "goblin": { "height": 0.75 },
+      "kobold": { "height": 0.6 },
+      "wolf": { "height": 0.62 },
+      "orc": { "height": 0.9 },
+      "skeleton": { "height": 0.85 },
+      "ghoul": { "height": 0.85 },
+      "ogre": { "height": 1 },
+      "troll": { "height": 1 },
+      "wight": { "height": 1 }
+    }
+  }
+}

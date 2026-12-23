@@ -9,7 +9,7 @@ const project = (files) => {
   const dir = mkdtempSync(join(tmpdir(), "a-game-"));
   folders.push(dir);
   for (const file of files) {
-    if (file === "public") mkdirSync(join(dir, file));
+    if (!file.includes(".")) mkdirSync(join(dir, file));
     else {
       mkdirSync(join(dir, file, ".."), { recursive: true });
       writeFileSync(join(dir, file), "");
@@ -33,12 +33,11 @@ describe("a game in its own project", () => {
       playFile: join(dir, ".play/game.json"),
       publicDir: join(dir, "public"),
     });
-    expect(projectGame(dir).alias.map((a) => a.replacement)).toEqual([join(dir, "src/index.ts"), join(dir, "src/look/index.ts")]);
   });
 
   it("says what a folder is missing", () => {
-    const dir = project(["src/index.ts", "src/look/index.ts"]);
-    expect(() => projectGame(dir)).toThrow("src/look/app.ts, public");
+    const dir = project(["look.json", "data"]);
+    expect(() => projectGame(dir)).toThrow("texts, public");
   });
 
   it("is chosen by GAME_DIR, unless a game is named", () => {
@@ -52,5 +51,5 @@ describe("a game in its own project", () => {
 it("builds Terminal Void where it is published from", () => {
   vi.stubEnv("GAME_DIR", "");
   vi.stubEnv("GAME", "");
-  expect(chooseGame()).toMatchObject({ id: "terminal-void", outDir: "dist", alias: [], external: false });
+  expect(chooseGame()).toMatchObject({ id: "terminal-void", outDir: "dist", external: false });
 });
