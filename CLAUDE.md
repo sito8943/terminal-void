@@ -22,7 +22,7 @@ TS port + continuation of the Python midterm RPG
 - `packages/checker` (`@terminal-void/checker`): explains mistakes in a game's data (`pnpm check-game`).
 - `packages/kit` (`@terminal-void/kit`): the `terminal-void` command (dev, play, check, studio, build) for a game in its own
   project, and the studio (edits `texts/`, `data/rooms.json`, `startRoom` and part of `look.json`; `studio.json` keeps where the maker put each room: `src/studio/edits.mjs` says what, `json.mjs` changes one value in place). Its page is
-  `packages/kit/page` (React + `@sito/ui`; its own fields are in `components/core`, with no words and nothing about games, to move into `@sito/ui`), built into `dist/page`; in this repo the `studio` command builds it each time. `packages/create`: writes that project from `games/terminal-void`, the starter. `pnpm pack-kit <folder>` packs
+  `packages/kit/page` (React + `@sito/ui`; its own fields are in `components/core`, with no words and nothing about games, so other apps can share them later; `@sito/ui` takes no form inputs), built into `dist/page`; in this repo the `studio` command builds it each time. `packages/create`: writes that project from `games/terminal-void`, the starter. `pnpm pack-kit <folder>` packs
   everything such a project installs. The app's tools are in `apps/web/tooling`; `GAME_DIR=<path>` points them at a folder.
 - `games/drowned-bell`: a second, tiny game (`GAME=drowned-bell pnpm dev|build|play`); how to make one: `games/GUIDE.md`.
 - `games/terminal-void`: the content, as JSON: `data/` (one file per table, `rules.json`, `game.json`), `texts/<lang>.json`, `look.json`,

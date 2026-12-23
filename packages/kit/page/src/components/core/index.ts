@@ -1,4 +1,4 @@
-/** Nothing here knows about games: these are to move into @sito/ui (sito8943/ui#103). Only who uses them has words. */
+/** Nothing here knows about games: these can become a package other apps share (not @sito/ui: it takes no form inputs). Only who uses them has words. */
 export { Card } from "./Card";
 export { ConfirmDialog } from "./ConfirmDialog";
 export { Field } from "./Field";
