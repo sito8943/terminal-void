@@ -1,8 +1,9 @@
 import { useMemo, useRef } from "react";
 import { areaOf } from "@terminal-void/engine";
 import { AreaBackground, CommandPrompt, EnemyScene, HistoryLog, ScreenPanel, UpdateDialog, type HistoryLogLine } from "../../components";
-import { useAppUpdate, useAutoScroll, lastTypedId, useLineEffects, useOptionCursor, useScreenSeq, useSettled, useTypewriter, useTypingSound } from "../../hooks";
+import { useAppUpdate, useAutoScroll, lastTypedId, useLineEffects, useOptionCursor, useScreenSeq, useSettled, useTypewriter, useTypingSound, useVolumeSample } from "../../hooks";
 import { haveArrived } from "../../lib/effects";
+import { TEXT_SPEEDS } from "../../lib/settings";
 import { parseMarked, renderLine } from "../../lib/utils";
 import { useGame, useLocale, useSettings, useSound } from "../../providers";
 import type { Option } from "../../views";
@@ -30,7 +31,7 @@ export function TerminalLayout() {
     () => history.map((l) => ({ id: l.id, ...renderLine(t, l, settings.dice) })).filter((l) => l.text.length > 0),
     [history, t, settings.dice],
   );
-  const typewriter = useTypewriter(rendered);
+  const typewriter = useTypewriter(rendered, TEXT_SPEEDS[settings.textSpeed]);
   const screenRef = useRef<HTMLDivElement>(null);
   const columnRef = useRef<HTMLElement>(null);
   const typedId = lastTypedId(rendered, typewriter, history.at(-1)?.id ?? -1);
@@ -45,15 +46,16 @@ export function TerminalLayout() {
     () => (typewriter.done ? view.lines.map((text, i) => ({ id: screenSeq * 1000 + i, ...parseMarked(text) })) : []),
     [typewriter.done, screenSeq], // screenSeq already tracks the content of view.lines
   );
-  const panelTyper = useTypewriter(panelLines);
+  const panelTyper = useTypewriter(panelLines, TEXT_SPEEDS[settings.textSpeed]);
   useTypingSound(typewriter.done ? panelTyper : typewriter);
+  useVolumeSample();
   const allDone = typewriter.done && panelTyper.done;
   const skipAll = () => {
     typewriter.skip();
     panelTyper.skip();
   };
 
-  const cursor = useOptionCursor(view.options.length, `${view.title}|${view.options.map((o) => o.label).join("|")}`);
+  const cursor = useOptionCursor(view.options.length, view.cursorKey ?? `${view.title}|${view.options.map((o) => o.label).join("|")}`);
   const historyRef = useAutoScroll<HTMLDivElement>([
     history,
     view.title,

@@ -5,14 +5,14 @@ import type { Session, SessionContext, Turn } from "./types";
 import { echo, engineLine, feedbackLine } from "./utils";
 
 /** The screen the player sees now. */
-export const sessionView = ({ t, dice, sound }: Pick<SessionContext, "t" | "dice" | "sound">, s: Session): ScreenView =>
-  buildView(t, s.game, s.screen, dice, s.battleMenu, sound);
+export const sessionView = ({ t, dice, preferences }: Pick<SessionContext, "t" | "dice" | "preferences">, s: Session): ScreenView =>
+  buildView(t, s.game, s.screen, dice, s.battleMenu, preferences);
 
 /** Runs an option (tapped button or matched command). */
 export function chooseOption(ctx: SessionContext, session: Session, option: Option): Turn {
   const turn = runEffect(ctx, session, option.effect);
-  // Moving through the battle menus is not a move: only the final choice goes to the history.
-  if (option.effect.kind === "battleMenu") return turn;
+  // Moving through the battle menus is not a move: only the final choice goes to the history. Settings are not part of the story.
+  if (option.effect.kind === "battleMenu" || option.effect.kind === "setting") return turn;
   return { ...turn, entries: [echo((option.echo ?? option.label).trim()), ...turn.entries] };
 }
 
@@ -56,8 +56,8 @@ function runEffect(ctx: SessionContext, session: Session, effect: Effect): Turn 
     }
     case "save":
       return { ...stay(session), save: true };
-    case "toggleSound":
-      return { ...stay(session), toggleSound: true };
+    case "setting":
+      return { ...stay(session), setting: effect.change };
   }
 }
 

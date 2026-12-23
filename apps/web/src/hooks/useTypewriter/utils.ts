@@ -34,7 +34,3 @@ export function reveal(line: TypewriterLine, cursor: Cursor): string | null {
   if (line.id > cursor.id) return null;
   return line.text.slice(0, cursor.char);
 }
-
-export function prefersReducedMotion(): boolean {
-  return typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
-}

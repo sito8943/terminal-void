@@ -21,7 +21,10 @@ export function OptionList<T extends Pick<Option, "label" | "detail">>({ options
               tabIndex={-1}
               aria-current={active || undefined}
               onClick={() => onChoose(option)}
-              onMouseEnter={() => onHover(i)}
+              // Not onMouseEnter: that one also fires when the list scrolls under a still mouse, and the highlight would jump.
+              onMouseMove={(event) => {
+                if (!active && (event.movementX || event.movementY)) onHover(i);
+              }}
               className={`block w-full cursor-pointer overflow-x-auto whitespace-pre py-1 text-left font-mono focus-visible:outline-none ${active ? "text-accent" : "text-fg"}`}
             >
               {active ? ">" : " "} [{i + 1}] {option.label}

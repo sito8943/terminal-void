@@ -12,7 +12,7 @@ import type {
   TitleKey,
   WeaponKey,
 } from "@terminal-void/engine";
-import type { DiceVisibility } from "../lib/settings";
+import type { DiceCategory, DiceVisibility, TextSpeed } from "../lib/settings";
 
 export type LangCode = "en" | "es";
 
@@ -67,14 +67,31 @@ export type FeedbackTexts = { [K in FeedbackKey]: (p: FeedbackParams[K]) => stri
 
 export interface UiTexts {
   titles: Record<
-    "title" | "confirmNew" | "name" | "class" | "character" | "inventory" | "shop" | "log" | "menu" | "battle" | "encounter" | "camp" | "credits" | "skills" | "spells",
+    "title" | "confirmNew" | "name" | "class" | "character" | "inventory" | "shop" | "log" | "menu" | "battle" | "encounter" | "camp" | "credits" | "skills" | "spells" | "settings" | "diceDetails",
     string
   >;
   options: Record<
     | "continueGame" | "startGame" | "newGame" | "confirmYes" | "confirmNo" | "back"
-    | "makeCamp" | "breakCamp" | "rest" | "character" | "inventory" | "shop" | "log" | "save" | "mainMenu" | "credits" | "attack" | "skills" | "spells" | "flee" | "endTurn" | "reactionsOff" | "reactionsOn" | "equipYes" | "equipNo" | "fight" | "sneak" | "force" | "decipher" | "soundOn" | "soundOff",
+    | "makeCamp" | "breakCamp" | "rest" | "character" | "inventory" | "shop" | "log" | "save" | "mainMenu" | "credits" | "attack" | "skills" | "spells" | "flee" | "endTurn" | "reactionsOff" | "reactionsOn" | "equipYes" | "equipNo" | "fight" | "sneak" | "force" | "decipher" | "settings",
     string
   >;
+  /** Settings screen: every option says its value, so labels must fit in a narrow phone (settingsView.test.ts checks it). */
+  settings: {
+    language: (name: string) => string;
+    /** Offers this language to whoever has another one. */
+    switchHere: string;
+    textSpeed: (speed: TextSpeed) => string;
+    dice: (shown: number, total: number) => string;
+    sound: (on: boolean) => string;
+    sfxVolume: (percent: number) => string;
+    uiVolume: (percent: number) => string;
+    effects: (on: boolean) => string;
+    lessMotion: string;
+    showAll: string;
+    hideAll: string;
+    kinds: Record<DiceCategory, string>;
+    diceKind: (kind: string, shown: boolean) => string;
+  };
   /** Dialog for a new version of the web app. `hero`: whose game is saved first, or null. */
   update: {
     title: string;
