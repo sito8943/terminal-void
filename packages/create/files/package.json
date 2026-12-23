@@ -1,0 +1,27 @@
+{
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.13.0"
+  },
+  "scripts": {
+    "dev": "terminal-void dev",
+    "play": "terminal-void play",
+    "check": "terminal-void check",
+    "studio": "terminal-void studio",
+    "build": "terminal-void build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@terminal-void/engine": "",
+    "@terminal-void/look": ""
+  },
+  "devDependencies": {
+    "@terminal-void/checker": "",
+    "@terminal-void/kit": "",
+    "typescript": "~5.9.3",
+    "vitest": "^4.1.12"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "@terminal-void/create",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "bin": {
+    "create-terminal-void": "./bin/create.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "files",
+    "template",
+    "!**/*.test.mjs"
+  ],
+  "scripts": {
+    "build": "node --check bin/create.mjs",
+    "prepack": "node src/prepack.mjs",
+    "test": "vitest run --exclude \"template/**\"",
+    "postpack": "node src/postpack.mjs"
+  },
+  "devDependencies": {
+    "vitest": "^4.1.12"
+  }
+}

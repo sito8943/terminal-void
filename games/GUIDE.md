@@ -64,6 +64,37 @@ GAME=glass-hill pnpm build          # the web app is in apps/web/dist-glass-hill
 
 Only Terminal Void is built into `apps/web/dist`, which is what `firebase.json` publishes. So building your game never replaces it.
 
+## In your own project
+
+The game doesn't have to live in this repo. A project of its own holds only the game (`src/`, `public/`); the engine, the web
+app, the checker and the tools are dependencies. You don't fork anything.
+
+The packages aren't published yet, so first pack them here:
+
+```bash
+pnpm pack-kit ~/tv-packages
+mkdir /tmp/tv-create && cd /tmp/tv-create && npm install ~/tv-packages/terminal-void-create-*.tgz
+cd ~/games && /tmp/tv-create/node_modules/.bin/create-terminal-void glass-hill --tarballs ~/tv-packages
+cd glass-hill && pnpm install
+```
+
+Keep the `~/tv-packages` folder: the project installs from it. With npm instead of pnpm, `npm install` may need
+`--legacy-peer-deps` (npm 10 fails on vitest without it). After a new version of the engine, pack again and reinstall.
+
+| Command | What it does |
+|---|---|
+| `pnpm dev` | The game in the browser (`--port`, `--open`, `--host`) |
+| `pnpm play` | The game in the terminal; the kept game is in `.play/` |
+| `pnpm check` | What the checker says |
+| `pnpm studio` | A local page with everything the game has and the checker's report, updated as you edit. Only reads |
+| `pnpm build` | The web app, in `dist/` |
+
+The project starts as a copy of The Drowned Bell with your names, so the steps above about what to change, and what to keep,
+apply to it (its files are in `src/`).
+
+To try the tools of this repo on a game folder somewhere else (it needs its own `node_modules`):
+`GAME_DIR=/path/to/game pnpm dev` (also `build`, `play` and `check-game`).
+
 ## What the checker says
 
 `error` means the game breaks or can't be finished: fix it. `warning` means it plays, but check it. Each line starts with the place.

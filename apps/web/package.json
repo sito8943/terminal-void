@@ -17,22 +17,34 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@terminal-void/checker": "workspace:*",
     "@terminal-void/engine": "workspace:*",
-    "@terminal-void/game": "workspace:*",
     "@terminal-void/look": "workspace:*",
+    "@vitejs/plugin-react": "^5.2.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "sito-sound-provider": "^0.4.0"
+    "sito-sound-provider": "^0.4.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "^7.3.8"
   },
   "devDependencies": {
-    "@terminal-void/checker": "workspace:*",
-    "@tailwindcss/vite": "^4.3.5",
+    "@terminal-void/game": "workspace:*",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^5.2.0",
-    "tailwindcss": "^4.3.5",
     "typescript": "~5.9.3",
-    "vite": "^7.3.8",
     "vitest": "^4.1.12"
-  }
+  },
+  "exports": {
+    "./tooling": "./tooling/index.mjs"
+  },
+  "files": [
+    "index.html",
+    "vite.config.ts",
+    "game-choice",
+    "pwa",
+    "tooling",
+    "src",
+    "!**/*.test.ts"
+  ]
 }

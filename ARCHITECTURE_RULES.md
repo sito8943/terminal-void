@@ -10,6 +10,10 @@ Two layers, two rule sets:
 - `games/*` — one package per game: its content as plain data, and its look (sections 2–3).
 - `packages/look` — types only: what a game's look must provide to the app (section 3).
 - `packages/checker` — pure functions that explain the mistakes in a game's data and look (sections 1–3).
+- `packages/kit`, `packages/create`, `apps/web/tooling` — Node tools for games in their own projects (I/O shell). No game
+  rules and no game content. **Exception:** plain `.mjs`, run by Node from `node_modules` with no build step. The studio
+  only reads, listens on localhost only, names no content table it doesn't need to (unknown ones show too), and is in
+  English only.
 - `apps/web` (and later `apps/server`) — UI / I/O shell (sections 4–9).
 
 ---
@@ -61,7 +65,7 @@ packages/engine/src/
 - Do not declare reusable types/constants/helpers inside logic files; move them to siblings.
 - Public API only through `index.ts`. The web imports `@terminal-void/engine`, `@terminal-void/look`, `#game` and
   `#game/look`, never deep paths. Only `apps/web/src/lib/game` imports the two last ones (tests may name a game's package).
-  `#game` is Terminal Void unless `GAME=<folder>` chose another one (`apps/web/game-choice`).
+  `#game` is Terminal Void unless `GAME=<folder>` or `GAME_DIR=<path>` chose another one (`apps/web/game-choice`).
   **Exception:** `vite.config.ts` reads the game's `look/app.ts` by path, so it can make the page before the app exists.
 
 ```txt

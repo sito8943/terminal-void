@@ -1,0 +1,24 @@
+{
+  "name": "@terminal-void/kit",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "bin": {
+    "terminal-void": "./bin/terminal-void.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "!**/*.test.mjs"
+  ],
+  "scripts": {
+    "build": "node --check bin/terminal-void.mjs",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@terminal-void/web": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "^4.1.12"
+  }
+}
