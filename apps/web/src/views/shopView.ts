@@ -8,6 +8,8 @@ export function shopView(t: Locale, c: Character): ScreenView {
   const { sheet } = t.ui;
   const offers: Option[] = shopOffers(c).map((o) => ({
     label: sheet.shopOption(...offerText(t, o), o.price),
+    // Weapons you own are never on offer, so only items are counted.
+    ...(o.kind === "item" && { detail: sheet.owned(c.inventory.filter((i) => i.id === o.key).length) }),
     echo: offerText(t, o)[0],
     effect: { kind: "action", action: buyAction(o), ...(o.kind === "weapon" && { then: SCREENS.bought }) },
   }));

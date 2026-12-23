@@ -37,6 +37,7 @@ Last update: 2026-12-23.
 | 7 | Settings screen: language, text speed, which dice to show, volume and effects | ✅ Done |
 | 7.1 | Shorter battle panel: each enemy's HP under its picture | ✅ Done |
 | 7.2 | A target for each dart of Magic Missile and each ray of Scorching Ray | ✅ Done |
+| 7.3 | The shop says how many of each potion you already have | ✅ Done |
 | 8 | Remove classes: pick a skill on each level up | Later |
 | 9 | Online: meet other players in the same place | Later |
 | 10 | Android app (the PWA from 6.3 can already be installed) | Later |
