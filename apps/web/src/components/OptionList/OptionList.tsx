@@ -1,7 +1,9 @@
 import { useEffect, useRef } from "react";
 import type { Option } from "../../views";
 import type { OptionListProps } from "./types";
+import { labelParts } from "./utils";
 
+/** A numbered list for mouse and keyboard; on touch screens, two columns of buttons (options with a detail take both). */
 export function OptionList<T extends Pick<Option, "label" | "detail">>({ options, selected, onChoose, onHover }: OptionListProps<T>) {
   const listRef = useRef<HTMLOListElement>(null);
 
@@ -11,11 +13,11 @@ export function OptionList<T extends Pick<Option, "label" | "detail">>({ options
   }, [selected]);
 
   return (
-    <ol ref={listRef} className="mt-2 list-none p-0">
+    <ol ref={listRef} className="mt-2 list-none p-0 pointer-coarse:grid pointer-coarse:grid-flow-dense pointer-coarse:grid-cols-2 pointer-coarse:gap-2">
       {options.map((option, i) => {
         const active = i === selected;
         return (
-          <li key={i}>
+          <li key={i} className={option.detail ? "pointer-coarse:col-span-2" : undefined}>
             <button
               type="button"
               tabIndex={-1}
@@ -25,10 +27,14 @@ export function OptionList<T extends Pick<Option, "label" | "detail">>({ options
               onMouseMove={(event) => {
                 if (!active && (event.movementX || event.movementY)) onHover(i);
               }}
-              className={`block w-full cursor-pointer overflow-x-auto whitespace-pre py-1 text-left font-mono focus-visible:outline-none ${active ? "text-accent" : "text-fg"}`}
+              className={`block w-full cursor-pointer overflow-x-auto whitespace-pre py-1 text-left font-mono focus-visible:outline-none pointer-coarse:h-full pointer-coarse:min-h-11 pointer-coarse:whitespace-normal pointer-coarse:border pointer-coarse:border-dim pointer-coarse:px-3 pointer-coarse:py-2 pointer-coarse:active:border-accent pointer-coarse:active:bg-accent/20 ${active ? "text-accent" : "text-fg"}`}
             >
-              {active ? ">" : " "} [{i + 1}] {option.label}
-              {option.detail && <span className="block whitespace-pre-wrap pl-[6ch] text-dim">{option.detail}</span>}
+              <span className="pointer-coarse:hidden">{`${active ? ">" : " "} [${i + 1}] `}</span>
+              <span className="pointer-coarse:hidden">{option.label}</span>
+              <span className="hidden flex-wrap gap-x-[2ch] pointer-coarse:flex">
+                {labelParts(option.label).map((part) => <span key={part}>{part}</span>)}
+              </span>
+              {option.detail && <span className="block whitespace-pre-wrap pl-[6ch] text-dim pointer-coarse:pl-0">{option.detail}</span>}
             </button>
           </li>
         );

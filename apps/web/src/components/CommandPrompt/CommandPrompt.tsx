@@ -1,15 +1,26 @@
-import { useState, type FormEvent, type KeyboardEvent } from "react";
+import { useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { hasFinePointer } from "../../lib/utils";
 import { useLocale } from "../../providers";
 import type { CommandPromptProps } from "./types";
 
+/** Where commands are typed. On touch screens it only shows to ask for a name: there, everything else is a button. */
 export function CommandPrompt({ askName, onSubmit, onArrow, inputRef }: CommandPromptProps) {
   const { t } = useLocale();
   const [text, setText] = useState("");
+  const ownRef = useRef<HTMLInputElement>(null);
+  const field = inputRef ?? ownRef;
+
+  // Layout effect: phones only open the keyboard while the tap that led here is being handled.
+  useLayoutEffect(() => {
+    if (askName) field.current?.focus();
+  }, [askName, field]);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
     onSubmit(text);
     setText("");
+    // Closes the on-screen keyboard, so the answer can be read.
+    if (!hasFinePointer()) field.current?.blur();
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -19,20 +30,28 @@ export function CommandPrompt({ askName, onSubmit, onArrow, inputRef }: CommandP
   };
 
   return (
-    <form onSubmit={submit} className="flex items-center gap-2 text-accent">
+    <form onSubmit={submit} className={`flex items-center gap-2 text-accent ${askName ? "" : "pointer-coarse:hidden"}`}>
       <span aria-hidden>{">"}</span>
       <input
-        ref={inputRef}
+        ref={field}
         value={text}
         onChange={(e) => setText(e.target.value)}
         onKeyDown={onKeyDown}
         placeholder={askName ? t.ui.prompt.name : t.ui.prompt.command}
         aria-label={askName ? t.ui.prompt.nameLabel : t.ui.prompt.commandLabel}
-        autoFocus
+        autoFocus={hasFinePointer()}
+        enterKeyHint="send"
         autoComplete="off"
         spellCheck={false}
-        className="flex-1 border-0 border-b border-dashed border-dim bg-transparent py-1 font-mono text-fg outline-none"
+        className="min-w-0 flex-1 border-0 border-b border-dashed border-dim bg-transparent py-1 font-mono text-fg outline-none pointer-coarse:min-h-11"
       />
+      <button
+        type="submit"
+        disabled={!text.trim()}
+        className="cursor-pointer border border-accent px-3 py-1 font-mono text-accent hover:bg-accent/15 active:bg-accent/25 disabled:cursor-default disabled:border-dim disabled:bg-transparent disabled:text-dim pointer-coarse:min-h-11"
+      >
+        {t.ui.prompt.send}
+      </button>
     </form>
   );
 }

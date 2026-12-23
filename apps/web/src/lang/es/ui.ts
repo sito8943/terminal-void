@@ -148,7 +148,7 @@ export const ui: UiTexts = {
     ambushRisk: (percent) => `Riesgo de emboscada en el próximo descanso: ${percent}%`,
     classOption: (name, hp, ac, weapon) => `${name.padEnd(9)} PV ${String(hp).padEnd(4)} CA ${String(ac).padEnd(3)} ${weapon}`,
     owned: (count) => (count > 0 ? `Tienes ${count}` : "No tienes ninguna"),
-    shopOption: (name, detail, price) => `${name.padEnd(18)} ${detail.padEnd(24)} ${price} o`,
+    shopOption: (name, detail, price) => `${name.padEnd(18)}  ${detail.padEnd(24)}  ${price} o`,
     sellOption: (weapon, price) => `Vender ${weapon}   +${price} o`,
     equipped: (weapon) => `Equipada: ${weapon}`,
     inBag: (weapon) => `En tu bolsa: ${weapon}`,
@@ -159,6 +159,7 @@ export const ui: UiTexts = {
     extraSpell: (power) => `+${power} hechizos`,
   },
   prompt: {
+    send: "Enviar",
     name: "Tu nombre",
     command: "Número o comando",
     nameLabel: "Nombre del personaje",
