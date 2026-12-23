@@ -2,7 +2,7 @@ import { faExpand, faMagnifyingGlassMinus, faMagnifyingGlassPlus, faPlus } from 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { IconButton, Tooltip } from "@sito/ui";
 import { useReactFlow, useStore } from "@xyflow/react";
-import { Picker } from "../../components";
+import { SelectField } from "../../components";
 import { WORDS } from "../../lang";
 import { FIT } from "./constants";
 
@@ -30,7 +30,7 @@ export function Toolbar({ rooms, onGoTo, onAdd }: ToolbarProps) {
       <Tooltip label={words.add}>
         <IconButton aria-label={words.add} color="primary" variant="submit" type="button" icon={<FontAwesomeIcon icon={faPlus} />} onClick={onAdd} />
       </Tooltip>
-      <Picker data-key="goto" aria-label={words.goTo} value="" choices={[["", words.goTo], ...rooms]} onPick={(id) => id && onGoTo(id)} />
+      <SelectField data-key="goto" label={words.goTo} isLabelHidden value="" options={[{ value: "", label: words.goTo }, ...rooms.map(([value, label]) => ({ value, label }))]} onChange={(id) => id && onGoTo(id)} />
       {tools.map(({ label, icon, run }) => (
         <Tooltip key={label} label={label}>
           <IconButton aria-label={label} icon={<FontAwesomeIcon icon={icon} />} onClick={run} />

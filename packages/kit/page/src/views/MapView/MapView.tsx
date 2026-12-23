@@ -1,6 +1,7 @@
-import { Dialog, DialogActions, EmptyState } from "@sito/ui";
+import { EmptyState } from "@sito/ui";
 import { ReactFlowProvider } from "@xyflow/react";
 import { useState } from "react";
+import { ConfirmDialog } from "../../components";
 import { addressOf, useMap } from "../../hooks";
 import { WORDS } from "../../lang";
 import type { GameMap, Project, ViewProps } from "../../lib";
@@ -43,10 +44,16 @@ function Editor({ project, map, selected }: { project: Project; map: GameMap; se
         />
       )}
       {deleting !== undefined && (
-        <Dialog open title={words.deleteTitle(actions.nameOf(deleting))} closeLabel={WORDS.close} onClose={() => setDeleting(undefined)}>
-          <p>{words.deleteText}</p>
-          <DialogActions primaryText={words.delete} primaryProps={{ color: "error" }} onPrimaryClick={() => void remove()} cancelText={words.cancel} onCancel={() => setDeleting(undefined)} alignEnd />
-        </Dialog>
+        <ConfirmDialog
+          title={words.deleteTitle(actions.nameOf(deleting))}
+          confirmText={words.delete}
+          cancelText={words.cancel}
+          closeLabel={WORDS.close}
+          onConfirm={() => void remove()}
+          onCancel={() => setDeleting(undefined)}
+        >
+          {words.deleteText}
+        </ConfirmDialog>
       )}
     </div>
   );

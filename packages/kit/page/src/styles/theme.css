@@ -24,6 +24,7 @@
   --studio-page: light-dark(#fafafc, #131318);
   --studio-bar: light-dark(#ffffff, #18181e);
   --studio-accent: light-dark(#6d3fe0, #a78bff);
+  --studio-off: light-dark(#8b8e9b, #5d5e6d);
   --studio-error: light-dark(#b00020, #ff8f87);
   --studio-warning: light-dark(#765000, #ffd166);
 }

@@ -1,17 +1,25 @@
 import { Button } from "@sito/ui";
-import { useId, type KeyboardEvent } from "react";
+import type { KeyboardEvent } from "react";
 import { useTextField } from "../hooks";
 import { langName, placeOf, WORDS } from "../lang";
 import { keyOf, problemsOfText, type Problem, type TextRow } from "../lib";
-import { ProblemNote } from "./ProblemNote";
+import { TextAreaField } from "./core";
 
-/** A text in one language. It is saved when the maker leaves it, or with Enter. */
-export function TextField({ row, lang, problems }: { row: TextRow; lang: string; problems: readonly Problem[] }) {
+interface GameTextProps {
+  row: TextRow;
+  lang: string;
+  problems: readonly Problem[];
+  /** Shows the language as its label. */
+  hasLabel?: boolean;
+}
+
+/** A text of the game in one language. It is saved when the maker leaves it, or with Enter. */
+export function GameText({ row, lang, problems, hasLabel = false }: GameTextProps) {
   const { text, isList, conflict, write, store, saveMine, keepFile } = useTextField(row, lang);
-  const notes = useId();
   const { id, label } = placeOf(row.path);
   const wrong = problemsOfText(problems, lang, row, WORDS.texts.missing);
-  const hints = [row.blanks.length > 0 && WORDS.texts.fills(row.blanks), isList && WORDS.texts.onePerLine].filter(Boolean).join(". ");
+  const said = (level: Problem["level"]) => wrong.filter((problem) => problem.level === level).map(({ message }) => message);
+  const warnings = [...said("warning"), ...(conflict === undefined ? [] : [WORDS.texts.changedInFile(conflict)])];
 
   const onKeyDown = (event: KeyboardEvent) => {
     // In a list, Enter is the next line. While composing a character, it only accepts it.
@@ -21,30 +29,24 @@ export function TextField({ row, lang, problems }: { row: TextRow; lang: string;
   };
 
   return (
-    <div className="text-field">
-      <textarea
-        className="control control--text"
+    <div className="game-text">
+      <TextAreaField
+        label={hasLabel ? langName(lang) : [id, label, langName(lang)].filter(Boolean).join(", ")}
+        isLabelHidden={!hasLabel}
+        hint={[row.blanks.length > 0 && WORDS.texts.fills(row.blanks), isList && WORDS.texts.onePerLine].filter(Boolean).join(". ")}
+        error={said("error").join(" ")}
+        warning={warnings.join(" ")}
         data-key={keyOf(lang, row.path)}
         lang={lang}
         rows={isList ? Math.max(2, text.split("\n").length) : Math.max(1, Math.ceil(text.length / 60))}
         value={text}
         placeholder={WORDS.texts.empty}
-        aria-label={[id, label, langName(lang)].filter(Boolean).join(", ")}
-        aria-describedby={notes}
-        aria-invalid={wrong.length > 0 || undefined}
         onChange={(event) => write(event.target.value)}
         onBlur={() => void store()}
         onKeyDown={onKeyDown}
       />
-      <div id={notes}>
-        {hints && <p className="hint">{hints}</p>}
-        {wrong.map((problem) => (
-          <ProblemNote key={problem.where + problem.message} problem={problem} />
-        ))}
-        {conflict !== undefined && <p className="note note--warning">{WORDS.texts.changedInFile(conflict)}</p>}
-      </div>
       {conflict !== undefined && (
-        <div className="text-field__choices">
+        <div className="game-text__choices">
           <Button size="sm" variant="submit" color="primary" type="button" onClick={() => void saveMine()}>
             {WORDS.texts.saveMine}
           </Button>

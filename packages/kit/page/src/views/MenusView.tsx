@@ -1,6 +1,6 @@
 import { EmptyState, useToast } from "@sito/ui";
 import type { CSSProperties } from "react";
-import { OptionRow, Picker, ProblemNote } from "../components";
+import { OptionRow, ProblemNote, SelectField } from "../components";
 import { useStudio } from "../hooks";
 import { OPTION_GROUPS, WORDS } from "../lang";
 import { LOOK_FILE, problemsAt, type Menus, type ViewProps } from "../lib";
@@ -33,25 +33,25 @@ export function MenusView({ project: { editing, problems } }: ViewProps) {
   return (
     <div style={colorsOf(menus)}>
       <h2>{words.whole}</h2>
-      <label className="setting">
-        {words.show}
-        <Picker
+      <div className="settings">
+        <SelectField
+          label={words.show}
           data-key="default"
           value={usual}
-          choices={Object.entries(words.shows).filter(([way]) => way !== "icon" || usual === "icon")}
-          onPick={(way) => setOption("default", way, words.show)}
+          options={Object.entries(words.shows)
+            .filter(([way]) => way !== "icon" || usual === "icon")
+            .map(([value, label]) => ({ value, label }))}
+          onChange={(way) => setOption("default", way, words.show)}
         />
-      </label>
-      <label className="setting">
-        {words.autoSave}
-        <Picker
+        <SelectField
+          label={words.autoSave}
           data-key="autoSave"
           value={menus.autoSave === null ? "" : String(menus.autoSave)}
           // Said one by one: an object would put them in another order.
-          choices={(["", "true", "false"] as const).map((answer) => [answer, words.autoSaves[answer]] as const)}
-          onPick={(answer) => void change(["autoSave"], answer === "" ? null : answer === "true", menus.autoSave, words.autoSave)}
+          options={(["", "true", "false"] as const).map((answer) => ({ value: answer, label: words.autoSaves[answer] }))}
+          onChange={(answer) => void change(["autoSave"], answer === "" ? null : answer === "true", menus.autoSave, words.autoSave)}
         />
-      </label>
+      </div>
       {["options.default", "campOnly", "autoSave"]
         .flatMap((where) => problemsAt(problems, where))
         .map((problem) => (

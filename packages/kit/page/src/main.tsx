@@ -1,6 +1,7 @@
 import "@xyflow/react/dist/base.css";
 import "@sito/ui/styles.css";
 import "./styles/theme.css";
+import "./styles/core.css";
 import "./styles/studio.css";
 import "./styles/map.css";
 import { ToastProvider } from "@sito/ui";
