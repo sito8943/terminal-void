@@ -42,6 +42,12 @@ The same seed and the same commands always give the same game.
 whole game (under 1 MB) stays on the device. To install it: "Install app" in Chrome on Android, or Share → "Add to Home Screen" in Safari on iPhone.
 The game is saved on each device.
 
+It is published by hand on Firebase Hosting (https://sito-terminal-void.web.app), from an updated `main`:
+
+```bash
+pnpm build && firebase deploy --only hosting
+```
+
 ## What comes from D&D
 
 Only material from the SRD 5.2.1 is used (see Credits). Its rules are also the reference when we balance the game.
