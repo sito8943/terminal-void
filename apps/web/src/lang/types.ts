@@ -39,6 +39,8 @@ export interface DiceTexts {
 export interface FeedbackParams {
   updated: Record<string, never>;
   loaded: { name: string };
+  heroDeleted: { name: string };
+  heroesFull: { max: number };
   corruptSave: { backedUp: boolean };
   saved: Record<string, never>;
   saveFailed: Record<string, never>;
@@ -51,11 +53,11 @@ export type FeedbackTexts = { [K in FeedbackKey]: (p: FeedbackParams[K]) => stri
 
 export interface UiTexts {
   titles: Record<
-    "title" | "confirmNew" | "name" | "race" | "class" | "character" | "map" | "inventory" | "shop" | "log" | "menu" | "battle" | "encounter" | "camp" | "credits" | "skills" | "spells" | "settings" | "diceDetails",
+    "title" | "heroes" | "deleteHero" | "name" | "race" | "class" | "character" | "map" | "inventory" | "shop" | "log" | "menu" | "battle" | "encounter" | "camp" | "credits" | "skills" | "spells" | "settings" | "diceDetails",
     string
   >;
   options: Record<
-    | "continueGame" | "startGame" | "newGame" | "confirmYes" | "confirmNo" | "back"
+    | "continueGame" | "startGame" | "newGame" | "heroes" | "deleteHero" | "confirmYes" | "confirmNo" | "back"
     | "makeCamp" | "breakCamp" | "rest" | "map" | "character" | "inventory" | "shop" | "log" | "save" | "mainMenu" | "credits" | "attack" | "skills" | "spells" | "flee" | "endTurn" | "reactionsOff" | "reactionsOn" | "equipYes" | "equipNo" | "fight" | "sneak" | "settings",
     string
   >;
@@ -99,6 +101,8 @@ export interface UiTexts {
   lines: {
     willBeLost: (name: string, level: number) => string;
     areYouSure: string;
+    pickHero: string;
+    deleteWho: string;
     nameStory: string[];
     /** Only in games with races. */
     raceStory?: string[];
@@ -149,6 +153,8 @@ export interface UiTexts {
   };
   sheet: {
     /** Where the hero is: "Boot Sector · Cold Start". */
+    /** Who a hero is, in the list of heroes. No `race` in games without them. */
+    hero: (race: string | undefined, className: string, level: number) => string;
     location: (area: string, scenario: string) => string;
     character: (name: string, level: number) => string;
     race: (name: string) => string;

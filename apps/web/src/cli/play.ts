@@ -32,7 +32,7 @@ export function play(state: PlayState, commands: readonly string[]): PlayResult 
     const turn = submitText({ t, dice, rng }, session, command);
     session = turn.session;
     // The game is kept after every command, so "Save" only has to say it worked.
-    const entries = turn.save ? [...turn.entries, feedbackLine("saved", {}, "good")] : turn.entries;
+    const entries = turn.save.includes(session.slot) && session.game.character ? [...turn.entries, feedbackLine("saved", {}, "good")] : turn.entries;
     out.push(...entries.map((e) => renderLine(t, e, dice).text).filter(Boolean));
     // Screens passed through are only worth printing when nothing else tells what happened (shop, character…).
     if (turn.entries.length <= 1 && i < commands.length - 1) out.push(screen());

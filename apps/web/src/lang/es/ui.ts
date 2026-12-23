@@ -3,7 +3,8 @@ import type { GenericFeedbackTexts, GenericUiTexts } from "../types";
 
 export const ui: GenericUiTexts = {
   titles: {
-    confirmNew: "Nueva partida",
+    heroes: "Héroes",
+    deleteHero: "Borrar un héroe",
     name: "Crea tu personaje",
     race: "Elige tu raza",
     class: "Elige tu clase",
@@ -26,7 +27,9 @@ export const ui: GenericUiTexts = {
     continueGame: "Continuar partida",
     startGame: "Empezar partida",
     newGame: "Nueva partida",
-    confirmYes: "Sí, empezar de cero",
+    heroes: "Héroes",
+    deleteHero: "Borrar un héroe",
+    confirmYes: "Sí, borrar",
     confirmNo: "No, volver",
     back: "Volver",
     rest: "Descansar",
@@ -87,8 +90,10 @@ export const ui: GenericUiTexts = {
   },
   terminal: { exit: "Salir" },
   lines: {
-    willBeLost: (name, level) => `Se perderá ${name} (nivel ${level}).`,
+    willBeLost: (name, level) => `Se perderá ${name} (nivel ${level}) para siempre.`,
     areYouSure: "¿Seguro?",
+    pickHero: "¿Con quién juegas?",
+    deleteWho: "¿A qué héroe borras?",
     bagEmpty: "Tu bolsa está vacía.",
     equip: (weapon) => `Equipar ${weapon}`,
     equipNow: "¿La equipas ahora?",
@@ -118,6 +123,7 @@ export const ui: GenericUiTexts = {
     see: (area) => `Mapa: ${area}`,
   },
   sheet: {
+    hero: (race, className, level) => `${[className, race?.toLowerCase()].filter(Boolean).join(" ")}, nivel ${level}`,
     location: (area, scenario) => `${area} · ${scenario}`,
     character: (name, level) => `Personaje: ${name} (nivel ${level})`,
     race: (name) => `Raza: ${name}`,
@@ -182,6 +188,8 @@ export const ui: GenericUiTexts = {
 
 export const feedback: GenericFeedbackTexts = {
   loaded: ({ name }) => `Partida cargada: tu personaje es ${name}`,
+  heroDeleted: ({ name }) => `${name} ya no está.`,
+  heroesFull: ({ max }) => `Ya tienes ${max} héroes, el máximo. Borra uno para crear otro.`,
   corruptSave: ({ backedUp }) =>
     backedUp
       ? "No se pudo leer tu partida guardada. Hay una copia en este navegador; puedes empezar una nueva."

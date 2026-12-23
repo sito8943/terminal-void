@@ -24,6 +24,9 @@ export type Effect =
   | { kind: "map"; area: string }
   | { kind: "continue" }
   | { kind: "newGame" }
+  | { kind: "playHero"; slot: number }
+  | { kind: "askDelete"; slot: number }
+  | { kind: "deleteHero"; slot: number }
   | { kind: "save" }
   | { kind: "setting"; change: SettingChange; then?: Screen };
 

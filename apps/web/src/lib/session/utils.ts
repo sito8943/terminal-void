@@ -12,4 +12,5 @@ export const feedbackLine = <K extends FeedbackKey>(key: K, params: FeedbackPara
 export const echo = (text: string): HistoryEntry => ({ type: "echo", text: `> ${text}` });
 
 /** A session on the title screen, unless told otherwise. */
-export const createSession = (game: GameState, screen: Screen = SCREENS.title): Session => ({ game, screen, battleMenu: BATTLE_ROOT, draftName: "" });
+export const createSession = (game: GameState, screen: Screen = SCREENS.title, { slot, others }: Pick<Session, "slot" | "others"> = { slot: 1, others: {} }): Session =>
+  ({ game, slot, others, screen, battleMenu: BATTLE_ROOT, draftName: "" });

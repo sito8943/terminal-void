@@ -3,7 +3,8 @@ import type { GenericFeedbackTexts, GenericUiTexts } from "../types";
 
 export const ui: GenericUiTexts = {
   titles: {
-    confirmNew: "New Game",
+    heroes: "Heroes",
+    deleteHero: "Delete a Hero",
     name: "Create Your Character",
     race: "Choose Your Race",
     class: "Choose Your Class",
@@ -26,7 +27,9 @@ export const ui: GenericUiTexts = {
     continueGame: "Continue Game",
     startGame: "Start Game",
     newGame: "New Game",
-    confirmYes: "Yes, start over",
+    heroes: "Heroes",
+    deleteHero: "Delete a hero",
+    confirmYes: "Yes, delete",
     confirmNo: "No, go back",
     back: "Back",
     rest: "Rest",
@@ -87,8 +90,10 @@ export const ui: GenericUiTexts = {
   },
   terminal: { exit: "Exit" },
   lines: {
-    willBeLost: (name, level) => `${name} (level ${level}) will be lost.`,
+    willBeLost: (name, level) => `${name} (level ${level}) will be lost forever.`,
     areYouSure: "Are you sure?",
+    pickHero: "Who do you play with?",
+    deleteWho: "Delete which hero?",
     bagEmpty: "Your bag is empty.",
     equip: (weapon) => `Equip ${weapon}`,
     equipNow: "Equip it now?",
@@ -118,6 +123,7 @@ export const ui: GenericUiTexts = {
     see: (area) => `Map: ${area}`,
   },
   sheet: {
+    hero: (race, className, level) => `${[race, className].filter(Boolean).join(" ")}, level ${level}`,
     location: (area, scenario) => `${area} · ${scenario}`,
     character: (name, level) => `Character: ${name} (level ${level})`,
     race: (name) => `Race: ${name}`,
@@ -182,6 +188,8 @@ export const ui: GenericUiTexts = {
 
 export const feedback: GenericFeedbackTexts = {
   loaded: ({ name }) => `Game data loaded: character name is ${name}`,
+  heroDeleted: ({ name }) => `${name} is gone.`,
+  heroesFull: ({ max }) => `You already have ${max} heroes, the most there can be. Delete one to create another.`,
   corruptSave: ({ backedUp }) =>
     backedUp
       ? "Your saved game could not be read. A copy was kept in this browser; you can start a new game."

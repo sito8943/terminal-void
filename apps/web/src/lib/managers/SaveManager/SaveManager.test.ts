@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createRng } from "@terminal-void/engine";
 import { createGame, step } from "../../engine";
-import { CORRUPT_SAVE_KEY, SAVE_KEY } from "./constants";
+import { SAVE_KEY } from "./constants";
 import { SaveManager } from "./SaveManager";
+import { corruptKey, slotKey } from "./utils";
 
 function fakeStorage(initial: Record<string, string> = {}, opts: { full?: boolean } = {}): Storage {
   const data = new Map(Object.entries(initial));
@@ -21,35 +22,52 @@ function fakeStorage(initial: Record<string, string> = {}, opts: { full?: boolea
   };
 }
 
-const newGame = () => step(createGame(), { type: "newGame", name: "Ada", classKey: "warrior" }, createRng(1)).state;
+const newGame = (name = "Ada") => step(createGame(), { type: "newGame", name, classKey: "warrior" }, createRng(1)).state;
 
 afterEach(() => vi.restoreAllMocks());
 
+const SLOTS = 3;
+
 describe("SaveManager", () => {
   it("reports an empty storage", () => {
-    expect(new SaveManager(SAVE_KEY, fakeStorage()).load()).toEqual({ status: "empty" });
-    expect(new SaveManager(SAVE_KEY, null).load()).toEqual({ status: "empty" });
+    const empty = { slot: 1, heroes: {}, corrupt: [] };
+    expect(new SaveManager(SLOTS, fakeStorage()).load()).toEqual(empty);
+    expect(new SaveManager(SLOTS, null).load()).toEqual(empty);
   });
 
-  it("loads what it saved", () => {
-    const manager = new SaveManager(SAVE_KEY, fakeStorage());
-    const state = newGame();
-    expect(manager.save(state)).toBe(true);
-    expect(manager.load()).toMatchObject({ status: "ok", state: { character: { name: "Ada" } } });
+  it("the only hero from before there were several is the first one", () => {
+    const storage = fakeStorage();
+    new SaveManager(SLOTS, storage).save(1, newGame());
+    expect(storage.getItem(SAVE_KEY)).toContain("Ada");
+    expect(new SaveManager(SLOTS, storage).load()).toMatchObject({ slot: 1, heroes: { 1: { character: { name: "Ada" } } } });
   });
 
-  it("keeps a copy of a corrupt save that survives the next save", () => {
-    const storage = fakeStorage({ [SAVE_KEY]: "{broken" });
-    const manager = new SaveManager(SAVE_KEY, storage);
-    expect(manager.load()).toEqual({ status: "corrupt", backedUp: true });
-    manager.save(newGame());
-    expect(manager.load().status).toBe("ok");
-    expect(storage.getItem(CORRUPT_SAVE_KEY)).toBe("{broken");
+  it("keeps each hero apart, and goes on with the last one played", () => {
+    const manager = new SaveManager(SLOTS, fakeStorage());
+    expect(manager.save(1, newGame())).toBe(true);
+    expect(manager.save(3, newGame("Bob"))).toBe(true);
+    manager.setCurrent(3);
+    expect(manager.load()).toMatchObject({ slot: 3, heroes: { 1: { character: { name: "Ada" } }, 3: { character: { name: "Bob" } } } });
+    expect(manager.remove(3)).toBe(true);
+    const left = manager.load();
+    expect(left.slot).toBe(1);
+    expect(Object.keys(left.heroes)).toEqual(["1"]);
   });
 
-  it("says so when the corrupt save can't be copied", () => {
+  it("keeps a copy of a corrupt save that survives the next save, and the other heroes still load", () => {
+    const storage = fakeStorage({ [slotKey(SAVE_KEY, 2)]: "{broken" });
+    const manager = new SaveManager(SLOTS, storage);
+    manager.save(1, newGame());
+    expect(manager.load()).toMatchObject({ slot: 1, heroes: { 1: {} }, corrupt: [{ slot: 2, backedUp: true }] });
+    manager.save(2, newGame("Bob"));
+    expect(manager.load().corrupt).toEqual([]);
+    expect(storage.getItem(corruptKey(SAVE_KEY, 2))).toBe("{broken");
+  });
+
+  it("says so when it can't write", () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
-    const manager = new SaveManager(SAVE_KEY, fakeStorage({ [SAVE_KEY]: "{broken" }, { full: true }));
-    expect(manager.load()).toEqual({ status: "corrupt", backedUp: false });
+    const manager = new SaveManager(SLOTS, fakeStorage({ [SAVE_KEY]: "{broken" }, { full: true }));
+    expect(manager.load().corrupt).toEqual([{ slot: 1, backedUp: false }]);
+    expect(manager.save(2, newGame())).toBe(false);
   });
 });

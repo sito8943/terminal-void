@@ -16,8 +16,8 @@ describe("appendHistory", () => {
 
 describe("loadFeedback", () => {
   it("says nothing without a save, and warns about a corrupt one", () => {
-    expect(loadFeedback({ status: "empty" })).toEqual([]);
-    expect(loadFeedback({ status: "corrupt", backedUp: true })).toEqual([
+    expect(loadFeedback({ slot: 1, heroes: {}, corrupt: [] })).toEqual([]);
+    expect(loadFeedback({ slot: 1, heroes: {}, corrupt: [{ slot: 1, backedUp: true }] })).toEqual([
       { type: "feedback", key: "corruptSave", params: { backedUp: true }, tone: "error" },
     ]);
   });

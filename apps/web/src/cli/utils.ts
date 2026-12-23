@@ -20,8 +20,9 @@ export function parsePlay(text: string): PlayState | null {
     const ok = typeof state?.seed === "number" && typeof state.draws === "number" && !!state.lang && !!state.session?.game?.phase;
     if (!ok) return null;
     const { session, ...rest } = state as PlayState;
-    // Games kept before the map don't say which rooms were visited.
-    return { ...rest, session: { ...session, game: { ...session.game, visited: session.game.visited ?? guessVisited(session.game) } } };
+    // Games kept before the map don't say which rooms were visited; before the heroes, there was only one.
+    const game = { ...session.game, visited: session.game.visited ?? guessVisited(session.game) };
+    return { ...rest, session: { ...session, slot: session.slot ?? 1, others: session.others ?? {}, game } };
   } catch {
     return null;
   }

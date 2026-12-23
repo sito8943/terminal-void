@@ -5,7 +5,11 @@ export const SCREENS = {
   /** Only in games with races. */
   race: "race",
   class: "class",
-  confirmNew: "confirmNew",
+  /** Every hero there is, to go on with one. */
+  heroes: "heroes",
+  /** Which one to delete, and then if they are sure. */
+  deleteHero: "deleteHero",
+  confirmDelete: "confirmDelete",
   menu: "menu",
   character: "character",
   skills: "skills",

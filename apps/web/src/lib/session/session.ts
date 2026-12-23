@@ -1,8 +1,10 @@
 import { validateName, type Action } from "@terminal-void/engine";
 import { BATTLE_ROOT, buildView, matchCommand, type Effect, type Option, type ScreenView } from "../../views";
-import { step } from "../engine";
+import { createGame, step } from "../engine";
 import { GAME } from "../game";
 import { SCREENS } from "../screens";
+import { MAX_HEROES } from "./constants";
+import { freeSlot, heroesOf, playAs, withoutHero } from "./heroes";
 import type { Session, SessionContext, Turn } from "./types";
 import { echo, engineLine, feedbackLine } from "./utils";
 
@@ -10,7 +12,7 @@ const HAS_RACES = Object.keys(GAME.races ?? {}).length > 0;
 
 /** The screen the player sees now. */
 export const sessionView = ({ t, dice, preferences }: Pick<SessionContext, "t" | "dice" | "preferences">, s: Session): ScreenView =>
-  buildView(t, s.game, s.screen, dice, s.battleMenu, preferences, s);
+  buildView(t, s.game, s.screen, dice, s.battleMenu, preferences, { ...s, heroes: heroesOf(s) });
 
 /** Runs an option (tapped button or matched command). */
 export function chooseOption(ctx: SessionContext, session: Session, option: Option): Turn {
@@ -54,16 +56,42 @@ function runEffect(ctx: SessionContext, session: Session, effect: Effect): Turn 
     case "continue":
       return stay({ ...session, screen: game.character ? SCREENS.menu : SCREENS.name });
     case "newGame":
-      return stay({ ...session, screen: game.character ? SCREENS.confirmNew : SCREENS.name });
+      if (freeSlot(session)) return stay({ ...session, screen: SCREENS.name });
+      return { ...stay({ ...session, screen: SCREENS.heroes }), entries: [feedbackLine("heroesFull", { max: MAX_HEROES }, "error")] };
+    case "playHero": {
+      if (effect.slot === session.slot) return stay({ ...session, screen: SCREENS.menu });
+      const hero = heroesOf(session).find(({ slot }) => slot === effect.slot);
+      if (!hero?.game.character) return stay(session);
+      return {
+        session: { ...playAs(session, hero.slot, hero.game), screen: SCREENS.menu },
+        entries: [feedbackLine("loaded", { name: hero.game.character.name }, "good")],
+        // What the one before did since their last save is kept too.
+        save: game.character ? [session.slot] : [],
+      };
+    }
+    case "askDelete":
+      return stay({ ...session, deleting: effect.slot, screen: SCREENS.confirmDelete });
+    case "deleteHero": {
+      const name = heroesOf(session).find(({ slot }) => slot === effect.slot)?.game.character?.name;
+      if (name === undefined) return stay(session);
+      const left = withoutHero(session, effect.slot);
+      return {
+        session: { ...left, deleting: undefined, screen: heroesOf(left).length > 0 ? SCREENS.heroes : SCREENS.title },
+        entries: [feedbackLine("heroDeleted", { name }, "warn")],
+        save: [effect.slot],
+      };
+    }
     case "pickRace":
       return stay({ ...session, draftRace: effect.raceKey, screen: SCREENS.class });
     case "create": {
-      const turn = dispatch(ctx, session, { type: "newGame", name: session.draftName, classKey: effect.classKey, raceKey: session.draftRace });
-      if (!turn.session.game.character || turn.session.game === game) return turn;
-      return { ...turn, session: { ...turn.session, screen: SCREENS.menu }, save: true };
+      const slot = freeSlot(session);
+      if (!slot) return stay(session);
+      const turn = dispatch(ctx, playAs(session, slot, createGame()), { type: "newGame", name: session.draftName, classKey: effect.classKey, raceKey: session.draftRace });
+      if (!turn.session.game.character) return { ...turn, session };
+      return { ...turn, session: { ...turn.session, screen: SCREENS.menu }, save: game.character ? [session.slot, slot] : [slot] };
     }
     case "save":
-      return { ...stay(session), save: true };
+      return { ...stay(session), save: [session.slot] };
     case "setting":
       return { ...stay(effect.then ? { ...session, screen: effect.then } : session), setting: effect.change };
   }
@@ -71,7 +99,7 @@ function runEffect(ctx: SessionContext, session: Session, effect: Effect): Turn 
 
 function dispatch({ rng }: SessionContext, session: Session, action: Action): Turn {
   const { state, messages } = step(session.game, action, rng);
-  return { session: { ...session, game: state }, entries: messages.map(engineLine), save: false };
+  return { session: { ...session, game: state }, entries: messages.map(engineLine), save: [] };
 }
 
-const stay = (session: Session): Turn => ({ session, entries: [], save: false });
+const stay = (session: Session): Turn => ({ session, entries: [], save: [] });

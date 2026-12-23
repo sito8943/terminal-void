@@ -3,7 +3,7 @@ import {
   type Action, type BattlePhase, type Character, type Enemy, type GameState, type Message, type ShopOffer, type Weapon,
 } from "@terminal-void/engine";
 import { featureTexts, resolveName, type Locale } from "../lang";
-import { canUseItem, checkChance, dataOf, featureHere, featureHurtMax, isCaster, maxHp, maxMp, spellDice } from "../lib/engine";
+import { canUseItem, checkChance, dataOf, featureHere, featureHurtMax, isCaster, maxHp, maxMp, raceOf, spellDice } from "../lib/engine";
 import { GAME, LOOK } from "../lib/game";
 import { SCREENS, type Screen } from "../lib/screens";
 import type { Foe, Option, ScreenView } from "./types";
@@ -52,6 +52,14 @@ export const weaponStats = (t: Locale, w: Weapon): string =>
 
 /** The picture of a race, if the game has one. */
 export const portraitOf = (race: string | undefined): string | undefined => LOOK.pictures.races?.[race ?? ""]?.src;
+
+/** "Elf Mage, level 3 · Null Nave". */
+export function heroDetail(t: Locale, { character: c, room }: GameState): string {
+  if (!c) return "";
+  const race = raceOf(c.race);
+  const about = t.ui.sheet.hero(race && resolveName(t, { ref: "race", id: race.id }), resolveName(t, { ref: "class", id: c.stats.id }), c.level);
+  return `${about} · ${resolveName(t, { ref: "room", id: room })}`;
+}
 
 /** "+2", "-1". */
 export const signed = (n: number): string => (n > 0 ? `+${n}` : String(n));
