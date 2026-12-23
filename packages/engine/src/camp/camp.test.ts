@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createEnemy } from "../character";
-import { step } from "../step";
-import { d, inBattle, never, seq, withHero } from "../test/helpers";
+import { ambushMax, createEnemy, d, inBattle, never, seq, step, withHero } from "../test/helpers";
 import type { Character, GameState } from "../types";
-import { ambushMax } from "./utils";
 
 const inCamp = (hero: Partial<Character> = {}, turns = 0): GameState => ({
   ...withHero(hero),

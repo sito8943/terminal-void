@@ -1,12 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { createWeapon, titlesOf } from "../character";
-import { CLASS_KEYS, LEGENDARY_WEAPONS, type ClassKey } from "../data";
 import { diceAverage } from "../dice";
-import { sellPrice, shopOffers } from "../shop";
-import { step } from "../step";
-import { d, heroOf, inBattle, keysOf, never, seq, withHero } from "../test/helpers";
+import { CLASS_KEYS, type ClassKey, LEGENDARY_WEAPONS, bossNear, createWeapon, d, heroOf, inBattle, keysOf, never, sellPrice, seq, shopOffers, step, titlesOf, withHero } from "../test/helpers";
 import type { BattlePhase, Character, GameState } from "../types";
-import { bossNear } from "../world";
 import { FULL_BUDGET, NO_EFFECTS } from ".";
 
 const ATTACK = { type: "attack" } as const;

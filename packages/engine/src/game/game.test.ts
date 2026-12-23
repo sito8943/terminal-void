@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createGame } from ".";
-import { step } from "../step";
-import { never } from "../test/helpers";
+import { createGame, never, step } from "../test/helpers";
 
 describe("newGame", () => {
   it("creates the character", () => {

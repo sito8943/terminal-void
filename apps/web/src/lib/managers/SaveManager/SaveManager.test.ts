@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createGame, createRng, step } from "@terminal-void/engine";
+import { createRng } from "@terminal-void/engine";
+import { createGame, step } from "../../engine";
 import { CORRUPT_SAVE_KEY, SAVE_KEY } from "./constants";
 import { SaveManager } from "./SaveManager";
 

@@ -1,7 +1,7 @@
 // World map: areas → scenarios → rooms. Rooms link through exits, always both ways
 // (checked by tests). Names and descriptions live in the web's lang files.
 
-import type { AreaData, RoomData, ScenarioData } from "./types";
+import type { Area, Room, Scenario } from "./types";
 
 export const AREA_KEYS = ["boot_sector", "deep_net", "kernel_abyss"] as const;
 export type AreaKey = (typeof AREA_KEYS)[number];
@@ -19,7 +19,7 @@ export const ROOM_KEYS = [
 ] as const;
 export type RoomKey = (typeof ROOM_KEYS)[number];
 
-export const AREAS: Record<AreaKey, AreaData> = {
+export const AREAS: Record<AreaKey, Area> = {
   boot_sector: {
     levels: [1, 3],
     groups: [
@@ -72,7 +72,7 @@ export const AREAS: Record<AreaKey, AreaData> = {
   },
 };
 
-export const SCENARIOS: Record<ScenarioKey, ScenarioData> = {
+export const SCENARIOS: Record<ScenarioKey, Scenario> = {
   cold_start: { area: "boot_sector" },
   memory_banks: { area: "boot_sector" },
   dead_links: { area: "deep_net" },
@@ -81,7 +81,7 @@ export const SCENARIOS: Record<ScenarioKey, ScenarioData> = {
   panic_pits: { area: "kernel_abyss" },
 };
 
-export const ROOMS: Record<RoomKey, RoomData> = {
+export const ROOMS: Record<RoomKey, Room> = {
   // Boot Sector · Cold Start
   edge_of_void: { scenario: "cold_start", exits: ["prompt_plaza"] },
   prompt_plaza: { scenario: "cold_start", exits: ["edge_of_void", "bios_hall"] },

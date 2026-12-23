@@ -1,4 +1,4 @@
-import type { AreaKey } from "@terminal-void/engine";
+import type { AreaKey } from "@terminal-void/game";
 import bootSector from "../../assets/backgrounds/boot_sector.webp";
 import deepNet from "../../assets/backgrounds/deep_net.webp";
 import kernelAbyss from "../../assets/backgrounds/kernel_abyss.webp";

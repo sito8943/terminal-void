@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createCharacter, createEnemy, createGame, FULL_BUDGET, NO_EFFECTS, type BattlePhase } from "@terminal-void/engine";
+import { FULL_BUDGET, NO_EFFECTS, type BattlePhase } from "@terminal-void/engine";
+import { createCharacter, createEnemy, createGame } from "../lib/engine";
 import { LOCALES } from "../lang";
 import { SCREENS } from "../lib/screens";
 import { DEFAULT_SETTINGS } from "../lib/settings";

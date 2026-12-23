@@ -1,8 +1,6 @@
-import {
-  attacksPerAction, skillError, SKILLS, skillsOf, skillUsesLeft, SPELLS, spellError, spellsOf,
-  type Action, type BattlePhase, type Character, type Skill, type Spell, type SpellKey,
-} from "@terminal-void/engine";
-import type { Locale } from "../lang";
+import { entryOf, type Action, type BattlePhase, type Character } from "@terminal-void/engine";
+import { resolveName, type Locale } from "../lang";
+import { attacksPerAction, dataOf, skillError, skillsOf, skillUsesLeft, spellError, spellsOf } from "../lib/engine";
 import { BATTLE_ROOT } from "./constants";
 import type { BattleMenu, Option, ScreenView } from "./types";
 import { countNames, foeLine, heroLine, potionIds, spellDetail, tag, toFoe } from "./utils";
@@ -33,10 +31,10 @@ export function battleView(t: Locale, c: Character, battle: BattlePhase, menu: B
   const attackLabel = attacks > 1 ? lines.usesLeft(options.attack, attacks) : options.attack;
   const attack = single ? act(attackLabel, { type: "attack" }, options.attack) : open(attackLabel, { kind: "attack" });
 
-  const castable = budget.actions > 0 ? spellsOf(c).filter((k) => !(SPELLS[k] as Spell).reaction) : [];
+  const castable = budget.actions > 0 ? spellsOf(c).filter((k) => !dataOf("spells", k).reaction) : [];
   const spells = castable.map((spell) => {
-    const { name } = t.content.spells[spell];
-    const { cost, target } = SPELLS[spell];
+    const name = resolveName(t, { ref: "spell", id: spell });
+    const { cost, target } = dataOf("spells", spell);
     const label = cost > 0 ? sheet.spellCost(name, cost) : name;
     const valid = standing.filter((s) => spellError(c, battle, spell, s.target) === null);
     // When no enemy works (not enough MP, everyone asleep) it goes straight to the engine, which explains why not.
@@ -54,10 +52,11 @@ export function battleView(t: Locale, c: Character, battle: BattlePhase, menu: B
     .map((skill) => ({ skill, valid: standing.filter((s) => skillError(c, battle, skill, s.target) === null) }))
     .filter(({ valid }) => valid.length > 0)
     .map(({ skill, valid }) => {
-      const { name, description } = t.content.skills[skill];
+      const name = resolveName(t, { ref: "skill", id: skill });
+      const description = entryOf(t.content.skills, skill)?.description;
       const left = skillUsesLeft(battle, skill);
       const label = left === null ? name : lines.usesLeft(name, left);
-      const aimed = (SKILLS[skill] as Skill).target === "enemy" && !single;
+      const aimed = dataOf("skills", skill).target === "enemy" && !single;
       const option = aimed ? open(label, { kind: "skill", skill }) : act(label, { type: "skill", skill }, name);
       return {
         skill,
@@ -68,7 +67,7 @@ export function battleView(t: Locale, c: Character, battle: BattlePhase, menu: B
     });
 
   /** Next hit of a spell with several: every enemy, or all the hits left at the last one picked. Nothing is spent until the final pick. */
-  const splitStep = (spell: SpellKey, name: string, hits: number, aimed: number[]): Pick<ScreenView, "question" | "options"> => {
+  const splitStep = (spell: string, name: string, hits: number, aimed: number[]): Pick<ScreenView, "question" | "options"> => {
     const names = (targets: number[]) => countNames(targets.map((i) => foes[i]?.name ?? ""));
     const pick = (label: string, added: number[]): Option => {
       const targets = [...aimed, ...added];
@@ -88,7 +87,7 @@ export function battleView(t: Locale, c: Character, battle: BattlePhase, menu: B
   };
 
   const back = (to: BattleMenu): Option => open(options.back, to);
-  const reaction = spellsOf(c).some((k) => (SPELLS[k] as Spell).reaction)
+  const reaction = spellsOf(c).some((k) => dataOf("spells", k).reaction)
     ? [{ ...act(effects.reactions ? options.reactionsOff : options.reactionsOn, { type: "toggleReactions" }), detail: lines.reactionsDetail }]
     : [];
   const root = {
@@ -97,8 +96,8 @@ export function battleView(t: Locale, c: Character, battle: BattlePhase, menu: B
       ...(skills.length > 0 ? [open(options.skills, { kind: "skills" })] : []),
       ...(spells.length > 0 ? [open(options.spells, { kind: "spells" })] : []),
       ...potionIds(c, battle).map((id) => ({
-        ...act(lines.usePotion(t.content.items[id].name), { type: "usePotion", id }),
-        detail: t.content.items[id].description,
+        ...act(lines.usePotion(resolveName(t, { ref: "item", id })), { type: "usePotion", id }),
+        detail: entryOf(t.content.items, id)?.description,
       })),
       ...(budget.actions > 0 ? [act(options.flee, { type: "flee" })] : []),
       ...reaction,
@@ -123,7 +122,7 @@ export function battleView(t: Locale, c: Character, battle: BattlePhase, menu: B
       }
       case "spell": {
         const picked = spells.find((s) => s.spell === menu.spell);
-        const { hits = 1 }: Spell = SPELLS[menu.spell];
+        const { hits = 1 } = dataOf("spells", menu.spell);
         if (picked && picked.targets.length > 0 && hits > 1) return splitStep(picked.spell, picked.name, hits, menu.aimed ?? []);
         return picked ? { question: lines.useOnWho(picked.name), options: [...picked.targets, back({ kind: "spells" })] } : root;
       }

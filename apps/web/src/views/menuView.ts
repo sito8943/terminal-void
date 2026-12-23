@@ -1,5 +1,6 @@
-import { areaOf, AREAS, bossNear, ROOMS, SCENARIOS, type GameState } from "@terminal-void/engine";
-import type { Locale } from "../lang";
+import { entryOf, type GameState } from "@terminal-void/engine";
+import { resolveName, type Locale } from "../lang";
+import { areaOf, bossNear, dataOf } from "../lib/engine";
 import { SCREENS } from "../lib/screens";
 import type { Option, ScreenView } from "./types";
 import { featureText, heroLine } from "./utils";
@@ -7,20 +8,22 @@ import { featureText, heroLine } from "./utils";
 /** Game menu = the room the hero stands in: where it is, what it looks like, its exits, what there is to try, then the usual options. */
 export function menuView(t: Locale, game: GameState): ScreenView {
   const { room, character: c } = game;
-  const { scenario, exits } = ROOMS[room];
-  const here = t.content.rooms[room];
+  const { scenario, exits } = dataOf("rooms", room);
+  const name = resolveName(t, { ref: "room", id: room });
+  const description = entryOf(t.content.rooms, room)?.description ?? "";
+  const areaName = (id: string) => resolveName(t, { ref: "area", id });
   const walk = exits.map(
     (to): Option => ({
-      label: t.ui.lines.walkTo(t.content.rooms[to].name),
-      ...(areaOf(to) !== areaOf(room) && { detail: t.ui.lines.areaLevels(t.content.areas[areaOf(to)], ...AREAS[areaOf(to)].levels) }),
+      label: t.ui.lines.walkTo(resolveName(t, { ref: "room", id: to })),
+      ...(areaOf(to) !== areaOf(room) && { detail: t.ui.lines.areaLevels(areaName(areaOf(to)), ...dataOf("areas", areaOf(to)).levels) }),
       effect: { kind: "action", action: { type: "move", to } },
     }),
   );
   const feature = featureText(t, game);
   return {
-    title: here.name,
+    title: name,
     tone: "info",
-    lines: [t.ui.sheet.location(t.content.areas[SCENARIOS[scenario].area], t.content.scenarios[scenario]), here.description, ...(c ? [heroLine(t, c)] : []), ...(feature ? [feature.line] : []), ...(c && bossNear(room, c) ? [t.ui.lines.bossNear] : [])],
+    lines: [t.ui.sheet.location(areaName(dataOf("scenarios", scenario).area), resolveName(t, { ref: "scenario", id: scenario })), description, ...(c ? [heroLine(t, c)] : []), ...(feature ? [feature.line] : []), ...(c && bossNear(room, c) ? [t.ui.lines.bossNear] : [])],
     options: [
       ...walk,
       ...(feature ? [feature.option] : []),

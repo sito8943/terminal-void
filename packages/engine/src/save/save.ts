@@ -1,7 +1,7 @@
 // Save / load as JSON text. The engine only (de)serializes; the UI decides where to store it.
 // Saves keep the character, the room and the battle log. Loading always lands in the explore phase.
 
-import { START_ROOM } from "../data";
+import type { GameData } from "../game-data";
 import type { GameState } from "../types";
 import { isRoomKey } from "../world";
 import { DND_VERSION, SAVE_VERSION } from "./constants";
@@ -15,7 +15,7 @@ export function serialize(state: GameState): string {
 }
 
 /** Parses a save (v5 to v1, or the Python midterm's game_data.json). Null if invalid. */
-export function deserialize(text: string): GameState | null {
+export function deserialize(game: GameData, text: string): GameState | null {
   let data: unknown;
   try {
     data = JSON.parse(text);
@@ -27,13 +27,13 @@ export function deserialize(text: string): GameState | null {
   const { version } = data;
   const known = isNum(version) && Number.isInteger(version) && version >= 1 && version <= SAVE_VERSION;
   const old = !known || version < DND_VERSION;
-  const loaded = known ? parseCharacter(data.character) : fromPythonSave(data);
+  const loaded = known ? parseCharacter(game, data.character) : fromPythonSave(game, data);
   if (!loaded) return null;
-  const character = known && old ? rescale(loaded) : loaded;
+  const character = known && old ? rescale(game, loaded) : loaded;
   const log = old ? [] : parseLog(data.log);
   // Before v4 there were no rooms; an unknown room (removed from the map) also starts over.
-  const room = isRoomKey(data.room) ? data.room : START_ROOM;
-  const respawn = isRoomKey(data.respawn) ? data.respawn : START_ROOM;
-  const searched = Array.isArray(data.searched) ? [...new Set(data.searched.filter(isRoomKey))] : [];
+  const room = isRoomKey(game, data.room) ? data.room : game.startRoom;
+  const respawn = isRoomKey(game, data.respawn) ? data.respawn : game.startRoom;
+  const searched = Array.isArray(data.searched) ? [...new Set(data.searched.filter((r): r is string => isRoomKey(game, r)))] : [];
   return { character, phase: { kind: "explore" }, room, respawn, searched, log };
 }

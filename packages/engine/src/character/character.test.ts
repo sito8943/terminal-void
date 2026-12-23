@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { applyItem, createCharacter, createEnemy, gainXp, heal, takeDamage, validateName } from ".";
-import { d, flatPotion, seq } from "../test/helpers";
-import { MAX_LEVEL } from "../data";
-import { xpToNextLevel } from "../stats";
+import { takeDamage, validateName } from ".";
+import { RULES, applyItem, createCharacter, createEnemy, d, flatPotion, gainXp, heal, seq, xpToNextLevel } from "../test/helpers";
 import type { Character } from "../types";
 
 const defaultHero = (): Character => createCharacter("Test", "warrior");
@@ -61,7 +59,7 @@ describe("gainXp", () => {
   });
 
   it("stops at the last level", () => {
-    expect(gainXp({ ...defaultHero(), level: MAX_LEVEL }, 1e6)).toMatchObject({ level: MAX_LEVEL, xp: 0 });
+    expect(gainXp({ ...defaultHero(), level: RULES.maxLevel }, 1e6)).toMatchObject({ level: RULES.maxLevel, xp: 0 });
   });
 });
 

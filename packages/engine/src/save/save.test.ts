@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { createCharacter, createWeapon } from "../character";
-import { deserialize, serialize } from ".";
-import { createGame } from "../game";
-import { CLASSES } from "../data";
+import { CLASSES, createCharacter, createGame, createWeapon, deserialize, xpToNextLevel } from "../test/helpers";
+import { serialize } from ".";
 import { msg, ref } from "../messages";
-import { xpToNextLevel } from "../stats";
 
 const POTION_DICE = { count: 2, sides: 4, bonus: 2 };
 

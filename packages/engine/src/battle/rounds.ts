@@ -1,6 +1,6 @@
 // Turn order. The state only ever stops on the hero's turn: ending it plays every enemy's turn until it comes back.
 
-import { SKILL_KEYS } from "../data";
+import type { GameData } from "../game-data";
 import { msg, nameOf } from "../messages";
 import type { Rng } from "../rng";
 import { skillError } from "../skills";
@@ -25,8 +25,8 @@ export function rollInitiative(turn: Turn, surprised: BattleIntro["surprised"], 
   return { ...show(rolled, msg("battle.order", { names: rolls.map((r) => r.name) })), order: rolls.map((r) => r.who) };
 }
 
-const enemyTurns = (turn: Turn, who: readonly Combatant[], rng: Rng): Turn =>
-  who.reduce((t, w) => (w !== "hero" && goesOn(t) ? enemyTurn(t, w, rng) : t), turn);
+const enemyTurns = (game: GameData, turn: Turn, who: readonly Combatant[], rng: Rng): Turn =>
+  who.reduce((t, w) => (w !== "hero" && goesOn(t) ? enemyTurn(game, t, w, rng) : t), turn);
 
 /** The hero's turn starts: everything is available again and the shield goes down. */
 const heroTurn = (turn: Turn): Turn => {
@@ -35,23 +35,23 @@ const heroTurn = (turn: Turn): Turn => {
 };
 
 /** First round: whoever rolled more than the hero acts. */
-export const openRound = (turn: Turn, rng: Rng): Turn => heroTurn(enemyTurns(turn, turn.order.slice(0, turn.order.indexOf("hero")), rng));
+export const openRound = (game: GameData, turn: Turn, rng: Rng): Turn => heroTurn(enemyTurns(game, turn, turn.order.slice(0, turn.order.indexOf("hero")), rng));
 
 /** The enemies after the hero act, then the ones before, already in the next round. */
-export function passTurn(turn: Turn, rng: Rng): Turn {
+export function passTurn(game: GameData, turn: Turn, rng: Rng): Turn {
   const hero = turn.order.indexOf("hero");
-  const later = enemyTurns(withEffects(turn, { aiming: false }), turn.order.slice(hero + 1), rng);
-  return heroTurn(enemyTurns(later, turn.order.slice(0, hero), rng));
+  const later = enemyTurns(game, withEffects(turn, { aiming: false }), turn.order.slice(hero + 1), rng);
+  return heroTurn(enemyTurns(game, later, turn.order.slice(0, hero), rng));
 }
 
 /** There is still something worth choosing this turn. */
-export function canAct({ character: c, enemies, order, budget, effects }: Turn): boolean {
+export function canAct(game: GameData, { character: c, enemies, order, budget, effects }: Turn): boolean {
   if (budget.actions > 0 || budget.attacks > 0) return true;
   const battle: BattlePhase = { kind: "battle", enemies, order, budget, effects };
-  if (budget.bonus && c.hp < maxHp(c.stats, c.level) && c.inventory.some((i) => i.type === "potion")) return true;
-  return SKILL_KEYS.some((k) => skillError(c, battle, k, firstAlive(enemies)) === null);
+  if (budget.bonus && c.hp < maxHp(game, c.stats, c.level) && c.inventory.some((i) => i.type === "potion")) return true;
+  return Object.keys(game.skills).some((k) => skillError(game, c, battle, k, firstAlive(enemies)) === null);
 }
 
 /** After a move: the turn passes by itself when nothing is left to do. */
-export const afterMove = (state: GameState, turn: Turn, rng: Rng): StepResult =>
-  resolve(state, goesOn(turn) && !canAct(turn) ? passTurn(turn, rng) : turn);
+export const afterMove = (game: GameData, state: GameState, turn: Turn, rng: Rng): StepResult =>
+  resolve(game, state, goesOn(turn) && !canAct(game, turn) ? passTurn(game, turn, rng) : turn);

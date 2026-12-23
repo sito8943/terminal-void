@@ -1,25 +1,12 @@
 // Character and enemy helpers. All functions return new objects.
 
-import {
-  CLASSES,
-  ENEMIES,
-  ITEMS,
-  LEGENDARY_WEAPONS,
-  MAX_LEVEL,
-  STARTER_POTIONS,
-  STARTER_WEAPONS,
-  TITLES,
-  WEAPONS,
-  type ClassKey,
-  type EnemyKey,
-  type TitleKey,
-} from "../data";
+import { entryOf, lookup, type GameData } from "../game-data";
 import { line, msg } from "../messages/utils";
 import { NAME_MIN_LENGTH, NAME_PATTERN } from "./constants";
 import { rollDice } from "../dice";
 import type { Rng } from "../rng";
 import { maxHp, maxMp, xpToNextLevel } from "../stats";
-import type { Character, ClassStats, Enemy, EnemyStats, Item, Message, Weapon } from "../types";
+import type { Character, ClassStats, Enemy, Item, Message, Weapon } from "../types";
 
 /** Returns the first validation error for a character name, or null when valid. */
 export function validateName(name: string): Message | null {
@@ -29,36 +16,37 @@ export function validateName(name: string): Message | null {
   return null;
 }
 
-export function createItem(key: keyof typeof ITEMS): Item {
-  const { effect, ...rest } = ITEMS[key];
-  return { ...rest, effect: { hp: { ...effect.hp } } };
+export function createItem(game: GameData, key: string): Item {
+  const { effect, ...rest } = lookup(game, "items", key);
+  const { hp, mp } = effect;
+  return { ...rest, effect: { ...(hp && { hp: { ...hp } }), ...(mp && { mp: { ...mp } }) } };
 }
 
-export function createWeapon(key: keyof typeof WEAPONS): Weapon {
-  const w: Weapon = WEAPONS[key];
+export function createWeapon(game: GameData, key: string): Weapon {
+  const w = lookup(game, "weapons", key);
   return { ...w, damage: { ...w.damage } };
 }
 
 /** New level-1 character with full HP/MP, the class starter weapon and starter potions. */
-export function createCharacter(name: string, classKey: ClassKey): Character {
-  const stats: ClassStats = { ...CLASSES[classKey] };
+export function createCharacter(game: GameData, name: string, classKey: string): Character {
+  const stats: ClassStats = { ...lookup(game, "classes", classKey) };
   return {
     name,
     stats,
-    weapon: createWeapon(STARTER_WEAPONS[classKey]),
+    weapon: createWeapon(game, lookup(game, "starterWeapons", classKey)),
     spareWeapons: [],
-    inventory: Array.from({ length: STARTER_POTIONS }, () => createItem("potion")),
+    inventory: Array.from({ length: game.starterPotions }, () => createItem(game, game.potionItem)),
     level: 1,
-    hp: maxHp(stats, 1),
-    mp: maxMp(stats, 1),
+    hp: maxHp(game, stats, 1),
+    mp: maxMp(game, stats, 1),
     xp: 0,
     gold: 0,
     defeatedEnemies: [],
   };
 }
 
-export function createEnemy(key: EnemyKey): Enemy {
-  const stats: EnemyStats = ENEMIES[key];
+export function createEnemy(game: GameData, key: string): Enemy {
+  const stats = lookup(game, "enemies", key);
   return { ...stats, attack: { ...stats.attack }, saves: { ...stats.saves }, id: key, maxHp: stats.hp };
 }
 
@@ -66,23 +54,23 @@ export function takeDamage<T extends Character | Enemy>(target: T, damage: numbe
   return { ...target, hp: Math.max(target.hp - damage, 0) };
 }
 
-export function heal(c: Character, amount: number): Character {
-  return { ...c, hp: Math.min(c.hp + amount, maxHp(c.stats, c.level)) };
+export function heal(game: GameData, c: Character, amount: number): Character {
+  return { ...c, hp: Math.min(c.hp + amount, maxHp(game, c.stats, c.level)) };
 }
 
-export function restoreMp(c: Character, amount: number): Character {
-  return { ...c, mp: Math.min(c.mp + amount, maxMp(c.stats, c.level)) };
+export function restoreMp(game: GameData, c: Character, amount: number): Character {
+  return { ...c, mp: Math.min(c.mp + amount, maxMp(game, c.stats, c.level)) };
 }
 
 /** Applies an item's effect (potions only), rolling its dice. `hpRoll` is the rolled amount before the max-HP cap. */
-export function applyItem(c: Character, item: Item, rng: Rng): { character: Character; hpRoll: number } {
+export function applyItem(game: GameData, c: Character, item: Item, rng: Rng): { character: Character; hpRoll: number } {
   let character = c;
   let hpRoll = 0;
   if (item.effect.hp) {
     hpRoll = rollDice(rng, item.effect.hp);
-    character = heal(character, hpRoll);
+    character = heal(game, character, hpRoll);
   }
-  if (item.effect.mp) character = restoreMp(character, rollDice(rng, item.effect.mp));
+  if (item.effect.mp) character = restoreMp(game, character, rollDice(rng, item.effect.mp));
   return { character, hpRoll };
 }
 
@@ -90,16 +78,16 @@ export function applyItem(c: Character, item: Item, rng: Rng): { character: Char
  * Adds XP and levels up as many times as needed.
  * Each level adds the extra max HP/MP to the current values, but does not refill them. No XP is kept at the last level.
  */
-export function gainXp(c: Character, amount: number): Character {
+export function gainXp(game: GameData, c: Character, amount: number): Character {
   let { level, xp, hp, mp } = c;
   xp += amount;
-  while (xp >= xpToNextLevel(level)) {
-    xp -= xpToNextLevel(level);
-    hp += maxHp(c.stats, level + 1) - maxHp(c.stats, level);
-    mp += maxMp(c.stats, level + 1) - maxMp(c.stats, level);
+  while (xp >= xpToNextLevel(game, level)) {
+    xp -= xpToNextLevel(game, level);
+    hp += maxHp(game, c.stats, level + 1) - maxHp(game, c.stats, level);
+    mp += maxMp(game, c.stats, level + 1) - maxMp(game, c.stats, level);
     level += 1;
   }
-  return { ...c, level, xp: level >= MAX_LEVEL ? 0 : xp, hp, mp };
+  return { ...c, level, xp: level >= game.rules.maxLevel ? 0 : xp, hp, mp };
 }
 
 export function addDefeated(c: Character, enemyId: string): Character {
@@ -108,13 +96,13 @@ export function addDefeated(c: Character, enemyId: string): Character {
 }
 
 /** Titles the hero has earned. */
-export const titlesOf = (c: Character): TitleKey[] =>
-  (Object.keys(TITLES) as TitleKey[]).filter((key) => c.defeatedEnemies.includes(TITLES[key]));
+export const titlesOf = (game: GameData, c: Character): string[] =>
+  Object.keys(game.titles).filter((key) => c.defeatedEnemies.includes(lookup(game, "titles", key)));
 
 /** Puts the class's legendary weapon in the bag. Null if the hero already has it (or its class has none). */
-export function winLegendary(c: Character): { character: Character; weapon: Weapon } | null {
-  const key = (LEGENDARY_WEAPONS as Record<string, keyof typeof WEAPONS | undefined>)[c.stats.id];
+export function winLegendary(game: GameData, c: Character): { character: Character; weapon: Weapon } | null {
+  const key = entryOf(game.legendaryWeapons, c.stats.id);
   if (!key || [c.weapon, ...c.spareWeapons].some((w) => w.id === key)) return null;
-  const weapon = createWeapon(key);
+  const weapon = createWeapon(game, key);
   return { character: { ...c, spareWeapons: [...c.spareWeapons, weapon] }, weapon };
 }

@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { skillDice, skillsOf } from ".";
 import { NO_EFFECTS } from "../battle";
-import { CLASS_KEYS, SKILL_KEYS, SKILLS, type ClassKey, type EnemyKey, type SkillKey } from "../data";
 import { dice } from "../dice";
-import { step } from "../step";
-import { d, heroOf, inBattle, keysOf, never, seq } from "../test/helpers";
+import { CLASS_KEYS, type ClassKey, type EnemyKey, SKILLS, SKILL_KEYS, type SkillKey, d, heroOf, inBattle, keysOf, never, seq, skillDice, skillsOf, step } from "../test/helpers";
 import type { BattleEffects, BattlePhase, Character, GameState, Skill } from "../types";
 
 const ATTACK = { type: "attack" } as const;

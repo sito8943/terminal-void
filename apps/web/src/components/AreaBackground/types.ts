@@ -1,7 +1,5 @@
-import type { AreaKey } from "@terminal-void/engine";
-
 export interface AreaBackgroundProps {
-  area: AreaKey;
+  area: string;
 }
 
 export interface AreaImage {

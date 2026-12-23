@@ -1,6 +1,6 @@
 // How a step in battle ends: escape, victory, defeat, or the battle goes on.
 
-import { DEFEAT_GOLD_LOSS, ROOMS } from "../data";
+import { lookup, type GameData } from "../game-data";
 import { appendLog } from "../log";
 import { line, msg, namesOf, ref } from "../messages";
 import { maxHp, maxMp } from "../stats";
@@ -10,17 +10,17 @@ import type { Turn } from "./types";
 import { alive } from "./utils";
 
 /** Ends the step: escape, victory, defeat, or the battle goes on. Rewards were already given as each enemy fell (damage.ts). */
-export function resolve(state: GameState, t: Turn): StepResult {
+export function resolve(game: GameData, state: GameState, t: Turn): StepResult {
   const log = appendLog(state.log, ...t.log);
   const beaten = t.enemies.some((e) => e.boss && e.hp <= 0);
   if (t.escaped) {
     // Nobody stays in the boss's room without defeating it: the hero runs back out.
-    const room = alive(t.enemies).some((e) => e.boss) ? (ROOMS[state.room].exits[0] ?? state.room) : state.room;
+    const room = alive(t.enemies).some((e) => e.boss) ? (lookup(game, "rooms", state.room).exits[0] ?? state.room) : state.room;
     const back = room === state.room ? [] : [msg("move.room", { room: ref("room", room) }, "story")];
     return withEnding({ state: { ...state, character: t.character, phase: { kind: "explore" }, room, log }, messages: [...t.messages, ...back] }, beaten);
   }
   if (alive(t.enemies).length === 0) return withEnding(victory(state, t.character, t.enemies, t.messages, log), beaten);
-  if (t.character.hp <= 0) return withEnding(defeat(state, t.character, alive(t.enemies), t.messages, log), beaten);
+  if (t.character.hp <= 0) return withEnding(defeat(game, state, t.character, alive(t.enemies), t.messages, log), beaten);
   return {
     state: { ...state, character: t.character, phase: { kind: "battle", enemies: t.enemies, order: t.order, budget: t.budget, effects: t.effects }, log },
     messages: t.messages,
@@ -49,16 +49,17 @@ export function victory(
   return { state: { ...state, character, phase: { kind: "explore" }, log: appendLog(log, entry) }, messages };
 }
 
-/** `enemies`: the ones still standing. Wake up at the respawn room (last camp, else START_ROOM) with full HP and MP but lose DEFEAT_GOLD_LOSS of the gold, then back to exploring. */
+/** `enemies`: the ones still standing. Wake up at the respawn room (last camp, else the start room) with full HP and MP but lose part of the gold, then back to exploring. */
 export function defeat(
+  game: GameData,
   state: GameState,
   c: Character,
   enemies: Enemy[],
   messages: Message[],
   log: Message[],
 ): StepResult {
-  const lost = Math.floor(c.gold * DEFEAT_GOLD_LOSS);
-  const character = { ...c, hp: maxHp(c.stats, c.level), mp: maxMp(c.stats, c.level), gold: c.gold - lost };
+  const lost = Math.floor(c.gold * game.rules.defeatGoldLoss);
+  const character = { ...c, hp: maxHp(game, c.stats, c.level), mp: maxMp(game, c.stats, c.level), gold: c.gold - lost };
   const names = namesOf(enemies);
   const penalty = lost > 0 ? [msg("battle.goldLost", { gold: lost, total: character.gold }, "bad")] : [];
   return {

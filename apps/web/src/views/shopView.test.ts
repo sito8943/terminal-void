@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createCharacter } from "@terminal-void/engine";
+import { createCharacter } from "../lib/engine";
 import { LOCALES } from "../lang";
 import { shopView } from "./shopView";
 

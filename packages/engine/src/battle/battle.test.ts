@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FULL_BUDGET, NO_EFFECTS } from ".";
 import { dice } from "../dice";
-import { step } from "../step";
-import { d, heroOf, inBattle, keysOf, never, seq, withHero } from "../test/helpers";
+import { d, heroOf, inBattle, keysOf, never, seq, step, withHero } from "../test/helpers";
 import type { BattlePhase, GameState } from "../types";
 
 const ATTACK = { type: "attack" } as const;

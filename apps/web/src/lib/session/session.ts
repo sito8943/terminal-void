@@ -1,5 +1,6 @@
-import { step, validateName, type Action } from "@terminal-void/engine";
+import { validateName, type Action } from "@terminal-void/engine";
 import { BATTLE_ROOT, buildView, matchCommand, type Effect, type Option, type ScreenView } from "../../views";
+import { step } from "../engine";
 import { SCREENS } from "../screens";
 import type { Session, SessionContext, Turn } from "./types";
 import { echo, engineLine, feedbackLine } from "./utils";

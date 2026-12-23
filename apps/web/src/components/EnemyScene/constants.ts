@@ -1,4 +1,4 @@
-import type { EnemyKey } from "@terminal-void/engine";
+import type { EnemyKey } from "@terminal-void/game";
 import ghoul from "../../assets/monsters/ghoul.webp";
 import goblin from "../../assets/monsters/goblin.webp";
 import goblinMinion from "../../assets/monsters/goblin_minion.webp";

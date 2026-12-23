@@ -18,7 +18,8 @@ TS port + continuation of the Python midterm RPG
 
 ## Structure
 
-- `packages/engine`: pure game logic, one folder per domain (`character`, `game`, `explore`, `battle`, `inventory`, `shop`, `save`, `step`, `dice`…); balance in `src/data`; public API via `index.ts` only.
+- `packages/engine`: pure game logic, one folder per domain (`character`, `game`, `explore`, `battle`, `inventory`, `shop`, `save`, `step`, `dice`…); public API via `index.ts` only. It holds no content: a game is plain data (`GameData`) it receives, as the first parameter or through `createEngine(game)`.
+- `games/terminal-void` (`@terminal-void/game`): the content and the numbers of the rules (`constants.ts`, `world.ts`, `rules.ts`), put together as `TERMINAL_VOID` in `game.ts`.
 - `apps/web`: Vite/React UI. `GameProvider`+`useGame`, `SaveManager`, one view builder per screen in `views/`, strings in `lang/` (en, es), tokens in `styles/global.css`.
 - `apps/server`: online server (reuses engine, authoritative). Build last.
 - `ARCHITECTURE_RULES.md` (root) is the full rulebook.
@@ -27,11 +28,11 @@ TS port + continuation of the Python midterm RPG
 
 - Read `ARCHITECTURE_RULES.md` before any code change (adapted from `../../apps/ARCHITECTURE_RULES.md`); document exceptions in commit/PR notes.
 - `packages/engine` is pure: no DOM, no `console`, no `Math.random`, no timers, no fetch, no `Date`.
-- Single entry: `step(state, action, rng) → { state, messages }`. Immutable state. RNG injected (seedable → testable, replayable, server-authoritative later).
+- Single entry: `step(game, state, action, rng) → { state, messages }` (`createEngine(game).step` without `game`). Immutable state. RNG injected (seedable → testable, replayable, server-authoritative later).
 - UI (`apps/web`) only renders state/messages and sends actions. Same action from typed command or tapped button (options = buttons = typed commands).
 - Online server (`apps/server`) reuses the engine and is the authority. Build last.
 - Every engine feature ships with vitest tests (fixed RNG).
-- Engine emits message keys + content ids, no text; web translates (`lang/en`, `lang/es`). Web imports `@terminal-void/engine`, never deep paths.
+- Engine emits message keys + content ids, no text; web translates (`lang/en`, `lang/es`). Web imports `@terminal-void/engine` and `@terminal-void/game`, never deep paths; bound engine functions come from `src/lib/engine`.
 - Validate external data (localStorage, imported saves) via `deserialize` (returns `null` on invalid).
 - New UI motion respects prefers-reduced-motion.
 

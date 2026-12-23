@@ -1,4 +1,4 @@
-import type { Action, ClassKey, Enemy, SkillKey, SpellKey, Tone } from "@terminal-void/engine";
+import type { Action, Enemy, Tone } from "@terminal-void/engine";
 import type { Screen } from "../lib/screens";
 import type { SettingChange } from "../lib/settings";
 
@@ -8,9 +8,9 @@ export type BattleMenu =
   | { kind: "attack" }
   | { kind: "skills" }
   | { kind: "spells" }
-  | { kind: "skill"; skill: SkillKey }
+  | { kind: "skill"; skill: string }
   /** `aimed`: targets already picked, for spells that hit several times. */
-  | { kind: "spell"; spell: SpellKey; aimed?: number[] };
+  | { kind: "spell"; spell: string; aimed?: number[] };
 
 /** What an option does. Buttons, typed numbers and typed commands all resolve to one of these. */
 export type Effect =
@@ -18,7 +18,7 @@ export type Effect =
   /** `then`: screen to go to if the action worked. */
   | { kind: "action"; action: Action; then?: Screen }
   | { kind: "battleMenu"; menu: BattleMenu }
-  | { kind: "create"; classKey: ClassKey }
+  | { kind: "create"; classKey: string }
   | { kind: "continue" }
   | { kind: "newGame" }
   | { kind: "save" }

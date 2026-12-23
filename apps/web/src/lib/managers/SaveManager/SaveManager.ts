@@ -1,4 +1,5 @@
-import { deserialize, serialize, type GameState } from "@terminal-void/engine";
+import { serialize, type GameState } from "@terminal-void/engine";
+import { deserialize } from "../../engine";
 import { CORRUPT_SAVE_KEY, SAVE_KEY } from "./constants";
 import type { LoadResult } from "./types";
 import { safeLocalStorage } from "./utils";

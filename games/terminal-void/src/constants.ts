@@ -1,12 +1,10 @@
-// Game data. The scale is the one of the D&D SRD 5.2.1 (CC-BY-4.0, see README): HP, AC, attack bonuses, damage dice and XP.
-// What the SRD doesn't have, or we changed, says so next to it.
+// Terminal Void's content. The scale is the one of the D&D SRD 5.2.1 (CC-BY-4.0, see README): HP, AC, attack bonuses, damage dice and XP.
+// What the SRD doesn't have, or we changed, says so next to it. The numbers of the rules are in rules.ts.
 
-import type { ClassStats, EnemyStats, Item, Skill, Spell, Weapon } from "../types";
-import type { EventKind } from "./types";
-import { dice } from "../dice/dice";
+import { dice, type CheckData, type CheckKey, type ClassStats, type EnemyStats, type Item, type ShopWeaponData, type Skill, type Spell, type Weapon } from "@terminal-void/engine";
 
 // --- Weapons ---
-// `bonus` (+1, +2, +3) is added to attack and damage rolls, as in D&D magic weapons. The hero's own bonuses are apart (see stats.ts).
+// `bonus` (+1, +2, +3) is added to attack and damage rolls, as in D&D magic weapons. The hero's own bonuses are apart (see the engine's stats.ts).
 
 export const WEAPONS = {
   sword: { id: "sword", damage: dice(1, 8) },
@@ -40,28 +38,6 @@ export const CLASSES = {
   mage: { id: "mage", hitDie: 6, initiative: 2, armor: [[1, 15]], caster: true }, // Wizard with Mage Armor on
 } satisfies Record<string, ClassStats>;
 
-/** Constitution bonus of every hero, added to each level's HP. */
-export const CON_BONUS = 2;
-
-/** [from this level, bonus]: the class's main ability, added to attacks and damage. */
-export const ABILITY_BONUS = [[1, 3], [4, 4], [8, 5]] as const;
-
-/** [from this level, bonus]: added to attacks and spells. */
-export const PROFICIENCY = [[1, 2], [5, 3], [9, 4], [13, 5], [17, 6]] as const;
-
-export const MAX_LEVEL = 20;
-
-/** Total XP to be each level (index 0 = level 1). */
-export const XP_TABLE = [
-  0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000, 64000, 85000, 100000, 120000, 140000, 165000, 195000, 225000, 265000, 305000, 355000,
-] as const;
-
-/** Ours: a hero needs this share of the SRD's XP, because walking alone there are no quests, only fights. */
-export const XP_SHARE = 1 / 3;
-
-/** Ours: MP instead of spell slots. Max MP at each level (index 0 = level 1). */
-export const MP_TABLE = [4, 6, 14, 17, 27, 32, 38, 44, 57, 64, 73, 73, 83, 83, 94, 94, 107, 114, 123, 133] as const;
-
 export type ClassKey = keyof typeof CLASSES;
 
 export const CLASS_KEYS = Object.keys(CLASSES) as ClassKey[];
@@ -74,6 +50,9 @@ export const STARTER_WEAPONS: Record<ClassKey, WeaponKey> = {
 };
 
 export const STARTER_POTIONS = 2;
+
+/** What new heroes carry and chests hold. */
+export const POTION_ITEM = "potion" satisfies string;
 
 /** What each class wins from a boss. */
 export const LEGENDARY_WEAPONS: Record<ClassKey, WeaponKey> = {
@@ -104,15 +83,6 @@ export type SpellKey = keyof typeof SPELLS;
 
 export const SPELL_KEYS = Object.keys(SPELLS) as SpellKey[];
 
-/** Shield: extra AC until the start of the hero's next turn, against the blow that triggered it too. */
-export const SHIELD_AC = 5;
-
-/** Levels at which a cantrip rolls one more die. */
-export const CANTRIP_LEVELS = [5, 11, 17] as const;
-
-/** A spell's save: d20 + the enemy's bonus against this + the hero's proficiency and ability bonuses. */
-export const SPELL_DC_BASE = 8;
-
 // --- Skills ---
 // Fighter, Ranger and Rogue features of the SRD. Ours: uses come back after each battle (not each rest), the hunter marks
 // without spending spell slots, and the rogue hides as a bonus action from level 1 (level 2 in the SRD).
@@ -136,21 +106,6 @@ export const SKILLS = {
 export type SkillKey = keyof typeof SKILLS;
 
 export const SKILL_KEYS = Object.keys(SKILLS) as SkillKey[];
-
-/** Extra Attack, which two classes have under different ids: attacks in one attack action. */
-export const EXTRA_ATTACKS = 2;
-
-/** Improved Critical: lowest d20 that is a critical hit. */
-export const IMPROVED_CRIT = 19;
-
-/** Sneak Attack: one more die every this many levels. */
-export const SNEAK_LEVELS_PER_DIE = 2;
-
-/** Uncanny Dodge: share of the damage the hero takes. */
-export const DODGE_DAMAGE = 0.5;
-
-/** Reliable Talent: a lower d20 counts as this in the checks the rogue is best at. */
-export const RELIABLE_ROLL = 10;
 
 // --- Items ---
 
@@ -187,8 +142,7 @@ export const ENEMY_KEYS = Object.keys(ENEMIES) as EnemyKey[];
 
 // --- Boss ---
 
-/** Raise Dead: once, at this share of its HP or less, the boss spends its turn calling these. */
-export const BOSS_SUMMON_BELOW = 0.5;
+/** Raise Dead: the dead the boss calls. */
 export const BOSS_SUMMONS: readonly EnemyKey[] = ["skeleton", "skeleton", "skeleton", "skeleton"];
 
 /** Titles on the character sheet, each for defeating one enemy. */
@@ -199,9 +153,9 @@ export type TitleKey = keyof typeof TITLES;
 // --- Shop ---
 // The shop only offers the weapons each class is trained with, as in D&D, and none cheaper than the best one the player owns.
 
-export const SHOP_ITEMS: Partial<Record<ItemKey, number>> = { potion: 15, greater_potion: 40 };
+export const SHOP_ITEMS = { potion: 15, greater_potion: 40 } satisfies Partial<Record<ItemKey, number>>;
 
-export const SHOP_WEAPONS: Partial<Record<WeaponKey, { price: number; class: ClassKey }>> = {
+export const SHOP_WEAPONS = {
   sword: { price: 40, class: "warrior" },
   axe: { price: 80, class: "warrior" },
   war_hammer: { price: 150, class: "warrior" },
@@ -211,36 +165,10 @@ export const SHOP_WEAPONS: Partial<Record<WeaponKey, { price: number; class: Cla
   shadow_blade: { price: 150, class: "rogue" },
   ember_staff: { price: 80, class: "mage" },
   void_staff: { price: 150, class: "mage" },
-};
-
-/** The shop buys weapons back for this share of their price (rounded down), the D&D rule. */
-export const SELL_SHARE = 0.5;
+} satisfies Partial<Record<WeaponKey, ShopWeaponData & { class: ClassKey }>>;
 
 /** What starter weapons the shop never offers are worth when selling them: the same as the sword. */
-export const STARTER_WEAPON_VALUES: Partial<Record<WeaponKey, number>> = { bow: 40, dagger: 40, staff: 40 };
-
-// --- Dice 🎲 (roadmap step 1) ---
-
-/** Explore: one d20, each event covers rolls up to its max (inclusive). Keeps ~65% fights like the Python game. */
-export const EXPLORE_TABLE: ReadonlyArray<readonly [EventKind, number]> = [
-  ["surprise", 1], // 5%: ambush, the enemy strikes before initiative
-  ["battle", 13], // 60%
-  ["nothing", 18], // 25%
-  ["treasure", 20], // 10%
-];
-
-/** Treasure gold: 3d6+2 → 5–20, same range as the Python game but centered. */
-export const TREASURE_DICE = dice(3, 6, 2);
-
-/**
- * Attack: d20 + bonus hits at the target's AC or more. 1 always misses; 20 always hits and is critical (damage dice rolled
- * twice). Some weapons and skills crit earlier.
- */
-export const FUMBLE_ROLL = 1;
-export const CRIT_ROLL = 20;
-
-/** Flee: d20 at this or more escapes (50%, same as the Python game). */
-export const FLEE_TARGET = 11;
+export const STARTER_WEAPON_VALUES = { bow: 40, dagger: 40, staff: 40 } satisfies Partial<Record<WeaponKey, number>>;
 
 // --- Skill checks (roadmap step 5.6) ---
 
@@ -250,48 +178,4 @@ export const CHECKS = {
   spot: { expert: "hunter", target: 13 }, // notice an ambush in time
   force: { expert: "warrior", target: 13 }, // open a locked chest
   decipher: { expert: "mage", target: 13 }, // read an old inscription
-} satisfies Record<string, { expert: ClassKey; target: number }>;
-
-export type CheckKey = keyof typeof CHECKS;
-
-export const CHECK_EXPERT_BONUS = 6;
-export const CHECK_BONUS = 1;
-
-/** Everyone gets +1 each time they gain this many levels. */
-export const CHECK_LEVELS_PER_BONUS = 3;
-
-/** Forced chest: d20 at this or more holds a potion, otherwise gold. */
-export const CHEST_POTION_ROLL = 11;
-export const CHEST_GOLD_DICE = dice(5, 6, 10); // 15–40
-
-/** Each failed try to force a chest costs this die, once every two levels (see halfLevel). */
-export const CHEST_HURT_SIDES = 4;
-
-/** Inscription, casters: this die once every two levels. */
-export const INSCRIPTION_MANA_SIDES = 8;
-
-/** Inscription, everyone else: this share of the XP to the next level. */
-export const INSCRIPTION_XP_SHARE = 1 / 3;
-
-// --- Defeat ---
-
-/** Share of the gold lost when defeated (rounded down). The hero still wakes up fully healed. */
-export const DEFEAT_GOLD_LOSS = 0.5;
-
-// --- Rest (roadmap step 2) ---
-
-/**
- * Watch roll d20 each rest turn: ambushed at or below REST_AMBUSH_BASE + turns already rested,
- * capped at REST_AMBUSH_CAP. 1st turn 1–3 (15%), 2nd 1–4 (20%) … up to 1–10 (50%).
- */
-export const REST_AMBUSH_BASE = 3;
-export const REST_AMBUSH_CAP = 10;
-
-/** Natural 20 on the watch roll: perfect sleep, full HP. */
-export const REST_PERFECT_ROLL = 20;
-
-/**
- * A calm rest heals like spending half of the hero's hit dice (hit die + CON_BONUS, once every two levels), and casters
- * recover this die of MP as many times.
- */
-export const REST_MANA_SIDES = 8;
+} satisfies Record<CheckKey, CheckData & { expert: ClassKey }>;

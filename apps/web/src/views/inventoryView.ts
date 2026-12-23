@@ -1,5 +1,6 @@
-import { maxHp, type Character } from "@terminal-void/engine";
+import type { Character } from "@terminal-void/engine";
 import type { Locale } from "../lang";
+import { maxHp } from "../lib/engine";
 import { backOption, compareWeapon, itemLabel, weaponLabel } from "./utils";
 import type { Option, ScreenView } from "./types";
 

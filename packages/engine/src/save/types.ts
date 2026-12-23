@@ -1,4 +1,3 @@
-import type { RoomKey } from "../data";
 import type { Character, Message } from "../types";
 
 export type Obj = Record<string, unknown>;
@@ -6,9 +5,9 @@ export type Obj = Record<string, unknown>;
 export interface SaveFile {
   version: 5;
   character: Character;
-  room: RoomKey;
-  respawn: RoomKey;
+  room: string;
+  respawn: string;
   /** Missing in saves made before chests and inscriptions. */
-  searched?: RoomKey[];
+  searched?: string[];
   log: Message[];
 }

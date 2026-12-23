@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AREA_KEYS, AREAS, ENEMY_KEYS, MAX_LEVEL, ROOM_KEYS, ROOMS, SCENARIO_KEYS, SCENARIOS, START_ROOM } from ".";
+import { AREA_KEYS, AREAS, ENEMY_KEYS, ROOM_KEYS, ROOMS, RULES, SCENARIO_KEYS, SCENARIOS, START_ROOM } from ".";
 
 describe("world map", () => {
   it("exits lead to real rooms, never to the same room, and always both ways", () => {
@@ -27,8 +27,8 @@ describe("world map", () => {
     for (const area of AREA_KEYS) {
       const { groups, levels } = AREAS[area];
       expect(levels[0], area).toBeLessThan(levels[1]);
-      for (let level = 1; level <= MAX_LEVEL; level++) {
-        expect(groups.some((g) => level >= (g.minLevel ?? 1) && level <= (g.maxLevel ?? MAX_LEVEL)), `${area} ${level}`).toBe(true);
+      for (let level = 1; level <= RULES.maxLevel; level++) {
+        expect(groups.some((g) => level >= (g.minLevel ?? 1) && level <= (g.maxLevel ?? RULES.maxLevel)), `${area} ${level}`).toBe(true);
       }
     }
     const bosses = ROOM_KEYS.flatMap((r) => ROOMS[r].boss ?? []);

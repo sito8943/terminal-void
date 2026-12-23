@@ -7,6 +7,7 @@ Exceptions must be documented in the commit/PR notes.
 Two layers, two rule sets:
 
 - `packages/engine` — pure domain logic (sections 1–3).
+- `games/*` — one package per game: its content as plain data (sections 2–3).
 - `apps/web` (and later `apps/server`) — UI / I/O shell (sections 4–9).
 
 ---
@@ -14,7 +15,9 @@ Two layers, two rule sets:
 ## 1) Engine purity (non-negotiable)
 
 - No DOM, no `console`, no `Math.random`, no timers, no `fetch`, no `Date`.
-- Single entry: `step(state, action, rng) → { state, messages }`. State is immutable, plain JSON data.
+- Single entry: `step(game, state, action, rng) → { state, messages }`. State is immutable, plain JSON data.
+- The engine holds no game content. A game is a plain-data object (`GameData`); functions that need it take it as their first
+  parameter. No global or hidden "current game". `createEngine(game)` returns the public functions with the game already given.
 - RNG is always injected. Every feature ships with vitest tests using a fixed RNG.
 - **Exception to "manager classes"**: the engine uses pure functions, not classes. Domain operations are
   functions that take data and return new data. Classes with internal state would break replay and
@@ -24,7 +27,9 @@ Two layers, two rule sets:
 
 - Typed models for every domain entity, centralized in `packages/engine/src/types.ts`
   (or a domain's own `types.ts`). No ad-hoc object shapes in UI code — import engine types.
-- Game balance/content lives in `packages/engine/src/data/` (constants only).
+- Game balance/content lives in the game's package (`games/terminal-void/src`, constants only), never in the engine.
+- Ids are plain `string` in the engine; the game package derives the literal types (`SpellKey`…). Read a table row with
+  `lookup(game, table, id)` (throws for an unknown id); check data from outside with `entryOf` first.
 - Validate all external data (localStorage, imported saves, server messages) before use.
   Saves go through `deserialize`; it returns `null` on invalid input.
 
@@ -35,7 +40,8 @@ One folder per domain once it grows past a single small file:
 ```txt
 packages/engine/src/
   types.ts           # shared models
-  data/              # balance & content constants
+  game-data/         # GameData type, lookup, bindGame
+  engine.ts          # createEngine
   rng.ts  stats.ts   # shared utils
   battle/            # one folder per domain
     battle.ts        # logic
@@ -49,7 +55,17 @@ packages/engine/src/
 ```
 
 - Do not declare reusable types/constants/helpers inside logic files; move them to siblings.
-- Public API only through `index.ts`. The web imports from `@terminal-void/engine`, never deep paths.
+- Public API only through `index.ts`. The web imports from `@terminal-void/engine` and `@terminal-void/game`, never deep paths.
+
+```txt
+games/terminal-void/src/
+  constants.ts       # weapons, classes, spells, skills, items, enemies, shop, checks
+  world.ts           # areas, scenarios, rooms
+  rules.ts           # the numbers of the rules
+  types.ts           # engine shapes with this game's ids
+  game.ts            # TERMINAL_VOID: GameData
+  index.ts           # package public API
+```
 
 ---
 
@@ -84,6 +100,7 @@ apps/web/src/
   layouts/      # TerminalLayout (history + panel + prompt)
   hooks/        # reusable hooks
   lib/
+    engine/     # the engine bound to the game this app plays
     managers/   # SaveManager…
     pwa/        # turns on offline play (the service worker itself is in apps/web/pwa)
     session/    # typed text or tapped option → next state (shared by the web and the terminal version)

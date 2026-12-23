@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sellPrice, shopOffers } from ".";
-import { createCharacter, createWeapon } from "../character";
-import { step } from "../step";
-import { never, withHero } from "../test/helpers";
+import { createCharacter, createWeapon, never, sellPrice, shopOffers, step, withHero } from "../test/helpers";
 import type { Character } from "../types";
 
 describe("shop", () => {

@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { CLASSES } from "./data";
-import { heroOf } from "./test/helpers";
-import { armorClass, attackBonus, damageBonus, halfLevel, maxHp, maxMp, spellDc, xpToNextLevel } from "./stats";
+import { CLASSES, attackBonus, damageBonus, heroOf, maxHp, maxMp, spellDc, xpToNextLevel } from "./test/helpers";
+import { armorClass, halfLevel } from "./stats";
 
 describe("stats", () => {
   it("HP: the whole hit die at level 1, then its average, +2 each level", () => {

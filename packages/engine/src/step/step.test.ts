@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { step, type Action } from ".";
-import { ROOMS, START_ROOM } from "../data";
-import { createGame } from "../game";
+import { type Action } from ".";
 import { createRng } from "../rng";
-import { deepFreeze } from "../test/helpers";
+import { lookup } from "../game-data";
+import { START_ROOM, TERMINAL_VOID, createGame, deepFreeze, step } from "../test/helpers";
 
 describe("engine properties", () => {
   const play = (seed: number) => {
@@ -11,7 +10,7 @@ describe("engine properties", () => {
     let state = step(createGame(), { type: "newGame", name: "Sito", classKey: "warrior" }, rng).state;
     const all: string[] = [];
     for (let i = 0; i < 200; i++) {
-      const exits = ROOMS[state.room].exits;
+      const { exits } = lookup(TERMINAL_VOID, "rooms", state.room);
       const action: Action =
         state.phase.kind === "battle"
           ? { type: state.phase.budget.actions > 0 ? "attack" : "endTurn" }
