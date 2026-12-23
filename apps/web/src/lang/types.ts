@@ -191,6 +191,8 @@ export interface UiTexts {
     campTurns: (turns: number) => string;
     ambushRisk: (percent: number) => string;
     classOption: (name: string, hp: number, ac: number, weapon: string) => string;
+    /** Under a shop item: how many of it are in the bag. */
+    owned: (count: number) => string;
     shopOption: (name: string, detail: string, price: number) => string;
     sellOption: (weapon: string, price: number) => string;
     equipped: (weapon: string) => string;
