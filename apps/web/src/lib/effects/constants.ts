@@ -38,10 +38,15 @@ export const ELEMENT_COLORS: Record<Element, string> = {
 export const MAX_SOUNDS = 3;
 export const SOUND_GAP_MS = 110;
 
+/** When there are too many sounds, these are left out first. */
+export const MINOR_SOUNDS: ReadonlySet<SoundKey> = new Set<SoundKey>(["step", "alert", "fight", "turn"]);
+
 const note = (frequency: number, durationMs: number, gain: number, waveform: OscillatorType, delayMs = 0, releaseMs = 60): ToneDefinition => ({
   frequency, durationMs, gain, waveform, delayMs, releaseMs,
 });
 const sound = (...tones: ToneDefinition[]) => ({ type: "tone" as const, channelId: "sfx", tones });
+/** Typing and menus play all the time: very quiet, and with their own volume. */
+const uiSound = (...tones: ToneDefinition[]) => ({ type: "tone" as const, channelId: "ui", tones });
 
 /** Every sound is made of notes: no audio files to download. */
 export const SOUNDS: SoundEventMap<SoundKey> = {
@@ -63,4 +68,19 @@ export const SOUNDS: SoundEventMap<SoundKey> = {
   cold: sound(note(1568, 50, 0.04, "sine"), note(1976, 60, 0.04, "triangle", 60), note(2637, 160, 0.03, "sine", 130, 240)),
   force: sound(note(523, 40, 0.06, "triangle"), note(1047, 90, 0.05, "triangle", 45, 140)),
   dark: sound(note(123, 120, 0.12, "triangle"), note(116, 220, 0.12, "sawtooth", 60, 240)),
+  step: sound(note(180, 18, 0.09, "triangle", 0, 40), note(150, 18, 0.09, "triangle", 190, 40)),
+  alert: sound(note(622, 50, 0.05, "square"), note(932, 130, 0.05, "square", 90, 120)),
+  fight: sound(note(147, 80, 0.09, "sawtooth"), note(196, 80, 0.09, "sawtooth", 110), note(294, 200, 0.09, "sawtooth", 220, 160)),
+  turn: sound(note(587, 40, 0.035, "sine"), note(880, 90, 0.035, "sine", 70, 140)),
+  flee: sound(
+    note(200, 12, 0.09, "triangle", 0, 30), note(170, 12, 0.09, "triangle", 90, 30), note(210, 12, 0.07, "triangle", 170, 30),
+    note(180, 12, 0.055, "triangle", 245, 30), note(220, 12, 0.04, "triangle", 315, 30), note(190, 12, 0.025, "triangle", 380, 30),
+  ),
+  fleeFailed: sound(note(205, 12, 0.09, "triangle", 0, 30), note(172, 12, 0.09, "triangle", 90, 30), note(92, 120, 0.11, "sawtooth", 180, 100)),
+  coins: sound(note(2093, 25, 0.03, "square"), note(2637, 30, 0.03, "square", 70), note(3136, 90, 0.025, "triangle", 140, 160)),
+  equip: sound(note(1245, 15, 0.04, "square"), note(830, 25, 0.05, "triangle", 50), note(1661, 100, 0.03, "sine", 90, 200)),
+  save: sound(note(300, 18, 0.045, "square"), note(450, 18, 0.045, "square", 60), note(301, 18, 0.045, "square", 120), note(600, 80, 0.045, "square", 180, 80)),
+  type: uiSound(note(1700, 3, 0.008, "square", 0, 10)),
+  move: uiSound(note(520, 6, 0.018, "square", 0, 15)),
+  select: uiSound(note(660, 12, 0.03, "square", 0, 30)),
 };

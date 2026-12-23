@@ -1,10 +1,10 @@
 import { useMemo, useRef } from "react";
 import { areaOf } from "@terminal-void/engine";
 import { AreaBackground, CommandPrompt, EnemyScene, HistoryLog, ScreenPanel, UpdateDialog, type HistoryLogLine } from "../../components";
-import { useAppUpdate, useAutoScroll, lastTypedId, useLineEffects, useOptionCursor, useScreenSeq, useSettled, useTypewriter } from "../../hooks";
+import { useAppUpdate, useAutoScroll, lastTypedId, useLineEffects, useOptionCursor, useScreenSeq, useSettled, useTypewriter, useTypingSound } from "../../hooks";
 import { haveArrived } from "../../lib/effects";
 import { parseMarked, renderLine } from "../../lib/utils";
-import { useGame, useLocale, useSettings } from "../../providers";
+import { useGame, useLocale, useSettings, useSound } from "../../providers";
 import type { Option } from "../../views";
 import { canInterrupt, hasFinePointer } from "./utils";
 
@@ -21,6 +21,7 @@ export function TerminalLayout() {
   const { game, view, history, save, choose, submit } = useGame();
   const { t } = useLocale();
   const { settings } = useSettings();
+  const { playSound } = useSound();
   const update = useAppUpdate();
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -45,6 +46,7 @@ export function TerminalLayout() {
     [typewriter.done, screenSeq], // screenSeq already tracks the content of view.lines
   );
   const panelTyper = useTypewriter(panelLines);
+  useTypingSound(typewriter.done ? panelTyper : typewriter);
   const allDone = typewriter.done && panelTyper.done;
   const skipAll = () => {
     typewriter.skip();
@@ -69,22 +71,32 @@ export function TerminalLayout() {
   });
 
   const chooseAndRefocus = (option: Option) => {
+    playSound("select");
     choose(option);
     inputRef.current?.focus();
+  };
+
+  const run = (text: string) => {
+    if (text.trim()) playSound("select");
+    submit(text);
   };
 
   const onSubmit = (text: string) => {
     if (!allDone) {
       skipAll();
-      if (text.trim()) submit(text); // fast players never wait
+      if (text.trim()) run(text); // fast players never wait
       return;
     }
     const highlighted = view.options[cursor.index];
     if (!text.trim() && !view.prompt && highlighted) chooseAndRefocus(highlighted);
-    else submit(text);
+    else run(text);
   };
 
-  const onArrow = (delta: -1 | 1) => (allDone ? cursor.move(delta) : skipAll());
+  const onArrow = (delta: -1 | 1) => {
+    if (!allDone) return skipAll();
+    playSound("move");
+    cursor.move(delta);
+  };
 
   // Clicking anywhere keeps the keyboard working (focus back to the prompt), unless text is being selected.
   // Mouse only: on touch screens it would keep popping up the on-screen keyboard.

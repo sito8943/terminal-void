@@ -5,3 +5,4 @@ export * from "./useOptionCursor";
 export * from "./useScreenSeq";
 export * from "./useSettled";
 export * from "./useTypewriter";
+export * from "./useTypingSound";

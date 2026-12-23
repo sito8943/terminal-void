@@ -1,6 +1,6 @@
 import type { Message, Name, Ref } from "@terminal-void/engine";
 import type { HistoryEntry } from "../session";
-import { ARRIVAL_KEYS, MAX_SOUNDS, SPELL_ELEMENTS } from "./constants";
+import { ARRIVAL_KEYS, MAX_SOUNDS, MINOR_SOUNDS, SPELL_ELEMENTS } from "./constants";
 import type { Element, GameEffect, SoundKey } from "./types";
 
 const isEnemy = (name: Name): name is Ref => typeof name !== "string" && name.ref === "enemy";
@@ -65,6 +65,29 @@ export function effectOf(message: Message, cast: Element = "force"): GameEffect 
     case "battle.defeat.1":
     case "battle.defeat.group":
       return { sound: "defeat", scene: { kind: "powerOff" } };
+    case "explore.roll":
+    case "move.room":
+      return { sound: "step" };
+    case "explore.battle.appears":
+    case "explore.battle.group":
+    case "explore.surprise.appears":
+    case "explore.surprise.group":
+    case "rest.ambush.appears":
+    case "rest.ambush.group":
+      return { sound: "alert" };
+    case "battle.order":
+      return { sound: "fight" };
+    case "battle.turn":
+      return { sound: "turn" };
+    case "battle.flee.1":
+      return { sound: "flee" };
+    case "battle.fleeFailed":
+      return { sound: "fleeFailed" };
+    case "shop.bought":
+    case "shop.sold":
+      return { sound: "coins" };
+    case "inventory.equipped":
+      return { sound: "equip" };
     default:
       return null;
   }
@@ -74,6 +97,7 @@ export function effectOf(message: Message, cast: Element = "force"): GameEffect 
 export function readEffects(entries: readonly HistoryEntry[], cast?: Element): { effects: GameEffect[]; cast?: Element } {
   const effects: GameEffect[] = [];
   for (const entry of entries) {
+    if (entry.type === "feedback" && entry.key === "saved") effects.push({ sound: "save" });
     if (entry.type !== "engine") continue;
     if (entry.message.key === "battle.spell.cast") cast = elementOf(entry.message.params.spell) ?? cast;
     const effect = effectOf(entry.message, cast);
@@ -88,9 +112,13 @@ export function haveArrived(history: readonly (HistoryEntry & { id: number })[],
   return arrival !== undefined && arrival.id <= typedId;
 }
 
-/** The last different sounds, in order. */
-export const soundsToPlay = (effects: readonly GameEffect[]): SoundKey[] =>
-  [...new Set(effects.map((e) => e.sound).reverse())].slice(0, MAX_SOUNDS).reverse();
+/** The last different sounds, in order. If they don't all fit, the minor ones go first. */
+export function soundsToPlay(effects: readonly GameEffect[]): SoundKey[] {
+  const latest = [...new Set(effects.map((e) => e.sound).reverse())];
+  const major = latest.filter((s) => !MINOR_SOUNDS.has(s)).slice(0, MAX_SOUNDS);
+  const minor = latest.filter((s) => MINOR_SOUNDS.has(s)).slice(0, MAX_SOUNDS - major.length);
+  return latest.filter((s) => major.includes(s) || minor.includes(s)).reverse();
+}
 
 /** Finds an enemy's picture on the page: "goblin-2", or "orc-0" when there is only one. */
 export const enemyTag = ({ id, number = 0 }: { id: string; number?: number }): string => `${id}-${number}`;

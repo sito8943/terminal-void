@@ -55,6 +55,15 @@ Each one plays when its line appears on the screen. Only on the web: the termina
 | Level up, treasure | Short fanfare | Golden glow |
 | The Wight appears | Deep bell | The screen goes dark, then the Wight |
 | Defeat | Power-off sound | The screen closes like an old monitor, and comes back where you wake up |
+| Walking | Two steps | |
+| Enemies appear | Short alert | |
+| A fight starts | Three low notes | |
+| Your turn | Soft ping | |
+| Fleeing | Quick steps that fade away, or steps and a thud if it fails | |
+| Buying or selling | Coins | |
+| Equipping a weapon | Metal click | |
+| Saving | Small disk sound | |
+| Text typing, menus and arrows | Very quiet clicks | |
 
 - The sounds are made from notes, without audio files, so they add almost no weight and work without internet.
 - "Sound: on / off" is in the main menu, and the browser remembers it.
@@ -301,7 +310,8 @@ For whoever changes the code. Numbers live in `packages/engine/src/data/`.
   device. A new version downloads in the background. `UpdateDialog` offers it outside fights (`canInterrupt`),
   saves the game and reloads; after "Later" it takes over when every window is closed. The logic is in `lib/pwa/createAppUpdates.ts`. It is off in `pnpm dev`.
 - Sounds and effects: `lib/effects` maps message keys to a sound and a scene (`effectOf`); a new message without an entry plays nothing.
-  `useLineEffects` plays them when the line is typed; several lines at once play at most 3 sounds and one shake. `stage.ts` moves the page,
+  `useLineEffects` plays them when the line is typed; several lines at once play at most 3 sounds (`MINOR_SOUNDS` are left out first) and one shake.
+  Typing (`useTypingSound`) and menu clicks use the `ui` channel, apart from `sfx`, so step 7 can give them their own volume. `stage.ts` moves the page,
   `shatter.ts` breaks a picture. Enemies are found by `data-enemy`. Browsers only allow sound after the first tap or key.
 - `sito-sound-provider` must be 0.4.0 or later: older ones ship TypeScript source that fails our stricter type check.
 - The build uses relative paths, so it can be served from any address or folder. It needs HTTPS (or localhost) to be installed.

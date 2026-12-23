@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Message, MessageKey, MessageParams, Ref } from "@terminal-void/engine";
-import { engineLine } from "../session";
+import { engineLine, feedbackLine } from "../session";
+import type { SoundKey } from "./types";
 import { effectOf, enemyTag, haveArrived, readEffects, soundsToPlay } from "./utils";
 
 const goblin: Ref = { ref: "enemy", id: "goblin", number: 2 };
@@ -21,7 +22,7 @@ describe("effectOf", () => {
   });
 
   it("nothing for plain text", () => {
-    expect(effectOf(line("move.room", {}))).toBeNull();
+    expect(effectOf(line("explore.nothing.2", {}))).toBeNull();
   });
 });
 
@@ -31,6 +32,10 @@ describe("readEffects", () => {
     const burst = engineLine(line("battle.spell.burst", { target: goblin, damage: 20 }));
     expect(readEffects([cast, burst]).effects[0]?.sound).toBe("fire");
     expect(readEffects([burst], readEffects([cast]).cast).effects[0]?.sound).toBe("fire");
+  });
+
+  it("saving the game has a sound", () => {
+    expect(readEffects([feedbackLine("saved", {}, "good")]).effects).toEqual([{ sound: "save" }]);
   });
 
   it("ignores what the player types", () => {
@@ -48,6 +53,12 @@ it("enemies arrive with their own line", () => {
 it("soundsToPlay keeps the last three, once each", () => {
   const effects = (["hit", "miss", "hurt", "miss", "fall", "levelUp"] as const).map((sound) => ({ sound }));
   expect(soundsToPlay(effects)).toEqual(["miss", "fall", "levelUp"]);
+});
+
+it("soundsToPlay leaves out the minor sounds first, and keeps the order", () => {
+  const play = (...sounds: SoundKey[]) => soundsToPlay(sounds.map((sound) => ({ sound })));
+  expect(play("hit", "hurt", "miss", "turn")).toEqual(["hit", "hurt", "miss"]);
+  expect(play("alert", "fight", "hurt", "turn")).toEqual(["fight", "hurt", "turn"]);
 });
 
 it("enemyTag tells apart the enemies of a group", () => {
