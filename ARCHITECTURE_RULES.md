@@ -85,6 +85,7 @@ apps/web/src/
   hooks/        # reusable hooks
   lib/
     managers/   # SaveManager…
+    pwa/        # turns on offline play (the service worker itself is in apps/web/pwa)
     session/    # typed text or tapped option → next state (shared by the web and the terminal version)
     utils/
     screens.ts  # screen ids (see 9)

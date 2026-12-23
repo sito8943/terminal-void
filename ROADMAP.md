@@ -30,10 +30,33 @@ Last update: 2026-12-23.
 | 5.12 | XP and gold for each enemy as it falls | ✅ Done |
 | 6.1 | A pixel art background for each area | ✅ Done |
 | **6.2** | **Pixel art for the monsters** | ⏭️ **Next** |
-| 7 | Settings screen: language, text speed, which dice to show, sound | Later |
+| 6.3 | Installable web app (PWA) that works without internet | ✅ Done |
+| 6.4 | Sounds, with `sito-sound-provider` | Next, after 6.2 |
+| 6.5 | Screen effects: shake, flash, miss | Next, with 6.4 |
+| 7 | Settings screen: language, text speed, which dice to show, volume and effects | Later |
 | 8 | Remove classes: pick a skill on each level up | Later |
 | 9 | Online: meet other players in the same place | Later |
-| 10 | Android app | Later |
+| 10 | Android app (the PWA from 6.3 can already be installed) | Later |
+
+## Sounds and screen effects (steps 6.4 and 6.5)
+
+A first idea, to agree on before building. The game has no sound yet.
+
+| When | Sound | On screen |
+|---|---|---|
+| You hit an enemy | Short, dry hit | The enemy's picture flashes |
+| Critical hit | Lower, stronger hit | Flash and a small shake |
+| Someone misses | Soft swish | The picture steps aside |
+| You get hurt | Low buzz | The screen shakes, more with more damage |
+| Healing | Rising notes | Green glow |
+| Spell | One sound per kind: fire, ice, force... | Flash in its color |
+| An enemy falls | Falling notes | The picture fades out in pixels |
+| Level up, treasure | Short fanfare | Golden glow |
+| The Wight appears | Deep bell | The screen goes dark, then the Wight |
+| Defeat | Power-off sound | The screen closes like an old monitor |
+
+- `sito-sound-provider` makes sounds from notes, without audio files, so they add almost no weight and work without internet.
+- Sound can be turned off. With "reduce motion" on, there is no shake and no flash.
 
 ## The game today
 
@@ -269,11 +292,17 @@ For whoever changes the code. Numbers live in `packages/engine/src/data/`.
   It respects prefers-reduced-motion.
 - Dice details have 9 categories that can be hidden (`SettingsProvider`); the screen to change them is step 7.
 
+- PWA: `pwa/build.mjs` runs after `vite build` and writes `sw.js` from `pwa/sw.js`, with every file of the build to keep on the
+  device. A new version downloads in the background and takes over when every window is closed. It is off in `pnpm dev`.
+- The build uses relative paths, so it can be served from any address or folder. It needs HTTPS (or localhost) to be installed.
+
 **Notes for later steps**
 
+- Steps 6.4 and 6.5: the engine already says what happened in its messages (`battle.*` keys), so one map from message key to sound and
+  effect is enough. Play each one when its line is typed, not when the action runs. Browsers only allow sound after the first tap or key.
 - Step 7: language, text speed (`CHAR_DELAY_MS`) and dice visibility (`setDiceVisible`) are ready; only the screen is missing.
-  For sound, look at `sito-sound-provider` first.
-- Step 10: PWA or WebView, like the midterm APK.
+  `sito-sound-provider` already keeps the volume and mute of each channel.
+- Step 10: WebView, like the midterm APK, only if the PWA is not enough.
 
 **Not ported from Python:** monsters from the D&D API (the engine can't use the network) and the "Exit" option on the web (the terminal version has it: `EXIT_COMMANDS`).
 

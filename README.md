@@ -36,6 +36,12 @@ pnpm play --file other.json          # keep another game somewhere else
 
 The same seed and the same commands always give the same game.
 
+### Install it and play without internet
+
+`pnpm build` leaves an installable web app in `apps/web/dist`, ready for any static hosting with HTTPS. Open it once with internet and the
+whole game (under 1 MB) stays on the device. To install it: "Install app" in Chrome on Android, or Share → "Add to Home Screen" in Safari on iPhone.
+The game is saved on each device.
+
 ## What comes from D&D
 
 Only material from the SRD 5.2.1 is used (see Credits). Its rules are also the reference when we balance the game.
