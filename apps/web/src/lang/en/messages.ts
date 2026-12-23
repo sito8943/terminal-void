@@ -65,7 +65,7 @@ export const messages: MessageTexts = {
 
   "check.sneak.success": (p, show) => `${lead(show.check && dice.check(p))}You slip past without a sound.`,
   "check.sneak.fail": (p, show) => `${lead(show.check && dice.check(p))}A step too loud: they hear you!`,
-  "check.spot.success": (p, show) => `${lead(show.check && dice.check(p))}You notice it just in time: no free hit for them.`,
+  "check.spot.success": (p, show) => `${lead(show.check && dice.check(p))}You notice it just in time: they don't surprise you.`,
   "check.spot.fail": (p, show) => `${lead(show.check && dice.check(p))}You see it too late!`,
 
   "boss.intro.1": () => "The last door closes behind you. On the throne, a crowned corpse opens its eyes.",
@@ -131,7 +131,7 @@ export const messages: MessageTexts = {
   "battle.flee.2": () => "You escaped!",
   "battle.victory": ({ enemy }) => `${enemy} has been defeated!`,
   "battle.rewards": ({ xp, gold }) => `You gain ${xp} XP and ${gold} gold.`,
-  "battle.levelUp": ({ level }) => `Level up! You are now level ${level}!`,
+  "battle.levelUp": ({ level, hp, mp }) => `Level up! You are now level ${level}: +${hp} max HP${mp > 0 ? `, +${mp} max MP` : ""}.`,
   "battle.defeat.1": ({ enemy }) => `${enemy} was too strong...`,
   "battle.defeat.group": () => "There were too many of them...",
   "battle.defeat.2": ({ room }) => `You wake up at ${room}, fully healed.`,

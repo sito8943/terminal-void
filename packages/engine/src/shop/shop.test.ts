@@ -8,18 +8,18 @@ import type { Character } from "../types";
 describe("shop", () => {
   it("only offers pricier weapons than the best one owned, for the hero's class", () => {
     const keys = (c: Character) => shopOffers(c).map((o) => o.key);
-    expect(keys(createCharacter("Sito", "hunter"))).toEqual(["potion", "greater_potion", "sword", "axe", "war_hammer", "longbow", "crossbow"]);
-    expect(keys(createCharacter("Sito", "rogue"))).toEqual(["potion", "greater_potion", "sword", "axe", "war_hammer", "twin_daggers", "shadow_blade"]);
+    expect(keys(createCharacter("Sito", "hunter"))).toEqual(["potion", "greater_potion", "longbow", "crossbow"]);
+    expect(keys(createCharacter("Sito", "rogue"))).toEqual(["potion", "greater_potion", "twin_daggers", "shadow_blade"]);
     expect(keys(createCharacter("Sito", "warrior"))).toEqual(["potion", "greater_potion", "axe", "war_hammer"]);
     // The best one counts even if it is in the bag.
     expect(keys({ ...createCharacter("Sito", "warrior"), spareWeapons: [createWeapon("axe")] })).toEqual(["potion", "greater_potion", "war_hammer"]);
   });
 
   it("buying a weapon pays and puts it in the bag, without equipping it", () => {
-    const { state } = step(withHero({ gold: 100 }), { type: "buy", kind: "weapon", key: "axe" }, never);
+    const { state } = step(withHero({ gold: 100 }), { type: "buy", kind: "weapon", key: "longbow" }, never);
     expect(state.character?.gold).toBe(20);
     expect(state.character?.weapon.id).toBe("bow");
-    expect(state.character?.spareWeapons).toEqual([createWeapon("axe")]);
+    expect(state.character?.spareWeapons).toEqual([createWeapon("longbow")]);
   });
 
   it("buying a potion adds it to the bag", () => {
@@ -37,12 +37,12 @@ describe("shop", () => {
 
   it("refuses weapons of another class", () => {
     const s0 = withHero({ gold: 999 });
-    expect(step(s0, { type: "buy", kind: "weapon", key: "shadow_blade" }, never).state).toBe(s0);
+    for (const key of ["shadow_blade", "sword", "war_hammer"] as const) expect(step(s0, { type: "buy", kind: "weapon", key }, never).state).toBe(s0);
   });
 
   it("refuses weapons that are not an upgrade", () => {
-    const s0 = withHero({ gold: 999, weapon: createWeapon("axe") });
-    expect(step(s0, { type: "buy", kind: "weapon", key: "sword" }, never).state).toBe(s0);
+    const s0 = withHero({ gold: 999, weapon: createWeapon("crossbow") });
+    expect(step(s0, { type: "buy", kind: "weapon", key: "longbow" }, never).state).toBe(s0);
   });
 });
 

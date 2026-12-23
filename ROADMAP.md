@@ -26,6 +26,7 @@ Last update: 2026-12-23.
 | 5.9.3 | Weapon bag: keep, equip and sell weapons | ✅ Done |
 | 5.9.4 | Reward for beating the Lich: a legendary weapon per class, a title and an ending | ✅ Done |
 | 5.10 | Real D&D rules: turns, HP, monsters and areas, with the Wight as the boss | ✅ Done |
+| 5.11 | Play in the terminal (`pnpm play`), and fixes from playing full games | ✅ Done |
 | **6** | **ASCII portraits for the hero and the monsters** | ⏭️ **Next** |
 | 7 | Settings screen: language, text speed, which dice to show, sound | Later |
 | 8 | Remove classes: pick a skill on each level up | Later |
@@ -156,7 +157,7 @@ A "+1" weapon adds 1 to attack and damage rolls.
 - **Camp:** each rest heals like half of your hit dice (and gives the mage MP), but the ambush risk grows every time.
 - **Losing:** you wake up at your last camp, healed, with half your gold.
 - **Levels:** up to 20. You need a third of the SRD's XP (ours: alone there are no quests, only fights).
-- **Shop:** Potion (2d4+2 HP, 15 gold), Greater Potion (4d4+4 HP, 40 gold), and weapons better than the best one you own.
+- **Shop:** Potion (2d4+2 HP, 15 gold), Greater Potion (4d4+4 HP, 40 gold), and your class's weapons, never cheaper than the best one you own.
 - **Weapons:** a weapon you buy goes to your bag and the game asks if you want to equip it. You can change weapon from the
   inventory, walking or in camp, but not in battle. The shop buys the ones in your bag for half their price, as in D&D.
   Losing a fight never costs you weapons.
@@ -192,8 +193,26 @@ always fighting (never fleeing or sneaking). 300 fights per class and group.
 
 A won fight costs between a tenth and a third of the HP, so several in a row without resting are much harder than this.
 
+### Full games
+
+Forty whole games, ten per class, from level 1 until the Wight falls. A simple bot plays with sensible fixed tactics: it hunts
+in the area for its level, rests, shops, and tries the Wight at level 8. All forty reach the ending. Averages per game:
+
+| | Warrior | Hunter | Rogue | Mage |
+|---|---|---|---|---|
+| Fights | 55 | 54 | 57 | 57 |
+| Defeats | 0.3 | 2.7 | 4.0 | 2.7 |
+| Rests | 20 | 38 | 35 | 42 |
+| Potions used | 9 | 22 | 20 | 8 |
+| Tries at the Wight | 1.0 | 1.4 | 1.8 | 1.0 |
+| Gold at the end | 1062 | 580 | 430 | 911 |
+
 ## Open questions
 
+- The warrior almost never loses a full game (0.3 defeats, the others 2.7–4).
+- After the best weapon (150 gold, around level 5) there is little to spend gold on.
+- Breaking camp and setting it up again puts the ambush risk back to 15%, so the growing risk can be avoided.
+- The Skeletons keep fighting after the Wight falls. Is that what we want?
 - The mage beats the Wight too easily: 95% at level 6, when the others win 31–69%. Fireball clears the skeletons.
 - The Troll is much easier for the hunter (70% at level 8) than for the rest.
 - Warrior and hunter learn nothing new after level 7.
@@ -221,7 +240,7 @@ For whoever changes the code. Numbers live in `packages/engine/src/data/`.
 - Skills have a `cost`: `bonus`, `free`, `passive` or `reaction`. The last two work by themselves and never show in the battle menu.
 - `skillError` and `spellError` say why a move can't be used. The engine rejects it and the UI hides skills with the same check.
 - Hero numbers come from `stats.ts` (attack bonus, AC, spell save) and are never stored, so balance changes reach old saves.
-- The shop offers weapons that cost more than your best one, or the same if they are of your class. `weapon` is the equipped one and
+- The shop only offers weapons of your class that don't cost less than your best one. `weapon` is the equipped one and
   `spareWeapons` the rest of the bag; `sellPrice` is null for weapons the shop doesn't want. New starter weapons need a value in `STARTER_WEAPON_VALUES`.
 - Every roll travels in its message with its thresholds, so the UI can explain it or hide it.
 
@@ -236,7 +255,10 @@ For whoever changes the code. Numbers live in `packages/engine/src/data/`.
 
 - One view builder per screen in `views/`; all texts in `lang/en` and `lang/es`.
 - Battle menus go move → which one → which enemy, and skip steps with nothing to choose. The state (`BattleMenu`) lives in
-  `GameProvider`. Whole typed commands ("attack goblin 2") work through `ScreenView.shortcuts`.
+  the session. Whole typed commands ("attack goblin 2") work through `ScreenView.shortcuts`.
+- `lib/session` turns what the player types or taps into the next state and history lines. `GameProvider` and the terminal version
+  (`src/cli`, started by `play.mjs`) both use it, so they are the same game.
+- Typed commands ignore capitals and accents, and in Spanish the "a" ("atacar goblin").
 - `useTypewriter` types the history first, then the panel, then shows the options. Enter, arrows or a click skip it.
   It respects prefers-reduced-motion.
 - Dice details have 9 categories that can be hidden (`SettingsProvider`); the screen to change them is step 7.

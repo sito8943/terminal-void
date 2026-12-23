@@ -10,6 +10,7 @@ TS port + continuation of the Python midterm RPG
 ## Commands
 
 - `pnpm install` · `pnpm dev` (web, :5173) · `pnpm build` · `pnpm typecheck`
+- Play it yourself: `pnpm --silent play --file /tmp/x.json --new --seed 1 new Ada mage`, then `pnpm --silent play --file /tmp/x.json walk fight` (README, "Play in the terminal")
 - All tests: `pnpm test 2>&1 | tail -40`
 - Engine only: `pnpm --filter @terminal-void/engine exec vitest run --reporter=dot`
 - Single file/test: `pnpm --filter @terminal-void/engine exec vitest run path/to.test.ts -t "name"` (same for `@terminal-void/web`)

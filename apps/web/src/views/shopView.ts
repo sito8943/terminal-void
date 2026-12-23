@@ -8,6 +8,7 @@ export function shopView(t: Locale, c: Character): ScreenView {
   const { sheet } = t.ui;
   const offers: Option[] = shopOffers(c).map((o) => ({
     label: sheet.shopOption(...offerText(t, o), o.price),
+    echo: offerText(t, o)[0],
     effect: { kind: "action", action: buyAction(o), ...(o.kind === "weapon" && { then: SCREENS.bought }) },
   }));
   const sales: Option[] = c.spareWeapons.flatMap((w) => {

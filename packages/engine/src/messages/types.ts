@@ -201,7 +201,7 @@ export interface MessageParams {
   /** Shown for each enemy as it falls. */
   "battle.victory": { enemy: Name };
   "battle.rewards": { xp: number; gold: number };
-  "battle.levelUp": { level: number };
+  "battle.levelUp": { level: number; hp: number; mp: number };
   "battle.defeat.1": { enemy: Name };
   "battle.defeat.group": None;
   /** `room`: where the hero wakes up (respawn point). */

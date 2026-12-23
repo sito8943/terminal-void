@@ -197,16 +197,14 @@ export const TITLES = { wight_slayer: "wight" } satisfies Record<string, EnemyKe
 export type TitleKey = keyof typeof TITLES;
 
 // --- Shop ---
-// The shop only offers weapons that cost more than the best one the player owns (starter weapons may have no price),
-// or the same for a weapon of their own class.
+// The shop only offers the weapons each class is trained with, as in D&D, and none cheaper than the best one the player owns.
 
 export const SHOP_ITEMS: Partial<Record<ItemKey, number>> = { potion: 15, greater_potion: 40 };
 
-/** `class`: only sold to that class. */
-export const SHOP_WEAPONS: Partial<Record<WeaponKey, { price: number; class?: ClassKey }>> = {
-  sword: { price: 40 },
-  axe: { price: 80 },
-  war_hammer: { price: 150 },
+export const SHOP_WEAPONS: Partial<Record<WeaponKey, { price: number; class: ClassKey }>> = {
+  sword: { price: 40, class: "warrior" },
+  axe: { price: 80, class: "warrior" },
+  war_hammer: { price: 150, class: "warrior" },
   longbow: { price: 80, class: "hunter" },
   crossbow: { price: 150, class: "hunter" },
   twin_daggers: { price: 80, class: "rogue" },

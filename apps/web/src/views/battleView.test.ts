@@ -64,6 +64,14 @@ describe("battleView", () => {
     expect(matchCommand(view, "dance")).toBeUndefined();
   });
 
+  it("Spanish commands work without accents and without the \"a\"", () => {
+    const rogue = { ...createCharacter("Ada", "rogue"), level: 3 };
+    const view = battleView(LOCALES.es, rogue, battle([createEnemy("wolf"), goblin(2)]));
+    const attack = { kind: "action", action: { type: "attack", target: 1 } };
+    for (const text of ["atacar a goblin 2", "atacar goblin 2", "Atacar a Goblin"]) expect(matchCommand(view, text)?.effect).toEqual(attack);
+    expect(matchCommand(view, "punteria")?.effect).toEqual({ kind: "action", action: { type: "skill", skill: "steady_aim" } });
+  });
+
   it("joins group names in both languages", () => {
     const names = ["A", "B", "C"];
     expect(LOCALES.en.ui.lines.list(names)).toBe("A, B and C");

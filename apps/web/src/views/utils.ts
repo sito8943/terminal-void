@@ -6,13 +6,17 @@ import { resolveName, type Locale } from "../lang";
 import { SCREENS, type Screen } from "../lib/screens";
 import type { Option, ScreenView } from "./types";
 
+/** How typed text and labels are compared: no capitals, no accents, and "atacar goblin" is as good as "atacar a goblin". */
+const plain = (text: string): string =>
+  text.trim().toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/ a (?=\S)/g, " ");
+
 /** Typed command → option: a number ("1") or the start of a label ("att" → Attack). */
 export function matchOption(options: Option[], input: string): Option | undefined {
-  const text = input.trim().toLowerCase();
+  const text = plain(input);
   if (!text) return undefined;
   const n = Number(text);
   if (Number.isInteger(n)) return options[n - 1];
-  return options.find((o) => o.label.toLowerCase().startsWith(text));
+  return options.find((o) => plain(o.label).startsWith(text));
 }
 
 /** Typed text → listed option, or a shortcut by its label (numbers only pick listed options). */
