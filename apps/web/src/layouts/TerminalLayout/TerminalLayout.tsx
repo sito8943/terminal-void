@@ -4,10 +4,10 @@ import { AreaBackground, CommandPrompt, EnemyScene, HistoryLog, ScreenPanel, Upd
 import { useAppUpdate, useAutoScroll, lastTypedId, useLineEffects, useOptionCursor, useScreenSeq, useSettled, useTypewriter, useTypingSound, useVolumeSample } from "../../hooks";
 import { haveArrived } from "../../lib/effects";
 import { TEXT_SPEEDS } from "../../lib/settings";
-import { parseMarked, renderLine } from "../../lib/utils";
+import { hasFinePointer, parseMarked, renderLine } from "../../lib/utils";
 import { useGame, useLocale, useSettings, useSound } from "../../providers";
 import type { Option } from "../../views";
-import { canInterrupt, hasFinePointer } from "./utils";
+import { canInterrupt } from "./utils";
 
 /**
  * History on top in its own scroll box (typed out like a slow terminal); the screen panel and the prompt stay
@@ -15,6 +15,7 @@ import { canInterrupt, hasFinePointer } from "./utils";
  * Keyboard: ↑/↓ move the highlight, Enter picks it (or runs what was typed).
  * The panel waits for the history, then types its own text (again whenever it changes), then shows the options.
  * Any Enter, arrow or click skips all typing.
+ * On touch screens the options are buttons, and the prompt only shows to ask for a name.
  * The enemies stand on top of the history, where nothing moves them while the text grows.
  * The picture of the current area is behind everything; the text column darkens it so the text stays readable.
  */
@@ -75,7 +76,7 @@ export function TerminalLayout() {
   const chooseAndRefocus = (option: Option) => {
     playSound("select");
     choose(option);
-    inputRef.current?.focus();
+    if (hasFinePointer()) inputRef.current?.focus(); // on touch screens this would open the on-screen keyboard
   };
 
   const run = (text: string) => {

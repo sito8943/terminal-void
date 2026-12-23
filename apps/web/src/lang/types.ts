@@ -205,7 +205,7 @@ export interface UiTexts {
     magicBonus: (bonus: number) => string;
     extraSpell: (power: number) => string;
   };
-  prompt: Record<"name" | "command" | "nameLabel" | "commandLabel", string>;
+  prompt: Record<"name" | "command" | "nameLabel" | "commandLabel" | "send", string>;
 }
 
 export interface Locale {

@@ -38,6 +38,11 @@ Last update: 2026-12-23.
 | 7.1 | Shorter battle panel: each enemy's HP under its picture | ✅ Done |
 | 7.2 | A target for each dart of Magic Missile and each ray of Scorching Ray | ✅ Done |
 | 7.3 | The shop says how many of each potion you already have | ✅ Done |
+| 7.4 | On phones: options are buttons, and the keyboard only opens to type your name | ✅ Done |
+| E1 | Engine: the game is a pack of data, in its own folder | Next |
+| E2 | Engine: skills, spells, items, room features and bosses made of building blocks | Later |
+| E3 | Engine: name, texts, colors, pictures and sounds come from the pack | Later |
+| E4 | Engine: a tiny second game as proof, a pack checker and a guide | Later |
 | 8 | Remove classes: pick a skill on each level up | Later |
 | 9 | Online: meet other players in the same place | Later |
 | 10 | Android app (the PWA from 6.3 can already be installed) | Later |
@@ -303,6 +308,8 @@ For whoever changes the code. Numbers live in `packages/engine/src/data/`.
 - Area pictures: `assets/backgrounds`, one per area, chosen in `components/AreaBackground/constants.ts`. The text column darkens the
   picture (`bg-bg/80`); check the contrast of `dim` text again after changing a picture or that value.
 - Typed commands ignore capitals and accents, and in Spanish the "a" ("atacar goblin").
+- Touch screens (`pointer-coarse:`): options are buttons in two columns, and `CommandPrompt` only shows to ask for a name, so the
+  on-screen keyboard stays closed. With a mouse it is the numbered list and the prompt, as always.
 - `useTypewriter` types the history first, then the panel, then shows the options. Enter, arrows or a click skip it.
   It respects prefers-reduced-motion.
 - Settings: `settingsView` and `diceDetailsView`, opened from the main menu. Picking an option goes to its next value through one effect
