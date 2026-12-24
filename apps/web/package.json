@@ -7,8 +7,8 @@
     "dev": "vite",
     "play": "node play.mjs",
     "check-game": "node check-game.mjs",
-    "build": "tsc --noEmit && vite build",
-    "typecheck": "tsc --noEmit",
+    "build": "pnpm typecheck && vite build",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
     "preview": "vite preview",
     "test": "vitest run"
   },
@@ -32,7 +32,8 @@
     "vitest": "^4.1.12"
   },
   "exports": {
-    "./tooling": "./tooling/index.mjs"
+    "./tooling": "./tooling/index.ts",
+    "./run": "./run.mjs"
   },
   "files": [
     "index.html",
@@ -41,6 +42,7 @@
     "pwa",
     "tooling",
     "src",
-    "!**/*.test.ts"
+    "!**/*.test.ts",
+    "run.mjs"
   ]
 }

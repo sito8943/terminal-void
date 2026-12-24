@@ -1,6 +1,6 @@
 import type { AppLook } from "@terminal-void/look";
 import type { Plugin } from "vite";
-import { writeServiceWorker } from "./build.mjs";
+import { writeServiceWorker } from "./build";
 import { MANIFEST_FILE } from "./constants";
 import { cachePrefix, fillHtml, manifestText } from "./utils";
 

@@ -1,0 +1,119 @@
+// The studio's HTTP server. Only for this computer: it can write in the game's files.
+import { readdirSync, readFileSync } from "node:fs";
+import { createServer, type IncomingHttpHeaders, type IncomingMessage, type ServerResponse } from "node:http";
+import type { AddressInfo } from "node:net";
+import { extname, join, sep } from "node:path";
+import { PAGE_TYPES, PICTURE_TYPES } from "./constants";
+import { EditError } from "./edits";
+import { isRecord } from "./json";
+import type { StudioServer, StudioServerOptions } from "./types";
+
+/** Address → file and type of what the page is made of. Only these are served. */
+const pageFiles = (dir: string) =>
+  new Map(
+    readdirSync(dir, { recursive: true, encoding: "utf8" })
+      .filter((file) => Object.hasOwn(PAGE_TYPES, extname(file)))
+      .map((file) => [file === "index.html" ? "/" : `/${file.split(sep).join("/")}`, { file: join(dir, file), type: PAGE_TYPES[extname(file)] ?? "application/octet-stream" }]),
+  );
+
+/** A web page elsewhere must not reach the studio, also not by pointing its own domain at this computer. */
+export function isLocal({ host, origin }: Pick<IncomingHttpHeaders, "host" | "origin">, port: number) {
+  const hosts = [`localhost:${port}`, `127.0.0.1:${port}`];
+  return host !== undefined && hosts.includes(host) && (origin === undefined || hosts.some((local) => origin === `http://${local}`));
+}
+
+/** An address that isn't written well is nobody's. */
+function decoded(path: string) {
+  try {
+    return decodeURIComponent(path);
+  } catch {
+    return path;
+  }
+}
+
+const isPart = (path: string) => extname(path) === "" && !["/api", "/pictures"].some((own) => path === own || path.startsWith(`${own}/`));
+
+/** Much more than any text of a game. */
+const MAX_BODY = 1_000_000;
+
+async function bodyOf(request: IncomingMessage): Promise<unknown> {
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const chunk of request) {
+    size += chunk.length;
+    if (size > MAX_BODY) throw new EditError(413, "Too long");
+    chunks.push(chunk);
+  }
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  } catch {
+    throw new EditError(400, "Not JSON");
+  }
+}
+
+/** `page`: the folder of the built page. `snapshot()`: what to show. `pictureAt(address)`: the file of a picture of the game, if it has it. `openGame()`: the address of the running game. `edit(edits)`: writes them, or throws an EditError. */
+export async function createStudioServer({ page, snapshot, pictureAt, openGame, edit, port }: StudioServerOptions): Promise<StudioServer> {
+  const files = pageFiles(page);
+  const listeners = new Set<ServerResponse>();
+  // It listens on a port, not on a socket file.
+  const portOf = () => (server.address() as AddressInfo).port;
+  const send = (response: ServerResponse, status: number, type: string, body: string | Buffer) => {
+    response.writeHead(status, { "Content-Type": type, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+    response.end(body);
+  };
+  const json = (response: ServerResponse, status: number, value: unknown) => send(response, status, "application/json", JSON.stringify(value));
+
+  const handle = async (request: IncomingMessage, response: ServerResponse) => {
+    if (!isLocal(request.headers, portOf())) return json(response, 403, { error: "Only from this computer" });
+    const path = new URL(request.url ?? "/", "http://localhost").pathname;
+    if (request.method === "POST" && path === "/api/play") return json(response, 200, { url: await openGame() });
+    if (request.method === "PUT" && path === "/api/edit") {
+      const body = await bodyOf(request);
+      edit(isRecord(body) ? body.edits : undefined);
+      return json(response, 200, {});
+    }
+    if (request.method !== "GET") return json(response, 405, { error: "The studio doesn't do that" });
+    if (path === "/api/project") return json(response, 200, await snapshot());
+    if (path === "/api/events") {
+      response.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store" });
+      response.write(": listening\n\n");
+      listeners.add(response);
+      request.on("close", () => listeners.delete(response));
+      return;
+    }
+    const picture = pictureAt(decoded(path));
+    // An svg can hold scripts: they never run here.
+    if (picture) {
+      response.setHeader("Content-Security-Policy", "sandbox");
+      return send(response, 200, PICTURE_TYPES[extname(picture).toLowerCase()] ?? "application/octet-stream", readFileSync(picture));
+    }
+    const found = files.get(path);
+    if (found) return send(response, 200, found.type, readFileSync(found.file));
+    // The parts of the studio have their own addresses (/enemies/rat), and the page knows them.
+    const index = files.get("/");
+    if (index && isPart(path)) return send(response, 200, index.type, readFileSync(index.file));
+    return json(response, 404, { error: "Not found" });
+  };
+  const server = createServer((request, response) => {
+    handle(request, response).catch((error: unknown) => {
+      const known = error instanceof EditError;
+      json(response, known ? error.status : 500, { error: error instanceof Error ? error.message : String(error), ...(known && error.more) });
+    });
+  });
+
+  await new Promise<void>((done, fail) => {
+    server.once("error", fail);
+    server.listen(port, "127.0.0.1", done);
+  });
+  return {
+    url: `http://127.0.0.1:${portOf()}/`,
+    /** Tells the open pages to ask again. */
+    changed: () => listeners.forEach((response) => response.write("data: changed\n\n")),
+    close: () =>
+      new Promise<void>((done) => {
+        listeners.forEach((response) => response.end());
+        server.close(() => done());
+        server.closeAllConnections();
+      }),
+  };
+}

@@ -369,7 +369,7 @@ features and summoning are building blocks, listed in [games/README.md](games/RE
 - Battle menus go move → which one → which enemy, and skip steps with nothing to choose. Spells with several `hits` ask for each one (`aimed`). The state (`BattleMenu`) lives in
   the session. Whole typed commands ("attack goblin 2") work through `ScreenView.shortcuts`.
 - `lib/session` turns what the player types or taps into the next state and history lines. `GameProvider` and the terminal version
-  (`src/cli`, started by `play.mjs`) both use it, so they are the same game.
+  (`src/cli`, started by `play.mjs`, which loads `tooling/play.ts`) both use it, so they are the same game.
 - Area pictures: `games/terminal-void/pictures/areas`, one per area, found by name. The text column darkens the
   picture (`bg-bg/80`); check the contrast of `dim` text again after changing a picture or that value.
 - Typed commands ignore capitals and accents, and in Spanish the "a" ("atacar goblin").

@@ -10,11 +10,11 @@
     "bin",
     "src",
     "dist",
-    "!**/*.test.mjs"
+    "!**/*.test.ts"
   ],
   "scripts": {
-    "build": "node --check bin/terminal-void.mjs && pnpm typecheck && vite build page",
-    "typecheck": "tsc --noEmit -p page",
+    "build": "pnpm typecheck && vite build page",
+    "typecheck": "tsc --noEmit -p page && tsc --noEmit",
     "prepack": "vite build page",
     "test": "vitest run"
   },
