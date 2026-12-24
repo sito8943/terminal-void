@@ -10,7 +10,11 @@ export const isExit = (command: string): boolean => EXIT_COMMANDS.includes(comma
 
 /** The screen as plain text, with its options numbered like in the web, plus the way out. */
 export function screenText(t: Locale, { title, lines, question, options, foes = [], map = [] }: ScreenView): string {
-  const list = options.map((o, i) => `  ${i + 1}. ${o.label}${o.detail ? `  — ${o.detail}` : ""}`);
+  // A terminal has room for the tip too: it follows the detail.
+  const list = options.map((o, i) => {
+    const more = [o.detail, o.tip].filter(Boolean).join(". ");
+    return `  ${i + 1}. ${o.label}${more ? `  — ${more}` : ""}`;
+  });
   return [`\n[ ${title} ]`, ...foes.filter((f) => f.enemy.hp > 0).map(foeLine), ...lines, ...map.flatMap(drawWay), ...(question ? [question] : []), ...list, `  0. ${t.ui.terminal.exit}`].join("\n");
 }
 

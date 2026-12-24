@@ -35,7 +35,14 @@ describe("encounterView", () => {
 
   it("shows this hero's chance to sneak", () => {
     expect(view("en", "warrior").options[1]?.detail).toContain("45%");
-    expect(view("en", "rogue").options[1]?.detail).toContain("70%");
+    expect(view("en", "rogue").options[1]?.detail).toBe("70% chance");
+  });
+
+  it("keeps the rest behind each option's tip", () => {
+    const [fight, sneak] = view("en", "warrior").options;
+    expect(fight?.detail).toBeUndefined();
+    expect(fight?.tip).toContain("Win XP and gold");
+    expect(sneak?.tip).toContain("No XP or gold");
   });
 
   it("the roll can be hidden, the result can't", () => {

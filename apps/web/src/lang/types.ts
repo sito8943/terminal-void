@@ -164,8 +164,11 @@ export interface UiTexts {
     pickSpell: string;
     /** Encounter: what to do, and what each choice means. */
     fightOrSneak: string;
-    fightDetail: string;
-    sneakDetail: (percent: number) => string;
+    fightTip: string;
+    sneakChance: (percent: number) => string;
+    sneakTip: string;
+    /** Name of the info button next to an option. */
+    moreAbout: (option: string) => string;
     /** The room before an undefeated boss. */
     bossNear: string;
     /** "Second Wind (1 left)". */
