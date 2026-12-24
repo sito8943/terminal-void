@@ -5,7 +5,7 @@ import { useState } from "react";
 import { SearchField } from "@/shared/components";
 import { useThings } from "@/features/things/hooks/useThings";
 import { WORDS } from "@/lang";
-import { addressOf, goTo, idsOf, isTable, type ThingTable, type ViewProps } from "@/shared/lib";
+import { addressOf, goTo, idsOf, isTable, OPTIONAL_TABLES, type ThingTable, type ViewProps } from "@/shared/lib";
 import { DeleteThingDialog } from "./DeleteThingDialog";
 import { NewThingDialog } from "./NewThingDialog";
 import { NewThingCard } from "./NewThingCard";
@@ -23,7 +23,7 @@ export function ThingsView({ project, view, item }: ViewProps) {
   const [deleting, setDeleting] = useState<string>();
   const words = WORDS.things;
   const { data } = project.editing;
-  if (!isTable(data[table])) return <EmptyState title={words.broken(table)} />;
+  if (!isTable(data[table]) && !(data[table] === undefined && OPTIONAL_TABLES.includes(table))) return <EmptyState title={words.broken(table)} />;
 
   const ids = idsOf(data[table]);
   const wanted = search.trim().toLowerCase();

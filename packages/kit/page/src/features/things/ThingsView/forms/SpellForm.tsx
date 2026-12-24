@@ -14,7 +14,8 @@ export function SpellForm(props: FormProps) {
   const { id, project, actions } = props;
   const { data } = project.editing;
   const words = WORDS.things.spell;
-  const { class: user, roll, target, power, drain, shield, status } = thingAt(data, "spells", id);
+  const dmg = WORDS.things.damageType;
+  const { class: user, roll, target, power, drain, shield, status, damageType } = thingAt(data, "spells", id);
   const classOf = (one: string) => actions.nameOf(one, "classes");
   const casters = castersOf(data, id);
   const aims = target !== "self";
@@ -32,6 +33,9 @@ export function SpellForm(props: FormProps) {
       </div>
       <div className="numbers">
         <DiceField label={words.power} data-key="power" value={power ?? ""} onCommit={(dice) => actions.set(id, ["power"], dice || null, words.power)} />
+        {(power !== undefined || damageType !== undefined) && (
+          <SelectField label={dmg.label} hint={dmg.spellHint} data-key="damageType" value={damageType ?? ""} options={[{ value: "", label: dmg.none }, ...optionsOf(idsOf(data.damageTypes), damageType, (one) => actions.nameOf(one, "damageTypes"))]} onChange={(next) => void actions.set(id, ["damageType"], next || null, dmg.label)} />
+        )}
         <NumberIn {...props} path={["hits"]} label={words.hits} hint={words.hitsHint} min={1} max={20} isOptional />
         {target === "enemies" && <NumberIn {...props} path={["maxTargets"]} label={words.maxTargets} hint={words.maxTargetsHint} min={1} max={20} isOptional />}
         {aims && power !== undefined && (
@@ -50,7 +54,6 @@ export function SpellForm(props: FormProps) {
       </div>
       <FieldGroup label={words.special}>
         <SwitchIn {...props} path={["cantrip"]} label={words.cantrip} hint={words.cantripHint} />
-        <SwitchIn {...props} path={["fire"]} label={words.fire} hint={words.fireHint} />
         <SwitchIn {...props} path={["reaction"]} label={words.reaction} hint={words.reactionHint} />
         {(status !== undefined || (roll !== undefined && roll !== "attack" && roll !== "none")) && (
           <div>
