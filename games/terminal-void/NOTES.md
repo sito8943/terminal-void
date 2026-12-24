@@ -26,6 +26,8 @@ HP, AC, attack bonuses, damage dice and XP. What the SRD doesn't have, or we cha
 - Not included: special rules like the wolf's Pack Tactics or the ghoul's paralysis. Damage of two types is added in one roll.
 - Ours: `slime` (the closest one, the Gray Ooze, is too much for a level 1 hero alone) and `orc` (the SRD 5.2.1 has none).
 - `wight`, the boss: below half its HP it calls four skeletons, once. It replaced `lich` (`renamedEnemies` in `game.json`).
+- `drops` are ours: potions at 10–25% from the common ones, an axe at 5% from the orc, and the best weapon of the shop for the hero's
+  class at 20% from the troll. The slime and the wolf carry nothing.
 - `troll` in the Kernel Abyss: most heroes alone should flee or sneak past it.
 
 ## Shop, checks and what there is in rooms
