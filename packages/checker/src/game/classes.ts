@@ -1,4 +1,4 @@
-import { obj, rowsOf, type Obj } from "../data";
+import { idsOf, obj, rowsOf, type Obj } from "../data";
 import { error, warning } from "../report";
 import type { Problem } from "../types";
 import { REQUIRED_CHECKS } from "./constants";
@@ -6,13 +6,14 @@ import { REQUIRED_CHECKS } from "./constants";
 /** Each class can fight from the start, and the checks the rules ask for exist. */
 export function classes(game: Obj): Problem[] {
   const spells = rowsOf(game.spells).map(([, s]) => s);
-  const perClass = rowsOf(game.classes).flatMap(([key, cls]) => {
+  const perClass = idsOf(game.classes).flatMap((key) => {
     const out: Problem[] = [];
     if (obj(game.starterWeapons)[key] === undefined) {
       out.push(error(`starterWeapons.${key}`, `The class "${key}" has no starter weapon. Add "${key}: <weapon id>" to "starterWeapons".`));
     }
-    if (cls.caster && !spells.some((s) => s.class === key && s.level === 1 && s.power !== undefined && !s.reaction)) {
-      out.push(warning(`classes.${key}`, `The caster "${key}" has no damage spell at level 1. Give it one with "power", like a cantrip.`));
+    const own = spells.filter((s) => s.class === key);
+    if (own.length > 0 && !own.some((s) => s.level === 1 && s.power !== undefined && !s.reaction)) {
+      out.push(warning(`classes.${key}`, `"${key}" has spells, but none that does damage at level 1. Give it one with "power", like a cantrip.`));
     }
     return out;
   });

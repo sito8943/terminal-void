@@ -1,8 +1,8 @@
 import { PASSIVE } from "@terminal-void/engine";
-import { num, rowsOf, str, type Obj } from "../data";
+import { list, num, rowsOf, str, type Obj } from "../data";
 import { error, suggestion, warning } from "../report";
 import type { Problem } from "../types";
-import { REWARDS, SAVE_ROLLS, SKILL_BLOCKS, SPELL_ROLLS } from "./constants";
+import { ENEMY_SKILL_BLOCKS, ENEMY_SKILL_COSTS, REWARDS, SAVE_ROLLS, SKILL_BLOCKS, SPELL_ROLLS } from "./constants";
 import { blocksOf, maxLevelOf, rewardsOf } from "./utils";
 
 const PASSIVE_BLOCKS: ReadonlySet<unknown> = PASSIVE;
@@ -26,6 +26,18 @@ function skill(key: string, s: Obj): Problem[] {
   if (blocks.some((b) => b.do === "markEnemy") && s.target !== "enemy") {
     out.push(error(`${where}.target`, `"markEnemy" needs an enemy to mark. Set target: "enemy".`));
   }
+  return out;
+}
+
+function enemySkill(key: string, s: Obj): Problem[] {
+  const where = `enemySkills.${key}`;
+  const blocks = blocksOf(s);
+  const out = [...unknown(`${where}.cost`, "cost", s.cost, ENEMY_SKILL_COSTS), ...blocks.flatMap((b, i) => unknown(`${where}.effects[${i}].do`, "block", b.do, ENEMY_SKILL_BLOCKS))];
+  if (blocks.length === 0) out.push(error(`${where}.effects`, `It does nothing. Add a block, like "summon".`));
+  if (s.uses !== undefined && !(Number.isInteger(s.uses) && Number(s.uses) > 0)) out.push(error(`${where}.uses`, "It has to be a whole number, 1 or more. Without a limit, leave it out."));
+  const calls = blocks.filter((b) => b.do === "summon");
+  if (calls.some((b) => list(b.enemies).length === 0)) out.push(error(`${where}.effects`, `It calls nobody. Add enemy ids to "enemies".`));
+  if (calls.length > 0 && s.uses === undefined) out.push(warning(`${where}.uses`, "It calls others on every turn, so the battle may never end. Say how many times it can."));
   return out;
 }
 
@@ -56,6 +68,7 @@ export function moves(game: Obj): Problem[] {
   );
   return [
     ...rowsOf(game.skills).flatMap(([key, row]) => skill(key, row)),
+    ...rowsOf(game.enemySkills).flatMap(([key, row]) => enemySkill(key, row)),
     ...rowsOf(game.spells).flatMap(([key, row]) => spell(key, row)),
     ...rowsOf(game.features).flatMap(([key, f]) => rewardsOf(f).flatMap((r, i) => unknown(`features.${key}.rewards[${i}].do`, "reward", r.do, REWARDS))),
     ...late,

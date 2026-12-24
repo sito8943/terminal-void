@@ -103,7 +103,7 @@ A row of `features`, placed in a room with `feature`. `check` is an id of `check
 | `mana` | MP: this die once every two levels | `{ "do": "mana", "sides": 8, "only": "casters" }` |
 | `xp` | This share of the XP to the next level | `{ "do": "xp", "share": 0.33, "only": "others" }` |
 
-`only` gives a reward just to `"casters"` or to the `"others"`.
+`only` gives a reward just to `"casters"` (the classes with spells) or to the `"others"`.
 
 ```json
 "chest": { "check": "force", "retry": true, "hurt": { "sides": 4 }, "rewards": [{ "do": "loot", "item": "potion", "itemFrom": 11, "gold": "5d6+10" }] },
@@ -116,13 +116,27 @@ The game's texts need the words of every feature (`content.features`): `check-ga
 `renamedEnemies` in `data/game.json` (old id → new id): saved heroes who beat the old one count the new one.
 `renamedRooms`, the same for rooms: heroes saved in the old one wake up in the new one. Without it, they go back to the start room.
 
-## Enemies that call others
+## Skills of enemies
 
-`summons`: on its turn, at `below` this share of its HP or less, it calls these enemies, once.
+Optional. A row of `data/enemySkills.json` is something an enemy does besides attacking; the enemy names it in its `skills`.
+It uses each one as soon as it can, the first ones first: one action and one bonus action per turn, like heroes.
+
+| Field | What it is |
+|---|---|
+| `cost` | `"action"`: instead of attacking. `"bonus"`: and it attacks too |
+| `uses` | Times in one battle. Without it, no limit |
+| `below` | Only at this share of its HP or less (`0.5` is half). Without it, at any time |
+| `effects` | What it does. For now `{ "do": "summon", "enemies": […] }`: these enemies join the battle and act from the next round |
 
 ```json
-"wight": { …, "boss": true, "summons": { "below": 0.5, "enemies": ["skeleton", "skeleton"] } },
+"raise_the_dead": { "cost": "action", "uses": 1, "below": 0.5, "effects": [{ "do": "summon", "enemies": ["skeleton", "skeleton"] }] }
 ```
+
+```json
+"wight": { …, "boss": true, "skills": ["raise_the_dead"] },
+```
+
+Its texts are in `content.enemySkills`: `name`, and `used`, the line players read.
 
 `boss: true` is apart: beating it ends the story.
 
@@ -134,7 +148,7 @@ A race adds to the numbers of the class. It can have any of these, or none:
 | Field | What it adds |
 |---|---|
 | `hpPerLevel` | Max HP for every level |
-| `mpPerLevel` | Max MP for every level, only for casters |
+| `mpPerLevel` | Max MP for every level, only for classes with spells |
 | `initiative` | To the initiative roll |
 | `armor` | To AC |
 | `attackBonus` | To weapon attack rolls (not to damage) |
@@ -192,7 +206,7 @@ A game offers the languages it has a file for, among the ones the app knows (`te
 
 | Part | What goes there |
 |---|---|
-| `content` | Names and descriptions of everything in `data/`, by table and id. `summons`: one line per enemy that calls others |
+| `content` | Names and descriptions of everything in `data/`, by table and id. |
 | `story` | The lines that tell this game's story: exploring, the boss, the ending, camping |
 | `words` | The app's texts that name this world: the title, the questions before a new hero, the update |
 
@@ -205,7 +219,7 @@ Some lines have blanks the game fills: `"The {enemy} rises!"`. Each one can use 
 | `features.*.fail` | `{damage}` |
 | `features.*.loot` | `gold`: `{gold}`, `{total}`. `item`: `{item}` |
 | `features.*.mana.gained`, `features.*.xp.gained` | `{mp}`, `{xp}` |
-| `summons.*` | `{enemy}`, `{enemies}` |
+| `enemySkills.*.used` | `{enemy}`, `{skill}`, `{enemies}` |
 | `boss.appears`, `boss.loot`, `boss.ending.3` | `{enemy}`, `{weapon}`, `{hero}` |
 | `firstSpeed.sample` | `{speed}` |
 | `update.steps` | `{hero}`: that step is left out while there is no hero |

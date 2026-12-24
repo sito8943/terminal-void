@@ -13,7 +13,7 @@ interface ThingPanelProps extends FormProps {
   onDelete: () => void;
 }
 
-/** Everything about one enemy, item or class. */
+/** Everything about one enemy, skill, item or class. */
 export function ThingPanel({ onClose, onDelete, ...props }: ThingPanelProps) {
   const { id, project, actions } = props;
   const { texts } = project.editing;
@@ -21,6 +21,8 @@ export function ThingPanel({ onClose, onDelete, ...props }: ThingPanelProps) {
   const place = ["content", actions.table, id];
   // Only potions say what they do: the game shows the numbers of a weapon.
   const isItem = actions.table === "items";
+  // The others are only a name in the texts.
+  const hasParts = isItem || actions.table === "enemySkills";
   const parts = isItem && thingAt(project.editing.data, "items", id).type !== "weapon" ? (["name", "description"] as const) : (["name"] as const);
   return (
     <SidePanel
@@ -40,7 +42,7 @@ export function ThingPanel({ onClose, onDelete, ...props }: ThingPanelProps) {
       ))}
       {parts.map((part) => (
         <FieldGroup key={part} label={WORDS.map.fields[part]}>
-          <GameText row={rowAt(texts, isItem ? [...place, part] : place)} />
+          <GameText row={rowAt(texts, hasParts ? [...place, part] : place)} />
         </FieldGroup>
       ))}
       <Form {...props} />

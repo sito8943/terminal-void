@@ -1,7 +1,7 @@
 import { SelectField } from "../../../components";
 import { WORDS } from "../../../lang";
-import { thingAt } from "../../../lib";
-import { NumberIn, SwitchIn } from "../fields";
+import { hasSpells, thingAt } from "../../../lib";
+import { NumberIn } from "../fields";
 import type { FormProps } from "../types";
 import { optionsOf } from "../utils";
 import { ArmorLevels } from "./ArmorLevels";
@@ -13,7 +13,7 @@ export function ClassForm(props: FormProps) {
   const { id, project, actions } = props;
   const { data } = project.editing;
   const words = WORDS.things.class;
-  const { hitDie, caster } = thingAt(data, "classes", id);
+  const { hitDie } = thingAt(data, "classes", id);
   const faces = String(hitDie ?? "");
   return (
     <>
@@ -22,9 +22,8 @@ export function ClassForm(props: FormProps) {
         <NumberIn {...props} path={["initiative"]} label={words.initiative} hint={words.initiativeHint} />
         <NumberIn {...props} path={["attackBonus"]} label={words.attackBonus} hint={words.attackBonusHint} isOptional />
         <NumberIn {...props} path={["hpPerLevel"]} label={words.hpPerLevel} isOptional />
-        {caster && <NumberIn {...props} path={["mpPerLevel"]} label={words.mpPerLevel} isOptional />}
+        {hasSpells(data, id) && <NumberIn {...props} path={["mpPerLevel"]} label={words.mpPerLevel} isOptional />}
       </div>
-      <SwitchIn {...props} path={["caster"]} label={words.caster} hint={words.casterHint} />
       <ClassWeapon {...props} />
       <ArmorLevels {...props} />
       <p className="hint">{words.moves}</p>

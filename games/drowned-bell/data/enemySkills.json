@@ -1,0 +1,3 @@
+{
+  "toll_the_bell": { "cost": "action", "uses": 1, "below": 0.5, "effects": [{ "do": "summon", "enemies": ["drowned_sailor", "drowned_sailor"] }] }
+}

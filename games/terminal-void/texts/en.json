@@ -117,7 +117,7 @@
       "core_dump": { "name": "Core Dump", "description": "Everything that ever crashed was thrown here. The pile is still warm." },
       "panic_throne": { "name": "Panic Throne", "description": "An empty throne, and one line carved above it: not syncing." }
     },
-    "summons": { "wight": "{enemy} raises the dead: {enemies}!" }
+    "enemySkills": { "raise_the_dead": { "name": "Raise the Dead", "used": "{enemy} raises the dead: {enemies}!" } }
   },
   "story": {
     "game.waiting": "The terminal void has been waiting for you.",

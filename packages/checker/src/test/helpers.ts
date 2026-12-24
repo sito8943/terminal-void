@@ -8,7 +8,7 @@ const check = { expert: "knight", target: 10 };
 const GAME: GameData = {
   classes: {
     knight: { id: "knight", hitDie: 10, initiative: 1, armor: [[1, 16], [3, 17]] },
-    witch: { id: "witch", hitDie: 6, initiative: 2, armor: [[1, 12]], caster: true },
+    witch: { id: "witch", hitDie: 6, initiative: 2, armor: [[1, 12]] },
   },
   starterWeapons: { knight: "club", witch: "wand" },
   spells: {
@@ -28,9 +28,10 @@ const GAME: GameData = {
     wand: { id: "wand", type: "weapon", class: "witch", damage: dice(1, 4) },
     crown: { id: "crown", type: "weapon", damage: dice(2, 6) },
   },
+  enemySkills: { swarm: { id: "swarm", cost: "action", uses: 1, below: 0.5, effects: [{ do: "summon", enemies: ["rat"] }] } },
   enemies: {
     rat: { hp: 4, ac: 10, initiative: 0, attack: { bonus: 2, damage: dice(1, 4), count: 1 }, saves: { dex: 0, con: 0, wis: 0 }, xpReward: 10, goldReward: 1 },
-    queen: { hp: 30, ac: 12, initiative: 0, attack: { bonus: 3, damage: dice(1, 6), count: 1 }, saves: { dex: 0, con: 0, wis: 0 }, boss: true, summons: { below: 0.5, enemies: ["rat"] }, xpReward: 90, goldReward: 9, drops: [{ item: "crown", chance: 1 }] },
+    queen: { hp: 30, ac: 12, initiative: 0, attack: { bonus: 3, damage: dice(1, 6), count: 1 }, saves: { dex: 0, con: 0, wis: 0 }, boss: true, skills: ["swarm"], xpReward: 90, goldReward: 9, drops: [{ item: "crown", chance: 1 }] },
   },
   titles: { slayer: "queen" },
   shopItems: { tonic: 5 },
@@ -95,7 +96,7 @@ const content = {
       loot: { gold: () => "", item: () => "" }, xp: { gained: () => "" },
     },
   },
-  summons: { queen: () => "" },
+  enemySkills: { swarm: { name: "Swarm", used: () => "" } },
 };
 
 const picture = { src: "p.svg" };

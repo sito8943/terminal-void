@@ -1,6 +1,6 @@
-// Dice, shares and summons that make sense.
+// Dice and shares that make sense.
 
-import { list, num, obj, rowsOf, type Obj } from "../data";
+import { num, obj, rowsOf, type Obj } from "../data";
 import { error, suggestion } from "../report";
 import type { Problem } from "../types";
 import { RACE_BONUSES } from "./constants";
@@ -40,7 +40,7 @@ const sharesOf = (game: Obj): Reference[] => {
     ...rowsOf(game.skills).flatMap(([k, s]) => blocksOf(s).filter((b) => b.do === "softenHit").map((b) => ({ where: `skills.${k}.effects`, id: b.takes }))),
     ...rowsOf(game.spells).flatMap(([k, s]) => (s.drain === undefined ? [] : [{ where: `spells.${k}.drain`, id: s.drain }])),
     ...rowsOf(game.features).flatMap(([k, f]) => rewardsOf(f).filter((r) => r.do === "xp").map((r) => ({ where: `features.${k}.rewards`, id: r.share }))),
-    ...rowsOf(game.enemies).flatMap(([k, e]) => (e.summons === undefined ? [] : [{ where: `enemies.${k}.summons.below`, id: obj(e.summons).below }])),
+    ...rowsOf(game.enemySkills).flatMap(([k, s]) => (s.below === undefined ? [] : [{ where: `enemySkills.${k}.below`, id: s.below }])),
     ...rowsOf(game.enemies).flatMap(([k, e]) => dropsOf(e).map((drop, i) => ({ where: `enemies.${k}.drops[${i}].chance`, id: drop.chance }))),
   ];
 };
@@ -56,9 +56,6 @@ export function numbers(game: Obj): Problem[] {
     const share = num(id);
     return share !== undefined && share >= 0 && share <= 1 ? [] : [error(where, `This is a share, from 0 to 1 (0.5 is half). It is ${String(id)}.`)];
   });
-  const summons = rowsOf(game.enemies)
-    .filter(([, e]) => e.summons !== undefined && list(obj(e.summons).enemies).length === 0)
-    .map(([k]) => error(`enemies.${k}.summons.enemies`, `It calls nobody. Add enemy ids, or remove "summons".`));
   const races = rowsOf(game.races).flatMap(([k, race]) =>
     Object.entries(race).filter(([name]) => name !== "id").flatMap(([name, value]) => {
       const where = `races.${k}.${name}`;
@@ -66,5 +63,5 @@ export function numbers(game: Obj): Problem[] {
       return Number.isInteger(value) ? [] : [error(where, "This bonus must be a whole number.")];
     }),
   );
-  return [...races, ...dice, ...faces, ...shares, ...summons];
+  return [...races, ...dice, ...faces, ...shares];
 }

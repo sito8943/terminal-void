@@ -13,6 +13,7 @@ export const OLD_XP_PER_LEVEL = 50;
 /** Log messages that gained params: what the older ones meant (all of them are from Terminal Void). */
 export const ADDED_PARAMS: Readonly<Record<string, object>> = {
   "battle.skill.dodge": { share: 0.5 },
+  "boss.raises": { skill: { ref: "enemySkill", id: "raise_the_dead" } },
   "battle.spell.shield": { spell: { ref: "spell", id: "shield" } },
 };
 

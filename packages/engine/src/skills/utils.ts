@@ -1,13 +1,20 @@
-import { lookup, type GameData } from "../game-data";
+import { entryOf, lookup, type GameData } from "../game-data";
 import { line, msg, ref } from "../messages";
 import { maxHp, weaponCrit } from "../stats";
-import type { BattlePhase, Character, Dice, Message, SkillEffect } from "../types";
+import type { BattlePhase, Character, Dice, EnemySkill, Message, SkillEffect } from "../types";
 import { PASSIVE } from "./constants";
 import type { EffectOf, KnownEffect, SkillEffectKind } from "./types";
 
 /** Every skill of the hero's class, learned or not. */
 export const classSkills = (game: GameData, c: Character): string[] =>
   Object.keys(game.skills).filter((k) => lookup(game, "skills", k).class === c.stats.id);
+
+/** A skill of an enemy. The checker finds the ones that aren't there. */
+export function enemySkill(game: GameData, key: string): EnemySkill {
+  const skill = entryOf(game.enemySkills ?? {}, key);
+  if (!skill) throw new Error(`Unknown id "${key}" in "enemySkills"`);
+  return skill;
+}
 
 /** Skills the hero knows at their level. */
 export const skillsOf = (game: GameData, c: Character): string[] =>

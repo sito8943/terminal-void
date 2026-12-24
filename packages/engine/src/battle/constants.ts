@@ -1,7 +1,7 @@
 import type { BattleEffects, DamageCondition, TurnBudget } from "../types";
 
 export const NO_EFFECTS: BattleEffects = {
-  used: {}, hidden: false, aiming: false, marked: null, shield: 0, asleep: {}, burned: {}, summoned: {}, reactions: true,
+  used: {}, hidden: false, aiming: false, marked: null, shield: 0, asleep: {}, burned: {}, enemyUsed: {}, reactions: true,
 };
 
 /** What the hero has at the start of each of their turns. */

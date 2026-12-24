@@ -3,7 +3,7 @@ import { WORDS } from "../../../lang";
 import { addressOf, areasWith, callersOf, idsOf, joinArea, leaveArea, roomsWith, thingAt } from "../../../lib";
 import type { FormProps } from "../types";
 
-/** Where players meet an enemy: in some areas, as the boss of a room, or because another one calls it. */
+/** Where players meet an enemy: in some areas, as the boss of a room, or because a skill calls it. */
 export function EnemyPlaces({ id, project, actions }: FormProps) {
   const { data } = project.editing;
   const words = WORDS.things.enemy;
@@ -22,8 +22,8 @@ export function EnemyPlaces({ id, project, actions }: FormProps) {
         </Link>
       ))}
       {callers.map((caller) => (
-        <Link key={caller} className="link" href={addressOf("enemies", caller)}>
-          {words.calledBy(actions.nameOf(caller))}
+        <Link key={caller} className="link" href={addressOf("enemySkills", caller)}>
+          {words.calledBy(actions.nameOf(caller, "enemySkills"))}
         </Link>
       ))}
       {!isBoss && others.length > 0 && (

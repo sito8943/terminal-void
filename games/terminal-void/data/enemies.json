@@ -113,7 +113,7 @@
     "saves": { "dex": 2, "con": 3, "wis": 1 },
     "sleepless": true,
     "boss": true,
-    "summons": { "below": 0.5, "enemies": ["skeleton", "skeleton", "skeleton", "skeleton"] },
+    "skills": ["raise_the_dead"],
     "xpReward": 700,
     "goldReward": 200,
     "drops": [

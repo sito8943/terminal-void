@@ -17,8 +17,9 @@ export function xpToNextLevel({ rules }: GameData, level: number): number {
 export const maxHp = ({ rules }: GameData, s: ClassStats, level: number): number =>
   s.hitDie + rules.conBonus + (level - 1) * (s.hitDie / 2 + 1 + rules.conBonus) + level * (s.hpPerLevel ?? 0);
 
-export const maxMp = ({ rules }: GameData, s: ClassStats, level: number): number =>
-  s.caster ? (rules.mpTable[Math.min(level, rules.maxLevel) - 1] ?? 0) + level * (s.mpPerLevel ?? 0) : 0;
+/** Only for classes that have spells: nothing else uses MP. */
+export const maxMp = ({ rules, spells }: GameData, s: ClassStats, level: number): number =>
+  Object.values(spells).some((spell) => spell.class === s.id) ? (rules.mpTable[Math.min(level, rules.maxLevel) - 1] ?? 0) + level * (s.mpPerLevel ?? 0) : 0;
 
 export const abilityBonus = (game: GameData, level: number): number => atLevel(game.rules.abilityBonus, level);
 

@@ -12,7 +12,7 @@ import { ThingCard } from "./ThingCard";
 import { ThingPanel } from "./ThingPanel";
 import { badgesOf, factsOf, groupsOf, problemsOfThing } from "./utils";
 
-/** The enemies, the items or the classes as cards, and the open one's form at the side. */
+/** The enemies, their skills, the items or the classes as cards, and the open one's form at the side. */
 export function ThingsView({ project, view, item }: ViewProps) {
   const table = view as ThingTable;
   const actions = useThings(project, table);

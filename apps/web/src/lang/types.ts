@@ -1,5 +1,5 @@
 import type { MessageKey, MessageParams } from "@terminal-void/engine";
-import type { AnyFeatureTexts, ContentTexts, GameWords, LangCode, Resolved, StoryKey, SummonsText } from "@terminal-void/look";
+import type { AnyFeatureTexts, ContentTexts, EnemySkillTexts, GameWords, LangCode, Resolved, StoryKey } from "@terminal-void/look";
 import type { BattleLog, DiceCategory, DiceVisibility, TextSpeed } from "../lib/settings";
 import type { TipId } from "../lib/tips";
 
@@ -35,8 +35,8 @@ export interface HelpTexts {
 export interface MessageExtra {
   /** The room feature the message is about. */
   feature?: AnyFeatureTexts;
-  /** The line of the enemy that calls others. */
-  summons?: SummonsText;
+  /** The enemy's skill. */
+  enemySkill?: EnemySkillTexts;
 }
 
 /**

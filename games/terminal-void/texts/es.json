@@ -129,7 +129,7 @@
         "races": { "human": "Humana", "dwarf": "Enana", "elf": "Elfa", "orc": "Orca" }
       }
     },
-    "summons": { "wight": "{enemy} levanta a los muertos: ¡{enemies}!" }
+    "enemySkills": { "raise_the_dead": { "name": "Levantar a los muertos", "used": "{enemy} levanta a los muertos: ¡{enemies}!" } }
   },
   "story": {
     "game.waiting": "El vacío de la terminal te estaba esperando.",

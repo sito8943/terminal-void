@@ -66,8 +66,7 @@ export function createCharacter(game: GameData, name: string, classKey: string, 
 
 export function createEnemy(game: GameData, key: string): Enemy {
   const stats = lookup(game, "enemies", key);
-  const summons = stats.summons && { summons: { ...stats.summons, enemies: [...stats.summons.enemies] } };
-  return { ...stats, attack: { ...stats.attack }, saves: { ...stats.saves }, ...summons, id: key, maxHp: stats.hp };
+  return { ...stats, attack: { ...stats.attack }, saves: { ...stats.saves }, ...(stats.skills && { skills: [...stats.skills] }), id: key, maxHp: stats.hp };
 }
 
 export function takeDamage<T extends Character | Enemy>(target: T, damage: number): T {

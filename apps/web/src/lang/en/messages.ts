@@ -60,7 +60,7 @@ export const messages: GenericMessageTexts = {
   "check.spot.success": (p, show) => `${lead(show.check && dice.check(p))}You notice it just in time: they don't surprise you.`,
   "check.spot.fail": (p, show) => `${lead(show.check && dice.check(p))}You see it too late!`,
 
-  "boss.raises": (p, _show, { summons }) => summons?.(p) ?? "",
+  "boss.raises": (p, _show, { enemySkill }) => enemySkill?.used(p) ?? "",
 
   "feature.success": (p, show, { feature }) => `${lead(show.check && dice.check(p))}${feature?.success ?? ""}`,
   "feature.fail": (p, show, { feature }) => `${lead(show.check && dice.check(p))}${feature?.fail(0) ?? ""}`,

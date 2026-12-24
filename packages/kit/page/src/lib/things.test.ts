@@ -1,11 +1,12 @@
 import { expect, it } from "vitest";
 import { changedData } from "./data";
 import { withEdit } from "./project";
-import { addThing, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setEffect, setSummons, shareOf, takenIds } from "./things";
+import { addThing, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setCalled, setEffect, shareOf, takenIds } from "./things";
 import type { Edit, GameTables, Project, TextRow } from "./types";
 
 const data: GameTables = {
-  enemies: { rat: { hp: 4 }, king: { hp: 60, boss: true, summons: { below: 0.5, enemies: ["rat", "bat"] }, drops: [{ item: "relic", chance: 1 }, { item: "tonic", chance: 0.5 }] }, bat: { hp: 2 } },
+  enemies: { rat: { hp: 4 }, king: { hp: 60, boss: true, skills: ["horde"], drops: [{ item: "relic", chance: 1 }, { item: "tonic", chance: 0.5 }] }, bat: { hp: 2 } },
+  enemySkills: { horde: { cost: "action", uses: 1, below: 0.5, effects: [{ do: "summon", enemies: ["rat", "bat"] }] } },
   items: { club: { type: "weapon", damage: "1d4" }, sword: { type: "weapon", class: "guard", damage: "1d8" }, relic: { type: "weapon", class: "guard", damage: "2d8" }, tonic: { type: "potion", effect: { hp: "2d4+2" } }, rum: { type: "potion", effect: { hp: "1d6", mp: "1d4" } } },
   classes: { guard: { hitDie: 10 }, monk: { hitDie: 8 } },
   spells: { spark: { class: "monk" } },
@@ -26,7 +27,8 @@ const texts = [
   text("content.enemies.rat", "Rat", "Rata"),
   text("content.enemies.king", "King"),
   text("content.titles.kingslayer", "Slayer"),
-  text("content.summons.king", "Come!"),
+  text("content.enemySkills.horde.name", "Horde"),
+  text("content.enemySkills.horde.used", "Come!"),
   text("content.items.tonic.name", "Tonic"),
   text("content.items.tonic.description", "Restores 2d4+2 HP, not 12d4+2.", "Cura 2d4+2."),
 ];
@@ -38,7 +40,7 @@ const langs = ["en", "es"];
 
 it("adds one like another, without what makes that one special", () => {
   const edits = addThing(data, texts, { table: "enemies", id: "queen", names: { en: " Queen ", es: "" }, like: "king" });
-  expect(after(edits).enemies.queen).toEqual({ hp: 60 });
+  expect(after(edits).enemies.queen).toEqual({ hp: 60, skills: ["horde"] });
   expect(edits.filter(({ file }) => file.startsWith("texts"))).toEqual([{ file: "texts/en.json", path: ["content", "enemies", "queen"], value: "Queen", was: null }]);
   expect(after(addThing(data, texts, { table: "items", id: "relic_2", names: {}, like: "relic" })).items.relic_2).toEqual({ type: "weapon", class: "guard", damage: "2d8" });
   expect(after(addThing(data, texts, { table: "enemies", id: "ant", names: {}, like: undefined })).enemies.ant.attack.damage).toBe("1d6");
@@ -62,12 +64,13 @@ it("puts an enemy in an area and takes it out, and the others stay", () => {
 
 it("takes an enemy out from everywhere, and puts it back", () => {
   const next = after(removeThing(data, texts, langs, "enemies", "bat"));
-  expect(next.enemies).toEqual({ rat: { hp: 4 }, king: { ...(data.enemies as any).king, summons: { below: 0.5, enemies: ["rat"] } } });
+  expect(next.enemies).toEqual({ rat: { hp: 4 }, king: (data.enemies as any).king });
+  expect(next.enemySkills.horde.effects).toEqual([{ do: "summon", enemies: ["rat"] }]);
   expect([next.areas.sewer.groups, next.areas.tower.groups]).toEqual([[{ enemies: ["rat"], weight: 2 }, { enemies: ["rat"] }], []]);
   const king = removeThing(data, texts, langs, "enemies", "king");
   expect([after(king).rooms.throne, after(king).game.titles, after(king).game.renamedEnemies]).toEqual([{}, {}, {}]);
-  expect(king.filter(({ file }) => file === "texts/en.json").map(({ path }) => path[1])).toEqual(["titles", "summons", "enemies"]);
-  for (const edits of [king, removeThing(data, texts, langs, "enemies", "bat"), removeThing(data, texts, langs, "items", "tonic"), removeThing(data, texts, langs, "items", "sword"), removeThing(data, texts, langs, "classes", "guard")]) {
+  expect(king.filter(({ file }) => file === "texts/en.json").map(({ path }) => path[1])).toEqual(["titles", "enemies"]);
+  for (const edits of [king, removeThing(data, texts, langs, "enemies", "bat"), removeThing(data, texts, langs, "enemySkills", "horde"), removeThing(data, texts, langs, "items", "tonic"), removeThing(data, texts, langs, "items", "sword"), removeThing(data, texts, langs, "classes", "guard")]) {
     expect(undone(edits).editing.data).toEqual(data);
     // Each one in its place: the shop lists them in this order.
     expect(JSON.stringify(undone(edits).editing.data)).toBe(JSON.stringify(data));
@@ -75,11 +78,13 @@ it("takes an enemy out from everywhere, and puts it back", () => {
   }
 });
 
-it("stops calling when nobody is left to call", () => {
-  const edits = setSummons(data, texts, langs, "king", { below: 0.5, enemies: [] });
-  expect(after(edits).enemies.king).toMatchObject({ hp: 60, boss: true });
-  expect(after(edits).enemies.king.summons).toBeUndefined();
-  expect(edits.at(-1)).toEqual({ file: "texts/en.json", path: ["content", "summons", "king"], value: null, was: "Come!" });
+it("a skill of enemies: who it calls, a new one like it, and without it nobody has it", () => {
+  expect(after(setCalled(data, "horde", ["bat"])).enemySkills.horde).toEqual({ cost: "action", uses: 1, below: 0.5, effects: [{ do: "summon", enemies: ["bat"] }] });
+  expect(after(setCalled(data, "horde", [])).enemySkills.horde.effects).toEqual([]);
+  const words = addThing(data, texts, { table: "enemySkills", id: "pack", names: { en: "Pack" }, like: "horde" }).filter(({ file }) => file.startsWith("texts"));
+  expect(words.map(({ value }) => value)).toEqual([{ name: "Pack", used: "Come!" }]);
+  const next = after(removeThing(data, texts, langs, "enemySkills", "horde"));
+  expect([next.enemies.king.skills, next.enemySkills]).toEqual([undefined, {}]);
 });
 
 it("says what still needs a thing", () => {

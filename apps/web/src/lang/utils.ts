@@ -22,6 +22,8 @@ export function resolveName(t: Locale, name: Name): string {
         : `${lookup(t.content.enemies, name.id)} ${name.number}`;
     case "skill":
       return t.content.skills[name.id]?.name ?? name.id;
+    case "enemySkill":
+      return entryOf(t.content.enemySkills ?? {}, name.id)?.name ?? name.id;
     case "spell":
       return t.content.spells[name.id]?.name ?? name.id;
     case "class":
@@ -48,10 +50,10 @@ export const resolveNames = (t: Locale, names: Names): string =>
   Array.isArray(names) ? t.ui.lines.list(names.map((n) => resolveName(t, n))) : resolveName(t, names);
 
 const extraOf = (t: Locale, params: object): MessageExtra => {
-  const { feature, enemy } = params as { feature?: Name; enemy?: Name };
+  const { feature, skill } = params as { feature?: Name; skill?: Name };
   return {
     feature: feature === undefined ? undefined : featureTexts(t.content.features, feature),
-    summons: typeof enemy === "object" ? entryOf(t.content.summons, enemy.id) : undefined,
+    enemySkill: typeof skill === "object" && skill.ref === "enemySkill" ? entryOf(t.content.enemySkills ?? {}, skill.id) : undefined,
   };
 };
 

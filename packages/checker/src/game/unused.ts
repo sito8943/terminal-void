@@ -3,7 +3,7 @@
 import { idsOf, list, num, obj, rowsOf, type Obj } from "../data";
 import { warning } from "../report";
 import type { Problem } from "../types";
-import { dropsOf, rewardsOf } from "./utils";
+import { blocksOf, dropsOf, rewardsOf } from "./utils";
 
 /** Rows of `table` whose id is in none of `used`. */
 const left = (game: Obj, table: string, used: unknown[], message: string): Problem[] => {
@@ -15,7 +15,7 @@ export function unused(game: Obj): Problem[] {
   const rooms = rowsOf(game.rooms).map(([, r]) => r);
   const enemies = [
     ...rowsOf(game.areas).flatMap(([, a]) => list(a.groups).flatMap((g) => list(obj(g).enemies))),
-    ...rowsOf(game.enemies).flatMap(([, e]) => list(obj(e.summons).enemies)),
+    ...rowsOf(game.enemySkills).flatMap(([, s]) => blocksOf(s).flatMap((b) => list(b.enemies))),
     ...rooms.map((r) => r.boss),
   ];
   const items = [
@@ -28,7 +28,8 @@ export function unused(game: Obj): Problem[] {
   const scenarios = rooms.map((r) => r.scenario);
   const areas = rowsOf(game.scenarios).filter(([id]) => scenarios.includes(id)).map(([, s]) => s.area);
   return [
-    ...left(game, "enemies", enemies, "Nobody can meet it. Add it to a group of an area, to a boss room or to a \"summons\" list."),
+    ...left(game, "enemies", enemies, "Nobody can meet it. Add it to a group of an area, to a boss room or to a skill that calls others."),
+    ...left(game, "enemySkills", rowsOf(game.enemies).flatMap(([, e]) => list(e.skills)), "No enemy has it. Add it to the \"skills\" of one."),
     ...left(game, "items", items, "Nobody can get it. Sell it in \"shopItems\", add it to the \"drops\" of an enemy or put it in a room feature's loot."),
     ...left(game, "features", rooms.map((r) => r.feature), "No room has it. Add feature: \"<its id>\" to a room."),
     ...left(game, "scenarios", scenarios, "It has no rooms. Put a room in it, or remove it."),

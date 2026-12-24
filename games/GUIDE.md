@@ -84,7 +84,7 @@ Keep the `~/tv-packages` folder: the project installs from it. After a new versi
 | `pnpm dev` | The game in the browser (`--port`, `--open`, `--host`) |
 | `pnpm play` | The game in the terminal; the kept game is in `.play/` |
 | `pnpm check` | What the checker says |
-| `pnpm studio` | A local page to draw the map and change the enemies, items (weapons and potions), classes, texts and menus, with undo; it also shows the rest of the game and the checker's report. What it saves goes to `data/` (rooms, enemies, items, classes, the enemies of each area, and what `game.json` says about them), `texts/` and `look.json`; `studio.json` is only where you put each room on the map |
+| `pnpm studio` | A local page to draw the map and change the enemies, their skills, items (weapons and potions), classes, texts and menus, with undo; it also shows the rest of the game and the checker's report. What it saves goes to `data/` (rooms, enemies, items, classes, the enemies of each area, and what `game.json` says about them), `texts/` and `look.json`; `studio.json` is only where you put each room on the map |
 | `pnpm build` | The web app, in `dist/` |
 
 The project starts as a copy of Terminal Void with your names, so the steps above about what to change, and what to keep,
