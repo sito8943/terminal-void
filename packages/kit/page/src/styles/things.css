@@ -24,8 +24,14 @@
 }
 .things__cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--thing-width, 15rem)), 1fr));
   gap: var(--sito-ui-space-3);
+}
+.things__cards:has(> .thing--portrait) {
+  --thing-width: 12rem;
+}
+.things__cards:has(> .thing--banner) {
+  --thing-width: 17rem;
 }
 .things__kind {
   margin-block: var(--sito-ui-space-4) var(--sito-ui-space-2);
@@ -43,69 +49,166 @@
   width: 4rem;
 }
 
+/* A card: its name on top, then its picture (big in a round well, across the top, or small at the side), then what to know of it. */
 .thing {
-  display: flex;
-  gap: var(--sito-ui-space-3);
+  display: grid;
+  grid-template: "picture head" auto "picture facts" 1fr / auto minmax(0, 1fr);
+  column-gap: var(--sito-ui-space-3);
+  row-gap: var(--sito-ui-space-1);
+  align-content: start;
   min-width: 0;
   padding: var(--sito-ui-space-3);
   border: 1px solid var(--sito-ui-color-border);
-  border-radius: 0.75rem;
+  border-radius: 1rem;
   background: var(--sito-ui-color-surface);
   color: inherit;
+  font: inherit;
+  text-align: start;
   text-decoration: none;
-  transition: border-color var(--sito-ui-motion-duration-press) var(--sito-ui-motion-easing-standard);
+  transition:
+    border-color var(--sito-ui-motion-duration-press) var(--sito-ui-motion-easing-standard),
+    box-shadow var(--sito-ui-motion-duration-press) var(--sito-ui-motion-easing-standard),
+    translate var(--sito-ui-motion-duration-press) var(--sito-ui-motion-easing-standard);
 }
 .thing:hover,
 .thing[aria-current] {
   border-color: var(--studio-accent);
 }
+.thing:hover {
+  box-shadow: 0 0.25rem 0.75rem rgb(0 0 0 / 0.08);
+  translate: 0 -1px;
+}
 .thing[aria-current] {
   box-shadow: 0 0 0 1px var(--studio-accent);
 }
+.thing__head {
+  grid-area: head;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sito-ui-space-1) var(--sito-ui-space-2);
+  min-width: 0;
+}
+.thing__name {
+  overflow-wrap: anywhere;
+}
 /* Dark in both themes: the pictures are made for the game's dark screen. */
 .thing__picture {
-  flex: none;
+  grid-area: picture;
+  display: grid;
+  place-items: center;
   width: 4.5rem;
   height: 4.5rem;
   padding: var(--sito-ui-space-1);
   border-radius: 0.5rem;
   background: #131318;
+  color: #8a8a99;
+  font-size: 1.5rem;
+  font-weight: 700;
 }
 .thing__picture img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
+  image-rendering: pixelated;
 }
-.thing__picture--place {
-  padding: 0;
-  overflow: hidden;
-}
-.thing__picture--place img {
-  object-fit: cover;
-}
-.thing__text {
+.thing__facts {
+  grid-area: facts;
   display: grid;
   align-content: start;
-  justify-items: start;
   gap: 0.125rem;
   min-width: 0;
-}
-.thing__name {
-  overflow-wrap: anywhere;
 }
 .thing__fact {
   color: var(--sito-ui-color-text-muted);
   font-size: 0.8125rem;
 }
 .thing__badge {
-  margin-top: var(--sito-ui-space-1);
   padding: 0.125rem var(--sito-ui-space-2);
   border-radius: 0.5rem;
   background: var(--sito-ui-color-primary-light);
   color: var(--studio-accent);
   font-size: 0.75rem;
   font-weight: 600;
+}
+
+.thing--row:not(:has(> .thing__picture)) {
+  grid-template: "head" auto "facts" 1fr / minmax(0, 1fr);
+}
+
+/* Enemies and classes: the picture big, in a round well under the name. */
+.thing--portrait {
+  grid-template: "head" auto "picture" auto "facts" 1fr / minmax(0, 1fr);
+  row-gap: var(--sito-ui-space-3);
+}
+.thing--portrait .thing__head {
+  justify-content: space-between;
+}
+.thing--portrait .thing__picture {
+  justify-self: center;
+  width: min(100%, 9rem);
+  height: auto;
+  aspect-ratio: 1;
+  padding: var(--sito-ui-space-4);
+  border: 1px solid var(--sito-ui-color-border);
+  border-radius: 50%;
+  box-shadow: inset 0 0 1.5rem rgb(0 0 0 / 0.6);
+  font-size: 2.5rem;
+}
+/* The well's height comes from its width, so the picture takes it from there too. */
+.thing--portrait .thing__picture {
+  grid-template-columns: minmax(0, 1fr);
+}
+.thing--portrait .thing__picture img {
+  height: auto;
+  aspect-ratio: 1;
+}
+
+/* Areas: their background across the top, from edge to edge. */
+.thing--banner {
+  grid-template: "picture" auto "head" auto "facts" 1fr / minmax(0, 1fr);
+  overflow: hidden;
+  padding-top: 0;
+}
+.thing--banner .thing__picture {
+  width: auto;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  margin: 0 calc(-1 * var(--sito-ui-space-3)) var(--sito-ui-space-2);
+  padding: 0;
+  border-radius: 0;
+  font-size: 2.5rem;
+}
+.thing--banner .thing__picture img {
+  object-fit: cover;
+}
+
+/* The empty card after the others: one more. */
+.thing--new {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sito-ui-space-2);
+  min-height: 6rem;
+  border: 1px dashed var(--studio-accent);
+  background: transparent;
+  color: var(--studio-accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+.thing--new.thing--portrait,
+.thing--new.thing--banner {
+  min-height: 14rem;
+  padding-top: var(--sito-ui-space-3);
+}
+.thing--new:focus-visible {
+  outline: 2px solid var(--studio-accent);
+  outline-offset: 2px;
+}
+.thing__plus {
+  font-size: 1.5rem;
 }
 
 .numbers {
@@ -192,6 +295,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .thing:hover {
+    translate: none;
+  }
   .thing,
   .group__chevron {
     transition: none;

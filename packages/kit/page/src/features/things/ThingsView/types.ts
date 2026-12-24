@@ -13,3 +13,6 @@ export interface ThingFieldProps extends FormProps {
   label: string;
   hint?: string;
 }
+
+/** How a table's cards look: a big picture in a round well, a picture across the top, or a small one at the side. */
+export type ThingShape = "portrait" | "banner" | "row";

@@ -8,9 +8,10 @@ import { WORDS } from "@/lang";
 import { addressOf, goTo, idsOf, isTable, type ThingTable, type ViewProps } from "@/shared/lib";
 import { DeleteThingDialog } from "./DeleteThingDialog";
 import { NewThingDialog } from "./NewThingDialog";
+import { NewThingCard } from "./NewThingCard";
 import { ThingCard } from "./ThingCard";
 import { ThingPanel } from "./ThingPanel";
-import { badgesOf, factsOf, groupsOf, problemsOfThing } from "./utils";
+import { badgesOf, factsOf, groupsOf, problemsOfThing, shapeOf } from "./utils";
 
 /** The areas, the scenarios, the enemies, their skills, the items or the classes as cards, and the open one's form at the side. */
 export function ThingsView({ project, view, item }: ViewProps) {
@@ -28,6 +29,9 @@ export function ThingsView({ project, view, item }: ViewProps) {
   const isFound = (id: string) => `${id} ${actions.nameOf(id)}`.toLowerCase().includes(wanted);
   const found = groupsOf(project, table, actions.nameOf).map((group) => ({ ...group, ids: group.ids.filter(isFound) })).filter((group) => group.ids.length > 0);
   const selected = item !== undefined && ids.includes(item) ? item : undefined;
+  const shape = shapeOf(table);
+  // Without a search, the empty card to add one comes after the last of them: alone, when there are none yet.
+  const newCard = wanted === "" && <NewThingCard label={words.new[table]} shape={shape} onClick={() => setIsAdding(true)} />;
   const open = (id?: string) => goTo(addressOf(table, id));
   const remove = async () => {
     if (deleting === undefined) return;
@@ -46,7 +50,8 @@ export function ThingsView({ project, view, item }: ViewProps) {
           </Button>
         </div>
         {found.length === 0 && wanted !== "" && <NoResults message={words.noResults(search.trim())} clearLabel={WORDS.texts.clear} onClear={() => setSearch("")} />}
-        {found.map((group) => (
+        {found.length === 0 && newCard && <div className="things__cards">{newCard}</div>}
+        {found.map((group, at) => (
           <section key={group.title ?? table}>
             {group.title && <h2 className="things__kind">{group.title}</h2>}
             <div className="things__cards">
@@ -54,6 +59,7 @@ export function ThingsView({ project, view, item }: ViewProps) {
                 <ThingCard
                   key={id}
                   table={table}
+                  shape={shape}
                   id={id}
                   name={actions.nameOf(id)}
                   facts={factsOf(project, table, id, actions.nameOf)}
@@ -63,6 +69,7 @@ export function ThingsView({ project, view, item }: ViewProps) {
                   isOpen={id === selected}
                 />
               ))}
+              {at === found.length - 1 && newCard}
             </div>
           </section>
         ))}

@@ -1,5 +1,6 @@
 import { WORDS } from "@/lang";
 import { blockersOf, enemyGroupsOf, roomsIn, scenariosIn, calledBy, dropsOf, hasSpells, inGame, itemsOf, ITEM_TYPES, idsOf, problemsAt, tableOf, thingAt, type Problem, type Project, type ThingTable } from "@/shared/lib";
+import type { ThingShape } from "./types";
 
 type NameOf = (id: string, table?: string) => string;
 
@@ -85,3 +86,6 @@ export const whyNotDelete = ({ editing: { data } }: Project, table: ThingTable, 
 /** Something the file says and the game doesn't have stays in the list, or it would look like another one. */
 export const optionsOf = (ids: readonly string[], own: unknown, nameOf: (id: string) => string) =>
   (!isText(own) || ids.includes(own) ? ids : [own, ...ids]).map((value) => ({ value, label: nameOf(value) }));
+
+/** Enemies and classes show their picture big, areas across the top; the long tables stay small. */
+export const shapeOf = (table: ThingTable): ThingShape => (table === "areas" ? "banner" : table === "enemies" || table === "classes" ? "portrait" : "row");
