@@ -21,6 +21,7 @@ apps/server       online mode (placeholder, later)
 - Node ^22.13 (`.nvmrc`)
 - pnpm 10.12, through corepack (`corepack enable`; the version is the `packageManager` field)
 - No environment variables
+- Rust, only for the desktop studio (`apps/studio`, Tauri 2)
 
 ## Commands
 
@@ -35,6 +36,17 @@ GAME=drowned-bell pnpm dev # another game (also build and play)
 ```
 
 To make your own game, see [games/GUIDE.md](games/GUIDE.md).
+
+### The desktop studio
+
+```bash
+pnpm studio:dev    # opens the studio's window; pick a game's folder (games/terminal-void, games/drowned-bell or your own)
+pnpm studio:build  # the app and its .dmg in apps/studio/src-tauri/target/release/bundle
+```
+
+Releases: set the version in `apps/studio/src-tauri/tauri.conf.json`, `Cargo.toml` and `package.json`, then push a tag
+`studio-vX.Y.Z`. GitHub Actions (`studio-macos.yml`) builds both .dmgs (Apple Silicon, Intel) into a draft release, to publish by hand.
+They aren't signed yet: the first time, open the app with right-click → Open.
 
 ### Play in the terminal
 
