@@ -2,7 +2,7 @@
 
 Date: 2026-12-24
 
-Status: **planned** (waiting for the user's OK; do it between two branches of the other session, after `feat/enemy-skills`)
+Status: **done** (2026-12-24, branch `refactor/feature-folders`): web features hero, battle, explore, shop, settings, log, update, session; studio page features map, things, texts, menus, checker, data. Rules are in ARCHITECTURE_RULES §7.
 
 Summary: `apps/web/src` and `packages/kit/page/src` are grouped by kind (`views/`, `components/`, `hooks/`, `lib/`), so
 one screen's code is spread over four folders. The user's other apps (notes, habbit-tracker, cast-nd-free, sito-chat,
@@ -60,6 +60,17 @@ src/
 3. `pnpm check-imports`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm play`, `pnpm check-game`, `studio` opens.
 4. Update ARCHITECTURE_RULES §7–8 and CLAUDE.md "Structure" in the same PR.
 
-## Open
+## Result (what changed from the tables above)
+
+The tables were a first guess from file names; real usage (who imports what) changed these:
+
+- Web: `buildView` and `session.ts` import every feature's views, so they cannot be in `shared/`: they form the `session` feature (with the title screen and the tests that join several features). `shared/lib/session` keeps the types and helpers.
+- Web: no `save` feature. `SaveManager` and `SettingsManager` are shared (`lib/game` and the providers use them); `autoSaveView` and `diceDetailsView` are `settings` screens.
+- Web: `lib/settings`, `lib/tips` and the Settings, Locale and Sound providers are in `shared/` (shared hooks and many features read them). Only `GameProvider` is in `app/`.
+- Web: `CommandPrompt` and the typing, scroll, sound hooks only the layout uses are in `app/`; `useOptionCursor` and `useTypewriter` are shared (the update dialog uses them too).
+- Web: tests that join features are in `features/session` or `app/tests` (storage keys, text joining).
+- Studio page: the data layer (`menus`, `texts`, `map`, `areas`, `things`, `project`…) is shared: `project` and `data` read it. `GameText`, `GameTextField`, `useTextField`, `ProblemNote`, `useChange` are shared (3 features). `DiceField` and `lib/dice` are only used by `things`. `LangPicker`, `usePlace` and `lib/langs` are only used by `app`. `StudioContext` is shared (`useStudio` reads it); `StudioProvider` is in `app/`.
+
+## Open (was)
 
 - Which features are right is a first guess from file names; adjust while moving if a file is used by 2+ features.
