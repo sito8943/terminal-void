@@ -1,4 +1,4 @@
-import { LOOK } from "@/lib/game";
+import { LOOK } from "@/shared/lib/game";
 import { en } from "./en";
 import { es } from "./es";
 import { localesOf, offeredLangs } from "./join";

@@ -8,7 +8,7 @@ import { type GameChoice, brokenFiles, DATA_FOLDER, dataNames, findPictures, LOO
 export async function readForEditing(vite: ViteDevServer, game: GameChoice, data: GameData | undefined) {
   const { CAMP_OPTIONS, OPTION_ICONS, wantedTexts } = (await vite.ssrLoadModule("@terminal-void/checker")) as Checker;
   const { blanksAt, STORY_KEYS } = (await vite.ssrLoadModule("@terminal-void/loader")) as Loader;
-  const { ICONS } = await vite.ssrLoadModule("/src/lib/icons/constants.ts");
+  const { ICONS } = await vite.ssrLoadModule("/src/shared/lib/icons/constants.ts");
   const broken = brokenFiles(game.dir).map(({ file }) => file);
   const langs = textLangs(game.dir).filter((lang) => !broken.includes(`${TEXTS_FOLDER}/${lang}.json`));
   const tables = dataNames(game.dir).filter((name) => !broken.includes(`${DATA_FOLDER}/${name}.json`));

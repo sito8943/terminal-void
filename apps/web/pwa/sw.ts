@@ -4,7 +4,7 @@ declare const self: ServiceWorkerGlobalScope;
 declare const __PREFIX__: string;
 declare const __VERSION__: string;
 declare const __FILES__: string[];
-/** ACTIVATE_MESSAGE of src/lib/pwa/messages.ts, the same text the page sends. */
+/** ACTIVATE_MESSAGE of src/features/update/lib/pwa/messages.ts, the same text the page sends. */
 declare const __ACTIVATE__: string;
 
 const PREFIX = __PREFIX__;

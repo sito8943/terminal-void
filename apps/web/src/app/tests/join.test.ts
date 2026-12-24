@@ -1,0 +1,65 @@
+import type { Message } from "@terminal-void/engine";
+import type { GameLanguages, GameTexts } from "@terminal-void/look";
+import { describe, expect, it } from "vitest";
+import { LOOK } from "@/shared/lib/game";
+import { DEFAULT_SETTINGS } from "@/shared/lib/settings";
+import { parseSettings } from "@/shared/lib/settings/utils";
+import { settingsView } from "@/features/settings/views/settingsView";
+import { GENERIC_LOCALES, LOCALES } from "@/lang/constants";
+import { localesOf, offeredLangs } from "@/lang/join";
+import { detectLang, formatMessage } from "@/lang/utils";
+
+const base = LOOK.texts.es!;
+
+/** A made-up game, only in Spanish. */
+const texts: GameTexts = {
+  ...base,
+  story: { ...base.story, "game.waiting": () => "El mar te esperaba." },
+  words: { ...base.words, ui: { ...base.words.ui, titles: { title: "Bienvenido al Mar" } } },
+};
+const SEA: GameLanguages = { defaultLang: "es", texts: { es: texts } };
+
+describe("the app's texts and the game's", () => {
+  const t = localesOf(GENERIC_LOCALES, SEA).es;
+
+  it("are joined into one locale", () => {
+    expect(t.ui.titles.title).toBe("Bienvenido al Mar");
+    expect(t.ui.titles.inventory).toBe("Inventario");
+    expect(t.ui.settings.kinds).toMatchObject({ check: "Pruebas", explore: "Exploración" });
+    expect(t.content).toBe(texts.content);
+    expect(formatMessage(t, { key: "game.waiting", params: {}, tone: "story" }, DEFAULT_SETTINGS.dice)).toBe("El mar te esperaba.");
+  });
+
+  it("the line of an enemy that calls others is the game's", () => {
+    const raises: Message = {
+      key: "boss.raises",
+      params: { enemy: { ref: "enemy", id: "wight" }, skill: { ref: "enemySkill", id: "raise_the_dead" }, enemies: [{ ref: "enemy", id: "skeleton" }] },
+      tone: "error",
+    };
+    expect(formatMessage(LOCALES.en, raises, DEFAULT_SETTINGS.dice)).toBe("Wight raises the dead: Skeleton!");
+    expect(formatMessage(LOCALES.es, raises, DEFAULT_SETTINGS.dice)).toBe("Tumulario levanta a los muertos: ¡Esqueleto!");
+  });
+});
+
+describe("a game in one language", () => {
+  const offered = offeredLangs(GENERIC_LOCALES, SEA);
+
+  it("offers only that one, and any other reads as it", () => {
+    expect(offered).toEqual(["es"]);
+    const locales = localesOf(GENERIC_LOCALES, SEA);
+    expect(locales.en.ui.titles.title).toBe("Bienvenido al Mar");
+    expect(locales.en.ui.titles.inventory).toBe("Inventario");
+  });
+
+  it("falls back to it from the browser's and the stored language", () => {
+    expect(detectLang(["en-US", "fr"], offered, SEA.defaultLang)).toBe("es");
+    expect(parseSettings(JSON.stringify({ lang: "en" }), offered).lang).toBeNull();
+    expect(parseSettings(JSON.stringify({ lang: "es" }), offered).lang).toBe("es");
+  });
+
+  it("hides the language option", () => {
+    const view = settingsView(LOCALES.es, { ...DEFAULT_SETTINGS, lang: "es", sound: true, volume: { sfx: 100, ui: 100 }, reducedMotion: false }, offered);
+    expect(view.options.map((o) => o.effect)).not.toContainEqual(expect.objectContaining({ change: expect.objectContaining({ key: "lang" }) }));
+    expect(view.options[0]?.label).toBe("Velocidad: normal");
+  });
+});

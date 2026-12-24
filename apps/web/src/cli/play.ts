@@ -1,10 +1,11 @@
 import { createRng } from "@terminal-void/engine";
 import { LOCALES, type LangCode } from "@/lang";
-import { createGame } from "@/lib/engine";
-import { LOOK } from "@/lib/game";
-import { createSession, feedbackLine, sessionView, submitText } from "@/lib/session";
-import { DEFAULT_SETTINGS } from "@/lib/settings";
-import { renderLine } from "@/lib/utils";
+import { createGame } from "@/shared/lib/engine";
+import { LOOK } from "@/shared/lib/game";
+import { sessionView, submitText } from "@/features/session";
+import { createSession, feedbackLine } from "@/shared/lib/session";
+import { DEFAULT_SETTINGS } from "@/shared/lib/settings";
+import { renderLine } from "@/shared/lib/utils";
 import type { PlayResult, PlayState } from "./types";
 import { isExit, screenText } from "./utils";
 

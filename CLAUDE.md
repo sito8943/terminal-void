@@ -31,7 +31,7 @@ TS port + continuation of the Python midterm RPG
 - `packages/loader` (`@terminal-void/loader`): makes the `GameData` and the `GameLook` from those files (dice, blanks of the texts).
   `apps/web/game-choice` reads them and gives the app `#game` and `#game/look`.
 - `packages/look` (`@terminal-void/look`): types of a game's look.
-- `apps/web`: Vite/React UI. `GameProvider`+`useGame`, `SaveManager`, one view builder per screen in `views/`, shared strings in `lang/` (en, es), neutral tokens in `styles/global.css`, the game in `lib/game`.
+- `apps/web`: Vite/React UI. `src/{app,features,shared}`: `app/` (App, layout, `GameProvider`+`useGame`), one folder per part of the game in `features/` (hero, battle, explore, shop, settings, log, update, session; each with its view builders in `views/` and an `index.ts`), `shared/` (components, hooks, providers, `lib` with `SaveManager`, the game in `shared/lib/game`), strings in `lang/` (en, es), neutral tokens in `styles/global.css`.
 - `apps/server`: online server (reuses engine, authoritative). Build last.
 - `ARCHITECTURE_RULES.md` (root) is the full rulebook.
 
@@ -43,7 +43,7 @@ TS port + continuation of the Python midterm RPG
 - UI (`apps/web`) only renders state/messages and sends actions. Same action from typed command or tapped button (options = buttons = typed commands).
 - Online server (`apps/server`) reuses the engine and is the authority. Build last.
 - Every engine feature ships with vitest tests (fixed RNG).
-- Engine emits message keys + content ids, no text; web translates (`lang/en`, `lang/es`, plus the game's `texts/`). Web imports packages by name, never deep paths, and only `src/lib/game` imports the game (`#game`: Terminal Void unless `GAME=` chose another); bound engine functions come from `src/lib/engine`.
+- Engine emits message keys + content ids, no text; web translates (`lang/en`, `lang/es`, plus the game's `texts/`). Web imports packages by name, never deep paths, and only `src/shared/lib/game` imports the game (`#game`: Terminal Void unless `GAME=` chose another); bound engine functions come from `src/shared/lib/engine`.
 - Validate external data (localStorage, imported saves) via `deserialize` (returns `null` on invalid).
 - New UI motion respects prefers-reduced-motion.
 

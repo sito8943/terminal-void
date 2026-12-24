@@ -1,5 +1,5 @@
 import type { LangCode } from "@/lang";
-import type { Session } from "@/lib/session";
+import type { Session } from "@/shared/lib/session";
 
 /** A terminal game between two commands. Same seed + same commands → same game. */
 export interface PlayState {

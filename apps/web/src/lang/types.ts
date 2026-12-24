@@ -1,7 +1,7 @@
 import type { MessageKey, MessageParams } from "@terminal-void/engine";
 import type { AnyFeatureTexts, ContentTexts, EnemySkillTexts, GameWords, LangCode, Resolved, StoryKey } from "@terminal-void/look";
-import type { BattleLog, DiceCategory, DiceVisibility, TextSpeed } from "@/lib/settings";
-import type { TipId } from "@/lib/tips";
+import type { BattleLog, DiceCategory, DiceVisibility, TextSpeed } from "@/shared/lib/settings";
+import type { TipId } from "@/shared/lib/tips";
 
 export type { AnyFeatureTexts, ContentTexts, LangCode };
 
