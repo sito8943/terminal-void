@@ -16,10 +16,12 @@ export function problemsOfThing({ problems }: Project, table: ThingTable, id: st
     enemySkills: [],
     items: [`pictures.items.${id}`, `shopItems.${id}`, `sellValues.${id}`],
     classes: [`pictures.classes.${id}`, `starterWeapons.${id}`],
+    races: [`pictures.races.${id}`],
   };
   return [`${table}.${id}`, ...places[table]].flatMap((where) => problemsAt(problems, where));
 }
 
+const RACE_STATS = ["hpPerLevel", "mpPerLevel", "initiative", "armor", "attackBonus"] as const;
 const isText = (value: unknown): value is string => typeof value === "string" && value !== "";
 const plus = (bonus: number | undefined): string => (bonus ? ` ${bonus > 0 ? "+" : "−"} ${Math.abs(bonus)}` : "");
 
@@ -58,6 +60,10 @@ export function factsOf({ editing: { data } }: Project, table: ThingTable, id: s
       const weapon = inGame(data, "starterWeapons", id);
       return [hitDie !== undefined && words.hitDie(hitDie), isText(weapon) && nameOf(weapon, "items")];
     },
+    races: () => {
+      const race = thingAt(data, "races", id);
+      return RACE_STATS.map((stat) => typeof race[stat] === "number" && race[stat] !== 0 && words[stat](race[stat]));
+    },
   };
   return facts[table]().filter(isText);
 }
@@ -78,7 +84,7 @@ export function badgesOf(project: Project, table: ThingTable, id: string): strin
   return (["boss", "spells"] as const).filter((badge) => has[badge]).map((badge) => WORDS.things.badges[badge]);
 }
 
-const BLOCKER_TABLES = { starts: "classes", carried: "items", found: "features", last: "classes", spells: "spells", skills: "skills", checks: "checks", scenarios: "scenarios", rooms: "rooms" };
+const BLOCKER_TABLES = { default: "races", starts: "classes", carried: "items", found: "features", last: "classes", spells: "spells", skills: "skills", checks: "checks", scenarios: "scenarios", rooms: "rooms" };
 
 /** Why it can't be deleted, in sentences. */
 export const whyNotDelete = ({ editing: { data } }: Project, table: ThingTable, id: string, nameOf: NameOf): string[] =>
@@ -89,7 +95,7 @@ export const optionsOf = (ids: readonly string[], own: unknown, nameOf: (id: str
   (!isText(own) || ids.includes(own) ? ids : [own, ...ids]).map((value) => ({ value, label: nameOf(value) }));
 
 /** Enemies and classes show their picture big, areas across the top; the long tables stay small. */
-export const shapeOf = (table: ThingTable): ThingShape => (table === "areas" ? "banner" : table === "enemies" || table === "classes" ? "portrait" : "row");
+export const shapeOf = (table: ThingTable): ThingShape => (table === "areas" ? "banner" : table === "enemies" || table === "classes" || table === "races" ? "portrait" : "row");
 
 /** Where to go back from a thing open in its own page, and what to call it; nothing when the list or a side panel is in sight. */
 export function backFrom(view: ViewId, item: string | undefined): { href: string; label: string } | undefined {
@@ -100,7 +106,7 @@ export function backFrom(view: ViewId, item: string | undefined): { href: string
 
 /** Its pictures: one, or for a class one portrait per gender (warrior_female), as the game shows them. */
 export function portraitsOf({ editing: { data, pictures } }: Project, table: ThingTable, id: string, nameOf: NameOf): Portrait[] {
-  const genders = table === "classes" ? idsOf(data.genders) : [];
+  const genders = table === "classes" || table === "races" ? idsOf(data.genders) : [];
   const slots: Portrait[] = genders.length > 0 ? genders.map((gender) => ({ pictureId: `${id}_${gender}`, label: nameOf(gender, "genders") })) : [{ pictureId: id }];
   return slots.map((slot) => ({ ...slot, picture: pictures[table]?.[slot.pictureId] }));
 }

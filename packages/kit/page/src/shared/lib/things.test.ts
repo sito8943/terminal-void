@@ -9,12 +9,14 @@ const data: GameTables = {
   enemySkills: { horde: { cost: "action", uses: 1, below: 0.5, effects: [{ do: "summon", enemies: ["rat", "bat"] }] } },
   items: { club: { type: "weapon", damage: "1d4" }, sword: { type: "weapon", class: "guard", damage: "1d8" }, relic: { type: "weapon", class: "guard", damage: "2d8" }, tonic: { type: "potion", effect: { hp: "2d4+2" } }, rum: { type: "potion", effect: { hp: "1d6", mp: "1d4" } } },
   classes: { guard: { hitDie: 10 }, monk: { hitDie: 8 } },
+  races: { human: {}, dwarf: { hpPerLevel: 1 } },
   spells: { spark: { class: "monk" } },
   features: { chest: { rewards: [{ do: "loot", item: "rum" }] } },
   areas: { sewer: { levels: [1, 2], groups: [{ enemies: ["rat"], weight: 2 }, { enemies: ["rat", "bat"] }] }, tower: { groups: [{ enemies: ["bat"] }] } },
   rooms: { throne: { boss: "king" } },
   game: {
     potionItem: "tonic",
+    defaultRace: "human",
     starterWeapons: { guard: "club", monk: "club" },
     shopItems: { tonic: 15, sword: 40, rum: 9 },
     sellValues: { club: 10 },
@@ -137,4 +139,14 @@ it("changes the dice a description says, and only those", () => {
   expect(after(edits).items.tonic.effect).toEqual({ hp: "3d6" });
   expect(edits.slice(1).map(({ value }) => value)).toEqual(["Restores 3d6 HP, not 12d4+2.", "Cura 3d6."]);
   expect(setEffect(data, texts, "tonic", "mp", "1d4")).toHaveLength(1);
+});
+
+it("races: the default one stays, a new one starts empty and its words go", () => {
+  expect(blockersOf(data, "races", "human")).toEqual([{ why: "default", ids: ["human"] }]);
+  expect(blockersOf(data, "races", "dwarf")).toEqual([]);
+  const elf = after(addThing(data, texts, { table: "races", id: "elf", names: { en: "Elf" }, like: undefined }));
+  expect(elf.races.elf).toEqual({});
+  const dwarf = after(addThing(data, texts, { table: "races", id: "gnome", names: {}, like: "dwarf" }));
+  expect(dwarf.races.gnome).toEqual({ hpPerLevel: 1 });
+  expect(after(removeThing(data, texts, langs, "races", "dwarf")).races).toEqual({ human: {} });
 });

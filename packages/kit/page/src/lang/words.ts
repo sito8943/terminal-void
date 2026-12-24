@@ -1,6 +1,7 @@
 import type { Blocker } from "@/shared/lib/things";
 import type { ItemType, Problem, Show, SkillCost, ThingTable, ViewId } from "@/shared/lib/types";
 
+const signed = (n: number): string => (n < 0 ? `−${-n}` : `+${n}`);
 const count = (n: number, one: string): string => `${n} ${one}${n === 1 ? "" : "s"}`;
 
 /** Every sentence of the studio's page. */
@@ -14,7 +15,7 @@ export const WORDS = {
   understood: "OK",
   notices: "Notices",
   parts: "Parts of the studio",
-  views: { map: "Map", areas: "Areas", scenarios: "Scenarios", enemies: "Enemies", enemySkills: "Enemy skills", items: "Items", classes: "Classes", texts: "Texts", menus: "Menus", data: "All the data", checker: "Checker", settings: "Settings" } satisfies Record<ViewId, string>,
+  views: { map: "Map", areas: "Areas", scenarios: "Scenarios", enemies: "Enemies", enemySkills: "Enemy skills", items: "Items", classes: "Classes", races: "Races", texts: "Texts", menus: "Menus", data: "All the data", checker: "Checker", settings: "Settings" } satisfies Record<ViewId, string>,
   open: "Open the game",
   opening: "Starting the game",
   gameAt: (url: string) => `The game is at ${url}`,
@@ -73,9 +74,9 @@ export const WORDS = {
   },
   things: {
     broken: (table: string) => `data/${table}.json can't be read. The checker says what is wrong.`,
-    one: { areas: "area", scenarios: "scenario", enemies: "enemy", enemySkills: "skill", items: "item", classes: "class" } satisfies Record<ThingTable, string>,
-    new: { areas: "New area", scenarios: "New scenario", enemies: "New enemy", enemySkills: "New skill", items: "New item", classes: "New class" } satisfies Record<ThingTable, string>,
-    add: { areas: "Add the area", scenarios: "Add the scenario", enemies: "Add the enemy", enemySkills: "Add the skill", items: "Add the item", classes: "Add the class" } satisfies Record<ThingTable, string>,
+    one: { areas: "area", scenarios: "scenario", enemies: "enemy", enemySkills: "skill", items: "item", classes: "class", races: "race" } satisfies Record<ThingTable, string>,
+    new: { areas: "New area", scenarios: "New scenario", enemies: "New enemy", enemySkills: "New skill", items: "New item", classes: "New class", races: "New race" } satisfies Record<ThingTable, string>,
+    add: { areas: "Add the area", scenarios: "Add the scenario", enemies: "Add the enemy", enemySkills: "Add the skill", items: "Add the item", classes: "Add the class", races: "Add the race" } satisfies Record<ThingTable, string>,
     unsaved: (waiting: number) => (waiting === 1 ? "1 change not saved" : `${waiting} changes not saved`),
     allSaved: "Everything is saved",
     save: "Save",
@@ -93,9 +94,9 @@ export const WORDS = {
       saving: "Saving the picture",
       failed: (why: string) => `The picture could not be saved. ${why}`,
     },
-    back: { areas: "All the areas", scenarios: "All the scenarios", enemies: "All the enemies", enemySkills: "All the skills", items: "All the items", classes: "All the classes" } satisfies Record<ThingTable, string>,
-    delete: { areas: "Delete the area", scenarios: "Delete the scenario", enemies: "Delete the enemy", enemySkills: "Delete the skill", items: "Delete the item", classes: "Delete the class" } satisfies Record<ThingTable, string>,
-    search: { areas: "Search the areas", scenarios: "Search the scenarios", enemies: "Search the enemies", enemySkills: "Search the skills of enemies", items: "Search the items", classes: "Search the classes" } satisfies Record<ThingTable, string>,
+    back: { areas: "All the areas", scenarios: "All the scenarios", enemies: "All the enemies", enemySkills: "All the skills", items: "All the items", classes: "All the classes", races: "All the races" } satisfies Record<ThingTable, string>,
+    delete: { areas: "Delete the area", scenarios: "Delete the scenario", enemies: "Delete the enemy", enemySkills: "Delete the skill", items: "Delete the item", classes: "Delete the class", races: "Delete the race" } satisfies Record<ThingTable, string>,
+    search: { areas: "Search the areas", scenarios: "Search the scenarios", enemies: "Search the enemies", enemySkills: "Search the skills of enemies", items: "Search the items", classes: "Search the classes", races: "Search the races" } satisfies Record<ThingTable, string>,
     noResults: (search: string) => `Nothing is called “${search}”.`,
     like: "Same numbers as",
     likeHint: "A start: you can change them all later.",
@@ -106,12 +107,14 @@ export const WORDS = {
       enemySkills: "Its texts go too, and the enemies that have it lose it. You can undo it.",
       items: "Its texts and its price go too, and enemies stop leaving it. You can undo it.",
       classes: "Its name goes too, and its weapons are then for every class. You can undo it.",
+      races: "Its name goes too. You can undo it.",
     } satisfies Record<ThingTable, string>,
     cantDelete: (name: string) => `${name} can't be deleted yet`,
     blocked: {
       scenarios: (names: string) => `It has these scenarios: ${names}. Move them to another area, or delete them, first.`,
       rooms: (names: string) => `It has these rooms: ${names}. Move them to another scenario first, in the map.`,
       starts: (names: string) => `New heroes start with it: ${names}. Choose another weapon for them in Classes first.`,
+      default: () => "New heroes are of this race when none is chosen. Choose another default race in data/game.json first.",
       carried: () => "New heroes carry it. Open another item and give them that one first.",
       found: (names: string) => `It is a reward in: ${names}. Change that first, in data/features.json.`,
       last: () => "It is the only class, and players need one.",
@@ -131,6 +134,11 @@ export const WORDS = {
       drops: (names: string) => `Leaves: ${names}`,
       calls: (names: string) => `Calls: ${names}`,
       hitDie: (faces: number) => `d${faces} of HP per level`,
+      hpPerLevel: (n: number) => `${signed(n)} HP per level`,
+      mpPerLevel: (n: number) => `${signed(n)} MP per level`,
+      initiative: (n: number) => `${signed(n)} initiative`,
+      armor: (n: number) => `${signed(n)} armor`,
+      attackBonus: (n: number) => `${signed(n)} to hit`,
     },
     badges: { boss: "Boss", spells: "Has spells" },
     types: { weapon: "Weapons", potion: "Potions", other: "Without a type" } satisfies Record<ItemType | "other", string>,
@@ -255,6 +263,18 @@ export const WORDS = {
       count: "How many of this",
       otherCarried: (name: string) => `Now they carry: ${name}.`,
       carry: "Give them this one instead",
+    },
+    race: {
+      hpPerLevel: "Extra HP per level",
+      mpPerLevel: "Extra MP per level",
+      mpPerLevelHint: "Only for classes with spells.",
+      initiative: "Initiative",
+      initiativeHint: "Added to the roll for who goes first.",
+      armor: "Armor (AC)",
+      armorHint: "Added to the armor of the class.",
+      attackBonus: "Bonus to hit",
+      attackBonusHint: "With weapons.",
+      empty: "Leave a number empty for no bonus. A race with none is the plain one.",
     },
     class: {
       hitDie: "Health die",

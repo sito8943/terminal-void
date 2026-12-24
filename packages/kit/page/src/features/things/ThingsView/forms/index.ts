@@ -5,7 +5,8 @@ import { AreaForm } from "./AreaForm";
 import { ClassForm } from "./ClassForm";
 import { EnemyForm } from "./EnemyForm";
 import { ItemForm } from "./ItemForm";
+import { RaceForm } from "./RaceForm";
 import { ScenarioForm } from "./ScenarioForm";
 import { SkillForm } from "./SkillForm";
 
-export const FORMS: Readonly<Record<ThingTable, ComponentType<FormProps>>> = { areas: AreaForm, scenarios: ScenarioForm, enemies: EnemyForm, enemySkills: SkillForm, items: ItemForm, classes: ClassForm };
+export const FORMS: Readonly<Record<ThingTable, ComponentType<FormProps>>> = { areas: AreaForm, scenarios: ScenarioForm, enemies: EnemyForm, enemySkills: SkillForm, items: ItemForm, classes: ClassForm, races: RaceForm };
