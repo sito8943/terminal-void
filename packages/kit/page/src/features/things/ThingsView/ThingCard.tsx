@@ -16,13 +16,29 @@ interface ThingCardProps {
   picture: string | undefined;
   problems: number;
   isOpen: boolean;
+  /** Given, a click calls it instead of opening its page. */
+  onOpen?: () => void;
 }
 
-export function ThingCard({ table, shape, id, name, facts, badges, isBoss, picture, problems, isOpen }: ThingCardProps) {
+export function ThingCard({ table, shape, id, name, facts, badges, isBoss, picture, problems, isOpen, onOpen }: ThingCardProps) {
   // Things that can have a picture keep its place, with the first letter until there is one; other rows show none.
   const hasPlace = shape !== "row" || picture !== undefined || PICTURE_TABLES.includes(table);
   return (
-    <Link className={`thing thing--${shape}`} href={addressOf(table, id)} aria-current={isOpen ? "true" : undefined} data-id={id}>
+    <Link
+      className={`thing thing--${shape}`}
+      href={addressOf(table, id)}
+      aria-current={isOpen ? "true" : undefined}
+      data-id={id}
+      onClick={
+        onOpen &&
+        ((event) => {
+          // With a key, the browser still opens its page elsewhere.
+          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          onOpen();
+        })
+      }
+    >
       <span className="thing__head">
         <strong className="thing__name">
           {name}
