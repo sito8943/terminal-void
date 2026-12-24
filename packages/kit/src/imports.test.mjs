@@ -1,6 +1,6 @@
 // The rewrite the packages are packed with (scripts/).
 import { expect, it } from "vitest";
-import { withExtensions } from "../../../scripts/imports.mjs";
+import { withExtensions } from "../../../scripts/imports";
 
 it("completes relative imports and leaves the rest", () => {
   const code = 'export * from "./types";\nimport { d } from "../dice";\ntype T = import("..").Game;\nimport x from "@terminal-void/engine";';

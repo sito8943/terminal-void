@@ -8,7 +8,7 @@
   "scripts": {
     "build": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
-    "prepack": "node ../../scripts/build-dist.mjs"
+    "prepack": "node ../../scripts/run.mjs ../../scripts/build-dist.ts"
   },
   "dependencies": {
     "@terminal-void/engine": "workspace:*"

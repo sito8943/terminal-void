@@ -13,8 +13,13 @@
     "check-game": "pnpm --silent --filter @terminal-void/web check-game",
     "build": "pnpm -r build",
     "test": "pnpm -r test",
-    "typecheck": "pnpm -r typecheck",
-    "pack-kit": "node scripts/pack.mjs",
-    "check-imports": "node scripts/check-imports.mjs"
+    "typecheck": "pnpm -r typecheck && tsc -p scripts",
+    "pack-kit": "node scripts/run.mjs scripts/pack.ts",
+    "check-imports": "node scripts/run.mjs scripts/check-imports.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.8"
   }
 }

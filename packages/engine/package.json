@@ -9,7 +9,7 @@
     "build": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "prepack": "node ../../scripts/build-dist.mjs"
+    "prepack": "node ../../scripts/run.mjs ../../scripts/build-dist.ts"
   },
   "devDependencies": {
     "typescript": "~5.9.3",
