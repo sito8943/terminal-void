@@ -41,13 +41,17 @@ export function effectOf(message: Message, cast: Element = "force"): GameEffect 
       return strike(message.params.target, 0, "force", false, "force");
     case "battle.spell.shield":
       return glow("shield", "story");
-    case "battle.potion":
     case "battle.potion.mp":
+    case "inventory.used.mp":
+    case "rest.mana":
+    case "rest.manaFull":
+    case "feature.mana":
+      return glow("mana", "story");
+    case "battle.potion":
     case "battle.potion.both":
     case "battle.skill.heal":
     case "battle.spell.drain":
     case "inventory.used":
-    case "inventory.used.mp":
     case "inventory.used.both":
     case "rest.heal":
     case "rest.perfect":
