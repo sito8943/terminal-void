@@ -3,7 +3,7 @@
   align-content: center;
   justify-items: start;
   gap: var(--sito-ui-space-4);
-  max-width: 36rem;
+  max-width: 60rem;
   min-height: 100dvh;
   margin: 0 auto;
   padding: var(--sito-ui-space-5) 1rem;
@@ -30,55 +30,106 @@
   margin: var(--sito-ui-space-4) 0 0;
   font-size: 1rem;
 }
+/* The recent games as cards: the name, the icon big in a round well, where it is. */
 .start__list {
   display: grid;
-  gap: var(--sito-ui-space-1);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+  gap: var(--sito-ui-space-3);
   margin: 0;
   padding: 0;
   list-style: none;
 }
+.start__list > li {
+  display: grid;
+}
 .start__game {
   display: grid;
-  grid-template-columns: 2.5rem minmax(0, 1fr);
-  column-gap: var(--sito-ui-space-3);
-  align-items: center;
-  width: 100%;
-  padding: 0.6rem var(--sito-ui-space-3);
+  grid-template-rows: auto 1fr auto;
+  gap: var(--sito-ui-space-3);
+  min-width: 0;
+  padding: var(--sito-ui-space-3);
   border: 1px solid var(--sito-ui-color-border);
-  border-radius: 0.5rem;
-  background: transparent;
+  border-radius: 1rem;
+  background: var(--sito-ui-color-surface, transparent);
   color: inherit;
   font: inherit;
   text-align: start;
   cursor: pointer;
+  transition:
+    border-color var(--sito-ui-motion-duration-press, 0.15s) ease,
+    box-shadow var(--sito-ui-motion-duration-press, 0.15s) ease,
+    translate var(--sito-ui-motion-duration-press, 0.15s) ease;
 }
-.start__game:hover:not(:disabled),
+.start__game:hover:not(:disabled) {
+  border-color: var(--sito-ui-color-primary-default);
+  box-shadow: 0 0.25rem 0.75rem rgb(0 0 0 / 0.08);
+  translate: 0 -1px;
+}
 .start__game:focus-visible {
-  background: var(--sito-ui-color-default-light);
+  outline: 2px solid var(--sito-ui-color-primary-default);
+  outline-offset: 2px;
 }
 .start__game:disabled {
   cursor: progress;
 }
-.start__icon {
-  grid-row: span 2;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 0.5rem;
-  object-fit: contain;
+.start__name {
+  overflow-wrap: anywhere;
+  font-weight: 600;
 }
-.start__icon--empty {
+.start__well {
   display: grid;
   place-items: center;
+  justify-self: center;
+  width: min(100%, 8rem);
+  aspect-ratio: 1;
+  padding: var(--sito-ui-space-4);
+  border-radius: 50%;
   background: var(--sito-ui-color-default-light);
-  font-weight: 600;
+  box-shadow: inset 0 0 1.25rem rgb(0 0 0 / 0.12);
+  font-size: 2.5rem;
+  font-weight: 700;
 }
-.start__name {
-  font-weight: 600;
+.start__icon {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 .start__path {
   overflow: hidden;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   opacity: 0.75;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* The empty card after them: another folder. */
+.start__game--new {
+  grid-template-rows: none;
+  place-content: center;
+  justify-items: center;
+  gap: var(--sito-ui-space-2);
+  min-height: 14rem;
+  border-style: dashed;
+  border-color: var(--sito-ui-color-primary-default);
+  background: transparent;
+  color: var(--sito-ui-color-primary-default);
+  font-weight: 600;
+  text-align: center;
+}
+.start__plus {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 2px solid currentcolor;
+  border-radius: 50%;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .start__game {
+    transition: none;
+  }
+  .start__game:hover:not(:disabled) {
+    translate: none;
+  }
 }

@@ -54,9 +54,11 @@ export function Start({ onOpen }: { onOpen: (root: string) => Promise<void> }) {
     <main className="start">
       <h1 className="start__title">{WORDS.title}</h1>
       <p>{WORDS.intro}</p>
-      <Button variant="submit" color="primary" type="button" disabled={busy !== undefined} onClick={() => void pick()}>
-        {WORDS.openOther}
-      </Button>
+      {recent.length === 0 && (
+        <Button variant="submit" color="primary" type="button" disabled={busy !== undefined} onClick={() => void pick()}>
+          {WORDS.openOther}
+        </Button>
+      )}
       {problem && (
         <p className="start__problem" role="alert">
           {problem}
@@ -74,19 +76,25 @@ export function Start({ onOpen }: { onOpen: (root: string) => Promise<void> }) {
               return (
                 <li key={root}>
                   <button type="button" className="start__game" disabled={busy !== undefined} aria-busy={busy === root} onClick={() => void tryOpen(root)}>
-                    {card?.icon ? (
-                      <img className="start__icon" src={card.icon} alt="" />
-                    ) : (
-                      <span className="start__icon start__icon--empty" aria-hidden="true">
-                        {name.charAt(0).toUpperCase()}
-                      </span>
-                    )}
                     <span className="start__name">{name}</span>
-                    <span className="start__path">{root}</span>
+                    <span className="start__well" aria-hidden="true">
+                      {card?.icon ? <img className="start__icon" src={card.icon} alt="" /> : name.charAt(0).toUpperCase()}
+                    </span>
+                    <span className="start__path" title={root}>
+                      {root}
+                    </span>
                   </button>
                 </li>
               );
             })}
+            <li>
+              <button type="button" className="start__game start__game--new" disabled={busy !== undefined} onClick={() => void pick()}>
+                <span className="start__plus" aria-hidden="true">
+                  +
+                </span>
+                {WORDS.openOther}
+              </button>
+            </li>
           </ul>
         </section>
       )}
