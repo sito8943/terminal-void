@@ -295,7 +295,7 @@
   font-size: 0.875rem;
 }
 
-/* One enemy, area or class in a page of its own. Enemies and classes: picture and facts at the side, the form next to them. */
+/* One enemy, area or class in a page of its own: picture and facts at the side, the form next to them. */
 .detail {
   display: grid;
   grid-template: "head body ." 1fr / 17rem minmax(0, 40rem) minmax(0, 1fr);
@@ -468,12 +468,9 @@
   justify-self: start;
 }
 
-/* Areas: their background across the top, then the form under it. */
+/* Areas: like the others, picture and facts at the side; the side is wider, for a wide background. */
 .detail--banner {
-  grid-template: "head ." auto "body ." 1fr / minmax(0, 48rem) minmax(0, 1fr);
-}
-.detail--banner .detail__head {
-  position: static;
+  grid-template-columns: 24rem minmax(0, 40rem) minmax(0, 1fr);
 }
 .detail--banner .detail__picture {
   aspect-ratio: 16 / 7;
