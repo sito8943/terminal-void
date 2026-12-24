@@ -62,8 +62,8 @@ function runEffect(ctx: SessionContext, session: Session, effect: Effect): Turn 
       return stay({ ...session, mapArea: undefined, screen: effect.screen });
     case "action": {
       const turn = dispatch(ctx, { ...session, battleMenu: BATTLE_ROOT }, effect.action);
-      if (!effect.then || turn.session.game === game) return turn;
-      return { ...turn, session: { ...turn.session, screen: effect.then } };
+      if (!effect.next || turn.session.game === game) return turn;
+      return { ...turn, session: { ...turn.session, screen: effect.next } };
     }
     case "help":
       return stay({ ...session, screen: SCREENS.help, help: { from: effect.from, topic: effect.topic } });
@@ -108,7 +108,7 @@ function runEffect(ctx: SessionContext, session: Session, effect: Effect): Turn 
     case "save":
       return { ...stay(session), save: [session.slot] };
     case "setting":
-      return { ...stay(effect.then ? { ...session, screen: effect.then } : session), setting: effect.change };
+      return { ...stay(effect.next ? { ...session, screen: effect.next } : session), setting: effect.change };
   }
 }
 

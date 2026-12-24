@@ -5,6 +5,9 @@ import { LOCALES } from "@/lang";
 import { battleView } from "./battleView";
 import { matchCommand, matchOption } from "@/shared/views/utils";
 
+const labelsFor = (orders: Parameters<typeof battleView>[4]) =>
+  battleView(LOCALES.en, hurt, battle([createEnemy("orc")]), undefined, orders).options.map((o) => o.label);
+
 const hero = createCharacter("Ada", "warrior");
 const hurt = { ...hero, hp: 3 };
 const goblin = (number: number, hp = 10) => ({ ...createEnemy("goblin"), number, hp });
@@ -34,14 +37,12 @@ describe("battleView", () => {
   });
 
   it("a class the game doesn't list keeps the usual order; a partial list only moves those to the front", () => {
-    const view = (orders: Parameters<typeof battleView>[4]) =>
-      battleView(LOCALES.en, hurt, battle([createEnemy("orc")]), undefined, orders).options.map((o) => o.label);
     const usual = ["Attack", "Skills", "Use Potion", "Flee", "End turn"];
-    expect(view({ mage: ["spells", "attack"] })).toEqual(usual);
-    expect(view(undefined)).toEqual(usual);
+    expect(labelsFor({ mage: ["spells", "attack"] })).toEqual(usual);
+    expect(labelsFor(undefined)).toEqual(usual);
     // The hero has no spells or reactions: listing them adds nothing.
-    expect(view({ warrior: ["spells", "potions", "reactions", "potions"] })).toEqual(["Use Potion", "Attack", "Skills", "Flee", "End turn"]);
-    expect(view({ warrior: ["endTurn", "flee"] })).toEqual(["End turn", "Flee", "Attack", "Skills", "Use Potion"]);
+    expect(labelsFor({ warrior: ["spells", "potions", "reactions", "potions"] })).toEqual(["Use Potion", "Attack", "Skills", "Flee", "End turn"]);
+    expect(labelsFor({ warrior: ["endTurn", "flee"] })).toEqual(["End turn", "Flee", "Attack", "Skills", "Use Potion"]);
   });
 
   it("enemies of the same kind in a row are named once in the turn order", () => {

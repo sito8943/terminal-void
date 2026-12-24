@@ -2,9 +2,12 @@ import { describe, expect, it } from "vitest";
 import { createCharacter, createWeapon, never, sellPrice, shopOffers, step, withHero } from "../test/helpers";
 import type { Character } from "../types";
 
+const keys = (c: Character) => shopOffers(c).map((o) => o.item.id);
+
+const bag = (gold = 0) => withHero({ gold, spareWeapons: [createWeapon("sword"), createWeapon("axe"), createWeapon("magi_staff")] });
+
 describe("shop", () => {
   it("only offers pricier weapons than the best one owned, for the hero's class", () => {
-    const keys = (c: Character) => shopOffers(c).map((o) => o.item.id);
     expect(keys(createCharacter("Sito", "hunter"))).toEqual(["potion", "greater_potion", "longbow", "crossbow"]);
     expect(keys(createCharacter("Sito", "rogue"))).toEqual(["potion", "greater_potion", "twin_daggers", "shadow_blade"]);
     expect(keys(createCharacter("Sito", "warrior"))).toEqual(["potion", "greater_potion", "axe", "war_hammer"]);
@@ -44,8 +47,6 @@ describe("shop", () => {
 });
 
 describe("selling weapons", () => {
-  const bag = (gold = 0) => withHero({ gold, spareWeapons: [createWeapon("sword"), createWeapon("axe"), createWeapon("magi_staff")] });
-
   it("pays half the price; starter weapons are worth the same as the sword", () => {
     expect((["sword", "axe", "war_hammer", "bow", "dagger", "staff"] as const).map((k) => sellPrice(createWeapon(k)))).toEqual([20, 40, 75, 20, 20, 20]);
     expect(sellPrice(createWeapon("magi_staff"))).toBeNull();

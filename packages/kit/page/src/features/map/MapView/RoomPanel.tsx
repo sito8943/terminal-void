@@ -6,6 +6,7 @@ import type { MapActions } from "@/features/map/hooks/useMap";
 import { WORDS } from "@/lang";
 import { exitsOf, nameIn, problemsAt, rowAt, type GameMap, type Project } from "@/shared/lib";
 import { ScenarioPicker } from "./ScenarioPicker";
+import { withOwn } from "./utils";
 
 interface RoomPanelProps {
   id: string;
@@ -25,8 +26,6 @@ export function RoomPanel({ id, project, map, actions, onClose, onDelete }: Room
   const exits = exitsOf(map, id);
   const isStart = map.startRoom === id;
   const named = (table: string, ids: readonly string[]) => ids.map((one) => ({ value: one, label: nameIn(texts, lang, table, one) }));
-  // Something the file says and the game doesn't have stays in the list, or it would look like another one.
-  const withOwn = (ids: readonly string[], own: string | undefined) => (own === undefined || ids.includes(own) ? ids : [own, ...ids]);
   const others = Object.keys(map.rooms).filter((other) => other !== id && !exits.includes(other));
 
   return (

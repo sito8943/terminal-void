@@ -4,6 +4,8 @@ import { engineLine, feedbackLine } from "@/shared/lib/session";
 import type { SoundKey } from "./types";
 import { effectOf, enemyTag, haveArrived, readEffects, soundsToPlay } from "./utils";
 
+const play = (...sounds: SoundKey[]) => soundsToPlay(sounds.map((sound) => ({ sound })));
+
 const goblin: Ref = { ref: "enemy", id: "goblin", number: 2 };
 const line = <K extends MessageKey>(key: K, params: Partial<MessageParams[K]>) => ({ key, params, tone: "info" }) as unknown as Message;
 
@@ -56,7 +58,6 @@ it("soundsToPlay keeps the last three, once each", () => {
 });
 
 it("soundsToPlay leaves out the minor sounds first, and keeps the order", () => {
-  const play = (...sounds: SoundKey[]) => soundsToPlay(sounds.map((sound) => ({ sound })));
   expect(play("hit", "hurt", "miss", "turn")).toEqual(["hit", "hurt", "miss"]);
   expect(play("alert", "fight", "hurt", "turn")).toEqual(["fight", "hurt", "turn"]);
 });

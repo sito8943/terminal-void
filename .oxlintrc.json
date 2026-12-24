@@ -10,7 +10,8 @@
     ".DS_Store"
   ],
   "categories": {
-    "correctness": "error"
+    "correctness": "error",
+    "suspicious": "error"
   },
   "rules": {
     "typescript/no-explicit-any": "error",
@@ -18,7 +19,7 @@
     "no-empty": "error",
     "no-warning-comments": ["error", { "terms": ["todo", "fixme"], "location": "start" }],
     "react/react-in-jsx-scope": "off",
-    "unicorn/no-thenable": "off"
+    "unicorn/require-post-message-target-origin": "off"
   },
   "overrides": [
     {

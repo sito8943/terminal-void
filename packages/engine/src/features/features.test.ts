@@ -10,7 +10,7 @@ const keys = (r: { messages: { key: string }[] }) => r.messages.map((m) => m.key
 it("every area has one chest and one inscription", () => {
   for (const area of AREA_KEYS) {
     const features = ROOM_KEYS.filter((r) => areaOf(r) === area).flatMap((r) => ROOMS[r].feature ?? []);
-    expect(features.sort()).toEqual(["chest", "inscription"]);
+    expect(features.toSorted()).toEqual(["chest", "inscription"]);
   }
 });
 

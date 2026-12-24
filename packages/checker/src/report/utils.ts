@@ -22,7 +22,7 @@ export function closest(id: string, ids: readonly string[]): string | undefined 
   const near = ids
     .map((other) => ({ other, far: distance(id.toLowerCase(), other.toLowerCase()) }))
     .filter(({ far }) => far <= Math.max(2, Math.floor(id.length / 3)))
-    .sort((a, b) => a.far - b.far);
+    .toSorted((a, b) => a.far - b.far);
   return near[0]?.other;
 }
 

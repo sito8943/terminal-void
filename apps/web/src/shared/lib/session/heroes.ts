@@ -10,7 +10,7 @@ export const heroesOf = ({ game, slot, others }: Roster): Hero[] =>
   Object.entries({ ...others, [slot]: game })
     .map(([key, kept]) => ({ slot: Number(key), game: kept }))
     .filter((hero) => hero.game.character)
-    .sort((a, b) => a.slot - b.slot);
+    .toSorted((a, b) => a.slot - b.slot);
 
 /** The first slot without a hero; undefined if there is no room for another. */
 export function freeSlot(roster: Roster): number | undefined {

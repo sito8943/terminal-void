@@ -6,13 +6,14 @@ import { LOCALES } from "@/lang";
 import { menuView } from "./menuView";
 import { matchCommand } from "@/shared/views/utils";
 
+const icons = (...rest: [] | [readonly CampOption[]]) => menuView(LOCALES.en, at("edge_of_void"), ...rest).options.map((o) => o.icon);
+
 const at = (room: string, classKey: string = "warrior", searched: string[] = []): GameState => ({
   ...createGame(), character: createCharacter("Ada", classKey), room, searched,
 });
 
 describe("menuView", () => {
   it("leaves out what the game keeps for the camp, and nothing if it says so", () => {
-    const icons = (...rest: [] | [readonly CampOption[]]) => menuView(LOCALES.en, at("edge_of_void"), ...rest).options.map((o) => o.icon);
     expect(icons([])).toEqual(["walk", "camp", "map", "character", "inventory", "shop", "log", "help", "save", "mainMenu"]);
     expect(icons(["save", "log"])).toEqual(["walk", "camp", "map", "character", "inventory", "shop", "help", "mainMenu"]);
     expect(icons()).toEqual(["walk", "camp", "map", "shop", "help", "mainMenu"]);
@@ -45,11 +46,11 @@ describe("menuView", () => {
   });
 
   it("each way out has its icon: a room, another area, or a boss until it is defeated", () => {
-    const icons = (game: ReturnType<typeof at>) => menuView(LOCALES.en, game).options.filter((o) => o.label.startsWith("Walk")).map((o) => o.icon);
-    expect(icons(at("cache_shrine"))).toEqual(["walk", "leave"]);
+    const walkIcons = (game: ReturnType<typeof at>) => menuView(LOCALES.en, game).options.filter((o) => o.label.startsWith("Walk")).map((o) => o.icon);
+    expect(walkIcons(at("cache_shrine"))).toEqual(["walk", "leave"]);
     const door = at("core_dump");
-    expect(icons(door)).toContain("boss");
-    expect(icons({ ...door, character: { ...door.character!, defeatedEnemies: ["wight"] } })).not.toContain("boss");
+    expect(walkIcons(door)).toContain("boss");
+    expect(walkIcons({ ...door, character: { ...door.character!, defeatedEnemies: ["wight"] } })).not.toContain("boss");
   });
 
   it("nothing once used up, or in other rooms", () => {

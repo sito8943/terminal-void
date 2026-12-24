@@ -2,12 +2,18 @@ import { describe, expect, it } from "vitest";
 import { serialize } from "../save";
 import { createCharacter, createGame, deserialize, newGame, pathTo, seq, step, withHero } from "../test/helpers";
 
+const go = (state: ReturnType<typeof withHero>, to: string) => step(state, { type: "move", to }, seq(NOTHING)).state;
+
+const old = (over: object) => {
+  const { visited: _, ...save } = JSON.parse(serialize({ ...withHero(), ...over }));
+  return deserialize(JSON.stringify(save))?.visited;
+};
+
 const NOTHING = 0.7; // d20 = 15: nothing happens
 const START = ["edge_of_void", "prompt_plaza"];
 
 describe("visited rooms", () => {
   it("grow when walking into a new one, once each", () => {
-    const go = (state: ReturnType<typeof withHero>, to: string) => step(state, { type: "move", to }, seq(NOTHING)).state;
     const there = go(withHero(), "prompt_plaza");
     expect(there.visited).toEqual(START);
     expect(go(there, "edge_of_void").visited).toEqual(START);
@@ -26,10 +32,6 @@ describe("visited rooms", () => {
   });
 
   it("older saves get the way to the rooms the hero left a trace in", () => {
-    const old = (over: object) => {
-      const { visited: _, ...save } = JSON.parse(serialize({ ...withHero(), ...over }));
-      return deserialize(JSON.stringify(save))?.visited;
-    };
     expect(old({})).toEqual(["edge_of_void"]);
     expect(old({ room: "bios_hall" })).toEqual([...START, "bios_hall"]);
     expect(old({ respawn: "link_rot_marsh", searched: ["echo_server"] })).toEqual(pathTo("echo_server"));

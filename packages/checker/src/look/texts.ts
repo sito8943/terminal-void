@@ -27,30 +27,30 @@ function rewardWords(where: string, entry: unknown, feature: Obj): Problem[] {
   });
 }
 
-const extra = (where: string, texts: Obj, ids: string[], what: string): Problem[] =>
-  Object.keys(texts)
+const extra = (where: string, table: Obj, ids: string[], what: string): Problem[] =>
+  Object.keys(table)
     .filter((id) => !ids.includes(id))
     .map((id) => warning(`${where}.${id}`, `No ${what} has this id, so it is never shown. ${suggestion(id, ids)}`));
 
 /** Names that change with the gender. All optional: without one, the usual name is shown. */
-function byGender(game: Obj, where: string, texts: Obj): Problem[] {
+function byGender(game: Obj, where: string, table: Obj): Problem[] {
   return [
-    ...extra(where, texts, idsOf(game.genders), "gender"),
-    ...rowsOf(texts).flatMap(([gender, tables]) => [
+    ...extra(where, table, idsOf(game.genders), "gender"),
+    ...rowsOf(table).flatMap(([gender, tables]) => [
       ...extra(`${where}.${gender}`, tables, BY_GENDER, "table with names by gender"),
-      ...BY_GENDER.flatMap((table) => {
-        const names = obj(tables[table]);
-        const at = `${where}.${gender}.${table}`;
-        return [...Object.keys(names).flatMap((id) => fields(`${at}.${id}`, names[id], "text")), ...extra(at, names, idsOf(game[table]), `row of "${table}"`)];
+      ...BY_GENDER.flatMap((key) => {
+        const names = obj(tables[key]);
+        const at = `${where}.${gender}.${key}`;
+        return [...Object.keys(names).flatMap((id) => fields(`${at}.${id}`, names[id], "text")), ...extra(at, names, idsOf(game[key]), `row of "${key}"`)];
       }),
     ]),
   ];
 }
 
-function language(game: Obj, lang: string, texts: Obj): Problem[] {
-  const content = obj(texts.content);
+function language(game: Obj, lang: string, words: Obj): Problem[] {
+  const content = obj(words.content);
   const parts = ["content", "story", "words"]
-    .filter((part) => !isObj(texts[part]))
+    .filter((part) => !isObj(words[part]))
     .map((part) => error(`texts.${lang}.${part}`, `This part of the language is missing. Add it.`));
   const tables = Object.entries(CONTENT).flatMap(([table, wanted]) => {
     const where = `texts.${lang}.content.${table}`;

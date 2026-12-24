@@ -6,6 +6,12 @@ import { chooseGame, listGames, projectGame, readData, type GameChoice } from ".
 import { inspectGame } from "./check";
 import { loaderServer } from "./vite";
 
+// Tables keyed by another table's ids (starter weapons, shop…) and the numbers of the rules add nothing.
+const idsOf = (id: string) =>
+  Object.entries(readData(chooseGame(id).dir))
+    .filter(([name]) => name !== "rules" && name !== "game")
+    .flatMap(([, table]) => Object.keys(table as Record<string, unknown>));
+
 const inspect = async (game: GameChoice) => {
   const vite = await loaderServer(game, { logLevel: "silent" });
   try {
@@ -20,11 +26,6 @@ it.each(listGames())("%s has no mistakes the checker can find", async (id) => {
 });
 
 it("the two games share no id but the checks the rules ask for", () => {
-  // Tables keyed by another table's ids (starter weapons, shop…) and the numbers of the rules add nothing.
-  const idsOf = (id: string) =>
-    Object.entries(readData(chooseGame(id).dir))
-      .filter(([name]) => name !== "rules" && name !== "game")
-      .flatMap(([, table]) => Object.keys(table as Record<string, unknown>));
   const theirs = new Set(idsOf("terminal-void"));
   expect(idsOf("drowned-bell").filter((id) => theirs.has(id))).toEqual(["sneak", "spot"]);
 });

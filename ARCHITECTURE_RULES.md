@@ -82,6 +82,10 @@ packages/look/src/     # types of a game's look
 ```
 
 - `@terminal-void/game` (the rules' data) never imports `look/`: the engine's tests load it in plain Node.
+- The engine's tests run on Terminal Void's real content, which `@terminal-void/loader` turns into `GameData`. So the
+  engine has `@terminal-void/loader` and `@terminal-void/game` as devDependencies, and the loader depends on the engine:
+  a cycle in tests only (pnpm warns on install). It is on purpose: packing leaves tests out, and a game never installs
+  devDependencies. Don't "fix" it by reaching into the loader's files with `../`.
 
 ---
 

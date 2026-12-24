@@ -39,7 +39,7 @@ interface Deep {
 }
 const after = (edits: readonly Edit[]) => edits.reduce(changedData, data) as Deep;
 /** Each edit has to say what was there, or it could not be saved or undone. */
-const undone = (edits: readonly Edit[]) => edits.map((edit) => ({ ...edit, value: edit.was, was: edit.value })).reverse().reduce(withEdit, edits.reduce(withEdit, project));
+const undone = (edits: readonly Edit[]) => edits.map((edit) => ({ ...edit, value: edit.was, was: edit.value })).toReversed().reduce(withEdit, edits.reduce(withEdit, project));
 const langs = ["en", "es"];
 
 it("adds one like another, without what makes that one special", () => {

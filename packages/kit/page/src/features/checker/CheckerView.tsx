@@ -1,8 +1,9 @@
 import { EmptyState } from "@sito/ui";
 import { Link, ProblemNote } from "@/shared/components";
 import { useStudio } from "@/shared/hooks";
-import { langName, placeOf, WORDS } from "@/lang";
-import { addressOf, type Problem, type ViewProps } from "@/shared/lib";
+import { langName, WORDS } from "@/lang";
+import { addressOf, type ViewProps } from "@/shared/lib";
+import { groupOf } from "./utils";
 
 /** What the checker says of the whole game: first the game itself, then the texts of each language. */
 export function CheckerView({ project: { problems, editing } }: ViewProps) {
@@ -12,7 +13,6 @@ export function CheckerView({ project: { problems, editing } }: ViewProps) {
   const errors = problems.filter(({ level }) => level === "error").length;
   const byLang = Map.groupBy(problems, ({ where }) => editing.langs.find((lang) => where.startsWith(`texts.${lang}.`)));
   const ofGame = byLang.get(undefined) ?? [];
-  const groupOf = ({ where }: Problem) => placeOf(where.split(".").slice(2)).group;
   return (
     <>
       <h2>{words.counts(errors, problems.length - errors)}</h2>

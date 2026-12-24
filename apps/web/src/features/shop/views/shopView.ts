@@ -13,7 +13,7 @@ export function shopView(t: Locale, c: Character): ScreenView {
     ...(o.item.type === "potion" && { detail: sheet.owned(c.inventory.filter((i) => i.id === o.item.id).length) }),
     picture: itemPicture(o.item.id),
     echo: offerText(t, o)[0],
-    effect: { kind: "action", action: buyAction(o), ...(o.item.type === "weapon" && { then: SCREENS.bought }) },
+    effect: { kind: "action", action: buyAction(o), ...(o.item.type === "weapon" && { next: SCREENS.bought }) },
   }));
   const sales: Option[] = c.spareWeapons.flatMap((w) => {
     const price = sellPrice(w);

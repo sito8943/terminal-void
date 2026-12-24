@@ -82,8 +82,8 @@ export function Canvas({ project, map, selected, actions, onOpen, onNew, onDelet
       while (taken.some(([x, y]) => Math.abs(x - at[0]) < CARD_WIDTH && Math.abs(y - at[1]) < CARD_HEIGHT * 1.5)) at[1] += CARD_HEIGHT * 2;
       return onNew({ from: selected, at });
     }
-    const { left = 0, top = 0, width = 0, height = 0 } = box.current?.getBoundingClientRect() ?? {};
-    const { x, y } = flow.screenToFlowPosition({ x: left + width / 2, y: top + height / 2 });
+    const { left = 0, top = 0, width: boxWidth = 0, height: boxHeight = 0 } = box.current?.getBoundingClientRect() ?? {};
+    const { x, y } = flow.screenToFlowPosition({ x: left + boxWidth / 2, y: top + boxHeight / 2 });
     onNew({ from: undefined, at: [x, y] });
   };
 

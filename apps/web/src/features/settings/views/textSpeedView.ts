@@ -18,7 +18,7 @@ export function textSpeedView(t: Locale, current: TextSpeed, asksAutoSave = LOOK
     options: values.map((value) => ({
       label: speeds[value],
       preview: { lines: [firstSpeed.sample(speeds[value])], speed: value },
-      effect: { kind: "setting", change: { key: "textSpeed", value }, then: next },
+      effect: { kind: "setting", change: { key: "textSpeed", value }, next },
     })),
   };
 }

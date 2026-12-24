@@ -4,6 +4,17 @@ import { type ClassKey, bossNear, createWeapon, d, heroOf, inBattle, keysOf, nev
 import type { BattlePhase, Character, GameState } from "../types";
 import { FULL_BUDGET, NO_EFFECTS } from ".";
 
+const door = (over: Partial<Character> = {}): GameState => ({ ...withHero(over), room: "core_dump" });
+
+const win = (cls: ClassKey, over: Partial<Character> = {}) => step(facing(cls, 1, over, true), ATTACK, seq(d(12)));
+
+const withDead = (hp: number) => {
+  const s = facing("rogue", 1, { hp, gold: 0 }, true);
+  const phase = s.phase as BattlePhase;
+  const skeleton = (inBattle("skeleton").phase as BattlePhase).enemies[0]!;
+  return step({ ...s, phase: { ...phase, enemies: [...phase.enemies, skeleton], order: ["hero", 0, 1] } }, { ...ATTACK, target: 0 }, seq(d(12)));
+};
+
 const ATTACK = { type: "attack" } as const;
 const END = { type: "endTurn" } as const;
 
@@ -15,7 +26,6 @@ function facing(cls: ClassKey, hp = 82, over: Partial<Character> = {}, raised = 
 }
 
 describe("boss room", () => {
-  const door = (over: Partial<Character> = {}): GameState => ({ ...withHero(over), room: "core_dump" });
   const ENTER = { type: "move", to: "panic_throne" } as const;
 
   it("always fights: no explore roll, no sneaking, no surprise", () => {
@@ -64,8 +74,6 @@ describe("boss fight", () => {
 });
 
 describe("boss reward", () => {
-  const win = (cls: ClassKey, over: Partial<Character> = {}) => step(facing(cls, 1, over, true), ATTACK, seq(d(12)));
-
   it.each([["warrior", "vorpal_sword"], ["hunter", "oathbow"], ["rogue", "venom_dagger"], ["mage", "magi_staff"]] as const)("%s: only the %s in the bag, better than any in the shop, and not for sale", (cls, id) => {
     const c = win(cls).state.character!;
     expect(c.spareWeapons).toEqual([createWeapon(id)]);
@@ -88,13 +96,6 @@ describe("boss reward", () => {
   });
 
   describe("when its skeletons are still standing", () => {
-    const withDead = (hp: number) => {
-      const s = facing("rogue", 1, { hp, gold: 0 }, true);
-      const phase = s.phase as BattlePhase;
-      const skeleton = (inBattle("skeleton").phase as BattlePhase).enemies[0]!;
-      return step({ ...s, phase: { ...phase, enemies: [...phase.enemies, skeleton], order: ["hero", 0, 1] } }, { ...ATTACK, target: 0 }, seq(d(12)));
-    };
-
     it("the weapon and the title come at once, the ending waits", () => {
       const r = withDead(50);
       expect(r.state).toMatchObject({ phase: { kind: "battle" }, character: { defeatedEnemies: ["wight"], spareWeapons: [{ id: "venom_dagger" }] } });

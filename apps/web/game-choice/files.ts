@@ -11,14 +11,14 @@ export const PICTURES_FOLDER = "pictures";
 const PICTURE_KINDS = ["areas", "enemies", "races", "classes", "items"];
 const PICTURE_TYPES = [".webp", ".png", ".svg", ".jpg", ".jpeg", ".gif", ".avif"];
 
-const list = (folder: string): string[] => (existsSync(folder) ? readdirSync(folder).sort() : []);
+const list = (folder: string): string[] => (existsSync(folder) ? readdirSync(folder).toSorted() : []);
 
 /** `file`: from the game's folder, so the message says which one to open. */
 function readJson(dir: string, file: string): unknown {
   try {
     return JSON.parse(readFileSync(join(dir, file), "utf8"));
   } catch (error) {
-    throw new Error(`${file} can't be read: ${(error as Error).message}`);
+    throw new Error(`${file} can't be read: ${(error as Error).message}`, { cause: error });
   }
 }
 

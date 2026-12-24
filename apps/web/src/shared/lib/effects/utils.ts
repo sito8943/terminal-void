@@ -120,10 +120,10 @@ export function haveArrived(history: readonly (HistoryEntry & { id: number })[],
 
 /** The last different sounds, in order. If they don't all fit, the minor ones go first. */
 export function soundsToPlay(effects: readonly GameEffect[]): SoundKey[] {
-  const latest = [...new Set(effects.map((e) => e.sound).reverse())];
+  const latest = [...new Set(effects.map((e) => e.sound).toReversed())];
   const major = latest.filter((s) => !MINOR_SOUNDS.has(s)).slice(0, MAX_SOUNDS);
   const minor = latest.filter((s) => MINOR_SOUNDS.has(s)).slice(0, MAX_SOUNDS - major.length);
-  return latest.filter((s) => major.includes(s) || minor.includes(s)).reverse();
+  return latest.filter((s) => major.includes(s) || minor.includes(s)).toReversed();
 }
 
 /** Finds an enemy's picture on the page: "goblin-2", or "orc-0" when there is only one. */

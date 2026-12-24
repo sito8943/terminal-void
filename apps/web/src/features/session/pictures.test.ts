@@ -8,6 +8,8 @@ import { inventoryView } from "@/features/shop";
 import { shopView } from "@/features/shop";
 import { heroPortrait } from "@/shared/views/utils";
 
+const shown = (gender: string) => classView(LOCALES.en, "elf", gender).options.map((o) => o.portrait);
+
 const { pictures } = LOOK;
 const before = { ...pictures };
 afterEach(() => void Object.assign(pictures, before));
@@ -24,7 +26,6 @@ describe("pictures of items and classes", () => {
 
   it("classes: the one of the gender, or the one for all", () => {
     pictures.classes = { warrior_female: { src: "w-f.webp" }, warrior: { src: "w.webp" }, mage: { src: "m.webp" } };
-    const shown = (gender: string) => classView(LOCALES.en, "elf", gender).options.map((o) => o.portrait);
     expect(shown("female")).toEqual(["w-f.webp", undefined, undefined, "m.webp"]);
     expect(shown("male")).toEqual(["w.webp", undefined, undefined, "m.webp"]);
   });
