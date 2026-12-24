@@ -3,7 +3,7 @@ import { WORDS } from "@/lang";
 import { addressOf, areasWith, callersOf, idsOf, joinArea, leaveArea, roomsWith, roomsWithoutBoss, scenariosIn, scenariosOfEnemy, setBossOf, setScenariosOf, thingAt } from "@/shared/lib";
 import type { FormProps } from "@/features/things/ThingsView/types";
 
-/** Where players meet an enemy: a boss in the rooms it waits in; the others in some areas (in all their scenarios, or only some). Either may also come because a skill calls it. */
+/** Where players meet an enemy: a boss in the one room it waits in; the others in some areas (in all their scenarios, or only some). Either may also come because a skill calls it. */
 export function EnemyPlaces({ id, project, actions }: FormProps) {
   const { data } = project.editing;
   const words = WORDS.things.enemy;
@@ -30,16 +30,17 @@ export function EnemyPlaces({ id, project, actions }: FormProps) {
     return (
       <>
         <FieldGroup label={words.rooms}>
-          {rooms.length + callers.length === 0 && <p className="hint">{words.bossNowhere}</p>}
+          <p className="hint">{rooms.length + callers.length === 0 ? words.bossNowhere : words.roomHint}</p>
           <RemovableList items={rooms.map((room) => ({ id: room, name: actions.nameOf(room, "rooms") }))} removeLabel={words.unwait} onRemove={(room) => void actions.run(id, setBossOf(data, room, null), words.rooms)} />
           {free.length > 0 && (
             <SelectField
-              label={words.waitIn}
+              label={rooms.length > 0 ? words.moveTo : words.waitIn}
               isLabelHidden
               data-key="room"
               value=""
-              options={[{ value: "", label: words.waitIn }, ...free.map((room) => ({ value: room, label: actions.nameOf(room, "rooms") }))]}
-              onChange={(room) => room && void actions.run(id, setBossOf(data, room, id), words.rooms)}
+              options={[{ value: "", label: rooms.length > 0 ? words.moveTo : words.waitIn }, ...free.map((room) => ({ value: room, label: actions.nameOf(room, "rooms") }))]}
+              // One room only: the ones it waited in are left empty.
+              onChange={(room) => room && void actions.run(id, [...rooms.flatMap((old) => setBossOf(data, old, null)), ...setBossOf(data, room, id)], words.rooms)}
             />
           )}
         </FieldGroup>

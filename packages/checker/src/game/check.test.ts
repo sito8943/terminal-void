@@ -42,6 +42,7 @@ describe("checkGame", () => {
     ["a room nobody reaches", { "rooms.cave": { scenario: "damp", exits: [] } }, "rooms.cave", "No way leads here"],
     ["a level with nobody", { "areas.cellar.groups": [{ enemies: ["rat"], maxLevel: 2 }] }, "areas.cellar.groups", "level 3"],
     ["a room boss that is no boss", { "enemies.queen.boss": undefined }, "rooms.throne.boss", "not a boss"],
+    ["a boss in two rooms", { "rooms.hall.boss": "queen" }, "rooms.throne.boss", "already waits in hall"],
     ["a used skill with nothing to use", { "skills.grit.effects": [{ do: "attacks", count: 2 }] }, "skills.grit.effects", "no block to use"],
     ["a passive skill with no passive block", { "skills.flurry.effects": [{ do: "aim" }] }, "skills.flurry.effects", "no passive block"],
     ["a block that doesn't exist", { "skills.grit.effects": [{ do: "heall" }] }, "skills.grit.effects[0].do", 'Did you mean "heal"'],

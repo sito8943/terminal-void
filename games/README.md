@@ -198,6 +198,10 @@ A group comes to a room only if all of its enemies may come to that room's scena
 enemy comes to every scenario of its areas. A room where no group may come has no battles, also while camping. `check-game` warns about
 a scenario outside the enemy's areas, and about a group that no scenario takes. Bosses wait in their room: this is not for them.
 
+A boss waits in one room only (`"boss"` of that room in `rooms.json`): beaten once, it is gone for that hero, so a second room would
+never have it. `check-game` says so. To meet it again somewhere else, add a new enemy with the same numbers (or weaker ones), without
+`boss`, and put it in groups like any other.
+
 ## Room features
 
 A row of `features`, placed in a room with `feature`. `check` is an id of `checks` (the rules also need `sneak` and `spot`).
