@@ -16,6 +16,7 @@ export const WORDS = {
   notices: "Notices",
   parts: "Parts of the studio",
   views: { map: "Map", areas: "Areas", scenarios: "Scenarios", enemies: "Enemies", enemySkills: "Enemy skills", items: "Items", classes: "Classes", races: "Races", texts: "Texts", menus: "Menus", data: "All the data", checker: "Checker", settings: "Settings" } satisfies Record<ViewId, string>,
+  groups: { world: "World", player: "Player", game: "Game" },
   open: "Open the game",
   opening: "Starting the game",
   gameAt: (url: string) => `The game is at ${url}`,
