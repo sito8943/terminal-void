@@ -33,6 +33,7 @@ export const WORDS = {
   closePanel: "Close the form",
   autoSave: { label: "Autosave", hint: "Off: changes wait until you press Save." },
   changeGame: "Open another game",
+  back: "Back",
   langs: {
     pick: "Language of the texts",
     missing: (lang: string, missing: number) => (missing > 0 ? `${lang} (${missing} missing)` : lang),

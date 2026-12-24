@@ -7,6 +7,7 @@ export function SettingsView() {
   const { autoSave, setAutoSave } = useStudio();
   return (
     <section className="studio-settings">
+      <h2>{WORDS.views.settings}</h2>
       <Switch label={WORDS.autoSave.label} isOn={autoSave} onChange={setAutoSave} />
       <p className="hint">{WORDS.autoSave.hint}</p>
     </section>
