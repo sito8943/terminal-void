@@ -23,6 +23,3 @@ export const PICTURE_TYPES: Record<string, string> = {
   ".gif": "image/gif",
   ".avif": "image/avif",
 };
-
-/** The kinds of thing a game has pictures of. */
-export const PICTURE_KINDS = ["areas", "enemies", "races", "classes", "items"] as const;

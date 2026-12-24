@@ -1,12 +1,12 @@
 // The studio's page on a game's folder, in the desktop app: no server, the reading and editing run here.
 import { onWorkspaceChange, unwatchWorkspace, watchWorkspace } from "@sito/plugin-workspace";
-import { convertFileSrc } from "@tauri-apps/api/core";
 import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { applyEdits, EditError, readPlaces, readProject, STUDIO_FILE, type GameFolder } from "@terminal-void/project";
 import { ICONS } from "@terminal-void/web/icons";
 import type { ReadProject, Result, StudioBackend } from "@/shared/lib";
 import { asError, tauriFolder } from "./folder";
 import { allowGameFiles } from "./game";
+import { tauriPictures } from "./pictures";
 import { folderName } from "./names";
 import { WORDS } from "./words";
 
@@ -66,6 +66,7 @@ async function openPlay(root: string) {
 export async function tauriBackend(root: string): Promise<StudioBackend> {
   await allowGameFiles(root);
   const folder = tauriFolder(root);
+  const pictures = tauriPictures(root);
   return {
     readProject: async () => {
       const { project } = await readProject(folder, {
@@ -74,7 +75,7 @@ export async function tauriBackend(root: string): Promise<StudioBackend> {
         external: true,
         icons: ICONS,
         places: await placesOf(folder),
-        pictureUrl: (file) => convertFileSrc(`${root}/${file}`),
+        pictureUrl: pictures.urlOf,
       });
       // What the Node server sends as JSON, with the same shape.
       return project as unknown as ReadProject;
@@ -91,6 +92,7 @@ export async function tauriBackend(root: string): Promise<StudioBackend> {
     play: () => openPlay(root),
     playsInTab: false,
     onFilesChanged: (listener) => watchGame(root, listener),
+    setPicture: pictures.setPicture,
     // The window starts again, at the start: the recent games and the folder dialog.
     leave: () => window.location.reload(),
   };
