@@ -1,5 +1,5 @@
-import type { RichLine } from "../../lib/utils";
-import type { Option, ScreenView } from "../../views";
+import type { RichLine } from "@/lib/utils";
+import type { Option, ScreenView } from "@/views";
 
 export interface ScreenPanelProps {
   view: ScreenView;

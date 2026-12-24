@@ -1,5 +1,5 @@
 import { serialize, type GameState } from "@terminal-void/engine";
-import { deserialize } from "../../engine";
+import { deserialize } from "@/lib/engine";
 import { CURRENT_KEY, SAVE_KEY } from "./constants";
 import type { LoadResult } from "./types";
 import { corruptKey, safeLocalStorage, slotKey } from "./utils";

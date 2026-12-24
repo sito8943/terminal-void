@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { StudioContext, type Studio } from "../providers/StudioContext";
+import { StudioContext, type Studio } from "@/providers/StudioContext";
 
 export function useStudio(): Studio {
   const studio = useContext(StudioContext);

@@ -1,4 +1,4 @@
-import type { UiTexts } from "../../lang";
+import type { UiTexts } from "@/lang";
 
 export interface UpdateDialogProps {
   texts: UiTexts["update"];

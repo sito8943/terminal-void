@@ -1,10 +1,10 @@
 import { EmptyState } from "@sito/ui";
 import { ReactFlowProvider } from "@xyflow/react";
 import { useMemo, useState } from "react";
-import { ConfirmDialog } from "../../components";
-import { useMap } from "../../hooks";
-import { WORDS } from "../../lang";
-import { addressOf, goTo, mapOf, type GameMap, type Project, type ViewProps } from "../../lib";
+import { ConfirmDialog } from "@/components";
+import { useMap } from "@/hooks";
+import { WORDS } from "@/lang";
+import { addressOf, goTo, mapOf, type GameMap, type Project, type ViewProps } from "@/lib";
 import { Canvas } from "./Canvas";
 import { NewRoomDialog } from "./NewRoomDialog";
 import { RoomPanel } from "./RoomPanel";

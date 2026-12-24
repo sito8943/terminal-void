@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { WORDS } from "../lang";
-import type { Problem } from "../lib";
+import { WORDS } from "@/lang";
+import type { Problem } from "@/lib";
 import { Note } from "./core";
 
 /** `place`: also says where it is. `children`: what can be done about it. */

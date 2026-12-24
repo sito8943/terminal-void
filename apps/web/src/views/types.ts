@@ -1,8 +1,8 @@
 import type { Action, Enemy, Tone } from "@terminal-void/engine";
-import type { HelpTopic } from "../lang";
+import type { HelpTopic } from "@/lang";
 import type { OptionIcon } from "@terminal-void/look";
-import type { Screen } from "../lib/screens";
-import type { SettingChange, TextSpeed } from "../lib/settings";
+import type { Screen } from "@/lib/screens";
+import type { SettingChange, TextSpeed } from "@/lib/settings";
 
 /** Where the player is while picking a battle move: what to do → which skill or spell → which enemy. */
 export type BattleMenu =

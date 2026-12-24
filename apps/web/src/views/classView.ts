@@ -1,7 +1,7 @@
 import { armorClass } from "@terminal-void/engine";
-import { resolveName, type Locale } from "../lang";
-import { createCharacter, isCaster } from "../lib/engine";
-import { GAME } from "../lib/game";
+import { resolveName, type Locale } from "@/lang";
+import { createCharacter, isCaster } from "@/lib/engine";
+import { GAME } from "@/lib/game";
 import type { ScreenView } from "./types";
 import { portraitOf, weaponLabel } from "./utils";
 

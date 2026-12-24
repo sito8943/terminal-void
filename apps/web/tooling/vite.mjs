@@ -30,6 +30,8 @@ export const loaderServer = (game, options) =>
     cacheDir: game?.cacheDir,
     plugins: game ? [gameFiles(game)] : [],
     esbuild: { jsx: "automatic" },
+    // `@/` is `src`, as in vite.config.ts.
+    resolve: { alias: [{ find: /^@\//, replacement: `${resolve(WEB_DIR, "src")}/` }] },
     server: { middlewareMode: true, hmr: false, ws: false, watch: null },
     optimizeDeps: { noDiscovery: true },
     ...options,

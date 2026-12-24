@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { hasFinePointer } from "../../lib/utils";
-import { useLocale } from "../../providers";
+import { hasFinePointer } from "@/lib/utils";
+import { useLocale } from "@/providers";
 import type { CommandPromptProps } from "./types";
 
 /** Where commands are typed. On touch screens it only shows to ask for a name: there, everything else is a button. */

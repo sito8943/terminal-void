@@ -1,5 +1,5 @@
 import { createContext } from "react";
-import type { Change, Draft, Project, Result } from "../lib";
+import type { Change, Draft, Project, Result } from "@/lib";
 
 export interface Studio {
   /** `undefined` until it is read the first time. */

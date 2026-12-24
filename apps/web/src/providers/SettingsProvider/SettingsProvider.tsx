@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
-import { SettingsManager } from "../../lib/managers";
-import type { Settings } from "../../lib/settings";
+import { SettingsManager } from "@/lib/managers";
+import type { Settings } from "@/lib/settings";
 import { SettingsContext } from "./SettingsContext";
 import type { SettingsContextValue } from "./types";
 

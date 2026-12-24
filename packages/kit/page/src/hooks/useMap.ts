@@ -1,6 +1,6 @@
 import { useCallback } from "react";
-import { WORDS } from "../lang";
-import { addRoom, connect, disconnect, moveRooms, nameIn, removeRoom, setInRoom, startIn, type GameMap, type NewRoom, type Places, type Project } from "../lib";
+import { WORDS } from "@/lang";
+import { addRoom, connect, disconnect, moveRooms, nameIn, removeRoom, setInRoom, startIn, type GameMap, type NewRoom, type Places, type Project } from "@/lib";
 import { useChange } from "./useChange";
 
 /** What a maker can do to the map. Each one is saved at once, and undone at once. */

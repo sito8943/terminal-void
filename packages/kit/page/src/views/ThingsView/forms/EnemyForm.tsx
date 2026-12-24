@@ -1,8 +1,8 @@
-import { DiceField, FieldGroup } from "../../../components";
-import { WORDS } from "../../../lang";
-import { thingAt } from "../../../lib";
-import { NumberIn, SwitchIn } from "../fields";
-import type { FormProps } from "../types";
+import { DiceField, FieldGroup } from "@/components";
+import { WORDS } from "@/lang";
+import { thingAt } from "@/lib";
+import { NumberIn, SwitchIn } from "@/views/ThingsView/fields";
+import type { FormProps } from "@/views/ThingsView/types";
 import { EnemyDrops } from "./EnemyDrops";
 import { EnemyPlaces } from "./EnemyPlaces";
 import { EnemySkills } from "./EnemySkills";

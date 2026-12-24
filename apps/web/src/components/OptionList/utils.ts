@@ -1,4 +1,4 @@
-import { wantsWide } from "../../lib/icons";
+import { wantsWide } from "@/lib/icons";
 import { LONG_LABEL } from "./constants";
 import type { ListedOption } from "./types";
 

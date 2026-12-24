@@ -1,5 +1,5 @@
-import { parseSettings, type Settings } from "../../settings";
-import { safeLocalStorage } from "../SaveManager/utils";
+import { parseSettings, type Settings } from "@/lib/settings";
+import { safeLocalStorage } from "@/lib/managers/SaveManager/utils";
 import { SETTINGS_KEY } from "./constants";
 
 /** Persists player preferences in browser storage (separate from the save game). */

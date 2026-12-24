@@ -1,5 +1,5 @@
-import { resolveName, type Locale } from "../lang";
-import { GAME } from "../lib/game";
+import { resolveName, type Locale } from "@/lang";
+import { GAME } from "@/lib/game";
 import type { ScreenView } from "./types";
 import { portraitOf } from "./utils";
 

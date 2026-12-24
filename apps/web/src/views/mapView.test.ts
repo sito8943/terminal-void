@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { GameState } from "@terminal-void/engine";
-import { LOCALES } from "../lang";
-import { createCharacter, createGame, pathTo } from "../lib/engine";
-import { GAME } from "../lib/game";
+import { LOCALES } from "@/lang";
+import { createCharacter, createGame, pathTo } from "@/lib/engine";
+import { GAME } from "@/lib/game";
 import { drawWay } from "./mapTree";
 import { mapView } from "./mapView";
 

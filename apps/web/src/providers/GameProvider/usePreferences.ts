@@ -1,8 +1,8 @@
-import type { Preferences, SettingChange } from "../../lib/settings";
-import { prefersReducedMotion } from "../../lib/utils";
-import { useLocale } from "../LocaleProvider";
-import { useSettings } from "../SettingsProvider";
-import { useSound, volumeOf } from "../SoundProvider";
+import type { Preferences, SettingChange } from "@/lib/settings";
+import { prefersReducedMotion } from "@/lib/utils";
+import { useLocale } from "@/providers/LocaleProvider";
+import { useSettings } from "@/providers/SettingsProvider";
+import { useSound, volumeOf } from "@/providers/SoundProvider";
 
 /** What the settings screen shows and changes, wherever each part is kept. */
 export function usePreferences(): { preferences: Preferences; isNew: boolean; change: (change: SettingChange) => void } {

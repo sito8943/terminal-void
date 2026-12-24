@@ -1,4 +1,4 @@
-import { DICE_END, DICE_START } from "../../lang/format";
+import { DICE_END, DICE_START } from "@/lang/format";
 import type { RichLine, Segment, Span } from "./types";
 
 /** Strips dice markers: plain text (what the typewriter counts) + where the dice parts are. */

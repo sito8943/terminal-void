@@ -1,9 +1,9 @@
 import { entryOf, type GameState } from "@terminal-void/engine";
 import type { CampOption } from "@terminal-void/look";
-import { resolveName, type Locale } from "../lang";
-import { areaOf, bossIn, bossNear, dataOf } from "../lib/engine";
-import { LOOK } from "../lib/game";
-import { SCREENS } from "../lib/screens";
+import { resolveName, type Locale } from "@/lang";
+import { areaOf, bossIn, bossNear, dataOf } from "@/lib/engine";
+import { LOOK } from "@/lib/game";
+import { SCREENS } from "@/lib/screens";
 import type { Option, ScreenView } from "./types";
 import { featureText, heroLine } from "./utils";
 

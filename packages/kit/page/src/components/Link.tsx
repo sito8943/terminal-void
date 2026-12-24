@@ -1,5 +1,5 @@
 import type { ComponentPropsWithRef, MouseEvent } from "react";
-import { goTo } from "../lib";
+import { goTo } from "@/lib";
 
 /** A link to another part of the studio. With a key to open it elsewhere, the browser does it. */
 export function Link({ href, onClick, ...rest }: ComponentPropsWithRef<"a"> & { href: string }) {

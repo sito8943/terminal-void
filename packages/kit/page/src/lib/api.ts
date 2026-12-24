@@ -1,4 +1,4 @@
-import { WORDS } from "../lang";
+import { WORDS } from "@/lang";
 import type { Change, Editing, Project, Result } from "./types";
 
 async function answerOf<T>(response: Response): Promise<T> {

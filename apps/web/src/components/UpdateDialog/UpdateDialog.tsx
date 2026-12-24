@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { useOptionCursor, useTypewriter } from "../../hooks";
-import { OptionList } from "../OptionList";
+import { useOptionCursor, useTypewriter } from "@/hooks";
+import { OptionList } from "@/components/OptionList";
 import { KEY_GUARD_MS } from "./constants";
 import type { UpdateDialogProps, UpdateStage } from "./types";
 import { progressBar } from "./utils";

@@ -1,8 +1,8 @@
-import { NumberField } from "../../../components";
-import { WORDS } from "../../../lang";
-import { valueAt } from "../../../lib";
-import type { ThingFieldProps } from "../types";
-import { rowOf } from "../utils";
+import { NumberField } from "@/components";
+import { WORDS } from "@/lang";
+import { valueAt } from "@/lib";
+import type { ThingFieldProps } from "@/views/ThingsView/types";
+import { rowOf } from "@/views/ThingsView/utils";
 
 interface NumberInProps extends ThingFieldProps {
   min?: number;

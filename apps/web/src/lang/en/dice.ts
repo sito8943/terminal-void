@@ -1,5 +1,5 @@
-import { known, range, total } from "../format";
-import type { DiceTexts } from "../types";
+import { known, range, total } from "@/lang/format";
+import type { DiceTexts } from "@/lang/types";
 
 /** "14 + 5 = 19", and the d20 that didn't count when two were rolled. */
 const d20 = ({ roll, other, advantage, bonus }: { roll: number; other: number; advantage: number; bonus: number }): string =>

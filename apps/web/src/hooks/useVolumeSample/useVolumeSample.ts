@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useSound, volumeOf } from "../../providers";
+import { useSound, volumeOf } from "@/providers";
 import { SAMPLE_DELAY_MS } from "./constants";
 
 /** Plays a sound at the new level when the player changes a volume or turns the sound on. */

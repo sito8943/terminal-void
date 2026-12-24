@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { LOCALES } from "../lang";
-import { createCharacter, createWeapon } from "../lib/engine";
-import { LOOK } from "../lib/game";
+import { LOCALES } from "@/lang";
+import { createCharacter, createWeapon } from "@/lib/engine";
+import { LOOK } from "@/lib/game";
 import { boughtView } from "./boughtView";
 import { classView } from "./classView";
 import { inventoryView } from "./inventoryView";

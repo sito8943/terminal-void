@@ -1,7 +1,7 @@
 import { entryOf, type Character } from "@terminal-void/engine";
-import { resolveName, type Locale } from "../lang";
-import { classSkills, dataOf, skillsOf } from "../lib/engine";
-import { SCREENS } from "../lib/screens";
+import { resolveName, type Locale } from "@/lang";
+import { classSkills, dataOf, skillsOf } from "@/lib/engine";
+import { SCREENS } from "@/lib/screens";
 import type { ScreenView } from "./types";
 import { backOption, usesOf } from "./utils";
 

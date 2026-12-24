@@ -1,9 +1,9 @@
-import { SelectField } from "../../../components";
-import { WORDS } from "../../../lang";
-import { hasSpells, thingAt } from "../../../lib";
-import { NumberIn } from "../fields";
-import type { FormProps } from "../types";
-import { optionsOf } from "../utils";
+import { SelectField } from "@/components";
+import { WORDS } from "@/lang";
+import { hasSpells, thingAt } from "@/lib";
+import { NumberIn } from "@/views/ThingsView/fields";
+import type { FormProps } from "@/views/ThingsView/types";
+import { optionsOf } from "@/views/ThingsView/utils";
 import { ArmorLevels } from "./ArmorLevels";
 import { ClassWeapon } from "./ClassWeapon";
 

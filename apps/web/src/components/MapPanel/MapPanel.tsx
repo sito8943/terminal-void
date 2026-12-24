@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
-import { TONE_BORDER, TONE_TEXT } from "../../lib/tones";
-import { OptionList } from "../OptionList";
+import { TONE_BORDER, TONE_TEXT } from "@/lib/tones";
+import { OptionList } from "@/components/OptionList";
 import { MapWay } from "./MapWay";
 import type { MapPanelProps } from "./types";
 

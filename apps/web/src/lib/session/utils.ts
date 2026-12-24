@@ -1,7 +1,7 @@
 import type { GameState, Message, Tone } from "@terminal-void/engine";
-import type { FeedbackKey, FeedbackParams } from "../../lang";
-import { BATTLE_ROOT } from "../../views";
-import { SCREENS, type Screen } from "../screens";
+import type { FeedbackKey, FeedbackParams } from "@/lang";
+import { BATTLE_ROOT } from "@/views";
+import { SCREENS, type Screen } from "@/lib/screens";
 import type { HistoryEntry, Session } from "./types";
 
 export const engineLine = (message: Message): HistoryEntry => ({ type: "engine", message });

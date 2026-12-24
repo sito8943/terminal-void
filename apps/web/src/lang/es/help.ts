@@ -1,4 +1,4 @@
-import type { HelpTexts } from "../types";
+import type { HelpTexts } from "@/lang/types";
 
 /** «Cómo se juega», para quien nunca jugó a un juego de rol. Los números salen de las reglas del juego. */
 export const help: HelpTexts = {

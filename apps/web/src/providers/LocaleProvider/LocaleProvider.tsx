@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { LOCALES } from "../../lang";
-import { useSettings } from "../SettingsProvider";
+import { LOCALES } from "@/lang";
+import { useSettings } from "@/providers/SettingsProvider";
 import { LocaleContext } from "./LocaleContext";
 import type { LocaleContextValue } from "./types";
 import { initialLang } from "./utils";

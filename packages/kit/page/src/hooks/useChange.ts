@@ -1,6 +1,6 @@
 import { useToast } from "@sito/ui";
-import { WORDS } from "../lang";
-import { changesSomething, type Edit } from "../lib";
+import { WORDS } from "@/lang";
+import { changesSomething, type Edit } from "@/lib";
 import { useStudio } from "./useStudio";
 
 /** Saves edits as one change, and says why when it can't. False: nothing was saved. */

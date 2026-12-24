@@ -1,9 +1,9 @@
 import { expect, it } from "vitest";
-import { CURRENT_KEY, SAVE_KEY } from "../managers/SaveManager/constants";
-import { corruptKey, slotKey } from "../managers/SaveManager/utils";
-import { SETTINGS_KEY } from "../managers/SettingsManager/constants";
-import { UPDATED_KEY } from "../pwa/constants";
-import { STORAGE_PREFIX } from "../../providers/SoundProvider/constants";
+import { CURRENT_KEY, SAVE_KEY } from "@/lib/managers/SaveManager/constants";
+import { corruptKey, slotKey } from "@/lib/managers/SaveManager/utils";
+import { SETTINGS_KEY } from "@/lib/managers/SettingsManager/constants";
+import { UPDATED_KEY } from "@/lib/pwa/constants";
+import { STORAGE_PREFIX } from "@/providers/SoundProvider/constants";
 
 it("keeps the names players already have their games under", () => {
   expect([slotKey(SAVE_KEY, 1), slotKey(SAVE_KEY, 2), corruptKey(SAVE_KEY, 1), CURRENT_KEY, SETTINGS_KEY, UPDATED_KEY, STORAGE_PREFIX]).toEqual([

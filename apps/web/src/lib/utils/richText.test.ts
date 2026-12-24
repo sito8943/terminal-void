@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mark } from "../../lang/format";
+import { mark } from "@/lang/format";
 import { parseMarked, segments } from "./richText";
 
 const line = parseMarked(`${mark("🎲 14 · ")}Sito hits Wolf.`);

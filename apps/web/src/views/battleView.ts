@@ -1,8 +1,8 @@
 import { entryOf, type Action, type BattlePhase, type Character } from "@terminal-void/engine";
 import type { BattleMove, GameLook } from "@terminal-void/look";
-import { resolveName, type Locale } from "../lang";
-import { attacksPerAction, dataOf, skillError, skillsOf, skillUsesLeft, spellError, spellsOf } from "../lib/engine";
-import { LOOK } from "../lib/game";
+import { resolveName, type Locale } from "@/lang";
+import { attacksPerAction, dataOf, skillError, skillsOf, skillUsesLeft, spellError, spellsOf } from "@/lib/engine";
+import { LOOK } from "@/lib/game";
 import { BATTLE_ROOT } from "./constants";
 import type { BattleMenu, Option, ScreenView } from "./types";
 import { countNames, foeLine, heroLine, inOrder, potionIds, spellDetail, tag, toFoe } from "./utils";

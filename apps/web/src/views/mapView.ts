@@ -1,7 +1,7 @@
 import type { GameState } from "@terminal-void/engine";
-import { resolveName, type Locale } from "../lang";
-import { areaOf, dataOf } from "../lib/engine";
-import { GAME } from "../lib/game";
+import { resolveName, type Locale } from "@/lang";
+import { areaOf, dataOf } from "@/lib/engine";
+import { GAME } from "@/lib/game";
 import { MAP_MARKS } from "./constants";
 import { mapTrees, wayOf, type MapRoom } from "./mapTree";
 import type { MapNote, ScreenView } from "./types";

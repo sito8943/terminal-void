@@ -1,8 +1,8 @@
 import { EmptyState } from "@sito/ui";
-import { Link, ProblemNote } from "../components";
-import { useStudio } from "../hooks";
-import { langName, placeOf, WORDS } from "../lang";
-import { addressOf, type Problem, type ViewProps } from "../lib";
+import { Link, ProblemNote } from "@/components";
+import { useStudio } from "@/hooks";
+import { langName, placeOf, WORDS } from "@/lang";
+import { addressOf, type Problem, type ViewProps } from "@/lib";
 
 /** What the checker says of the whole game: first the game itself, then the texts of each language. */
 export function CheckerView({ project: { problems, editing } }: ViewProps) {

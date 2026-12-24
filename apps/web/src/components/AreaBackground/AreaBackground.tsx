@@ -1,5 +1,5 @@
 import { entryOf } from "@terminal-void/engine";
-import { LOOK } from "../../lib/game";
+import { LOOK } from "@/lib/game";
 import type { AreaBackgroundProps } from "./types";
 
 /** Picture of the current area behind the whole screen. Decoration only: hidden from screen readers. */

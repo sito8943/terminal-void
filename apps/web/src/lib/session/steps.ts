@@ -1,7 +1,7 @@
 import type { GameData } from "@terminal-void/engine";
 import type { GameLook } from "@terminal-void/look";
-import { GAME, LOOK } from "../game";
-import { SCREENS, type Screen } from "../screens";
+import { GAME, LOOK } from "@/lib/game";
+import { SCREENS, type Screen } from "@/lib/screens";
 
 const hasRows = (table: object | undefined): boolean => Object.keys(table ?? {}).length > 0;
 

@@ -1,4 +1,4 @@
-import type { Path, TextRow } from "../lib/types";
+import type { Path, TextRow } from "@/lib/types";
 
 // What the studio calls things. Anything not listed here still shows, with the name it has in the files.
 

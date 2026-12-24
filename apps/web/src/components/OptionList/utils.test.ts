@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { createCharacter } from "../../lib/engine";
-import { LOCALES } from "../../lang";
-import { shopView } from "../../views/shopView";
+import { createCharacter } from "@/lib/engine";
+import { LOCALES } from "@/lang";
+import { shopView } from "@/views/shopView";
 import { fullRows, isWide, labelParts } from "./utils";
 
 describe("labelParts", () => {

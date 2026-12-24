@@ -1,10 +1,10 @@
 import type { Message } from "@terminal-void/engine";
 import type { GameLanguages, GameTexts } from "@terminal-void/look";
 import { describe, expect, it } from "vitest";
-import { LOOK } from "../lib/game";
-import { DEFAULT_SETTINGS } from "../lib/settings";
-import { parseSettings } from "../lib/settings/utils";
-import { settingsView } from "../views/settingsView";
+import { LOOK } from "@/lib/game";
+import { DEFAULT_SETTINGS } from "@/lib/settings";
+import { parseSettings } from "@/lib/settings/utils";
+import { settingsView } from "@/views/settingsView";
 import { GENERIC_LOCALES, LOCALES } from "./constants";
 import { localesOf, offeredLangs } from "./join";
 import { detectLang, formatMessage } from "./utils";

@@ -1,6 +1,6 @@
 import type { GameState } from "@terminal-void/engine";
-import { formatMessage, type Locale } from "../lang";
-import type { BattleLog, DiceVisibility } from "../lib/settings";
+import { formatMessage, type Locale } from "@/lang";
+import type { BattleLog, DiceVisibility } from "@/lib/settings";
 import { backOption, lastFight } from "./utils";
 import type { ScreenView } from "./types";
 

@@ -1,7 +1,7 @@
 import type { Character } from "@terminal-void/engine";
-import type { Locale } from "../lang";
-import { ambushMax, isCaster, maxHp, maxMp } from "../lib/engine";
-import { SCREENS } from "../lib/screens";
+import type { Locale } from "@/lang";
+import { ambushMax, isCaster, maxHp, maxMp } from "@/lib/engine";
+import { SCREENS } from "@/lib/screens";
 import { WATCH_DIE_PERCENT } from "./constants";
 import type { ScreenView } from "./types";
 

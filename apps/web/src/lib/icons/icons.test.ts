@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Option, ScreenView } from "../../views";
+import type { Option, ScreenView } from "@/views";
 import { ICONS } from "./constants";
 import { besideInRow, drawingOf, iconsLast, pathOf, showOf, wantsWide } from "./utils";
 

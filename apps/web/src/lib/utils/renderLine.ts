@@ -1,10 +1,10 @@
-import { formatMessage, type Locale } from "../../lang";
-import type { DiceVisibility } from "../settings";
-import { NARRATIVE_KEYS } from "../narrative";
-import { TIP_CLASS, TONE_TEXT } from "../tones";
+import { formatMessage, type Locale } from "@/lang";
+import type { DiceVisibility } from "@/lib/settings";
+import { NARRATIVE_KEYS } from "@/lib/narrative";
+import { TIP_CLASS, TONE_TEXT } from "@/lib/tones";
 import { parseMarked } from "./richText";
 import type { RichLine } from "./types";
-import type { HistoryEntry } from "../session";
+import type { HistoryEntry } from "@/lib/session";
 
 /** Text + Tailwind classes of a history line in the given locale. Echoes (player input) show instantly. */
 export function renderLine(

@@ -1,5 +1,5 @@
-import { LANGS, type LangCode } from "../../lang";
-import { TIP_IDS } from "../tips/constants";
+import { LANGS, type LangCode } from "@/lang";
+import { TIP_IDS } from "@/lib/tips/constants";
 import { BATTLE_LOGS, DEFAULT_SETTINGS, DICE_CATEGORIES, TEXT_SPEEDS } from "./constants";
 import type { DiceVisibility, Settings, TextSpeed } from "./types";
 

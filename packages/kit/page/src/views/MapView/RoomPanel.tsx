@@ -1,10 +1,10 @@
 import { faTrash } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Button } from "@sito/ui";
-import { FieldGroup, GameText, ProblemNote, RemovableList, SelectField, SidePanel } from "../../components";
-import type { MapActions } from "../../hooks";
-import { WORDS } from "../../lang";
-import { exitsOf, nameIn, problemsAt, rowAt, type GameMap, type Project } from "../../lib";
+import { FieldGroup, GameText, ProblemNote, RemovableList, SelectField, SidePanel } from "@/components";
+import type { MapActions } from "@/hooks";
+import { WORDS } from "@/lang";
+import { exitsOf, nameIn, problemsAt, rowAt, type GameMap, type Project } from "@/lib";
 import { ScenarioPicker } from "./ScenarioPicker";
 
 interface RoomPanelProps {

@@ -2,11 +2,11 @@ import {
   armorClass, diceAverage, entryOf, formatDice, nameOf,
   type Action, type BattlePhase, type Character, type Dice, type Enemy, type GameState, type Message, type ShopOffer, type Weapon,
 } from "@terminal-void/engine";
-import { featureTexts, resolveName, type Locale } from "../lang";
-import { range } from "../lang/format";
-import { canUseItem, checkChance, dataOf, featureHere, featureHurtMax, genderOf, isCaster, maxHp, maxMp, raceOf, spellDice } from "../lib/engine";
-import { GAME, LOOK } from "../lib/game";
-import { SCREENS, type Screen } from "../lib/screens";
+import { featureTexts, resolveName, type Locale } from "@/lang";
+import { range } from "@/lang/format";
+import { canUseItem, checkChance, dataOf, featureHere, featureHurtMax, genderOf, isCaster, maxHp, maxMp, raceOf, spellDice } from "@/lib/engine";
+import { GAME, LOOK } from "@/lib/game";
+import { SCREENS, type Screen } from "@/lib/screens";
 import type { Foe, Option, ScreenView } from "./types";
 
 /** How typed text and labels are compared: no capitals, no accents, and "atacar goblin" is as good as "atacar a goblin". */

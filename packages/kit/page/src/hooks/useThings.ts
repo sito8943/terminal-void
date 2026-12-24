@@ -1,5 +1,5 @@
-import { WORDS } from "../lang";
-import { addThing, dataEdit, nameIn, removeThing, type Edit, type NewThing, type Path, type Project, type ThingTable } from "../lib";
+import { WORDS } from "@/lang";
+import { addThing, dataEdit, nameIn, removeThing, type Edit, type NewThing, type Path, type Project, type ThingTable } from "@/lib";
 import { useChange } from "./useChange";
 
 /** What a maker can do to the things of a table. Each one is saved at once, and undone at once. */

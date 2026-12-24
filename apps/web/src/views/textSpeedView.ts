@@ -1,7 +1,7 @@
-import type { Locale } from "../lang";
-import { LOOK } from "../lib/game";
-import { SCREENS } from "../lib/screens";
-import { TEXT_SPEEDS, type TextSpeed } from "../lib/settings";
+import type { Locale } from "@/lang";
+import { LOOK } from "@/lib/game";
+import { SCREENS } from "@/lib/screens";
+import { TEXT_SPEEDS, type TextSpeed } from "@/lib/settings";
 import type { ScreenView } from "./types";
 
 /** First time only: highlighting a speed types the sample with it; picking a speed saves it (even the default, so it isn't asked again) and goes on to auto-save, if the game asks about it, or to the title. */

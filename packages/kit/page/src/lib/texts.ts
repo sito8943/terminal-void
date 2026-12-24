@@ -1,4 +1,4 @@
-import { placeOf } from "../lang/labels";
+import { placeOf } from "@/lang/labels";
 import type { Edit, Path, Problem, Project, TextRow, TextValue } from "./types";
 
 export const textsFile = (lang: string): string => `texts/${lang}.json`;

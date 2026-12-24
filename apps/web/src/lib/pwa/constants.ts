@@ -1,4 +1,4 @@
-import { STORAGE_KEYS } from "../game";
+import { STORAGE_KEYS } from "@/lib/game";
 
 /** Sent to a downloaded version so it takes over now. pwa/sw.js waits for this same text. */
 export const ACTIVATE_MESSAGE = "activate";

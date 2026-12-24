@@ -1,8 +1,8 @@
 import { validateName, type Action } from "@terminal-void/engine";
-import { BATTLE_ROOT, buildView, matchCommand, type Effect, type Option, type ScreenView } from "../../views";
-import { createGame, step } from "../engine";
-import { iconsLast } from "../icons";
-import { SCREENS } from "../screens";
+import { BATTLE_ROOT, buildView, matchCommand, type Effect, type Option, type ScreenView } from "@/views";
+import { createGame, step } from "@/lib/engine";
+import { iconsLast } from "@/lib/icons";
+import { SCREENS } from "@/lib/screens";
 import { MAX_HEROES } from "./constants";
 import { freeSlot, heroesOf, playAs, withoutHero } from "./heroes";
 import { FIRST_STEP, stepAfter } from "./steps";

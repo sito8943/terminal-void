@@ -1,7 +1,7 @@
-import { FieldGroup, Link, RemovableList, SelectField } from "../../../components";
-import { WORDS } from "../../../lang";
-import { addressOf, areasWith, callersOf, idsOf, joinArea, leaveArea, roomsWith, thingAt } from "../../../lib";
-import type { FormProps } from "../types";
+import { FieldGroup, Link, RemovableList, SelectField } from "@/components";
+import { WORDS } from "@/lang";
+import { addressOf, areasWith, callersOf, idsOf, joinArea, leaveArea, roomsWith, thingAt } from "@/lib";
+import type { FormProps } from "@/views/ThingsView/types";
 
 /** Where players meet an enemy: in some areas, as the boss of a room, or because a skill calls it. */
 export function EnemyPlaces({ id, project, actions }: FormProps) {

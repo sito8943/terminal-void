@@ -1,4 +1,4 @@
-import { pathOf } from "../lib";
+import { pathOf } from "@/lib";
 
 /** An option as players see it. */
 export function OptionSample({ name, show, icon }: { name: string; show: string; icon: readonly string[] }) {

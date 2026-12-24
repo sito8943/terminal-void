@@ -1,4 +1,4 @@
-import { DEFAULT_LANG, detectLang, type LangCode } from "../../lang";
+import { DEFAULT_LANG, detectLang, type LangCode } from "@/lang";
 
 /** Browser language, or the default outside a browser (SSR, tests). */
 export function initialLang(): LangCode {

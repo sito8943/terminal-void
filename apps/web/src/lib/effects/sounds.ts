@@ -1,6 +1,6 @@
 import type { Note, SoundKey } from "@terminal-void/look";
 import type { SoundEventMap } from "sito-sound-provider";
-import { LOOK } from "../game";
+import { LOOK } from "@/lib/game";
 import { STANDARD_SOUNDS } from "./constants";
 import type { ToneSound } from "./types";
 

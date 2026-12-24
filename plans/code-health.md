@@ -34,6 +34,13 @@ Summary: Small, clean pnpm monorepo: no TODOs, no flag-param functions, no dupli
 3. **PR3 (M)** CI: `.github/workflows/ci.yml` (checkout, pnpm/action-setup with the pinned version, setup-node with `.nvmrc` + cache, install frozen, lint, typecheck, test, build). Use current action majors (checkout v7, setup-node v6, pnpm/action-setup v6 as in cast-nd-free). Files: `.github/workflows/ci.yml`.
 4. **PR4 (S)** Storage errors: make `SaveManager.load` return a result (`ok | empty | corrupt`), show a message on corrupt and keep the bad blob (do not overwrite on next autosave); `console.warn` in the Settings catches. Add vitest tests. Files: `SaveManager.ts`, `utils.ts`, `GameProvider.tsx`, `lang/*`.
 
+## Imports (2026-12-24)
+
+Done: `@/` alias in `apps/web/src` and `packages/kit/page/src` (Vite, loader server of `pnpm play`, tsconfig, kit vitest);
+`pnpm check-imports` keeps it. Left: three test files still reach into other packages with `../../`
+(`engine/src/test/terminalVoid.ts`, `apps/web/pwa/utils.test.ts`, `kit/src/imports.test.mjs`): they need the game data
+and `gameFrom` by package name, not an alias.
+
 ## Not verified
 
 Engine internals beyond grep (no `console`/`Date` rule compliance), `apps/server`, runtime behaviour of corrupt-save flow, unit test pass state (no builds run).

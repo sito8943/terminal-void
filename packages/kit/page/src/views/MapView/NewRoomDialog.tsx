@@ -1,9 +1,9 @@
 import { Dialog, DialogActions } from "@sito/ui";
 import { useState } from "react";
-import type { MapActions } from "../../hooks";
-import { Note, TextField } from "../../components";
-import { langName, WORDS } from "../../lang";
-import { idFrom, type GameMap, type Project } from "../../lib";
+import type { MapActions } from "@/hooks";
+import { Note, TextField } from "@/components";
+import { langName, WORDS } from "@/lang";
+import { idFrom, type GameMap, type Project } from "@/lib";
 import { ScenarioPicker } from "./ScenarioPicker";
 import type { Draft } from "./types";
 

@@ -1,4 +1,4 @@
-import type { TipTexts } from "../types";
+import type { TipTexts } from "@/lang/types";
 
 /** Cada uno se muestra una vez, la primera vez que importa. */
 export const tips: TipTexts = {

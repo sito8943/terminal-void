@@ -2,7 +2,7 @@ import { faDoorOpen, faMagnifyingGlass, faSkull, type IconDefinition } from "@fo
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Handle, Position, type NodeProps } from "@xyflow/react";
 import { memo } from "react";
-import { Count } from "../../components";
+import { Count } from "@/components";
 import type { RoomCard } from "./types";
 
 const ICONS: Record<RoomCard["data"]["things"][number]["kind"], IconDefinition> = { start: faDoorOpen, feature: faMagnifyingGlass, boss: faSkull };

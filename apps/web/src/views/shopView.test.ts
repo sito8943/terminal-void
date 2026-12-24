@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createCharacter } from "../lib/engine";
-import { LOCALES } from "../lang";
+import { createCharacter } from "@/lib/engine";
+import { LOCALES } from "@/lang";
 import { shopView } from "./shopView";
 
 describe("shop items", () => {

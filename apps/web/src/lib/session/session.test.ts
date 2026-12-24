@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { createRng } from "@terminal-void/engine";
-import { createEnemy, createGame } from "../engine";
-import { LOCALES } from "../../lang";
-import { DEFAULT_SETTINGS, type Preferences } from "../settings";
+import { createEnemy, createGame } from "@/lib/engine";
+import { LOCALES } from "@/lang";
+import { DEFAULT_SETTINGS, type Preferences } from "@/lib/settings";
 import { MAX_HEROES } from "./constants";
 import { heroesOf } from "./heroes";
 import { sessionView, submitText } from "./session";

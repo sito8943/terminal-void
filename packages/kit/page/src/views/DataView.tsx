@@ -1,6 +1,6 @@
-import { Table } from "../components";
-import { WORDS } from "../lang";
-import type { ViewProps } from "../lib";
+import { Table } from "@/components";
+import { WORDS } from "@/lang";
+import type { ViewProps } from "@/lib";
 
 /** Everything in data/, only to read. */
 export function DataView({ project: { tables, settings, rules } }: ViewProps) {

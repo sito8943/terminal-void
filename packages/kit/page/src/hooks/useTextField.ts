@@ -1,6 +1,6 @@
 import { useToast } from "@sito/ui";
-import { placeOf } from "../lang";
-import { fromField, isSame, keyOf, textsFile, toField, type TextRow, type TextValue } from "../lib";
+import { placeOf } from "@/lang";
+import { fromField, isSame, keyOf, textsFile, toField, type TextRow, type TextValue } from "@/lib";
 import { useStudio } from "./useStudio";
 
 /** One text in one language: what is written in its field, and saving it. */

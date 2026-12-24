@@ -1,8 +1,8 @@
-import { SelectField } from "../../../components";
-import { WORDS } from "../../../lang";
-import { inGame, itemsOf, setInGame, thingAt } from "../../../lib";
-import type { FormProps } from "../types";
-import { optionsOf } from "../utils";
+import { SelectField } from "@/components";
+import { WORDS } from "@/lang";
+import { inGame, itemsOf, setInGame, thingAt } from "@/lib";
+import type { FormProps } from "@/views/ThingsView/types";
+import { optionsOf } from "@/views/ThingsView/utils";
 
 /** The weapon new heroes of a class hold: one that the class can use. Once it has one, it can only be changed for another. */
 export function ClassWeapon({ id, project, actions }: FormProps) {

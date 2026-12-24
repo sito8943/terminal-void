@@ -1,4 +1,4 @@
-import type { Locale } from "../lang";
+import type { Locale } from "@/lang";
 import type { ScreenView } from "./types";
 
 export function nameView(t: Locale): ScreenView {

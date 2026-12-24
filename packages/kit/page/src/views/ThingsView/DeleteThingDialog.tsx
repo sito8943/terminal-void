@@ -1,8 +1,8 @@
 import { Dialog, DialogActions } from "@sito/ui";
-import { ConfirmDialog } from "../../components";
-import type { ThingActions } from "../../hooks";
-import { WORDS } from "../../lang";
-import type { Project } from "../../lib";
+import { ConfirmDialog } from "@/components";
+import type { ThingActions } from "@/hooks";
+import { WORDS } from "@/lang";
+import type { Project } from "@/lib";
 import { whyNotDelete } from "./utils";
 
 interface DeleteThingDialogProps {

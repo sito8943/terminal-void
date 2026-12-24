@@ -1,9 +1,9 @@
 import { faTrash } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Button } from "@sito/ui";
-import { FieldGroup, GameText, ProblemNote, SidePanel } from "../../components";
-import { WORDS } from "../../lang";
-import { rowAt, thingAt } from "../../lib";
+import { FieldGroup, GameText, ProblemNote, SidePanel } from "@/components";
+import { WORDS } from "@/lang";
+import { rowAt, thingAt } from "@/lib";
 import { FORMS } from "./forms";
 import type { FormProps } from "./types";
 import { problemsOfThing } from "./utils";

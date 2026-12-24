@@ -1,9 +1,9 @@
 import { Dialog, DialogActions } from "@sito/ui";
 import { useState } from "react";
-import { SelectField, TextField } from "../../components";
-import type { ThingActions } from "../../hooks";
-import { langName, WORDS } from "../../lang";
-import { idFrom, idsOf, ITEM_TYPES, itemsOf, takenIds, thingAt, type ItemType, type Project } from "../../lib";
+import { SelectField, TextField } from "@/components";
+import type { ThingActions } from "@/hooks";
+import { langName, WORDS } from "@/lang";
+import { idFrom, idsOf, ITEM_TYPES, itemsOf, takenIds, thingAt, type ItemType, type Project } from "@/lib";
 
 interface NewThingDialogProps {
   project: Project;

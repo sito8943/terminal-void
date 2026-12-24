@@ -1,6 +1,6 @@
-import { LANG_NAMES, LANGS, LOCALES, type LangCode, type Locale } from "../lang";
-import { SCREENS } from "../lib/screens";
-import { BATTLE_LOGS, DICE_CATEGORIES, nextOf, nextVolume, TEXT_SPEEDS, VOLUME_STEPS, type Preferences, type SettingChange, type TextSpeed, type VolumeChannel } from "../lib/settings";
+import { LANG_NAMES, LANGS, LOCALES, type LangCode, type Locale } from "@/lang";
+import { SCREENS } from "@/lib/screens";
+import { BATTLE_LOGS, DICE_CATEGORIES, nextOf, nextVolume, TEXT_SPEEDS, VOLUME_STEPS, type Preferences, type SettingChange, type TextSpeed, type VolumeChannel } from "@/lib/settings";
 import type { Effect, Option, ScreenView } from "./types";
 import { backOption } from "./utils";
 

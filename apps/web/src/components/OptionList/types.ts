@@ -1,4 +1,4 @@
-import type { Option } from "../../views";
+import type { Option } from "@/views";
 
 /** What the list draws of an option: one of a screen or of a dialog. */
 export type ListedOption = Pick<Option, "label" | "detail" | "portrait" | "picture" | "icon">;

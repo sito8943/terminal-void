@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { LOCALES } from "../lang";
-import { allDice, DEFAULT_SETTINGS, TEXT_SPEEDS, type Preferences, type SettingChange, type TextSpeed } from "../lib/settings";
-import { createGame } from "../lib/engine";
-import { SCREENS } from "../lib/screens";
+import { LOCALES } from "@/lang";
+import { allDice, DEFAULT_SETTINGS, TEXT_SPEEDS, type Preferences, type SettingChange, type TextSpeed } from "@/lib/settings";
+import { createGame } from "@/lib/engine";
+import { SCREENS } from "@/lib/screens";
 import { autoSaveView } from "./autoSaveView";
 import { diceDetailsView } from "./diceDetailsView";
 import { logView } from "./logView";

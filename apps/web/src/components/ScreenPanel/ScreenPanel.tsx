@@ -1,6 +1,6 @@
-import { TONE_BORDER, TONE_TEXT } from "../../lib/tones";
-import { OptionList } from "../OptionList";
-import { RichText } from "../RichText";
+import { TONE_BORDER, TONE_TEXT } from "@/lib/tones";
+import { OptionList } from "@/components/OptionList";
+import { RichText } from "@/components/RichText";
 import type { ScreenPanelProps } from "./types";
 
 export function ScreenPanel({ view, lines, reveal, showOptions, onSkip, selected, onChoose, onHover }: ScreenPanelProps) {

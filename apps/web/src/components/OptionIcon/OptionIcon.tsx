@@ -1,5 +1,5 @@
 import type { OptionIcon as Icon } from "@terminal-void/look";
-import { drawingOf, pathOf } from "../../lib/icons";
+import { drawingOf, pathOf } from "@/lib/icons";
 
 /** An option's icon, in the color of the text around it. */
 export function OptionIcon({ icon, className }: { icon: Icon; className: string }) {

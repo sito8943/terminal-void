@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { echo } from "../../lib/session";
+import { echo } from "@/lib/session";
 import { HISTORY_LIMIT } from "./constants";
-import { SCREENS } from "../../lib/screens";
+import { SCREENS } from "@/lib/screens";
 import { appendHistory, firstScreen, loadFeedback } from "./utils";
 
 describe("appendHistory", () => {
