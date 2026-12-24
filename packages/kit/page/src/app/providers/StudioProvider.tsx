@@ -13,7 +13,6 @@ export function StudioProvider({ backend, children }: { backend: StudioBackend; 
   const [picked, setPicked] = useState(readLang);
   const [loadError, setLoadError] = useState<string>();
   const [history, setHistory] = useState<readonly Change[]>([]);
-  const [status, setStatus] = useState("");
   const [drafts, setDrafts] = useState<Readonly<Record<string, Draft>>>({});
   const [autoSave, setAutoSaveState] = useState(readAutoSave);
   const setAutoSave = useCallback((isOn: boolean) => {
@@ -53,10 +52,7 @@ export function StudioProvider({ backend, children }: { backend: StudioBackend; 
   const save = useCallback(
     async (change: Change) => {
       const result = await send(change);
-      if (result.ok) {
-        setHistory((all) => [...all, change]);
-        setStatus(WORDS.saved(change.label));
-      }
+      if (result.ok) setHistory((all) => [...all, change]);
       return result;
     },
     [send],
@@ -67,8 +63,7 @@ export function StudioProvider({ backend, children }: { backend: StudioBackend; 
     if (!last) return;
     setHistory((all) => all.filter((change) => change !== last));
     const result = await send({ edits: last.edits.map((edit) => ({ ...edit, value: edit.was, was: edit.value })).toReversed() });
-    if (result.ok) setStatus(WORDS.undone(last.label));
-    else toast({ color: "error", message: WORDS.undoFailed(result.error) });
+    if (!result.ok) toast({ color: "error", message: WORDS.undoFailed(result.error) });
   }, [last, send, toast]);
 
   const changeDraft = useCallback<Studio["changeDraft"]>((key, change) => {
@@ -94,8 +89,8 @@ export function StudioProvider({ backend, children }: { backend: StudioBackend; 
   }, [hasDrafts]);
 
   const value = useMemo<Studio>(
-    () => ({ project, pickLang, loadError, reload: () => void reload(), save, last, undo, status, drafts, changeDraft, play: backend.play, playsInTab: backend.playsInTab, setPicture: backend.setPicture, autoSave, setAutoSave, leave: backend.leave }),
-    [project, pickLang, loadError, reload, save, last, undo, status, drafts, changeDraft, backend, autoSave, setAutoSave],
+    () => ({ project, pickLang, loadError, reload: () => void reload(), save, last, undo, drafts, changeDraft, play: backend.play, playsInTab: backend.playsInTab, setPicture: backend.setPicture, autoSave, setAutoSave, leave: backend.leave }),
+    [project, pickLang, loadError, reload, save, last, undo, drafts, changeDraft, backend, autoSave, setAutoSave],
   );
   return <StudioContext value={value}>{children}</StudioContext>;
 }
