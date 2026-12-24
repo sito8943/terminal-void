@@ -1,0 +1,95 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { request, type IncomingHttpHeaders } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { EditError } from "./edits";
+import { createStudioServer, isLocal } from "./server";
+import type { StudioServer } from "./types";
+
+let studio: StudioServer;
+let page: string;
+const edits: unknown[] = [];
+const edit = (changes: unknown) => {
+  const [change] = changes as { was?: unknown }[]; // Only what the tests send.
+  if (change?.was === "old") throw new EditError(409, "Changed", { now: "new" });
+  edits.push(change);
+};
+beforeAll(async () => {
+  page = mkdtempSync(join(tmpdir(), "page-"));
+  mkdirSync(join(page, "assets"));
+  writeFileSync(join(page, "index.html"), "<p>The studio</p>");
+  writeFileSync(join(page, "assets/page.js"), "run();");
+  writeFileSync(join(page, "notes.txt"), "Not for the page");
+  writeFileSync(join(page, "a bat.svg"), "<svg/>");
+  const pictureAt = (address: string) => (address === "/pictures/enemies/a bat.svg" ? join(page, "a bat.svg") : undefined);
+  studio = await createStudioServer({ page, port: 0, snapshot: async () => ({ name: "Glass Hill" }), pictureAt, openGame: async () => "http://localhost:1/", edit });
+});
+afterAll(async () => {
+  await studio.close();
+  rmSync(page, { recursive: true, force: true });
+});
+
+type Reply = { status: number; headers: IncomingHttpHeaders; body: string };
+
+const ask = (path: string, { method = "GET", headers = {}, body: sent }: { method?: string; headers?: Record<string, string>; body?: string } = {}) =>
+  new Promise<Reply>((done, fail) => {
+    request(new URL(path, studio.url), { method, headers }, (response) => {
+      let body = "";
+      response.on("data", (chunk) => (body += chunk));
+      response.on("end", () => done({ status: response.statusCode ?? 0, headers: response.headers, body }));
+    })
+      .on("error", fail)
+      .end(sent);
+  });
+
+describe("the studio's server", () => {
+  it("listens only on this computer", () => {
+    expect(studio.url).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/$/);
+  });
+
+  it("serves the page and the game", async () => {
+    expect((await ask("/")).body).toContain("The studio");
+    // A part of the studio opened by its address.
+    expect((await ask("/enemies/rat")).body).toContain("The studio");
+    for (const nobody of ["/api/nothing", "/pictures", "/nothing.js"]) expect((await ask(nobody)).status).toBe(404);
+    expect(JSON.parse((await ask("/api/project")).body)).toEqual({ name: "Glass Hill" });
+    expect(JSON.parse((await ask("/api/play", { method: "POST" })).body)).toEqual({ url: "http://localhost:1/" });
+  });
+
+  it("passes on the changes, and says why one is not done", async () => {
+    expect((await ask("/api/edit", { method: "PUT", body: '{"edits":[{"value":"é"}]}' })).status).toBe(200);
+    expect(edits).toEqual([{ value: "é" }]);
+    const refused = await ask("/api/edit", { method: "PUT", body: '{"edits":[{"was":"old"}]}' });
+    expect([refused.status, JSON.parse(refused.body)]).toEqual([409, { error: "Changed", now: "new" }]);
+    expect((await ask("/api/edit", { method: "PUT", body: "{" })).status).toBe(400);
+  });
+
+  it("serves the pictures of the game, and runs nothing in them", async () => {
+    const { body, headers } = await ask("/pictures/enemies/a%20bat.svg");
+    expect([body, headers["content-type"], headers["content-security-policy"]]).toEqual(["<svg/>", "image/svg+xml", "sandbox"]);
+    expect((await ask("/pictures/enemies/rat.svg")).status).toBe(404);
+    expect((await ask("/pictures/%")).status).toBe(404);
+  });
+
+  it("serves nothing else", async () => {
+    expect((await ask("/../server.ts")).status).toBe(404);
+    expect((await ask("/api/project", { method: "PUT" })).status).toBe(405);
+  });
+
+  it("serves the files of the page, and only the kinds a page has", async () => {
+    expect((await ask("/assets/page.js")).body).toBe("run();");
+    expect((await ask("/notes.txt")).status).toBe(404);
+  });
+
+  it("refuses other sites", async () => {
+    expect((await ask("/api/project", { headers: { host: "evil.example" } })).status).toBe(403);
+    expect((await ask("/api/edit", { method: "PUT", headers: { origin: "https://evil.example" }, body: "{}" })).status).toBe(403);
+    expect((await ask("/api/play", { method: "POST", headers: { origin: "https://evil.example" } })).status).toBe(403);
+  });
+});
+
+it("knows the names of this computer", () => {
+  expect(isLocal({ host: "localhost:4400", origin: "http://127.0.0.1:4400" }, 4400)).toBe(true);
+  expect(isLocal({ host: "localhost:4401" }, 4400)).toBe(false);
+});

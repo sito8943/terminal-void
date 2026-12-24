@@ -11,8 +11,9 @@ Two layers, two rule sets:
 - `packages/look` — types only: what a game's look must provide to the app (section 3).
 - `packages/checker` — pure functions that explain the mistakes in a game's data and look (sections 1–3).
 - `packages/kit`, `packages/create`, `apps/web/tooling` — Node tools for games in their own projects (I/O shell). No game
-  rules and no game content. **Exception:** plain `.mjs`, run by Node from `node_modules` with no build step. The studio
-  only reads, listens on localhost only, names no content table it doesn't need to (unknown ones show too), and is in
+  rules and no game content. TypeScript like the rest: Node starts a small `.mjs` file (`bin/`, `apps/web/play.mjs`,
+  `check-game.mjs`, `scripts/run.mjs`), which loads the `.ts` through Vite (`apps/web/run.mjs`, also from `node_modules`). Only
+  `packages/create`, installed on its own with no Vite, is compiled into `dist/` before packing. The studio only reads, listens on localhost only, names no content table it doesn't need to (unknown ones show too), and is in
   English only.
 - `apps/web` (and later `apps/server`) — UI / I/O shell (sections 4–9).
 
@@ -126,7 +127,7 @@ apps/web/src/
     screens.ts  # screen ids (see 9)
   lang/         # i18n resources
   styles/       # global.css
-  cli/          # terminal version (no React); play.mjs does its file and console I/O
+  cli/          # terminal version (no React); tooling/play.ts does its file and console I/O
 ```
 
 ## 8) Component / hook file structure
@@ -172,5 +173,5 @@ FeatureName/
 - Small, composable modules over monolithic files. Typed, explicit APIs.
 - Imports: in `apps/web/src` and `packages/kit/page/src`, anything outside the file's own folder is imported from `@/` (that
   `src`), never with `../`. Other packages are imported by name. `pnpm check-imports` checks it (`--fix` rewrites them).
-  **Exception:** the packages compiled for Node (`engine`, `checker`, `loader`, `kit/src`, `create`) keep `./` and `../`:
-  `scripts/build-dist.mjs` and plain Node resolve no alias.
+  **Exception:** the packages compiled for Node (`engine`, `checker`, `loader`, `create`) and the Node tools (`kit/src`,
+  `apps/web/tooling`) keep `./` and `../`: `scripts/build-dist.ts` resolves no alias.

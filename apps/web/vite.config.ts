@@ -2,7 +2,7 @@ import { defineConfig, searchForWorkspaceRoot } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import type { AppLook } from "@terminal-void/look";
-import { chooseGame, DEFAULT_GAME, gameFiles, readLook, WEB_DIR } from "./game-choice/index.mjs";
+import { chooseGame, DEFAULT_GAME, gameFiles, readLook, WEB_DIR } from "./game-choice/index";
 import { gameLook, restartOn } from "./pwa";
 
 export default defineConfig(({ mode }) => {
