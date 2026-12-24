@@ -1,5 +1,6 @@
 // A game's folder on disk, through tauri-plugin-sito-workspace.
 import { createFile, listWorkspaceFiles, readTextFile, writeTextFile, type WorkspaceError, type WorkspaceErrorCode } from "@sito/plugin-workspace";
+import { invoke } from "@tauri-apps/api/core";
 import { isInside, type GameFolder } from "@terminal-void/project";
 
 const isWorkspaceError = (error: unknown): error is WorkspaceError => typeof error === "object" && error !== null && "code" in error && "message" in error;
@@ -46,6 +47,33 @@ export function tauriFolder(root: string): GameFolder {
           version = (await readTextFile(at(file))).version;
         }
         versions.set(file, (await writeTextFile(at(file), text, version)).version);
+      } catch (error) {
+        throw asError(error);
+      }
+    },
+  };
+}
+
+/** Nothing in it but hidden files (.git, .DS_Store): a new game can be made there. */
+export async function isEmptyFolder(root: string): Promise<boolean> {
+  try {
+    const { files } = await listWorkspaceFiles(root);
+    return files.every((file) => file.split("/")[0]?.startsWith("."));
+  } catch (error) {
+    throw asError(error);
+  }
+}
+
+/** Like `tauriFolder`, for a new game: writing makes the file and the folders it is in. */
+export function newGameFolder(root: string): GameFolder {
+  const folder = tauriFolder(root);
+  return {
+    ...folder,
+    write: async (file, text) => {
+      if (!isInside(file)) throw new Error(`${file} is not in the game's folder`);
+      try {
+        // The plugin's writeBinaryFile, which the npm package doesn't have yet (as for pictures).
+        await invoke("plugin:sito-workspace|write_binary_file", { payload: { path: `${root}/${file}`, contents: Array.from(new TextEncoder().encode(text)) } });
       } catch (error) {
         throw asError(error);
       }

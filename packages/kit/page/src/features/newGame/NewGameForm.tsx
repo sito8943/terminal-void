@@ -10,13 +10,15 @@ interface NewGameFormProps {
   folder: string;
   /** Writes the game; says what is wrong with the name or id, or why it failed. Nothing more happens here when it worked. */
   onCreate: (game: NewGameInput) => Promise<NewGameAnswer>;
+  /** Where there is somewhere to go back to (the desktop's start). */
+  onCancel?: () => void;
 }
 
 /** `my-game` of `My Game!`. */
 const gameIdOf = (name: string) => idFrom(name, [], "game").replaceAll("_", "-");
 
 /** Name and id of a game to make in an empty folder. Both studios show it: the Node one and the desktop one. */
-export function NewGameForm({ folder, onCreate }: NewGameFormProps) {
+export function NewGameForm({ folder, onCreate, onCancel }: NewGameFormProps) {
   const words = WORDS.newGame;
   const [name, setName] = useState(folder);
   // The id follows the name until the maker writes one.
@@ -47,9 +49,16 @@ export function NewGameForm({ folder, onCreate }: NewGameFormProps) {
             {words.failed(answer.error)}
           </p>
         )}
-        <Button variant="submit" color="primary" type="submit" disabled={isBusy} aria-busy={isBusy}>
-          {isBusy ? words.creating : words.create}
-        </Button>
+        <div className="new-game__actions">
+          <Button variant="submit" color="primary" type="submit" disabled={isBusy} aria-busy={isBusy}>
+            {isBusy ? words.creating : words.create}
+          </Button>
+          {onCancel && (
+            <Button variant="outlined" type="button" disabled={isBusy} onClick={onCancel}>
+              {words.back}
+            </Button>
+          )}
+        </div>
       </form>
     </main>
   );

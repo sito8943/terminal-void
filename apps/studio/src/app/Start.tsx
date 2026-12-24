@@ -1,7 +1,9 @@
 import { Button } from "@sito/ui";
 import { open } from "@tauri-apps/plugin-dialog";
 import { useEffect, useState } from "react";
-import { asError } from "../shared/lib/folder";
+import { newGameProblems, writeNewGame } from "@terminal-void/project";
+import { NewGameForm, type NewGameInput } from "@/features/newGame";
+import { asError, isEmptyFolder, newGameFolder } from "../shared/lib/folder";
 import { folderName } from "../shared/lib/names";
 import { cardOf, isGame, type GameCard } from "../shared/lib/game";
 import { forgetRecent, parentOf, readRecent } from "../shared/lib/recent";
@@ -13,6 +15,8 @@ export function Start({ onOpen }: { onOpen: (root: string) => Promise<void> }) {
   const [busy, setBusy] = useState<string>();
   const [problem, setProblem] = useState<string>();
   const [cards, setCards] = useState<Readonly<Record<string, GameCard | undefined>>>({});
+  /** An empty folder picked: the page to make a game in it. */
+  const [empty, setEmpty] = useState<string>();
 
   // Each game's name and icon, as its look.json says: until then, and without them, its folder's name.
   useEffect(() => {
@@ -30,6 +34,7 @@ export function Start({ onOpen }: { onOpen: (root: string) => Promise<void> }) {
     setProblem(undefined);
     try {
       if (await isGame(root)) return await onOpen(root);
+      if (await isEmptyFolder(root)) return setEmpty(root);
       const name = folderName(root);
       if (recent.includes(root)) {
         forgetRecent(root);
@@ -49,6 +54,20 @@ export function Start({ onOpen }: { onOpen: (root: string) => Promise<void> }) {
     const root = await open({ directory: true, multiple: false, title: WORDS.pick, defaultPath: near && parentOf(near) });
     if (typeof root === "string") await tryOpen(root);
   };
+
+  const create = (root: string) => async (game: NewGameInput) => {
+    const problems = newGameProblems(game);
+    if (Object.keys(problems).length > 0) return { ok: false as const, problems };
+    try {
+      await writeNewGame(newGameFolder(root), game);
+      await onOpen(root);
+      return { ok: true as const };
+    } catch (error) {
+      return { ok: false as const, error: asError(error).message };
+    }
+  };
+
+  if (empty) return <NewGameForm folder={folderName(empty)} onCreate={create(empty)} onCancel={() => setEmpty(undefined)} />;
 
   return (
     <main className="start">

@@ -1,6 +1,7 @@
 import "@sito/ui/styles.css";
 import "@/styles/theme.css";
 import "@/styles/core.css";
+import "@/styles/new-game.css";
 import "./start.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";

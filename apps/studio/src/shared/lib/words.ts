@@ -6,7 +6,7 @@ export const WORDS = {
   openOther: "Open a game's folder",
   pick: "The folder of a game",
   opening: "Opening",
-  notAGame: (name: string) => `${name} is not a game: it needs look.json and the folders data and texts.`,
+  notAGame: (name: string) => `${name} is not a game: it needs look.json and the folders data and texts. To make a new game, pick an empty folder.`,
   forgotten: (name: string) => `${name} is not a game anymore, so it left the recent games.`,
   failed: (why: string) => `It could not be opened. ${why}`,
   cantPlay: (errors: string[]) => ["The game can't be played until these are fixed (the checker shows them too):", ...errors].join("\n"),

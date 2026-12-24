@@ -19,6 +19,7 @@ export const WORDS = {
     idHint: "Lowercase letters, digits and dashes. It keeps the players' saves apart from other games', so it stays.",
     create: "Make the game",
     creating: "Writing the game…",
+    back: "Back",
     failed: (why: string) => `It could not be made: ${why}`,
   },
   notRunning: "The studio is not running, so nothing was saved. Start it again with: pnpm studio",

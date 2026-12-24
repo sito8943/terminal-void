@@ -1,6 +1,6 @@
 # New game from scratch, with SRD content
 
-Status: open (steps 1-2 done; next: step 3)
+Status: open (steps 1-3 done; next: step 4)
 
 ## Goal
 

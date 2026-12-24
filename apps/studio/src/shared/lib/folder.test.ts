@@ -1,6 +1,6 @@
-import { applyEdits } from "@terminal-void/project";
+import { applyEdits, readGameFiles, writeNewGame } from "@terminal-void/project";
 import { beforeEach, expect, it, vi } from "vitest";
-import { asError, tauriFolder } from "./folder";
+import { asError, isEmptyFolder, newGameFolder, tauriFolder } from "./folder";
 
 // The disk, as the plugin shows it: by absolute path, the text and its version.
 const disk = new Map<string, { content: string; version: number }>();
@@ -27,6 +27,14 @@ vi.mock("@sito/plugin-workspace", () => ({
   createFile: async (path: string) => {
     if (disk.has(path)) throw { code: "already_exists", message: "It is there", path };
     disk.set(path, { content: "", version: 0 });
+  },
+}));
+
+// write_binary_file: makes the file and its folders, with no version.
+vi.mock("@tauri-apps/api/core", () => ({
+  invoke: async (command: string, { payload }: { payload: { path: string; contents: number[] } }) => {
+    if (command !== "plugin:sito-workspace|write_binary_file") throw new Error(`No ${command} here`);
+    disk.set(payload.path, { content: new TextDecoder().decode(new Uint8Array(payload.contents)), version: 1 });
   },
 }));
 
@@ -75,4 +83,18 @@ it("never leaves the game's folder", async () => {
 it("tells the plugin's errors by their message", () => {
   expect(asError({ code: "io", message: "Disk full" }).message).toBe("Disk full");
   expect(asError(new Error("Plain")).message).toBe("Plain");
+});
+
+it("sees an empty folder, hidden files aside", async () => {
+  disk.set("/games/new/.DS_Store", { content: "", version: 1 });
+  expect(await isEmptyFolder("/games/new")).toBe(true);
+  expect(await isEmptyFolder("/games/bell")).toBe(false);
+});
+
+it("writes a whole new game, folders and all", async () => {
+  await writeNewGame(newGameFolder("/games/moon"), { id: "moon-keep", name: "Moon Keep" });
+  const files = await readGameFiles(tauriFolder("/games/moon"));
+  expect(files.look).toMatchObject({ id: "moon-keep", name: "Moon Keep" });
+  expect(files.broken).toEqual([]);
+  await expect(newGameFolder("/games/moon").write("../x.json", "{}")).rejects.toThrow("not in the game's folder");
 });
