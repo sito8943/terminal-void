@@ -1,10 +1,22 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "lib": ["ES2024"],
-    "types": ["node"],
+    "lib": [
+      "ES2024"
+    ],
+    "types": [
+      "node"
+    ],
     "resolveJsonModule": true,
     "noEmit": true
   },
-  "include": ["tooling", "game-choice", "pwa", "vite.config.ts"]
+  "include": [
+    "tooling",
+    "game-choice",
+    "pwa",
+    "vite.config.ts"
+  ],
+  "exclude": [
+    "pwa/sw.ts"
+  ]
 }
