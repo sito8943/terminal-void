@@ -1,10 +1,10 @@
 import { enemyGroupsOf, roomsIn, scenariosIn, setGroups } from "./areas";
 import { changesSomething, dataEdit, GAME, idsOf, listOf, tableOf, textsOf, valueAt } from "./data";
 import { textsFile, withoutWords } from "./texts";
-import type { AreaData, ClassData, DropData, Edit, EnemyData, EnemySkillData, GameTables, GroupData, ItemData, ItemType, ScenarioData, SkillCost, TextRow, ThingTable } from "./types";
+import type { AreaData, ClassData, DropData, Edit, EnemyData, EnemySkillData, GameTables, GroupData, ItemData, ItemType, RaceData, ScenarioData, SkillCost, TextRow, ThingTable } from "./types";
 
 /** What the studio has a form for, besides rooms. */
-export const THING_TABLES: readonly ThingTable[] = ["areas", "scenarios", "enemies", "enemySkills", "items", "classes"];
+export const THING_TABLES: readonly ThingTable[] = ["areas", "scenarios", "enemies", "enemySkills", "items", "classes", "races"];
 
 interface Rows {
   areas: AreaData;
@@ -13,6 +13,7 @@ interface Rows {
   enemySkills: EnemySkillData;
   items: ItemData;
   classes: ClassData;
+  races: RaceData;
 }
 /** As its file has it. Anything may be missing. */
 export const thingAt = <T extends ThingTable>(data: GameTables, table: T, id: string): Rows[T] => tableOf(tableOf(data[table])[id]);
@@ -100,6 +101,7 @@ const PLAIN = {
   weapon: { type: "weapon", damage: "1d6" },
   potion: { type: "potion", effect: { hp: "2d4+2" } },
   classes: { hitDie: 8, initiative: 1, armor: [[1, 14]] },
+  races: {},
 } satisfies Record<Exclude<ThingTable, "items"> | ItemType, object>;
 
 export interface NewThing {
@@ -123,7 +125,7 @@ export function addThing(data: GameTables, texts: readonly TextRow[], { table, i
   const { boss: _, drops: __, ...numbers } = { ...(like === undefined ? PLAIN[table === "items" ? type : table] : thingAt(data, table, like)) } as EnemyData;
   const row = table === "scenarios" ? { ...numbers, area } : numbers;
   // What it says besides its name.
-  const other = { items: "description", enemySkills: "used", enemies: undefined, classes: undefined, areas: undefined, scenarios: undefined }[table];
+  const other = { items: "description", enemySkills: "used", enemies: undefined, classes: undefined, races: undefined, areas: undefined, scenarios: undefined }[table];
   const line = other && like !== undefined ? texts.find(({ path }) => path.join("\n") === ["content", table, like, other].join("\n")) : undefined;
   const words = Object.entries(names).flatMap(([lang, written]): Edit[] => {
     const name = written.trim();
@@ -140,7 +142,7 @@ export function addThing(data: GameTables, texts: readonly TextRow[], { table, i
 
 /** What needs it, so it can't go yet. */
 export interface Blocker {
-  why: "starts" | "carried" | "found" | "last" | "spells" | "skills" | "checks" | "scenarios" | "rooms";
+  why: "starts" | "default" | "carried" | "found" | "last" | "spells" | "skills" | "checks" | "scenarios" | "rooms";
   ids: readonly string[];
 }
 
@@ -160,6 +162,7 @@ export function blockersOf(data: GameTables, table: ThingTable, id: string): Blo
       { why: "carried", ids: inGame(data, "potionItem") === id ? [id] : [] },
       { why: "found", ids: rowsWith(data.features, ({ rewards }) => listOf(rewards).some((reward) => tableOf(reward).item === id)) },
     ],
+    races: () => [{ why: "default", ids: inGame(data, "defaultRace") === id ? [id] : [] }],
     classes: () => [
       { why: "last", ids: idsOf(data.classes).length === 1 ? [id] : [] },
       { why: "spells", ids: rowsWith(data.spells, (spell) => spell.class === id) },
@@ -189,6 +192,7 @@ export function removeThing(data: GameTables, texts: readonly TextRow[], langs: 
     },
     enemySkills: () => enemiesWith(data, id).flatMap((enemy) => setSkills(data, enemy, skillsOf(data, enemy).filter((skill) => skill !== id))),
     items: () => [...about("shopItems", [id]), ...about("sellValues", [id]), ...droppersOf(data, id).flatMap((enemy) => setDrops(data, enemy, dropsOf(data, enemy).filter((drop) => drop.item !== id)))],
+    races: () => [],
     classes: () => [
       ...about("starterWeapons", [id]),
       // Its weapons are then for everyone.

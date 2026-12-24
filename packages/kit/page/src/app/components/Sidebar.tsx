@@ -1,4 +1,4 @@
-import { faBars, faBurst, faCircleCheck, faFont, faGear, faGhost, faHatWizard, faHouse, faKhanda, faLandmark, faMap, faMountainSun, faTable, type IconDefinition } from "@fortawesome/free-solid-svg-icons";
+import { faBars, faBurst, faCircleCheck, faFont, faGear, faGhost, faHatWizard, faHouse, faKhanda, faLandmark, faMap, faMountainSun, faPerson, faTable, type IconDefinition } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { IconButton } from "@sito/ui";
 import { useStudio } from "@/shared/hooks";
@@ -9,7 +9,7 @@ import { Count } from "@/shared/components/Count";
 import { LangPicker } from "./LangPicker";
 import { Link } from "@/shared/components/Link";
 
-const ICONS: Record<ViewId, IconDefinition> = { map: faMap, areas: faMountainSun, scenarios: faLandmark, enemies: faGhost, enemySkills: faBurst, items: faKhanda, classes: faHatWizard, texts: faFont, menus: faBars, data: faTable, checker: faCircleCheck, settings: faGear };
+const ICONS: Record<ViewId, IconDefinition> = { map: faMap, areas: faMountainSun, scenarios: faLandmark, enemies: faGhost, enemySkills: faBurst, items: faKhanda, classes: faHatWizard, races: faPerson, texts: faFont, menus: faBars, data: faTable, checker: faCircleCheck, settings: faGear };
 /** Views of the game; the studio's own settings sit apart, at the bottom. */
 const VIEW_IDS = (Object.keys(WORDS.views) as ViewId[]).filter((id) => id !== "settings");
 /** Views shown inside another one in the sidebar: scenarios belong to areas. */

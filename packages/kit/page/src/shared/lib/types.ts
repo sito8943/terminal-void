@@ -101,6 +101,13 @@ export interface ClassData {
   hpPerLevel?: number;
   mpPerLevel?: number;
 }
+export interface RaceData {
+  hpPerLevel?: number;
+  mpPerLevel?: number;
+  initiative?: number;
+  armor?: number;
+  attackBonus?: number;
+}
 export type SkillCost = "action" | "bonus";
 export interface EnemySkillData {
   cost?: SkillCost;
@@ -126,7 +133,7 @@ export interface AreaData {
 export interface ScenarioData {
   area?: string;
 }
-export type ThingTable = "areas" | "scenarios" | "enemies" | "enemySkills" | "items" | "classes";
+export type ThingTable = "areas" | "scenarios" | "enemies" | "enemySkills" | "items" | "classes" | "races";
 
 export interface DataTable {
   name: string;
