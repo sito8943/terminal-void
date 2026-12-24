@@ -26,10 +26,11 @@ export default defineConfig(({ mode }) => {
     // `@/` is `src`. One React, whoever asks for it.
     resolve: { alias: [{ find: /^@\//, replacement: `${WEB_DIR}/src/` }], dedupe: ["react", "react-dom"] },
     // The only page. Without this the dev server also scans the pages built for other games.
-    // `include`: installed, the scan doesn't follow this app's own files to the packages they import.
+    // Installed, the scan doesn't follow this app's own files to the packages they import: they are listed in `include`.
+    // `noDiscovery`: there `@/` points into node_modules, and a scan would bundle the app itself (and miss `#game`).
     optimizeDeps: {
       entries: "index.html",
-      ...(game.external && { include: ["react", "react/jsx-runtime", "react/jsx-dev-runtime", "react-dom", "react-dom/client", "sito-sound-provider"] }),
+      ...(game.external && { noDiscovery: true, include: ["react", "react/jsx-runtime", "react/jsx-dev-runtime", "react-dom", "react-dom/client", "sito-sound-provider"] }),
     },
     // Said here because an installed app has no tsconfig.json.
     esbuild: { jsx: "automatic" as const },
