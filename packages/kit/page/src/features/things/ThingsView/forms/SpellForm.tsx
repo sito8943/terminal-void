@@ -64,14 +64,16 @@ export function SpellForm({ part, ...props }: PartProps) {
             {shield !== undefined && <NumberIn {...props} path={["shield", "ac"]} label={words.shield} hint={words.shieldHint} min={1} max={20} />}
           </div>
           <FieldGroup label={words.special}>
-            <SwitchIn {...props} path={["cantrip"]} label={words.cantrip} hint={words.cantripHint} />
-            <SwitchIn {...props} path={["reaction"]} label={words.reaction} hint={words.reactionHint} />
-            {(status !== undefined || (roll !== undefined && roll !== "attack" && roll !== "none")) && (
-              <div>
-                <Switch label={words.status} data-key="status" isOn={status === "asleep"} onChange={(next) => void actions.set(id, ["status"], next ? "asleep" : null, words.status)} />
-                <p className="hint">{words.statusHint}</p>
-              </div>
-            )}
+            <div className="numbers">
+              <SwitchIn {...props} path={["cantrip"]} label={words.cantrip} hint={words.cantripHint} />
+              <SwitchIn {...props} path={["reaction"]} label={words.reaction} hint={words.reactionHint} />
+              {(status !== undefined || (roll !== undefined && roll !== "attack" && roll !== "none")) && (
+                <div>
+                  <Switch label={words.status} data-key="status" isOn={status === "asleep"} onChange={(next) => void actions.set(id, ["status"], next ? "asleep" : null, words.status)} />
+                  <p className="hint">{words.statusHint}</p>
+                </div>
+              )}
+            </div>
           </FieldGroup>
         </>
       )}
