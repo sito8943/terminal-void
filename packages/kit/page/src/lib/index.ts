@@ -2,6 +2,7 @@ export * from "./api";
 export * from "./data";
 export * from "./dice";
 export * from "./ids";
+export * from "./langs";
 export * from "./map";
 export * from "./menus";
 export * from "./project";

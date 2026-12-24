@@ -16,7 +16,7 @@ const NOTHING = {};
 
 /** The game's data and look (missing if their files can't be read), with their problems. */
 export async function inspectGame(vite, game) {
-  const { checkFiles, checkGame, checkLook } = await vite.ssrLoadModule("@terminal-void/checker");
+  const { checkFiles, checkGame, checkLook, untranslated } = await vite.ssrLoadModule("@terminal-void/checker");
   const { wrongBlanks } = await vite.ssrLoadModule("@terminal-void/loader");
   const broken = brokenFiles(game.dir);
   const isData = ({ file }) => file.startsWith(`${DATA_FOLDER}/`);
@@ -26,7 +26,11 @@ export async function inspectGame(vite, game) {
   if (data.value) problems.push(...checkGame(data.value));
   if (data.value && look.value) problems.push(...checkLook(data.value, look.value));
   if (look.value) {
-    for (const [lang, texts] of Object.entries(readTexts(game.dir))) {
+    const all = readTexts(game.dir);
+    // What a language needs and doesn't have is already told, one by one or for the whole thing it belongs to.
+    const isTold = ({ where }) => problems.some((told) => where === told.where || where.startsWith(`${told.where}.`));
+    problems.push(...untranslated(data.value, all).filter((problem) => !isTold(problem)));
+    for (const [lang, texts] of Object.entries(all)) {
       for (const { where, blank, known } of wrongBlanks(texts)) {
         const here = known.length > 0 ? `Here you can use ${known.map((name) => `{${name}}`).join(", ")}.` : "This text has none.";
         problems.push({ level: "warning", where: `texts.${lang}.${where}`, message: `Nothing fills {${blank}}, so players would read it as it is. ${here}` });

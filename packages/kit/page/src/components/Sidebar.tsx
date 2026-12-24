@@ -4,6 +4,7 @@ import { addressOf, usePlace, useStudio } from "../hooks";
 import { WORDS } from "../lang";
 import type { ViewId } from "../lib";
 import { Count } from "./Count";
+import { LangPicker } from "./LangPicker";
 
 const ICONS: Record<ViewId, IconDefinition> = { map: faMap, enemies: faGhost, items: faKhanda, classes: faHatWizard, texts: faFont, menus: faBars, data: faTable, checker: faCircleCheck };
 const VIEW_IDS = Object.keys(WORDS.views) as ViewId[];
@@ -23,6 +24,7 @@ export function Sidebar() {
           </a>
         ))}
       </nav>
+      <LangPicker />
     </aside>
   );
 }

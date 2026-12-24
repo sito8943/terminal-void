@@ -1,5 +1,5 @@
 import { WORDS } from "../lang";
-import type { Change, Project, Result } from "./types";
+import type { Change, Editing, Project, Result } from "./types";
 
 async function answerOf<T>(response: Response): Promise<T> {
   const body = (await response.json()) as T & { error?: string };
@@ -7,7 +7,10 @@ async function answerOf<T>(response: Response): Promise<T> {
   return body;
 }
 
-export const fetchProject = async (): Promise<Project> => answerOf(await fetch("api/project"));
+/** As the server tells it: which language to write in is a choice of the page. */
+export type ReadProject = Omit<Project, "editing"> & { editing: Omit<Editing, "lang"> };
+
+export const fetchProject = async (): Promise<ReadProject> => answerOf(await fetch("api/project"));
 
 /** The address of the running game. */
 export const startGame = async (): Promise<string> => (await answerOf<{ url: string }>(await fetch("api/play", { method: "POST" }))).url;

@@ -4,6 +4,8 @@ import type { Change, Draft, Project, Result } from "../lib";
 export interface Studio {
   /** `undefined` until it is read the first time. */
   project: Project | undefined;
+  /** Every text shows, and is written, in this language: `project.editing.lang`. */
+  pickLang: (lang: string) => void;
   loadError: string | undefined;
   reload: () => void;
   /** Writes a change in the game's files. */

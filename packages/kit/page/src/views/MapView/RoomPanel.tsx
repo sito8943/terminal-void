@@ -3,7 +3,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Button } from "@sito/ui";
 import { FieldGroup, GameText, ProblemNote, RemovableList, SelectField, SidePanel } from "../../components";
 import type { MapActions } from "../../hooks";
-import { langName, WORDS } from "../../lang";
+import { WORDS } from "../../lang";
 import { exitsOf, nameIn, problemsAt, rowAt, type GameMap, type Project } from "../../lib";
 import { ScenarioPicker } from "./ScenarioPicker";
 
@@ -18,13 +18,13 @@ interface RoomPanelProps {
 
 /** Everything about one room, next to the map. */
 export function RoomPanel({ id, project, map, actions, onClose, onDelete }: RoomPanelProps) {
-  const { texts, langs, mainLang } = project.editing;
+  const { texts, lang } = project.editing;
   const words = WORDS.map;
   const room = map.rooms[id];
   if (!room) return null;
   const exits = exitsOf(map, id);
   const isStart = map.startRoom === id;
-  const named = (table: string, ids: readonly string[]) => ids.map((one) => ({ value: one, label: nameIn(texts, mainLang, table, one) }));
+  const named = (table: string, ids: readonly string[]) => ids.map((one) => ({ value: one, label: nameIn(texts, lang, table, one) }));
   // Something the file says and the game doesn't have stays in the list, or it would look like another one.
   const withOwn = (ids: readonly string[], own: string | undefined) => (own === undefined || ids.includes(own) ? ids : [own, ...ids]);
   const others = Object.keys(map.rooms).filter((other) => other !== id && !exits.includes(other));
@@ -55,9 +55,7 @@ export function RoomPanel({ id, project, map, actions, onClose, onDelete }: Room
       ))}
       {(["name", "description"] as const).map((part) => (
         <FieldGroup key={part} label={words.fields[part]}>
-          {langs.map((lang) => (
-            <GameText key={lang} row={rowAt(texts, ["content", "rooms", id, part])} lang={lang} problems={project.problems} hasLabel={langs.length > 1} />
-          ))}
+          <GameText row={rowAt(texts, ["content", "rooms", id, part])} />
         </FieldGroup>
       ))}
       <ScenarioPicker project={project} map={map} value={room.scenario} onPick={(scenario) => void actions.set(id, "scenario", scenario)} />

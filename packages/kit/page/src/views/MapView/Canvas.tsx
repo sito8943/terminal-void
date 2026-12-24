@@ -127,7 +127,7 @@ export function Canvas({ project, map, selected, actions, onOpen, onNew, onDelet
         {map.areas.map((area) => (
           <li key={area} className={`tone-${toneOf(map, area)}`}>
             <span className="dot" />
-            {nameIn(project.editing.texts, project.editing.mainLang, "areas", area)}
+            {nameIn(project.editing.texts, project.editing.lang, "areas", area)}
           </li>
         ))}
       </ul>

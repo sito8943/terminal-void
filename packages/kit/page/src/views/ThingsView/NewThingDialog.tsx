@@ -15,24 +15,23 @@ interface NewThingDialogProps {
 }
 
 export function NewThingDialog({ project: { editing }, actions, like: open, onClose, onAdded }: NewThingDialogProps) {
-  const { data, langs, mainLang } = editing;
+  const { data, langs, lang } = editing;
   const { table } = actions;
   const words = WORDS.things;
   const isItem = table === "items";
   const [type, setType] = useState<ItemType>((isItem && open !== undefined && thingAt(data, "items", open).type) || "weapon");
   const alike = (one: ItemType) => (isItem ? itemsOf(data, one) : idsOf(data[table]));
   const ids = alike(type);
-  const [names, setNames] = useState<Readonly<Record<string, string>>>({});
+  const [written, setWritten] = useState("");
   const [like, setLike] = useState(open !== undefined && ids.includes(open) ? open : ids[0]);
   const [saving, setSaving] = useState(false);
-  const main = mainLang && langs.includes(mainLang) ? mainLang : langs[0];
-  const name = (main && names[main]?.trim()) || "";
+  const name = written.trim();
 
   const add = async () => {
-    if (saving || !name) return;
+    if (saving || lang === null || !name) return;
     setSaving(true);
     const id = idFrom(name, takenIds(data, table), words.one[table]);
-    const isAdded = await actions.add({ id, names, like, type });
+    const isAdded = await actions.add({ id, names: { [lang]: name }, like, type });
     setSaving(false);
     if (isAdded) onAdded(id);
   };
@@ -62,16 +61,14 @@ export function NewThingDialog({ project: { editing }, actions, like: open, onCl
             }}
           />
         )}
-        {langs.map((lang) => (
-          <TextField
-            key={lang}
-            label={langs.length > 1 ? WORDS.nameIn(langName(lang)) : WORDS.map.fields.name}
-            lang={lang}
-            required={lang === main}
-            value={names[lang] ?? ""}
-            onChange={(event) => setNames({ ...names, [lang]: event.target.value })}
-          />
-        ))}
+        <TextField
+          label={WORDS.map.fields.name}
+          hint={lang !== null && langs.length > 1 ? WORDS.langs.onlyIn(langName(lang)) : undefined}
+          lang={lang ?? undefined}
+          required
+          value={written}
+          onChange={(event) => setWritten(event.target.value)}
+        />
         {like !== undefined && <SelectField label={words.like} hint={words.likeHint} data-key="like" value={like} options={ids.map((value) => ({ value, label: actions.nameOf(value) }))} onChange={setLike} />}
       </div>
       <DialogActions primaryText={words.add[table]} primaryType="submit" cancelText={WORDS.cancel} onCancel={onClose} isLoading={saving} disabled={!name} alignEnd />

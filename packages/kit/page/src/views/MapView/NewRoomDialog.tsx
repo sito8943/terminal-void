@@ -17,20 +17,19 @@ interface NewRoomDialogProps {
 }
 
 export function NewRoomDialog({ draft: { from, at }, project, map, actions, onClose, onAdded }: NewRoomDialogProps) {
-  const { langs, mainLang } = project.editing;
+  const { langs, lang } = project.editing;
   const words = WORDS.map;
   const scenarios = Object.keys(map.scenarios);
-  const [names, setNames] = useState<Readonly<Record<string, string>>>({});
+  const [written, setWritten] = useState("");
   const [scenario, setScenario] = useState((from && map.rooms[from]?.scenario) || scenarios[0] || "");
   const [saving, setSaving] = useState(false);
-  const main = mainLang && langs.includes(mainLang) ? mainLang : langs[0];
-  const name = (main && names[main]?.trim()) || "";
+  const name = written.trim();
 
   const add = async () => {
-    if (saving || !name || !scenario) return;
+    if (saving || lang === null || !name || !scenario) return;
     setSaving(true);
     const id = idFrom(name, Object.keys(map.rooms), "room");
-    const isAdded = await actions.add({ id, scenario, names, from, at });
+    const isAdded = await actions.add({ id, scenario, names: { [lang]: name }, from, at });
     setSaving(false);
     if (isAdded) onAdded(id);
   };
@@ -49,16 +48,14 @@ export function NewRoomDialog({ draft: { from, at }, project, map, actions, onCl
     >
       <div className="form">
         {from && <p className="hint">{words.newFrom(actions.nameOf(from))}</p>}
-        {langs.map((lang) => (
-          <TextField
-            key={lang}
-            label={langs.length > 1 ? WORDS.nameIn(langName(lang)) : words.fields.name}
-            lang={lang}
-            required={lang === main}
-            value={names[lang] ?? ""}
-            onChange={(event) => setNames({ ...names, [lang]: event.target.value })}
-          />
-        ))}
+        <TextField
+          label={words.fields.name}
+          hint={lang !== null && langs.length > 1 ? WORDS.langs.onlyIn(langName(lang)) : undefined}
+          lang={lang ?? undefined}
+          required
+          value={written}
+          onChange={(event) => setWritten(event.target.value)}
+        />
         {scenarios.length > 0 ? <ScenarioPicker project={project} map={map} value={scenario} onPick={setScenario} /> : <Note tone="error">{words.noScenario}</Note>}
       </div>
       <DialogActions primaryText={words.create} primaryType="submit" cancelText={WORDS.cancel} onCancel={onClose} isLoading={saving} disabled={!name || !scenario} alignEnd />
