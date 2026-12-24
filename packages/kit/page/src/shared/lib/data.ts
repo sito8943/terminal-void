@@ -46,6 +46,7 @@ function withValue(table: unknown, [key = "", ...rest]: Path, value: unknown, fo
 
 /** The data with a saved edit in it. */
 export function changedData(data: GameTables, { file, path, value, next }: Pick<Edit, "file" | "path" | "value" | "next">): GameTables {
-  const table = Object.keys(data).find((name) => dataFile(name) === file);
+  // A file the game didn't have yet is created by its first edit.
+  const table = Object.keys(data).find((name) => dataFile(name) === file) ?? /^data\/([^/]+)\.json$/.exec(file)?.[1];
   return table === undefined ? data : { ...data, [table]: withValue(data[table], path, value, next) };
 }

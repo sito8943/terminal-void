@@ -61,11 +61,30 @@ export type GameTables = Readonly<Record<string, unknown>>;
 
 // The rows as their files have them: dice are texts, and anything may be missing.
 
-export interface EnemyData {
+/** The damage types that hurt it more, less, nothing, or heal it. Ids of data/damageTypes.json. */
+export interface DefensesData {
+  weak?: readonly string[];
+  resists?: readonly string[];
+  immune?: readonly string[];
+  absorbs?: readonly string[];
+}
+export type Defense = "weak" | "resists" | "immune" | "absorbs";
+/** Only its id and its texts for now. */
+export type DamageTypeData = Record<string, unknown>;
+export interface EnemyTypeData extends DefensesData {
+  /** How much of any healing they get; 1 if missing. */
+  healing?: number;
+  sleepless?: boolean;
+}
+export interface EnemyData extends DefensesData {
+  /** An id of data/enemyTypes.json. */
+  type?: string;
+  /** Damage types that stop its regeneration. */
+  stoppedBy?: readonly string[];
   hp?: number;
   ac?: number;
   initiative?: number;
-  attack?: { bonus?: number; damage?: string; count?: number };
+  attack?: { bonus?: number; damage?: string; count?: number; damageType?: string };
   saves?: { dex?: number; con?: number; wis?: number };
   regenerates?: number;
   sleepless?: boolean;
@@ -96,6 +115,7 @@ export interface ItemData {
   bonus?: number;
   crit?: number;
   spellBonus?: number;
+  damageType?: string;
 }
 export interface ClassData {
   hitDie?: number;
@@ -145,7 +165,7 @@ export interface SpellData {
   cantrip?: boolean;
   /** From 0 to 1. */
   drain?: number;
-  fire?: boolean;
+  damageType?: string;
   status?: "asleep";
   shield?: { ac?: number };
 }
@@ -165,7 +185,7 @@ export interface AreaData {
 export interface ScenarioData {
   area?: string;
 }
-export type ThingTable = "areas" | "scenarios" | "enemies" | "skills" | "spells" | "items" | "classes" | "races";
+export type ThingTable = "areas" | "scenarios" | "enemies" | "skills" | "spells" | "items" | "classes" | "races" | "damageTypes" | "enemyTypes";
 
 export interface DataTable {
   name: string;

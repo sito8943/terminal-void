@@ -103,3 +103,10 @@ it("a thing whose only text is taken back leaves nothing behind", async () => {
   await applyEdits(folder, [{ ...change, path: ["content", "items", "axe", "name"], value: null, was: "Axe" }]);
   expect(JSON.parse(read("texts/en.json"))).toEqual({ content: { items: {} } });
 });
+
+it("creates the damage types and enemy types files with their first row, but no other missing table", async () => {
+  expect(await status({ file: "data/enemyTypes.json", path: ["undead"], value: {}, was: null })).toBe(200);
+  expect(JSON.parse(read("data/enemyTypes.json"))).toEqual({ undead: {} });
+  expect(await status({ file: "data/damageTypes.json", path: ["fire"], value: {}, was: null })).toBe(200);
+  expect(await status({ file: "data/races.json", path: ["elf"], value: {}, was: null })).toBe(404);
+});

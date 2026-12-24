@@ -21,7 +21,7 @@ it("every part and every thing of them, the rooms of the map too, is a place", (
 it("the places that start with what is written come first, then those that have it, in the order they are shown", () => {
   const places = addressesOf(source);
   expect(suggest(places, "slime").map((place) => place.typed)).toEqual(["enemies/slime", "items/slime_jelly"]);
-  expect(suggest(places, "ENEM").map((place) => place.typed)).toEqual(["enemies", "enemies/slime", "enemies/wolf"]);
+  expect(suggest(places, "ENEM").map((place) => place.typed)).toEqual(["enemies", "enemyTypes", "enemies/slime", "enemies/wolf"]);
   expect(suggest(places, "mill").map((place) => place.typed)).toEqual(["map/old_mill"]);
   expect(suggest(places, "nothing like it")).toEqual([]);
   expect(suggest(places, "enemies/w").map((place) => place.typed)).toEqual(["enemies/wolf"]);
