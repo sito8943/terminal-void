@@ -4,5 +4,6 @@ import type { FormProps } from "../types";
 import { ClassForm } from "./ClassForm";
 import { EnemyForm } from "./EnemyForm";
 import { ItemForm } from "./ItemForm";
+import { SkillForm } from "./SkillForm";
 
-export const FORMS: Readonly<Record<ThingTable, ComponentType<FormProps>>> = { enemies: EnemyForm, items: ItemForm, classes: ClassForm };
+export const FORMS: Readonly<Record<ThingTable, ComponentType<FormProps>>> = { enemies: EnemyForm, enemySkills: SkillForm, items: ItemForm, classes: ClassForm };

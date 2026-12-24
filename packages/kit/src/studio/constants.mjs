@@ -8,7 +8,7 @@ export const PAGE_DIR = resolve(KIT_DIR, "dist/page");
 export const PAGE_SOURCE = resolve(KIT_DIR, "page");
 
 /** Shown first, in this order. A table the engine adds later is shown after them without being named here. */
-export const FIRST_TABLES = ["areas", "scenarios", "rooms", "enemies", "classes", "spells", "skills", "items"];
+export const FIRST_TABLES = ["areas", "scenarios", "rooms", "enemies", "enemySkills", "classes", "spells", "skills", "items"];
 
 /** Not content: the numbers of the rules get their own part. */
 export const RULES_KEY = "rules";

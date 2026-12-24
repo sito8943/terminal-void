@@ -3,9 +3,9 @@ import { WORDS } from "../../../lang";
 import { thingAt } from "../../../lib";
 import { NumberIn, SwitchIn } from "../fields";
 import type { FormProps } from "../types";
-import { EnemyCalls } from "./EnemyCalls";
 import { EnemyDrops } from "./EnemyDrops";
 import { EnemyPlaces } from "./EnemyPlaces";
+import { EnemySkills } from "./EnemySkills";
 
 export function EnemyForm(props: FormProps) {
   const { id, project, actions } = props;
@@ -39,6 +39,7 @@ export function EnemyForm(props: FormProps) {
           <NumberIn {...props} path={["goldReward"]} label={words.gold} min={0} />
         </div>
       </FieldGroup>
+      <EnemySkills {...props} />
       <EnemyDrops {...props} />
       <EnemyPlaces {...props} />
       <FieldGroup label={words.special}>
@@ -46,7 +47,6 @@ export function EnemyForm(props: FormProps) {
         <SwitchIn {...props} path={["sleepless"]} label={words.sleepless} hint={words.sleeplessHint} />
         <NumberIn {...props} path={["regenerates"]} label={words.regenerates} hint={words.regeneratesHint} min={0} isOptional />
       </FieldGroup>
-      <EnemyCalls {...props} />
     </>
   );
 }

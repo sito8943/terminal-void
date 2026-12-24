@@ -18,7 +18,7 @@ const GAME_PARTS = ["startRoom", "potionItem", "starterPotions", "starterWeapons
 /** By file, the places the studio can change. */
 const ALLOWED = {
   "look.json": ([part]) => ["options", "campOnly", "autoSave"].includes(part),
-  ...Object.fromEntries(["rooms", "enemies", "items", "classes"].map((table) => [`data/${table}.json`, () => true])),
+  ...Object.fromEntries(["rooms", "enemies", "enemySkills", "items", "classes"].map((table) => [`data/${table}.json`, () => true])),
   "data/areas.json": (path) => path.length === 2 && path[1] === "groups",
   "data/game.json": ([part]) => GAME_PARTS.includes(part),
   [STUDIO_FILE]: ([part]) => part === "map",
@@ -49,6 +49,17 @@ function sourceOf(dir, file) {
   throw new EditError(404, `There is no ${file}`);
 }
 
+/** The things of a table: `content`, the table, the id. */
+const THING_DEPTH = 3;
+
+/** Without the things that the last text was just taken out of: an empty one would still look like a thing with texts. */
+function withoutEmpty(source, path) {
+  const thing = path.slice(0, -1);
+  const left = valueAt(JSON.parse(source), thing);
+  if (thing.length < THING_DEPTH || !isRecord(left) || Object.keys(left).length > 0) return source;
+  return withoutEmpty(setIn(source, thing, undefined), thing);
+}
+
 /** The source with one more edit in it. */
 function edited(source, { file, path, value, was = null, next: following }) {
   let json;
@@ -67,7 +78,7 @@ function edited(source, { file, path, value, was = null, next: following }) {
   }
   // Never leave a broken file behind.
   if (!isDeepStrictEqual(valueAt(JSON.parse(next), path) ?? null, value)) throw new EditError(500, `${file} could not be changed safely, so nothing was saved`);
-  return next;
+  return value === null && TEXTS_FILE.test(file) ? withoutEmpty(next, path) : next;
 }
 
 /**

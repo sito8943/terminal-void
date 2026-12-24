@@ -70,7 +70,8 @@ export interface EnemyData {
   regenerates?: number;
   sleepless?: boolean;
   boss?: boolean;
-  summons?: { below?: number; enemies?: readonly string[] };
+  /** Ids of data/enemySkills.json. */
+  skills?: readonly string[];
   xpReward?: number;
   goldReward?: number;
   drops?: readonly DropData[];
@@ -100,7 +101,16 @@ export interface ClassData {
   hpPerLevel?: number;
   mpPerLevel?: number;
 }
-export type ThingTable = "enemies" | "items" | "classes";
+export type SkillCost = "action" | "bonus";
+export interface EnemySkillData {
+  cost?: SkillCost;
+  /** In one battle. */
+  uses?: number;
+  /** From 0 to 1: only at this share of its HP or less. */
+  below?: number;
+  effects?: readonly { do?: string; enemies?: readonly string[] }[];
+}
+export type ThingTable = "enemies" | "enemySkills" | "items" | "classes";
 
 export interface DataTable {
   name: string;

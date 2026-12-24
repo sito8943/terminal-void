@@ -20,7 +20,7 @@ const GROUPS: Record<string, string> = {
   scenarios: "Scenarios",
   rooms: "Rooms",
   features: "Things in rooms",
-  summons: "Enemies that call others",
+  enemySkills: "Enemy skills",
 };
 
 const PLACES: Record<string, string> = {
@@ -62,6 +62,7 @@ const PLACES: Record<string, string> = {
 const PARTS: Record<string, string> = {
   name: "Name",
   description: "Description",
+  used: "What players read",
   here: "Line of the room that has it",
   option: "Option to try it",
   detail: "What the option says about it",

@@ -94,3 +94,15 @@ it("does several as one: all or none", () => {
   expect(JSON.parse(read("texts/en.json")).content.rooms.cave).toEqual({ name: "Cave" });
   expect(() => applyEdits(dir, [])).toThrow("can't change");
 });
+
+it("a thing whose only text is taken back leaves nothing behind", () => {
+  const before = '{ "content": { "items": { "axe": { "name": "Axe" } } } }\n';
+  writeFileSync(join(dir, "texts/en.json"), before);
+  const change = { file: "texts/en.json", path: ["content", "items", "ale", "name"], value: "Ale", was: null };
+  applyEdits(dir, [change]);
+  applyEdits(dir, [{ ...change, value: null, was: "Ale" }]);
+  expect(read("texts/en.json")).toBe(before);
+  // The table stays.
+  applyEdits(dir, [{ ...change, path: ["content", "items", "axe", "name"], value: null, was: "Axe" }]);
+  expect(JSON.parse(read("texts/en.json"))).toEqual({ content: { items: {} } });
+});
