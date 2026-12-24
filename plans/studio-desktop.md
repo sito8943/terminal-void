@@ -2,7 +2,7 @@
 
 Date: 2026-12-24
 
-Status: **open**. Steps 1-3 done. Next: step 4.
+Status: **open**. Steps 1-3 done; step 4 ready up to the first release (needs the user).
 
 Summary: Terminal Void becomes the engine, and the game Terminal Void is its first example and the template new games start from.
 Everything stays in this repo. Today the studio is a Node server (`packages/kit/src/studio`) serving a page that Vite builds at each start,
@@ -89,6 +89,11 @@ stay in the studio's own storage, apart from the published game's. Later: play a
 - macOS first (signed, notarized), then Windows and Linux; installers from CI on a tag. Check how `tauri-utilities` apps release.
 - E11 changes: the studio is a download; the CLI (`terminal-void`, `create`) still goes to npm for building a game for the web.
 - Before shipping: the engine's name, the license, and the licenses of what the app bundles (E11).
+
+Ready (branch `ci/studio-release`): `.github/workflows/studio-macos.yml`, as sito-editor's: on a tag `studio-vX.Y.Z` (it must match
+`tauri.conf.json`'s version) or by hand, unsigned .dmgs for `aarch64` and `x64` on macos-15 with Rust 1.99.1; one job puts both in a
+draft release. A local `pnpm studio:build` made a 4.2 MB .dmg. Left: the first version and tag (the user's call), signing and
+notarization (needs an Apple Developer account), a Homebrew cask (as sito-editor's `update-homebrew-cask.yml`), Windows and Linux.
 
 ## Not in this plan
 

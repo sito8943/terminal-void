@@ -1,0 +1,107 @@
+name: Studio (macOS)
+
+# Builds the desktop studio (apps/studio) as unsigned .dmgs for Apple Silicon and Intel, like sito-editor's build-macos.yml.
+# A tag studio-vX.Y.Z makes a draft release with both, to publish by hand; a manual run keeps them as the run's artifacts.
+# Never on pushes to main or on PRs: the game's own releases don't use these tags.
+on:
+  push:
+    tags:
+      - "studio-v*"
+  workflow_dispatch:
+
+concurrency:
+  group: studio-macos-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  STUDIO_DIR: apps/studio
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm
+            target: aarch64-apple-darwin
+          - arch: intel
+            target: x86_64-apple-darwin
+    # macos-15 for both, as sito-editor: the Intel .dmg is cross-compiled with --target.
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # The version comes from "packageManager" in package.json
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: The tag says the studio's version
+        if: github.ref_type == 'tag'
+        run: |
+          WANTED="${GITHUB_REF_NAME#studio-v}"
+          HAS="$(node -p 'require("./apps/studio/src-tauri/tauri.conf.json").version')"
+          if [ "$WANTED" != "$HAS" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME and tauri.conf.json says $HAS"
+            exit 1
+          fi
+
+      - name: Setup Rust
+        # The version sito-editor builds with.
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.99.1
+          targets: ${{ matrix.target }}
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ${{ env.STUDIO_DIR }}/src-tauri
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build DMG (${{ matrix.target }})
+        working-directory: ${{ env.STUDIO_DIR }}
+        run: pnpm tauri build --target ${{ matrix.target }} --bundles dmg
+
+      - name: Keep the DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: studio-macos-${{ matrix.arch }}
+          path: ${{ env.STUDIO_DIR }}/src-tauri/target/${{ matrix.target }}/release/bundle/dmg/*.dmg
+          if-no-files-found: error
+
+  # One job makes the release, so the two builds don't both try to.
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Get both DMGs
+        uses: actions/download-artifact@v4
+        with:
+          pattern: studio-macos-*
+          merge-multiple: true
+          path: dmg
+
+      - name: Draft the release
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          name: Terminal Void Studio ${{ github.ref_name }}
+          body: |
+            The desktop studio for macOS: `aarch64` for Apple Silicon, `x64` for Intel.
+            It isn't signed yet: the first time, open it with right-click → Open (or run `xattr -dr com.apple.quarantine "/Applications/Terminal Void Studio.app"`).
+          files: dmg/*.dmg
