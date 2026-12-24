@@ -85,7 +85,7 @@ export interface UiTexts {
     string
   >;
   options: Record<
-    | "continueGame" | "startGame" | "newGame" | "heroes" | "deleteHero" | "confirmYes" | "confirmNo" | "back"
+    | "continueGame" | "startGame" | "newGame" | "newHero" | "heroes" | "deleteHero" | "confirmYes" | "confirmNo" | "back"
     | "makeCamp" | "breakCamp" | "rest" | "map" | "character" | "inventory" | "shop" | "log" | "save" | "mainMenu" | "credits" | "attack" | "skills" | "spells" | "flee" | "endTurn" | "reactionsOff" | "reactionsOn" | "equipYes" | "equipNo" | "fight" | "sneak" | "settings" | "help",
     string
   >;

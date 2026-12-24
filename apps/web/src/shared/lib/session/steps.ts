@@ -15,5 +15,8 @@ const STEPS = newHeroSteps(GAME, LOOK);
 
 export const FIRST_STEP: Screen = STEPS[0] ?? SCREENS.name;
 
+/** Where Back goes from a step: the one before, or the title before the first. */
+export const stepBefore = (screen: Screen): Screen => STEPS[STEPS.indexOf(screen) - 1] ?? SCREENS.title;
+
 /** The one after a screen. Undefined after the last: the hero is ready. */
 export const stepAfter = (screen: Screen): Screen | undefined => STEPS[STEPS.indexOf(screen) + 1];

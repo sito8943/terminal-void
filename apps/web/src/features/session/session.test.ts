@@ -20,6 +20,9 @@ const ctx = { t: LOCALES.en, dice: DEFAULT_SETTINGS.dice, rng: createRng(1) };
 const type = (session: Session, ...inputs: string[]): Turn =>
   inputs.reduce<Turn>((turn, text) => submitText(ctx, turn.session, text), { session, entries: [], save: [] });
 
+/** Where the Back of a step of a new hero goes, after typing these answers. */
+const backFrom = (...typed: string[]) => sessionView(ctx, type(createSession(createGame()), "new", ...typed).session).options.at(-1)?.effect;
+
 describe("session", () => {
   it("creates a hero from typed text and asks to save", () => {
     const turn = type(createSession(createGame()), "new", "dwarf", "female", "warrior", "Ada");
@@ -35,17 +38,25 @@ describe("session", () => {
       ["Dwarf", "+1 HP per level"],
       ["Elf", "+2 to initiative"],
       ["Orc", "+1 to weapon attack rolls"],
+      ["Back", undefined],
     ]);
     const labelsOf = (name: string) => sessionView(ctx, type(race, name, "female").session).options.map((o) => o.label);
     expect(labelsOf("human")[0]).toMatch(/Warrior +HP 12 /);
     expect(labelsOf("dwarf")[0]).toMatch(/Warrior +HP 13 /);
   });
 
+  it("each step goes back to the one before, and the first to the title", () => {
+    expect(backFrom()).toEqual({ kind: "go", screen: "title" });
+    expect(backFrom("elf")).toEqual({ kind: "go", screen: "race" });
+    expect(backFrom("elf", "female")).toEqual({ kind: "go", screen: "gender" });
+    expect(backFrom("elf", "female", "mage")).toEqual({ kind: "go", screen: "class" });
+  });
+
   it("asks for the gender after the race, each with its portrait of that race", () => {
     const { session } = type(createSession(createGame()), "new", "elf");
     const { options } = sessionView(ctx, session);
-    expect(options.map((o) => o.label)).toEqual(["Female", "Male"]);
-    expect(options.map((o) => o.portrait)).toEqual([expect.stringContaining("elf_female"), expect.stringContaining("elf_male")]);
+    expect(options.map((o) => o.label)).toEqual(["Female", "Male", "Back"]);
+    expect(options.map((o) => o.portrait)).toEqual([expect.stringContaining("elf_female"), expect.stringContaining("elf_male"), undefined]);
     const made = type(session, "female", "mage", "Ada").session;
     expect(made.game.character).toMatchObject({ race: "elf", gender: "female" });
     const sheet = sessionView(ctx, { ...made, screen: "character" });

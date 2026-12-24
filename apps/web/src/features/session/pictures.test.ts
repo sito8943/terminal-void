@@ -26,8 +26,8 @@ describe("pictures of items and classes", () => {
 
   it("classes: the one of the gender, or the one for all", () => {
     pictures.classes = { warrior_female: { src: "w-f.webp" }, warrior: { src: "w.webp" }, mage: { src: "m.webp" } };
-    expect(shown("female")).toEqual(["w-f.webp", undefined, undefined, "m.webp"]);
-    expect(shown("male")).toEqual(["w.webp", undefined, undefined, "m.webp"]);
+    expect(shown("female")).toEqual(["w-f.webp", undefined, undefined, "m.webp", undefined]);
+    expect(shown("male")).toEqual(["w.webp", undefined, undefined, "m.webp", undefined]);
   });
 
   it("the hero has the portrait of their race, or of their class without those", () => {

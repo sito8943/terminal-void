@@ -20,7 +20,8 @@ export function heroesView(t: Locale, heroes: readonly Hero[]): ScreenView {
     question: t.ui.lines.pickHero,
     options: [
       ...heroes.map((hero) => heroOption(t, hero, { kind: "playHero", slot: hero.slot })),
-      { label: t.ui.options.newGame, icon: "newGame", effect: { kind: "newGame" } },
+      // Among the other options with their names, not alone in the row of icons.
+      { label: t.ui.options.newHero, icon: "newGame", show: "both", effect: { kind: "newGame" } },
       ...(heroes.length > 0 ? [{ label: t.ui.options.deleteHero, icon: "delete", effect: { kind: "go", screen: SCREENS.deleteHero } } as const] : []),
       backOption(t, SCREENS.title),
     ],

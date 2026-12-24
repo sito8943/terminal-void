@@ -32,6 +32,7 @@ export const ui: GenericUiTexts = {
     continueGame: "Continuar partida",
     startGame: "Empezar partida",
     newGame: "Nueva partida",
+    newHero: "Nuevo héroe",
     heroes: "Héroes",
     deleteHero: "Borrar un héroe",
     confirmYes: "Sí, borrar",

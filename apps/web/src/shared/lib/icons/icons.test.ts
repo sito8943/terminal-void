@@ -26,6 +26,10 @@ describe("showOf", () => {
   it("an option with more to say keeps its text", () => {
     expect(showOf({ icon: "save", detail: "x" }, { save: "icon" })).toBe("both");
   });
+
+  it("a screen can show one with its name where the game draws it alone", () => {
+    expect(showOf({ icon: "newGame", show: "both" }, { newGame: "icon" })).toBe("both");
+  });
 });
 
 it("a game can bring its own drawing", () => {

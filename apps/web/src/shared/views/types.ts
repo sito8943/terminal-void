@@ -1,6 +1,6 @@
 import type { Action, Enemy, Tone } from "@terminal-void/engine";
 import type { HelpTopic } from "@/lang";
-import type { OptionIcon } from "@terminal-void/look";
+import type { OptionIcon, OptionShow } from "@terminal-void/look";
 import type { Screen } from "@/shared/lib/screens";
 import type { SettingChange, TextSpeed } from "@/shared/lib/settings";
 
@@ -50,6 +50,8 @@ export interface Option {
   tip?: string;
   /** The game may draw it next to the text, or instead of it. */
   icon?: OptionIcon;
+  /** How it shows here, whatever the game says of its icon elsewhere. */
+  show?: OptionShow;
   /** Address of a picture of it, seen before picking it. */
   portrait?: string;
   /** Address of a small picture of it, in its own row: there can be many, with long texts. */
