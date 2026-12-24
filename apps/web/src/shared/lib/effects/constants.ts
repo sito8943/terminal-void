@@ -42,6 +42,8 @@ export const STANDARD_SOUNDS: Record<SoundKey, ToneSound> = {
   miss: sound(note(720, 18, 0.03, "sine"), note(540, 18, 0.03, "sine", 28), note(380, 22, 0.025, "sine", 56)),
   hurt: sound(note(110, 70, 0.12, "sawtooth"), note(78, 110, 0.13, "sawtooth", 60, 120)),
   heal: sound(note(392, 60, 0.06, "sine"), note(523, 60, 0.06, "sine", 80), note(659, 130, 0.06, "sine", 160, 180)),
+  // Getting MP back: higher and glassier than healing.
+  mana: sound(note(659, 50, 0.045, "triangle"), note(988, 50, 0.04, "sine", 70), note(1319, 50, 0.035, "sine", 140), note(1760, 160, 0.03, "sine", 210, 260)),
   shield: sound(note(880, 30, 0.05, "triangle"), note(1320, 120, 0.04, "sine", 30, 200)),
   fall: sound(note(330, 50, 0.07, "square"), note(247, 50, 0.07, "square", 70), note(165, 60, 0.07, "square", 140), note(82, 130, 0.09, "square", 210, 160)),
   levelUp: sound(
@@ -70,4 +72,7 @@ export const STANDARD_SOUNDS: Record<SoundKey, ToneSound> = {
   type: uiSound(note(1700, 3, 0.008, "square", 0, 10)),
   move: uiSound(note(520, 6, 0.018, "square", 0, 15)),
   select: uiSound(note(660, 12, 0.03, "square", 0, 30)),
+  // A sheet unrolled, and rolled up again.
+  mapOpen: uiSound(note(330, 20, 0.035, "triangle", 0, 30), note(494, 20, 0.035, "triangle", 45, 30), note(740, 60, 0.03, "triangle", 90, 90)),
+  mapClose: uiSound(note(740, 20, 0.03, "triangle", 0, 30), note(494, 20, 0.035, "triangle", 45, 30), note(330, 60, 0.035, "triangle", 90, 90)),
 };

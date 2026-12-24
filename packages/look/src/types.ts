@@ -184,9 +184,9 @@ export interface GamePictures {
 export type Element = "fire" | "cold" | "force" | "dark";
 
 export type SoundKey =
-  | "hit" | "crit" | "miss" | "hurt" | "heal" | "shield" | "fall" | "levelUp" | "treasure" | "boss" | "defeat"
+  | "hit" | "crit" | "miss" | "hurt" | "heal" | "mana" | "shield" | "fall" | "levelUp" | "treasure" | "boss" | "defeat"
   | "step" | "alert" | "fight" | "turn" | "flee" | "fleeFailed" | "coins" | "equip" | "save"
-  | "type" | "move" | "select"
+  | "type" | "move" | "select" | "mapOpen" | "mapClose"
   | Element;
 
 /** One synthesized note. */

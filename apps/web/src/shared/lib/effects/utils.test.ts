@@ -23,6 +23,14 @@ describe("effectOf", () => {
     expect(effectOf(line("battle.miss", { target: "Ada" }))).toEqual({ sound: "miss", scene: undefined });
   });
 
+  it("getting MP back has its own sound; HP and both, the healing one", () => {
+    for (const key of ["battle.potion.mp", "inventory.used.mp", "rest.mana", "rest.manaFull", "feature.mana"] as const) {
+      expect(effectOf(line(key, {}))?.sound).toBe("mana");
+    }
+    expect(effectOf(line("battle.potion", {}))?.sound).toBe("heal");
+    expect(effectOf(line("battle.potion.both", {}))?.sound).toBe("heal");
+  });
+
   it("nothing for plain text", () => {
     expect(effectOf(line("explore.nothing.2", {}))).toBeNull();
   });
