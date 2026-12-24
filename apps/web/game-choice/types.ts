@@ -16,11 +16,5 @@ export interface GameChoice {
   playFile: string;
 }
 
-/** A file of a game that isn't JSON, and why. */
-export interface BrokenFile {
-  file: string;
-  message: string;
-}
-
 /** By kind (areas, enemies…), then by id: the picture's path. */
 export type PictureFiles = Record<string, Record<string, string>>;

@@ -1,5 +1,5 @@
 import { WORDS } from "@/lang";
-import type { Change, Editing, Project, Result } from "./types";
+import type { Change, ReadProject, Result, StudioBackend } from "./types";
 
 async function answerOf<T>(response: Response): Promise<T> {
   const body = (await response.json()) as T & { error?: string };
@@ -7,15 +7,12 @@ async function answerOf<T>(response: Response): Promise<T> {
   return body;
 }
 
-/** As the server tells it: which language to write in is a choice of the page. */
-export type ReadProject = Omit<Project, "editing"> & { editing: Omit<Editing, "lang"> };
-
-export const fetchProject = async (): Promise<ReadProject> => answerOf(await fetch("/api/project"));
+const fetchProject = async (): Promise<ReadProject> => answerOf(await fetch("/api/project"));
 
 /** The address of the running game. */
-export const startGame = async (): Promise<string> => (await answerOf<{ url: string }>(await fetch("/api/play", { method: "POST" }))).url;
+const startGame = async (): Promise<string> => (await answerOf<{ url: string }>(await fetch("/api/play", { method: "POST" }))).url;
 
-export async function sendChange({ edits }: Pick<Change, "edits">): Promise<Result> {
+async function sendChange({ edits }: Pick<Change, "edits">): Promise<Result> {
   let response: Response;
   try {
     response = await fetch("/api/edit", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ edits }) });
@@ -29,8 +26,11 @@ export async function sendChange({ edits }: Pick<Change, "edits">): Promise<Resu
 }
 
 /** Calls back each time the game's files change. */
-export function onFilesChanged(listener: () => void): () => void {
+function onFilesChanged(listener: () => void): () => void {
   const events = new EventSource("/api/events");
   events.addEventListener("message", listener);
   return () => events.close();
 }
+
+/** The studio of `terminal-void studio`: its Node server, on this computer. */
+export const httpBackend: StudioBackend = { readProject: fetchProject, applyEdits: sendChange, play: startGame, onFilesChanged };

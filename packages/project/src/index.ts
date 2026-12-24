@@ -1,0 +1,8 @@
+// A game's folder as the studio sees it: reads it, checks it and changes it. No Node: it works on any `GameFolder`.
+export { applyEdits, EditError } from "./edits";
+export { DATA_FOLDER, extensionOf, LOOK_FILE, nameOf, PICTURE_KINDS, PICTURE_TYPES, PICTURES_FOLDER, PUBLIC_FOLDER, readGameFiles, readPlaces, STUDIO_FILE, TEXTS_FOLDER } from "./files";
+export { isInside, memoryFolder } from "./folder";
+export { inspectGame, type Inspection, type WhichGame } from "./inspect";
+export { readProject, type ProjectOptions } from "./project";
+export { textRows } from "./texts";
+export type { BrokenFile, Edit, GameFiles, GameFolder, PictureFiles } from "./types";

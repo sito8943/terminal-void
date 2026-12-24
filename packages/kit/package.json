@@ -19,6 +19,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@terminal-void/project": "workspace:*",
     "@terminal-void/web": "workspace:*"
   },
   "devDependencies": {

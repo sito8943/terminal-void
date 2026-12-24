@@ -11,13 +11,14 @@ import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { WORDS } from "@/lang";
 import { StudioProvider } from "@/app/providers/StudioProvider";
+import { httpBackend } from "@/shared/lib";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("index.html has no #root");
 createRoot(root).render(
   <StrictMode>
     <ToastProvider placement="top-center" closeLabel={WORDS.close} label={WORDS.notices}>
-      <StudioProvider>
+      <StudioProvider backend={httpBackend}>
         <App />
       </StudioProvider>
     </ToastProvider>

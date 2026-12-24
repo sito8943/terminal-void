@@ -1,15 +1,17 @@
 // Reads the files of a game. Plain JSON and pictures: nothing in a game's folder is code.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { extname, join } from "node:path";
-import type { BrokenFile, PictureFiles } from "./types";
+import type { PictureFiles } from "./types";
 
+// The same as in @terminal-void/project, which reads a game for the studio (games.test.ts checks it). Vite's config loads this file
+// with Node, which can't load that package's sources.
 export const LOOK_FILE = "look.json";
 export const DATA_FOLDER = "data";
 export const TEXTS_FOLDER = "texts";
 export const PICTURES_FOLDER = "pictures";
 /** Each has one picture per id, named like it: pictures/enemies/goblin.webp. */
-const PICTURE_KINDS = ["areas", "enemies", "races", "classes", "items"];
-const PICTURE_TYPES = [".webp", ".png", ".svg", ".jpg", ".jpeg", ".gif", ".avif"];
+export const PICTURE_KINDS = ["areas", "enemies", "races", "classes", "items"];
+export const PICTURE_TYPES = [".webp", ".png", ".svg", ".jpg", ".jpeg", ".gif", ".avif"];
 
 const list = (folder: string): string[] => (existsSync(folder) ? readdirSync(folder).toSorted() : []);
 
@@ -30,11 +32,6 @@ const readFolder = (dir: string, folder: string): Record<string, unknown> => Obj
 export const readData = (dir: string) => readFolder(dir, DATA_FOLDER);
 /** By language. */
 export const readTexts = (dir: string) => readFolder(dir, TEXTS_FOLDER);
-export const dataNames = (dir: string): string[] => jsonFiles(dir, DATA_FOLDER).map((file) => file.slice(0, -".json".length));
-export const readTable = (dir: string, name: string) => readJson(dir, `${DATA_FOLDER}/${name}.json`);
-/** The languages with a file. */
-export const textLangs = (dir: string): string[] => jsonFiles(dir, TEXTS_FOLDER).map((file) => file.slice(0, -".json".length));
-export const readText = (dir: string, lang: string) => readJson(dir, `${TEXTS_FOLDER}/${lang}.json`);
 export const readLook = (dir: string) => readJson(dir, LOOK_FILE);
 
 /** By kind and id, where each picture is. */
@@ -46,16 +43,3 @@ export const findPictures = (dir: string): PictureFiles =>
       return [kind, Object.fromEntries(pictures.map((file) => [file.slice(0, -extname(file).length), join(folder, file)]))];
     }),
   );
-
-/** The files that aren't JSON, with what is wrong in each one. */
-export function brokenFiles(dir: string): BrokenFile[] {
-  const files = [LOOK_FILE, ...[DATA_FOLDER, TEXTS_FOLDER].flatMap((folder) => jsonFiles(dir, folder).map((file) => `${folder}/${file}`))];
-  return files.flatMap((file) => {
-    try {
-      readJson(dir, file);
-      return [];
-    } catch (error) {
-      return [{ file, message: (error as Error).message }];
-    }
-  });
-}

@@ -1,6 +1,6 @@
 // The parts of the page that need no browser.
 import { expect, it } from "vitest";
-import { textRows } from "@kit/studio/texts";
+import { textRows } from "@terminal-void/project";
 import { groupsOf, placeOf } from "@/lang/labels";
 import { campList, optionValue, partsOf } from "./menus";
 import { withEdit } from "./project";
