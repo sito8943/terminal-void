@@ -34,8 +34,8 @@ export function Tabs({ label, tabs, current, onPick }: TabsProps) {
     pickAt(to);
   };
   return (
-    <div className="tabs">
-      <div ref={list} className="tabs__list" role="tablist" aria-label={label} onKeyDown={onKeyDown}>
+    <div className="tab-set">
+      <div ref={list} className="tab-set__list" role="tablist" aria-label={label} onKeyDown={onKeyDown}>
         {tabs.map((tab) => {
           const isOpen = tab.key === open?.key;
           return (
@@ -43,7 +43,7 @@ export function Tabs({ label, tabs, current, onPick }: TabsProps) {
               key={tab.key}
               type="button"
               role="tab"
-              className="tabs__tab"
+              className="tab-set__tab"
               id={`${id}-${tab.key}`}
               data-tab={tab.key}
               aria-selected={isOpen}
@@ -57,7 +57,7 @@ export function Tabs({ label, tabs, current, onPick }: TabsProps) {
         })}
       </div>
       {open && (
-        <div className="tabs__panel" role="tabpanel" id={`${id}-${open.key}-panel`} aria-labelledby={`${id}-${open.key}`}>
+        <div className="tab-set__panel" role="tabpanel" id={`${id}-${open.key}-panel`} aria-labelledby={`${id}-${open.key}`}>
           {open.content}
         </div>
       )}

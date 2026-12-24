@@ -1,5 +1,6 @@
 import { Count, Link } from "@/shared/components";
 import { addressOf, type ThingTable } from "@/shared/lib";
+import { BossMark } from "./BossMark";
 import type { ThingShape } from "./types";
 
 interface ThingCardProps {
@@ -9,13 +10,14 @@ interface ThingCardProps {
   name: string;
   facts: readonly string[];
   badges: readonly string[];
+  isBoss: boolean;
   /** The address of its picture. */
   picture: string | undefined;
   problems: number;
   isOpen: boolean;
 }
 
-export function ThingCard({ table, shape, id, name, facts, badges, picture, problems, isOpen }: ThingCardProps) {
+export function ThingCard({ table, shape, id, name, facts, badges, isBoss, picture, problems, isOpen }: ThingCardProps) {
   // A row shows a picture only when there is one; the big shapes keep their place, with the first letter until there is.
   const hasPlace = shape !== "row" || picture !== undefined || table === "enemies";
   return (
@@ -30,6 +32,7 @@ export function ThingCard({ table, shape, id, name, facts, badges, picture, prob
             {badge}
           </span>
         ))}
+        {isBoss && <BossMark />}
       </span>
       {hasPlace && (
         <span className="thing__picture" aria-hidden="true">

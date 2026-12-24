@@ -93,16 +93,19 @@ export function groupsOf({ editing: { data } }: Project, table: ThingTable, name
 }
 
 /** What makes one different from the rest. */
-/** What its card says: for an enemy, only its challenge rating, beside its name. */
-export function cardOf(project: Project, table: ThingTable, id: string, nameOf: NameOf): { facts: string[]; badges: string[] } {
-  if (table !== "enemies") return { facts: factsOf(project, table, id, nameOf), badges: badgesOf(project, table, id) };
+/** What its card says: for an enemy, only its challenge rating beside its name, and whether it is a boss. */
+export function cardOf(project: Project, table: ThingTable, id: string, nameOf: NameOf): { facts: string[]; badges: string[]; isBoss: boolean } {
+  const isBoss = isBossOf(project, table, id);
+  if (table !== "enemies") return { facts: factsOf(project, table, id, nameOf), badges: badgesOf(project, table, id), isBoss };
   const cr = challengeOf(thingAt(project.editing.data, "enemies", id).xpReward);
-  return { facts: [], badges: cr ? [WORDS.things.facts.challenge(cr)] : [] };
+  return { facts: [], badges: cr ? [WORDS.things.facts.challenge(cr)] : [], isBoss };
 }
 
+/** Whether it is a boss: it has a mark of its own, not a badge. */
+export const isBossOf = (project: Project, table: ThingTable, id: string): boolean => rowOf(project, table, id).boss === true;
+
 export function badgesOf(project: Project, table: ThingTable, id: string): string[] {
-  const has = { boss: rowOf(project, table, id).boss === true, spells: table === "classes" && hasSpells(project.editing.data, id) };
-  return (["boss", "spells"] as const).filter((badge) => has[badge]).map((badge) => WORDS.things.badges[badge]);
+  return table === "classes" && hasSpells(project.editing.data, id) ? [WORDS.things.badges.spells] : [];
 }
 
 const BLOCKER_TABLES = { default: "races", starts: "classes", carried: "items", found: "features", last: "classes", spells: "spells", skills: "skills", checks: "checks", scenarios: "scenarios", rooms: "rooms" };

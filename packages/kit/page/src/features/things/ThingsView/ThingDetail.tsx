@@ -9,7 +9,8 @@ import { WORDS } from "@/lang";
 import { PictureWell } from "./PictureWell";
 import { DetailFields } from "./DetailFields";
 import { SaveBar } from "./SaveBar";
-import { badgesOf, factsOf } from "./utils";
+import { BossMark } from "./BossMark";
+import { badgesOf, factsOf, isBossOf } from "./utils";
 import type { FormProps, Portrait, ThingShape } from "./types";
 
 interface ThingDetailProps extends FormProps {
@@ -28,6 +29,7 @@ export function ThingDetail({ shape, portraits, problems, onDelete, id, project,
   const shown = autoSave ? project : staging.shown;
   const facts = factsOf(shown, actions.table, id, actions.nameOf);
   const badges = badgesOf(shown, actions.table, id);
+  const isBoss = isBossOf(shown, actions.table, id);
   return (
     <article className={`detail detail--${shape}`} aria-label={name}>
       <header className="detail__head">
@@ -42,13 +44,14 @@ export function ThingDetail({ shape, portraits, problems, onDelete, id, project,
             <Count of={problems} />
           </h1>
           <code className="hint">{id}</code>
-          {badges.length > 0 && (
+          {(badges.length > 0 || isBoss) && (
             <span className="detail__badges">
               {badges.map((badge) => (
                 <span key={badge} className="thing__badge">
                   {badge}
                 </span>
               ))}
+              {isBoss && <BossMark />}
             </span>
           )}
           {facts.map((fact) => (
