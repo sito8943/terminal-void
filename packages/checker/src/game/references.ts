@@ -38,12 +38,13 @@ const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) =>
     to: "enemies",
     find: (g) => [
       ...rowsOf(g.areas).flatMap(([k, a]) => list(a.groups).flatMap((group, i) => textsOf(obj(group).enemies, `areas.${k}.groups[${i}].enemies`))),
-      ...rowsOf(g.enemies).flatMap(([k, e]) => textsOf(obj(e.summons).enemies, `enemies.${k}.summons.enemies`)),
+      ...rowsOf(g.enemySkills).flatMap(([k, s]) => blocksOf(s).flatMap((b, i) => textsOf(b.enemies, `enemySkills.${k}.effects[${i}].enemies`))),
       ...rowsOf(g.rooms).flatMap(([k, r]) => (r.boss === undefined ? [] : [{ where: `rooms.${k}.boss`, id: r.boss }])),
       ...Object.entries(obj(g.titles)).map(([k, id]) => ({ where: `titles.${k}`, id })),
       ...Object.entries(obj(g.renamedEnemies)).map(([k, id]) => ({ where: `renamedEnemies.${k}`, id })),
     ],
   },
+  { to: "enemySkills", find: (g) => rowsOf(g.enemies).flatMap(([k, e]) => textsOf(e.skills, `enemies.${k}.skills`)) },
   { to: "areas", find: (g) => rowsOf(g.scenarios).map(([k, s]) => ({ where: `scenarios.${k}.area`, id: s.area })) },
   { to: "scenarios", find: (g) => rowsOf(g.rooms).map(([k, r]) => ({ where: `rooms.${k}.scenario`, id: r.scenario })) },
   {

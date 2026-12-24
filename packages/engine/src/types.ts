@@ -61,13 +61,30 @@ export interface EnemyStats {
   sleepless?: boolean;
   /** Its death ends the story and gives a title, and nobody stays in its room without beating it. */
   boss?: boolean;
-  /** Calls these enemies once, on its turn, at this share of its HP or less. */
-  summons?: { below: number; enemies: readonly string[] };
+  /** Ids of `enemySkills`, the first ones first. */
+  skills?: readonly string[];
   xpReward: number;
   goldReward: number;
   /** What it may leave when it falls. Each one is tried on its own. */
   drops?: readonly Drop[];
 }
+
+/** What an enemy can do besides attacking. It uses it as soon as it can. */
+export interface EnemySkill {
+  id: string;
+  /** As in D&D, one of each per turn. `action`: instead of attacking. `bonus`: and it attacks too. */
+  cost: "action" | "bonus";
+  /** Times each enemy can use it in one battle (no limit, if missing). */
+  uses?: number;
+  /** Only at this share of its HP or less (always, if missing). */
+  below?: number;
+  effects: readonly EnemySkillEffect[];
+}
+
+/** The building blocks of an enemy's skill. */
+export type EnemySkillEffect =
+  /** These enemies join the battle. They act from the next round. */
+  { do: "summon"; enemies: readonly string[] };
 
 /** An item an enemy may leave. */
 export interface Drop {
@@ -204,8 +221,8 @@ export interface BattleEffects {
   asleep: Readonly<Record<number, boolean>>;
   /** Enemies that won't regenerate on their next turn, by position (fire). */
   burned: Readonly<Record<number, boolean>>;
-  /** Enemies that already called others, by position. */
-  summoned: Readonly<Record<number, boolean>>;
+  /** How many times each enemy, by position, used each of its skills. */
+  enemyUsed: Readonly<Record<number, Readonly<Record<string, number>>>>;
   /** The hero uses reactions (they can cost MP, so the player can turn them off). */
   reactions: boolean;
 }

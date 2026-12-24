@@ -63,15 +63,10 @@ function language(game: Obj, lang: string, texts: Obj): Problem[] {
       ...extra(where, entries, ids, `row of "${table}"`),
     ];
   });
-  const summoners = rowsOf(game.enemies).filter(([, e]) => e.summons !== undefined).map(([id]) => id);
-  const lines = obj(content.summons);
-  const where = `texts.${lang}.content.summons`;
   return [
     ...parts,
     ...tables,
     ...byGender(game, `texts.${lang}.content.byGender`, obj(content.byGender)),
-    ...summoners.filter((id) => typeof lines[id] !== "function").map((id) => error(`${where}.${id}`, `"${id}" calls others, so it needs its line. Add it.`)),
-    ...extra(where, lines, summoners, "enemy that summons"),
   ];
 }
 
@@ -90,7 +85,6 @@ export function wantedTexts(data: unknown): string[][] {
         return wanted ? places(["content", "features", id, kind], wanted) : [];
       }),
     ),
-    ...rowsOf(game.enemies).filter(([, enemy]) => enemy.summons !== undefined).map(([id]) => ["content", "summons", id]),
   ];
 }
 

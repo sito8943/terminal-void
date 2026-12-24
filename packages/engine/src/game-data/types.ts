@@ -1,7 +1,7 @@
 // What a game is: plain data the engine receives. The rules live in the engine; the content lives in the game's package.
 
 import type { RulesCheck } from "../checks/types";
-import type { ClassStats, Dice, EnemyStats, GenderData, Item, RaceStats, Skill, Spell } from "../types";
+import type { ClassStats, Dice, EnemySkill, EnemyStats, GenderData, Item, RaceStats, Skill, Spell } from "../types";
 
 export type EventKind = "surprise" | "battle" | "nothing" | "treasure";
 
@@ -150,6 +150,8 @@ export interface GameData extends ContentTables {
   readonly genders?: Readonly<Record<string, GenderData>>;
   /** The gender of heroes that have none: the ones saved before the game had genders. Needed with `genders`. */
   readonly defaultGender?: string;
+  /** What enemies can do besides attacking. */
+  readonly enemySkills?: Readonly<Record<string, EnemySkill>>;
   /** Where new heroes start, and where defeated heroes wake up until they make camp somewhere. */
   readonly startRoom: string;
   /** The potion new heroes carry. */

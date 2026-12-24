@@ -44,7 +44,7 @@
     "saves": { "dex": 1, "con": 3, "wis": 2 },
     "sleepless": true,
     "boss": true,
-    "summons": { "below": 0.5, "enemies": ["drowned_sailor", "drowned_sailor"] },
+    "skills": ["toll_the_bell"],
     "xpReward": 300,
     "goldReward": 120,
     "drops": [

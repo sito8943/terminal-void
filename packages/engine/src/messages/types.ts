@@ -2,7 +2,7 @@ import type { CheckRoll } from "../checks/types";
 import type { Tone } from "../types";
 
 /** Content that the UI translates by id. */
-export type RefKind = "enemy" | "spell" | "skill" | "item" | "class" | "race" | "gender" | "area" | "scenario" | "room" | "feature";
+export type RefKind = "enemy" | "spell" | "skill" | "enemySkill" | "item" | "class" | "race" | "gender" | "area" | "scenario" | "room" | "feature";
 
 export interface Ref {
   ref: RefKind;
@@ -137,7 +137,7 @@ export interface MessageParams {
   "boss.intro.1": None;
   "boss.intro.2": None;
   "boss.appears": { enemy: Name };
-  "boss.raises": { enemy: Name; enemies: Name[] };
+  "boss.raises": { enemy: Name; skill: Name; enemies: Name[] };
   "boss.loot": { weapon: Name };
   "boss.ending.1": None;
   "boss.ending.2": None;

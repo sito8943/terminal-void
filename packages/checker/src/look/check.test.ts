@@ -16,7 +16,7 @@ describe("checkLook", () => {
     ["a missing description", { "texts.en.content.rooms.gate.description": undefined }, "texts.en.content.rooms.gate.description"],
     ["a text where a line goes", { "texts.en.content.spells.spark.description": "x" }, "texts.en.content.spells.spark.description"],
     ["missing words of a reward", { "texts.en.content.features.well.xp": undefined }, "texts.en.content.features.well.xp"],
-    ["a summoner without its line", { "texts.en.content.summons.queen": undefined }, "texts.en.content.summons.queen"],
+    ["an enemy skill without its line", { "texts.en.content.enemySkills.swarm.used": undefined }, "texts.en.content.enemySkills.swarm.used"],
     ["a part of a language", { "texts.en.story": undefined }, "texts.en.story"],
     ["a second language that isn't whole", { "texts.es": { content: {}, story: {}, words: {} } }, "texts.es.content.enemies.rat"],
     ["a default language without texts", { defaultLang: "es" }, "look.defaultLang"],

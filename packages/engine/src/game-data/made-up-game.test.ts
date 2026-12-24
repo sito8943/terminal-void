@@ -34,11 +34,12 @@ const TINY: GameData = {
     ether: { id: "ether", type: "potion", effect: { mp: flat(3) } },
     elixir: { id: "elixir", type: "potion", effect: { hp: flat(5), mp: flat(3) } },
   },
+  enemySkills: { swarm: { id: "swarm", cost: "action", uses: 1, below: 0.5, effects: [{ do: "summon", enemies: ["rat", "rat"] }] } },
   enemies: {
     rat: { hp: 4, ac: 5, initiative: -5, attack: { bonus: 0, damage: dice(0, 0, 1), count: 1 }, saves: { dex: 0, con: 0, wis: 0 }, xpReward: 10, goldReward: 1 },
     tank: { hp: 200, ac: 5, initiative: -5, attack: { bonus: 20, damage: flat(8), count: 1 }, saves: { dex: 0, con: 0, wis: 0 }, xpReward: 10, goldReward: 1 },
     brute: { hp: 200, ac: 5, initiative: -5, attack: { bonus: 0, damage: flat(8), count: 1 }, saves: { dex: 0, con: 0, wis: 0 }, sleepless: true, xpReward: 10, goldReward: 1 },
-    queen: { hp: 30, ac: 5, initiative: -5, attack: { bonus: 0, damage: flat(1), count: 1 }, saves: { dex: 0, con: 0, wis: 0 }, summons: { below: 0.5, enemies: ["rat", "rat"] }, xpReward: 10, goldReward: 1 },
+    queen: { hp: 30, ac: 5, initiative: -5, attack: { bonus: 0, damage: flat(1), count: 1 }, saves: { dex: 0, con: 0, wis: 0 }, skills: ["swarm"], xpReward: 10, goldReward: 1 },
   },
   titles: {},
   shopItems: { tonic: 3 },
@@ -187,6 +188,15 @@ describe("a made-up game's own building blocks", () => {
     const failed = engine.step(at(hero("knight")), { type: "tryFeature" }, seq(d(1)));
     expect(failed.messages[0]).toMatchObject({ key: "feature.hurt", params: { feature: { ref: "feature", id: "well" }, damage: 1, target: 10 } });
     expect(failed.state.searched).toEqual(["hall"]);
+  });
+
+  it("a bonus action goes with the attack, as often as it says", () => {
+    const own = createEngine({ ...TINY, enemySkills: { swarm: { id: "swarm", cost: "bonus", uses: 2, effects: [{ do: "summon", enemies: ["rat"] }] } } });
+    const start = own.step(facing(hero("knight", { hp: 100 }), "queen"), { type: "endTurn" }, seq(d(2)));
+    expect(keysOf(start)).toEqual(["boss.raises", "battle.miss", "battle.turn"]);
+    const again = own.step(start.state, { type: "endTurn" }, seq(d(2)));
+    expect(keysOf(again)).toContain("boss.raises");
+    expect(keysOf(own.step(again.state, { type: "endTurn" }, seq(d(2))))).not.toContain("boss.raises");
   });
 
   it("an enemy that summons others, once", () => {

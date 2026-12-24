@@ -5,10 +5,10 @@ import { critDice, d20, formatDice, rollDice } from "../dice";
 import { lookup, type GameData } from "../game-data";
 import { msg, nameOf, ref } from "../messages";
 import type { Rng } from "../rng";
-import { knownEffects } from "../skills/utils";
+import { enemySkill, knownEffects } from "../skills/utils";
 import { spellsOf } from "../spells";
 import { armorClass, spellDc } from "../stats";
-import type { Enemy } from "../types";
+import type { Enemy, EnemySkill } from "../types";
 import { createGroup } from "./group";
 import type { Advantage, Turn } from "./types";
 import { rollAttack, say, spend, withEffects } from "./utils";
@@ -75,21 +75,32 @@ function sleepOn(game: GameData, turn: Turn, index: number, enemy: Enemy, rng: R
   return say(withEffects(next, { asleep: { ...next.effects.asleep, [index]: false } }), msg("battle.wakes", { enemy: nameOf(enemy) }));
 }
 
-/** The enemies this one is ready to call, or null. */
-function calls(turn: Turn, index: number, enemy: Enemy): readonly string[] | null {
-  const { summons } = enemy;
-  if (!summons || turn.effects.summoned[index]) return null;
-  return enemy.hp <= enemy.maxHp * summons.below ? summons.enemies : null;
+/** The first skill with this cost that the enemy at `index` can use now. */
+function readySkill(game: GameData, turn: Turn, index: number, cost: EnemySkill["cost"]): EnemySkill | undefined {
+  const enemy = turn.enemies[index];
+  const used = turn.effects.enemyUsed[index] ?? {};
+  return enemy?.skills
+    ?.map((key) => enemySkill(game, key))
+    .find((skill) => skill.cost === cost && (used[skill.id] ?? 0) < (skill.uses ?? Infinity) && enemy.hp <= enemy.maxHp * (skill.below ?? 1));
 }
 
 /** The ones called act after everyone else, from the next round. */
-function summon(game: GameData, turn: Turn, index: number, caller: Enemy, keys: readonly string[]): Turn {
+function summon(game: GameData, turn: Turn, caller: Enemy, skill: string, keys: readonly string[]): Turn {
   const called = createGroup(game, keys);
-  const joined = withEffects(
-    { ...turn, enemies: [...turn.enemies, ...called], order: [...turn.order, ...called.map((_, i) => turn.enemies.length + i)] },
-    { summoned: { ...turn.effects.summoned, [index]: true } },
-  );
-  return say(joined, msg("boss.raises", { enemy: nameOf(caller), enemies: called.map(nameOf) }, "bad"));
+  const joined = { ...turn, enemies: [...turn.enemies, ...called], order: [...turn.order, ...called.map((_, i) => turn.enemies.length + i)] };
+  return say(joined, msg("boss.raises", { enemy: nameOf(caller), skill: ref("enemySkill", skill), enemies: called.map(nameOf) }, "bad"));
+}
+
+/** The enemy at `index` uses its skill: every block of it, in order. */
+function useEnemySkill(game: GameData, before: Turn, index: number, enemy: Enemy, { id, effects }: EnemySkill): Turn {
+  const own = before.effects.enemyUsed[index] ?? {};
+  const turn = withEffects(before, { enemyUsed: { ...before.effects.enemyUsed, [index]: { ...own, [id]: (own[id] ?? 0) + 1 } } });
+  return effects.reduce((now, effect) => {
+    switch (effect.do) {
+      case "summon":
+        return summon(game, now, enemy, id, effect.enemies);
+    }
+  }, turn);
 }
 
 /** The enemy at `index` takes its whole turn. */
@@ -98,8 +109,10 @@ export function enemyTurn(game: GameData, before: Turn, index: number, rng: Rng)
   if (!enemy || enemy.hp <= 0) return before;
   let turn = regenerate(before, index, enemy);
   if (turn.effects.asleep[index]) return sleepOn(game, turn, index, enemy, rng);
-  const called = calls(turn, index, enemy);
-  if (called) return summon(game, turn, index, enemy, called);
+  const bonus = readySkill(game, turn, index, "bonus");
+  if (bonus) turn = useEnemySkill(game, turn, index, enemy, bonus);
+  const action = readySkill(game, turn, index, "action");
+  if (action) return useEnemySkill(game, turn, index, enemy, action);
 
   const wary = knownEffects(game, turn.character, "guardAfterHit").length > 0;
   let wasHit = false;

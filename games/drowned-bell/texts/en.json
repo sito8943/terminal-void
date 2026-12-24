@@ -63,7 +63,7 @@
       "trench_stair": { "name": "Trench Stair", "description": "Stone steps without end. Every stroke of the bell shakes your teeth." },
       "bell_floor": { "name": "Bell Floor", "description": "A great bell rests in the sand. Its rope still moves." }
     },
-    "summons": { "sexton": "{enemy} rings for the drowned: {enemies}!" }
+    "enemySkills": { "toll_the_bell": { "name": "Toll the Bell", "used": "{enemy} rings for the drowned: {enemies}!" } }
   },
   "story": {
     "game.waiting": "The tide is high, and the bell is ringing.",
