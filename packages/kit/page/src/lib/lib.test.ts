@@ -65,7 +65,7 @@ it("keeps the camp's options in order", () => {
 
 it("shows a saved change before the files are read again", () => {
   const menus = { options: { save: "icon" }, campOnly: null, autoSave: null, colors: {}, icons: {}, keepText: [], campOptions: [] };
-  const project: Project = { name: "x", tables: [], settings: [], rules: [], problems: [], editing: { langs: ["en", "es"], mainLang: "en", texts: rows, menus, data: {}, places: null, pictures: {} } };
+  const project: Project = { name: "x", tables: [], settings: [], rules: [], problems: [], editing: { langs: ["en", "es"], mainLang: "en", lang: "en", texts: rows, menus, data: {}, places: null, pictures: {} } };
   const after = (file: string, path: Path, value: unknown) => withEdit(project, { file, path, value }).editing;
   expect(after("texts/es.json", ["content", "enemies", "rat"], "Rata").texts[1]?.values).toEqual({ en: null, es: "Rata" });
   expect(after("look.json", ["options", "save"], null).menus?.options).toEqual({});

@@ -11,7 +11,7 @@ interface ScenarioPickerProps {
 
 /** The scenarios under their areas: picking one also says which area the room is in. */
 export function ScenarioPicker({ project: { editing }, map, value, onPick }: ScenarioPickerProps) {
-  const name = (table: string, id: string) => nameIn(editing.texts, editing.mainLang, table, id);
+  const name = (table: string, id: string) => nameIn(editing.texts, editing.lang, table, id);
   const byArea = [...Map.groupBy(Object.keys(map.scenarios), (id) => map.scenarios[id]?.area ?? "")];
   // One the game doesn't have stays in the list, or it would look like another one.
   const own = Object.hasOwn(map.scenarios, value) ? [] : [{ value, label: value }];

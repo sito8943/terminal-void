@@ -124,6 +124,8 @@ export interface Editing {
   langs: string[];
   /** The one players start with. */
   mainLang: string | null;
+  /** The one the maker writes in now. */
+  lang: string | null;
   texts: TextRow[];
   /** `null`: look.json can't be read. */
   menus: Menus | null;

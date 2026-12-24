@@ -28,6 +28,8 @@ function decoded(path) {
   }
 }
 
+const isPart = (path) => extname(path) === "" && !["/api", "/pictures"].some((own) => path === own || path.startsWith(`${own}/`));
+
 /** Much more than any text of a game. */
 const MAX_BODY = 1_000_000;
 
@@ -81,6 +83,8 @@ export async function createStudioServer({ page, snapshot, pictureAt, openGame, 
     }
     const found = files.get(path);
     if (found) return send(response, 200, found.type, readFileSync(found.file));
+    // The parts of the studio have their own addresses (/enemies/rat), and the page knows them.
+    if (isPart(path)) return send(response, 200, files.get("/").type, readFileSync(files.get("/").file));
     return json(response, 404, { error: "Not found" });
   };
   const server = createServer((request, response) => {

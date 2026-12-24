@@ -1,9 +1,11 @@
 import { faBars, faCircleCheck, faFont, faGhost, faHatWizard, faKhanda, faMap, faTable, type IconDefinition } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { addressOf, usePlace, useStudio } from "../hooks";
+import { usePlace, useStudio } from "../hooks";
 import { WORDS } from "../lang";
-import type { ViewId } from "../lib";
+import { addressOf, type ViewId } from "../lib";
 import { Count } from "./Count";
+import { LangPicker } from "./LangPicker";
+import { Link } from "./Link";
 
 const ICONS: Record<ViewId, IconDefinition> = { map: faMap, enemies: faGhost, items: faKhanda, classes: faHatWizard, texts: faFont, menus: faBars, data: faTable, checker: faCircleCheck };
 const VIEW_IDS = Object.keys(WORDS.views) as ViewId[];
@@ -16,13 +18,14 @@ export function Sidebar() {
       <h1 className="sidebar__name">{project?.name}</h1>
       <nav className="sidebar__nav" aria-label={WORDS.parts}>
         {VIEW_IDS.map((id) => (
-          <a key={id} className="sidebar__link" href={addressOf(id)} aria-current={id === view ? "page" : undefined}>
+          <Link key={id} className="sidebar__link" href={addressOf(id)} aria-current={id === view ? "page" : undefined}>
             <FontAwesomeIcon icon={ICONS[id]} fixedWidth />
             {WORDS.views[id]}
             {id === "checker" && <Count of={project?.problems.length ?? 0} />}
-          </a>
+          </Link>
         ))}
       </nav>
+      <LangPicker />
     </aside>
   );
 }

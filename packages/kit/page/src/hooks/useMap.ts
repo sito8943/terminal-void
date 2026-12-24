@@ -4,9 +4,9 @@ import { addRoom, connect, disconnect, moveRooms, nameIn, removeRoom, setInRoom,
 import { useChange } from "./useChange";
 
 /** What a maker can do to the map. Each one is saved at once, and undone at once. */
-export function useMap({ editing: { texts, langs, mainLang } }: Project, map: GameMap) {
+export function useMap({ editing: { texts, langs, lang } }: Project, map: GameMap) {
   const change = useChange();
-  const nameOf = useCallback((id: string) => nameIn(texts, mainLang, "rooms", id), [texts, mainLang]);
+  const nameOf = useCallback((id: string) => nameIn(texts, lang, "rooms", id), [texts, lang]);
 
   return {
     nameOf,
@@ -15,7 +15,7 @@ export function useMap({ editing: { texts, langs, mainLang } }: Project, map: Ga
     disconnect: (a: string, b: string) => change(disconnect(map, a, b), WORDS.map.disconnected(nameOf(a), nameOf(b))),
     set: (id: string, key: "scenario" | "feature" | "boss", value: string | null) => change(setInRoom(map, id, key, value), WORDS.changed(WORDS.map.fields[key], nameOf(id))),
     startIn: (id: string) => change(startIn(map, id), WORDS.changed(WORDS.map.start, nameOf(id))),
-    add: (room: NewRoom) => change(addRoom(map, room), WORDS.added(room.names[mainLang ?? ""] || room.id)),
+    add: (room: NewRoom) => change(addRoom(map, room), WORDS.added(room.names[lang ?? ""] || room.id)),
     remove: (id: string) => change(removeRoom(map, texts, langs, id), WORDS.deleted(nameOf(id))),
   };
 }

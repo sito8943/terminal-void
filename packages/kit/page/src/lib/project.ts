@@ -1,8 +1,9 @@
+import type { ReadProject } from "./api";
 import { changedData } from "./data";
 import { STUDIO_FILE } from "./map";
 import { isTable, LOOK_FILE } from "./menus";
 import { isInside, isSame, textsFile } from "./texts";
-import type { Edit, Menus, Path, Places, Project, TextRow, TextValue } from "./types";
+import type { Edit, Menus, Path, Places, TextRow, TextValue } from "./types";
 
 function changedMenus(menus: Menus, [part, id]: readonly string[], value: unknown): Menus {
   if (part === "campOnly") return { ...menus, campOnly: value as string[] | null };
@@ -27,7 +28,7 @@ function changedTexts(rows: TextRow[], langs: readonly string[], lang: string, p
 }
 
 /** The project with a saved edit in it, so the page doesn't wait until the files are read again. */
-export function withEdit(project: Project, edit: Pick<Edit, "file" | "path" | "value" | "next">): Project {
+export function withEdit<T extends ReadProject>(project: T, edit: Pick<Edit, "file" | "path" | "value" | "next">): T {
   const { editing } = project;
   const { file, path, value } = edit;
   if (file === LOOK_FILE) return editing.menus ? { ...project, editing: { ...editing, menus: changedMenus(editing.menus, path, value) } } : project;

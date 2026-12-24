@@ -1,5 +1,5 @@
 import { placeOf } from "../lang/labels";
-import type { Edit, Path, Problem, TextRow, TextValue } from "./types";
+import type { Edit, Path, Problem, Project, TextRow, TextValue } from "./types";
 
 export const textsFile = (lang: string): string => `texts/${lang}.json`;
 export const keyOf = (lang: string, path: Path): string => JSON.stringify([lang, ...path]);
@@ -47,7 +47,7 @@ export function withoutWords(rows: readonly TextRow[], langs: readonly string[],
   });
 }
 
-/** What a thing of the game is called, in the first language that says it; its id if none does. */
+/** What a thing of the game is called in this language, or in the first one that says it; its id if none does. */
 export function nameIn(rows: readonly TextRow[], lang: string | null, table: string, id: string): string {
   const row = rows.find(({ path }) => path[0] === "content" && path[1] === table && path[2] === id && (path.length === 3 || (path.length === 4 && path[3] === "name")));
   const names = [lang === null ? null : row?.values[lang], ...Object.values(row?.values ?? {})];
@@ -59,3 +59,7 @@ export function matches({ path, values }: TextRow, search: string): boolean {
   const wanted = search.trim().toLowerCase();
   return [path.join("."), placeOf(path).label, ...Object.values(values).map(toField)].some((text) => text.toLowerCase().includes(wanted));
 }
+
+/** How many texts nobody wrote yet in a language, of the ones the checker asks for. */
+export const missingIn = ({ problems, editing: { texts } }: Project, lang: string): number =>
+  texts.filter((row) => toField(row.values[lang]).trim() === "" && problemsOfText(problems, lang, row, "").length > 0).length;

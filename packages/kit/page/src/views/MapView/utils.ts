@@ -5,15 +5,15 @@ import type { RoomCard, Way } from "./types";
 
 export const toneOf = (map: GameMap, area: string): number => Math.max(0, map.areas.indexOf(area)) % TONES;
 
-/** The errors and warnings of a room and of its texts. */
-export const problemsOfRoom = ({ problems, editing: { langs } }: Project, id: string) => [
+/** The errors and warnings of a room and of its texts, in the language the maker writes in. */
+export const problemsOfRoom = ({ problems, editing: { lang } }: Project, id: string) => [
   ...problemsAt(problems, `rooms.${id}`),
-  ...langs.flatMap((lang) => problemsAt(problems, `texts.${lang}.content.rooms.${id}`)),
+  ...problemsAt(problems, `texts.${lang}.content.rooms.${id}`),
 ];
 
 export function cardsOf(project: Project, map: GameMap, selected: string | undefined): RoomCard[] {
-  const { texts, mainLang } = project.editing;
-  const name = (table: string, id: string) => nameIn(texts, mainLang, table, id);
+  const { texts, lang } = project.editing;
+  const name = (table: string, id: string) => nameIn(texts, lang, table, id);
   const places = placesOf(map);
   return Object.entries(map.rooms).map(([id, { scenario, feature, boss }]) => {
     const [x, y] = places[id] ?? [0, 0];

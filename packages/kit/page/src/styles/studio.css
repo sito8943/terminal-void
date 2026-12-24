@@ -25,6 +25,8 @@ body {
 }
 
 .sidebar {
+  display: flex;
+  flex-direction: column;
   grid-row: 1 / -1;
   overflow-y: auto;
   padding: var(--sito-ui-space-4) var(--sito-ui-space-3);
@@ -40,6 +42,10 @@ body {
 .sidebar__nav {
   display: grid;
   gap: var(--sito-ui-space-1);
+}
+.sidebar__lang {
+  margin-top: auto;
+  padding: var(--sito-ui-space-5) var(--sito-ui-space-3) 0;
 }
 .sidebar__link {
   display: flex;
@@ -123,12 +129,6 @@ h2 {
   font-size: 0.75rem;
 }
 
-.langs {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: var(--sito-ui-space-4);
-}
 .text-row {
   margin-block: var(--sito-ui-space-2) var(--sito-ui-space-3);
 }
@@ -217,6 +217,9 @@ h2 {
     padding-inline: var(--sito-ui-space-4);
   }
   .sidebar {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--sito-ui-space-2);
     grid-row: auto;
     padding: var(--sito-ui-space-2);
     border-inline-end: 0;
@@ -227,19 +230,25 @@ h2 {
   .sidebar__nav {
     grid-auto-flow: column;
     grid-auto-columns: max-content;
+    min-width: 0;
     overflow-x: auto;
+  }
+  .sidebar__lang {
+    flex: none;
+    width: 8rem;
+    margin: 0;
+    padding: 0;
+  }
+  /* Its value says what it is. */
+  .sidebar__lang .field__label {
+    position: absolute;
+    clip-path: inset(50%);
   }
   .sidebar__link svg {
     display: none;
   }
   .topbar {
     padding: var(--sito-ui-space-2) var(--sito-ui-space-4);
-  }
-  .langs {
-    grid-auto-flow: row;
-  }
-  .langs--heads {
-    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -56,7 +56,7 @@ export function snapshotOf({ data, look, problems }, fallbackName) {
 }
 
 /** The address of each picture, as the page asks for it. */
-export const pictureAddress = (kind, file) => `pictures/${kind}/${basename(file)}`;
+export const pictureAddress = (kind, file) => `/pictures/${kind}/${basename(file)}`;
 
 const addressesOf = (pictures) => Object.fromEntries(Object.entries(pictures).map(([kind, files]) => [kind, Object.fromEntries(Object.entries(files).map(([id, file]) => [id, pictureAddress(kind, file)]))]));
 

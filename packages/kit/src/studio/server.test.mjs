@@ -46,6 +46,9 @@ describe("the studio's server", () => {
 
   it("serves the page and the game", async () => {
     expect((await ask("/")).body).toContain("The studio");
+    // A part of the studio opened by its address.
+    expect((await ask("/enemies/rat")).body).toContain("The studio");
+    for (const nobody of ["/api/nothing", "/pictures", "/nothing.js"]) expect((await ask(nobody)).status).toBe(404);
     expect(JSON.parse((await ask("/api/project")).body)).toEqual({ name: "Glass Hill" });
     expect(JSON.parse((await ask("/api/play", { method: "POST" })).body)).toEqual({ url: "http://localhost:1/" });
   });

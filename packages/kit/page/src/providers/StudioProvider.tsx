@@ -1,12 +1,13 @@
 import { useToast } from "@sito/ui";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { WORDS } from "../lang";
-import { fetchProject, onFilesChanged, sendChange, withEdit, type Change, type Draft, type Project, type Result } from "../lib";
+import { fetchProject, keepLang, langOf, onFilesChanged, readLang, sendChange, withEdit, type Change, type Draft, type Project, type ReadProject, type Result } from "../lib";
 import { StudioContext, type Studio } from "./StudioContext";
 
 export function StudioProvider({ children }: { children: ReactNode }) {
   const toast = useToast();
-  const [project, setProject] = useState<Project>();
+  const [read, setProject] = useState<ReadProject>();
+  const [picked, setPicked] = useState(readLang);
   const [loadError, setLoadError] = useState<string>();
   const [history, setHistory] = useState<readonly Change[]>([]);
   const [status, setStatus] = useState("");
@@ -70,6 +71,12 @@ export function StudioProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const pickLang = useCallback((lang: string) => {
+    keepLang(lang);
+    setPicked(lang);
+  }, []);
+  const project = useMemo<Project | undefined>(() => read && { ...read, editing: { ...read.editing, lang: langOf(read.editing, picked) } }, [read, picked]);
+
   const hasDrafts = Object.keys(drafts).length > 0;
   useEffect(() => {
     if (!hasDrafts) return;
@@ -79,8 +86,8 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   }, [hasDrafts]);
 
   const value = useMemo<Studio>(
-    () => ({ project, loadError, reload: () => void reload(), save, last, undo, status, drafts, changeDraft }),
-    [project, loadError, reload, save, last, undo, status, drafts, changeDraft],
+    () => ({ project, pickLang, loadError, reload: () => void reload(), save, last, undo, status, drafts, changeDraft }),
+    [project, pickLang, loadError, reload, save, last, undo, status, drafts, changeDraft],
   );
   return <StudioContext value={value}>{children}</StudioContext>;
 }

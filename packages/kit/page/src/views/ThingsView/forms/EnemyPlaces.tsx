@@ -1,7 +1,6 @@
-import { FieldGroup, RemovableList, SelectField } from "../../../components";
-import { addressOf } from "../../../hooks";
+import { FieldGroup, Link, RemovableList, SelectField } from "../../../components";
 import { WORDS } from "../../../lang";
-import { areasWith, callersOf, idsOf, joinArea, leaveArea, roomsWith, thingAt } from "../../../lib";
+import { addressOf, areasWith, callersOf, idsOf, joinArea, leaveArea, roomsWith, thingAt } from "../../../lib";
 import type { FormProps } from "../types";
 
 /** Where players meet an enemy: in some areas, as the boss of a room, or because another one calls it. */
@@ -18,14 +17,14 @@ export function EnemyPlaces({ id, project, actions }: FormProps) {
       {areas.length + rooms.length + callers.length === 0 && <p className="hint">{isBoss ? words.bossNowhere : words.nowhere}</p>}
       <RemovableList items={areas.map((area) => ({ id: area, name: actions.nameOf(area, "areas") }))} removeLabel={words.leave} onRemove={(area) => void actions.run(id, leaveArea(data, id, area), words.areas)} />
       {rooms.map((room) => (
-        <a key={room} className="link" href={addressOf("map", room)}>
+        <Link key={room} className="link" href={addressOf("map", room)}>
           {words.waitsIn(actions.nameOf(room, "rooms"))}
-        </a>
+        </Link>
       ))}
       {callers.map((caller) => (
-        <a key={caller} className="link" href={addressOf("enemies", caller)}>
+        <Link key={caller} className="link" href={addressOf("enemies", caller)}>
           {words.calledBy(actions.nameOf(caller))}
-        </a>
+        </Link>
       ))}
       {!isBoss && others.length > 0 && (
         <SelectField

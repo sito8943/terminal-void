@@ -36,9 +36,7 @@ export function EnemyCalls({ id, project, actions }: FormProps) {
             invalidText={WORDS.number(1, 100)}
             onCommit={(share) => share !== null && actions.set(id, ["summons", "below"], share / 100, words.below)}
           />
-          {langs.map((lang) => (
-            <GameText key={lang} row={rowAt(texts, ["content", "summons", id])} lang={lang} problems={project.problems} label={words.line} hasLabel />
-          ))}
+          <GameText row={rowAt(texts, ["content", "summons", id])} label={words.line} />
         </>
       )}
     </FieldGroup>

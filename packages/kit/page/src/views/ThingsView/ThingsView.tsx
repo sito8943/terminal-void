@@ -3,9 +3,9 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Button, EmptyState, NoResults } from "@sito/ui";
 import { useState } from "react";
 import { SearchField } from "../../components";
-import { addressOf, useThings } from "../../hooks";
+import { useThings } from "../../hooks";
 import { WORDS } from "../../lang";
-import { idsOf, isTable, type ThingTable, type ViewProps } from "../../lib";
+import { addressOf, goTo, idsOf, isTable, type ThingTable, type ViewProps } from "../../lib";
 import { DeleteThingDialog } from "./DeleteThingDialog";
 import { NewThingDialog } from "./NewThingDialog";
 import { ThingCard } from "./ThingCard";
@@ -28,9 +28,7 @@ export function ThingsView({ project, view, item }: ViewProps) {
   const isFound = (id: string) => `${id} ${actions.nameOf(id)}`.toLowerCase().includes(wanted);
   const found = groupsOf(project, table).map((group) => ({ ...group, ids: group.ids.filter(isFound) })).filter((group) => group.ids.length > 0);
   const selected = item !== undefined && ids.includes(item) ? item : undefined;
-  const open = (id?: string) => {
-    window.location.hash = addressOf(table, id);
-  };
+  const open = (id?: string) => goTo(addressOf(table, id));
   const remove = async () => {
     if (deleting === undefined) return;
     setDeleting(undefined);

@@ -2,6 +2,8 @@ export * from "./core";
 export { Count } from "./Count";
 export { DiceField } from "./DiceField";
 export { GameText } from "./GameText";
+export { LangPicker } from "./LangPicker";
+export { Link } from "./Link";
 export { OptionRow } from "./OptionRow";
 export { OptionSample } from "./OptionSample";
 export { ProblemNote } from "./ProblemNote";
