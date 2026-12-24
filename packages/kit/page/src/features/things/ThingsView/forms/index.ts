@@ -1,0 +1,11 @@
+import type { ComponentType } from "react";
+import type { ThingTable } from "@/shared/lib";
+import type { FormProps } from "@/features/things/ThingsView/types";
+import { AreaForm } from "./AreaForm";
+import { ClassForm } from "./ClassForm";
+import { EnemyForm } from "./EnemyForm";
+import { ItemForm } from "./ItemForm";
+import { ScenarioForm } from "./ScenarioForm";
+import { SkillForm } from "./SkillForm";
+
+export const FORMS: Readonly<Record<ThingTable, ComponentType<FormProps>>> = { areas: AreaForm, scenarios: ScenarioForm, enemies: EnemyForm, enemySkills: SkillForm, items: ItemForm, classes: ClassForm };

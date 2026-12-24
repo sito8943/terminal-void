@@ -289,7 +289,7 @@ in a room), `camp`, `rest`, `map`, `character`, `inventory`, `shop`, `log`, `hel
 
 - `default` is for the ones not listed. `wide` is, on a phone, a button as wide as the list.
 - `icon` is your own drawing: 16 texts of 16 characters: `#` is painted in the color of the text, `.` is not. The engine's are in
-  `apps/web/src/lib/icons/constants.ts`.
+  `apps/web/src/shared/lib/icons/constants.ts`.
 - Options with only an icon go to the end of the list, together in one row. With a mouse the name of the highlighted one is written
   under them, but a phone has no way to show it: use `"icon"` for drawings everybody knows.
 - `walk`, `leave`, `boss`, `search`, `attack` and `potion` need their text, because it changes: the check says so.

@@ -65,7 +65,7 @@ packages/engine/src/
 
 - Do not declare reusable types/constants/helpers inside logic files; move them to siblings.
 - Public API only through `index.ts`. The web imports `@terminal-void/engine`, `@terminal-void/look`, `#game` and
-  `#game/look`, never deep paths. Only `apps/web/src/lib/game` imports the two last ones (tests may read a game's files).
+  `#game/look`, never deep paths. Only `apps/web/src/shared/lib/game` imports the two last ones (tests may read a game's files).
   `#game` is Terminal Void unless `GAME=<folder>` or `GAME_DIR=<path>` chose another one (`apps/web/game-choice`).
 - A game holds no code: JSON files and pictures. `apps/web/game-choice` reads them, `packages/loader` turns them into `GameData` and
   `GameLook`, and `packages/checker` explains their mistakes (TypeScript can't: ids are plain text).
@@ -94,7 +94,7 @@ packages/look/src/     # types of a game's look
 
 ## 5) Managers (web)
 
-- Side effects are wrapped in manager classes under `src/lib/managers/` (e.g. `SaveManager` for
+- Side effects are wrapped in manager classes under `src/shared/lib/managers/` (e.g. `SaveManager` for
   localStorage, later `SoundManager`, `NetworkManager`).
 - Managers are instantiated and exposed through providers. No global singletons imported by components.
 - Managers never contain game rules — they call the engine.
@@ -111,24 +111,45 @@ packages/look/src/     # types of a game's look
 
 ```txt
 apps/web/src/
-  assets/       # images every game shares (none yet: a game's pictures are in its package)
-  providers/    # GameProvider, SettingsProvider…
-  components/   # reusable UI (Panel, OptionList, Prompt, MessageLine…)
-  views/        # one per screen (Title, CreateName, ChooseRace, ChooseClass, GameMenu, Battle, Character, Inventory, Shop, Log)
-  layouts/      # TerminalLayout (history + panel + prompt)
-  hooks/        # reusable hooks
-  lib/
-    game/       # the one place that says which game this app plays, and its storage keys
-    engine/     # the engine bound to that game
-    managers/   # SaveManager…
-    pwa/        # turns on offline play (the service worker itself is in apps/web/pwa)
-    session/    # typed text or tapped option → next state (shared by the web and the terminal version)
-    utils/
-    screens.ts  # screen ids (see 9)
-  lang/         # i18n resources
-  styles/       # global.css
-  cli/          # terminal version (no React); tooling/play.ts does its file and console I/O
+  app/                  # App, main, TerminalLayout, GameProvider, hooks and CommandPrompt only the layout uses, tests across features
+  features/<feature>/   # one per part of the game: views/ (screen builders), components/, hooks/, lib/, index.ts (public API)
+  shared/               # used by 3+ features (or by shared itself): components, hooks, providers, lib, views (the view model)
+  assets/               # images every game shares (none yet: a game's pictures are in its package)
+  lang/                 # i18n resources
+  styles/               # global.css
+  cli/                  # terminal version (no React); tooling/play.ts does its file and console I/O
 ```
+
+Features today:
+
+- `hero`: name, race, gender, class, heroes, character, skills and spells screens.
+- `battle`: battle and encounter screens, `EnemyScene`.
+- `explore`: map (`mapTree` turns the rooms into ways), camp and game menu screens, `MapPanel`, `AreaBackground`.
+- `shop`: shop, bought and inventory screens.
+- `settings`: settings, text speed, auto-save and dice details screens.
+- `log`: log, help and credits screens, `HistoryLog`.
+- `update`: `UpdateDialog`, `useAppUpdate`, `lib/pwa` (turns on offline play; the service worker itself is in `apps/web/pwa`).
+- `session`: the hub. `buildView` (screen id → the view of the feature that owns it), `session.ts` (typed text or tapped option → next
+  state, shared by the web and the terminal version), the title screen, and the tests that put several features together.
+
+`shared/` holds `components` (`OptionList`, `OptionIcon`, `RichText`, `ScreenPanel`), `hooks` (`useOptionCursor`, `useTypewriter`),
+`providers` (`Settings`, `Locale`, `Sound`: shared hooks read them), `views` (`ScreenView`, `Option`, `matchCommand`… no screen of
+its own), and `lib`: `game` (the one place that says which game this app plays, and its storage keys), `engine` (the engine bound to
+that game), `managers`, `session` (types and helpers, no `buildView`), `settings`, `tips`, `effects`, `icons`, `utils`, `screens.ts` (see 9),
+`tones.ts`, `narrative.ts`.
+
+Rules:
+
+- A feature imports another one only through its `index.ts` (`@/features/shop`), never its inner files. No feature imports `app/`.
+- `shared/` never imports `features/` or `app/`. Something goes to `shared/` when three parts need it (or `shared/` itself does), not before.
+- A file used by two features stays in the one that owns it; the other one imports it through the `index.ts`.
+- `app/` and `cli/` may import features and shared. Tests that join several features live in `features/session` or `app/tests`.
+- Imports are `@/…` (the alias is `src`), never `../`; `pnpm check-imports` checks it.
+- The studio page (`packages/kit/page/src`) has the same layout and rules. Features: `map` (`MapView`, `useMap`), `things` (`ThingsView`, `useThings`,
+  `DiceField`, `lib/dice`), `texts` (`TextsView`), `menus` (`MenusView`, `OptionRow`, `OptionSample`), `checker`, `data` (`DataView`, `Table`). `app/` has
+  `App`, `main`, `Sidebar`, `TopBar`, `LangPicker`, `StudioProvider`, `usePlace`. `shared/` has `components/core` (no words, nothing about games), the
+  data layer in `lib` (`data`, `project`, `things`, `texts`, `menus`, `map`… the project model reads them), `useStudio`, `useChange`, `useTextField`.
+
 
 ## 8) Component / hook file structure
 
@@ -148,7 +169,7 @@ FeatureName/
 ## 9) Screens (replaces "routing conventions")
 
 - There is no URL router: screens are a UI state machine. Screen ids are centralized in one
-  `as const` object (`src/lib/screens.ts`); never hardcode screen strings in views.
+  `as const` object (`src/shared/lib/screens.ts`); never hardcode screen strings in views.
 - Every option resolves to one typed effect, so a tapped button, a typed number and a typed command
   run the exact same code path.
 - If a router is added later (e.g. PWA deep links), centralize routes the same way.

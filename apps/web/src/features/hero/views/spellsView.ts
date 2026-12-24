@@ -1,0 +1,24 @@
+import type { Character } from "@terminal-void/engine";
+import { resolveName, type Locale } from "@/lang";
+import { classSpells, dataOf, maxMp, spellsOf } from "@/shared/lib/engine";
+import { SCREENS } from "@/shared/lib/screens";
+import type { ScreenView } from "@/shared/views/types";
+import { backOption, spellDetail } from "@/shared/views/utils";
+
+/** The hero's spells, explained with their current dice, and the ones still to learn. Opened from the character sheet. */
+export function spellsView(t: Locale, c: Character): ScreenView {
+  return {
+    title: t.ui.titles.spells,
+    tone: "info",
+    lines: [
+      t.ui.sheet.mp(c.mp, maxMp(c.stats, c.level)),
+      ...spellsOf(c).map((id) => {
+        return `${t.ui.sheet.spellCost(resolveName(t, { ref: "spell", id }), dataOf("spells", id).cost)}: ${spellDetail(t, c, id)}`;
+      }),
+      ...classSpells(c)
+        .filter((k) => dataOf("spells", k).level > c.level)
+        .map((id) => t.ui.sheet.learnedAt(dataOf("spells", id).level, resolveName(t, { ref: "spell", id }))),
+    ],
+    options: [backOption(t, SCREENS.character)],
+  };
+}

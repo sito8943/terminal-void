@@ -23,7 +23,7 @@ TS port + continuation of the Python midterm RPG
 - `packages/checker` (`@terminal-void/checker`): explains mistakes in a game's data (`pnpm check-game`).
 - `packages/kit` (`@terminal-void/kit`): the `terminal-void` command (dev, play, check, studio, build) for a game in its own
   project, and the studio (edits `texts/`, the areas, scenarios, rooms, enemies, enemy skills, items and classes of `data/`, part of `game.json` and of `look.json`; `studio.json` keeps where the maker put each room: `src/studio/edits.ts` says what, `json.ts` changes one value in place). Its page is
-  `packages/kit/page` (React + `@sito/ui`; its own fields are in `components/core`, with no words and nothing about games, so other apps can share them later; `@sito/ui` takes no form inputs), built into `dist/page`; in this repo the `studio` command builds it each time. `packages/create`: writes that project from `games/terminal-void`, the starter. `pnpm pack-kit <folder>` packs
+  `packages/kit/page` (React + `@sito/ui`; same `src/{app,features,shared}` layout as the web (features: map, things, texts… menus, checker, data); its own fields are in `shared/components/core`, with no words and nothing about games, so other apps can share them later; `@sito/ui` takes no form inputs), built into `dist/page`; in this repo the `studio` command builds it each time. `packages/create`: writes that project from `games/terminal-void`, the starter. `pnpm pack-kit <folder>` packs
   everything such a project installs. The app's tools are in `apps/web/tooling`; `GAME_DIR=<path>` points them at a folder.
 - `games/drowned-bell`: a second, tiny game (`GAME=drowned-bell pnpm dev|build|play`); how to make one: `games/GUIDE.md`.
 - `games/terminal-void`: the content, as JSON: `data/` (one file per table, `rules.json`, `game.json`), `texts/<lang>.json`, `look.json`,
@@ -31,7 +31,7 @@ TS port + continuation of the Python midterm RPG
 - `packages/loader` (`@terminal-void/loader`): makes the `GameData` and the `GameLook` from those files (dice, blanks of the texts).
   `apps/web/game-choice` reads them and gives the app `#game` and `#game/look`.
 - `packages/look` (`@terminal-void/look`): types of a game's look.
-- `apps/web`: Vite/React UI. `GameProvider`+`useGame`, `SaveManager`, one view builder per screen in `views/`, shared strings in `lang/` (en, es), neutral tokens in `styles/global.css`, the game in `lib/game`.
+- `apps/web`: Vite/React UI. `src/{app,features,shared}`: `app/` (App, layout, `GameProvider`+`useGame`), one folder per part of the game in `features/` (hero, battle, explore, shop, settings, log, update, session; each with its view builders in `views/` and an `index.ts`), `shared/` (components, hooks, providers, `lib` with `SaveManager`, the game in `shared/lib/game`), strings in `lang/` (en, es), neutral tokens in `styles/global.css`.
 - `apps/server`: online server (reuses engine, authoritative). Build last.
 - `ARCHITECTURE_RULES.md` (root) is the full rulebook.
 
@@ -43,7 +43,7 @@ TS port + continuation of the Python midterm RPG
 - UI (`apps/web`) only renders state/messages and sends actions. Same action from typed command or tapped button (options = buttons = typed commands).
 - Online server (`apps/server`) reuses the engine and is the authority. Build last.
 - Every engine feature ships with vitest tests (fixed RNG).
-- Engine emits message keys + content ids, no text; web translates (`lang/en`, `lang/es`, plus the game's `texts/`). Web imports packages by name, never deep paths, and only `src/lib/game` imports the game (`#game`: Terminal Void unless `GAME=` chose another); bound engine functions come from `src/lib/engine`.
+- Engine emits message keys + content ids, no text; web translates (`lang/en`, `lang/es`, plus the game's `texts/`). Web imports packages by name, never deep paths, and only `src/shared/lib/game` imports the game (`#game`: Terminal Void unless `GAME=` chose another); bound engine functions come from `src/shared/lib/engine`.
 - Validate external data (localStorage, imported saves) via `deserialize` (returns `null` on invalid).
 - New UI motion respects prefers-reduced-motion.
 

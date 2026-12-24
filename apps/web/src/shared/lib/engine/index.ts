@@ -1,0 +1,13 @@
+// The engine bound to the game this app plays (lib/game). Everything that needs the game's rules comes from here.
+
+import { createEngine, lookup, type TableName, type Tables } from "@terminal-void/engine";
+import { GAME } from "@/shared/lib/game";
+
+export const {
+  ambushMax, areaOf, attackBonus, attacksPerAction, bossIn, bossNear, canUseItem, checkChance, classSkills, classSpells,
+  createCharacter, createEnemy, createGame, createWeapon, deserialize, featureHere, featureHurtMax, genderOf, guessVisited, isCaster, maxHp, maxMp, pathTo, raceOf, sellPrice,
+  shopOffers, skillError, skillsOf, skillUsesLeft, spellDice, spellError, spellsOf, step, titlesOf, xpToNextLevel,
+} = createEngine(GAME);
+
+/** The game's data for an id the engine gave out. */
+export const dataOf = <K extends TableName>(table: K, id: string): Tables[K] => lookup(GAME, table, id);

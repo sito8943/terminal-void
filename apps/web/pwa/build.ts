@@ -4,7 +4,7 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { transformWithEsbuild } from "vite";
-import { ACTIVATE_MESSAGE } from "../src/lib/pwa/messages";
+import { ACTIVATE_MESSAGE } from "../src/features/update/lib/pwa/messages";
 
 const here = dirname(fileURLToPath(import.meta.url));
 

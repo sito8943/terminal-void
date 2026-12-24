@@ -56,7 +56,7 @@ Last update: 2026-12-23.
 | E7 | A game is only JSON and pictures, no code, so the studio can edit it | ✅ Done |
 | E8 | The studio edits texts and menu choices (icons, only in camp, auto-save) | ✅ Done |
 | E9 | The studio is a canvas made with `@sito/ui`: rooms are cards, paths are lines, and a room's form is at the side | ✅ Done |
-| E9.1 | The studio's own core components (`packages/kit/page/src/components/core`): fields, switch, note, card, side panel, confirmation. They know nothing about games, so other apps can share them later | ✅ Done |
+| E9.1 | The studio's own core components (`packages/kit/page/src/shared/components/core`): fields, switch, note, card, side panel, confirmation. They know nothing about games, so other apps can share them later | ✅ Done |
 | E10 | The studio edits enemies, weapons, items and classes: cards, and the form of the open one at the side; a new one starts like another; what the game still needs can't be deleted, and the studio says why | ✅ Done |
 | E10.0 | Heroes have a gender: after the race and before the class, with its own portraits and, in Spanish, its own names (`content.byGender`). Optional for each game | ✅ Done |
 | E10.0.1 | A weapon is an item (`type` in `data/items.json`), and each enemy has its own `drops`, with a chance each. No more legendary weapons per class: the Wight drops one for each | ✅ Done |
@@ -316,7 +316,7 @@ features and summoning are building blocks, listed in [games/README.md](games/RE
 - `battle/`: `battle.ts` the player's moves, `hero.ts` what they do, `enemies.ts` the enemies' turns and the hero's reactions,
   `damage.ts` hurting enemies and the reward for each, `rounds.ts` initiative and turn order, `outcome.ts` victory, defeat and escape.
 - `canAct` decides when the turn passes by itself.
-- `createEngine(game)` gives every public function with the game already in it; the web does it once, in `lib/engine`.
+- `createEngine(game)` gives every public function with the game already in it; the web does it once, in `shared/lib/engine`.
   No rule looks for a content id: the engine reads the blocks of the skills the hero knows (`skills/utils.ts`). Ids only
   appear in the save migrations.
 - Encounter phase: `{ enemies }`, before a battle; only `fight` and `sneak` are allowed. Checks live in `checks/`, their numbers in the game's `CHECKS`; the rules
@@ -347,7 +347,7 @@ features and summoning are building blocks, listed in [games/README.md](games/RE
 
 **Tutorial (7.8)**
 
-- "How to play" is `views/helpView.ts`; its texts are in `lang/<code>/help.ts` and take their numbers from the game's rules.
+- "How to play" is `features/log/views/helpView.ts`; its texts are in `lang/<code>/help.ts` and take their numbers from the game's rules.
   The magic topic is left out if no class has spells.
 - Tips: `lib/tips` picks at most one per action from the session before and after and the engine's messages. The history
   keeps them as key + id. What was seen and the on/off switch are settings, not part of the save. The terminal has none.
@@ -364,11 +364,11 @@ features and summoning are building blocks, listed in [games/README.md](games/RE
 
 **Web**
 
-- One view builder per screen in `views/`. Texts every game shares are in `lang/en` and `lang/es`; the ones of this game are in
-  `games/terminal-void/texts`, and `lang/join.ts` puts them together. `lib/game` is the only place that imports the game.
+- One view builder per screen in `features/<feature>/views/`. Texts every game shares are in `lang/en` and `lang/es`; the ones of this game are in
+  `games/terminal-void/texts`, and `lang/join.ts` puts them together. `shared/lib/game` is the only place that imports the game.
 - Battle menus go move → which one → which enemy, and skip steps with nothing to choose. Spells with several `hits` ask for each one (`aimed`). The state (`BattleMenu`) lives in
   the session. Whole typed commands ("attack goblin 2") work through `ScreenView.shortcuts`.
-- `lib/session` turns what the player types or taps into the next state and history lines. `GameProvider` and the terminal version
+- `shared/lib/session` and `features/session` turn what the player types or taps into the next state and history lines. `GameProvider` and the terminal version
   (`src/cli`, started by `play.mjs`, which loads `tooling/play.ts`) both use it, so they are the same game.
 - Area pictures: `games/terminal-void/pictures/areas`, one per area, found by name. The text column darkens the
   picture (`bg-bg/80`); check the contrast of `dim` text again after changing a picture or that value.
@@ -387,11 +387,11 @@ features and summoning are building blocks, listed in [games/README.md](games/RE
   `ScreenView.foes`, with their name, HP and AC (the terminal version writes them instead); how tall each one is next to the others is in the game's `look.json`. `check-game` says which enemy has no picture.
   The full-size originals are only on the author's computer (`art/`, not in git).
 - Map: `GameState.visited` keeps the rooms; older saves get the way from the start to where the hero is, camped, searched or beat a boss
-  (`guessVisited`). `views/mapTree` turns any game's rooms into ways (`ScreenView.map`), so a game does
+  (`guessVisited`). `features/explore/views/mapTree` turns any game's rooms into ways (`ScreenView.map`), so a game does
   nothing to have a map. `components/MapPanel` draws them on the whole screen; the terminal version, as text (`drawWay`).
-- Option icons: `Option.icon` names it, the game's `LOOK.options` says how it shows, and `lib/icons` has the drawings (16×16 texts).
+- Option icons: `Option.icon` names it, the game's `LOOK.options` says how it shows, and `shared/lib/icons` has the drawings (16×16 texts).
   `iconsLast` moves the icon-only ones to the end in `sessionView`, so the numbers are the same in the web and the terminal.
-- Heroes: `Session.game` is the one being played and `others` the rest, each in a slot (`lib/session/heroes.ts`); the engine only knows
+- Heroes: `Session.game` is the one being played and `others` the rest, each in a slot (`shared/lib/session/heroes.ts`); the engine only knows
   one. `Turn.save` lists the slots to write, or to empty. Changing hero or creating one also saves the one before. Slot 1 keeps the key
   there was when only one could be kept, so nothing had to be converted. A party (several heroes in one fight) is a later, separate step.
 - Hero portraits: `games/terminal-void/pictures/races`, one per race and gender (`elf_female.webp`; originals in `art/heroes`), 320×320 WebP with a transparent background. A mouse shows the highlighted
@@ -399,7 +399,7 @@ features and summoning are building blocks, listed in [games/README.md](games/RE
 - PWA: a Vite plugin (`apps/web/pwa`) writes the page's title, icons, colors and font, and `manifest.webmanifest`, from the game's
   `look.json`. At the end of the build it writes `sw.js` from `pwa/sw.js`, with every file of the build to keep on the
   device. A new version downloads in the background. `UpdateDialog` offers it outside fights (`canInterrupt`),
-  saves the game and reloads; after "Later" it takes over when every window is closed. The logic is in `lib/pwa/createAppUpdates.ts`. It is off in `pnpm dev`.
+  saves the game and reloads; after "Later" it takes over when every window is closed. The logic is in `features/update/lib/pwa/createAppUpdates.ts`. It is off in `pnpm dev`.
 - Sounds and effects: `lib/effects` maps message keys to a sound and a scene (`effectOf`); a new message without an entry plays nothing.
   `useLineEffects` plays them when the line is typed; several lines at once play at most 3 sounds (`MINOR_SOUNDS` are left out first) and one shake.
   Typing (`useTypingSound`) and menu clicks use the `ui` channel, apart from `sfx`, with their own volume. `stage.ts` moves the page,
