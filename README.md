@@ -45,7 +45,8 @@ pnpm studio:build  # the app and its .dmg in apps/studio/src-tauri/target/releas
 ```
 
 Releases: set the version in `apps/studio/src-tauri/tauri.conf.json`, `Cargo.toml` and `package.json`, then push a tag
-`studio-vX.Y.Z`. GitHub Actions (`studio-macos.yml`) builds both .dmgs (Apple Silicon, Intel) into a draft release, to publish by hand.
+`studio-vX.Y.Z`. Pushing the tag releases nothing: start it by hand with
+`gh workflow run studio-macos.yml --ref studio-vX.Y.Z`. GitHub Actions then builds both .dmgs (Apple Silicon, Intel) into a draft release, to publish by hand.
 They aren't signed yet: the first time, open the app with right-click → Open.
 
 ### Play in the terminal

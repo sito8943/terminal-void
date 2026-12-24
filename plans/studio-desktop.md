@@ -92,7 +92,8 @@ stay in the studio's own storage, apart from the published game's. Later: play a
 
 Ready (branch `ci/studio-release`): `.github/workflows/studio-macos.yml`, as sito-editor's: on a tag `studio-vX.Y.Z` (it must match
 `tauri.conf.json`'s version) or by hand, unsigned .dmgs for `aarch64` and `x64` on macos-15 with Rust 1.99.1; one job puts both in a
-draft release. A local `pnpm studio:build` made a 4.2 MB .dmg. Left: the first version and tag (the user's call), signing and
+draft release. A local `pnpm studio:build` made a 4.2 MB .dmg. Since 2026-12-24 it only runs by hand, never on a push
+(`gh workflow run studio-macos.yml --ref studio-vX.Y.Z`). The tag `studio-v0.1.0` exists, with no release yet (the user's call). Left: signing and
 notarization (needs an Apple Developer account), a Homebrew cask (as sito-editor's `update-homebrew-cask.yml`), Windows and Linux.
 
 ## Not in this plan
