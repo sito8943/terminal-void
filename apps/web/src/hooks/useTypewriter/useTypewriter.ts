@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { DEFAULT_SETTINGS, TEXT_SPEEDS } from "../../lib/settings";
-import { prefersReducedMotion } from "../../lib/utils";
+import { DEFAULT_SETTINGS, TEXT_SPEEDS } from "@/lib/settings";
+import { prefersReducedMotion } from "@/lib/utils";
 import type { Cursor, Typewriter, TypewriterLine } from "./types";
 import { advance, isDone, reveal } from "./utils";
 

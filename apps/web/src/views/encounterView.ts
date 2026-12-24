@@ -1,5 +1,5 @@
 import type { Character, Enemy } from "@terminal-void/engine";
-import type { Locale } from "../lang";
+import type { Locale } from "@/lang";
 import type { ScreenView } from "./types";
 import { checkPercent, heroLine, toFoe } from "./utils";
 

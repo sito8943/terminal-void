@@ -1,10 +1,10 @@
 import { createRng, type MessageKey } from "@terminal-void/engine";
 import { describe, expect, it } from "vitest";
-import { LOCALES } from "../../lang";
-import { createGame } from "../engine";
-import { SCREENS } from "../screens";
-import { createSession, engineLine, submitText, type Session, type Turn } from "../session";
-import { DEFAULT_SETTINGS } from "../settings";
+import { LOCALES } from "@/lang";
+import { createGame } from "@/lib/engine";
+import { SCREENS } from "@/lib/screens";
+import { createSession, engineLine, submitText, type Session, type Turn } from "@/lib/session";
+import { DEFAULT_SETTINGS } from "@/lib/settings";
 import { TIP_IDS } from "./constants";
 import { tipFor } from "./tips";
 

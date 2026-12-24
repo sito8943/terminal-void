@@ -1,6 +1,6 @@
 import type { GameState } from "@terminal-void/engine";
-import type { HistoryEntry } from "../../lib/session";
-import type { Option, ScreenView } from "../../views";
+import type { HistoryEntry } from "@/lib/session";
+import type { Option, ScreenView } from "@/views";
 
 /** A history entry with a unique, increasing id (stable across trimming; used by the typewriter). */
 export type HistoryLine = HistoryEntry & { id: number };

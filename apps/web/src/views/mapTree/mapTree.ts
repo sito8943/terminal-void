@@ -1,8 +1,8 @@
 // The rooms of an area as a tree, whatever the shape of the game's map.
 
-import { areaOf, dataOf, pathTo } from "../../lib/engine";
-import { MAP_MARKS } from "../constants";
-import type { MapStop } from "../types";
+import { areaOf, dataOf, pathTo } from "@/lib/engine";
+import { MAP_MARKS } from "@/views/constants";
+import type { MapStop } from "@/views/types";
 import type { MapRoom, MapTree } from "./types";
 
 const exitsOf = (room: string): readonly string[] => dataOf("rooms", room).exits;

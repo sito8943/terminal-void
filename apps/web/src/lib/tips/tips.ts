@@ -1,6 +1,6 @@
 import type { Message, MessageKey } from "@terminal-void/engine";
-import { SCREENS } from "../screens";
-import type { Session, Turn } from "../session";
+import { SCREENS } from "@/lib/screens";
+import type { Session, Turn } from "@/lib/session";
 import { BASIC_TIPS, TIP_IDS } from "./constants";
 import type { TipId } from "./types";
 

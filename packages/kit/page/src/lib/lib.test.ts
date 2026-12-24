@@ -1,7 +1,7 @@
 // The parts of the page that need no browser.
 import { expect, it } from "vitest";
 import { textRows } from "@kit/studio/texts.mjs";
-import { groupsOf, placeOf } from "../lang/labels";
+import { groupsOf, placeOf } from "@/lang/labels";
 import { campList, optionValue, partsOf } from "./menus";
 import { withEdit } from "./project";
 import { fromField, matches, problemsOfText, toField } from "./texts";

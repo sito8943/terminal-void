@@ -1,6 +1,6 @@
 import { useEffect, useRef, type MouseEvent } from "react";
-import { showOf } from "../../lib/icons";
-import { OptionIcon } from "../OptionIcon";
+import { showOf } from "@/lib/icons";
+import { OptionIcon } from "@/components/OptionIcon";
 import type { ListedOption, OptionListProps } from "./types";
 import { fullRows, labelParts } from "./utils";
 

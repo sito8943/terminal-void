@@ -1,4 +1,4 @@
-import { WORDS } from "../lang/words";
+import { WORDS } from "@/lang/words";
 import type { ViewId } from "./types";
 
 export interface OpenPlace {

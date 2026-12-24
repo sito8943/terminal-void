@@ -1,4 +1,4 @@
-import type { RichLine } from "../../lib/utils";
+import type { RichLine } from "@/lib/utils";
 
 export interface HistoryLogLine {
   id: number;

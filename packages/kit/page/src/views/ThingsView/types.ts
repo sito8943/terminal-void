@@ -1,5 +1,5 @@
-import type { ThingActions } from "../../hooks";
-import type { Path, Project } from "../../lib";
+import type { ThingActions } from "@/hooks";
+import type { Path, Project } from "@/lib";
 
 export interface FormProps {
   id: string;

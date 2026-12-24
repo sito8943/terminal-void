@@ -1,6 +1,6 @@
-import { SelectField } from "../../components";
-import { WORDS } from "../../lang";
-import { nameIn, type GameMap, type Project } from "../../lib";
+import { SelectField } from "@/components";
+import { WORDS } from "@/lang";
+import { nameIn, type GameMap, type Project } from "@/lib";
 
 interface ScenarioPickerProps {
   project: Project;

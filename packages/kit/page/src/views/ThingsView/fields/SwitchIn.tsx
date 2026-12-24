@@ -1,7 +1,7 @@
-import { Switch } from "../../../components";
-import { valueAt } from "../../../lib";
-import type { ThingFieldProps } from "../types";
-import { rowOf } from "../utils";
+import { Switch } from "@/components";
+import { valueAt } from "@/lib";
+import type { ThingFieldProps } from "@/views/ThingsView/types";
+import { rowOf } from "@/views/ThingsView/utils";
 
 /** Off is not written in the file. */
 export function SwitchIn({ id, project, actions, path, label, hint }: ThingFieldProps) {

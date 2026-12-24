@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { SOUNDS } from "../../lib/effects";
+import { SOUNDS } from "@/lib/effects";
 import { CHANNELS, STORAGE_PREFIX } from "./constants";
 import { SoundTemplateProvider } from "./soundTemplate";
 

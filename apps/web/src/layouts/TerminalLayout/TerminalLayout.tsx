@@ -1,13 +1,13 @@
 import { useMemo, useRef } from "react";
-import { AreaBackground, CommandPrompt, EnemyScene, HistoryLog, MapPanel, ScreenPanel, UpdateDialog, type HistoryLogLine } from "../../components";
-import { useAppUpdate, useAutoScroll, lastTypedId, useLineEffects, useOptionCursor, useScreenSeq, useSettled, useTypewriter, useTypingSound, useVolumeSample } from "../../hooks";
-import { haveArrived } from "../../lib/effects";
-import { areaOf } from "../../lib/engine";
-import { besideInRow } from "../../lib/icons";
-import { TEXT_SPEEDS } from "../../lib/settings";
-import { hasFinePointer, parseMarked, renderLine } from "../../lib/utils";
-import { useGame, useLocale, useSettings, useSound } from "../../providers";
-import type { Option } from "../../views";
+import { AreaBackground, CommandPrompt, EnemyScene, HistoryLog, MapPanel, ScreenPanel, UpdateDialog, type HistoryLogLine } from "@/components";
+import { useAppUpdate, useAutoScroll, lastTypedId, useLineEffects, useOptionCursor, useScreenSeq, useSettled, useTypewriter, useTypingSound, useVolumeSample } from "@/hooks";
+import { haveArrived } from "@/lib/effects";
+import { areaOf } from "@/lib/engine";
+import { besideInRow } from "@/lib/icons";
+import { TEXT_SPEEDS } from "@/lib/settings";
+import { hasFinePointer, parseMarked, renderLine } from "@/lib/utils";
+import { useGame, useLocale, useSettings, useSound } from "@/providers";
+import type { Option } from "@/views";
 import { canInterrupt } from "./utils";
 
 /**

@@ -1,8 +1,8 @@
 import { Button } from "@sito/ui";
 import type { KeyboardEvent } from "react";
-import { useTextField } from "../hooks";
-import { langName, placeOf, WORDS } from "../lang";
-import { keyOf, problemsOfText, toField, type Problem, type TextRow } from "../lib";
+import { useTextField } from "@/hooks";
+import { langName, placeOf, WORDS } from "@/lang";
+import { keyOf, problemsOfText, toField, type Problem, type TextRow } from "@/lib";
 import { TextAreaField } from "./core";
 
 interface GameTextFieldProps {

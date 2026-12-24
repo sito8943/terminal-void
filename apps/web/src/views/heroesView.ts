@@ -1,6 +1,6 @@
-import type { Locale } from "../lang";
-import { SCREENS } from "../lib/screens";
-import type { Hero } from "../lib/session/types";
+import type { Locale } from "@/lang";
+import { SCREENS } from "@/lib/screens";
+import type { Hero } from "@/lib/session/types";
 import type { Option, ScreenView } from "./types";
 import { backOption, heroDetail, heroPortrait } from "./utils";
 

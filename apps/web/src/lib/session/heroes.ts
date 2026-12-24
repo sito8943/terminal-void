@@ -1,5 +1,5 @@
 import type { GameState } from "@terminal-void/engine";
-import { createGame } from "../engine";
+import { createGame } from "@/lib/engine";
 import { MAX_HEROES } from "./constants";
 import type { Hero, Session } from "./types";
 

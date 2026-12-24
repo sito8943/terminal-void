@@ -1,7 +1,7 @@
 import { useToast } from "@sito/ui";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { WORDS } from "../lang";
-import { fetchProject, keepLang, langOf, onFilesChanged, readLang, sendChange, withEdit, type Change, type Draft, type Project, type ReadProject, type Result } from "../lib";
+import { WORDS } from "@/lang";
+import { fetchProject, keepLang, langOf, onFilesChanged, readLang, sendChange, withEdit, type Change, type Draft, type Project, type ReadProject, type Result } from "@/lib";
 import { StudioContext, type Studio } from "./StudioContext";
 
 export function StudioProvider({ children }: { children: ReactNode }) {

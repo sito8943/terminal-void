@@ -1,5 +1,5 @@
 import { useState, useSyncExternalStore } from "react";
-import { appUpdates, markUpdated } from "../../lib/pwa";
+import { appUpdates, markUpdated } from "@/lib/pwa";
 import type { AppUpdate } from "./types";
 import { nothingWaiting, subscribeToNothing } from "./utils";
 

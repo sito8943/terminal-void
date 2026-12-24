@@ -1,6 +1,6 @@
-import type { Locale } from "../lang";
-import { SCREENS } from "../lib/screens";
-import { allDice, DICE_CATEGORIES, type DiceVisibility } from "../lib/settings";
+import type { Locale } from "@/lang";
+import { SCREENS } from "@/lib/screens";
+import { allDice, DICE_CATEGORIES, type DiceVisibility } from "@/lib/settings";
 import type { Effect, ScreenView } from "./types";
 import { backOption } from "./utils";
 

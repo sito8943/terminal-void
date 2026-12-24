@@ -1,5 +1,5 @@
-import { WORDS } from "../lang";
-import { campList, optionValue, partsOf, problemsAt, type Menus, type OptionParts, type Problem } from "../lib";
+import { WORDS } from "@/lang";
+import { campList, optionValue, partsOf, problemsAt, type Menus, type OptionParts, type Problem } from "@/lib";
 import { SelectField, Switch } from "./core";
 import { OptionSample } from "./OptionSample";
 import { ProblemNote } from "./ProblemNote";

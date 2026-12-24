@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { LOCALES } from "../lang";
-import { createGame } from "../lib/engine";
-import { SCREENS } from "../lib/screens";
-import { createSession, sessionView, submitText, type Session } from "../lib/session";
-import { DEFAULT_SETTINGS } from "../lib/settings";
+import { LOCALES } from "@/lang";
+import { createGame } from "@/lib/engine";
+import { SCREENS } from "@/lib/screens";
+import { createSession, sessionView, submitText, type Session } from "@/lib/session";
+import { DEFAULT_SETTINGS } from "@/lib/settings";
 import { HELP_TOPICS } from "./constants";
 import { helpView } from "./helpView";
 

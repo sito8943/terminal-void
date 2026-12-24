@@ -1,5 +1,5 @@
-import { useStudio } from "../hooks";
-import type { TextRow } from "../lib";
+import { useStudio } from "@/hooks";
+import type { TextRow } from "@/lib";
 import { GameTextField } from "./GameTextField";
 
 interface GameTextProps {

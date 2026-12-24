@@ -1,4 +1,4 @@
-import { RichText } from "../RichText";
+import { RichText } from "@/components/RichText";
 import type { HistoryLogProps } from "./types";
 
 export function HistoryLog({ lines, onClick }: HistoryLogProps) {

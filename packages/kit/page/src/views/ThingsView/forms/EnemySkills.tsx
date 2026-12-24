@@ -1,7 +1,7 @@
-import { FieldGroup, Link, RemovableList, SelectField } from "../../../components";
-import { WORDS } from "../../../lang";
-import { addressOf, idsOf, setSkills, skillsOf } from "../../../lib";
-import type { FormProps } from "../types";
+import { FieldGroup, Link, RemovableList, SelectField } from "@/components";
+import { WORDS } from "@/lang";
+import { addressOf, idsOf, setSkills, skillsOf } from "@/lib";
+import type { FormProps } from "@/views/ThingsView/types";
 
 /** What an enemy can do besides attacking. Each skill has its own form. */
 export function EnemySkills({ id, project, actions }: FormProps) {

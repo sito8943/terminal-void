@@ -1,6 +1,6 @@
-import type { Locale } from "../lang";
-import { LOOK } from "../lib/game";
-import { SCREENS } from "../lib/screens";
+import type { Locale } from "@/lang";
+import { LOOK } from "@/lib/game";
+import { SCREENS } from "@/lib/screens";
 import type { ScreenView } from "./types";
 
 export function creditsView(t: Locale): ScreenView {

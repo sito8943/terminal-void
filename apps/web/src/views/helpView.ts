@@ -1,7 +1,7 @@
-import type { HelpNumbers, HelpTopic, Locale } from "../lang";
-import { ambushMax } from "../lib/engine";
-import { GAME } from "../lib/game";
-import { SCREENS } from "../lib/screens";
+import type { HelpNumbers, HelpTopic, Locale } from "@/lang";
+import { ambushMax } from "@/lib/engine";
+import { GAME } from "@/lib/game";
+import { SCREENS } from "@/lib/screens";
 import { HELP_TOPICS, WATCH_DIE_PERCENT } from "./constants";
 import type { HelpPlace, ScreenView } from "./types";
 import { backOption } from "./utils";

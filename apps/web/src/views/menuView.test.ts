@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { type GameState } from "@terminal-void/engine";
 import type { CampOption } from "@terminal-void/look";
-import { createCharacter, createGame } from "../lib/engine";
-import { LOCALES } from "../lang";
+import { createCharacter, createGame } from "@/lib/engine";
+import { LOCALES } from "@/lang";
 import { menuView } from "./menuView";
 import { matchCommand } from "./utils";
 

@@ -1,4 +1,4 @@
-import type { HelpTopic } from "../lang";
+import type { HelpTopic } from "@/lang";
 import type { BattleMenu, MapStop } from "./types";
 
 /** Each face of the d20 watch roll is 5%. */

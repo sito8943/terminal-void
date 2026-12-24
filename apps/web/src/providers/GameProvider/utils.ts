@@ -1,9 +1,9 @@
-import { createGame } from "../../lib/engine";
-import type { LoadResult } from "../../lib/managers";
-import { createSession, feedbackLine, type HistoryEntry, type Session } from "../../lib/session";
-import { LOOK } from "../../lib/game";
-import { SCREENS, type Screen } from "../../lib/screens";
-import type { Preferences } from "../../lib/settings";
+import { createGame } from "@/lib/engine";
+import type { LoadResult } from "@/lib/managers";
+import { createSession, feedbackLine, type HistoryEntry, type Session } from "@/lib/session";
+import { LOOK } from "@/lib/game";
+import { SCREENS, type Screen } from "@/lib/screens";
+import type { Preferences } from "@/lib/settings";
 import { HISTORY_LIMIT } from "./constants";
 import type { HistoryLine } from "./types";
 

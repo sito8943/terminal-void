@@ -1,5 +1,5 @@
 import { entryOf, type Message, type Name, type Names } from "@terminal-void/engine";
-import type { DiceVisibility } from "../lib/settings";
+import type { DiceVisibility } from "@/lib/settings";
 import { DEFAULT_LANG, LANGS } from "./constants";
 import { featureTexts } from "./features";
 import type { LangCode, Locale, MessageExtra } from "./types";

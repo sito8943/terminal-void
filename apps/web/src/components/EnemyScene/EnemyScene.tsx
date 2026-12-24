@@ -1,4 +1,4 @@
-import { enemyTag } from "../../lib/effects";
+import { enemyTag } from "@/lib/effects";
 import type { EnemySceneProps } from "./types";
 import { imageOf } from "./utils";
 

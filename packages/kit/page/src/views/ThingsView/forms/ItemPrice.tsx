@@ -1,7 +1,7 @@
-import { NumberField } from "../../../components";
-import { WORDS } from "../../../lang";
-import { inGame, setInGame } from "../../../lib";
-import type { FormProps } from "../types";
+import { NumberField } from "@/components";
+import { WORDS } from "@/lang";
+import { inGame, setInGame } from "@/lib";
+import type { FormProps } from "@/views/ThingsView/types";
 
 interface ItemPriceProps extends FormProps {
   /** Of data/game.json, by item. */

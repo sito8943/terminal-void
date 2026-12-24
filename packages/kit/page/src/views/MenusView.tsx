@@ -1,9 +1,9 @@
 import { EmptyState, useToast } from "@sito/ui";
 import type { CSSProperties } from "react";
-import { OptionRow, ProblemNote, SelectField } from "../components";
-import { useStudio } from "../hooks";
-import { OPTION_GROUPS, WORDS } from "../lang";
-import { LOOK_FILE, problemsAt, type Menus, type ViewProps } from "../lib";
+import { OptionRow, ProblemNote, SelectField } from "@/components";
+import { useStudio } from "@/hooks";
+import { OPTION_GROUPS, WORDS } from "@/lang";
+import { LOOK_FILE, problemsAt, type Menus, type ViewProps } from "@/lib";
 
 /** The game's own colors, for the samples. */
 const colorsOf = ({ colors: { bg, accent } }: Menus) => ({ "--game-bg": bg, "--game-accent": accent }) as CSSProperties;

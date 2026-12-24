@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { createCharacter, createWeapon } from "../lib/engine";
-import { LOCALES } from "../lang";
-import { SCREENS } from "../lib/screens";
+import { createCharacter, createWeapon } from "@/lib/engine";
+import { LOCALES } from "@/lang";
+import { SCREENS } from "@/lib/screens";
 import { boughtView } from "./boughtView";
 import { characterView } from "./characterView";
 import { inventoryView } from "./inventoryView";

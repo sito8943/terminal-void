@@ -1,5 +1,5 @@
-import type { LangCode } from "../../lang";
-import type { TipId } from "../tips";
+import type { LangCode } from "@/lang";
+import type { TipId } from "@/lib/tips";
 
 /** Kinds of dice detail the player can show or hide. */
 export type DiceCategory =

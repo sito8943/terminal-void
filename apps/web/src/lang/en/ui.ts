@@ -1,5 +1,5 @@
-import { column } from "../format";
-import type { GenericFeedbackTexts, GenericUiTexts } from "../types";
+import { column } from "@/lang/format";
+import type { GenericFeedbackTexts, GenericUiTexts } from "@/lang/types";
 import { help } from "./help";
 import { tips } from "./tips";
 

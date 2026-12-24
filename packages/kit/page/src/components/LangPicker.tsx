@@ -1,6 +1,6 @@
-import { useStudio } from "../hooks";
-import { langName, WORDS } from "../lang";
-import { missingIn } from "../lib";
+import { useStudio } from "@/hooks";
+import { langName, WORDS } from "@/lang";
+import { missingIn } from "@/lib";
 import { SelectField } from "./core";
 
 /** The language every form writes in. With only one there is nothing to pick. */

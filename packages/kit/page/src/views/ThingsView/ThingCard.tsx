@@ -1,5 +1,5 @@
-import { Count, Link } from "../../components";
-import { addressOf, type ThingTable } from "../../lib";
+import { Count, Link } from "@/components";
+import { addressOf, type ThingTable } from "@/lib";
 
 interface ThingCardProps {
   table: ThingTable;

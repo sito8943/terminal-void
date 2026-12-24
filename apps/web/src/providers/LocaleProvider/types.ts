@@ -1,4 +1,4 @@
-import type { LangCode, Locale } from "../../lang";
+import type { LangCode, Locale } from "@/lang";
 
 export interface LocaleContextValue {
   lang: LangCode;

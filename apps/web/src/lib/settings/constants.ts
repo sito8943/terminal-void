@@ -1,4 +1,4 @@
-import { LOOK } from "../game";
+import { LOOK } from "@/lib/game";
 import type { BattleLog, DiceCategory, Settings, TextSpeed, VolumeChannel } from "./types";
 
 export const DICE_CATEGORIES: readonly DiceCategory[] = [

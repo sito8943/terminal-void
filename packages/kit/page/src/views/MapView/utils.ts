@@ -1,5 +1,5 @@
-import { areaOf, exitsOf, nameIn, placesOf, problemsAt, type GameMap, type Point, type Project } from "../../lib";
-import { WORDS } from "../../lang";
+import { areaOf, exitsOf, nameIn, placesOf, problemsAt, type GameMap, type Point, type Project } from "@/lib";
+import { WORDS } from "@/lang";
 import { TONES } from "./constants";
 import type { RoomCard, Way } from "./types";
 

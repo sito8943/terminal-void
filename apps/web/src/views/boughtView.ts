@@ -1,6 +1,6 @@
 import type { Character } from "@terminal-void/engine";
-import type { Locale } from "../lang";
-import { SCREENS } from "../lib/screens";
+import type { Locale } from "@/lang";
+import { SCREENS } from "@/lib/screens";
 import { shopView } from "./shopView";
 import { backOption, compareWeapon, itemPicture, weaponLabel } from "./utils";
 import type { ScreenView } from "./types";

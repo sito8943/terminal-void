@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Message, MessageKey, MessageParams, Ref } from "@terminal-void/engine";
-import { engineLine, feedbackLine } from "../session";
+import { engineLine, feedbackLine } from "@/lib/session";
 import type { SoundKey } from "./types";
 import { effectOf, enemyTag, haveArrived, readEffects, soundsToPlay } from "./utils";
 

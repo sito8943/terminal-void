@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { LOCALES } from "../lang";
-import { sessionView } from "../lib/session";
-import { DEFAULT_SETTINGS } from "../lib/settings";
+import { LOCALES } from "@/lang";
+import { sessionView } from "@/lib/session";
+import { DEFAULT_SETTINGS } from "@/lib/settings";
 import { newPlay, play } from "./play";
 import { otherGame, parsePlay } from "./utils";
 

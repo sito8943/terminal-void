@@ -1,5 +1,5 @@
-import { WORDS } from "../../lang";
-import { blockersOf, calledBy, dropsOf, hasSpells, inGame, itemsOf, ITEM_TYPES, idsOf, problemsAt, tableOf, thingAt, type Problem, type Project, type ThingTable } from "../../lib";
+import { WORDS } from "@/lang";
+import { blockersOf, calledBy, dropsOf, hasSpells, inGame, itemsOf, ITEM_TYPES, idsOf, problemsAt, tableOf, thingAt, type Problem, type Project, type ThingTable } from "@/lib";
 
 type NameOf = (id: string, table?: string) => string;
 

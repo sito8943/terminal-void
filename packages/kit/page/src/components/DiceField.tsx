@@ -1,5 +1,5 @@
-import { WORDS } from "../lang";
-import { rangeOfDice, readDice } from "../lib";
+import { WORDS } from "@/lang";
+import { rangeOfDice, readDice } from "@/lib";
 import { Field, useDraft, type Commit, type FieldProps } from "./core";
 
 interface DiceFieldProps extends Omit<FieldProps, "hint"> {

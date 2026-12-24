@@ -2,8 +2,8 @@ import { faExpand, faMagnifyingGlassMinus, faMagnifyingGlassPlus, faPlus } from 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { IconButton, Tooltip } from "@sito/ui";
 import { useReactFlow, useStore } from "@xyflow/react";
-import { SelectField } from "../../components";
-import { WORDS } from "../../lang";
+import { SelectField } from "@/components";
+import { WORDS } from "@/lang";
 import { FIT } from "./constants";
 
 interface ToolbarProps {

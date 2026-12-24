@@ -1,6 +1,6 @@
 import type { RaceStats } from "@terminal-void/engine";
-import { resolveName, type Locale } from "../lang";
-import { GAME } from "../lib/game";
+import { resolveName, type Locale } from "@/lang";
+import { GAME } from "@/lib/game";
 import type { ScreenView } from "./types";
 import { portraitOf, signed } from "./utils";
 

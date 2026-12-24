@@ -1,6 +1,6 @@
 import type { GameLook, OptionIcon, OptionShow } from "@terminal-void/look";
-import type { Option, ScreenView } from "../../views";
-import { LOOK } from "../game";
+import type { Option, ScreenView } from "@/views";
+import { LOOK } from "@/lib/game";
 import { ICONS } from "./constants";
 
 type Looks = GameLook["options"];

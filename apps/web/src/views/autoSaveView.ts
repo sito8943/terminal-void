@@ -1,5 +1,5 @@
-import type { Locale } from "../lang";
-import { SCREENS } from "../lib/screens";
+import type { Locale } from "@/lang";
+import { SCREENS } from "@/lib/screens";
 import type { Option, ScreenView } from "./types";
 
 /** First time only, after the text speed: whether the game saves itself after each battle. */

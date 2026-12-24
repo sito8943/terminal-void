@@ -1,11 +1,11 @@
 import { useState, type ReactNode } from "react";
 import { createRng } from "@terminal-void/engine";
-import { SaveManager } from "../../lib/managers";
-import { justUpdated } from "../../lib/pwa";
-import { chooseOption, feedbackLine, MAX_HEROES, sessionView, submitText, type HistoryEntry, type Session, type Turn } from "../../lib/session";
-import { tipFor } from "../../lib/tips";
-import type { Option } from "../../views";
-import { useLocale } from "../LocaleProvider";
+import { SaveManager } from "@/lib/managers";
+import { justUpdated } from "@/lib/pwa";
+import { chooseOption, feedbackLine, MAX_HEROES, sessionView, submitText, type HistoryEntry, type Session, type Turn } from "@/lib/session";
+import { tipFor } from "@/lib/tips";
+import type { Option } from "@/views";
+import { useLocale } from "@/providers/LocaleProvider";
 import { GameContext } from "./GameContext";
 import type { GameContextValue, HistoryLine } from "./types";
 import { usePreferences } from "./usePreferences";

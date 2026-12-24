@@ -1,8 +1,8 @@
 import { EmptyState, NoResults } from "@sito/ui";
 import { useState } from "react";
-import { Card, Count, GameText, Link, SearchField } from "../components";
-import { groupName, groupsOf, placeOf, WORDS } from "../lang";
-import { addressOf, matches, problemsOfText, type TextRow, type ViewProps } from "../lib";
+import { Card, Count, GameText, Link, SearchField } from "@/components";
+import { groupName, groupsOf, placeOf, WORDS } from "@/lang";
+import { addressOf, matches, problemsOfText, type TextRow, type ViewProps } from "@/lib";
 
 interface RowsProps {
   rows: readonly TextRow[];

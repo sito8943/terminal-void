@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
-import { useSettings, useSound } from "../../providers";
-import { TEXT_SPEEDS } from "../../lib/settings";
-import { prefersReducedMotion } from "../../lib/utils";
-import type { Typewriter } from "../useTypewriter";
+import { useSettings, useSound } from "@/providers";
+import { TEXT_SPEEDS } from "@/lib/settings";
+import { prefersReducedMotion } from "@/lib/utils";
+import type { Typewriter } from "@/hooks/useTypewriter";
 import { TYPE_GAP_MS } from "./constants";
 
 /** A soft key sound while a text types itself. */

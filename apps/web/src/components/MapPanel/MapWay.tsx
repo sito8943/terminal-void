@@ -1,6 +1,6 @@
-import { showOf } from "../../lib/icons";
-import { MAP_MARKS } from "../../views";
-import { OptionIcon } from "../OptionIcon";
+import { showOf } from "@/lib/icons";
+import { MAP_MARKS } from "@/views";
+import { OptionIcon } from "@/components/OptionIcon";
 import { STOP_BOX } from "./constants";
 import type { MapWayProps } from "./types";
 

@@ -1,5 +1,5 @@
 import type { AudioChannelState } from "sito-sound-provider";
-import type { VolumeChannel } from "../../lib/settings";
+import type { VolumeChannel } from "@/lib/settings";
 
 /** Volume of a channel, 0 to 100. */
 export const volumeOf = (channels: readonly AudioChannelState[], id: VolumeChannel): number =>

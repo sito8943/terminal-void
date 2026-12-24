@@ -1,4 +1,4 @@
-import { segments } from "../../lib/utils";
+import { segments } from "@/lib/utils";
 import type { RichTextProps } from "./types";
 
 /** Text with dice details colored apart from the story text. */

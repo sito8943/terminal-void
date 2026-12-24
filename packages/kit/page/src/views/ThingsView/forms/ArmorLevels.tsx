@@ -1,10 +1,10 @@
 import { faPlus, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Button, IconButton } from "@sito/ui";
-import { FieldGroup, NumberField } from "../../../components";
-import { WORDS } from "../../../lang";
-import { thingAt, valueAt } from "../../../lib";
-import type { FormProps } from "../types";
+import { FieldGroup, NumberField } from "@/components";
+import { WORDS } from "@/lang";
+import { thingAt, valueAt } from "@/lib";
+import type { FormProps } from "@/views/ThingsView/types";
 
 const FIRST_ARMOR = 12;
 const NO_LIMIT = 99;

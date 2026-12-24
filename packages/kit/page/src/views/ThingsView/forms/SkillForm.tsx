@@ -1,9 +1,9 @@
-import { FieldGroup, GameText, Link, NumberField, RemovableList, SelectField } from "../../../components";
-import { WORDS } from "../../../lang";
-import { addressOf, calledBy, enemiesWith, idsOf, percentOf, rowAt, setCalled, shareOf, SKILL_COSTS, thingAt } from "../../../lib";
-import { NumberIn } from "../fields";
-import type { FormProps } from "../types";
-import { optionsOf } from "../utils";
+import { FieldGroup, GameText, Link, NumberField, RemovableList, SelectField } from "@/components";
+import { WORDS } from "@/lang";
+import { addressOf, calledBy, enemiesWith, idsOf, percentOf, rowAt, setCalled, shareOf, SKILL_COSTS, thingAt } from "@/lib";
+import { NumberIn } from "@/views/ThingsView/fields";
+import type { FormProps } from "@/views/ThingsView/types";
+import { optionsOf } from "@/views/ThingsView/utils";
 
 /** A skill of enemies: when they use it, what it takes from their turn and who it calls. */
 export function SkillForm(props: FormProps) {

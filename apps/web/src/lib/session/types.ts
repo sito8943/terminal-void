@@ -1,8 +1,8 @@
 import type { GameState, Message, Rng, Tone } from "@terminal-void/engine";
-import type { FeedbackKey, FeedbackParams, Locale } from "../../lang";
-import type { BattleMenu, HelpPlace } from "../../views";
-import type { Screen } from "../screens";
-import type { DiceVisibility, Preferences, SettingChange } from "../settings";
+import type { FeedbackKey, FeedbackParams, Locale } from "@/lang";
+import type { BattleMenu, HelpPlace } from "@/views";
+import type { Screen } from "@/lib/screens";
+import type { DiceVisibility, Preferences, SettingChange } from "@/lib/settings";
 
 /**
  * A history line, stored as data so it re-translates if the language changes:

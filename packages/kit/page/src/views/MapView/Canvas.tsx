@@ -1,8 +1,8 @@
 import { Background, BackgroundVariant, ConnectionMode, ReactFlow, useNodesState, useReactFlow, useStore, type OnConnectEnd, type OnNodesChange } from "@xyflow/react";
 import { useEffect, useEffectEvent, useMemo, useRef } from "react";
-import type { MapActions } from "../../hooks";
-import { WORDS } from "../../lang";
-import { COLUMN, GRID, nameIn, placesOf, snap, type GameMap, type Project } from "../../lib";
+import type { MapActions } from "@/hooks";
+import { WORDS } from "@/lang";
+import { COLUMN, GRID, nameIn, placesOf, snap, type GameMap, type Project } from "@/lib";
 import { CARD_HEIGHT, CARD_WIDTH, FIT, TOOLBAR_HEIGHT } from "./constants";
 import { RoomNode } from "./RoomNode";
 import { motion, Toolbar } from "./Toolbar";

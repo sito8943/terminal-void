@@ -1,4 +1,4 @@
-import type { Typewriter, TypewriterLine } from "../useTypewriter";
+import type { Typewriter, TypewriterLine } from "@/hooks/useTypewriter";
 
 /** Id of the last history line whose text is all on screen, or -1. `lastId`: the newest one, lines with no text included. */
 export function lastTypedId(lines: readonly TypewriterLine[], typewriter: Pick<Typewriter, "done" | "reveal">, lastId: number): number {

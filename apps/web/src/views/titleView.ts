@@ -1,6 +1,6 @@
 import type { GameState } from "@terminal-void/engine";
-import type { Locale } from "../lang";
-import { SCREENS } from "../lib/screens";
+import type { Locale } from "@/lang";
+import { SCREENS } from "@/lib/screens";
 import type { ScreenView } from "./types";
 import { heroDetail } from "./utils";
 

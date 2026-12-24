@@ -1,7 +1,7 @@
-import { Link } from "../../../components";
-import { WORDS } from "../../../lang";
-import { addressOf, droppersOf, dropsOf, inGame, percentOf, thingAt } from "../../../lib";
-import type { FormProps } from "../types";
+import { Link } from "@/components";
+import { WORDS } from "@/lang";
+import { addressOf, droppersOf, dropsOf, inGame, percentOf, thingAt } from "@/lib";
+import type { FormProps } from "@/views/ThingsView/types";
 import { ItemPrice } from "./ItemPrice";
 import { PotionForm } from "./PotionForm";
 import { WeaponForm } from "./WeaponForm";

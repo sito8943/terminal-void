@@ -1,7 +1,7 @@
 // The engine bound to the game this app plays (lib/game). Everything that needs the game's rules comes from here.
 
 import { createEngine, lookup, type TableName, type Tables } from "@terminal-void/engine";
-import { GAME } from "../game";
+import { GAME } from "@/lib/game";
 
 export const {
   ambushMax, areaOf, attackBonus, attacksPerAction, bossIn, bossNear, canUseItem, checkChance, classSkills, classSpells,

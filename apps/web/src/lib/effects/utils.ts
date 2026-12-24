@@ -1,6 +1,6 @@
 import { entryOf, type Message, type Name, type Ref } from "@terminal-void/engine";
-import type { HistoryEntry } from "../session";
-import { LOOK } from "../game";
+import type { HistoryEntry } from "@/lib/session";
+import { LOOK } from "@/lib/game";
 import { ARRIVAL_KEYS, MAX_SOUNDS, MINOR_SOUNDS } from "./constants";
 import type { Element, GameEffect, SoundKey } from "./types";
 

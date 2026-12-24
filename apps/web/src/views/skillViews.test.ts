@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { FULL_BUDGET, NO_EFFECTS, type BattlePhase } from "@terminal-void/engine";
-import { createCharacter, createEnemy, createGame } from "../lib/engine";
-import { LOCALES } from "../lang";
-import { SCREENS } from "../lib/screens";
-import { DEFAULT_SETTINGS } from "../lib/settings";
+import { createCharacter, createEnemy, createGame } from "@/lib/engine";
+import { LOCALES } from "@/lang";
+import { SCREENS } from "@/lib/screens";
+import { DEFAULT_SETTINGS } from "@/lib/settings";
 import { battleView } from "./battleView";
 import { buildView } from "./buildView";
 import { characterView } from "./characterView";

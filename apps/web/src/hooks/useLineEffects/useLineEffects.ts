@@ -1,7 +1,7 @@
 import { useEffect, useRef, type RefObject } from "react";
-import { playScenes, readEffects, SOUND_GAP_MS, soundsToPlay, type Element } from "../../lib/effects";
-import { useSettings, useSound, type HistoryLine } from "../../providers";
-import { prefersReducedMotion } from "../../lib/utils";
+import { playScenes, readEffects, SOUND_GAP_MS, soundsToPlay, type Element } from "@/lib/effects";
+import { useSettings, useSound, type HistoryLine } from "@/providers";
+import { prefersReducedMotion } from "@/lib/utils";
 
 /** Sounds and moves the screen for each history line once it is typed (`typedId`: the last one that is). */
 export function useLineEffects(

@@ -1,8 +1,8 @@
 import type { GameState } from "@terminal-void/engine";
-import type { Locale } from "../lang";
-import { SCREENS, type Screen } from "../lib/screens";
-import type { Hero } from "../lib/session/types";
-import { DEFAULT_SETTINGS, type DiceVisibility, type Preferences } from "../lib/settings";
+import type { Locale } from "@/lang";
+import { SCREENS, type Screen } from "@/lib/screens";
+import type { Hero } from "@/lib/session/types";
+import { DEFAULT_SETTINGS, type DiceVisibility, type Preferences } from "@/lib/settings";
 import { BATTLE_ROOT } from "./constants";
 import { autoSaveView } from "./autoSaveView";
 import { battleView } from "./battleView";

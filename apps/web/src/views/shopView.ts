@@ -1,7 +1,7 @@
 import type { Character } from "@terminal-void/engine";
-import { resolveName, type Locale } from "../lang";
-import { sellPrice, shopOffers } from "../lib/engine";
-import { SCREENS } from "../lib/screens";
+import { resolveName, type Locale } from "@/lang";
+import { sellPrice, shopOffers } from "@/lib/engine";
+import { SCREENS } from "@/lib/screens";
 import type { Option, ScreenView } from "./types";
 import { backOption, buyAction, itemPicture, offerText, weaponStats } from "./utils";
 

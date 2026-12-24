@@ -1,8 +1,8 @@
 import { Button, useToast } from "@sito/ui";
 import { useState } from "react";
-import { useStudio } from "../hooks";
-import { WORDS } from "../lang";
-import { startGame } from "../lib";
+import { useStudio } from "@/hooks";
+import { WORDS } from "@/lang";
+import { startGame } from "@/lib";
 
 /** What was saved last, undo, and the game itself. */
 export function TopBar() {

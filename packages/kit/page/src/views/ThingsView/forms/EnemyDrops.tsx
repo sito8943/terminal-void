@@ -1,7 +1,7 @@
-import { FieldGroup, NumberField, RemovableList, SelectField } from "../../../components";
-import { WORDS } from "../../../lang";
-import { dropsOf, idsOf, setDrops, shareOf, percentOf, type DropData } from "../../../lib";
-import type { FormProps } from "../types";
+import { FieldGroup, NumberField, RemovableList, SelectField } from "@/components";
+import { WORDS } from "@/lang";
+import { dropsOf, idsOf, setDrops, shareOf, percentOf, type DropData } from "@/lib";
+import type { FormProps } from "@/views/ThingsView/types";
 
 const FIRST_CHANCE = 0.1;
 

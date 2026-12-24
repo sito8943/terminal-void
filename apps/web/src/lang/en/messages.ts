@@ -1,6 +1,6 @@
-import { lead, mark, plus, rolled } from "../format";
+import { lead, mark, plus, rolled } from "@/lang/format";
 import { dice } from "./dice";
-import type { GenericMessageTexts } from "../types";
+import type { GenericMessageTexts } from "@/lang/types";
 
 export const messages: GenericMessageTexts = {
   "game.welcome": ({ hero, class: cls }) => `Welcome, ${hero} the ${cls}...`,

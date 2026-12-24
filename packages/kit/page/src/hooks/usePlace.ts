@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { onMoved, placeIn, type OpenPlace } from "../lib/routes";
+import { onMoved, placeIn, type OpenPlace } from "@/lib/routes";
 
 const pathNow = (): string => window.location.pathname;
 

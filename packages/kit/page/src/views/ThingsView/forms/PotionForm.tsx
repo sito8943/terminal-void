@@ -1,8 +1,8 @@
 import { Button } from "@sito/ui";
-import { DiceField, FieldGroup, NumberField } from "../../../components";
-import { WORDS } from "../../../lang";
-import { inGame, setEffect, setInGame, thingAt } from "../../../lib";
-import type { FormProps } from "../types";
+import { DiceField, FieldGroup, NumberField } from "@/components";
+import { WORDS } from "@/lang";
+import { inGame, setEffect, setInGame, thingAt } from "@/lib";
+import type { FormProps } from "@/views/ThingsView/types";
 
 export function PotionForm({ id, project, actions }: FormProps) {
   const { data, texts } = project.editing;

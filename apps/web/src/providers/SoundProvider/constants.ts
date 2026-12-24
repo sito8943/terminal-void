@@ -1,5 +1,5 @@
 import type { AudioChannelDefinition } from "sito-sound-provider";
-import { STORAGE_KEYS } from "../../lib/game";
+import { STORAGE_KEYS } from "@/lib/game";
 
 export const STORAGE_PREFIX = STORAGE_KEYS.sound;
 

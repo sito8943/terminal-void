@@ -1,4 +1,4 @@
-import type { HelpTexts } from "../types";
+import type { HelpTexts } from "@/lang/types";
 
 /** "How to play", for someone who has never played a role-playing game. Numbers come from the game's rules. */
 export const help: HelpTexts = {

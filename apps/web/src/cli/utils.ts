@@ -1,7 +1,7 @@
-import type { Locale } from "../lang";
-import { guessVisited } from "../lib/engine";
-import { LOOK } from "../lib/game";
-import { drawWay, foeLine, type ScreenView } from "../views";
+import type { Locale } from "@/lang";
+import { guessVisited } from "@/lib/engine";
+import { LOOK } from "@/lib/game";
+import { drawWay, foeLine, type ScreenView } from "@/views";
 import { EXIT_COMMANDS, UNMARKED_GAME } from "./constants";
 import type { PlayState } from "./types";
 
