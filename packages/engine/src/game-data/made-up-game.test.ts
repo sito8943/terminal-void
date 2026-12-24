@@ -12,13 +12,11 @@ import type { GameData } from "./types";
 const check = { expert: "knight", target: 10 };
 
 const TINY: GameData = {
-  weapons: { club: { id: "club", damage: dice(0, 0, 20) } },
   classes: {
     knight: { id: "knight", hitDie: 12, initiative: 20, armor: [[1, 18]] },
     witch: { id: "witch", hitDie: 6, initiative: 1, armor: [[1, 12]], caster: true },
   },
   starterWeapons: { knight: "club", witch: "club" },
-  legendaryWeapons: {},
   spells: {
     spark: { id: "spark", class: "witch", level: 1, target: "enemy", cost: 0, roll: "attack", power: dice(1, 8) },
     lullaby: { id: "lullaby", class: "witch", level: 1, target: "enemy", cost: 1, roll: "wis", status: "asleep" },
@@ -31,6 +29,7 @@ const TINY: GameData = {
     brace: { id: "brace", class: "knight", level: 1, target: "self", cost: "reaction", effects: [{ do: "softenHit", takes: 0.25 }] },
   },
   items: {
+    club: { id: "club", type: "weapon", damage: dice(0, 0, 20) },
     tonic: { id: "tonic", type: "potion", effect: { hp: flat(5) } },
     ether: { id: "ether", type: "potion", effect: { mp: flat(3) } },
     elixir: { id: "elixir", type: "potion", effect: { hp: flat(5), mp: flat(3) } },
@@ -43,8 +42,7 @@ const TINY: GameData = {
   },
   titles: {},
   shopItems: { tonic: 3 },
-  shopWeapons: {},
-  starterWeaponValues: {},
+  sellValues: {},
   areas: { cellar: { levels: [1, 3], groups: [{ enemies: ["rat"] }] } },
   scenarios: { damp: { area: "cellar" } },
   rooms: { gate: { scenario: "damp", exits: ["hall"] }, hall: { scenario: "damp", exits: ["gate"], feature: "well" } },
@@ -166,7 +164,7 @@ describe("a made-up game's own building blocks", () => {
   });
 
   it("potions of MP, or of HP and MP, usable while something they restore isn't full", () => {
-    const witch = hero("witch", { mp: 1, inventory: [engine.createItem("ether"), engine.createItem("elixir")] });
+    const witch = hero("witch", { mp: 1, inventory: [engine.createPotion("ether"), engine.createPotion("elixir")] });
     const drunk = engine.step(at(witch), { type: "useItem", index: 0 }, seq(0));
     expect(drunk.messages[0]).toMatchObject({ key: "inventory.used.mp", params: { mp: 3 } });
     expect(drunk.state.character).toMatchObject({ mp: 4, inventory: [{ id: "elixir" }] });
@@ -176,7 +174,7 @@ describe("a made-up game's own building blocks", () => {
     expect(both.messages[0]).toMatchObject({ key: "inventory.used.both", params: { hp: 5, mp: 3 } });
     const fighting = engine.step(facing(witch, "tank"), { type: "usePotion", id: "ether" }, seq(0));
     expect(keysOf(fighting)).toEqual(["battle.potion.mp"]);
-    const full = engine.step(facing(hero("knight", { inventory: [engine.createItem("ether")] }), "tank"), { type: "usePotion" }, never);
+    const full = engine.step(facing(hero("knight", { inventory: [engine.createPotion("ether")] }), "tank"), { type: "usePotion" }, never);
     expect(keysOf(full)).toEqual(["inventory.mpFull"]);
   });
 
@@ -203,7 +201,7 @@ describe("a made-up game's own building blocks", () => {
 });
 
 /** Public functions that need no content, or take the game in another way. */
-const PLAIN = [
+const PLAIN = ["canReceive", "receive", 
   "addDefeated", "appendLog", "armorClass", "bindGame", "breakCamp", "createEngine", "createRng", "critDice", "d20", "dice",
   "diceAverage", "entryOf", "flat", "formatDice", "halfLevel", "lookup", "makeCamp", "nameOf", "pick", "randInt", "rollDice",
   "rollDie", "serialize", "takeDamage", "useUp", "validateName",

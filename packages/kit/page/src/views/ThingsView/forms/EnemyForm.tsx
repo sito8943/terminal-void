@@ -4,6 +4,7 @@ import { thingAt } from "../../../lib";
 import { NumberIn, SwitchIn } from "../fields";
 import type { FormProps } from "../types";
 import { EnemyCalls } from "./EnemyCalls";
+import { EnemyDrops } from "./EnemyDrops";
 import { EnemyPlaces } from "./EnemyPlaces";
 
 export function EnemyForm(props: FormProps) {
@@ -38,6 +39,7 @@ export function EnemyForm(props: FormProps) {
           <NumberIn {...props} path={["goldReward"]} label={words.gold} min={0} />
         </div>
       </FieldGroup>
+      <EnemyDrops {...props} />
       <EnemyPlaces {...props} />
       <FieldGroup label={words.special}>
         <SwitchIn {...props} path={["boss"]} label={words.boss} hint={words.bossHint} />

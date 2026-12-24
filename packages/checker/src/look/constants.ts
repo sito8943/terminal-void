@@ -21,7 +21,6 @@ export const LOOK_RULES: readonly Rule<Subject>[] = [
 /** By table of the game's data: what each of its ids needs in `content`. */
 export const CONTENT: Readonly<Record<string, Field | Record<string, Field>>> = {
   enemies: "text",
-  weapons: "text",
   classes: "text",
   races: "text",
   genders: "text",
@@ -34,6 +33,9 @@ export const CONTENT: Readonly<Record<string, Field | Record<string, Field>>> = 
   rooms: { name: "text", description: "text" },
   features: { name: "text", here: "text", option: "text", detail: "line", success: "text", fail: "line" },
 };
+
+/** Weapons need no description: the app shows their numbers. */
+export const WEAPON_WORDS: Record<string, Field> = { name: "text" };
 
 /** The names a language can say another way for each gender. */
 export const BY_GENDER = ["classes", "races", "titles"];

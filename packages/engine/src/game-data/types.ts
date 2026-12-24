@@ -1,7 +1,7 @@
 // What a game is: plain data the engine receives. The rules live in the engine; the content lives in the game's package.
 
 import type { RulesCheck } from "../checks/types";
-import type { ClassStats, Dice, EnemyStats, GenderData, Item, RaceStats, Skill, Spell, Weapon } from "../types";
+import type { ClassStats, Dice, EnemyStats, GenderData, Item, RaceStats, Skill, Spell } from "../types";
 
 export type EventKind = "surprise" | "battle" | "nothing" | "treasure";
 
@@ -65,12 +65,6 @@ export interface FeatureData {
   rewards: readonly FeatureReward[];
 }
 
-/** A weapon on sale, and the class that is trained with it. */
-export interface ShopWeaponData {
-  price: number;
-  class: string;
-}
-
 /** Every tunable number and table of the rules. */
 export interface GameRules {
   /** Constitution bonus of every hero, added to each level's HP. */
@@ -118,23 +112,20 @@ export interface GameRules {
 
 /** The content tables by name, each keyed by id. What each row is. */
 export interface Tables {
-  weapons: Weapon;
   classes: ClassStats;
   /** By class: the weapon new heroes hold. */
   starterWeapons: string;
-  /** By class: what it wins from a boss. A class may have none. */
-  legendaryWeapons: string;
   spells: Spell;
   skills: Skill;
+  /** Potions and weapons. */
   items: Item;
   enemies: EnemyStats;
   /** Titles on the character sheet, each for defeating one enemy. */
   titles: string;
   /** By item: its price. */
   shopItems: number;
-  shopWeapons: ShopWeaponData;
-  /** By weapon: what the shop pays for starter weapons it never offers. */
-  starterWeaponValues: number;
+  /** By weapon: what it is worth to the shop, for the ones it never offers. */
+  sellValues: number;
   areas: AreaData;
   scenarios: ScenarioData;
   rooms: RoomData;
@@ -161,7 +152,7 @@ export interface GameData extends ContentTables {
   readonly defaultGender?: string;
   /** Where new heroes start, and where defeated heroes wake up until they make camp somewhere. */
   readonly startRoom: string;
-  /** The item new heroes carry. */
+  /** The potion new heroes carry. */
   readonly potionItem: string;
   readonly starterPotions: number;
   readonly rules: GameRules;

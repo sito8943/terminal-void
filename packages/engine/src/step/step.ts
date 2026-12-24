@@ -80,7 +80,7 @@ export function step(game: GameData, state: GameState, action: Action, rng: Rng)
     case "useItem":
       return useItem(game, state, c, action.index, rng);
     case "buy":
-      return buy(game, state, c, action.kind, action.key);
+      return buy(game, state, c, action.key);
     case "sell":
       return sell(game, state, c, action.id);
     case "equip":

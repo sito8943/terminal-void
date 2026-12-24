@@ -37,10 +37,10 @@ export type SummonsText = (p: Resolved<MessageParams["boss.raises"]>) => string;
 /** Ids are plain text here. A game narrows them with its own, so a missing text doesn't compile. */
 export interface ContentTexts {
   enemies: Record<string, string>;
-  weapons: Record<string, string>;
   spells: Record<string, { name: string; description: (dice: string) => string }>;
   skills: Record<string, { name: string; description: string }>;
-  items: Record<string, { name: string; description: string }>;
+  /** Potions say what they do; the numbers of a weapon are shown by themselves. */
+  items: Record<string, { name: string; description?: string }>;
   classes: Record<string, string>;
   /** Only in games with races. */
   races?: Record<string, string>;

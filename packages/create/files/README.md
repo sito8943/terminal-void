@@ -8,7 +8,7 @@ pnpm install
 pnpm check                                   # what is wrong in the data and the look
 pnpm dev                                     # in the browser, updated as you edit
 pnpm play --new --seed 1 new human female mage Ada  # in the terminal (race, gender, class, name)
-pnpm studio                                  # a local page to draw the map and change the enemies, weapons, items, classes, texts and menus
+pnpm studio                                  # a local page to draw the map and change the enemies, items, classes, texts and menus
 pnpm build                                   # the web app, in dist/: put it on any static host
 ```
 
@@ -16,7 +16,7 @@ pnpm build                                   # the web app, in dist/: put it on 
 
 | Where | What it has |
 |---|---|
-| `data/` | What exists, one file per table: classes, weapons, spells, skills, items, enemies, areas, rooms… |
+| `data/` | What exists, one file per table: classes, spells, skills, items (weapons and potions), enemies, areas, rooms… |
 | `data/game.json` | The start room, the starter weapons, the shop, the titles |
 | `data/rules.json` | The numbers of the rules |
 | `texts/` | One file per language. For only one, delete the other |

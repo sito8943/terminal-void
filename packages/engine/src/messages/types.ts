@@ -2,7 +2,7 @@ import type { CheckRoll } from "../checks/types";
 import type { Tone } from "../types";
 
 /** Content that the UI translates by id. */
-export type RefKind = "enemy" | "weapon" | "spell" | "skill" | "item" | "class" | "race" | "gender" | "area" | "scenario" | "room" | "feature";
+export type RefKind = "enemy" | "spell" | "skill" | "item" | "class" | "race" | "gender" | "area" | "scenario" | "room" | "feature";
 
 export interface Ref {
   ref: RefKind;
@@ -172,6 +172,8 @@ export interface MessageParams {
   "battle.potion.mp": { hero: string; item: Name } & ManaRestored;
   /** A potion of both: `dice`/`diceRoll` are the HP's. */
   "battle.potion.both": { hero: string; item: Name; hp: number } & DiceRoll & ManaRestored;
+  /** What a fallen enemy leaves. */
+  "battle.drop": { enemy: Name; item: Name };
   "battle.noPotions": None;
   /** Spells that need no roll. One message per hit. */
   "battle.spell.hit": { attacker: Name; target: Name; spell: Name; damage: number } & DiceRoll;

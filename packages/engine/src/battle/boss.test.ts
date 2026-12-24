@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { diceAverage } from "../dice";
-import { CLASS_KEYS, type ClassKey, LEGENDARY_WEAPONS, bossNear, createWeapon, d, heroOf, inBattle, keysOf, never, sellPrice, seq, shopOffers, step, titlesOf, withHero } from "../test/helpers";
+import { type ClassKey, bossNear, createWeapon, d, heroOf, inBattle, keysOf, never, sellPrice, seq, shopOffers, step, titlesOf, withHero } from "../test/helpers";
 import type { BattlePhase, Character, GameState } from "../types";
 import { FULL_BUDGET, NO_EFFECTS } from ".";
 
@@ -66,17 +66,17 @@ describe("boss fight", () => {
 describe("boss reward", () => {
   const win = (cls: ClassKey, over: Partial<Character> = {}) => step(facing(cls, 1, over, true), ATTACK, seq(d(12)));
 
-  it.each(CLASS_KEYS)("%s: a legendary weapon in the bag, better than any in the shop, and not for sale", (cls) => {
+  it.each([["warrior", "vorpal_sword"], ["hunter", "oathbow"], ["rogue", "venom_dagger"], ["mage", "magi_staff"]] as const)("%s: only the %s in the bag, better than any in the shop, and not for sale", (cls, id) => {
     const c = win(cls).state.character!;
-    const prize = c.spareWeapons.at(-1)!;
-    expect(prize).toMatchObject({ id: LEGENDARY_WEAPONS[cls], legendary: true });
-    for (const o of shopOffers(heroOf(cls, 8))) {
-      if (o.kind !== "weapon" || (cls === "mage" && !o.weapon.spellBonus)) continue;
-      expect(diceAverage(prize.damage) + prize.bonus!, o.key).toBeGreaterThan(diceAverage(o.weapon.damage) + (o.weapon.bonus ?? 0));
-      expect(prize.spellBonus ?? 0, o.key).toBeGreaterThanOrEqual(o.weapon.spellBonus ?? 0);
+    expect(c.spareWeapons).toEqual([createWeapon(id)]);
+    const prize = c.spareWeapons[0]!;
+    for (const { item } of shopOffers(heroOf(cls, 8))) {
+      if (item.type !== "weapon" || (cls === "mage" && !item.spellBonus)) continue;
+      expect(diceAverage(prize.damage) + prize.bonus!, item.id).toBeGreaterThan(diceAverage(item.damage) + (item.bonus ?? 0));
+      expect(prize.spellBonus ?? 0, item.id).toBeGreaterThanOrEqual(item.spellBonus ?? 0);
     }
     expect(sellPrice(prize)).toBeNull();
-    expect(shopOffers(c).every((o) => o.kind === "item")).toBe(true);
+    expect(shopOffers(c).every(({ item }) => item.type === "potion")).toBe(true);
   });
 
   it("the ending, the title, and the game goes on", () => {

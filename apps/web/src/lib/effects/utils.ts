@@ -59,6 +59,7 @@ export function effectOf(message: Message, cast: Element = "force"): GameEffect 
     case "explore.treasure.found":
     case "feature.gold":
     case "feature.item":
+    case "battle.drop":
     case "boss.loot":
       return glow("treasure", "warn");
     case "feature.hurt":

@@ -13,8 +13,8 @@ Ids are up to you: lowercase letters, numbers and `_`. Dice are written like in 
 
 | Where | What goes there |
 |---|---|
-| `data/` | What exists, one file per table (`weapons.json`, `enemies.json`, `rooms.json`…), and the numbers of the rules (`rules.json`) |
-| `data/game.json` | The start room, the potion of new heroes, the starter and legendary weapons, the shop, the titles |
+| `data/` | What exists, one file per table (`items.json`, `enemies.json`, `rooms.json`…), and the numbers of the rules (`rules.json`) |
+| `data/game.json` | The start room, the potion of new heroes, the starter weapons, the prices of the shop, the titles |
 | `texts/` | One file per language: the names and descriptions of what is in `data/`, the story, and the app's words for this world |
 | `look.json` | Name, colors, icons, credits, and how the menus look |
 | `pictures/` | `areas/`, `enemies/` and `races/`: a picture is found by its name, the id of what it shows |
@@ -61,11 +61,36 @@ Plain fields: `roll` (`attack`, `none`, or the save `dex`/`con`/`wis`), `power`,
 
 ## Items
 
-A potion restores HP, MP or both. It can be drunk while something it restores isn't full.
+Everything a hero can find, buy or start with is in `data/items.json`. `type` says what it is, and what else it has.
+
+A `potion` restores HP, MP or both. It can be drunk while something it restores isn't full.
 
 ```json
 "elixir": { "type": "potion", "effect": { "hp": "2d4+2", "mp": "1d8" } },
+"war_hammer": { "type": "weapon", "class": "warrior", "damage": "1d10", "bonus": 1 },
 ```
+
+| Field of a `weapon` | What it does |
+|---|---|
+| `damage` | Rolled on every hit |
+| `class` | Only this class finds it or can buy it. Without it, every class |
+| `bonus` | Added to attack and damage rolls |
+| `crit` | The lowest d20 that is a critical hit |
+| `spellBonus` | Added to spell attacks and to the save against the hero's spells |
+
+In `data/game.json`, `shopItems` has the price of each item on sale, and `sellValues` what a weapon that is never on sale is worth.
+A weapon in neither can't be sold. The shop never offers a weapon worse than one the hero has. In the texts, a weapon only needs its `name`.
+
+## What enemies leave
+
+`drops`: when the enemy falls, each one is tried on its own. `chance` goes from 0 to 1 (always).
+
+```json
+"goblin": { …, "drops": [{ "item": "potion", "chance": 0.25 }, { "item": "axe", "chance": 0.05 }] },
+```
+
+A weapon of another class, or one the hero already has, never drops: a boss can have one for each class, all with `"chance": 1`.
+The weapon of a boss is told with `boss.loot` of the story; the rest, with the app's own words.
 
 ## Room features
 
@@ -99,7 +124,7 @@ The game's texts need the words of every feature (`content.features`): `check-ga
 "wight": { …, "boss": true, "summons": { "below": 0.5, "enemies": ["skeleton", "skeleton"] } },
 ```
 
-`boss: true` is apart: beating it ends the story and gives the class's legendary weapon.
+`boss: true` is apart: beating it ends the story.
 
 ## Races
 

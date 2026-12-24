@@ -1,30 +1,23 @@
 import { SelectField } from "../../../components";
-import { inGame, setInGame } from "../../../lib";
+import { WORDS } from "../../../lang";
+import { inGame, itemsOf, setInGame, thingAt } from "../../../lib";
 import type { FormProps } from "../types";
 import { optionsOf } from "../utils";
 
-interface ClassWeaponProps extends FormProps {
-  table: "starterWeapons" | "legendaryWeapons";
-  label: string;
-  /** The weapons to choose from. */
-  weapons: readonly string[];
-  /** What to say for no weapon. */
-  none: string;
-  /** Once it has one, it can only be changed for another. */
-  isRequired?: boolean;
-}
-
-export function ClassWeapon({ id, project, actions, table, label, weapons, none, isRequired = false }: ClassWeaponProps) {
+/** The weapon new heroes of a class hold: one that the class can use. Once it has one, it can only be changed for another. */
+export function ClassWeapon({ id, project, actions }: FormProps) {
   const { data } = project.editing;
-  const own = inGame(data, table, id);
+  const words = WORDS.things.class;
+  const own = inGame(data, "starterWeapons", id);
   const value = typeof own === "string" ? own : "";
+  const weapons = itemsOf(data, "weapon").filter((weapon) => [undefined, id].includes(thingAt(data, "items", weapon).class));
   return (
     <SelectField
-      label={label}
-      data-key={table}
+      label={words.starter}
+      data-key="starterWeapons"
       value={value}
-      options={[...(isRequired && value ? [] : [{ value: "", label: none }]), ...optionsOf(weapons, own, (weapon) => actions.nameOf(weapon, "weapons"))]}
-      onChange={(weapon) => void actions.run(id, setInGame(data, [table, id], weapon || null), label)}
+      options={[...(value ? [] : [{ value: "", label: words.choose }]), ...optionsOf(weapons, own, (weapon) => actions.nameOf(weapon, "items"))]}
+      onChange={(weapon) => weapon && void actions.run(id, setInGame(data, ["starterWeapons", id], weapon), words.starter)}
     />
   );
 }

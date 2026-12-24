@@ -1,4 +1,20 @@
 {
   "potion": { "type": "potion", "effect": { "hp": "2d4+2" } },
-  "greater_potion": { "type": "potion", "effect": { "hp": "4d4+4" } }
+  "greater_potion": { "type": "potion", "effect": { "hp": "4d4+4" } },
+  "sword": { "type": "weapon", "class": "warrior", "damage": "1d8" },
+  "axe": { "type": "weapon", "class": "warrior", "damage": "1d10" },
+  "war_hammer": { "type": "weapon", "class": "warrior", "damage": "1d10", "bonus": 1 },
+  "bow": { "type": "weapon", "class": "hunter", "damage": "1d6" },
+  "longbow": { "type": "weapon", "class": "hunter", "damage": "1d8" },
+  "crossbow": { "type": "weapon", "class": "hunter", "damage": "1d10", "bonus": 1 },
+  "dagger": { "type": "weapon", "class": "rogue", "damage": "1d4" },
+  "twin_daggers": { "type": "weapon", "class": "rogue", "damage": "2d4" },
+  "shadow_blade": { "type": "weapon", "class": "rogue", "damage": "2d4", "bonus": 1 },
+  "staff": { "type": "weapon", "class": "mage", "damage": "1d6" },
+  "ember_staff": { "type": "weapon", "class": "mage", "damage": "1d6", "spellBonus": 1 },
+  "void_staff": { "type": "weapon", "class": "mage", "damage": "1d6", "bonus": 1, "spellBonus": 2 },
+  "vorpal_sword": { "type": "weapon", "class": "warrior", "damage": "1d10", "bonus": 3, "crit": 18 },
+  "oathbow": { "type": "weapon", "class": "hunter", "damage": "1d12", "bonus": 3, "crit": 19 },
+  "venom_dagger": { "type": "weapon", "class": "rogue", "damage": "3d6", "bonus": 2 },
+  "magi_staff": { "type": "weapon", "class": "mage", "damage": "1d6", "bonus": 2, "spellBonus": 3 }
 }

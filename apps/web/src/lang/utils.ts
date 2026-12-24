@@ -20,8 +20,6 @@ export function resolveName(t: Locale, name: Name): string {
       return name.number === undefined
         ? lookup(t.content.enemies, name.id)
         : `${lookup(t.content.enemies, name.id)} ${name.number}`;
-    case "weapon":
-      return lookup(t.content.weapons, name.id);
     case "skill":
       return t.content.skills[name.id]?.name ?? name.id;
     case "spell":

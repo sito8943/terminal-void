@@ -13,24 +13,6 @@
       "troll": "Trol",
       "wight": "Tumulario"
     },
-    "weapons": {
-      "dagger": "Daga",
-      "sword": "Espada",
-      "bow": "Arco",
-      "staff": "Bastón",
-      "axe": "Hacha",
-      "war_hammer": "Martillo de guerra",
-      "longbow": "Arco largo",
-      "crossbow": "Ballesta",
-      "twin_daggers": "Dagas gemelas",
-      "shadow_blade": "Hoja sombría",
-      "ember_staff": "Bastón de ascuas",
-      "void_staff": "Bastón del vacío",
-      "vorpal_sword": "Espada vorpal",
-      "oathbow": "Arco del juramento",
-      "venom_dagger": "Daga venenosa",
-      "magi_staff": "Bastón de los magos"
-    },
     "spells": {
       "firebolt": { "name": "Descarga de fuego", "description": "ataque: {dice} de daño. Fuego: impide regenerarse un turno" },
       "magic_missile": { "name": "Proyectil mágico", "description": "3 dardos de {dice} de daño; nunca fallan" },
@@ -66,7 +48,23 @@
     },
     "items": {
       "potion": { "name": "Poción", "description": "Restaura 2d4+2 PV." },
-      "greater_potion": { "name": "Poción mayor", "description": "Restaura 4d4+4 PV." }
+      "greater_potion": { "name": "Poción mayor", "description": "Restaura 4d4+4 PV." },
+      "dagger": { "name": "Daga" },
+      "sword": { "name": "Espada" },
+      "bow": { "name": "Arco" },
+      "staff": { "name": "Bastón" },
+      "axe": { "name": "Hacha" },
+      "war_hammer": { "name": "Martillo de guerra" },
+      "longbow": { "name": "Arco largo" },
+      "crossbow": { "name": "Ballesta" },
+      "twin_daggers": { "name": "Dagas gemelas" },
+      "shadow_blade": { "name": "Hoja sombría" },
+      "ember_staff": { "name": "Bastón de ascuas" },
+      "void_staff": { "name": "Bastón del vacío" },
+      "vorpal_sword": { "name": "Espada vorpal" },
+      "oathbow": { "name": "Arco del juramento" },
+      "venom_dagger": { "name": "Daga venenosa" },
+      "magi_staff": { "name": "Bastón de los magos" }
     },
     "areas": { "boot_sector": "Sector de Arranque", "deep_net": "Red Profunda", "kernel_abyss": "Abismo del Kernel" },
     "scenarios": {

@@ -7,16 +7,6 @@
       "kelp_strangler": "Kelp Strangler",
       "sexton": "Sunken Sexton"
     },
-    "weapons": {
-      "gaff_harpoon": "Gaff Harpoon",
-      "barbed_harpoon": "Barbed Harpoon",
-      "whaling_iron": "Whaling Iron",
-      "tin_lantern": "Tin Lantern",
-      "brass_lantern": "Brass Lantern",
-      "storm_lantern": "Storm Lantern",
-      "leviathan_tooth": "Leviathan Tooth",
-      "first_flame": "First Flame"
-    },
     "spells": {
       "wick_flame": { "name": "Wick Flame", "description": "attack: {dice} damage. Fire: stops regeneration for a turn" },
       "lantern_ward": { "name": "Lantern Ward", "description": "reaction: +4 armor until your next turn, by itself when it stops a hit" },
@@ -30,7 +20,15 @@
     },
     "items": {
       "salt_tonic": { "name": "Salt Tonic", "description": "Restores 1d8+4 HP." },
-      "ember_rum": { "name": "Ember Rum", "description": "Restores 1d6+2 HP and 1d6+3 MP." }
+      "ember_rum": { "name": "Ember Rum", "description": "Restores 1d6+2 HP and 1d6+3 MP." },
+      "gaff_harpoon": { "name": "Gaff Harpoon" },
+      "barbed_harpoon": { "name": "Barbed Harpoon" },
+      "whaling_iron": { "name": "Whaling Iron" },
+      "tin_lantern": { "name": "Tin Lantern" },
+      "brass_lantern": { "name": "Brass Lantern" },
+      "storm_lantern": { "name": "Storm Lantern" },
+      "leviathan_tooth": { "name": "Leviathan Tooth" },
+      "first_flame": { "name": "First Flame" }
     },
     "titles": { "bell_silencer": "Silencer of the Bell" },
     "classes": { "diver": "Diver", "lampkeeper": "Lampkeeper" },

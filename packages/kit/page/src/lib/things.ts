@@ -1,13 +1,12 @@
 import { changesSomething, dataEdit, GAME, idsOf, listOf, tableOf, textsOf, valueAt } from "./data";
 import { textsFile, withoutWords } from "./texts";
-import type { ClassData, Edit, EnemyData, GameTables, ItemData, TextRow, ThingTable, WeaponData } from "./types";
+import type { ClassData, DropData, Edit, EnemyData, GameTables, ItemData, ItemType, TextRow, ThingTable } from "./types";
 
 /** What the studio has a form for, besides rooms. */
-export const THING_TABLES: readonly ThingTable[] = ["enemies", "weapons", "items", "classes"];
+export const THING_TABLES: readonly ThingTable[] = ["enemies", "items", "classes"];
 
 interface Rows {
   enemies: EnemyData;
-  weapons: WeaponData;
   items: ItemData;
   classes: ClassData;
 }
@@ -47,15 +46,20 @@ export function setSummons(data: GameTables, texts: readonly TextRow[], langs: r
   return [dataEdit(data, "enemies", [id, "summons"], isOver ? null : summons), ...(isOver ? withoutWords(texts, langs, ["content", "summons", id]) : [])];
 }
 
-// The shop
+// Items
 
-const FIRST_PRICE = 50;
+/** 0.125 ↔ 12.5, without the noise of decimals. */
+export const percentOf = (share: number): number => Number((share * 100).toFixed(4));
+export const shareOf = (percent: number): number => Number((percent / 100).toFixed(6));
 
-/** `null`: the shop doesn't have it. */
-export function sellTo(data: GameTables, weapon: string, buyer: string | null): Edit[] {
-  const price = inGame(data, "shopWeapons", weapon, "price") ?? inGame(data, "starterWeaponValues", weapon) ?? FIRST_PRICE;
-  return [gameEdit(data, ["shopWeapons", weapon], buyer === null ? null : { price, class: buyer })];
-}
+export const ITEM_TYPES: readonly ItemType[] = ["weapon", "potion"];
+export const itemsOf = (data: GameTables, type: ItemType): string[] => idsOf(data.items).filter((id) => thingAt(data, "items", id).type === type);
+
+export const dropsOf = (data: GameTables, enemy: string): readonly DropData[] => listOf(thingAt(data, "enemies", enemy).drops).map((drop) => tableOf(drop) as unknown as DropData);
+/** The enemies that may leave this item. */
+export const droppersOf = (data: GameTables, item: string): string[] => idsOf(data.enemies).filter((id) => dropsOf(data, id).some((drop) => drop.item === item));
+export const setDrops = (data: GameTables, enemy: string, drops: readonly DropData[]): Edit[] => [dataEdit(data, "enemies", [enemy, "drops"], drops.length > 0 ? drops : null)];
+
 export const setInGame = (data: GameTables, path: readonly string[], value: unknown): Edit[] => [gameEdit(data, path, value)];
 
 /** The dice of a potion. A description that says them changes with them. */
@@ -73,12 +77,12 @@ export function setEffect(data: GameTables, texts: readonly TextRow[], id: strin
 // New ones
 
 /** For the first one of its table: the others start like one that is there. */
-const PLAIN: { readonly [T in ThingTable]: Rows[T] } = {
+const PLAIN = {
   enemies: { hp: 8, ac: 12, initiative: 0, attack: { bonus: 3, damage: "1d6", count: 1 }, saves: { dex: 0, con: 0, wis: 0 }, xpReward: 25, goldReward: 3 },
-  weapons: { damage: "1d6" },
-  items: { type: "potion", effect: { hp: "2d4+2" } },
+  weapon: { type: "weapon", damage: "1d6" },
+  potion: { type: "potion", effect: { hp: "2d4+2" } },
   classes: { hitDie: 8, initiative: 1, armor: [[1, 14]] },
-};
+} satisfies Record<Exclude<ThingTable, "items"> | ItemType, object>;
 
 export interface NewThing {
   table: ThingTable;
@@ -87,14 +91,16 @@ export interface NewThing {
   names: Readonly<Record<string, string>>;
   /** It starts with the numbers of this one. */
   like: string | undefined;
+  /** What an item is. */
+  type?: ItemType | undefined;
 }
 
 /** The ids a new one can't have: an old id still leads saved games to the one that replaced it. */
 export const takenIds = (data: GameTables, table: ThingTable): string[] => [...idsOf(data[table]), ...(table === "enemies" ? idsOf(inGame(data, "renamedEnemies")) : [])];
 
-export function addThing(data: GameTables, texts: readonly TextRow[], { table, id, names, like }: NewThing): Edit[] {
+export function addThing(data: GameTables, texts: readonly TextRow[], { table, id, names, like, type = "weapon" }: NewThing): Edit[] {
   // One of each is special; a copy isn't.
-  const { boss: _, summons: __, legendary: ___, ...row } = { ...(like === undefined ? PLAIN[table] : thingAt(data, table, like)) } as EnemyData & WeaponData;
+  const { boss: _, summons: __, drops: ___, ...row } = { ...(like === undefined ? PLAIN[table === "items" ? type : table] : thingAt(data, table, like)) } as EnemyData;
   const description = like === undefined ? undefined : texts.find(({ path }) => path.join("\n") === ["content", table, like, "description"].join("\n"));
   const words = Object.entries(names).flatMap(([lang, written]): Edit[] => {
     const name = written.trim();
@@ -102,12 +108,9 @@ export function addThing(data: GameTables, texts: readonly TextRow[], { table, i
     const said = description?.values[lang];
     return [{ file: textsFile(lang), path: ["content", table, id], value: table === "items" ? { name, ...(said && { description: said }) } : name, was: null }];
   });
-  const weapon = (kind: string) => (like === undefined ? undefined : inGame(data, kind, like));
-  const weapons =
-    table === "classes"
-      ? ([["starterWeapons", weapon("starterWeapons") ?? idsOf(data.weapons)[0]], ["legendaryWeapons", weapon("legendaryWeapons")]] as const).flatMap(([kind, own]) => (own === undefined ? [] : [gameEdit(data, [kind, id], own)]))
-      : [];
-  return [dataEdit(data, table, [id], row), ...weapons, ...words];
+  const weapon = (like === undefined ? undefined : inGame(data, "starterWeapons", like)) ?? itemsOf(data, "weapon")[0];
+  const starter = table === "classes" && weapon !== undefined ? [gameEdit(data, ["starterWeapons", id], weapon)] : [];
+  return [dataEdit(data, table, [id], row), ...starter, ...words];
 }
 
 // Taking them out
@@ -123,8 +126,8 @@ const rowsWith = (table: unknown, isIt: (row: Readonly<Record<string, unknown>>)
 export function blockersOf(data: GameTables, table: ThingTable, id: string): Blocker[] {
   const found: Record<ThingTable, () => Blocker[]> = {
     enemies: () => [],
-    weapons: () => [{ why: "starts", ids: keysWith(data, "starterWeapons", id) }],
     items: () => [
+      { why: "starts", ids: keysWith(data, "starterWeapons", id) },
       { why: "carried", ids: inGame(data, "potionItem") === id ? [id] : [] },
       { why: "found", ids: rowsWith(data.features, ({ rewards }) => listOf(rewards).some((reward) => tableOf(reward).item === id)) },
     ],
@@ -157,12 +160,11 @@ export function removeThing(data: GameTables, texts: readonly TextRow[], langs: 
         ...withoutWords(texts, langs, ["content", "summons", id]),
       ];
     },
-    weapons: () => [...about("legendaryWeapons", keysWith(data, "legendaryWeapons", id)), ...about("shopWeapons", [id]), ...about("starterWeaponValues", [id])],
-    items: () => about("shopItems", [id]),
+    items: () => [...about("shopItems", [id]), ...about("sellValues", [id]), ...droppersOf(data, id).flatMap((enemy) => setDrops(data, enemy, dropsOf(data, enemy).filter((drop) => drop.item !== id)))],
     classes: () => [
       ...about("starterWeapons", [id]),
-      ...about("legendaryWeapons", [id]),
-      ...about("shopWeapons", rowsWith(inGame(data, "shopWeapons"), (sold) => sold.class === id)),
+      // Its weapons are then for everyone.
+      ...rowsWith(data.items, (item) => item.class === id).map((item) => dataEdit(data, "items", [item, "class"], null)),
     ],
   };
   // The names a language says another way for each gender.

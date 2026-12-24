@@ -28,7 +28,7 @@ export function characterView(t: Locale, c: Character): ScreenView {
       t.ui.sheet.xp(c.xp, xpToNextLevel(c.level)),
       t.ui.sheet.gold(c.gold),
       t.ui.sheet.defeated(c.defeatedEnemies.map((id) => resolveName(t, { ref: "enemy", id })).join(", ")),
-      t.ui.sheet.weapon(resolveName(t, { ref: "weapon", id: c.weapon.id }), weaponStats(t, c.weapon)),
+      t.ui.sheet.weapon(resolveName(t, { ref: "item", id: c.weapon.id }), weaponStats(t, c.weapon)),
       ...(spells.length > 0 ? [t.ui.sheet.spells(spells.join(", "))] : []),
       ...(skills.length > 0 ? [t.ui.sheet.skills(skills.join(", "))] : []),
     ],

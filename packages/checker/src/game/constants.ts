@@ -3,6 +3,7 @@ import type { Obj } from "../data";
 import type { Rule } from "../report";
 import type { OptionalTable } from "./types";
 import { classes } from "./classes";
+import { items } from "./items";
 import { levels } from "./levels";
 import { map } from "./map";
 import { moves } from "./moves";
@@ -14,6 +15,7 @@ import { unused } from "./unused";
 export const GAME_RULES: readonly Rule<Obj>[] = [
   { topic: "tables", find: tables },
   { topic: "references", find: references },
+  { topic: "items", find: items },
   { topic: "classes", find: classes },
   { topic: "skills and spells", find: moves },
   { topic: "map", find: map },
@@ -24,20 +26,17 @@ export const GAME_RULES: readonly Rule<Obj>[] = [
 
 /** What a row of each table is, and whether it names itself with an `id`. */
 export const TABLES: Readonly<Record<TableName | OptionalTable, { noun: string; row: "object" | "string" | "number"; hasId?: boolean; optional?: boolean }>> = {
-  weapons: { noun: "weapon", row: "object", hasId: true },
   classes: { noun: "class", row: "object", hasId: true },
   races: { noun: "race", row: "object", hasId: true, optional: true },
   genders: { noun: "gender", row: "object", hasId: true, optional: true },
   starterWeapons: { noun: "starter weapon", row: "string" },
-  legendaryWeapons: { noun: "legendary weapon", row: "string" },
   spells: { noun: "spell", row: "object", hasId: true },
   skills: { noun: "skill", row: "object", hasId: true },
   items: { noun: "item", row: "object", hasId: true },
   enemies: { noun: "enemy", row: "object" },
   titles: { noun: "title", row: "string" },
   shopItems: { noun: "shop price", row: "number" },
-  shopWeapons: { noun: "shop weapon", row: "object" },
-  starterWeaponValues: { noun: "starter weapon value", row: "number" },
+  sellValues: { noun: "sell value", row: "number" },
   areas: { noun: "area", row: "object" },
   scenarios: { noun: "scenario", row: "object" },
   rooms: { noun: "room", row: "object" },
@@ -45,6 +44,8 @@ export const TABLES: Readonly<Record<TableName | OptionalTable, { noun: string; 
   checks: { noun: "check", row: "object" },
 };
 
+/** What an item can be. */
+export const ITEM_TYPES = ["potion", "weapon"];
 /** What a race can add. */
 export const RACE_BONUSES = ["hpPerLevel", "mpPerLevel", "initiative", "armor", "attackBonus"];
 export const SKILL_BLOCKS = ["heal", "extraActions", "markEnemy", "conceal", "aim", "critFrom", "attacks", "extraDamage", "guardAfterHit", "minimumRoll", "softenHit"];

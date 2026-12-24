@@ -1,13 +1,12 @@
 import { expect, it } from "vitest";
 import { changedData } from "./data";
 import { withEdit } from "./project";
-import { addThing, areasWith, blockersOf, joinArea, leaveArea, removeThing, sellTo, setEffect, setSummons, takenIds } from "./things";
+import { addThing, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setEffect, setSummons, shareOf, takenIds } from "./things";
 import type { Edit, GameTables, Project, TextRow } from "./types";
 
 const data: GameTables = {
-  enemies: { rat: { hp: 4 }, king: { hp: 60, boss: true, summons: { below: 0.5, enemies: ["rat", "bat"] } }, bat: { hp: 2 } },
-  weapons: { club: { damage: "1d4" }, sword: { damage: "1d8" }, relic: { damage: "2d8", legendary: true } },
-  items: { tonic: { type: "potion", effect: { hp: "2d4+2" } }, rum: { type: "potion", effect: { hp: "1d6", mp: "1d4" } } },
+  enemies: { rat: { hp: 4 }, king: { hp: 60, boss: true, summons: { below: 0.5, enemies: ["rat", "bat"] }, drops: [{ item: "relic", chance: 1 }, { item: "tonic", chance: 0.5 }] }, bat: { hp: 2 } },
+  items: { club: { type: "weapon", damage: "1d4" }, sword: { type: "weapon", class: "guard", damage: "1d8" }, relic: { type: "weapon", class: "guard", damage: "2d8" }, tonic: { type: "potion", effect: { hp: "2d4+2" } }, rum: { type: "potion", effect: { hp: "1d6", mp: "1d4" } } },
   classes: { guard: { hitDie: 10 }, monk: { hitDie: 8 } },
   spells: { spark: { class: "monk" } },
   features: { chest: { rewards: [{ do: "loot", item: "rum" }] } },
@@ -16,10 +15,8 @@ const data: GameTables = {
   game: {
     potionItem: "tonic",
     starterWeapons: { guard: "club", monk: "club" },
-    legendaryWeapons: { guard: "relic" },
-    shopWeapons: { sword: { price: 40, class: "guard" } },
-    shopItems: { tonic: 15 },
-    starterWeaponValues: { club: 10 },
+    shopItems: { tonic: 15, sword: 40, rum: 9 },
+    sellValues: { club: 10 },
     titles: { kingslayer: "king" },
     renamedEnemies: { lich: "king" },
   },
@@ -43,13 +40,15 @@ it("adds one like another, without what makes that one special", () => {
   const edits = addThing(data, texts, { table: "enemies", id: "queen", names: { en: " Queen ", es: "" }, like: "king" });
   expect(after(edits).enemies.queen).toEqual({ hp: 60 });
   expect(edits.filter(({ file }) => file.startsWith("texts"))).toEqual([{ file: "texts/en.json", path: ["content", "enemies", "queen"], value: "Queen", was: null }]);
-  expect(after(addThing(data, texts, { table: "weapons", id: "relic_2", names: {}, like: "relic" })).weapons.relic_2).toEqual({ damage: "2d8" });
+  expect(after(addThing(data, texts, { table: "items", id: "relic_2", names: {}, like: "relic" })).items.relic_2).toEqual({ type: "weapon", class: "guard", damage: "2d8" });
   expect(after(addThing(data, texts, { table: "enemies", id: "ant", names: {}, like: undefined })).enemies.ant.attack.damage).toBe("1d6");
 });
 
 it("adds what a new one needs to work", () => {
   const scout = after(addThing(data, texts, { table: "classes", id: "scout", names: {}, like: "guard" })).game;
-  expect([scout.starterWeapons.scout, scout.legendaryWeapons.scout]).toEqual(["club", "relic"]);
+  expect(scout.starterWeapons.scout).toBe("club");
+  const fresh = (type?: "potion") => after(addThing({ items: {} }, texts, { table: "items", id: "new", names: {}, like: undefined, type })).items;
+  expect([fresh().new.type, fresh("potion").new.type]).toEqual(["weapon", "potion"]);
   const words = addThing(data, texts, { table: "items", id: "ale", names: { en: "Ale", es: "" }, like: "tonic" }).filter(({ file }) => file.startsWith("texts"));
   expect(words.map(({ value }) => value)).toEqual([{ name: "Ale", description: "Restores 2d4+2 HP, not 12d4+2." }]);
   expect(takenIds(data, "enemies")).toContain("lich");
@@ -63,12 +62,12 @@ it("puts an enemy in an area and takes it out, and the others stay", () => {
 
 it("takes an enemy out from everywhere, and puts it back", () => {
   const next = after(removeThing(data, texts, langs, "enemies", "bat"));
-  expect(next.enemies).toEqual({ rat: { hp: 4 }, king: { hp: 60, boss: true, summons: { below: 0.5, enemies: ["rat"] } } });
+  expect(next.enemies).toEqual({ rat: { hp: 4 }, king: { ...(data.enemies as any).king, summons: { below: 0.5, enemies: ["rat"] } } });
   expect([next.areas.sewer.groups, next.areas.tower.groups]).toEqual([[{ enemies: ["rat"], weight: 2 }, { enemies: ["rat"] }], []]);
   const king = removeThing(data, texts, langs, "enemies", "king");
   expect([after(king).rooms.throne, after(king).game.titles, after(king).game.renamedEnemies]).toEqual([{}, {}, {}]);
   expect(king.filter(({ file }) => file === "texts/en.json").map(({ path }) => path[1])).toEqual(["titles", "summons", "enemies"]);
-  for (const edits of [king, removeThing(data, texts, langs, "enemies", "bat"), removeThing(data, texts, langs, "items", "tonic")]) {
+  for (const edits of [king, removeThing(data, texts, langs, "enemies", "bat"), removeThing(data, texts, langs, "items", "tonic"), removeThing(data, texts, langs, "items", "sword"), removeThing(data, texts, langs, "classes", "guard")]) {
     expect(undone(edits).editing.data).toEqual(data);
     // Each one in its place: the shop lists them in this order.
     expect(JSON.stringify(undone(edits).editing.data)).toBe(JSON.stringify(data));
@@ -78,29 +77,38 @@ it("takes an enemy out from everywhere, and puts it back", () => {
 
 it("stops calling when nobody is left to call", () => {
   const edits = setSummons(data, texts, langs, "king", { below: 0.5, enemies: [] });
-  expect(after(edits).enemies.king).toEqual({ hp: 60, boss: true });
+  expect(after(edits).enemies.king).toMatchObject({ hp: 60, boss: true });
+  expect(after(edits).enemies.king.summons).toBeUndefined();
   expect(edits.at(-1)).toEqual({ file: "texts/en.json", path: ["content", "summons", "king"], value: null, was: "Come!" });
 });
 
 it("says what still needs a thing", () => {
-  expect(blockersOf(data, "weapons", "club")).toEqual([{ why: "starts", ids: ["guard", "monk"] }]);
-  expect(blockersOf(data, "weapons", "relic")).toEqual([]);
+  expect(blockersOf(data, "items", "club")).toEqual([{ why: "starts", ids: ["guard", "monk"] }]);
+  expect(blockersOf(data, "items", "relic")).toEqual([]);
   expect(blockersOf(data, "items", "tonic")).toEqual([{ why: "carried", ids: ["tonic"] }]);
   expect(blockersOf(data, "items", "rum")).toEqual([{ why: "found", ids: ["chest"] }]);
   expect(blockersOf(data, "classes", "monk")).toEqual([{ why: "spells", ids: ["spark"] }]);
   expect(blockersOf({ classes: { monk: {} } }, "classes", "monk")).toEqual([{ why: "last", ids: ["monk"] }]);
 });
 
-it("takes the price and the prizes with a weapon or a class", () => {
-  expect(after(removeThing(data, texts, langs, "weapons", "relic")).game.legendaryWeapons).toEqual({});
-  const { game } = after(removeThing(data, texts, langs, "classes", "guard"));
-  expect([game.starterWeapons, game.legendaryWeapons, game.shopWeapons]).toEqual([{ monk: "club" }, {}, {}]);
+it("an item goes with its price and out of what enemies leave", () => {
+  const next = after(removeThing(data, texts, langs, "items", "relic"));
+  expect(next.enemies.king.drops).toEqual([{ item: "tonic", chance: 0.5 }]);
+  expect(after(removeThing(data, texts, langs, "items", "sword")).game.shopItems).toEqual({ tonic: 15, rum: 9 });
 });
 
-it("sells a weapon for what it was worth", () => {
-  expect(after(sellTo(data, "sword", "monk")).game.shopWeapons.sword).toEqual({ price: 40, class: "monk" });
-  expect(after(sellTo(data, "club", "monk")).game.shopWeapons.club).toEqual({ price: 10, class: "monk" });
-  expect(after(sellTo(data, "sword", null)).game.shopWeapons).toEqual({});
+it("the weapons of a class that goes are for everyone", () => {
+  const next = after(removeThing(data, texts, langs, "classes", "guard"));
+  expect(next.game.starterWeapons).toEqual({ monk: "club" });
+  expect([next.items.sword, next.items.relic]).toEqual([{ type: "weapon", damage: "1d8" }, { type: "weapon", damage: "2d8" }]);
+});
+
+it("knows what enemies leave, and who leaves an item", () => {
+  expect(droppersOf(data, "tonic")).toEqual(["king"]);
+  expect(after(setDrops(data, "rat", [{ item: "rum", chance: 0.1 }])).enemies.rat).toEqual({ hp: 4, drops: [{ item: "rum", chance: 0.1 }] });
+  expect(after(setDrops(data, "king", [])).enemies.king.drops).toBeUndefined();
+  expect([0.07, 0.125, 0.55].map((share) => shareOf(percentOf(share)))).toEqual([0.07, 0.125, 0.55]);
+  expect(percentOf(0.07)).toBe(7);
 });
 
 it("changes the dice a description says, and only those", () => {

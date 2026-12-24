@@ -4,14 +4,14 @@ import { list, num, obj, rowsOf, type Obj } from "../data";
 import { error, suggestion } from "../report";
 import type { Problem } from "../types";
 import { RACE_BONUSES } from "./constants";
-import { blocksOf, rewardsOf } from "./utils";
+import { blocksOf, dropsOf, rewardsOf } from "./utils";
 import type { Reference } from "./types";
 
 const whole = (v: unknown, from: number): boolean => Number.isInteger(v) && (v as number) >= from;
 
 /** Every place that rolls dice. */
 const diceOf = (game: Obj): { where: string; dice: unknown }[] => [
-  ...rowsOf(game.weapons).map(([k, w]) => ({ where: `weapons.${k}.damage`, dice: w.damage })),
+  ...rowsOf(game.items).filter(([, i]) => i.type === "weapon").map(([k, w]) => ({ where: `items.${k}.damage`, dice: w.damage })),
   ...rowsOf(game.items).flatMap(([k, i]) => Object.entries(obj(i.effect)).map(([what, dice]) => ({ where: `items.${k}.effect.${what}`, dice }))),
   ...rowsOf(game.enemies).map(([k, e]) => ({ where: `enemies.${k}.attack.damage`, dice: obj(e.attack).damage })),
   ...rowsOf(game.spells).flatMap(([k, s]) => (s.power === undefined ? [] : [{ where: `spells.${k}.power`, dice: s.power }])),
@@ -41,6 +41,7 @@ const sharesOf = (game: Obj): Reference[] => {
     ...rowsOf(game.spells).flatMap(([k, s]) => (s.drain === undefined ? [] : [{ where: `spells.${k}.drain`, id: s.drain }])),
     ...rowsOf(game.features).flatMap(([k, f]) => rewardsOf(f).filter((r) => r.do === "xp").map((r) => ({ where: `features.${k}.rewards`, id: r.share }))),
     ...rowsOf(game.enemies).flatMap(([k, e]) => (e.summons === undefined ? [] : [{ where: `enemies.${k}.summons.below`, id: obj(e.summons).below }])),
+    ...rowsOf(game.enemies).flatMap(([k, e]) => dropsOf(e).map((drop, i) => ({ where: `enemies.${k}.drops[${i}].chance`, id: drop.chance }))),
   ];
 };
 

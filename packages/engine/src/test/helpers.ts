@@ -3,7 +3,7 @@ import { createEngine } from "../engine";
 import { flat } from "../dice";
 import { bindGame } from "../game-data";
 import type { Rng } from "../rng";
-import type { BattlePhase, Character, GameState, Item } from "../types";
+import type { BattlePhase, Character, GameState, Potion } from "../types";
 import { TERMINAL_VOID, type ClassKey, type EnemyKey } from "./terminalVoid";
 
 // The engine tests play Terminal Void: its content, and the engine already bound to it.
@@ -35,7 +35,7 @@ export function deepFreeze<T>(value: T): T {
 }
 
 /** Flat potion (heals exactly `hp`, no roll). */
-export const flatPotion = (hp = 30): Item => ({ id: "potion", type: "potion", effect: { hp: flat(hp) } });
+export const flatPotion = (hp = 30): Potion => ({ id: "potion", type: "potion", effect: { hp: flat(hp) } });
 
 /**
  * Game with a level-1 hunter "Sito" (12 HP, AC 14, +7 to hit). Bow and potions are flat (4 + 3 = 7 damage per hit, potions
@@ -45,7 +45,7 @@ export const withHero = (overrides: Partial<Character> = {}): GameState => ({
   ...createGame(),
   character: {
     ...createCharacter("Sito", "hunter"),
-    weapon: { id: "bow", damage: flat(4) },
+    weapon: { id: "bow", type: "weapon", damage: flat(4) },
     inventory: [flatPotion(), flatPotion()],
     ...overrides,
   },
@@ -61,7 +61,7 @@ export function inBattle(enemies: EnemyKey | EnemyKey[], hero: Partial<Character
 /** A hero of this class and level at full HP and MP, with a flat weapon (4). */
 export function heroOf(cls: ClassKey, level: number, over: Partial<Character> = {}): Character {
   const c = createCharacter("Ada", cls);
-  return { ...c, level, hp: maxHp(c.stats, level), mp: maxMp(c.stats, level), weapon: { id: "test", damage: flat(4) }, ...over };
+  return { ...c, level, hp: maxHp(c.stats, level), mp: maxMp(c.stats, level), weapon: { id: "test", type: "weapon", damage: flat(4) }, ...over };
 }
 
 export const keysOf = (r: { messages: { key: string }[] }): string[] => r.messages.map((m) => m.key);

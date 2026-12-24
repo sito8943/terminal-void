@@ -21,14 +21,14 @@ describe("attack rolls", () => {
   });
 
   it("1 always misses; 20 rolls the damage dice twice, but not the bonus", () => {
-    const hero = { weapon: { id: "test", damage: dice(1, 6), bonus: 20 } };
+    const hero = { weapon: { id: "test", type: "weapon" as const, damage: dice(1, 6), bonus: 20 } };
     expect(step(inBattle("slime", hero), ATTACK, seq(d(1))).messages[0]?.key).toBe("battle.miss");
-    const crit = step(inBattle("ogre", { weapon: { id: "test", damage: dice(1, 6) } }), ATTACK, seq(d(20), 0.99, 0.99));
+    const crit = step(inBattle("ogre", { weapon: { id: "test", type: "weapon" as const, damage: dice(1, 6) } }), ATTACK, seq(d(20), 0.99, 0.99));
     expect(crit.messages[0]).toMatchObject({ key: "battle.crit", params: { dice: "2d6", diceRoll: 12, damage: 15 } });
   });
 
   it("a weapon can crit earlier", () => {
-    const hero = { weapon: { id: "test", damage: dice(1, 6), crit: 18 } };
+    const hero = { weapon: { id: "test", type: "weapon" as const, damage: dice(1, 6), crit: 18 } };
     expect(step(inBattle("ogre", hero), ATTACK, seq(d(18), 0, 0)).messages[0]?.key).toBe("battle.crit");
   });
 });

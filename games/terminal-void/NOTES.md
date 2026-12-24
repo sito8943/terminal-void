@@ -7,7 +7,7 @@ HP, AC, attack bonuses, damage dice and XP. What the SRD doesn't have, or we cha
 
 - `bonus` (+1, +2, +3) is added to attack and damage rolls, as in D&D magic weapons.
 - Ours: `twin_daggers`, `shadow_blade`, `ember_staff`, `void_staff`. The legendary ones have names from the SRD and our numbers; the
-  boss gives one per class.
+  boss drops one for each class, always, and a hero only finds the one of their class.
 - `armor` is the AC from each level on. The warrior is a Fighter with the Defense style (+1), the hunter a Ranger with the Archery
   style, the mage a Wizard with Mage Armor on.
 - The dwarf's bonus is the SRD's Dwarven Toughness; the elf's and the orc's are ours. Heroes from before there were races are human: it

@@ -28,8 +28,8 @@ export type Action =
   /** `id` of a weapon in the bag. */
   | { type: "equip"; id: string }
   | { type: "sell"; id: string }
-  | { type: "buy"; kind: "item"; key: string }
-  | { type: "buy"; kind: "weapon"; key: string };
+  /** `key`: the id of an item on offer. */
+  | { type: "buy"; key: string };
 
 export interface StepResult {
   state: GameState;
