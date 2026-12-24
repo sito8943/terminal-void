@@ -20,6 +20,7 @@ export async function sendChange({ edits }: Pick<Change, "edits">): Promise<Resu
   try {
     response = await fetch("/api/edit", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ edits }) });
   } catch {
+    // The studio shows `error` to the maker: nothing answered.
     return { ok: false, conflict: false, error: WORDS.notRunning };
   }
   if (response.ok) return { ok: true };

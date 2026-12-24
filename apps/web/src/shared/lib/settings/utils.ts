@@ -19,7 +19,8 @@ export function parseSettings(text: string | null | undefined, offered: readonly
   let data: unknown;
   try {
     data = text ? JSON.parse(text) : null;
-  } catch {
+  } catch (error) {
+    console.warn("The stored settings are not JSON: using the defaults", error);
     data = null;
   }
   const stored = isRecord(data) ? data : {};
