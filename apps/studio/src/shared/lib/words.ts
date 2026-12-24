@@ -11,4 +11,10 @@ export const WORDS = {
   failed: (why: string) => `It could not be opened. ${why}`,
   cantPlay: (errors: string[]) => ["The game can't be played until these are fixed (the checker shows them too):", ...errors].join("\n"),
   playTitle: (name: string) => `Playing ${name}`,
+  pictures: {
+    noKind: (kind: string) => `A game has no pictures of ${kind}.`,
+    notId: (id: string) => `${id} is not an id.`,
+    notPicture: (type: string, types: readonly string[]) => `${type || "A file without a type"} is not a picture: use ${types.join(", ")}.`,
+    tooBig: "The picture is bigger than 10 MB.",
+  },
 };

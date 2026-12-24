@@ -1,34 +1,43 @@
-import { faBars, faBurst, faCircleCheck, faFont, faGhost, faHatWizard, faKhanda, faLandmark, faMap, faMountainSun, faTable, type IconDefinition } from "@fortawesome/free-solid-svg-icons";
+import { faBars, faBurst, faCircleCheck, faFont, faGear, faGhost, faHatWizard, faHouse, faKhanda, faLandmark, faMap, faMountainSun, faTable, type IconDefinition } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { IconButton } from "@sito/ui";
 import { useStudio } from "@/shared/hooks";
 import { usePlace } from "@/app/hooks/usePlace";
 import { WORDS } from "@/lang";
-import { addressOf, type ViewId } from "@/shared/lib";
+import { addressOf, mayLeave, type ViewId } from "@/shared/lib";
 import { Count } from "@/shared/components/Count";
 import { LangPicker } from "./LangPicker";
 import { Link } from "@/shared/components/Link";
 
-const ICONS: Record<ViewId, IconDefinition> = { map: faMap, areas: faMountainSun, scenarios: faLandmark, enemies: faGhost, enemySkills: faBurst, items: faKhanda, classes: faHatWizard, texts: faFont, menus: faBars, data: faTable, checker: faCircleCheck };
-const VIEW_IDS = Object.keys(WORDS.views) as ViewId[];
+const ICONS: Record<ViewId, IconDefinition> = { map: faMap, areas: faMountainSun, scenarios: faLandmark, enemies: faGhost, enemySkills: faBurst, items: faKhanda, classes: faHatWizard, texts: faFont, menus: faBars, data: faTable, checker: faCircleCheck, settings: faGear };
+/** Views of the game; the studio's own settings sit apart, at the bottom. */
+const VIEW_IDS = (Object.keys(WORDS.views) as ViewId[]).filter((id) => id !== "settings");
 /** Views shown inside another one in the sidebar: scenarios belong to areas. */
 const PARENTS: Partial<Record<ViewId, ViewId>> = { scenarios: "areas" };
 
 export function Sidebar() {
-  const { project } = useStudio();
+  const { project, leave } = useStudio();
   const { view } = usePlace();
+  const linkTo = (id: ViewId) => (
+    <Link key={id} className={PARENTS[id] ? "sidebar__link sidebar__link--child" : "sidebar__link"} href={addressOf(id)} aria-current={id === view ? "page" : undefined}>
+      <FontAwesomeIcon icon={ICONS[id]} fixedWidth />
+      {WORDS.views[id]}
+      {id === "checker" && <Count of={project?.problems.length ?? 0} />}
+    </Link>
+  );
   return (
     <aside className="sidebar">
-      <h1 className="sidebar__name">{project?.name}</h1>
+      <div className="sidebar__head">
+        {leave && <IconButton aria-label={WORDS.changeGame} title={WORDS.changeGame} type="button" icon={<FontAwesomeIcon icon={faHouse} />} onClick={() => mayLeave() && leave()} />}
+        <h1 className="sidebar__name">{project?.name}</h1>
+      </div>
       <nav className="sidebar__nav" aria-label={WORDS.parts}>
-        {VIEW_IDS.map((id) => (
-          <Link key={id} className={PARENTS[id] ? "sidebar__link sidebar__link--child" : "sidebar__link"} href={addressOf(id)} aria-current={id === view ? "page" : undefined}>
-            <FontAwesomeIcon icon={ICONS[id]} fixedWidth />
-            {WORDS.views[id]}
-            {id === "checker" && <Count of={project?.problems.length ?? 0} />}
-          </Link>
-        ))}
+        {VIEW_IDS.map(linkTo)}
       </nav>
       <LangPicker />
+      <nav className="sidebar__foot" aria-label={WORDS.views.settings}>
+        {linkTo("settings")}
+      </nav>
     </aside>
   );
 }

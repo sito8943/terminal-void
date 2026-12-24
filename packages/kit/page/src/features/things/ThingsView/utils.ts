@@ -1,5 +1,7 @@
 import { WORDS } from "@/lang";
+import { addressOf, THING_TABLES, type ViewId } from "@/shared/lib";
 import { blockersOf, enemyGroupsOf, roomsIn, scenariosIn, calledBy, dropsOf, hasSpells, inGame, itemsOf, ITEM_TYPES, idsOf, problemsAt, tableOf, thingAt, type Problem, type Project, type ThingTable } from "@/shared/lib";
+import type { Portrait, ThingShape } from "./types";
 
 type NameOf = (id: string, table?: string) => string;
 
@@ -85,3 +87,20 @@ export const whyNotDelete = ({ editing: { data } }: Project, table: ThingTable, 
 /** Something the file says and the game doesn't have stays in the list, or it would look like another one. */
 export const optionsOf = (ids: readonly string[], own: unknown, nameOf: (id: string) => string) =>
   (!isText(own) || ids.includes(own) ? ids : [own, ...ids]).map((value) => ({ value, label: nameOf(value) }));
+
+/** Enemies and classes show their picture big, areas across the top; the long tables stay small. */
+export const shapeOf = (table: ThingTable): ThingShape => (table === "areas" ? "banner" : table === "enemies" || table === "classes" ? "portrait" : "row");
+
+/** Where to go back from a thing open in its own page, and what to call it; nothing when the list or a side panel is in sight. */
+export function backFrom(view: ViewId, item: string | undefined): { href: string; label: string } | undefined {
+  const table = THING_TABLES.find((one) => one === view);
+  if (table === undefined || item === undefined || shapeOf(table) === "row") return undefined;
+  return { href: addressOf(table), label: WORDS.things.back[table] };
+}
+
+/** Its pictures: one, or for a class one portrait per gender (warrior_female), as the game shows them. */
+export function portraitsOf({ editing: { data, pictures } }: Project, table: ThingTable, id: string, nameOf: NameOf): Portrait[] {
+  const genders = table === "classes" ? idsOf(data.genders) : [];
+  const slots: Portrait[] = genders.length > 0 ? genders.map((gender) => ({ pictureId: `${id}_${gender}`, label: nameOf(gender, "genders") })) : [{ pictureId: id }];
+  return slots.map((slot) => ({ ...slot, picture: pictures[table]?.[slot.pictureId] }));
+}

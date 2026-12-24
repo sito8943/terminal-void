@@ -3688,7 +3688,7 @@ dependencies = [
 [[package]]
 name = "tauri-plugin-sito-workspace"
 version = "0.3.0"
-source = "git+https://github.com/sito8943/tauri-plugin-sito-workspace?rev=f850d71b80fcde5dcf38e15a47bda7c0ebcc1182#f850d71b80fcde5dcf38e15a47bda7c0ebcc1182"
+source = "git+https://github.com/sito8943/tauri-plugin-sito-workspace?rev=a7e6dc02371664372164a41e0084e3e6806d7733#a7e6dc02371664372164a41e0084e3e6806d7733"
 dependencies = [
  "blake3",
  "ignore",

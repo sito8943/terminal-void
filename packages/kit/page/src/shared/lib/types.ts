@@ -199,6 +199,10 @@ export interface StudioBackend {
   playsInTab: boolean;
   /** Calls back each time the game's files change; returns how to stop. */
   onFilesChanged: (listener: () => void) => () => void;
+  /** Puts `file` as the picture of a thing (`kind`: areas, enemies…), or takes it away with `null`. Never throws. Missing where pictures can't be written. */
+  setPicture?: (kind: string, id: string, file: File | null) => Promise<Result>;
+  /** Closes this game, to pick another. Missing where the studio is of one game only. */
+  leave?: () => void;
 }
 
 /** What is written and not saved yet. `now`: what the file says, if it changed meanwhile. */
@@ -208,7 +212,7 @@ export interface Draft {
   now?: TextValue | null;
 }
 
-export type ViewId = "map" | ThingTable | "texts" | "menus" | "data" | "checker";
+export type ViewId = "map" | ThingTable | "texts" | "menus" | "data" | "checker" | "settings";
 
 export interface ViewProps {
   project: Project;

@@ -33,11 +33,20 @@ body {
   border-inline-end: 1px solid var(--sito-ui-color-border);
   background: var(--studio-bar);
 }
-.sidebar__name {
+.sidebar__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sito-ui-space-1);
   margin: 0 0 var(--sito-ui-space-5);
+}
+.sidebar__name {
+  margin: 0;
   padding-inline: var(--sito-ui-space-3);
   font-size: 1.25rem;
   overflow-wrap: anywhere;
+}
+.sidebar__head > button + .sidebar__name {
+  padding-inline-start: 0;
 }
 .sidebar__nav {
   display: grid;
@@ -46,6 +55,15 @@ body {
 .sidebar__lang {
   margin-top: auto;
   padding: var(--sito-ui-space-5) var(--sito-ui-space-3) 0;
+}
+/* Under the language, or at the bottom alone when there is one language. */
+.sidebar__foot {
+  display: grid;
+  margin-top: auto;
+  padding-top: var(--sito-ui-space-4);
+}
+.sidebar__lang + .sidebar__foot {
+  margin-top: 0;
 }
 .sidebar__link {
   display: flex;
@@ -83,6 +101,19 @@ body {
   padding: var(--sito-ui-space-3) var(--sito-ui-space-5);
   border-bottom: 1px solid var(--sito-ui-color-border);
   background: var(--studio-bar);
+}
+.topbar__back {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sito-ui-space-2);
+  color: var(--studio-accent);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.topbar__back:hover {
+  text-decoration: underline;
 }
 .topbar__status {
   flex: 1;
@@ -153,6 +184,16 @@ h2 {
   display: grid;
   gap: var(--sito-ui-space-4);
   max-width: 24rem;
+}
+/* The studio's own settings: a heading, then each switch with what it does under it. */
+.studio-settings {
+  display: grid;
+  justify-items: start;
+  gap: var(--sito-ui-space-2);
+  max-width: 36rem;
+}
+.studio-settings .hint {
+  margin: 0;
 }
 .option {
   display: grid;
@@ -228,6 +269,10 @@ h2 {
     padding: var(--sito-ui-space-2);
     border-inline-end: 0;
   }
+  .sidebar__head {
+    flex: none;
+    margin: 0;
+  }
   .sidebar__name {
     display: none;
   }
@@ -243,6 +288,11 @@ h2 {
   .sidebar__lang {
     flex: none;
     width: 8rem;
+    margin: 0;
+    padding: 0;
+  }
+  .sidebar__foot {
+    flex: none;
     margin: 0;
     padding: 0;
   }

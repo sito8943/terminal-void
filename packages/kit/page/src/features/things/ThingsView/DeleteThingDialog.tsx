@@ -1,5 +1,5 @@
 import { Dialog, DialogActions } from "@sito/ui";
-import { ConfirmDialog } from "@/shared/components";
+import { CLOSE_ICON, ConfirmDialog } from "@/shared/components";
 import type { ThingActions } from "@/features/things/hooks/useThings";
 import { WORDS } from "@/lang";
 import type { Project } from "@/shared/lib";
@@ -25,7 +25,7 @@ export function DeleteThingDialog({ id, project, actions, onClose, onConfirm }: 
     );
   }
   return (
-    <Dialog open title={words.cantDelete(actions.nameOf(id))} closeLabel={WORDS.close} onClose={onClose}>
+    <Dialog open title={words.cantDelete(actions.nameOf(id))} closeLabel={WORDS.close} closeIcon={CLOSE_ICON} onClose={onClose}>
       <div className="confirm">
         {reasons.map((reason) => (
           <p key={reason}>{reason}</p>

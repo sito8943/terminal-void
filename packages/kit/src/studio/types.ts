@@ -14,6 +14,8 @@ export interface StudioServerOptions {
   openGame: () => Promise<string>;
   /** Writes the edits, or throws an EditError. */
   edit: (edits: unknown) => Promise<void> | void;
+  /** Puts `bytes` as the picture of `id`, or takes it away with `null`; throws an EditError if one of them is not right. */
+  setPicture: (kind: string, id: string, type: string, bytes: Buffer | null) => Promise<void>;
   port: number;
 }
 

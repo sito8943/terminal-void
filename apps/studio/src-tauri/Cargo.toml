@@ -20,4 +20,4 @@ tauri = { version = "~2.12", features = ["protocol-asset"] }
 # 2.9 needs Rust 1.94; the workspace builds with 1.93 (as sito-editor).
 tauri-plugin-dialog = "~2.7"
 # Lists, reads, writes (only if nothing changed it meanwhile) and watches the game's folder.
-tauri-plugin-sito-workspace = { git = "https://github.com/sito8943/tauri-plugin-sito-workspace", rev = "f850d71b80fcde5dcf38e15a47bda7c0ebcc1182" }
+tauri-plugin-sito-workspace = { git = "https://github.com/sito8943/tauri-plugin-sito-workspace", rev = "a7e6dc02371664372164a41e0084e3e6806d7733" }

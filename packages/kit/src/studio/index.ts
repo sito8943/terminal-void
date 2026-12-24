@@ -1,8 +1,9 @@
 // The studio of one game: reads it again after each change, and can start it.
-import { watch } from "node:fs";
+import { statSync, watch } from "node:fs";
 import { join, sep } from "node:path";
 import { applyEdits, readPlaces, readProject, STUDIO_FILE, type GameFolder } from "@terminal-void/project";
 import { readyPage } from "./page";
+import { setPicture } from "./pictures";
 import { createStudioServer } from "./server";
 import type { StudioTools } from "./types";
 import type { Game } from "../types";
@@ -28,8 +29,10 @@ export async function startStudio(game: Game, { ICONS, nodeFolder, startDevServe
   /** By address, the pictures of the last reading: only these are served. */
   let pictures = new Map<string, string>();
 
+  // When a picture changes, so does its address: the page shows the new one, not the one it keeps.
+  const versioned = (file: string) => `/${file}?v=${Math.round(statSync(join(game.dir, file)).mtimeMs)}`;
   const read = async () => {
-    const { project, pictures: found } = await readProject(folder, { id: game.id, external: game.external, icons: ICONS, places: await placesOf(folder), pictureUrl: (file) => `/${file}` });
+    const { project, pictures: found } = await readProject(folder, { id: game.id, external: game.external, icons: ICONS, places: await placesOf(folder), pictureUrl: versioned });
     pictures = new Map(Object.values(found).flatMap((files) => Object.values(files).map((file): [string, string] => [`/${file}`, join(game.dir, file)])));
     return project;
   };
@@ -39,6 +42,7 @@ export async function startStudio(game: Game, { ICONS, nodeFolder, startDevServe
     snapshot: () => (kept ??= read()),
     pictureAt: (address: string) => pictures.get(address),
     edit: (edits: unknown) => applyEdits(folder, edits),
+    setPicture: (kind, id, type, bytes) => setPicture(game.dir, kind, id, type, bytes),
     openGame: async () => {
       // Next to the studio, or the next free one: the usual port may be taken by another game.
       playing ??= startDevServer({ port: port + 1, strictPort: false }).catch((error) => {

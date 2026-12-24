@@ -42,24 +42,31 @@ const isPart = (path: string) => extname(path) === "" && !["/api", "/pictures"].
 
 /** Much more than any text of a game. */
 const MAX_BODY = 1_000_000;
+/** A big picture, still far from what a game needs. */
+const MAX_PICTURE = 10_000_000;
 
-async function bodyOf(request: IncomingMessage): Promise<unknown> {
+async function bytesOf(request: IncomingMessage, max: number): Promise<Buffer> {
   const chunks: Buffer[] = [];
   let size = 0;
   for await (const chunk of request) {
     size += chunk.length;
-    if (size > MAX_BODY) throw new EditError(413, "Too long");
+    if (size > max) throw new EditError(413, "Too long");
     chunks.push(chunk);
   }
+  return Buffer.concat(chunks);
+}
+
+async function bodyOf(request: IncomingMessage): Promise<unknown> {
+  const bytes = await bytesOf(request, MAX_BODY);
   try {
-    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    return JSON.parse(bytes.toString("utf8"));
   } catch {
     throw new EditError(400, "Not JSON");
   }
 }
 
-/** `page`: the folder of the built page. `snapshot()`: what to show. `pictureAt(address)`: the file of a picture of the game, if it has it. `openGame()`: the address of the running game. `edit(edits)`: writes them, or throws an EditError. */
-export async function createStudioServer({ page, snapshot, pictureAt, openGame, edit, port }: StudioServerOptions): Promise<StudioServer> {
+/** `page`: the folder of the built page. `snapshot()`: what to show. `pictureAt(address)`: the file of a picture of the game, if it has it. `openGame()`: the address of the running game. `edit(edits)`: writes them, or throws an EditError. `setPicture(kind, id, type, bytes)`: puts or (with `null`) takes away a picture. */
+export async function createStudioServer({ page, snapshot, pictureAt, openGame, edit, setPicture, port }: StudioServerOptions): Promise<StudioServer> {
   const files = pageFiles(page);
   const listeners = new Set<ServerResponse>();
   // It listens on a port, not on a socket file.
@@ -67,11 +74,17 @@ export async function createStudioServer({ page, snapshot, pictureAt, openGame, 
 
   const handle = async (request: IncomingMessage, response: ServerResponse) => {
     if (!isLocal(request.headers, portOf())) return json(response, 403, { error: "Only from this computer" });
-    const path = new URL(request.url ?? "/", "http://localhost").pathname;
+    const url = new URL(request.url ?? "/", "http://localhost");
+    const path = url.pathname;
     if (request.method === "POST" && path === "/api/play") return json(response, 200, { url: await openGame() });
     if (request.method === "PUT" && path === "/api/edit") {
       const body = await bodyOf(request);
       await edit(typeof body === "object" && body !== null && !Array.isArray(body) ? (body as Record<string, unknown>).edits : undefined);
+      return json(response, 200, {});
+    }
+    if ((request.method === "PUT" || request.method === "DELETE") && path === "/api/picture") {
+      const asked = (name: string) => url.searchParams.get(name) ?? "";
+      await setPicture(asked("kind"), asked("id"), asked("type"), request.method === "PUT" ? await bytesOf(request, MAX_PICTURE) : null);
       return json(response, 200, {});
     }
     if (request.method !== "GET") return json(response, 405, { error: "The studio doesn't do that" });

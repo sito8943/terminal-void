@@ -15,17 +15,27 @@
   display: flex;
   align-items: center;
   gap: var(--sito-ui-space-3);
-  padding-block: var(--sito-ui-space-1);
+  /* A gap under it, not covered by it: a lifted or open card shows its whole border. */
+  margin-bottom: var(--sito-ui-space-2);
+  padding-block: var(--sito-ui-space-4) var(--sito-ui-space-2);
   background: var(--studio-page);
 }
+/* Its own space is the bar's, so it is in line with the button. */
 .things__bar .search {
   flex: 1;
   min-width: 0;
+  margin-block: 0;
 }
 .things__cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--thing-width, 15rem)), 1fr));
   gap: var(--sito-ui-space-3);
+}
+.things__cards:has(> .thing--portrait) {
+  --thing-width: 12rem;
+}
+.things__cards:has(> .thing--banner) {
+  --thing-width: 17rem;
 }
 .things__kind {
   margin-block: var(--sito-ui-space-4) var(--sito-ui-space-2);
@@ -43,69 +53,166 @@
   width: 4rem;
 }
 
+/* A card: its name on top, then its picture (big in a round well, across the top, or small at the side), then what to know of it. */
 .thing {
-  display: flex;
-  gap: var(--sito-ui-space-3);
+  display: grid;
+  grid-template: "picture head" auto "picture facts" 1fr / auto minmax(0, 1fr);
+  column-gap: var(--sito-ui-space-3);
+  row-gap: var(--sito-ui-space-1);
+  align-content: start;
   min-width: 0;
   padding: var(--sito-ui-space-3);
   border: 1px solid var(--sito-ui-color-border);
-  border-radius: 0.75rem;
+  border-radius: 1rem;
   background: var(--sito-ui-color-surface);
   color: inherit;
+  font: inherit;
+  text-align: start;
   text-decoration: none;
-  transition: border-color var(--sito-ui-motion-duration-press) var(--sito-ui-motion-easing-standard);
+  transition:
+    border-color var(--sito-ui-motion-duration-press) var(--sito-ui-motion-easing-standard),
+    box-shadow var(--sito-ui-motion-duration-press) var(--sito-ui-motion-easing-standard),
+    translate var(--sito-ui-motion-duration-press) var(--sito-ui-motion-easing-standard);
 }
 .thing:hover,
 .thing[aria-current] {
   border-color: var(--studio-accent);
 }
+.thing:hover {
+  box-shadow: 0 0.25rem 0.75rem rgb(0 0 0 / 0.08);
+  translate: 0 -1px;
+}
 .thing[aria-current] {
   box-shadow: 0 0 0 1px var(--studio-accent);
 }
+.thing__head {
+  grid-area: head;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sito-ui-space-1) var(--sito-ui-space-2);
+  min-width: 0;
+}
+.thing__name {
+  overflow-wrap: anywhere;
+}
 /* Dark in both themes: the pictures are made for the game's dark screen. */
 .thing__picture {
-  flex: none;
+  grid-area: picture;
+  display: grid;
+  place-items: center;
   width: 4.5rem;
   height: 4.5rem;
   padding: var(--sito-ui-space-1);
   border-radius: 0.5rem;
   background: #131318;
+  color: #8a8a99;
+  font-size: 1.5rem;
+  font-weight: 700;
 }
 .thing__picture img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
+  image-rendering: pixelated;
 }
-.thing__picture--place {
-  padding: 0;
-  overflow: hidden;
-}
-.thing__picture--place img {
-  object-fit: cover;
-}
-.thing__text {
+.thing__facts {
+  grid-area: facts;
   display: grid;
   align-content: start;
-  justify-items: start;
   gap: 0.125rem;
   min-width: 0;
-}
-.thing__name {
-  overflow-wrap: anywhere;
 }
 .thing__fact {
   color: var(--sito-ui-color-text-muted);
   font-size: 0.8125rem;
 }
 .thing__badge {
-  margin-top: var(--sito-ui-space-1);
   padding: 0.125rem var(--sito-ui-space-2);
   border-radius: 0.5rem;
   background: var(--sito-ui-color-primary-light);
   color: var(--studio-accent);
   font-size: 0.75rem;
   font-weight: 600;
+}
+
+.thing--row:not(:has(> .thing__picture)) {
+  grid-template: "head" auto "facts" 1fr / minmax(0, 1fr);
+}
+
+/* Enemies and classes: the picture big, in a round well under the name. */
+.thing--portrait {
+  grid-template: "head" auto "picture" auto "facts" 1fr / minmax(0, 1fr);
+  row-gap: var(--sito-ui-space-3);
+}
+.thing--portrait .thing__head {
+  justify-content: space-between;
+}
+.thing--portrait .thing__picture {
+  justify-self: center;
+  width: min(100%, 9rem);
+  height: auto;
+  aspect-ratio: 1;
+  padding: var(--sito-ui-space-4);
+  border: 1px solid var(--sito-ui-color-border);
+  border-radius: 50%;
+  box-shadow: inset 0 0 1.5rem rgb(0 0 0 / 0.6);
+  font-size: 2.5rem;
+}
+/* The well's height comes from its width, so the picture takes it from there too. */
+.thing--portrait .thing__picture {
+  grid-template-columns: minmax(0, 1fr);
+}
+.thing--portrait .thing__picture img {
+  height: auto;
+  aspect-ratio: 1;
+}
+
+/* Areas: their background across the top, from edge to edge. */
+.thing--banner {
+  grid-template: "picture" auto "head" auto "facts" 1fr / minmax(0, 1fr);
+  overflow: hidden;
+  padding-top: 0;
+}
+.thing--banner .thing__picture {
+  width: auto;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  margin: 0 calc(-1 * var(--sito-ui-space-3)) var(--sito-ui-space-2);
+  padding: 0;
+  border-radius: 0;
+  font-size: 2.5rem;
+}
+.thing--banner .thing__picture img {
+  object-fit: cover;
+}
+
+/* The empty card after the others: one more. */
+.thing--new {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sito-ui-space-2);
+  min-height: 6rem;
+  border: 1px dashed var(--studio-accent);
+  background: transparent;
+  color: var(--studio-accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+.thing--new.thing--portrait,
+.thing--new.thing--banner {
+  min-height: 14rem;
+  padding-top: var(--sito-ui-space-3);
+}
+.thing--new:focus-visible {
+  outline: 2px solid var(--studio-accent);
+  outline-offset: 2px;
+}
+.thing__plus {
+  font-size: 1.5rem;
 }
 
 .numbers {
@@ -179,6 +286,239 @@
   font-size: 0.875rem;
 }
 
+/* One enemy, area or class in a page of its own. Enemies and classes: picture and facts at the side, the form next to them. */
+.detail {
+  display: grid;
+  grid-template: "head body ." 1fr / 17rem minmax(0, 40rem) minmax(0, 1fr);
+  align-content: start;
+  gap: var(--sito-ui-space-4) var(--sito-ui-space-6, 2rem);
+  /* The save bar reaches into it, so both use this. */
+  --detail-side: var(--sito-ui-space-5);
+  overflow: hidden auto;
+  padding: var(--sito-ui-space-4) var(--detail-side) 4rem;
+}
+.detail__head {
+  grid-area: head;
+  position: sticky;
+  top: 0;
+  display: grid;
+  align-content: start;
+  gap: var(--sito-ui-space-3);
+  align-self: start;
+}
+/* Dark in both themes, like the cards. */
+.detail__picture {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  justify-self: center;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: var(--sito-ui-space-5);
+  border: 1px solid var(--sito-ui-color-border);
+  border-radius: 50%;
+  background: #131318;
+  box-shadow: inset 0 0 2rem rgb(0 0 0 / 0.6);
+  color: #8a8a99;
+  font-size: 4rem;
+  font-weight: 700;
+}
+.detail__picture img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.detail__heading {
+  display: grid;
+  justify-items: start;
+  gap: var(--sito-ui-space-1);
+  min-width: 0;
+}
+.detail__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sito-ui-space-2);
+  margin: 0;
+  font-size: 1.5rem;
+  overflow-wrap: anywhere;
+}
+.detail__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sito-ui-space-1);
+}
+.detail__body {
+  grid-area: body;
+  display: grid;
+  align-content: start;
+  gap: var(--sito-ui-space-4);
+  min-width: 0;
+}
+.detail__foot {
+  display: flex;
+  padding-top: var(--sito-ui-space-4);
+  border-top: 1px solid var(--sito-ui-color-border);
+}
+
+/* A class has a portrait per gender: side by side, each with whose it is. */
+.detail__portraits {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+  gap: var(--sito-ui-space-3);
+}
+.detail__portraits--one {
+  grid-template-columns: minmax(0, 1fr);
+}
+.detail__portraits:not(.detail__portraits--one) .detail__picture {
+  padding: var(--sito-ui-space-2);
+  font-size: 2rem;
+}
+.detail__caption {
+  color: var(--sito-ui-color-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+/* Where pictures can be written: a click or a dropped image changes it. */
+.detail__media {
+  display: grid;
+  justify-items: center;
+  gap: var(--sito-ui-space-1);
+}
+.detail__picture--editable {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color var(--sito-ui-motion-duration-press) var(--sito-ui-motion-easing-standard);
+}
+.detail__picture--editable:hover,
+.detail__picture--editable:focus-within,
+.detail__picture--over {
+  border-color: var(--studio-accent);
+}
+.detail__picture--editable:focus-within {
+  outline: 2px solid var(--studio-accent);
+  outline-offset: 2px;
+}
+.detail__picture--over {
+  border-style: dashed;
+}
+.detail__picture--editable[aria-busy="true"] {
+  cursor: progress;
+}
+.detail__picture--editable[aria-busy="true"] img {
+  opacity: 0.4;
+}
+/* An image icon over the whole picture, shown on hover, on focus, while dragging and while saving. */
+.detail__change {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  font-size: 1.75rem;
+  opacity: 0;
+  transition: opacity var(--sito-ui-motion-duration-press) var(--sito-ui-motion-easing-standard);
+}
+.detail__picture--editable:hover .detail__change,
+.detail__picture--editable:focus-within .detail__change,
+.detail__picture--over .detail__change,
+.detail__picture--editable[aria-busy="true"] .detail__change {
+  opacity: 1;
+}
+.detail__file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.detail__remove {
+  display: flex;
+  gap: var(--sito-ui-space-2);
+}
+.detail--banner .detail__media {
+  justify-items: stretch;
+}
+.detail--banner .detail__media > button,
+.detail--banner .detail__remove {
+  justify-self: start;
+}
+
+/* Areas: their background across the top, then the form under it. */
+.detail--banner {
+  grid-template: "head ." auto "body ." 1fr / minmax(0, 48rem) minmax(0, 1fr);
+}
+.detail--banner .detail__head {
+  position: static;
+}
+.detail--banner .detail__picture {
+  aspect-ratio: 16 / 7;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 1rem;
+}
+.detail--banner .detail__picture img {
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: cover;
+}
+
+@media (max-width: 60rem) {
+  .detail {
+    grid-template: "head" auto "body" 1fr / minmax(0, 1fr);
+    --detail-side: var(--sito-ui-space-4);
+  }
+  .detail__head {
+    position: static;
+  }
+  .detail--portrait .detail__head {
+    grid-template-columns: minmax(8rem, 16rem) minmax(0, 1fr);
+    align-items: center;
+  }
+  .detail--portrait .detail__picture {
+    padding: var(--sito-ui-space-3);
+    font-size: 2.5rem;
+  }
+}
+
+/* Without auto-save: the changes waiting, and saving them, always in sight at the bottom of the page. */
+.savebar {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sito-ui-space-2);
+  margin-inline: calc(-1 * var(--detail-side));
+  padding: var(--sito-ui-space-3) var(--detail-side);
+  border-top: 1px solid var(--sito-ui-color-border);
+  background: var(--studio-bar);
+}
+/* The bar is the bottom of the page: a sticky one counts the padding under it. */
+.detail:has(> .savebar) {
+  padding-bottom: 0;
+}
+.savebar__status {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: var(--sito-ui-color-text-muted);
+  font-size: 0.875rem;
+}
+.savebar:has(button:not(:disabled)) .savebar__status {
+  color: inherit;
+  font-weight: 600;
+}
+
 /* On a phone the form takes the place of the cards. */
 @media (max-width: 48rem) {
   .things__list {
@@ -192,6 +532,13 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .detail__picture--editable,
+  .detail__change {
+    transition: none;
+  }
+  .thing:hover {
+    translate: none;
+  }
   .thing,
   .group__chevron {
     transition: none;

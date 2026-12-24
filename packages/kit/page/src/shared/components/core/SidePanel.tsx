@@ -1,7 +1,6 @@
-import { faXmark } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { IconButton } from "@sito/ui";
 import type { ReactNode } from "react";
+import { CLOSE_ICON } from "./CloseIcon";
 
 interface SidePanelProps {
   title: string;
@@ -23,7 +22,7 @@ export function SidePanel({ title, subtitle, closeLabel, onClose, footer, childr
           <h2 className="panel__title">{title}</h2>
           {subtitle}
         </div>
-        <IconButton aria-label={closeLabel} icon={<FontAwesomeIcon icon={faXmark} />} onClick={onClose} />
+        <IconButton aria-label={closeLabel} icon={CLOSE_ICON} onClick={onClose} />
       </div>
       <div className="panel__body">{children}</div>
       {footer && <div className="panel__foot">{footer}</div>}
