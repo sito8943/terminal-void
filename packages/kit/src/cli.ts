@@ -14,9 +14,18 @@ const commands: Record<string, Command> = {
   },
   play: (argv, tools, dir) => tools.playGame(argv, { cwd: dir }),
   check: (argv, tools) => tools.checkGames([tools.chooseGame()]),
-  async studio(argv, tools) {
+  async studio(argv, tools, dir) {
     const { port = STUDIO_PORT } = serverOptions(argv);
     const { startStudio } = await import("./studio/index");
+    const { isEmptyFolder, startNewGameServer } = await import("./studio/newGame");
+    // An empty folder: first the page that makes a game in it, then the studio on that game, at the same address.
+    if (isEmptyFolder(dir)) {
+      const { readyPage } = await import("./studio/page");
+      const making = await startNewGameServer({ page: await readyPage(), folder: tools.nodeFolder(dir), dir, port });
+      console.log(`Studio: ${making.url} (this folder is empty: make a new game there)`);
+      await making.created;
+      await making.close();
+    }
     const studio = await startStudio(tools.chooseGame(), tools, { port });
     console.log(`Studio: ${studio.url}`);
     return 0;
@@ -38,8 +47,8 @@ export async function run([name, ...argv]: string[], dir: string) {
   process.env.GAME_DIR = dir;
   try {
     const tools = await import("@terminal-void/web/tooling");
-    // Fails here, with what is missing, if this folder isn't a game.
-    tools.chooseGame();
+    // Fails here, with what is missing, if this folder isn't a game; the studio can make one in an empty folder.
+    if (!(name === "studio" && (await import("./studio/newGame")).isEmptyFolder(dir))) tools.chooseGame();
     return await command(argv, tools, dir);
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));

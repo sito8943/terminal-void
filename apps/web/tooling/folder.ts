@@ -1,6 +1,6 @@
 // A game's folder on disk, for what reads and changes it (`@terminal-void/project`).
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join, relative, sep } from "node:path";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, relative, sep } from "node:path";
 import { isInside, type GameFolder } from "@terminal-void/project";
 
 /** Paths from the game's folder, with "/"; none of them can leave it. */
@@ -22,6 +22,11 @@ export function nodeFolder(dir: string): GameFolder {
       const path = at(file);
       return existsSync(path) ? readFileSync(path, "utf8") : undefined;
     },
-    write: async (file, text) => writeFileSync(at(file), text),
+    write: async (file, text) => {
+      const path = at(file);
+      // A new game writes into folders that aren't there yet.
+      mkdirSync(dirname(path), { recursive: true });
+      writeFileSync(path, text);
+    },
   };
 }
