@@ -14,7 +14,7 @@ export const WORDS = {
   understood: "OK",
   notices: "Notices",
   parts: "Parts of the studio",
-  views: { map: "Map", areas: "Areas", scenarios: "Scenarios", enemies: "Enemies", enemySkills: "Enemy skills", items: "Items", classes: "Classes", texts: "Texts", menus: "Menus", data: "All the data", checker: "Checker" } satisfies Record<ViewId, string>,
+  views: { map: "Map", areas: "Areas", scenarios: "Scenarios", enemies: "Enemies", enemySkills: "Enemy skills", items: "Items", classes: "Classes", texts: "Texts", menus: "Menus", data: "All the data", checker: "Checker", settings: "Settings" } satisfies Record<ViewId, string>,
   open: "Open the game",
   opening: "Starting the game",
   gameAt: (url: string) => `The game is at ${url}`,
@@ -33,6 +33,7 @@ export const WORDS = {
   closePanel: "Close the form",
   autoSave: { label: "Save each change by itself", hint: "Off: a page keeps its changes until you press Save." },
   changeGame: "Open another game",
+  settings: { saving: "Saving" },
   langs: {
     pick: "Language of the texts",
     missing: (lang: string, missing: number) => (missing > 0 ? `${lang} (${missing} missing)` : lang),

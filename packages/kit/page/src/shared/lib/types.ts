@@ -212,7 +212,7 @@ export interface Draft {
   now?: TextValue | null;
 }
 
-export type ViewId = "map" | ThingTable | "texts" | "menus" | "data" | "checker";
+export type ViewId = "map" | ThingTable | "texts" | "menus" | "data" | "checker" | "settings";
 
 export interface ViewProps {
   project: Project;
