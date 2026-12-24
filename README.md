@@ -38,7 +38,7 @@ The game is kept after every command, apart from the one in the browser.
 ```bash
 pnpm play                            # go on with the kept game
 pnpm play --new --lang es            # start again, in Spanish
-pnpm play --new --seed 7 new Ada human female mage   # type several commands at once and finish (good for scripts and AI agents)
+pnpm play --new --seed 7 new human female mage Ada   # type several commands at once and finish (good for scripts and AI agents)
 pnpm play --file other.json          # keep another game somewhere else
 ```
 

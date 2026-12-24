@@ -88,9 +88,9 @@ describe("checkLook", () => {
   });
 
   it("says which options can't be kept for the camp", () => {
-    expect(check({ campOnly: ["save", "log", "inventory", "character"], autoSave: true })).toEqual([]);
+    expect(check({ campOnly: ["save", "log", "inventory", "character"], autoSave: true, nameLast: false })).toEqual([]);
     expect(check({ campOnly: ["sav", "shop"] }).map((p) => p.where)).toEqual(["campOnly[0]", "campOnly[1]"]);
-    expect(check({ campOnly: "save", autoSave: "yes" }).map((p) => p.where)).toEqual(["campOnly", "autoSave"]);
+    expect(check({ campOnly: "save", autoSave: "yes", nameLast: 1 }).map((p) => p.where)).toEqual(["campOnly", "autoSave", "nameLast"]);
   });
 
   it("asks for the names of the races, when there are any", () => {

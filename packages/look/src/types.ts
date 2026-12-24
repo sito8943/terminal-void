@@ -244,6 +244,8 @@ export type GameLook = AppLook & GameLanguages & {
   options?: OptionLooks;
   /** Options the game menu leaves out, so the hero has to camp for them. Without it, they are in both. */
   campOnly?: readonly CampOption[];
+  /** Asks the name of a new hero after everything else. Without it, first. */
+  nameLast?: boolean;
   /** Whether auto-save starts on. New players are asked about it, with this answer first. Without it, it starts off and nobody is asked. */
   autoSave?: boolean;
   /** Notes that replace a standard sound. */

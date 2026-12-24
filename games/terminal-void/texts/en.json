@@ -155,7 +155,7 @@
       },
       "terminal": { "goodbye": "Your game is kept. See you in the void." },
       "lines": {
-        "nameStory": ["A new hero enters the terminal void...", "What is your name?"],
+        "nameStory": ["One last thing before the void lets you in...", "What is your name?"],
         "raceStory": ["The void remembers every bloodline...", "Choose where you come from"],
         "genderStory": ["The void has no face of its own...", "Choose the one it will remember"],
         "classStory": ["Every hero walks a different path...", "Choose wisely. Your class shapes your journey"],

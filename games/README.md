@@ -103,7 +103,7 @@ The game's texts need the words of every feature (`content.features`): `check-ga
 
 ## Races
 
-Optional. With a `data/races.json`, the player picks one after the name and before the gender and the class; without it, nobody is asked.
+Optional. With a `data/races.json`, the player picks one before the gender and the class; without it, nobody is asked.
 A race adds to the numbers of the class. It can have any of these, or none:
 
 | Field | What it adds |
@@ -222,6 +222,10 @@ Optional, both in `look.json`:
 - `campOnly`: any of those four, that are then not in the game menu. Without it, they are both in the game menu and in camp.
 - `autoSave`: the game saves itself after each battle. `false` also asks new players, with "No" first; without it, it starts off and
   nobody is asked. Players can always change it in Settings.
+
+### The name of a new hero
+
+Optional, in `look.json`: `"nameLast": true` asks it after the race, the gender and the class. Without it, it is the first thing asked.
 
 ### Option icons
 

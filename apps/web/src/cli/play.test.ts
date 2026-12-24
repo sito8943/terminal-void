@@ -5,7 +5,7 @@ import { DEFAULT_SETTINGS } from "../lib/settings";
 import { newPlay, play } from "./play";
 import { otherGame, parsePlay } from "./utils";
 
-const START = ["new", "Ada", "human", "female", "warrior"];
+const START = ["new", "human", "female", "warrior", "Ada"];
 const WALK = ["walk", "1", "1", "1", "1", "1"];
 
 describe("terminal play", () => {
@@ -24,7 +24,7 @@ describe("terminal play", () => {
   });
 
   it("exit leaves from any screen, keeps the game and ignores what comes after", () => {
-    const { state } = play(newPlay(7, "es"), ["nueva", "Ada", "humano", "femenino", "guerrera"]);
+    const { state } = play(newPlay(7, "es"), ["nueva", "humano", "femenino", "guerrera", "Ada"]);
     expect(play(state, []).output).toMatch(/\n  0\. Salir$/);
     for (const word of ["0", "exit", " Salir ", "quit"]) {
       expect(play(state, [word, "1"])).toEqual({ state, output: LOCALES.es.ui.terminal.goodbye, exit: true });
