@@ -101,7 +101,7 @@ A game without damage types works as today: nothing is weak or resists anything.
 
 Taken on 2026-12-24 (the user: "if your proposals are like D&D, let's go"): the 10 types of the table; ×2 and ×½; Lightning Bolt
 (no Shocking Grasp); Holy Water, a throwable item in the shop, for every class; enemy attacks typed now, with no effect until heroes
-have defenses (step 7). Open: the slime resists slashing and piercing, which makes the first fight harder for three classes.
+have defenses (step 7). The slime keeps resisting slashing and piercing, though it makes the first fight harder for three classes (the user, 2026-12-24).
 
 1. **The 10 types**: the table above (D&D's, with "dark" for necrotic and "holy" for radiant, and no acid, psychic or thunder)?
 2. **×2 and ×½** like D&D, or softer (×1.5 and ×0.75)? Either way it's in `rules.json`.
