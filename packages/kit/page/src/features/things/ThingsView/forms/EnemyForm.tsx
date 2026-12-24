@@ -1,9 +1,10 @@
-import { FieldGroup } from "@/shared/components";
+import { FieldGroup, SelectField } from "@/shared/components";
 import { DiceField } from "@/features/things/components/DiceField";
 import { WORDS } from "@/lang";
-import { thingAt } from "@/shared/lib";
+import { idsOf, thingAt } from "@/shared/lib";
 import { NumberIn, SwitchIn } from "@/features/things/ThingsView/fields";
 import type { FormProps } from "@/features/things/ThingsView/types";
+import { optionsOf } from "@/features/things/ThingsView/utils";
 import { EnemyDefenses } from "./EnemyDefenses";
 import { EnemyDrops } from "./EnemyDrops";
 import { EnemyPlaces } from "./EnemyPlaces";
@@ -14,6 +15,7 @@ export function EnemyForm(props: FormProps) {
   const { id, project, actions } = props;
   const words = WORDS.things.enemy;
   const { attack } = thingAt(project.editing.data, "enemies", id);
+  const types = idsOf(project.editing.data.damageTypes);
   return (
     <>
       <div className="numbers">
@@ -28,6 +30,15 @@ export function EnemyForm(props: FormProps) {
           <NumberIn {...props} path={["attack", "bonus"]} label={words.toHit} hint={words.toHitHint} />
           <NumberIn {...props} path={["attack", "count"]} label={words.attacks} min={1} max={10} />
         </div>
+        {(types.length > 0 || attack?.damageType !== undefined) && (
+          <SelectField
+            label={words.attackType}
+            data-key="attack.damageType"
+            value={attack?.damageType ?? ""}
+            options={[{ value: "", label: words.noAttackType }, ...optionsOf(types, attack?.damageType, (one) => actions.nameOf(one, "damageTypes"))]}
+            onChange={(next) => void actions.set(id, ["attack", "damageType"], next || null, words.attackType)}
+          />
+        )}
       </FieldGroup>
       <FieldGroup label={words.saves}>
         <p className="hint">{words.savesHint}</p>
