@@ -14,6 +14,7 @@ export { SearchField } from "./SearchField";
 export { SelectField } from "./SelectField";
 export { SidePanel } from "./SidePanel";
 export { Switch } from "./Switch";
+export { Tabs, type Tab } from "./Tabs";
 export { TextAreaField } from "./TextAreaField";
 export { TextField } from "./TextField";
 export { useDraft } from "./useDraft";
