@@ -1,8 +1,8 @@
 import { EmptyState } from "@sito/ui";
-import { ProblemNote } from "../components";
-import { addressOf, useStudio } from "../hooks";
+import { Link, ProblemNote } from "../components";
+import { useStudio } from "../hooks";
 import { langName, placeOf, WORDS } from "../lang";
-import type { Problem, ViewProps } from "../lib";
+import { addressOf, type Problem, type ViewProps } from "../lib";
 
 /** What the checker says of the whole game: first the game itself, then the texts of each language. */
 export function CheckerView({ project: { problems, editing } }: ViewProps) {
@@ -32,9 +32,9 @@ export function CheckerView({ project: { problems, editing } }: ViewProps) {
             <h3>{words.textsIn(langName(lang), own.length)}</h3>
             {own.map((problem) => (
               <ProblemNote key={problem.where + problem.message} problem={problem} place>
-                <a href={addressOf("texts", groupOf(problem))} aria-label={words.writeAt(problem.where)} onClick={() => pickLang(lang)}>
+                <Link href={addressOf("texts", groupOf(problem))} aria-label={words.writeAt(problem.where)} onClick={() => pickLang(lang)}>
                   {words.write}
-                </a>
+                </Link>
               </ProblemNote>
             ))}
           </section>

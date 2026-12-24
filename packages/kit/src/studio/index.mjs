@@ -31,7 +31,7 @@ export async function startStudio(game, { inspectGame, loaderServer, readForEdit
     try {
       const found = await inspectGame(vite, game);
       const editable = await readForEditing(vite, game, found.data);
-      pictures = new Map(Object.entries(editable.pictures).flatMap(([kind, files]) => Object.values(files).map((file) => [`/${pictureAddress(kind, file)}`, file])));
+      pictures = new Map(Object.entries(editable.pictures).flatMap(([kind, files]) => Object.values(files).map((file) => [pictureAddress(kind, file), file])));
       return { ...snapshotOf(found, basename(game.dir)), editing: editingOf(editable, readPlaces(game.dir)) };
     } finally {
       await vite.close();

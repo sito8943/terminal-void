@@ -1,6 +1,5 @@
-import { Count } from "../../components";
-import { addressOf } from "../../hooks";
-import type { ThingTable } from "../../lib";
+import { Count, Link } from "../../components";
+import { addressOf, type ThingTable } from "../../lib";
 
 interface ThingCardProps {
   table: ThingTable;
@@ -16,7 +15,7 @@ interface ThingCardProps {
 
 export function ThingCard({ table, id, name, facts, badges, picture, problems, isOpen }: ThingCardProps) {
   return (
-    <a className="thing" href={addressOf(table, id)} aria-current={isOpen ? "true" : undefined} data-id={id}>
+    <Link className="thing" href={addressOf(table, id)} aria-current={isOpen ? "true" : undefined} data-id={id}>
       {(table === "enemies" || picture) && <span className="thing__picture">{picture && <img src={picture} alt="" loading="lazy" />}</span>}
       <span className="thing__text">
         <strong className="thing__name">
@@ -34,6 +33,6 @@ export function ThingCard({ table, id, name, facts, badges, picture, problems, i
           </span>
         ))}
       </span>
-    </a>
+    </Link>
   );
 }

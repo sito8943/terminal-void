@@ -6,6 +6,7 @@ export * from "./langs";
 export * from "./map";
 export * from "./menus";
 export * from "./project";
+export * from "./routes";
 export * from "./texts";
 export * from "./things";
 export type * from "./types";

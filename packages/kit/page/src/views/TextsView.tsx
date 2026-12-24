@@ -1,8 +1,8 @@
 import { EmptyState, NoResults } from "@sito/ui";
 import { useState } from "react";
-import { Card, Count, GameText, SearchField } from "../components";
+import { Card, Count, GameText, Link, SearchField } from "../components";
 import { groupName, groupsOf, placeOf, WORDS } from "../lang";
-import { matches, problemsOfText, type TextRow, type ViewProps } from "../lib";
+import { addressOf, matches, problemsOfText, type TextRow, type ViewProps } from "../lib";
 
 interface RowsProps {
   rows: readonly TextRow[];
@@ -50,10 +50,10 @@ export function TextsView({ project: { editing, problems }, item: group }: ViewP
       <SearchField label={words.search} value={search} onChange={setSearch} />
       <nav className="tabs" aria-label={words.kinds}>
         {groups.map((name) => (
-          <a key={name} className="tabs__tab" href={`#texts/${name}`} aria-current={!isSearching && name === shown ? "true" : undefined} onClick={() => setSearch("")}>
+          <Link key={name} className="tabs__tab" href={addressOf("texts", name)} aria-current={!isSearching && name === shown ? "true" : undefined} onClick={() => setSearch("")}>
             {groupName(name)}
             <Count of={wrongIn(name)} />
-          </a>
+          </Link>
         ))}
       </nav>
       {found.length === 0 && <NoResults message={words.noResults(search.trim())} clearLabel={words.clear} onClear={() => setSearch("")} />}

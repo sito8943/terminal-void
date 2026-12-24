@@ -1,6 +1,6 @@
-import { addressOf } from "../../../hooks";
+import { Link } from "../../../components";
 import { WORDS } from "../../../lang";
-import { droppersOf, dropsOf, inGame, percentOf, thingAt } from "../../../lib";
+import { addressOf, droppersOf, dropsOf, inGame, percentOf, thingAt } from "../../../lib";
 import type { FormProps } from "../types";
 import { ItemPrice } from "./ItemPrice";
 import { PotionForm } from "./PotionForm";
@@ -20,9 +20,9 @@ export function ItemForm(props: FormProps) {
       <ItemPrice {...props} table="shopItems" label={words.price} hint={words.priceHint} />
       {type === "weapon" && inGame(data, "shopItems", id) === undefined && <ItemPrice {...props} table="sellValues" label={WORDS.things.weapon.worth} hint={WORDS.things.weapon.worthHint} />}
       {droppers.map(({ enemy, chance, key }) => (
-        <a key={key} className="link" href={addressOf("enemies", enemy)}>
+        <Link key={key} className="link" href={addressOf("enemies", enemy)}>
           {words.droppedBy(actions.nameOf(enemy, "enemies"), percentOf(chance))}
-        </a>
+        </Link>
       ))}
     </>
   );

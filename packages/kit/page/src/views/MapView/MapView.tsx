@@ -2,17 +2,15 @@ import { EmptyState } from "@sito/ui";
 import { ReactFlowProvider } from "@xyflow/react";
 import { useMemo, useState } from "react";
 import { ConfirmDialog } from "../../components";
-import { addressOf, useMap } from "../../hooks";
+import { useMap } from "../../hooks";
 import { WORDS } from "../../lang";
-import { mapOf, type GameMap, type Project, type ViewProps } from "../../lib";
+import { addressOf, goTo, mapOf, type GameMap, type Project, type ViewProps } from "../../lib";
 import { Canvas } from "./Canvas";
 import { NewRoomDialog } from "./NewRoomDialog";
 import { RoomPanel } from "./RoomPanel";
 import type { Draft } from "./types";
 
-const open = (id?: string) => {
-  window.location.hash = addressOf("map", id);
-};
+const open = (id?: string) => goTo(addressOf("map", id));
 
 function Editor({ project, map, selected }: { project: Project; map: GameMap; selected: string | undefined }) {
   const actions = useMap(project, map);
