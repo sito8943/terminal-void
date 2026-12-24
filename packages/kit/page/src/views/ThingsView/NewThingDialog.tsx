@@ -1,6 +1,6 @@
 import { Dialog, DialogActions } from "@sito/ui";
 import { useState } from "react";
-import { SelectField, TextField } from "@/components";
+import { Note, SelectField, TextField } from "@/components";
 import type { ThingActions } from "@/hooks";
 import { langName, WORDS } from "@/lang";
 import { idFrom, idsOf, ITEM_TYPES, itemsOf, takenIds, thingAt, type ItemType, type Project } from "@/lib";
@@ -20,18 +20,22 @@ export function NewThingDialog({ project: { editing }, actions, like: open, onCl
   const words = WORDS.things;
   const isItem = table === "items";
   const [type, setType] = useState<ItemType>((isItem && open !== undefined && thingAt(data, "items", open).type) || "weapon");
-  const alike = (one: ItemType) => (isItem ? itemsOf(data, one) : idsOf(data[table]));
+  const isScenario = table === "scenarios";
+  const areas = isScenario ? idsOf(data.areas) : [];
+  const [area, setArea] = useState((isScenario && open !== undefined && thingAt(data, "scenarios", open).area) || areas[0]);
+  const alike = (one: ItemType) => (isItem ? itemsOf(data, one) : isScenario ? [] : idsOf(data[table]));
   const ids = alike(type);
   const [written, setWritten] = useState("");
   const [like, setLike] = useState(open !== undefined && ids.includes(open) ? open : ids[0]);
   const [saving, setSaving] = useState(false);
   const name = written.trim();
+  const isReady = name !== "" && !(isScenario && area === undefined);
 
   const add = async () => {
-    if (saving || lang === null || !name) return;
+    if (saving || lang === null || !isReady) return;
     setSaving(true);
     const id = idFrom(name, takenIds(data, table), words.one[table]);
-    const isAdded = await actions.add({ id, names: { [lang]: name }, like, type });
+    const isAdded = await actions.add({ id, names: { [lang]: name }, like, type, area });
     setSaving(false);
     if (isAdded) onAdded(id);
   };
@@ -69,9 +73,11 @@ export function NewThingDialog({ project: { editing }, actions, like: open, onCl
           value={written}
           onChange={(event) => setWritten(event.target.value)}
         />
+        {isScenario && area !== undefined && <SelectField label={words.scenario.area} hint={words.scenario.areaHint} data-key="area" value={area} options={areas.map((value) => ({ value, label: actions.nameOf(value, "areas") }))} onChange={setArea} />}
+        {isScenario && area === undefined && <Note tone="error">{words.scenario.noArea}</Note>}
         {like !== undefined && <SelectField label={words.like} hint={words.likeHint} data-key="like" value={like} options={ids.map((value) => ({ value, label: actions.nameOf(value) }))} onChange={setLike} />}
       </div>
-      <DialogActions primaryText={words.add[table]} primaryType="submit" cancelText={WORDS.cancel} onCancel={onClose} isLoading={saving} disabled={!name} alignEnd />
+      <DialogActions primaryText={words.add[table]} primaryType="submit" cancelText={WORDS.cancel} onCancel={onClose} isLoading={saving} disabled={!isReady} alignEnd />
     </Dialog>
   );
 }

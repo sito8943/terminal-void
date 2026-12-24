@@ -8,7 +8,7 @@ import { CheckerView, DataView, MapView, MenusView, TextsView, ThingsView } from
 
 /** They fill the screen, and each of their parts scrolls by itself. */
 const WHOLE: readonly ViewId[] = ["map", ...THING_TABLES];
-const VIEWS: Record<ViewId, ComponentType<ViewProps>> = { map: MapView, enemies: ThingsView, enemySkills: ThingsView, items: ThingsView, classes: ThingsView, texts: TextsView, menus: MenusView, data: DataView, checker: CheckerView };
+const VIEWS: Record<ViewId, ComponentType<ViewProps>> = { map: MapView, areas: ThingsView, scenarios: ThingsView, enemies: ThingsView, enemySkills: ThingsView, items: ThingsView, classes: ThingsView, texts: TextsView, menus: MenusView, data: DataView, checker: CheckerView };
 
 export function App() {
   const { project, loadError, reload } = useStudio();

@@ -13,7 +13,7 @@ interface ThingPanelProps extends FormProps {
   onDelete: () => void;
 }
 
-/** Everything about one enemy, skill, item or class. */
+/** Everything about one area, scenario, enemy, skill, item or class. */
 export function ThingPanel({ onClose, onDelete, ...props }: ThingPanelProps) {
   const { id, project, actions } = props;
   const { texts } = project.editing;

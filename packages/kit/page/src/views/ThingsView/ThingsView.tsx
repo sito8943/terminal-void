@@ -12,7 +12,7 @@ import { ThingCard } from "./ThingCard";
 import { ThingPanel } from "./ThingPanel";
 import { badgesOf, factsOf, groupsOf, problemsOfThing } from "./utils";
 
-/** The enemies, their skills, the items or the classes as cards, and the open one's form at the side. */
+/** The areas, the scenarios, the enemies, their skills, the items or the classes as cards, and the open one's form at the side. */
 export function ThingsView({ project, view, item }: ViewProps) {
   const table = view as ThingTable;
   const actions = useThings(project, table);
@@ -26,7 +26,7 @@ export function ThingsView({ project, view, item }: ViewProps) {
   const ids = idsOf(data[table]);
   const wanted = search.trim().toLowerCase();
   const isFound = (id: string) => `${id} ${actions.nameOf(id)}`.toLowerCase().includes(wanted);
-  const found = groupsOf(project, table).map((group) => ({ ...group, ids: group.ids.filter(isFound) })).filter((group) => group.ids.length > 0);
+  const found = groupsOf(project, table, actions.nameOf).map((group) => ({ ...group, ids: group.ids.filter(isFound) })).filter((group) => group.ids.length > 0);
   const selected = item !== undefined && ids.includes(item) ? item : undefined;
   const open = (id?: string) => goTo(addressOf(table, id));
   const remove = async () => {

@@ -110,7 +110,23 @@ export interface EnemySkillData {
   below?: number;
   effects?: readonly { do?: string; enemies?: readonly string[] }[];
 }
-export type ThingTable = "enemies" | "enemySkills" | "items" | "classes";
+/** Enemies that show up together. Without levels, always. */
+export interface GroupData {
+  enemies?: readonly string[];
+  minLevel?: number;
+  maxLevel?: number;
+  /** How often, next to the rest: 1 if missing. */
+  weight?: number;
+}
+export interface AreaData {
+  /** The recommended ones, first and last. */
+  levels?: readonly [number, number];
+  groups?: readonly GroupData[];
+}
+export interface ScenarioData {
+  area?: string;
+}
+export type ThingTable = "areas" | "scenarios" | "enemies" | "enemySkills" | "items" | "classes";
 
 export interface DataTable {
   name: string;
