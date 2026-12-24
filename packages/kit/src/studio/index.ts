@@ -19,7 +19,10 @@ function readPlaces(dir: string) {
     const studio: unknown = JSON.parse(readFileSync(join(dir, STUDIO_FILE), "utf8"));
     return isRecord(studio) ? studio.map : undefined;
   } catch (error) {
-    console.warn(`${STUDIO_FILE} could not be read: the rooms go back to their default places.`, error);
+    // A new project has none yet: nothing went wrong.
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+      console.warn(`${STUDIO_FILE} could not be read: the rooms go back to their default places.`, error);
+    }
     return undefined;
   }
 }
