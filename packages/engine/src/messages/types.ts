@@ -180,15 +180,15 @@ export interface MessageParams {
   "battle.spell.strike": { attacker: Name; target: Name; spell: Name; damage: number } & AttackRoll & DiceRoll;
   "battle.spell.miss": { attacker: Name; target: Name; spell: Name } & AttackRoll;
   /** Announces a spell whose saves follow. */
-  "battle.spell.cast": { hero: string; spell: Name };
+  "battle.spell.cast": { hero: Name; spell: Name };
   "battle.spell.burst": { target: Name; damage: number } & SaveRoll & DiceRoll;
   /** The save works: half of the damage. */
   "battle.spell.half": { target: Name; damage: number } & SaveRoll & DiceRoll;
   /** Follows the hit of a spell that heals the caster with part of the damage. */
-  "battle.spell.drain": { hero: string; hp: number };
+  "battle.spell.drain": { hero: Name; hp: number };
   /** A shield spell, by itself: `ac` is what it adds. */
   "battle.spell.shield": { hero: string; spell: Name; ac: number; cost: number };
-  "battle.spell.sleep": { hero: string; target: Name } & SaveRoll;
+  "battle.spell.sleep": { hero: Name; target: Name } & SaveRoll;
   "battle.spell.resist": { target: Name } & SaveRoll;
   /** The enemy skips its turn. */
   "battle.asleep": { enemy: Name };

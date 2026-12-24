@@ -6,7 +6,7 @@ import { FULL_BUDGET, NO_EFFECTS } from "../battle";
 import { dice, flat } from "../dice";
 import * as publicApi from "../index";
 import { d, keysOf, never, seq, TERMINAL_VOID } from "../test/helpers";
-import type { BattlePhase, Character, EnemyStats, GameState } from "../types";
+import type { BattlePhase, Character, ClassStats, EnemyStats, GameState } from "../types";
 import type { GameData } from "./types";
 
 const battle = ({ phase }: GameState): BattlePhase => {
@@ -221,6 +221,43 @@ describe("a made-up game's own building blocks", () => {
     expect(keysOf(first)).toEqual(["battle.skill.surge", "battle.hit", "battle.hit", "battle.turn"]);
     expect(first.state.character?.hp).toBe(100 - 16);
     expect(keysOf(own.step(first.state, { type: "endTurn" }, seq(d(10))))).toEqual(["battle.hit", "battle.turn"]);
+  });
+
+  it("an enemy casts its spell while it has the MP, then attacks", () => {
+    const bolt = { id: "bolt", class: "witch", level: 1, target: "enemy", cost: 1, roll: "none", power: flat(4) } as const;
+    const brute = { ...tank, attack: { ...tank.attack, damage: flat(1) }, mp: 1, spells: ["bolt"] };
+    const own = createEngine({ ...TINY, spells: { ...TINY.spells, bolt }, enemies: { ...TINY.enemies, brute } });
+    const first = own.step(facing(hero("knight", { hp: 100 }), "tank", { enemies: [own.createEnemy("brute")], effects: calm }), { type: "endTurn" }, seq(d(10)));
+    expect(keysOf(first)).toEqual(["battle.spell.hit", "battle.turn"]);
+    expect(first.state.character?.hp).toBe(96);
+    const second = own.step(first.state, { type: "endTurn" }, seq(d(10)));
+    expect(keysOf(second)).toEqual(["battle.hit", "battle.turn"]);
+  });
+
+  it("the hero saves against an enemy's spell, better with the saves of the class", () => {
+    const blast = { id: "blast", class: "witch", level: 1, target: "enemies", cost: 0, roll: "dex", power: flat(10) } as const;
+    // DC 8 + 4 = 12; a 7 on the d20 saves with proficiency (3 + 2) and fails without it (3).
+    const brute = { ...tank, attack: { ...tank.attack, bonus: 4 }, spells: ["blast"] };
+    const own = createEngine({ ...TINY, spells: { ...TINY.spells, blast }, enemies: { ...TINY.enemies, brute } });
+    const against = (saves: readonly ("dex" | "con" | "wis")[]) => {
+      const knight = hero("knight", { hp: 100, stats: { ...(TINY.classes.knight as ClassStats), saves } });
+      return own.step(facing(knight, "tank", { enemies: [own.createEnemy("brute")], effects: calm }), { type: "endTurn" }, seq(d(7)));
+    };
+    const good = against(["dex"]);
+    expect(keysOf(good)).toEqual(["battle.spell.cast", "battle.spell.half", "battle.turn"]);
+    expect(good.state.character?.hp).toBe(95);
+    const plain = against([]);
+    expect(keysOf(plain)).toEqual(["battle.spell.cast", "battle.spell.burst", "battle.turn"]);
+    expect(plain.state.character?.hp).toBe(90);
+  });
+
+  it("a sleeping hero loses the turn, and a hit wakes them", () => {
+    const brute = { ...tank, attack: { ...tank.attack, damage: flat(1) }, mp: 5, spells: ["lullaby"] };
+    const own = createEngine({ ...TINY, enemies: { ...TINY.enemies, brute } });
+    // Every d20 is a 2: the hero never saves, the brute always hits.
+    const r = own.step(facing(hero("knight", { hp: 100 }), "tank", { enemies: [own.createEnemy("brute")], effects: calm }), { type: "endTurn" }, seq(d(2)));
+    expect(keysOf(r)).toEqual(["battle.spell.sleep", "battle.asleep", "battle.hit", "battle.wakes", "battle.turn"]);
+    expect(battle(r.state).effects.heroAsleep).toBe(0);
   });
 
   it("an enemy heals when hurt, and its passives work on its attacks", () => {
