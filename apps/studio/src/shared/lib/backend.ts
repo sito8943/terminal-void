@@ -1,10 +1,11 @@
 // The studio's page on a game's folder, in the desktop app: no server, the reading and editing run here.
 import { onWorkspaceChange, unwatchWorkspace, watchWorkspace } from "@sito/plugin-workspace";
-import { convertFileSrc, invoke } from "@tauri-apps/api/core";
+import { convertFileSrc } from "@tauri-apps/api/core";
 import { applyEdits, EditError, readPlaces, readProject, STUDIO_FILE, type GameFolder } from "@terminal-void/project";
 import { ICONS } from "@terminal-void/web/icons";
 import type { ReadProject, Result, StudioBackend } from "@/shared/lib";
 import { asError, tauriFolder } from "./folder";
+import { allowGameFiles } from "./game";
 import { WORDS } from "./words";
 
 /** What a game is made of: a change anywhere else doesn't read it again. */
@@ -49,8 +50,7 @@ function watchGame(root: string, listener: () => void) {
 
 /** `root`: a game's folder, as the dialog gave it. */
 export async function tauriBackend(root: string): Promise<StudioBackend> {
-  // The window may show the pictures of this game, and no other file.
-  await invoke("allow_pictures", { root });
+  await allowGameFiles(root);
   const folder = tauriFolder(root);
   return {
     readProject: async () => {

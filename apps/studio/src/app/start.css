@@ -39,6 +39,9 @@
 }
 .start__game {
   display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  column-gap: var(--sito-ui-space-3);
+  align-items: center;
   width: 100%;
   padding: 0.6rem var(--sito-ui-space-3);
   border: 1px solid var(--sito-ui-color-border);
@@ -55,6 +58,19 @@
 }
 .start__game:disabled {
   cursor: progress;
+}
+.start__icon {
+  grid-row: span 2;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.5rem;
+  object-fit: contain;
+}
+.start__icon--empty {
+  display: grid;
+  place-items: center;
+  background: var(--sito-ui-color-default-light);
+  font-weight: 600;
 }
 .start__name {
   font-weight: 600;

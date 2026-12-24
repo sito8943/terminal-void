@@ -1,9 +1,9 @@
 import { Button } from "@sito/ui";
 import { open } from "@tauri-apps/plugin-dialog";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { asError } from "../shared/lib/folder";
 import { folderName } from "../shared/lib/backend";
-import { isGame } from "../shared/lib/game";
+import { cardOf, isGame, type GameCard } from "../shared/lib/game";
 import { forgetRecent, parentOf, readRecent } from "../shared/lib/recent";
 import { WORDS } from "../shared/lib/words";
 
@@ -12,6 +12,18 @@ export function Start({ onOpen }: { onOpen: (root: string) => Promise<void> }) {
   const [recent, setRecent] = useState(readRecent);
   const [busy, setBusy] = useState<string>();
   const [problem, setProblem] = useState<string>();
+  const [cards, setCards] = useState<Readonly<Record<string, GameCard | undefined>>>({});
+
+  // Each game's name and icon, as its look.json says: until then, and without them, its folder's name.
+  useEffect(() => {
+    let live = true;
+    void Promise.all(recent.map(async (root) => [root, await cardOf(root)] as const)).then((found) => {
+      if (live) setCards(Object.fromEntries(found));
+    });
+    return () => {
+      live = false;
+    };
+  }, [recent]);
 
   const tryOpen = async (root: string) => {
     setBusy(root);
@@ -56,14 +68,25 @@ export function Start({ onOpen }: { onOpen: (root: string) => Promise<void> }) {
             {WORDS.recent}
           </h2>
           <ul className="start__list">
-            {recent.map((root) => (
-              <li key={root}>
-                <button type="button" className="start__game" disabled={busy !== undefined} aria-busy={busy === root} onClick={() => void tryOpen(root)}>
-                  <span className="start__name">{folderName(root)}</span>
-                  <span className="start__path">{parentOf(root)}</span>
-                </button>
-              </li>
-            ))}
+            {recent.map((root) => {
+              const card = cards[root];
+              const name = card?.name ?? folderName(root);
+              return (
+                <li key={root}>
+                  <button type="button" className="start__game" disabled={busy !== undefined} aria-busy={busy === root} onClick={() => void tryOpen(root)}>
+                    {card?.icon ? (
+                      <img className="start__icon" src={card.icon} alt="" />
+                    ) : (
+                      <span className="start__icon start__icon--empty" aria-hidden="true">
+                        {name.charAt(0).toUpperCase()}
+                      </span>
+                    )}
+                    <span className="start__name">{name}</span>
+                    <span className="start__path">{root}</span>
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}
