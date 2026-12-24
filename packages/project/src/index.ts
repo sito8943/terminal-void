@@ -2,6 +2,7 @@
 export { applyEdits, EditError } from "./edits";
 export { DATA_FOLDER, extensionOf, LOOK_FILE, nameOf, PICTURE_KINDS, PICTURE_TYPES, PICTURES_FOLDER, PUBLIC_FOLDER, readGameFiles, readPlaces, STUDIO_FILE, TEXTS_FOLDER } from "./files";
 export { isInside, memoryFolder } from "./folder";
+export { idOf, newGameFiles, newGameProblems, type NewGame } from "./newGame";
 export { inspectGame, type Inspection, type WhichGame } from "./inspect";
 export { readProject, type ProjectOptions } from "./project";
 export { textRows } from "./texts";
