@@ -31,6 +31,12 @@ mistakes"), run through Vite.
 3. **Done** `apps/web/game-choice`, `pwa/build`, `tooling` (used by `pnpm play`, `check-game`, studio, and the Vite configs).
 4. **Done** `packages/kit/src` (studio server + CLI); the `bin/*.mjs` become the start files.
 5. **Done** Remove the `.mjs` exception from ARCHITECTURE_RULES; update CLAUDE.md.
+6. **Done** `apps/web/pwa/sw.ts` (the service worker: WebWorker types, turned into a plain script by `pwa/build.ts`, the
+   activate message shared with the page through `src/lib/pwa/messages.ts`) and `packages/kit/vitest.config.ts`.
+
+Left as JavaScript, on purpose: the 6 start files Node runs first (`packages/kit/bin/terminal-void.mjs`,
+`packages/create/bin/create.mjs`, `apps/web/{play,check-game,run}.mjs`, `scripts/run.mjs`). Not tried yet: offline play
+in a real browser after the `sw.ts` change.
 
 Each: `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm play`, `pnpm check-game`, `pnpm check-imports`, and a pack-kit
 install outside the repo with `check`, `play`, `build`, `dev`, `studio` there.
