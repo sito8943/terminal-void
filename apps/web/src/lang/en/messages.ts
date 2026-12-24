@@ -121,6 +121,7 @@ export const messages: GenericMessageTexts = {
   "battle.flee.2": () => "You escaped!",
   "battle.victory": ({ enemy }) => `${enemy} has been defeated!`,
   "battle.rewards": ({ xp, gold }) => `You gain ${xp} XP and ${gold} gold.`,
+  "battle.drop": ({ enemy, item }) => `${enemy} leaves something behind: ${item}. It's in your bag.`,
   "battle.levelUp": ({ level, hp, mp }) => `Level up! You are now level ${level}: +${hp} max HP${mp > 0 ? `, +${mp} max MP` : ""}.`,
   "battle.defeat.1": ({ enemy }) => `${enemy} was too strong...`,
   "battle.defeat.group": () => "There were too many of them...",

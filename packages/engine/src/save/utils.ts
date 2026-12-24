@@ -1,12 +1,13 @@
 // Validation of external save data. Every parser returns null on invalid input.
 // Older formats name content ("War Hammer"); they are migrated to ids ("war_hammer").
 
-import { createItem, genderOf, raceOf, winLegendary } from "../character";
+import { canReceive, createItem, genderOf, raceOf, receive } from "../character";
 import { withRace } from "../character/utils";
 import { flat } from "../dice";
 import { entryOf, type GameData } from "../game-data";
+import { sellPrice } from "../shop";
 import { maxHp, maxMp, xpToNextLevel } from "../stats";
-import type { Character, ClassStats, Dice, Item, Message, Weapon } from "../types";
+import type { Character, ClassStats, Dice, Item, Message, Potion, Weapon } from "../types";
 import { ADDED_PARAMS, OLD_XP_PER_LEVEL, TONES } from "./constants";
 import type { Obj } from "./types";
 
@@ -36,14 +37,17 @@ export function parseDice(v: unknown): Dice | null {
 /** Dice, or a flat number from an old save. */
 const parseAmount = (v: unknown): Dice | null => (isNum(v) ? flat(v) : parseDice(v));
 
+/** The game's own item, as it is now. */
+const knownItem = (game: GameData, id: string | null): Item | undefined => (id !== null && entryOf(game.items, id) ? createItem(game, id) : undefined);
+
 /** Known weapons load as they are now (dice and bonuses), so older saves get balance changes too. */
 export function parseWeapon(game: GameData, v: unknown): Weapon | null {
   if (!isObject(v)) return null;
   const id = idOf(v);
-  const known = entryOf(game.weapons, id ?? "");
+  const known = knownItem(game, id);
   const damage = parseAmount(v.damage);
   if (!id || !damage) return null;
-  return known ? { ...known, damage: { ...known.damage } } : { id, damage };
+  return known?.type === "weapon" ? known : { id, type: "weapon", damage };
 }
 
 /** The bag's weapons. Missing in older saves; broken or repeated ones are left out. */
@@ -53,12 +57,13 @@ export function parseSpareWeapons(game: GameData, v: unknown, equipped: Weapon):
   return v.map((w) => parseWeapon(game, w)).filter((w): w is Weapon => w !== null && !seen.has(w.id) && !!seen.add(w.id));
 }
 
-/** Known items load as they are now, like weapons. */
-export function parseItem(game: GameData, v: unknown): Item | null {
+/** Known potions load as they are now, like weapons. */
+export function parsePotion(game: GameData, v: unknown): Potion | null {
   if (!isObject(v) || v.type !== "potion" || !isObject(v.effect)) return null;
   const id = idOf(v);
   if (!id) return null;
-  if (entryOf(game.items, id)) return createItem(game, id);
+  const known = knownItem(game, id);
+  if (known?.type === "potion") return known;
   const hp = v.effect.hp === undefined ? null : parseAmount(v.effect.hp);
   const mp = v.effect.mp === undefined ? null : parseAmount(v.effect.mp);
   return { id, type: "potion", effect: { ...(hp && { hp }), ...(mp && { mp }) } };
@@ -88,12 +93,21 @@ export function rescale(game: GameData, c: Character): Character {
   return { ...c, level, xp, hp: maxHp(game, c.stats, level), mp: maxMp(game, c.stats, level) };
 }
 
+/** Heroes who beat a boss before it dropped a weapon get it now. One that can be sold may just be sold already. */
+function withBossDrops(game: GameData, c: Character): Character {
+  const sure = c.defeatedEnemies.map((id) => entryOf(game.enemies, id)).flatMap((e) => (e?.boss ? (e.drops ?? []).filter(({ chance }) => chance >= 1) : []));
+  return sure.reduce((hero, { item: key }) => {
+    const item = createItem(game, key);
+    return item.type === "weapon" && sellPrice(game, item) === null && canReceive(hero, item) ? receive(hero, item) : hero;
+  }, c);
+}
+
 export function parseCharacter(game: GameData, v: unknown): Character | null {
   if (!isObject(v) || !isStr(v.name)) return null;
   const cls = parseStats(game, v.stats);
   const weapon = parseWeapon(game, v.weapon);
   if (!cls || !weapon || !Array.isArray(v.inventory)) return null;
-  const inventory = v.inventory.map((i) => parseItem(game, i));
+  const inventory = v.inventory.map((i) => parsePotion(game, i));
   if (inventory.some((i) => i === null)) return null;
   if (![v.level, v.hp, v.mp, v.xp, v.gold].every(isNum)) return null;
   if (!Array.isArray(v.defeatedEnemies) || !v.defeatedEnemies.every(isStr)) return null;
@@ -108,7 +122,7 @@ export function parseCharacter(game: GameData, v: unknown): Character | null {
     stats: withRace(cls, race),
     weapon,
     spareWeapons: parseSpareWeapons(game, v.spareWeapons, weapon),
-    inventory: inventory as Item[],
+    inventory: inventory as Potion[],
     level: v.level as number,
     hp: v.hp as number,
     mp: v.mp as number,
@@ -116,9 +130,7 @@ export function parseCharacter(game: GameData, v: unknown): Character | null {
     gold: v.gold as number,
     defeatedEnemies: [...new Set((v.defeatedEnemies as string[]).map((name) => enemyRef(game, name)))].sort(),
   };
-  // Heroes who beat the boss before it had a reward get it now.
-  const beatBoss = character.defeatedEnemies.some((id) => entryOf(game.enemies, id)?.boss);
-  return (beatBoss && winLegendary(game, character)?.character) || character;
+  return withBossDrops(game, character);
 }
 
 /** Gives old log messages the params they didn't have. */
@@ -128,17 +140,23 @@ const withNewParams = (m: unknown): unknown => {
   return added ? { ...m, params: { ...added, ...m.params } } : m;
 };
 
-/** Renamed rooms, also in what already happened. */
-const withRoomIds = (game: GameData, m: unknown): unknown => {
+/** A name in a message, as it is written now: renamed rooms, and weapons, which had a name of their own before they were items. */
+const nameNow = (game: GameData, p: unknown): unknown => {
+  if (!isObject(p)) return p;
+  if (p.ref === "room") return { ...p, id: roomRef(game, p.id) };
+  return p.ref === "weapon" ? { ...p, ref: "item" } : p;
+};
+
+const withNamesNow = (game: GameData, m: unknown): unknown => {
   if (!isObject(m) || !isObject(m.params)) return m;
-  const params = Object.entries(m.params).map(([key, p]) => [key, isObject(p) && p.ref === "room" ? { ...p, id: roomRef(game, p.id) } : p]);
+  const params = Object.entries(m.params).map(([key, p]) => [key, nameNow(game, p)]);
   return { ...m, params: Object.fromEntries(params) };
 };
 
 /** Keeps only well-formed log messages (key + params object + known tone). */
 export function parseLog(game: GameData, v: unknown): Message[] {
   if (!Array.isArray(v)) return [];
-  return v.map((m) => withRoomIds(game, withNewParams(m))).filter(
+  return v.map((m) => withNamesNow(game, withNewParams(m))).filter(
     (m): m is Message =>
       isObject(m) && isStr(m.key) && isObject(m.params) && (TONES as readonly unknown[]).includes(m.tone),
   );

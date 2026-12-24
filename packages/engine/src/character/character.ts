@@ -7,7 +7,7 @@ import { NAME_MIN_LENGTH, NAME_PATTERN } from "./constants";
 import { rollDice } from "../dice";
 import type { Rng } from "../rng";
 import { maxHp, maxMp, xpToNextLevel } from "../stats";
-import type { Character, Enemy, GenderData, Item, Message, RaceStats, Weapon } from "../types";
+import type { Character, Enemy, GenderData, Item, Message, Potion, RaceStats, Weapon } from "../types";
 
 /** Returns the first validation error for a character name, or null when valid. */
 export function validateName(name: string): Message | null {
@@ -18,15 +18,21 @@ export function validateName(name: string): Message | null {
 }
 
 export function createItem(game: GameData, key: string): Item {
-  const { effect, ...rest } = lookup(game, "items", key);
-  const { hp, mp } = effect;
-  return { ...rest, effect: { ...(hp && { hp: { ...hp } }), ...(mp && { mp: { ...mp } }) } };
+  const item = lookup(game, "items", key);
+  if (item.type === "weapon") return { ...item, damage: { ...item.damage } };
+  const { hp, mp } = item.effect;
+  return { ...item, effect: { ...(hp && { hp: { ...hp } }), ...(mp && { mp: { ...mp } }) } };
 }
 
-export function createWeapon(game: GameData, key: string): Weapon {
-  const w = lookup(game, "weapons", key);
-  return { ...w, damage: { ...w.damage } };
+/** `createItem`, where only one type will do. */
+function createTyped<T extends Item["type"]>(game: GameData, key: string, type: T): Extract<Item, { type: T }> {
+  const item = createItem(game, key);
+  if (item.type !== type) throw new Error(`The item "${key}" is not a ${type}`);
+  return item as Extract<Item, { type: T }>;
 }
+
+export const createWeapon = (game: GameData, key: string): Weapon => createTyped(game, key, "weapon");
+export const createPotion = (game: GameData, key: string): Potion => createTyped(game, key, "potion");
 
 /** The race with this id, or the game's default one. Undefined in games without races. */
 export const raceOf = ({ races = {}, defaultRace = "" }: GameData, id?: string): RaceStats | undefined =>
@@ -48,7 +54,7 @@ export function createCharacter(game: GameData, name: string, classKey: string, 
     stats,
     weapon: createWeapon(game, lookup(game, "starterWeapons", classKey)),
     spareWeapons: [],
-    inventory: Array.from({ length: game.starterPotions }, () => createItem(game, game.potionItem)),
+    inventory: Array.from({ length: game.starterPotions }, () => createPotion(game, game.potionItem)),
     level: 1,
     hp: maxHp(game, stats, 1),
     mp: maxMp(game, stats, 1),
@@ -76,8 +82,8 @@ export function restoreMp(game: GameData, c: Character, amount: number): Charact
   return { ...c, mp: Math.min(c.mp + amount, maxMp(game, c.stats, c.level)) };
 }
 
-/** Applies an item's effect (potions only), rolling its dice. `hpRoll` and `mpRoll` are the rolled amounts before the caps. */
-export function applyItem(game: GameData, c: Character, item: Item, rng: Rng): { character: Character; hpRoll: number; mpRoll: number } {
+/** Applies a potion's effect, rolling its dice. `hpRoll` and `mpRoll` are the rolled amounts before the caps. */
+export function applyItem(game: GameData, c: Character, item: Potion, rng: Rng): { character: Character; hpRoll: number; mpRoll: number } {
   let character = c;
   let hpRoll = 0;
   let mpRoll = 0;
@@ -117,10 +123,12 @@ export function addDefeated(c: Character, enemyId: string): Character {
 export const titlesOf = (game: GameData, c: Character): string[] =>
   Object.keys(game.titles).filter((key) => c.defeatedEnemies.includes(lookup(game, "titles", key)));
 
-/** Puts the class's legendary weapon in the bag. Null if the hero already has it (or its class has none). */
-export function winLegendary(game: GameData, c: Character): { character: Character; weapon: Weapon } | null {
-  const key = entryOf(game.legendaryWeapons, c.stats.id);
-  if (!key || [c.weapon, ...c.spareWeapons].some((w) => w.id === key)) return null;
-  const weapon = createWeapon(game, key);
-  return { character: { ...c, spareWeapons: [...c.spareWeapons, weapon] }, weapon };
+/** Whether a found or bought item is any good to the hero: a weapon has to be of its class, and one that isn't in the bag. */
+export function canReceive(c: Character, item: Item): boolean {
+  if (item.type !== "weapon") return true;
+  return (item.class === undefined || item.class === c.stats.id) && ![c.weapon, ...c.spareWeapons].some((w) => w.id === item.id);
 }
+
+/** Puts an item in the bag, where its type goes. */
+export const receive = (c: Character, item: Item): Character =>
+  item.type === "weapon" ? { ...c, spareWeapons: [...c.spareWeapons, item] } : { ...c, inventory: [...c.inventory, item] };

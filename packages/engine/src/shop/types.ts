@@ -1,6 +1,7 @@
-import type { Weapon } from "../types";
+import type { Item } from "../types";
 
-/** Something on sale. Names/descriptions are translated by the UI from `key`. */
-export type ShopOffer =
-  | { kind: "item"; key: string; price: number }
-  | { kind: "weapon"; key: string; weapon: Weapon; price: number };
+/** Something on sale. Names/descriptions are translated by the UI from the item's `id`. */
+export interface ShopOffer {
+  item: Item;
+  price: number;
+}

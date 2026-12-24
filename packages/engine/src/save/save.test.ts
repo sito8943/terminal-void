@@ -47,6 +47,11 @@ describe("save", () => {
     expect(deserialize(serialize(loaded))).toEqual(loaded);
   });
 
+  it("a weapon in the log of an older save is an item now", () => {
+    const text = serialize({ ...createGame(), character: createCharacter("Sito", "rogue"), log: [msg("inventory.equipped", { weapon: ref("item", "sword"), old: ref("item", "dagger") })] });
+    expect(deserialize(text.replaceAll('"ref":"item"', '"ref":"weapon"'))).toEqual(deserialize(text));
+  });
+
   it("round-trips the room", () => {
     const state = { ...createGame(), character: createCharacter("Sito", "rogue"), room: "monster_crypt" as const, respawn: "null_nave" as const };
     expect(deserialize(serialize(state))).toMatchObject({ room: "monster_crypt", respawn: "null_nave" });
@@ -118,7 +123,7 @@ describe("save", () => {
     save.character.weapon = { id: "rusty_spoon", damage: 2 };
     save.character.inventory = [{ id: "potion", type: "potion", effect: { hp: 30 } }];
     const c = deserialize(JSON.stringify(save))?.character;
-    expect(c?.weapon).toEqual({ id: "rusty_spoon", damage: { count: 0, sides: 0, bonus: 2 } });
+    expect(c?.weapon).toEqual({ id: "rusty_spoon", type: "weapon", damage: { count: 0, sides: 0, bonus: 2 } });
     expect(c?.inventory[0]?.effect.hp).toEqual(POTION_DICE);
   });
 

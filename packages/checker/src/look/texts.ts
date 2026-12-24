@@ -1,10 +1,14 @@
 import { idsOf, isObj, list, obj, rowsOf, str, type Obj } from "../data";
 import { error, suggestion, warning } from "../report";
 import type { Problem } from "../types";
-import { BY_GENDER, CONTENT, REWARD_WORDS } from "./constants";
+import { BY_GENDER, CONTENT, REWARD_WORDS, WEAPON_WORDS } from "./constants";
 import type { Field, Subject } from "./types";
 
 const missing = (value: unknown, field: Field): boolean => (field === "text" ? str(value) === undefined : typeof value !== "function");
+
+/** What a row needs in the texts. */
+const wordsOf = (game: Obj, table: string, id: string, wanted: Field | Record<string, Field>) =>
+  table === "items" && obj(obj(game.items)[id]).type === "weapon" ? WEAPON_WORDS : wanted;
 
 /** The fields of one entry that are not there. */
 function fields(where: string, entry: unknown, wanted: Field | Record<string, Field>): Problem[] {
@@ -54,7 +58,7 @@ function language(game: Obj, lang: string, texts: Obj): Problem[] {
     const found = rowsOf(game[table]);
     const ids = idsOf(game[table]);
     return [
-      ...ids.flatMap((id) => fields(`${where}.${id}`, entries[id], wanted)),
+      ...ids.flatMap((id) => fields(`${where}.${id}`, entries[id], wordsOf(game, table, id, wanted))),
       ...(table === "features" ? found.flatMap(([id, feature]) => rewardWords(`${where}.${id}`, entries[id], feature)) : []),
       ...extra(where, entries, ids, `row of "${table}"`),
     ];
@@ -78,7 +82,7 @@ const places = (path: string[], wanted: Field | Record<string, Field>): string[]
 export function wantedTexts(data: unknown): string[][] {
   const game = obj(data);
   return [
-    ...Object.entries(CONTENT).flatMap(([table, wanted]) => idsOf(game[table]).flatMap((id) => places(["content", table, id], wanted))),
+    ...Object.entries(CONTENT).flatMap(([table, wanted]) => idsOf(game[table]).flatMap((id) => places(["content", table, id], wordsOf(game, table, id, wanted)))),
     ...rowsOf(game.features).flatMap(([id, feature]) =>
       list(feature.rewards).flatMap((reward) => {
         const kind = str(obj(reward).do) ?? "";

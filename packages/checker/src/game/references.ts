@@ -6,7 +6,7 @@ import { error, suggestion } from "../report";
 import type { Problem } from "../types";
 import { TABLES } from "./constants";
 import type { OptionalTable, Reference } from "./types";
-import { blocksOf, rewardsOf } from "./utils";
+import { blocksOf, dropsOf, rewardsOf } from "./utils";
 
 /** Places that name a row of the `to` table. */
 const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) => Reference[] }[] = [
@@ -16,8 +16,7 @@ const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) =>
       ...rowsOf(g.spells).map(([k, s]) => ({ where: `spells.${k}.class`, id: s.class })),
       ...rowsOf(g.skills).map(([k, s]) => ({ where: `skills.${k}.class`, id: s.class })),
       ...idsOf(g.starterWeapons).map((id) => ({ where: `starterWeapons.${id}`, id })),
-      ...idsOf(g.legendaryWeapons).map((id) => ({ where: `legendaryWeapons.${id}`, id })),
-      ...rowsOf(g.shopWeapons).map(([k, w]) => ({ where: `shopWeapons.${k}.class`, id: w.class })),
+      ...rowsOf(g.items).flatMap(([k, i]) => (i.class === undefined ? [] : [{ where: `items.${k}.class`, id: i.class }])),
       ...rowsOf(g.checks).map(([k, c]) => ({ where: `checks.${k}.expert`, id: c.expert })),
     ],
   },
@@ -25,17 +24,11 @@ const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) =>
   { to: "races", find: (g) => (g.races === undefined && g.defaultRace === undefined ? [] : [{ where: "defaultRace", id: g.defaultRace }]) },
   { to: "genders", find: (g) => (g.genders === undefined && g.defaultGender === undefined ? [] : [{ where: "defaultGender", id: g.defaultGender }]) },
   {
-    to: "weapons",
-    find: (g) => [
-      ...Object.entries(obj(g.starterWeapons)).map(([k, id]) => ({ where: `starterWeapons.${k}`, id })),
-      ...Object.entries(obj(g.legendaryWeapons)).map(([k, id]) => ({ where: `legendaryWeapons.${k}`, id })),
-      ...idsOf(g.shopWeapons).map((id) => ({ where: `shopWeapons.${id}`, id })),
-      ...idsOf(g.starterWeaponValues).map((id) => ({ where: `starterWeaponValues.${id}`, id })),
-    ],
-  },
-  {
     to: "items",
     find: (g) => [
+      ...Object.entries(obj(g.starterWeapons)).map(([k, id]) => ({ where: `starterWeapons.${k}`, id })),
+      ...idsOf(g.sellValues).map((id) => ({ where: `sellValues.${id}`, id })),
+      ...rowsOf(g.enemies).flatMap(([k, e]) => dropsOf(e).map((drop, i) => ({ where: `enemies.${k}.drops[${i}].item`, id: drop.item }))),
       ...idsOf(g.shopItems).map((id) => ({ where: `shopItems.${id}`, id })),
       { where: "potionItem", id: g.potionItem },
       ...rowsOf(g.features).flatMap(([k, f]) => rewardsOf(f).filter((r) => r.do === "loot").map((r) => ({ where: `features.${k}.rewards`, id: r.item }))),

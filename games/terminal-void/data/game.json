@@ -5,21 +5,21 @@
   "potionItem": "potion",
   "starterPotions": 2,
   "starterWeapons": { "warrior": "sword", "hunter": "bow", "rogue": "dagger", "mage": "staff" },
-  "legendaryWeapons": { "warrior": "vorpal_sword", "hunter": "oathbow", "rogue": "venom_dagger", "mage": "magi_staff" },
   "titles": { "wight_slayer": "wight" },
-  "shopItems": { "potion": 15, "greater_potion": 40 },
-  "shopWeapons": {
-    "sword": { "price": 40, "class": "warrior" },
-    "axe": { "price": 80, "class": "warrior" },
-    "war_hammer": { "price": 150, "class": "warrior" },
-    "longbow": { "price": 80, "class": "hunter" },
-    "crossbow": { "price": 150, "class": "hunter" },
-    "twin_daggers": { "price": 80, "class": "rogue" },
-    "shadow_blade": { "price": 150, "class": "rogue" },
-    "ember_staff": { "price": 80, "class": "mage" },
-    "void_staff": { "price": 150, "class": "mage" }
+  "shopItems": {
+    "potion": 15,
+    "greater_potion": 40,
+    "sword": 40,
+    "axe": 80,
+    "war_hammer": 150,
+    "longbow": 80,
+    "crossbow": 150,
+    "twin_daggers": 80,
+    "shadow_blade": 150,
+    "ember_staff": 80,
+    "void_staff": 150
   },
-  "starterWeaponValues": { "bow": 40, "dagger": 40, "staff": 40 },
+  "sellValues": { "bow": 40, "dagger": 40, "staff": 40 },
   "renamedEnemies": { "lich": "wight" },
   "renamedRooms": { "daemon_crypt": "monster_crypt" }
 }

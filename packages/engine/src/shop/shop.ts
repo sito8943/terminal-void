@@ -1,25 +1,19 @@
-import { createItem, createWeapon } from "../character";
+import { receive } from "../character";
 import type { GameData } from "../game-data";
 import { fail, line, msg, ref } from "../messages";
 import type { StepResult } from "../step/types";
 import type { Character, GameState } from "../types";
 import { sellPrice, shopOffers } from "./utils";
 
-/** Pays and puts the item or the weapon in the bag. Only current offers can be bought. */
-export function buy(game: GameData, state: GameState, c: Character, kind: "item" | "weapon", key: string): StepResult {
-  const offer = shopOffers(game, c).find((o) => o.kind === kind && o.key === key);
+/** Pays and puts the item in the bag. Only current offers can be bought. */
+export function buy(game: GameData, state: GameState, c: Character, key: string): StepResult {
+  const offer = shopOffers(game, c).find((o) => o.item.id === key);
   if (!offer) return fail(state, line("error.notForSale", "error"));
-  if (c.gold < offer.price) return fail(state, msg("error.notEnoughGold", { price: offer.price }, "error"));
-
-  const paid = { ...c, gold: c.gold - offer.price };
-  const character =
-    offer.kind === "item"
-      ? { ...paid, inventory: [...paid.inventory, createItem(game, offer.key)] }
-      : { ...paid, spareWeapons: [...paid.spareWeapons, createWeapon(game, offer.key)] };
-
+  const { item, price } = offer;
+  if (c.gold < price) return fail(state, msg("error.notEnoughGold", { price }, "error"));
   return {
-    state: { ...state, character },
-    messages: [msg("shop.bought", { item: ref(offer.kind, offer.key), price: offer.price }, "good")],
+    state: { ...state, character: receive({ ...c, gold: c.gold - price }, item) },
+    messages: [msg("shop.bought", { item: ref("item", key), price }, "good")],
   };
 }
 
@@ -32,5 +26,5 @@ export function sell(game: GameData, state: GameState, c: Character, id: string)
   if (price === null) return fail(state, line("error.notSellable", "error"));
 
   const character = { ...c, gold: c.gold + price, spareWeapons: c.spareWeapons.filter((w) => w !== weapon) };
-  return { state: { ...state, character }, messages: [msg("shop.sold", { item: ref("weapon", id), price }, "good")] };
+  return { state: { ...state, character }, messages: [msg("shop.sold", { item: ref("item", id), price }, "good")] };
 }

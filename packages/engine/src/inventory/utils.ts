@@ -4,24 +4,24 @@ import type { GameData } from "../game-data";
 import { line, msg, ref } from "../messages";
 import type { Rng } from "../rng";
 import { maxHp, maxMp } from "../stats";
-import type { Character, Item, Message } from "../types";
+import type { Character, Potion, Message } from "../types";
 import type { Drunk } from "./types";
 
 /** Something the item restores isn't full, so it wouldn't be wasted. */
-export const canUseItem = (game: GameData, c: Character, { effect }: Item): boolean =>
+export const canUseItem = (game: GameData, c: Character, { effect }: Potion): boolean =>
   (!!effect.hp && c.hp < maxHp(game, c.stats, c.level)) || (!!effect.mp && c.mp < maxMp(game, c.stats, c.level));
 
 /** The item restores MP that this hero can have (or restores nothing else). */
-const forMp = (game: GameData, c: Character, { effect }: Item): boolean => !!effect.mp && (!effect.hp || maxMp(game, c.stats, c.level) > 0);
+const forMp = (game: GameData, c: Character, { effect }: Potion): boolean => !!effect.mp && (!effect.hp || maxMp(game, c.stats, c.level) > 0);
 
 /** Why an item that can't be used now would be wasted. */
-export function itemWasted(game: GameData, c: Character, item: Item): Message {
+export function itemWasted(game: GameData, c: Character, item: Potion): Message {
   if (!forMp(game, c, item)) return line("inventory.hpFull", "warn");
   return line(item.effect.hp ? "inventory.hpMpFull" : "inventory.mpFull", "warn");
 }
 
 /** Uses up the item at `index` of the bag, rolling what it restores. */
-export function drink(game: GameData, c: Character, item: Item, index: number, rng: Rng): { character: Character; drunk: Drunk } {
+export function drink(game: GameData, c: Character, item: Potion, index: number, rng: Rng): { character: Character; drunk: Drunk } {
   const { character: restored, hpRoll, mpRoll } = applyItem(game, c, item, rng);
   const character = { ...restored, inventory: c.inventory.filter((_, i) => i !== index) };
   const hp = { amount: character.hp - c.hp, dice: item.effect.hp ? formatDice(item.effect.hp) : "", diceRoll: hpRoll };
@@ -31,7 +31,7 @@ export function drink(game: GameData, c: Character, item: Item, index: number, r
 }
 
 /** The line for an item used out of battle. */
-export function usedMessage({ id }: Item, drunk: Drunk): Message {
+export function usedMessage({ id }: Potion, drunk: Drunk): Message {
   const item = ref("item", id);
   if (!drunk.mp) return msg("inventory.used", { item, hp: drunk.hp.amount, dice: drunk.hp.dice, diceRoll: drunk.hp.diceRoll }, "good");
   const mana = { item, mp: drunk.mp.amount, mpDice: drunk.mp.dice, mpRoll: drunk.mp.diceRoll };
@@ -40,7 +40,7 @@ export function usedMessage({ id }: Item, drunk: Drunk): Message {
 }
 
 /** The line for an item drunk in battle. */
-export function potionMessage(hero: string, { id }: Item, drunk: Drunk): Message {
+export function potionMessage(hero: string, { id }: Potion, drunk: Drunk): Message {
   const item = ref("item", id);
   if (!drunk.mp) return msg("battle.potion", { hero, item, hp: drunk.hp.amount, dice: drunk.hp.dice, diceRoll: drunk.hp.diceRoll });
   const mana = { hero, item, mp: drunk.mp.amount, mpDice: drunk.mp.dice, mpRoll: drunk.mp.diceRoll };

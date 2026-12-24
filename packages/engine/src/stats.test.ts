@@ -23,7 +23,7 @@ describe("stats", () => {
   it("attack: proficiency + ability + class + weapon; damage: ability + weapon", () => {
     expect([1, 4, 5, 8, 9].map((level) => attackBonus(heroOf("warrior", level)))).toEqual([5, 6, 7, 8, 9]);
     expect(attackBonus(heroOf("hunter", 1))).toBe(7);
-    const armed = heroOf("warrior", 1, { weapon: { id: "test", damage: { count: 1, sides: 6, bonus: 0 }, bonus: 2 } });
+    const armed = heroOf("warrior", 1, { weapon: { id: "test", type: "weapon" as const, damage: { count: 1, sides: 6, bonus: 0 }, bonus: 2 } });
     expect([attackBonus(armed), damageBonus(armed)]).toEqual([7, 5]);
   });
 

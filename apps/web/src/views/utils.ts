@@ -30,8 +30,7 @@ export function matchCommand(view: Pick<ScreenView, "options" | "shortcuts">, in
 }
 
 /** Shop offer → buy action. */
-export const buyAction = (o: ShopOffer): Action =>
-  o.kind === "item" ? { type: "buy", kind: "item", key: o.key } : { type: "buy", kind: "weapon", key: o.key };
+export const buyAction = ({ item }: ShopOffer): Action => ({ type: "buy", key: item.id });
 
 /** "Back" option, to the game menu unless told otherwise. */
 export const backOption = (t: Locale, screen: Screen = SCREENS.menu): Option => ({
@@ -43,7 +42,7 @@ export const backOption = (t: Locale, screen: Screen = SCREENS.menu): Option => 
 /** "Potion  (Restores 30 HP.)" — unknown items show their id. */
 export function itemLabel(t: Locale, id: string): string {
   const item = entryOf(t.content.items, id);
-  return item ? `${item.name}  (${item.description})` : id;
+  return item ? `${item.name}  (${item.description ?? ""})` : id;
 }
 
 /** "1d4+1 (2–5)": the dice and the least and most they can give. A flat value stays as it is. */
@@ -78,7 +77,7 @@ export function heroDetail(t: Locale, { character: c, room }: GameState): string
 export const signed = (n: number): string => (n > 0 ? `+${n}` : String(n));
 
 /** "Axe · 1d10 (1–10)". No brackets around: the dice have their own. */
-export const weaponLabel = (t: Locale, w: Weapon): string => `${resolveName(t, { ref: "weapon", id: w.id })} · ${weaponStats(t, w)}`;
+export const weaponLabel = (t: Locale, w: Weapon): string => `${resolveName(t, { ref: "item", id: w.id })} · ${weaponStats(t, w)}`;
 
 const averageDamage = (w: Weapon): number => diceAverage(w.damage) + (w.bonus ?? 0);
 
@@ -87,10 +86,9 @@ export const compareWeapon = (t: Locale, c: Character, w: Weapon): string =>
   t.ui.sheet.compareDamage(averageDamage(w), averageDamage(c.weapon));
 
 /** [name, detail] of a shop offer in the given locale. */
-export function offerText(t: Locale, o: ShopOffer): [string, string] {
-  return o.kind === "item"
-    ? [resolveName(t, { ref: "item", id: o.key }), entryOf(t.content.items, o.key)?.description ?? ""]
-    : [resolveName(t, { ref: "weapon", id: o.key }), t.ui.sheet.damage(weaponStats(t, o.weapon))];
+export function offerText(t: Locale, { item }: ShopOffer): [string, string] {
+  const detail = item.type === "weapon" ? t.ui.sheet.damage(weaponStats(t, item)) : (entryOf(t.content.items, item.id)?.description ?? "");
+  return [resolveName(t, { ref: "item", id: item.id }), detail];
 }
 
 /** "Goblin  HP 27/27   (marked)" — adds the labels that are on. */

@@ -33,7 +33,7 @@ describe("camp", () => {
       expect(r.state).toBe(s0);
       expect(r.messages[0]?.key).toBe("error.inCamp");
     }
-    expect(step(s0, { type: "buy", kind: "item", key: "potion" }, never).state).toBe(s0);
+    expect(step(s0, { type: "buy", key: "potion" }, never).state).toBe(s0);
     expect(step(inCamp({ hp: 5 }), { type: "useItem", index: 0 }, never).state.character?.hp).toBe(12);
   });
 

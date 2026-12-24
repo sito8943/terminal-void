@@ -31,7 +31,7 @@ function extraDamage(game: GameData, turn: Turn, { key, effect }: KnownEffect<"e
   const dice = crit ? critDice(power) : power;
   const damage = rollDice(rng, dice);
   const params = { skill: ref("skill", key), target: nameOf(enemy), damage, dice: formatDice(dice), diceRoll: damage };
-  return hurtEnemy(game, say(turn, msg("battle.skill.extra", params)), index, damage);
+  return hurtEnemy(game, say(turn, msg("battle.skill.extra", params)), index, damage, rng);
 }
 
 /** Whether the condition of extra damage holds for this hit. */
@@ -76,7 +76,7 @@ export function heroAttack(game: GameData, before: Turn, index: number, rng: Rng
   const plus = damageBonus(game, c);
   const params = { ...names, damage: diceRoll + plus, plus, ...check, dice: formatDice(dice), diceRoll };
   turn = say(turn, crit ? msg("battle.crit", params, "warn") : msg("battle.hit", params));
-  turn = hurtEnemy(game, turn, index, params.damage);
+  turn = hurtEnemy(game, turn, index, params.damage, rng);
   return extraDamages(game, turn, { index, crit, advantage, wounded: enemy.hp < enemy.maxHp }, rng);
 }
 
@@ -129,11 +129,11 @@ export function heroSkill(game: GameData, before: Turn, key: string, index: numb
 }
 
 /** Damage of a spell to the enemy at `index`, once it is rolled: fire stops regeneration and drains heal the hero. */
-function spellDamage(game: GameData, turn: Turn, key: string, index: number, damage: number): Turn {
+function spellDamage(game: GameData, turn: Turn, key: string, index: number, damage: number, rng: Rng): Turn {
   const { fire, drain } = lookup(game, "spells", key);
   const enemy = turn.enemies[index];
   if (!enemy) return turn;
-  let next = hurtEnemy(game, turn, index, damage);
+  let next = hurtEnemy(game, turn, index, damage, rng);
   if (fire && enemy.regenerates) next = withEffects(next, { burned: { ...next.effects.burned, [index]: true } });
   if (!drain) return next;
   const character = heal(game, next.character, Math.floor(damage * drain));
@@ -150,7 +150,7 @@ function spellHit(game: GameData, before: Turn, key: string, index: number, rng:
   const names = { attacker: c.name, target: nameOf(enemy), spell: ref("spell", key) };
   if (lookup(game, "spells", key).roll === "none") {
     const damage = rollDice(rng, power);
-    return spellDamage(game, say(before, msg("battle.spell.hit", { ...names, damage, dice: formatDice(power), diceRoll: damage })), key, index, damage);
+    return spellDamage(game, say(before, msg("battle.spell.hit", { ...names, damage, dice: formatDice(power), diceRoll: damage })), key, index, damage, rng);
   }
   const { check, result } = rollAttack(game, rng, spellAttack(game, c), enemy.ac, undefined, heroAdvantage(before, index));
   const turn = revealed(before);
@@ -158,7 +158,7 @@ function spellHit(game: GameData, before: Turn, key: string, index: number, rng:
   const dice = result === "crit" ? critDice(power) : power;
   const damage = rollDice(rng, dice);
   const params = { ...names, damage, ...check, dice: formatDice(dice), diceRoll: damage };
-  return spellDamage(game, say(turn, msg("battle.spell.strike", params, result === "crit" ? "warn" : "info")), key, index, damage);
+  return spellDamage(game, say(turn, msg("battle.spell.strike", params, result === "crit" ? "warn" : "info")), key, index, damage, rng);
 }
 
 /** Leaves a status on the enemy at `index`, saying so. */
@@ -214,7 +214,7 @@ export function heroSpell(game: GameData, before: Turn, key: string, targets: Ta
     const { check, saved } = save(i);
     const damage = saved ? Math.floor(diceRoll / 2) : diceRoll;
     const params = { target: nameOf(enemy), damage, ...check, dice: formatDice(power), diceRoll };
-    turn = spellDamage(game, say(turn, saved ? msg("battle.spell.half", params) : msg("battle.spell.burst", params)), key, i, damage);
+    turn = spellDamage(game, say(turn, saved ? msg("battle.spell.half", params) : msg("battle.spell.burst", params)), key, i, damage, rng);
   }
   return turn;
 }

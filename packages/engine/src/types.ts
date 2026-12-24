@@ -61,12 +61,21 @@ export interface EnemyStats {
   regenerates?: number;
   /** Never sleeps: the `asleep` status doesn't work on it. */
   sleepless?: boolean;
-  /** Its death ends the story: it gives the class's legendary weapon and a title, and nobody stays in its room without beating it. */
+  /** Its death ends the story and gives a title, and nobody stays in its room without beating it. */
   boss?: boolean;
   /** Calls these enemies once, on its turn, at this share of its HP or less. */
   summons?: { below: number; enemies: readonly string[] };
   xpReward: number;
   goldReward: number;
+  /** What it may leave when it falls. Each one is tried on its own. */
+  drops?: readonly Drop[];
+}
+
+/** An item an enemy may leave. */
+export interface Drop {
+  item: string;
+  /** From 0 to 1 (always). */
+  chance: number;
 }
 
 /** Dice notation NdS+B. `count: 0` means a flat value (`bonus`). */
@@ -76,8 +85,22 @@ export interface Dice {
   bonus: number;
 }
 
-export interface Weapon {
+/** What every item has, whatever it is. `type` says what else it has. */
+interface ItemBase {
   id: string;
+  type: string;
+}
+
+/** Drunk once. */
+export interface Potion extends ItemBase {
+  type: "potion";
+  effect: { hp?: Dice; mp?: Dice };
+}
+
+export interface Weapon extends ItemBase {
+  type: "weapon";
+  /** The class that is trained with it: only its heroes find it or buy it (everyone, if missing). */
+  class?: string;
   /** Rolled on every hit; the hero's bonuses are added to it. */
   damage: Dice;
   /** Added to attack and damage rolls. */
@@ -86,9 +109,9 @@ export interface Weapon {
   crit?: number;
   /** Added to spell attacks and to the save against the hero's spells. */
   spellBonus?: number;
-  /** A boss's reward: better than anything in the shop, and it can't be sold. */
-  legendary?: boolean;
 }
+
+export type Item = Potion | Weapon;
 
 export interface Spell {
   id: string;
@@ -204,12 +227,6 @@ export interface TurnBudget {
 /** Someone with a turn: the hero, or an enemy by position. */
 export type Combatant = "hero" | number;
 
-export interface Item {
-  id: string;
-  type: "potion";
-  effect: { hp?: Dice; mp?: Dice };
-}
-
 export interface Character {
   /** Player-chosen name (never translated). */
   name: string;
@@ -223,7 +240,7 @@ export interface Character {
   weapon: Weapon;
   /** The other weapons in the bag, never two with the same id nor the equipped one. Newest last. */
   spareWeapons: Weapon[];
-  inventory: Item[];
+  inventory: Potion[];
   level: number;
   hp: number;
   mp: number;

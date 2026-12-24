@@ -28,7 +28,7 @@ describe("createCharacter", () => {
   it("starts with full HP, starter weapon and 2 potions", () => {
     const c = createCharacter("Sito", "hunter");
     expect(c.hp).toBe(12);
-    expect(c.weapon).toEqual({ id: "bow", damage: { count: 1, sides: 6, bonus: 0 } });
+    expect(c.weapon).toEqual({ id: "bow", type: "weapon", class: "hunter", damage: { count: 1, sides: 6, bonus: 0 } });
     expect(c.inventory).toHaveLength(2);
     expect(c.level).toBe(1);
     expect(c.gold).toBe(0);

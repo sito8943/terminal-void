@@ -24,7 +24,7 @@ export function newGame(game: GameData, state: GameState, rawName: string, class
     messages: [
       msg("game.welcome", { hero: name, class: { ...ref("class", character.stats.id), ...(gender !== undefined && { gender }) } }, "good"),
       line("game.waiting", "good"),
-      msg("game.carry", { weapon: ref("weapon", character.weapon.id), potions: character.inventory.length }, "good"),
+      msg("game.carry", { weapon: ref("item", character.weapon.id), potions: character.inventory.length }, "good"),
       line("game.begins", "good"),
     ],
   };

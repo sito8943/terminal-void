@@ -129,7 +129,7 @@ describe("rogue", () => {
   });
 
   it("Uncanny Dodge: half of the first hit, by itself, once per round", () => {
-    const s0 = fighting({ ...heroOf("rogue", 5), weapon: { id: "test", damage: dice(1, 4) } }, ["ogre", "ogre"]);
+    const s0 = fighting({ ...heroOf("rogue", 5), weapon: { id: "test", type: "weapon" as const, damage: dice(1, 4) } }, ["ogre", "ogre"]);
     const r = step(s0, END, seq(d(15), 0, 0));
     expect(keysOf(r).slice(0, 2)).toEqual(["battle.skill.dodge", "battle.hit"]);
     expect(r.messages[1]?.params).toMatchObject({ damage: 3, diceRoll: 6 });

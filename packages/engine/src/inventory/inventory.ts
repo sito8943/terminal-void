@@ -20,6 +20,6 @@ export function equip(state: GameState, c: Character, id: string): StepResult {
   const weapon = c.spareWeapons.find((w) => w.id === id);
   if (!weapon) return fail(state, line("error.noSuchWeapon", "error"));
   const spareWeapons = [...c.spareWeapons.filter((w) => w !== weapon), c.weapon];
-  const params = { weapon: ref("weapon", id), old: ref("weapon", c.weapon.id) };
+  const params = { weapon: ref("item", id), old: ref("item", c.weapon.id) };
   return { state: { ...state, character: { ...c, weapon, spareWeapons } }, messages: [msg("inventory.equipped", params, "good")] };
 }

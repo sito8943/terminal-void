@@ -46,6 +46,10 @@
     "boss": true,
     "summons": { "below": 0.5, "enemies": ["drowned_sailor", "drowned_sailor"] },
     "xpReward": 300,
-    "goldReward": 120
+    "goldReward": 120,
+    "drops": [
+      { "item": "leviathan_tooth", "chance": 1 },
+      { "item": "first_flame", "chance": 1 }
+    ]
   }
 }

@@ -13,8 +13,8 @@ describe("the data", () => {
   });
 
   it("puts the loose things on their own, and the id in the rows that carry it", () => {
-    const game = gameFrom({ game: { startRoom: "quay", titles: { hero: "crab" } }, weapons: { club: { damage: "1d8" } }, enemies: { crab: { hp: 3 } } });
-    expect(game).toEqual({ startRoom: "quay", titles: { hero: "crab" }, weapons: { club: { id: "club", damage: { count: 1, sides: 8, bonus: 0 } } }, enemies: { crab: { hp: 3 } } });
+    const game = gameFrom({ game: { startRoom: "quay", titles: { hero: "crab" } }, items: { club: { damage: "1d8" } }, enemies: { crab: { hp: 3 } } });
+    expect(game).toEqual({ startRoom: "quay", titles: { hero: "crab" }, items: { club: { id: "club", damage: { count: 1, sides: 8, bonus: 0 } } }, enemies: { crab: { hp: 3 } } });
   });
 });
 
@@ -68,7 +68,7 @@ it("joins each picture with what the look says about it", () => {
 
 it("never throws, whatever the files hold", () => {
   for (const value of [undefined, null, 7, "x", [], [null], { spells: null }, { content: { spells: [1], features: { a: null } }, story: 3, words: { ui: { update: { steps: [1, null] } } } }]) {
-    expect(() => gameFrom({ game: value, weapons: value })).not.toThrow();
+    expect(() => gameFrom({ game: value, items: value })).not.toThrow();
     expect(() => lookFrom(value, { en: value }, { areas: {}, enemies: {}, races: {} })).not.toThrow();
     expect(() => wrongBlanks(value)).not.toThrow();
   }

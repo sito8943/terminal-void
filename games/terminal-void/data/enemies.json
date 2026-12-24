@@ -102,6 +102,12 @@
     "boss": true,
     "summons": { "below": 0.5, "enemies": ["skeleton", "skeleton", "skeleton", "skeleton"] },
     "xpReward": 700,
-    "goldReward": 200
+    "goldReward": 200,
+    "drops": [
+      { "item": "vorpal_sword", "chance": 1 },
+      { "item": "oathbow", "chance": 1 },
+      { "item": "venom_dagger", "chance": 1 },
+      { "item": "magi_staff", "chance": 1 }
+    ]
   }
 }

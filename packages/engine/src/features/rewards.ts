@@ -1,4 +1,4 @@
-import { createItem, gainXp, restoreMp } from "../character";
+import { canReceive, createItem, gainXp, receive, restoreMp } from "../character";
 import { d20, dice, formatDice, rollDice } from "../dice";
 import type { FeatureReward, GameData } from "../game-data";
 import { msg, ref } from "../messages";
@@ -11,10 +11,10 @@ import type { Rewarded } from "./types";
 type RewardOf<K extends FeatureReward["do"]> = Extract<FeatureReward, { do: K }>;
 
 function loot(game: GameData, c: Character, feature: Name, reward: RewardOf<"loot">, rng: Rng): Rewarded {
-  if (d20(rng) >= reward.itemFrom) {
-    const item = createItem(game, reward.item);
-    const character = { ...c, inventory: [...c.inventory, item] };
-    return { character, messages: [msg("feature.item", { feature, item: ref("item", item.id) }, "warn")] };
+  const item = createItem(game, reward.item);
+  // A weapon the hero has no use for is gold instead.
+  if (d20(rng) >= reward.itemFrom && canReceive(c, item)) {
+    return { character: receive(c, item), messages: [msg("feature.item", { feature, item: ref("item", item.id) }, "warn")] };
   }
   const gold = rollDice(rng, reward.gold);
   const character = { ...c, gold: c.gold + gold };
