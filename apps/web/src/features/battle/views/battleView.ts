@@ -5,7 +5,7 @@ import { attacksPerAction, dataOf, skillError, skillsOf, skillUsesLeft, spellErr
 import { LOOK } from "@/shared/lib/game";
 import { BATTLE_ROOT } from "@/shared/views/constants";
 import type { BattleMenu, Option, ScreenView } from "@/shared/views/types";
-import { countNames, foeLine, heroLine, inOrder, potionIds, spellDetail, tag, throwableIds, toFoe } from "@/shared/views/utils";
+import { abilityPicture, countNames, foeLine, heroLine, inOrder, potionIds, spellDetail, tag, throwableIds, toFoe } from "@/shared/views/utils";
 import { actOption, openMenu, typedOption } from "./utils";
 
 /**
@@ -52,7 +52,7 @@ export function battleView(
     return {
       spell,
       name,
-      option: { ...option, detail: spellDetail(t, c, spell) },
+      option: { ...option, detail: spellDetail(t, c, spell), picture: abilityPicture("spells", spell) },
       targets: aimed ? aim((e) => lines.useOn(name, e), (to) => ({ type: "cast", spell, target: to }), valid) : [],
     };
   });
@@ -72,7 +72,7 @@ export function battleView(
       return {
         skill,
         name,
-        option: { ...option, detail: description },
+        option: { ...option, detail: description, picture: abilityPicture("skills", skill) },
         targets: aimed ? aim((e) => lines.useOn(name, e), (to) => ({ type: "skill", skill, target: to }), valid) : [],
       };
     });

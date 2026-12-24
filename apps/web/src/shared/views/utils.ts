@@ -67,6 +67,9 @@ export function portraitOf(kind: "races" | "classes", id = "", gender?: string):
 /** The picture of an item, if it has one. */
 export const itemPicture = (id: string): string | undefined => entryOf(LOOK.pictures.items ?? {}, id)?.src;
 
+/** The picture of a skill or a spell, if it has one. */
+export const abilityPicture = (kind: "skills" | "spells", id: string): string | undefined => entryOf(LOOK.pictures[kind] ?? {}, id)?.src;
+
 /** The portrait of a hero: of their race or, in games without those, of their class. */
 export const heroPortrait = (c: Character | null | undefined): string | undefined => portraitOf("races", raceOf(c?.race)?.id, c?.gender) ?? portraitOf("classes", c?.stats.id, c?.gender);
 

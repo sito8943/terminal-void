@@ -61,6 +61,7 @@ Last update: 2026-12-23.
 | E10.0 | Heroes have a gender: after the race and before the class, with its own portraits and, in Spanish, its own names (`content.byGender`). Optional for each game | ✅ Done |
 | E10.0.1 | A weapon is an item (`type` in `data/items.json`), and each enemy has its own `drops`, with a chance each. No more legendary weapons per class: the Wight drops one for each | ✅ Done |
 | E10.0.2 | Items and classes can have a picture (`pictures/items`, `pictures/classes`): in the shop, the bag and while picking the class | ✅ Done |
+| E10.0.3 | Skills and spells can have a picture (`pictures/skills`, `pictures/spells`): in the battle menu; the studio uploads them | ✅ Done |
 | E10.0.3 | The studio writes in one language at a time, picked in the sidebar; the checker tells what has no translation. Real addresses (`/enemies/goblin`) | ✅ Done |
 | E10.0.4 | A class has MP if it has spells, without a flag. Enemies have skills (`data/enemySkills.json`, an action or a bonus action): calling others is one of them, with its form in the studio | ✅ Done |
 | E10.1 | The studio edits areas (levels, the groups of enemies and how likely each one is at a level) and scenarios | ✅ Done |
