@@ -50,7 +50,7 @@ function applies(turn: Turn, { index, advantage, wounded }: Strike, when: Damage
 function extraDamages(game: GameData, before: Turn, strike: Strike, rng: Rng): Turn {
   const extras = knownEffects(game, before.character, "extraDamage")
     .filter(({ effect }) => applies(before, strike, effect.when))
-    .sort((a, b) => DAMAGE_PRIORITY.indexOf(a.effect.when) - DAMAGE_PRIORITY.indexOf(b.effect.when));
+    .toSorted((a, b) => DAMAGE_PRIORITY.indexOf(a.effect.when) - DAMAGE_PRIORITY.indexOf(b.effect.when));
   const always = extras.filter(({ effect }) => !effect.oncePerTurn);
   const turn = always.reduce((t, extra) => extraDamage(game, t, extra, strike, rng), before);
   const once = extras.find(({ effect }) => effect.oncePerTurn);

@@ -48,3 +48,6 @@ export function waysOf(map: GameMap, cards: readonly RoomCard[]): Way[] {
     }),
   );
 }
+
+/** Something the file says and the game doesn't have stays in the list, or it would look like another one. */
+export const withOwn = (ids: readonly string[], own: string | undefined) => (own === undefined || ids.includes(own) ? ids : [own, ...ids]);

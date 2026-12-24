@@ -21,3 +21,12 @@ export function takeUpdated(): boolean {
     return false;
   }
 }
+
+/** Asks the browser for a new version, when the page is in sight and online. */
+export function checkForUpdate(): void {
+  if (document.visibilityState !== "visible" || !navigator.onLine) return;
+  navigator.serviceWorker
+    .getRegistration()
+    .then((r) => r?.update())
+    .catch((error: unknown) => console.warn("Could not look for a new version", error));
+}

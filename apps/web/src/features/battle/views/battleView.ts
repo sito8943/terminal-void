@@ -6,6 +6,7 @@ import { LOOK } from "@/shared/lib/game";
 import { BATTLE_ROOT } from "@/shared/views/constants";
 import type { BattleMenu, Option, ScreenView } from "@/shared/views/types";
 import { countNames, foeLine, heroLine, inOrder, potionIds, spellDetail, tag, toFoe } from "@/shared/views/utils";
+import { actOption, openMenu, typedOption } from "./utils";
 
 /**
  * The hero's turn: what to do → which skill or spell → which enemy, until nothing is left or the player ends it. Only what
@@ -28,17 +29,15 @@ export function battleView(
   const standing = foes.map((foe, target) => ({ ...foe, target })).filter(({ enemy }) => enemy.hp > 0);
   const single = standing.length === 1;
 
-  const act = (label: string, action: Action, echo?: string): Option => ({ label, echo, effect: { kind: "action", action } });
-  const open = (label: string, to: BattleMenu): Option => ({ label, effect: { kind: "battleMenu", menu: to } });
 
   /** One option per enemy standing; `say` is the whole move ("Attack Goblin"). */
   const aim = (say: (enemy: string) => string, action: (target: number) => Action, who = standing): Option[] =>
-    who.map((s) => act(foeLine(s), action(s.target), say(s.name)));
+    who.map((s) => actOption(foeLine(s), action(s.target), say(s.name)));
 
   const attackTargets = aim(lines.attackTarget, (target) => ({ type: "attack", target }));
   const attacks = budget.attacks + budget.actions * attacksPerAction(c);
   const attackLabel = attacks > 1 ? lines.usesLeft(options.attack, attacks) : options.attack;
-  const attack = single ? act(attackLabel, { type: "attack" }, options.attack) : open(attackLabel, { kind: "attack" });
+  const attack = single ? actOption(attackLabel, { type: "attack" }, options.attack) : openMenu(attackLabel, { kind: "attack" });
 
   const castable = budget.actions > 0 ? spellsOf(c).filter((k) => !dataOf("spells", k).reaction) : [];
   const spells = castable.map((spell) => {
@@ -48,7 +47,7 @@ export function battleView(
     const valid = standing.filter((s) => spellError(c, battle, spell, s.target) === null);
     // When no enemy works (not enough MP, everyone asleep) it goes straight to the engine, which explains why not.
     const aimed = target === "enemy" && !single && valid.length > 0;
-    const option = aimed ? open(label, { kind: "spell", spell }) : act(label, { type: "cast", spell }, name);
+    const option = aimed ? openMenu(label, { kind: "spell", spell }) : actOption(label, { type: "cast", spell }, name);
     return {
       spell,
       name,
@@ -66,7 +65,7 @@ export function battleView(
       const left = skillUsesLeft(battle, skill);
       const label = left === null ? name : lines.usesLeft(name, left);
       const aimed = dataOf("skills", skill).target === "enemy" && !single;
-      const option = aimed ? open(label, { kind: "skill", skill }) : act(label, { type: "skill", skill }, name);
+      const option = aimed ? openMenu(label, { kind: "skill", skill }) : actOption(label, { type: "skill", skill }, name);
       return {
         skill,
         name,
@@ -75,13 +74,14 @@ export function battleView(
       };
     });
 
+  const names = (targets: number[]) => countNames(targets.map((i) => foes[i]?.name ?? ""));
+
   /** Next hit of a spell with several: every enemy, or all the hits left at the last one picked. Nothing is spent until the final pick. */
   const splitStep = (spell: string, name: string, hits: number, aimed: number[]): Pick<ScreenView, "question" | "options"> => {
-    const names = (targets: number[]) => countNames(targets.map((i) => foes[i]?.name ?? ""));
     const pick = (label: string, added: number[]): Option => {
       const targets = [...aimed, ...added];
-      if (targets.length < hits) return open(label, { kind: "spell", spell, aimed: targets });
-      return act(label, { type: "cast", spell, target: targets }, lines.useOn(name, names(targets)));
+      if (targets.length < hits) return openMenu(label, { kind: "spell", spell, aimed: targets });
+      return actOption(label, { type: "cast", spell, target: targets }, lines.useOn(name, names(targets)));
     };
     const last = aimed.at(-1);
     const left = hits - aimed.length;
@@ -95,23 +95,23 @@ export function battleView(
     };
   };
 
-  const back = (to: BattleMenu): Option => ({ ...open(options.back, to), icon: "back" });
+  const back = (to: BattleMenu): Option => ({ ...openMenu(options.back, to), icon: "back" });
   const reaction = spellsOf(c).some((k) => dataOf("spells", k).reaction)
-    ? [{ ...act(effects.reactions ? options.reactionsOff : options.reactionsOn, { type: "toggleReactions" }), detail: lines.reactionsDetail }]
+    ? [{ ...actOption(effects.reactions ? options.reactionsOff : options.reactionsOn, { type: "toggleReactions" }), detail: lines.reactionsDetail }]
     : [];
   // Written in the usual order, which is what a class without its own gets.
   const byMove: Record<BattleMove, Option[]> = {
     attack: attacks > 0 ? [{ ...attack, icon: "attack" }] : [],
-    skills: skills.length > 0 ? [{ ...open(options.skills, { kind: "skills" }), icon: "skills" }] : [],
-    spells: spells.length > 0 ? [{ ...open(options.spells, { kind: "spells" }), icon: "spells" }] : [],
+    skills: skills.length > 0 ? [{ ...openMenu(options.skills, { kind: "skills" }), icon: "skills" }] : [],
+    spells: spells.length > 0 ? [{ ...openMenu(options.spells, { kind: "spells" }), icon: "spells" }] : [],
     potions: potionIds(c, battle).map((id) => ({
-      ...act(lines.usePotion(resolveName(t, { ref: "item", id })), { type: "usePotion", id }),
+      ...actOption(lines.usePotion(resolveName(t, { ref: "item", id })), { type: "usePotion", id }),
       icon: "potion",
       detail: entryOf(t.content.items, id)?.description,
     })),
-    flee: budget.actions > 0 ? [{ ...act(options.flee, { type: "flee" }), icon: "flee" }] : [],
+    flee: budget.actions > 0 ? [{ ...actOption(options.flee, { type: "flee" }), icon: "flee" }] : [],
     reactions: reaction,
-    endTurn: [{ ...act(options.endTurn, { type: "endTurn" }), icon: "endTurn" }],
+    endTurn: [{ ...actOption(options.endTurn, { type: "endTurn" }), icon: "endTurn" }],
   };
   const root = { options: inOrder(byMove, orders?.[c.stats.id]) };
 
@@ -140,13 +140,12 @@ export function battleView(
   };
 
   // Typed shortcuts are matched by label, so the aimed moves use their full text ("Attack Goblin").
-  const typed = (o: Option): Option => ({ ...o, label: o.echo ?? o.label });
   const moves = [...spells, ...skills];
   const shortcuts = [
     ...root.options,
     ...moves.map((m) => m.option),
-    ...attackTargets.map(typed),
-    ...moves.flatMap((m) => m.targets.map(typed)),
+    ...attackTargets.map(typedOption),
+    ...moves.flatMap((m) => m.targets.map(typedOption)),
   ];
 
   // Enemies of the same kind in a row are named once: "Skeleton 2 → 1 → Ada".

@@ -9,6 +9,11 @@ import { d, keysOf, never, seq, TERMINAL_VOID } from "../test/helpers";
 import type { BattlePhase, Character, GameState } from "../types";
 import type { GameData } from "./types";
 
+const battle = ({ phase }: GameState): BattlePhase => {
+  if (phase.kind !== "battle") throw new Error("not in battle");
+  return phase;
+};
+
 const check = { expert: "knight", target: 10 };
 
 const TINY: GameData = {
@@ -113,10 +118,6 @@ describe("a made-up game's own building blocks", () => {
     ...at(character),
     phase: { kind: "battle", enemies: [engine.createEnemy(enemy)], order: ["hero", 0], budget: FULL_BUDGET, effects: NO_EFFECTS, ...over },
   });
-  const battle = ({ phase }: GameState): BattlePhase => {
-    if (phase.kind !== "battle") throw new Error("not in battle");
-    return phase;
-  };
 
   it("a heal skill, refused at full HP", () => {
     const r = engine.step(facing(hero("knight", { hp: 1 }), "tank"), { type: "skill", skill: "grit" }, seq(0));
@@ -219,5 +220,5 @@ const PLAIN = ["canReceive", "receive",
 
 it("createEngine binds every public function that needs the game", () => {
   const functions = Object.entries(publicApi).flatMap(([name, value]) => (typeof value === "function" ? [name] : []));
-  expect(Object.keys(createEngine(TERMINAL_VOID)).sort()).toEqual(functions.filter((name) => !PLAIN.includes(name)).sort());
+  expect(Object.keys(createEngine(TERMINAL_VOID)).toSorted()).toEqual(functions.filter((name) => !PLAIN.includes(name)).toSorted());
 });

@@ -20,7 +20,7 @@ export function rollInitiative(turn: Turn, surprised: BattleIntro["surprised"], 
   const rolls = [
     roll("hero", c.name, c.stats.initiative, surprised === "hero" ? -1 : 0),
     ...enemies.map((e, i) => roll(i, nameOf(e), e.initiative, surprised === "enemies" ? -1 : 0)),
-  ].sort((a, b) => b.params.roll + b.params.bonus - (a.params.roll + a.params.bonus));
+  ].toSorted((a, b) => b.params.roll + b.params.bonus - (a.params.roll + a.params.bonus));
   const rolled = rolls.reduce((t, { params }) => say(t, msg("battle.initiative", params)), turn);
   return { ...show(rolled, msg("battle.order", { names: rolls.map((r) => r.params.name) })), order: rolls.map((r) => r.who) };
 }

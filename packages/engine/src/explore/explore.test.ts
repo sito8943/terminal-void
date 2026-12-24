@@ -4,6 +4,18 @@ import { type Action } from "../step";
 import { type RoomKey, createCharacter, createGame, d, never, rollEvent, seq, step, withHero } from "../test/helpers";
 import type { Character, GameState } from "../types";
 
+const metIn = (room: RoomKey, to: RoomKey, level: number, pick: number) => {
+  const { state } = step({ ...withHero({ level }), room }, { type: "move", to }, seq(d(5), pick));
+  expect(state.room).toBe(to);
+  return state.phase.kind === "encounter" ? state.phase.enemies.map((e) => e.id) : [];
+};
+
+const walked = (over: Partial<Character> = {}) => step(withHero(over), WALK, seq(d(5), 0)).state;
+
+const at = (room: RoomKey): GameState => ({ ...withHero(), room });
+
+const keys = (r: { messages: { key: string }[] }) => r.messages.map((m) => m.key);
+
 const SLIME = { ref: "enemy", id: "slime" };
 /** Walks and fights whoever is there, with the same rng. */
 const walkAndFight = (s: GameState, rng: Rng, walk: Action = WALK) => {
@@ -83,16 +95,11 @@ describe("explore", () => {
   });
 
   it("enemies come from the area the hero walks into, by level", () => {
-    const met = (room: RoomKey, to: RoomKey, level: number, pick: number) => {
-      const { state } = step({ ...withHero({ level }), room }, { type: "move", to }, seq(d(5), pick));
-      expect(state.room).toBe(to);
-      return state.phase.kind === "encounter" ? state.phase.enemies.map((e) => e.id) : [];
-    };
-    expect(met("edge_of_void", "prompt_plaza", 1, 0.99)).toEqual(["goblin"]);
-    expect(met("edge_of_void", "prompt_plaza", 3, 0.99)).toEqual(["goblin_minion", "goblin_minion", "goblin_minion"]);
-    expect(met("cache_shrine", "broken_bridge", 3, 0)).toEqual(["wolf"]);
-    expect(met("cache_shrine", "broken_bridge", 6, 0)).toEqual(["wolf", "wolf"]);
-    expect(met("root_altar", "syscall_gate", 7, 0.99)).toEqual(["troll"]);
+    expect(metIn("edge_of_void", "prompt_plaza", 1, 0.99)).toEqual(["goblin"]);
+    expect(metIn("edge_of_void", "prompt_plaza", 3, 0.99)).toEqual(["goblin_minion", "goblin_minion", "goblin_minion"]);
+    expect(metIn("cache_shrine", "broken_bridge", 3, 0)).toEqual(["wolf"]);
+    expect(metIn("cache_shrine", "broken_bridge", 6, 0)).toEqual(["wolf", "wolf"]);
+    expect(metIn("root_altar", "syscall_gate", 7, 0.99)).toEqual(["troll"]);
   });
 
   it("needs a character", () => {
@@ -101,11 +108,10 @@ describe("explore", () => {
 });
 
 describe("encounter", () => {
-  const met = (over: Partial<Character> = {}) => step(withHero(over), WALK, seq(d(5), 0)).state;
   const rogue = createCharacter("Ada", "rogue");
 
   it("enemies that haven't seen the hero wait for a decision", () => {
-    const s0 = met();
+    const s0 = walked();
     expect(s0.phase).toMatchObject({ kind: "encounter", enemies: [{ id: "slime" }] });
     for (const action of [WALK, { type: "attack" }, { type: "makeCamp" }] as const) {
       const r = step(s0, action, never);
@@ -119,7 +125,7 @@ describe("encounter", () => {
   });
 
   it("sneaking past: no battle, no rewards", () => {
-    const s0 = met();
+    const s0 = walked();
     // hunter: 12 + 1 reaches 13
     const r = step(s0, { type: "sneak" }, seq(d(12)));
     expect(r.state).toEqual({ ...s0, phase: { kind: "explore" } });
@@ -127,15 +133,15 @@ describe("encounter", () => {
   });
 
   it("caught: the hero is surprised", () => {
-    const r = step(met(), { type: "sneak" }, seq(d(11), d(19), d(12), d(4)));
+    const r = step(walked(), { type: "sneak" }, seq(d(11), d(19), d(12), d(4)));
     expect(r.messages[0]?.key).toBe("check.sneak.fail");
     expect(r.messages[1]?.params).toMatchObject({ roll: 12, other: 19, advantage: -1 });
     expect(r.state.phase.kind).toBe("battle");
   });
 
   it("the rogue sneaks best", () => {
-    expect(step(met(rogue), { type: "sneak" }, seq(d(7))).state.phase.kind).toBe("explore");
-    expect(step(met(rogue), { type: "sneak" }, seq(d(6), d(20), d(20), d(1))).state.phase.kind).toBe("battle");
+    expect(step(walked(rogue), { type: "sneak" }, seq(d(7))).state.phase.kind).toBe("explore");
+    expect(step(walked(rogue), { type: "sneak" }, seq(d(6), d(20), d(20), d(1))).state.phase.kind).toBe("battle");
   });
 
   it("spotting an ambush avoids the surprise", () => {
@@ -146,9 +152,6 @@ describe("encounter", () => {
 });
 
 describe("move", () => {
-  const at = (room: RoomKey): GameState => ({ ...withHero(), room });
-  const keys = (r: { messages: { key: string }[] }) => r.messages.map((m) => m.key);
-
   it("only through an exit of the current room", () => {
     const s0 = withHero();
     for (const to of ["bios_hall", "edge_of_void", "nowhere"]) {

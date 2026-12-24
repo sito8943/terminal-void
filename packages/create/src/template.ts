@@ -7,7 +7,7 @@ import { PACKED_TEMPLATE, STARTER_PARTS, STARTER_SOURCE } from "./constants";
 export const templateDir = () => (existsSync(STARTER_SOURCE) ? STARTER_SOURCE : PACKED_TEMPLATE);
 
 export function copyStarter(from: string, to: string): void {
-  for (const part of STARTER_PARTS.filter((part) => existsSync(join(from, part)))) {
+  for (const part of STARTER_PARTS.filter((wanted) => existsSync(join(from, wanted)))) {
     cpSync(join(from, part), join(to, part), { recursive: true, filter: (source) => !source.endsWith(".DS_Store") });
   }
 }

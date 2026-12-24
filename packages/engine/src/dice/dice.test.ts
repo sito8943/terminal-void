@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 import { seq } from "../test/helpers";
 import { dice, diceAverage, flat, formatDice, rollDice } from "./dice";
 
+const rng = () => {
+  throw new Error("no roll");
+};
+
 describe("dice", () => {
   it("rolls NdS+B within range", () => {
     expect(rollDice(seq(0), dice(3, 6, 2))).toBe(5);
@@ -9,9 +13,6 @@ describe("dice", () => {
   });
 
   it("flat values use no randomness", () => {
-    const rng = () => {
-      throw new Error("no roll");
-    };
     expect(rollDice(rng, flat(4))).toBe(4);
   });
 

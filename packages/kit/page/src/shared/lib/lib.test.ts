@@ -7,6 +7,8 @@ import { withEdit } from "./project";
 import { fromField, matches, problemsOfText, toField } from "./texts";
 import type { Path, Project, TextRow } from "./types";
 
+const found = (words: string) => rows.filter((row) => matches(row, words)).map(({ path }) => path.at(-1));
+
 const texts = {
   en: { content: { enemies: { bat: "Bat" }, rooms: { hall: { name: "Hall", description: "Cold." } } }, story: { "camp.made": "Fire." }, words: { lines: ["a", "b"] } },
   es: { content: { enemies: { bat: "Murciélago" }, rooms: { hall: { name: "Sala" } } }, story: {}, words: { lines: ["c"] } },
@@ -29,7 +31,6 @@ it("names places, also ones it doesn't know", () => {
 });
 
 it("finds texts by their words, place or label", () => {
-  const found = (words: string) => rows.filter((row) => matches(row, words)).map(({ path }) => path.at(-1));
   expect(found(" MURCI")).toEqual(["bat"]);
   expect(found("making camp")).toEqual(["camp.made"]);
   expect(found("hall")).toEqual(["name", "description"]);

@@ -115,7 +115,7 @@ export function gainXp(game: GameData, c: Character, amount: number): Character 
 
 export function addDefeated(c: Character, enemyId: string): Character {
   if (c.defeatedEnemies.includes(enemyId)) return c;
-  return { ...c, defeatedEnemies: [...c.defeatedEnemies, enemyId].sort() };
+  return { ...c, defeatedEnemies: [...c.defeatedEnemies, enemyId].toSorted() };
 }
 
 /** Titles the hero has earned. */

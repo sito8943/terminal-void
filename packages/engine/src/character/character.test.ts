@@ -3,6 +3,8 @@ import { takeDamage, validateName } from ".";
 import { RULES, applyItem, createCharacter, createEnemy, d, flatPotion, gainXp, heal, seq, xpToNextLevel } from "../test/helpers";
 import type { Character } from "../types";
 
+const after = (xp: number) => { const c = gainXp(defaultHero(), xp); return [c.level, c.xp]; };
+
 const defaultHero = (): Character => createCharacter("Test", "warrior");
 
 describe("validateName", () => {
@@ -46,7 +48,6 @@ describe("gainXp", () => {
   const next = xpToNextLevel(1);
 
   it("levels up at the exact threshold, as many times as needed", () => {
-    const after = (xp: number) => { const c = gainXp(defaultHero(), xp); return [c.level, c.xp]; };
     expect(after(next - 1)).toEqual([1, next - 1]);
     expect(after(next)).toEqual([2, 0]);
     expect(after(next + xpToNextLevel(2) + 10)).toEqual([3, 10]);

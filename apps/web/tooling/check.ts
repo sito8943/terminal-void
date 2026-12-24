@@ -19,13 +19,14 @@ async function load<T>(vite: ViteDevServer, id: string, name: string): Promise<L
 
 const NOTHING: Loaded<never> = {};
 
+const isData = ({ file }: BrokenFile) => file.startsWith(`${DATA_FOLDER}/`);
+
 /** The game's data and look (missing if their files can't be read), with their problems. */
 export async function inspectGame(vite: ViteDevServer, game: GameChoice): Promise<Inspection> {
   // Loaded through Vite, as the app has them; typed as the packages say.
   const { checkFiles, checkGame, checkLook, untranslated } = (await vite.ssrLoadModule("@terminal-void/checker")) as Checker;
   const { wrongBlanks } = (await vite.ssrLoadModule("@terminal-void/loader")) as Loader;
   const broken = brokenFiles(game.dir);
-  const isData = ({ file }: BrokenFile) => file.startsWith(`${DATA_FOLDER}/`);
   const data = broken.some(isData) ? NOTHING : await load<GameData>(vite, "#game", "GAME");
   const look = broken.every(isData) ? await load<GameLook>(vite, "#game/look", "LOOK") : NOTHING;
   const problems: Problem[] = [

@@ -10,6 +10,12 @@ import { newHeroSteps } from "@/shared/lib/session/steps";
 import type { Session, Turn } from "@/shared/lib/session/types";
 import { createSession, fightEnded } from "@/shared/lib/session/utils";
 
+const make = (session: Session, name: string) => type({ ...session, screen: "title" }, "new", "human", "female", "mage", name);
+
+const names = (session: Session) => heroesOf(session).map((h) => `${h.slot} ${h.game.character?.name}`);
+
+const labels = (session: Session) => sessionView(ctx, session).options.map((o) => o.label);
+
 const ctx = { t: LOCALES.en, dice: DEFAULT_SETTINGS.dice, rng: createRng(1) };
 const type = (session: Session, ...inputs: string[]): Turn =>
   inputs.reduce<Turn>((turn, text) => submitText(ctx, turn.session, text), { session, entries: [], save: [] });
@@ -30,9 +36,9 @@ describe("session", () => {
       ["Elf", "+2 to initiative"],
       ["Orc", "+1 to weapon attack rolls"],
     ]);
-    const labels = (name: string) => sessionView(ctx, type(race, name, "female").session).options.map((o) => o.label);
-    expect(labels("human")[0]).toMatch(/Warrior +HP 12 /);
-    expect(labels("dwarf")[0]).toMatch(/Warrior +HP 13 /);
+    const labelsOf = (name: string) => sessionView(ctx, type(race, name, "female").session).options.map((o) => o.label);
+    expect(labelsOf("human")[0]).toMatch(/Warrior +HP 12 /);
+    expect(labelsOf("dwarf")[0]).toMatch(/Warrior +HP 13 /);
   });
 
   it("asks for the gender after the race, each with its portrait of that race", () => {
@@ -125,9 +131,6 @@ describe("session", () => {
   });
 
   describe("several heroes", () => {
-    const make = (session: Session, name: string) => type({ ...session, screen: "title" }, "new", "human", "female", "mage", name);
-    const names = (session: Session) => heroesOf(session).map((h) => `${h.slot} ${h.game.character?.name}`);
-    const labels = (session: Session) => sessionView(ctx, session).options.map((o) => o.label);
     const ada = make(createSession(createGame()), "Ada").session;
 
     it("the title only lists heroes when there are any", () => {

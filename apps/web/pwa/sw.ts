@@ -1,15 +1,17 @@
 // Service worker: keeps the whole game on the device, so it opens without internet.
 // build.ts turns it into JavaScript and fills in the game's prefix, the version, the file list and the activate message.
-declare const self: ServiceWorkerGlobalScope;
-declare const __PREFIX__: string;
-declare const __VERSION__: string;
-declare const __FILES__: string[];
-/** ACTIVATE_MESSAGE of src/features/update/lib/pwa/messages.ts, the same text the page sends. */
-declare const __ACTIVATE__: string;
+import type { ACTIVATE_MESSAGE } from "../src/features/update/lib/pwa/messages";
 
-const PREFIX = __PREFIX__;
-const CACHE = PREFIX + __VERSION__;
-const FILES = __FILES__;
+declare const self: ServiceWorkerGlobalScope;
+declare const SW_PREFIX: string;
+declare const SW_VERSION: string;
+declare const SW_FILES: string[];
+/** ACTIVATE_MESSAGE of src/features/update/lib/pwa/messages.ts, the same text the page sends. */
+declare const SW_ACTIVATE: typeof ACTIVATE_MESSAGE;
+
+const PREFIX = SW_PREFIX;
+const CACHE = PREFIX + SW_VERSION;
+const FILES = SW_FILES;
 const PAGE = "./";
 
 // Files in assets/ have a hash in their name, so a copy that is already here is still good. On a slow connection an update
@@ -28,7 +30,7 @@ self.addEventListener("install", (event) => {
 
 // A new version waits until every window with the old one is closed, or until the player says yes in the update dialog.
 self.addEventListener("message", (event) => {
-  if (event.data === __ACTIVATE__) void self.skipWaiting();
+  if (event.data === SW_ACTIVATE) void self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
@@ -51,5 +53,3 @@ self.addEventListener("fetch", (event) => {
       .then((kept) => kept ?? fetch(request)),
   );
 });
-
-export {};

@@ -2,9 +2,10 @@ import { describe, expect, it } from "vitest";
 import { CLASSES, attackBonus, damageBonus, heroOf, maxHp, maxMp, spellDc, xpToNextLevel } from "./test/helpers";
 import { armorClass, halfLevel } from "./stats";
 
+const hp = (cls: keyof typeof CLASSES) => [1, 8, 10].map((level) => maxHp(CLASSES[cls], level));
+
 describe("stats", () => {
   it("HP: the whole hit die at level 1, then its average, +2 each level", () => {
-    const hp = (cls: keyof typeof CLASSES) => [1, 8, 10].map((level) => maxHp(CLASSES[cls], level));
     expect(hp("warrior")).toEqual([12, 68, 84]);
     expect(hp("rogue")).toEqual([10, 59, 73]);
     expect(hp("mage")).toEqual([8, 50, 62]);

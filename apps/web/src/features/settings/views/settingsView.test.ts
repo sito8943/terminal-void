@@ -11,6 +11,13 @@ import { settingsView } from "./settingsView";
 import type { ScreenView } from "@/shared/views/types";
 import { matchCommand } from "@/shared/views/utils";
 
+const lines = (log: ReturnType<typeof started | typeof fled>[], fights: "all" | "last") =>
+  logView(LOCALES.en, { ...createGame(), log }, base.dice, fights).lines;
+
+const started = (enemy: string) => ({ key: "log.started", params: { hero: "Ada", enemy }, tone: "info" }) as const;
+
+const fled = (enemy: string) => ({ key: "log.fled", params: { hero: "Ada", enemy }, tone: "info" }) as const;
+
 const base: Preferences = { ...DEFAULT_SETTINGS, lang: "en", sound: true, volume: { sfx: 100, ui: 100 }, reducedMotion: false };
 const view = (p: Partial<Preferences> = {}) => settingsView(LOCALES.en, { ...base, ...p });
 const labels = (v: ScreenView) => v.options.map((o) => o.label);
@@ -76,11 +83,6 @@ describe("diceDetailsView", () => {
 });
 
 describe("logView", () => {
-  const started = (enemy: string) => ({ key: "log.started", params: { hero: "Ada", enemy }, tone: "info" }) as const;
-  const fled = (enemy: string) => ({ key: "log.fled", params: { hero: "Ada", enemy }, tone: "info" }) as const;
-  const lines = (log: ReturnType<typeof started | typeof fled>[], fights: "all" | "last") =>
-    logView(LOCALES.en, { ...createGame(), log }, base.dice, fights).lines;
-
   it("shows every fight kept, or only the last one", () => {
     const log = [started("Orc"), fled("Orc"), started("Wolf"), fled("Wolf")];
     expect(lines(log, "all")).toHaveLength(4);

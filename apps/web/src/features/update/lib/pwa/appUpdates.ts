@@ -1,7 +1,7 @@
 import { CHECK_INTERVAL_MS } from "./constants";
 import { createAppUpdates } from "./createAppUpdates";
 import type { AppUpdates } from "./types";
-import { takeUpdated } from "./utils";
+import { checkForUpdate, takeUpdated } from "./utils";
 
 /** Null in development (it would serve old code) and where the browser can't do it. */
 export const appUpdates: AppUpdates | null =
@@ -15,14 +15,7 @@ export function startAppUpdates(): void {
   // Without it (private window, no space left) the game still works online; the console says why.
   appUpdates?.start(`${import.meta.env.BASE_URL}sw.js`).catch((error: unknown) => console.warn("Offline play is off", error));
   if (!appUpdates) return;
-  const check = () => {
-    if (document.visibilityState !== "visible" || !navigator.onLine) return;
-    navigator.serviceWorker
-      .getRegistration()
-      .then((r) => r?.update())
-      .catch((error: unknown) => console.warn("Could not look for a new version", error));
-  };
-  document.addEventListener("visibilitychange", check);
-  window.addEventListener("online", check);
-  setInterval(check, CHECK_INTERVAL_MS);
+  document.addEventListener("visibilitychange", checkForUpdate);
+  window.addEventListener("online", checkForUpdate);
+  setInterval(checkForUpdate, CHECK_INTERVAL_MS);
 }

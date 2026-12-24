@@ -26,7 +26,7 @@ export const listGames = (): string[] =>
     ? readdirSync(GAMES_DIR, { withFileTypes: true })
         .filter((entry) => entry.isDirectory() && existsSync(join(GAMES_DIR, entry.name, LOOK_FILE)))
         .map((entry) => entry.name)
-        .sort()
+        .toSorted()
     : [];
 
 const paths = (dir: string) => ({ dir, lookFile: join(dir, LOOK_FILE), publicDir: join(dir, "public") });

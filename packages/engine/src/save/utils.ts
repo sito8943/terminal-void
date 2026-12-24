@@ -128,7 +128,7 @@ export function parseCharacter(game: GameData, v: unknown): Character | null {
     mp: v.mp as number,
     xp: v.xp as number,
     gold: v.gold as number,
-    defeatedEnemies: [...new Set((v.defeatedEnemies as string[]).map((name) => enemyRef(game, name)))].sort(),
+    defeatedEnemies: [...new Set((v.defeatedEnemies as string[]).map((name) => enemyRef(game, name)))].toSorted(),
   };
   return withBossDrops(game, character);
 }

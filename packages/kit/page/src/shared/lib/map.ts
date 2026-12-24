@@ -61,7 +61,7 @@ function arranged(map: GameMap): Places {
     const put = (id: string, x: number, lane: number) => {
       places[id] = [x, top + lane * ROW];
       // The way that goes on stays in line; a dead end goes under it.
-      const next = exitsOf(map, id).filter((to) => own.includes(to) && !places[to]).sort((a, b) => exitsOf(map, b).length - exitsOf(map, a).length);
+      const next = exitsOf(map, id).filter((to) => own.includes(to) && !places[to]).toSorted((a, b) => exitsOf(map, b).length - exitsOf(map, a).length);
       let isFirst = true;
       for (const to of next) {
         if (places[to]) continue;

@@ -5,7 +5,7 @@ import { isRecord, valueAt } from "./json";
 import { textRows } from "./texts";
 import type { Dice, Editable, Found } from "./types";
 
-const isDice = (value: unknown): value is Dice => isRecord(value) && Object.keys(value).sort().join() === "bonus,count,sides";
+const isDice = (value: unknown): value is Dice => isRecord(value) && Object.keys(value).toSorted().join() === "bonus,count,sides";
 
 const diceText = ({ count, sides, bonus }: Dice) => (count === 0 ? `${bonus}` : `${count}d${sides}${bonus ? `${bonus > 0 ? "+" : ""}${bonus}` : ""}`);
 
@@ -32,8 +32,10 @@ function tableOf(name: string, rows: Record<string, unknown>, content: unknown) 
     return { id, name: nameOf(content, name, id), fields };
   });
   const columns = [...new Set(list.flatMap((row) => Object.keys(row.fields)))];
-  return { name, columns, rows: list.map(({ id, name, fields }) => ({ id, name, cells: columns.map((column) => cellText(fields[column])) })) };
+  return { name, columns, rows: list.map(({ id, name: label, fields }) => ({ id, name: label, cells: columns.map((column) => cellText(fields[column])) })) };
 }
+
+const pairs = (values: [string, unknown][]) => values.map(([key, value]) => [key, cellText(value)]);
 
 const order = (name: string) => (FIRST_TABLES.includes(name) ? FIRST_TABLES.indexOf(name) : FIRST_TABLES.length);
 
@@ -45,9 +47,8 @@ export function snapshotOf({ data, look, problems }: Found, fallbackName: string
   const entries = Object.entries(data ?? {});
   const tables = entries
     .filter((entry): entry is [string, Record<string, unknown>] => entry[0] !== RULES_KEY && isRecord(entry[1]))
-    .sort(([a], [b]) => order(a) - order(b))
-    .map(([name, rows]) => tableOf(name, rows, content));
-  const pairs = (values: [string, unknown][]) => values.map(([name, value]) => [name, cellText(value)]);
+    .toSorted(([a], [b]) => order(a) - order(b))
+    .map(([table, rows]) => tableOf(table, rows, content));
   return {
     name: typeof name === "string" ? name : fallbackName,
     tables,

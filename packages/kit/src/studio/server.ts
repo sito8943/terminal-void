@@ -22,6 +22,13 @@ export function isLocal({ host, origin }: Pick<IncomingHttpHeaders, "host" | "or
   return host !== undefined && hosts.includes(host) && (origin === undefined || hosts.some((local) => origin === `http://${local}`));
 }
 
+const send = (response: ServerResponse, status: number, type: string, body: string | Buffer) => {
+  response.writeHead(status, { "Content-Type": type, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+  response.end(body);
+};
+
+const json = (response: ServerResponse, status: number, value: unknown) => send(response, status, "application/json", JSON.stringify(value));
+
 /** An address that isn't written well is nobody's. */
 function decoded(path: string) {
   try {
@@ -58,11 +65,6 @@ export async function createStudioServer({ page, snapshot, pictureAt, openGame, 
   const listeners = new Set<ServerResponse>();
   // It listens on a port, not on a socket file.
   const portOf = () => (server.address() as AddressInfo).port;
-  const send = (response: ServerResponse, status: number, type: string, body: string | Buffer) => {
-    response.writeHead(status, { "Content-Type": type, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
-    response.end(body);
-  };
-  const json = (response: ServerResponse, status: number, value: unknown) => send(response, status, "application/json", JSON.stringify(value));
 
   const handle = async (request: IncomingMessage, response: ServerResponse) => {
     if (!isLocal(request.headers, portOf())) return json(response, 403, { error: "Only from this computer" });

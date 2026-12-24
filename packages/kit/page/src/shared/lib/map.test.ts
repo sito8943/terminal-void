@@ -25,7 +25,7 @@ const map = read({ data, places: null });
 const stateOf = ({ rooms, startRoom, places }: GameMap): State => ({ data: { ...data, rooms, game: { startRoom } }, places });
 const change = (state: State, edit: Edit): State => (edit.file === STUDIO_FILE ? { ...state, places: edit.value as Places } : { ...state, data: changedData(state.data, edit) });
 const after = (edits: readonly Edit[], from = map) => read(edits.reduce(change, stateOf(from)));
-const undone = (edits: readonly Edit[]) => after(edits.map((edit) => ({ ...edit, value: edit.was, was: edit.value })).reverse(), after(edits));
+const undone = (edits: readonly Edit[]) => after(edits.map((edit) => ({ ...edit, value: edit.was, was: edit.value })).toReversed(), after(edits));
 
 it("knows what can go in a room", () => {
   expect(map).toMatchObject({ areas: ["top", "bottom"], features: [], bosses: ["king"], startRoom: "gate" });

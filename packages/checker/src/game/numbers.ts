@@ -46,8 +46,8 @@ const sharesOf = (game: Obj): Reference[] => {
 };
 
 export function numbers(game: Obj): Problem[] {
-  const dice = diceOf(game).flatMap(({ where, dice }) => {
-    const { count, sides, bonus } = obj(dice);
+  const dice = diceOf(game).flatMap(({ where, dice: rolled }) => {
+    const { count, sides, bonus } = obj(rolled);
     const fine = whole(count, 0) && whole(sides, (count as number) > 0 ? 1 : 0) && num(bonus) !== undefined;
     return fine ? [] : [error(where, "These dice can't be rolled. Use dice(count, sides, bonus) with whole numbers: count 0 or more, sides 1 or more.")];
   });

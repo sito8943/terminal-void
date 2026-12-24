@@ -4,6 +4,10 @@ import { dice } from "../dice";
 import { CLASS_KEYS, type ClassKey, type EnemyKey, SKILLS, SKILL_KEYS, type SkillKey, d, heroOf, inBattle, keysOf, never, seq, skillDice, skillsOf, step } from "../test/helpers";
 import type { BattleEffects, BattlePhase, Character, GameState, Skill } from "../types";
 
+const key = (level: number) => step(fighting(heroOf("warrior", level)), ATTACK, seq(d(19))).messages[0]?.key;
+
+const params = (level: number) => step(fighting(heroOf("hunter", level), "troll"), END, seq(d(15), 0, 0, d(15), d(3), d(2))).messages[1]?.params;
+
 const ATTACK = { type: "attack" } as const;
 const END = { type: "endTurn" } as const;
 const use = (skill: SkillKey, target?: number) => ({ type: "skill", skill, ...(target !== undefined && { target }) }) as const;
@@ -55,7 +59,6 @@ describe("warrior", () => {
   });
 
   it("Improved Critical: 19 crits from level 3", () => {
-    const key = (level: number) => step(fighting(heroOf("warrior", level)), ATTACK, seq(d(19))).messages[0]?.key;
     expect([2, 3].map(key)).toEqual(["battle.hit", "battle.crit"]);
   });
 });
@@ -83,7 +86,6 @@ describe("hunter", () => {
   });
 
   it("Multiattack Defense: after a hit, the same enemy attacks with disadvantage", () => {
-    const params = (level: number) => step(fighting(heroOf("hunter", level), "troll"), END, seq(d(15), 0, 0, d(15), d(3), d(2))).messages[1]?.params;
     expect(params(7)).toMatchObject({ advantage: -1, roll: 3, other: 15 });
     expect(params(6)).toMatchObject({ advantage: 0 });
   });

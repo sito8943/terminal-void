@@ -37,13 +37,13 @@ export function mapTrees(visited: readonly string[], area: string): MapTree[] {
     }
     return root;
   };
-  const byDistance = [...shown].sort((a, b) => Number(known.has(b)) - Number(known.has(a)) || pathTo(a).length - pathTo(b).length);
+  const byDistance = [...shown].toSorted((a, b) => Number(known.has(b)) - Number(known.has(a)) || pathTo(a).length - pathTo(b).length);
   return byDistance.flatMap((room) => (placed.has(room) ? [] : [growFrom(room)]));
 }
 
 /** A tree as the rooms on its longest way, each with the shorter ways that come out of it. */
 export function wayOf(tree: MapTree, describe: (room: MapRoom) => Omit<MapStop, "sides">): MapStop[] {
-  const branches = [...tree.branches].sort((a, b) => size(a) - size(b));
+  const branches = [...tree.branches].toSorted((a, b) => size(a) - size(b));
   const trunk = branches.pop();
   return [{ ...describe(tree.room), sides: branches.map((branch) => wayOf(branch, describe)) }, ...(trunk ? wayOf(trunk, describe) : [])];
 }

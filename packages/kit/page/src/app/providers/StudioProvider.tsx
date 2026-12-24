@@ -59,7 +59,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   const undo = useCallback(async () => {
     if (!last) return;
     setHistory((all) => all.filter((change) => change !== last));
-    const result = await send({ edits: last.edits.map((edit) => ({ ...edit, value: edit.was, was: edit.value })).reverse() });
+    const result = await send({ edits: last.edits.map((edit) => ({ ...edit, value: edit.was, was: edit.value })).toReversed() });
     if (result.ok) setStatus(WORDS.undone(last.label));
     else toast({ color: "error", message: WORDS.undoFailed(result.error) });
   }, [last, send, toast]);
