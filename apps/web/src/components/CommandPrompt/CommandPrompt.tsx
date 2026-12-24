@@ -4,7 +4,7 @@ import { useLocale } from "../../providers";
 import type { CommandPromptProps } from "./types";
 
 /** Where commands are typed. On touch screens it only shows to ask for a name: there, everything else is a button. */
-export function CommandPrompt({ askName, onSubmit, onArrow, inputRef }: CommandPromptProps) {
+export function CommandPrompt({ askName, onSubmit, onArrow, onSideArrow, inputRef }: CommandPromptProps) {
   const { t } = useLocale();
   const [text, setText] = useState("");
   const ownRef = useRef<HTMLInputElement>(null);
@@ -30,6 +30,7 @@ export function CommandPrompt({ askName, onSubmit, onArrow, inputRef }: CommandP
       e.currentTarget.form?.requestSubmit();
       return;
     }
+    if (onSideArrow && !text && (e.key === "ArrowLeft" || e.key === "ArrowRight")) return onSideArrow(e.key === "ArrowLeft" ? -1 : 1);
     if (!onArrow || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
     e.preventDefault();
     onArrow(e.key === "ArrowUp" ? -1 : 1);
