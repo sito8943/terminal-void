@@ -145,6 +145,8 @@ export interface SkillData {
   cost?: SkillCost;
   /** In one battle. */
   uses?: number;
+  /** What it costs in HP. */
+  hp?: number;
   /** From 0 to 1: only at this share of its HP or less. */
   below?: number;
   /** The blocks: `summon` has `enemies`, `heal` has `dice`… Others are only read. */
@@ -157,6 +159,8 @@ export interface SpellData {
   target?: "enemy" | "enemies" | "self";
   /** MP. */
   cost?: number;
+  /** HP it costs too. */
+  hp?: number;
   roll?: SpellRoll;
   reaction?: boolean;
   hits?: number;

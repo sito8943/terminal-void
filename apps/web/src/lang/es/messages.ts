@@ -42,6 +42,7 @@ export const messages: GenericMessageTexts = {
   "error.skillPassive": ({ skill }) => `${skill} actúa por sí sola cuando la necesitas.`,
   "error.unknownSpell": () => "No conoces ese hechizo.",
   "error.notEnoughMana": ({ cost }) => `No tienes suficientes PM: necesitas ${cost}.`,
+  "error.notEnoughHp": ({ cost }) => `No tienes suficientes PV: cuesta ${cost} y necesitas más que eso.`,
 
   "move.area": ({ area }) => `=== ${area} ===`,
   "move.scenario": ({ scenario }) => `--- ${scenario} ---`,
@@ -107,6 +108,7 @@ export const messages: GenericMessageTexts = {
   "battle.immune": ({ enemy, damageType }) => `${enemy} es inmune al daño de tipo ${damageType.toLowerCase()}.`,
   "battle.absorbs": ({ enemy, damageType, damage }) => `¡${enemy} absorbe el daño de tipo ${damageType.toLowerCase()} y recupera ${damage} PV!`,
   "battle.spell.learned": ({ spell }) => `Aprendes un hechizo nuevo: ¡${spell}!`,
+  "battle.paysHp": ({ hero, hp }) => `${hero} paga ${hp} PV.`,
   "battle.skill.heal": ({ hero, skill, hp, dice: d, diceRoll }, show) =>
     `${lead(show.healing && rolled(d, diceRoll))}${hero} usa ${skill} y recupera ${hp} PV.`,
   "battle.skill.surge": ({ hero }) => `¡${hero} saca fuerzas: una acción más este turno!`,

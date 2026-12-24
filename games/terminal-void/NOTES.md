@@ -19,6 +19,9 @@ HP, AC, attack bonuses, damage dice and XP. What the SRD doesn't have, or we cha
   distances, so an area reaches every enemy or the first `maxTargets`.
 - Fighter, Ranger and Rogue features of the SRD. Ours: uses come back after each battle (not each rest), the hunter marks without
   spending spell slots, and the rogue hides as a bonus action from level 1 (level 2 in the SRD).
+- Good saves (`saves`) are the SRD's saving throw proficiencies of each class, among the three saves the game has: the Fighter's
+  Constitution, the Ranger's and the Rogue's Dexterity, the Wizard's Wisdom.
+- Enemies use the same skills and spells as heroes. Only the Wight has one for now (`raise_the_dead`); none casts spells yet.
 
 ## Enemies
 

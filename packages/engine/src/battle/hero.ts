@@ -81,6 +81,13 @@ export function heroAttack(game: GameData, before: Turn, index: number, rng: Rng
   return extraDamages(game, turn, { index, crit, advantage, wounded: enemy.hp < enemy.maxHp }, rng);
 }
 
+/** The hero pays a skill or a spell with HP (skillError and spellError made sure they have more). */
+function payHp(turn: Turn, hp: number | undefined): Turn {
+  if (!hp) return turn;
+  const character = { ...turn.character, hp: turn.character.hp - hp };
+  return say({ ...turn, character }, msg("battle.paysHp", { hero: character.name, hp }, "warn"));
+}
+
 /** A block the player uses (passive ones work by themselves). */
 function useEffect(game: GameData, turn: Turn, key: string, effect: SkillEffect, index: number, rng: Rng): Turn {
   const hero = turn.character.name;
@@ -122,9 +129,9 @@ function conceal(game: GameData, turn: Turn, effect: EffectOf<"conceal">, rng: R
 /** Uses a feature the hero can use (see skillError): pays its cost and counts the use. */
 export function heroSkill(game: GameData, before: Turn, key: string, index: number, rng: Rng): Turn {
   const used = { ...before.effects.used, [key]: (before.effects.used[key] ?? 0) + 1 };
-  const { cost, effects } = lookup(game, "skills", key);
+  const { cost, effects, hp } = lookup(game, "skills", key);
   const costs = { bonus: { bonus: false }, action: { actions: before.budget.actions - 1 } };
-  const paid = spend(withEffects(before, { used }), cost === "bonus" || cost === "action" ? costs[cost] : {});
+  const paid = payHp(spend(withEffects(before, { used }), cost === "bonus" || cost === "action" ? costs[cost] : {}), hp);
   // A block that would do nothing now (healing at full HP) stays out; skillError refuses the skill if they all would.
   const useful = effects.filter((effect) => !wasted(game, before.character, before, effect));
   return useful.reduce((turn, effect) => useEffect(game, turn, key, effect, index, rng), paid);
@@ -174,9 +181,9 @@ function inflict(turn: Turn, status: Status, index: number, message: Message): T
 /** Pays the action and the MP and casts a spell the hero can cast (see spellError). Only spells with several hits use more than one target. */
 export function heroSpell(game: GameData, before: Turn, key: string, targets: Targets, rng: Rng): Turn {
   const [index] = targets;
-  const { cost, roll, hits = 1, maxTargets, target, status } = lookup(game, "spells", key);
-  const c = { ...before.character, mp: before.character.mp - cost };
-  let turn = spend({ ...before, character: c }, { actions: before.budget.actions - 1 });
+  const { cost, roll, hits = 1, maxTargets, target, status, hp } = lookup(game, "spells", key);
+  let turn = payHp(spend({ ...before, character: { ...before.character, mp: before.character.mp - cost } }, { actions: before.budget.actions - 1 }), hp);
+  const c = turn.character;
 
   if (roll === "attack" || roll === "none") {
     for (let n = 0; n < hits && alive(turn.enemies).length > 0; n++) {

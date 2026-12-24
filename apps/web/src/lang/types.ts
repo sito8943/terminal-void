@@ -204,6 +204,8 @@ export interface UiTexts {
     hp: (hp: number, max: number) => string;
     mp: (mp: number, max: number) => string;
     spellCost: (name: string, cost: number) => string;
+    /** A skill or spell that costs HP: "Blood Bolt (3 HP)". */
+    hpCost: (name: string, hp: number) => string;
     /** Names only; the details have their own screen. */
     spells: (list: string) => string;
     skills: (list: string) => string;

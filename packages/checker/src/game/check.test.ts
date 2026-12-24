@@ -68,6 +68,8 @@ describe("checkGame", () => {
     ["an enemy MP below 0", { "enemies.rat.mp": -1 }, "enemies.rat.mp", "0 or more"],
     ["an enemy spell DC with decimals", { "enemies.rat.spellDc": 11.5 }, "enemies.rat.spellDc", "whole number"],
     ["an enemy level of 0", { "enemies.rat.level": 0 }, "enemies.rat.level", "1 or more"],
+    ["a skill that costs 0 HP", { "skills.grit.hp": 0 }, "skills.grit.hp", "1 or more"],
+    ["a spell that costs half an HP", { "spells.spark.hp": 1.5 }, "spells.spark.hp", "whole number"],
     ["a skill cost that doesn't exist", { "skills.swarm.cost": "never" }, "skills.swarm.cost", 'no cost "never"'],
     ["a skill of a class without a level", { "skills.grit.level": undefined }, "skills.grit.level", "needs a level"],
     ["a skill of an unknown class", { "skills.grit.class": "nite" }, "skills.grit.class", 'no class "nite"'],

@@ -25,6 +25,7 @@ export function SpellForm(props: FormProps) {
         <SelectField label={words.learns} data-key="class" value={user ?? ""} options={[...(user === undefined ? [{ value: "", label: words.noClass }] : []), ...optionsOf(idsOf(data.classes), user, classOf)]} onChange={(cls) => cls && void actions.set(id, ["class"], cls, words.learns)} />
         <NumberIn {...props} path={["level"]} label={words.level} min={1} max={99} />
         <NumberIn {...props} path={["cost"]} label={words.cost} hint={words.costHint} min={0} max={99} />
+        <NumberIn {...props} path={["hp"]} label={words.hp} hint={words.hpHint} min={1} max={999} isOptional />
       </div>
       {user === undefined && <p className="hint">{words.nobody}</p>}
       <div className="numbers">

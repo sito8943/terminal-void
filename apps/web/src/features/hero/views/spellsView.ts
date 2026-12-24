@@ -13,7 +13,9 @@ export function spellsView(t: Locale, c: Character): ScreenView {
     lines: [
       t.ui.sheet.mp(c.mp, maxMp(c.stats, c.level)),
       ...spellsOf(c).map((id) => {
-        return `${t.ui.sheet.spellCost(resolveName(t, { ref: "spell", id }), dataOf("spells", id).cost)}: ${spellDetail(t, c, id)}`;
+        const { cost, hp } = dataOf("spells", id);
+        const named = t.ui.sheet.spellCost(resolveName(t, { ref: "spell", id }), cost);
+        return `${hp ? t.ui.sheet.hpCost(named, hp) : named}: ${spellDetail(t, c, id)}`;
       }),
       ...classSpells(c)
         .filter((k) => dataOf("spells", k).level > c.level)

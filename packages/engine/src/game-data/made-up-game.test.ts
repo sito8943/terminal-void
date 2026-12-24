@@ -278,6 +278,25 @@ describe("a made-up game's own building blocks", () => {
     expect(r.state.character?.hp).toBe(knight.hp - 5);
   });
 
+  it("skills and spells that cost HP: paid by heroes and enemies, refused with that much HP or less", () => {
+    const skills = { ...TINY.skills, frenzy: { id: "frenzy", class: "knight", level: 1, cost: "bonus", hp: 4, effects: [{ do: "aim" }] } } as const;
+    const spells = { ...TINY.spells, bloodbolt: { id: "bloodbolt", class: "witch", level: 1, target: "enemy", cost: 0, hp: 3, roll: "none", power: flat(5) } } as const;
+    const own = createEngine({ ...TINY, skills, spells, enemies: { ...TINY.enemies, brute: { ...tank, attack: { ...tank.attack, damage: flat(1) }, spells: ["bloodbolt"] } } });
+    const frenzy = { type: "skill", skill: "frenzy" } as const;
+    const used = own.step(facing(hero("knight", { hp: 10 }), "tank", { effects: calm }), frenzy, never);
+    expect(keysOf(used)).toEqual(["battle.paysHp", "battle.skill.aim"]);
+    expect(used.state.character?.hp).toBe(6);
+    expect(keysOf(own.step(facing(hero("knight", { hp: 4 }), "tank"), frenzy, never))).toEqual(["error.notEnoughHp"]);
+    expect(keysOf(own.step(facing(hero("witch", { hp: 3 }), "tank"), { type: "cast", spell: "bloodbolt" }, never))).toEqual(["error.notEnoughHp"]);
+
+    // The brute casts while it has more than 3 HP, then attacks.
+    const brute = (hp: number) => facing(hero("knight", { hp: 100 }), "tank", { enemies: [{ ...own.createEnemy("brute"), hp }], effects: calm });
+    const cast = own.step(brute(10), { type: "endTurn" }, seq(d(10)));
+    expect(keysOf(cast).slice(0, 2)).toEqual(["battle.paysHp", "battle.spell.hit"]);
+    expect(battle(cast.state).enemies[0]?.hp).toBe(7);
+    expect(keysOf(own.step(brute(3), { type: "endTurn" }, seq(d(10))))[0]).toBe("battle.hit");
+  });
+
   describe("damage types", () => {
     const spells = { ...TINY.spells, zap: { id: "zap", class: "witch", level: 1, target: "enemy", cost: 0, roll: "none", power: flat(10), damageType: "shock" } } as const;
     const golem = { weak: ["shock"], healing: 0.5, sleepless: true };

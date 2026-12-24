@@ -27,10 +27,11 @@ const isImmune = (game: GameData, enemy: Enemy, status: Status): boolean => stat
 /** Why the hero can't cast this now, or null if they can. `target` only matters for spells aimed at one enemy. */
 export function spellError(game: GameData, c: Character, battle: BattlePhase, key: string, target: number): Message | null {
   if (!spellsOf(game, c).includes(key)) return line("error.unknownSpell", "error");
-  const { cost, target: aim, reaction, status } = lookup(game, "spells", key);
+  const { cost, target: aim, reaction, status, hp } = lookup(game, "spells", key);
   if (reaction) return line("error.reaction", "warn");
   if (battle.budget.actions <= 0) return line("error.noAction", "warn");
   if (c.mp < cost) return msg("error.notEnoughMana", { cost }, "error");
+  if (hp && c.hp <= hp) return msg("error.notEnoughHp", { cost: hp }, "error");
   const enemy = battle.enemies[target];
   if (aim === "enemy" && !((enemy?.hp ?? 0) > 0)) return line("error.noTarget", "error");
   if (status && aim === "enemy" && enemy && isImmune(game, enemy, status)) return msg("error.unshakable", { enemy: nameOf(enemy) }, "warn");
