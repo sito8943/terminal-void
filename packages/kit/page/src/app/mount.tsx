@@ -6,6 +6,7 @@ import "@/styles/studio.css";
 import "@/styles/map.css";
 import "@/styles/things.css";
 import { ToastProvider } from "@sito/ui";
+import { CLOSE_ICON } from "@/shared/components/core";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
@@ -18,7 +19,7 @@ export function mountStudio(root: HTMLElement, backend: StudioBackend) {
   const app = createRoot(root);
   app.render(
     <StrictMode>
-      <ToastProvider placement="top-center" closeLabel={WORDS.close} label={WORDS.notices}>
+      <ToastProvider placement="top-center" closeLabel={WORDS.close} closeIcon={CLOSE_ICON} label={WORDS.notices}>
         <StudioProvider backend={backend}>
           <App />
         </StudioProvider>

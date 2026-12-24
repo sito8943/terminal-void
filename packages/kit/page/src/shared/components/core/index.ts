@@ -1,5 +1,6 @@
 /** Nothing here knows about games: these can become a package other apps share (not @sito/ui: it takes no form inputs). Only who uses them has words. */
 export { Card } from "./Card";
+export { CLOSE_ICON } from "./CloseIcon";
 export { ConfirmDialog } from "./ConfirmDialog";
 export { Field } from "./Field";
 export { FieldGroup } from "./FieldGroup";

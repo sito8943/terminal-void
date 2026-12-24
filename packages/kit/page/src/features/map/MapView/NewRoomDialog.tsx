@@ -1,7 +1,7 @@
 import { Dialog, DialogActions } from "@sito/ui";
 import { useState } from "react";
 import type { MapActions } from "@/features/map/hooks/useMap";
-import { Note, TextField } from "@/shared/components";
+import { CLOSE_ICON, Note, TextField } from "@/shared/components";
 import { langName, WORDS } from "@/lang";
 import { idFrom, type GameMap, type Project } from "@/shared/lib";
 import { ScenarioPicker } from "./ScenarioPicker";
@@ -39,6 +39,7 @@ export function NewRoomDialog({ draft: { from, at }, project, map, actions, onCl
       open
       title={words.newTitle}
       closeLabel={WORDS.close}
+      closeIcon={CLOSE_ICON}
       initialFocus="first-input"
       onClose={onClose}
       onSubmit={(event) => {

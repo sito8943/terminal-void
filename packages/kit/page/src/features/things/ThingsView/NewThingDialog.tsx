@@ -1,6 +1,6 @@
 import { Dialog, DialogActions } from "@sito/ui";
 import { useState } from "react";
-import { Note, SelectField, TextField } from "@/shared/components";
+import { CLOSE_ICON, Note, SelectField, TextField } from "@/shared/components";
 import type { ThingActions } from "@/features/things/hooks/useThings";
 import { langName, WORDS } from "@/lang";
 import { idFrom, idsOf, ITEM_TYPES, itemsOf, takenIds, thingAt, type ItemType, type Project } from "@/shared/lib";
@@ -45,6 +45,7 @@ export function NewThingDialog({ project: { editing }, actions, like: open, onCl
       open
       title={words.new[table]}
       closeLabel={WORDS.close}
+      closeIcon={CLOSE_ICON}
       initialFocus="first-input"
       onClose={onClose}
       onSubmit={(event) => {
