@@ -1,3 +1,5 @@
+import { faImage, faSpinner } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Button } from "@sito/ui";
 import { useState, type DragEvent } from "react";
 import { usePicture } from "@/features/things/hooks/usePicture";
@@ -54,7 +56,10 @@ export function PictureWell({ table, pictureId, name, label, picture }: PictureW
         onDrop={drop}
       >
         {inside}
-        <span className="detail__change">{busy ? words.saving : picture ? words.change : words.add}</span>
+        <span className="detail__change">
+          <FontAwesomeIcon icon={busy ? faSpinner : faImage} spinPulse={busy} />
+          <span className="detail__file">{busy ? words.saving : picture ? words.change : words.add}</span>
+        </span>
         <input
           type="file"
           accept={PICTURE_ACCEPT}
