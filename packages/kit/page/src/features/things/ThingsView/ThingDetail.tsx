@@ -6,6 +6,7 @@ import { Count } from "@/shared/components";
 import { useStudio } from "@/shared/hooks";
 import { StudioContext } from "@/shared/providers/StudioContext";
 import { WORDS } from "@/lang";
+import { nameIn } from "@/shared/lib";
 import { PictureWell } from "./PictureWell";
 import { DetailFields } from "./DetailFields";
 import { SaveBar } from "./SaveBar";
@@ -27,7 +28,8 @@ export function ThingDetail({ shape, portraits, problems, onDelete, id, project,
   const staging = useStaging(project, name);
   // What the page shows: with changes waiting, those.
   const shown = autoSave ? project : staging.shown;
-  const facts = factsOf(shown, actions.table, id, actions.nameOf);
+  // Names from what it shows too: one added and not saved yet has its name already.
+  const facts = factsOf(shown, actions.table, id, (one, from = actions.table) => nameIn(shown.editing.texts, shown.editing.lang, from, one));
   const badges = badgesOf(shown, actions.table, id);
   const isBoss = isBossOf(shown, actions.table, id);
   return (

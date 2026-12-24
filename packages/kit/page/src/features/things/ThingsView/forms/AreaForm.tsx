@@ -1,8 +1,9 @@
-import { FieldGroup, Link, NumberField } from "@/shared/components";
+import { FieldGroup, NumberField } from "@/shared/components";
 import { WORDS } from "@/lang";
-import { addressOf, maxLevelOf, scenariosIn, thingAt } from "@/shared/lib";
+import { maxLevelOf, thingAt } from "@/shared/lib";
 import type { PartProps } from "@/features/things/ThingsView/types";
 import { AreaGroups } from "./AreaGroups";
+import { AreaScenarios } from "./AreaScenarios";
 import { partShown } from "@/features/things/ThingsView/utils";
 
 /** A part of the world: its levels, who shows up in it and its scenarios. */
@@ -14,7 +15,6 @@ export function AreaForm({ part, ...props }: PartProps) {
   const maxLevel = maxLevelOf(data);
   const [first = 1, last = maxLevel] = thingAt(data, "areas", id).levels ?? [];
   const save = (levels: readonly [number, number]) => actions.set(id, ["levels"], levels, words.levels);
-  const scenarios = scenariosIn(data, id);
   return (
     <>
       {shows("overview") && (
@@ -27,16 +27,7 @@ export function AreaForm({ part, ...props }: PartProps) {
         </FieldGroup>
       )}
       {shows("groups") && <AreaGroups {...props} />}
-      {shows("scenarios") && (
-        <FieldGroup label={words.scenarios}>
-          {scenarios.length === 0 && <p className="hint">{words.noScenarios}</p>}
-          {scenarios.map((scenario) => (
-            <Link key={scenario} className="link" href={addressOf("scenarios", scenario)}>
-              {actions.nameOf(scenario, "scenarios")}
-            </Link>
-          ))}
-        </FieldGroup>
-      )}
+      {shows("scenarios") && <AreaScenarios {...props} />}
     </>
   );
 }
