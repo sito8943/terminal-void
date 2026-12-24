@@ -2,8 +2,10 @@ import { armorClass } from "@terminal-void/engine";
 import { resolveName, type Locale } from "@/lang";
 import { createCharacter, isCaster } from "@/shared/lib/engine";
 import { GAME } from "@/shared/lib/game";
-import type { ScreenView } from "@/shared/views/types";
-import { portraitOf, weaponLabel } from "@/shared/views/utils";
+import { SCREENS } from "@/shared/lib/screens";
+import { stepBefore } from "@/shared/lib/session/steps";
+import type { Option, ScreenView } from "@/shared/views/types";
+import { backOption, portraitOf, weaponLabel } from "@/shared/views/utils";
 
 /** The numbers already count the race picked before. */
 export function classView(t: Locale, race?: string, gender?: string): ScreenView {
@@ -11,7 +13,8 @@ export function classView(t: Locale, race?: string, gender?: string): ScreenView
     title: t.ui.titles.class,
     tone: "good",
     lines: [...t.ui.lines.classStory],
-    options: Object.keys(GAME.classes).map((key) => {
+    options: [
+      ...Object.keys(GAME.classes).map<Option>((key) => {
       const c = createCharacter("", key, race, gender);
       const gear = isCaster(c) ? `${weaponLabel(t, c.weapon)}, ${t.ui.sheet.manaAmount(c.mp)}` : weaponLabel(t, c.weapon);
       return {
@@ -20,5 +23,7 @@ export function classView(t: Locale, race?: string, gender?: string): ScreenView
         effect: { kind: "pickClass", classKey: key },
       };
     }),
+      backOption(t, stepBefore(SCREENS.class)),
+    ],
   };
 }

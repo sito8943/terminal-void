@@ -4,11 +4,12 @@ import { LOOK } from "@/shared/lib/game";
 import { ICONS } from "./constants";
 
 type Looks = GameLook["options"];
-type Shown = Pick<Option, "icon" | "detail">;
+type Shown = Pick<Option, "icon" | "detail" | "show">;
 
 /** How an option shows: as the game says, but never without its text if it has more to say. */
-export function showOf({ icon, detail }: Shown, looks: Looks = LOOK.options): OptionShow {
+export function showOf({ icon, detail, show: here }: Shown, looks: Looks = LOOK.options): OptionShow {
   if (!icon) return "text";
+  if (here) return here;
   const own = looks?.[icon];
   const show = (typeof own === "object" ? own.show : own) ?? looks?.default ?? "text";
   return show === "icon" && detail ? "both" : show;
