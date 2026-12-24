@@ -1,25 +1,33 @@
 import { faTrash } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Button } from "@sito/ui";
+import { useStaging } from "@/features/things/hooks/useStaging";
 import { Count } from "@/shared/components";
+import { useStudio } from "@/shared/hooks";
+import { StudioContext } from "@/shared/providers/StudioContext";
 import { WORDS } from "@/lang";
 import { PictureWell } from "./PictureWell";
-import { ThingFields } from "./ThingFields";
+import { DetailFields } from "./DetailFields";
+import { SaveBar } from "./SaveBar";
+import { badgesOf, factsOf } from "./utils";
 import type { FormProps, Portrait, ThingShape } from "./types";
 
 interface ThingDetailProps extends FormProps {
   shape: ThingShape;
-  facts: readonly string[];
-  badges: readonly string[];
   portraits: readonly Portrait[];
   problems: number;
   onDelete: () => void;
 }
 
-/** One enemy, area or class in a page of its own: its picture big, what to know of it, and its form. */
-export function ThingDetail({ shape, facts, badges, portraits, problems, onDelete, ...props }: ThingDetailProps) {
-  const { id, actions } = props;
+/** One enemy, area or class in a page of its own: its picture big, what to know of it, and its form. Without auto-save, its changes wait for Save. */
+export function ThingDetail({ shape, portraits, problems, onDelete, id, project, actions }: ThingDetailProps) {
+  const { autoSave } = useStudio();
   const name = actions.nameOf(id);
+  const staging = useStaging(project, name);
+  // What the page shows: with changes waiting, those.
+  const shown = autoSave ? project : staging.shown;
+  const facts = factsOf(shown, actions.table, id, actions.nameOf);
+  const badges = badgesOf(shown, actions.table, id);
   return (
     <article className={`detail detail--${shape}`} aria-label={name}>
       <header className="detail__head">
@@ -51,7 +59,13 @@ export function ThingDetail({ shape, facts, badges, portraits, problems, onDelet
         </div>
       </header>
       <div className="detail__body">
-        <ThingFields {...props} />
+        {autoSave ? (
+          <DetailFields table={actions.table} id={id} project={project} />
+        ) : (
+          <StudioContext value={staging.studio}>
+            <DetailFields table={actions.table} id={id} project={staging.shown} />
+          </StudioContext>
+        )}
         <div className="detail__foot">
           <Button variant="outlined" color="error" onClick={onDelete}>
             <FontAwesomeIcon icon={faTrash} />
@@ -59,6 +73,7 @@ export function ThingDetail({ shape, facts, badges, portraits, problems, onDelet
           </Button>
         </div>
       </div>
+      {!autoSave && <SaveBar count={staging.count} isSaving={staging.isSaving} onSave={staging.save} onDiscard={staging.discard} />}
     </article>
   );
 }

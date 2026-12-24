@@ -2,6 +2,7 @@ import { useToast } from "@sito/ui";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { WORDS } from "@/lang";
 import { withEdit, type Change, type Draft, type Project, type ReadProject, type Result, type StudioBackend } from "@/shared/lib";
+import { keepAutoSave, readAutoSave } from "@/app/lib/autoSave";
 import { keepLang, langOf, readLang } from "@/app/lib/langs";
 import { StudioContext, type Studio } from "@/shared/providers/StudioContext";
 
@@ -14,6 +15,11 @@ export function StudioProvider({ backend, children }: { backend: StudioBackend; 
   const [history, setHistory] = useState<readonly Change[]>([]);
   const [status, setStatus] = useState("");
   const [drafts, setDrafts] = useState<Readonly<Record<string, Draft>>>({});
+  const [autoSave, setAutoSaveState] = useState(readAutoSave);
+  const setAutoSave = useCallback((isOn: boolean) => {
+    keepAutoSave(isOn);
+    setAutoSaveState(isOn);
+  }, []);
 
   // Only the last answer counts: an older one may come later.
   const asked = useRef(0);
@@ -88,8 +94,8 @@ export function StudioProvider({ backend, children }: { backend: StudioBackend; 
   }, [hasDrafts]);
 
   const value = useMemo<Studio>(
-    () => ({ project, pickLang, loadError, reload: () => void reload(), save, last, undo, status, drafts, changeDraft, play: backend.play, playsInTab: backend.playsInTab, setPicture: backend.setPicture }),
-    [project, pickLang, loadError, reload, save, last, undo, status, drafts, changeDraft, backend],
+    () => ({ project, pickLang, loadError, reload: () => void reload(), save, last, undo, status, drafts, changeDraft, play: backend.play, playsInTab: backend.playsInTab, setPicture: backend.setPicture, autoSave, setAutoSave, leave: backend.leave }),
+    [project, pickLang, loadError, reload, save, last, undo, status, drafts, changeDraft, backend, autoSave, setAutoSave],
   );
   return <StudioContext value={value}>{children}</StudioContext>;
 }

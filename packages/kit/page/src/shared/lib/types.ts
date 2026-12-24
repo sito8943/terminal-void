@@ -201,6 +201,8 @@ export interface StudioBackend {
   onFilesChanged: (listener: () => void) => () => void;
   /** Puts `file` as the picture of a thing (`kind`: areas, enemies…), or takes it away with `null`. Never throws. Missing where pictures can't be written. */
   setPicture?: (kind: string, id: string, file: File | null) => Promise<Result>;
+  /** Closes this game, to pick another. Missing where the studio is of one game only. */
+  leave?: () => void;
 }
 
 /** What is written and not saved yet. `now`: what the file says, if it changed meanwhile. */

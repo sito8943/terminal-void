@@ -91,5 +91,7 @@ export async function tauriBackend(root: string): Promise<StudioBackend> {
     play: () => openPlay(root),
     playsInTab: false,
     onFilesChanged: (listener) => watchGame(root, listener),
+    // The window starts again, at the start: the recent games and the folder dialog.
+    leave: () => window.location.reload(),
   };
 }

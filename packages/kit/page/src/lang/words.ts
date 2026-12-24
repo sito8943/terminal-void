@@ -31,6 +31,8 @@ export const WORDS = {
   deleteTitle: (name: string) => `Delete ${name}?`,
   cancel: "Cancel",
   closePanel: "Close the form",
+  autoSave: { label: "Save each change by itself", hint: "Off: a page keeps its changes until you press Save." },
+  changeGame: "Open another game",
   langs: {
     pick: "Language of the texts",
     missing: (lang: string, missing: number) => (missing > 0 ? `${lang} (${missing} missing)` : lang),
@@ -73,6 +75,13 @@ export const WORDS = {
     one: { areas: "area", scenarios: "scenario", enemies: "enemy", enemySkills: "skill", items: "item", classes: "class" } satisfies Record<ThingTable, string>,
     new: { areas: "New area", scenarios: "New scenario", enemies: "New enemy", enemySkills: "New skill", items: "New item", classes: "New class" } satisfies Record<ThingTable, string>,
     add: { areas: "Add the area", scenarios: "Add the scenario", enemies: "Add the enemy", enemySkills: "Add the skill", items: "Add the item", classes: "Add the class" } satisfies Record<ThingTable, string>,
+    unsaved: (waiting: number) => (waiting === 1 ? "1 change not saved" : `${waiting} changes not saved`),
+    allSaved: "Everything is saved",
+    save: "Save",
+    saving: "Saving",
+    discard: "Discard",
+    changesTo: (name: string) => `Changes to ${name}`,
+    leave: (name: string) => `The changes to ${name} are not saved. Leave without them?`,
     picture: {
       add: "Add a picture",
       change: "Change the picture",

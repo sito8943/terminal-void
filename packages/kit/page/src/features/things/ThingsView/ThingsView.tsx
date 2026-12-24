@@ -52,8 +52,6 @@ export function ThingsView({ project, view, item }: ViewProps) {
           project={project}
           actions={actions}
           shape={shape}
-          facts={factsOf(project, table, selected, actions.nameOf)}
-          badges={badgesOf(project, table, selected)}
           portraits={portraitsOf(project, table, selected, actions.nameOf)}
           problems={problemsOfThing(project, table, selected).length}
           onDelete={() => setDeleting(selected)}

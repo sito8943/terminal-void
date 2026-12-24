@@ -26,9 +26,32 @@ export function placeIn(path: string): OpenPlace {
   }
 }
 
+/** While set, leaving the place asks it first: false stays. */
+let leaveGuard: (() => boolean) | undefined;
+
+/** True when nothing holds the maker here, or they agree to leave. */
+export const mayLeave = (): boolean => leaveGuard === undefined || leaveGuard();
+
+/** Asks `check` before leaving this place, also with the browser's back. Returns how to stop. */
+export function guardLeaving(check: () => boolean): () => void {
+  const here = window.location.pathname;
+  leaveGuard = check;
+  // The browser has already gone back: if the maker stays, the place comes back too.
+  const back = () => {
+    if (window.location.pathname === here || check()) return;
+    window.history.pushState(null, "", here);
+    window.dispatchEvent(new Event(MOVED));
+  };
+  window.addEventListener("popstate", back);
+  return () => {
+    window.removeEventListener("popstate", back);
+    if (leaveGuard === check) leaveGuard = undefined;
+  };
+}
+
 /** Opens another address without loading the page again. */
 export function goTo(address: string): void {
-  if (address === window.location.pathname) return;
+  if (address === window.location.pathname || !mayLeave()) return;
   window.history.pushState(null, "", address);
   window.dispatchEvent(new Event(MOVED));
 }

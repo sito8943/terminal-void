@@ -6,6 +6,7 @@ import { WORDS } from "@/lang";
 import { addressOf, type ViewId } from "@/shared/lib";
 import { Count } from "@/shared/components/Count";
 import { LangPicker } from "./LangPicker";
+import { StudioSettings } from "./StudioSettings";
 import { Link } from "@/shared/components/Link";
 
 const ICONS: Record<ViewId, IconDefinition> = { map: faMap, areas: faMountainSun, scenarios: faLandmark, enemies: faGhost, enemySkills: faBurst, items: faKhanda, classes: faHatWizard, texts: faFont, menus: faBars, data: faTable, checker: faCircleCheck };
@@ -29,6 +30,7 @@ export function Sidebar() {
         ))}
       </nav>
       <LangPicker />
+      <StudioSettings />
     </aside>
   );
 }

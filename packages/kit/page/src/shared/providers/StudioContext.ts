@@ -23,6 +23,11 @@ export interface Studio {
   playsInTab: boolean;
   /** Puts or (with `null`) takes away the picture of a thing; `undefined` where pictures can't be written. */
   setPicture: StudioBackend["setPicture"];
+  /** Each field saves by itself; off, a page holds its changes until Save. */
+  autoSave: boolean;
+  setAutoSave: (isOn: boolean) => void;
+  /** Back to where another game is picked; `undefined` where there is no such place. */
+  leave: StudioBackend["leave"];
 }
 
 export const StudioContext = createContext<Studio | null>(null);
