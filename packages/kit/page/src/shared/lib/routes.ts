@@ -39,8 +39,7 @@ export function guardLeaving(check: () => boolean): () => void {
   // The browser has already gone back: if the maker stays, the place comes back too.
   const back = () => {
     if (window.location.pathname === here || check()) return;
-    window.history.pushState(null, "", here);
-    window.dispatchEvent(new Event(MOVED));
+    push(here);
   };
   window.addEventListener("popstate", back);
   return () => {
@@ -49,11 +48,43 @@ export function guardLeaving(check: () => boolean): () => void {
   };
 }
 
+/** Where this entry sits in the browser's history, and the furthest one this page opened. */
+const indexNow = (): number => {
+  const index = (window.history.state as { index?: unknown } | null)?.index;
+  return typeof index === "number" ? index : 0;
+};
+let highest = 0;
+
+/** Adds an entry after this one (the ones that could go forward are gone) and shows it. */
+function push(address: string): void {
+  const index = indexNow() + 1;
+  highest = index;
+  window.history.pushState({ index }, "", address);
+  window.dispatchEvent(new Event(MOVED));
+}
+
 /** Opens another address without loading the page again. */
 export function goTo(address: string): void {
   if (address === window.location.pathname || !mayLeave()) return;
-  window.history.pushState(null, "", address);
-  window.dispatchEvent(new Event(MOVED));
+  push(address);
+}
+
+/** Whether the browser has an entry before / after this one that this page opened. A reload forgets the ones after. */
+export const canGoBack = (): boolean => indexNow() > 0;
+export const canGoForward = (): boolean => indexNow() < highest;
+
+/** The browser's back and forward: leaving a place that holds the maker still asks first (`guardLeaving`). */
+export const goBack = (): void => {
+  if (canGoBack()) window.history.back();
+};
+export const goForward = (): void => {
+  if (canGoForward()) window.history.forward();
+};
+
+/** The address one level up: from a thing to its list; nothing from a part. */
+export function upFrom(path: string): string | undefined {
+  const { view, item } = placeIn(path);
+  return item === undefined ? undefined : addressOf(view);
 }
 
 export function onMoved(listener: () => void): () => void {

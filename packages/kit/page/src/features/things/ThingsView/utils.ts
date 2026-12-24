@@ -1,5 +1,4 @@
 import { WORDS } from "@/lang";
-import { addressOf, THING_TABLES, type ViewId } from "@/shared/lib";
 import { blockersOf, enemyGroupsOf, roomsIn, scenariosIn, calledBy, dropsOf, enemiesWith, hasSpells, inGame, itemsOf, ITEM_TYPES, idsOf, problemsAt, tableOf, thingAt, type Problem, type Project, type SkillData, type ThingTable } from "@/shared/lib";
 import type { Portrait, ThingShape } from "./types";
 
@@ -101,13 +100,6 @@ export const optionsOf = (ids: readonly string[], own: unknown, nameOf: (id: str
 
 /** Enemies and classes show their picture big, areas across the top; the long tables stay small. */
 export const shapeOf = (table: ThingTable): ThingShape => (table === "areas" ? "banner" : table === "enemies" || table === "classes" || table === "races" ? "portrait" : "row");
-
-/** Where to go back from a thing open in its own page, and what to call it; nothing when the list or a side panel is in sight. */
-export function backFrom(view: ViewId, item: string | undefined): { href: string; label: string } | undefined {
-  const table = THING_TABLES.find((one) => one === view);
-  if (table === undefined || item === undefined || shapeOf(table) === "row") return undefined;
-  return { href: addressOf(table), label: WORDS.things.back[table] };
-}
 
 /** Its pictures: one, or for a class one portrait per gender (warrior_female), as the game shows them. */
 export function portraitsOf({ editing: { data, pictures } }: Project, table: ThingTable, id: string, nameOf: NameOf): Portrait[] {

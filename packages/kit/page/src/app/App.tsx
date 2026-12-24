@@ -1,18 +1,18 @@
 import { LoadError, Skeleton } from "@sito/ui";
-import { useEffect, useRef, type ComponentType } from "react";
+import { useEffect, type ComponentType } from "react";
 import { Sidebar } from "@/app/components/Sidebar";
 import { TopBar } from "@/app/components/TopBar";
 import { useStudio } from "@/shared/hooks";
 import { usePlace } from "@/app/hooks/usePlace";
 import { WORDS } from "@/lang";
-import { addressOf, THING_TABLES, type ViewId, type ViewProps } from "@/shared/lib";
+import { THING_TABLES, type ViewId, type ViewProps } from "@/shared/lib";
 import { CheckerView } from "@/features/checker";
 import { DataView } from "@/features/data";
 import { MapView } from "@/features/map";
 import { MenusView } from "@/features/menus";
 import { SettingsView } from "@/features/settings";
 import { TextsView } from "@/features/texts";
-import { backFrom, ThingsView } from "@/features/things";
+import { ThingsView } from "@/features/things";
 
 /** They fill the screen, and each of their parts scrolls by itself. */
 const WHOLE: readonly ViewId[] = ["map", ...THING_TABLES];
@@ -22,13 +22,6 @@ export function App() {
   const { project, loadError, reload } = useStudio();
   const { view, item } = usePlace();
   const View = VIEWS[view];
-  // Settings go back to wherever they were opened from.
-  const before = useRef(addressOf("map"));
-  useEffect(() => {
-    if (view !== "settings") before.current = window.location.pathname;
-  }, [view, item]);
-  const back = view === "settings" ? { href: before.current, label: WORDS.back } : backFrom(view, item);
-
   useEffect(() => {
     if (project) document.title = WORDS.pageTitle(project.name);
   }, [project]);
@@ -36,7 +29,7 @@ export function App() {
   return (
     <div className="shell">
       <Sidebar />
-      <TopBar back={back} />
+      <TopBar />
       {/* Another part starts at its top. */}
       <main key={view} className={project && WHOLE.includes(view) ? "shell__view" : "shell__view shell__view--page"}>
         {loadError && <LoadError message={loadError} retryLabel={WORDS.retry} onRetry={reload} />}
