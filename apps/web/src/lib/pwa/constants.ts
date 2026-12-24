@@ -1,7 +1,6 @@
 import { STORAGE_KEYS } from "@/lib/game";
 
-/** Sent to a downloaded version so it takes over now. pwa/sw.js waits for this same text. */
-export const ACTIVATE_MESSAGE = "activate";
+export { ACTIVATE_MESSAGE } from "./messages";
 
 /** Left before the reload, so the new version can say it is new. */
 export const UPDATED_KEY = STORAGE_KEYS.updated;
