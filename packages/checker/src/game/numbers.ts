@@ -63,5 +63,10 @@ export function numbers(game: Obj): Problem[] {
       return Number.isInteger(value) ? [] : [error(where, "This bonus must be a whole number.")];
     }),
   );
-  return [...races, ...dice, ...faces, ...shares];
+  const enemies = rowsOf(game.enemies).flatMap(([k, e]) =>
+    ([["mp", 0], ["spellDc", 0], ["level", 1]] as const).flatMap(([name, from]) =>
+      e[name] === undefined || whole(e[name], from) ? [] : [error(`enemies.${k}.${name}`, `This has to be a whole number, ${from} or more. It is ${String(e[name])}.`)],
+    ),
+  );
+  return [...enemies, ...races, ...dice, ...faces, ...shares];
 }

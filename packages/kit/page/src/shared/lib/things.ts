@@ -49,6 +49,19 @@ export function setCalled(data: GameTables, skill: string, enemies: readonly str
 
 export const skillsOf = (data: GameTables, enemy: string): readonly string[] => textsOf(thingAt(data, "enemies", enemy).skills);
 export const enemiesWith = (data: GameTables, skill: string): string[] => idsOf(data.enemies).filter((id) => skillsOf(data, id).includes(skill));
+export const spellsOf = (data: GameTables, enemy: string): readonly string[] => textsOf(thingAt(data, "enemies", enemy).spells);
+/** The enemies that cast this spell. */
+export const castersOf = (data: GameTables, spell: string): string[] => idsOf(data.enemies).filter((id) => spellsOf(data, id).includes(spell));
+export const setSpells = (data: GameTables, enemy: string, spells: readonly string[]): Edit[] => [dataEdit(data, "enemies", [enemy, "spells"], spells.length > 0 ? spells : null)];
+
+/** The saves a class is good at. */
+export const SAVES = ["dex", "con", "wis"] as const;
+export const savesOf = (data: GameTables, cls: string): readonly string[] => textsOf(thingAt(data, "classes", cls).saves).filter((save) => SAVES.some((one) => one === save));
+/** Written in the order dex, con, wis; none: gone from the file. */
+export const setSaves = (data: GameTables, cls: string, saves: readonly string[]): Edit[] => {
+  const kept = SAVES.filter((save) => saves.includes(save));
+  return [dataEdit(data, "classes", [cls, "saves"], kept.length > 0 ? kept : null)];
+};
 export const setSkills = (data: GameTables, enemy: string, skills: readonly string[]): Edit[] => [dataEdit(data, "enemies", [enemy, "skills"], skills.length > 0 ? skills : null)];
 
 // Where they appear
@@ -199,7 +212,7 @@ export function removeThing(data: GameTables, texts: readonly TextRow[], langs: 
     },
     skills: () => enemiesWith(data, id).flatMap((enemy) => setSkills(data, enemy, skillsOf(data, enemy).filter((skill) => skill !== id))),
     items: () => [...about("shopItems", [id]), ...about("sellValues", [id]), ...droppersOf(data, id).flatMap((enemy) => setDrops(data, enemy, dropsOf(data, enemy).filter((drop) => drop.item !== id)))],
-    spells: () => [],
+    spells: () => castersOf(data, id).flatMap((enemy) => setSpells(data, enemy, spellsOf(data, enemy).filter((spell) => spell !== id))),
     races: () => [],
     classes: () => [
       ...about("starterWeapons", [id]),

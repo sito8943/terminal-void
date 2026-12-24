@@ -58,3 +58,6 @@ export const SAVE_ROLLS = ["dex", "con", "wis"];
 export const EVENTS = ["surprise", "battle", "nothing", "treasure"];
 /** The checks the rules themselves ask for. */
 export const REQUIRED_CHECKS = ["sneak", "spot"];
+
+/** The saves a class can be good at. */
+export const SAVES: readonly string[] = ["dex", "con", "wis"];

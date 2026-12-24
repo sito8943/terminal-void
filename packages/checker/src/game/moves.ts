@@ -66,6 +66,21 @@ function spell(key: string, s: Obj): Problem[] {
   return out;
 }
 
+/** What an enemy needs to cast the spells it lists. */
+function enemySpells(game: Obj): Problem[] {
+  const table = Object.fromEntries(rowsOf(game.spells));
+  return rowsOf(game.enemies).flatMap(([key, e]) => {
+    const own = list(e.spells).flatMap((id) => (typeof id === "string" && table[id] !== undefined ? [[id, table[id]] as const] : []));
+    const cant = own.filter(([, s]) => s.reaction === true || s.target === "self");
+    const out = cant.map(([id]) => error(`enemies.${key}.spells`, `An enemy lists "${id}", but enemies can't cast reactions or spells on themselves yet. Take it off the enemy.`));
+    const costly = own.filter(([id, s]) => !cant.some(([c]) => c === id) && (num(s.cost) ?? 0) > 0);
+    if (costly.length > 0 && (num(e.mp) ?? 0) <= 0) {
+      out.push(warning(`enemies.${key}.mp`, `It never has the MP for ${costly.map(([id]) => `"${id}"`).join(", ")}. Give it "mp", or lower the cost of the spell.`));
+    }
+    return out;
+  });
+}
+
 /** Skills, spells and room rewards do something, and can be learned. */
 export function moves(game: Obj): Problem[] {
   const maxLevel = maxLevelOf(game);
@@ -81,6 +96,7 @@ export function moves(game: Obj): Problem[] {
     ...rowsOf(game.skills).flatMap(([key, row]) => skill(key, row, enemyKnows.has(key))),
     ...rowsOf(game.spells).flatMap(([key, row]) => spell(key, row)),
     ...rowsOf(game.features).flatMap(([key, f]) => rewardsOf(f).flatMap((r, i) => unknown(`features.${key}.rewards[${i}].do`, "reward", r.do, REWARDS))),
+    ...enemySpells(game),
     ...late,
   ];
 }

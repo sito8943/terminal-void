@@ -171,6 +171,8 @@ export const ui: GenericUiTexts = {
     manaAmount: (mp) => `${mp} PM`,
     attackBonus: (bonus, attacks) => `Ataque: +${bonus}${attacks > 1 ? `, ${attacks} ataques por turno` : ""}`,
     ac: (ac) => `Armadura ${ac}`,
+    saves: (list) => `Salvaciones buenas: ${list}`,
+    saveNames: { dex: "Destreza", con: "Constitución", wis: "Sabiduría" },
     xp: (xp, next) => (Number.isFinite(next) ? `XP: ${xp}/${next}` : "XP: último nivel"),
     gold: (gold) => `Oro: ${gold}`,
     defeated: (names) => `Derrotados: ${names || "Ninguno"}`,

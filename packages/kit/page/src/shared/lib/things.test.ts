@@ -1,11 +1,11 @@
 import { expect, it } from "vitest";
 import { changedData } from "./data";
 import { withEdit } from "./project";
-import { addThing, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setCalled, setEffect, shareOf, takenIds } from "./things";
+import { addThing, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setCalled, setEffect, setSaves, setSpells, castersOf, shareOf, takenIds } from "./things";
 import type { Edit, GameTables, Project, TextRow } from "./types";
 
 const data: GameTables = {
-  enemies: { rat: { hp: 4 }, king: { hp: 60, boss: true, skills: ["horde"], drops: [{ item: "relic", chance: 1 }, { item: "tonic", chance: 0.5 }] }, bat: { hp: 2 } },
+  enemies: { rat: { hp: 4 }, king: { hp: 60, boss: true, skills: ["horde"], spells: ["spark"], drops: [{ item: "relic", chance: 1 }, { item: "tonic", chance: 0.5 }] }, bat: { hp: 2 } },
   skills: { horde: { cost: "action", uses: 1, below: 0.5, effects: [{ do: "summon", enemies: ["rat", "bat"] }] } },
   items: { club: { type: "weapon", damage: "1d4" }, sword: { type: "weapon", class: "guard", damage: "1d8" }, relic: { type: "weapon", class: "guard", damage: "2d8" }, tonic: { type: "potion", effect: { hp: "2d4+2" } }, rum: { type: "potion", effect: { hp: "1d6", mp: "1d4" } } },
   classes: { guard: { hitDie: 10 }, monk: { hitDie: 8 } },
@@ -46,7 +46,7 @@ const langs = ["en", "es"];
 
 it("adds one like another, without what makes that one special", () => {
   const edits = addThing(data, texts, { table: "enemies", id: "queen", names: { en: " Queen ", es: "" }, like: "king" });
-  expect(after(edits).enemies.queen).toEqual({ hp: 60, skills: ["horde"] });
+  expect(after(edits).enemies.queen).toEqual({ hp: 60, skills: ["horde"], spells: ["spark"] });
   expect(edits.filter(({ file }) => file.startsWith("texts"))).toEqual([{ file: "texts/en.json", path: ["content", "enemies", "queen"], value: "Queen", was: null }]);
   expect(after(addThing(data, texts, { table: "items", id: "relic_2", names: {}, like: "relic" })).items.relic_2).toEqual({ type: "weapon", class: "guard", damage: "2d8" });
   expect(after(addThing(data, texts, { table: "enemies", id: "ant", names: {}, like: undefined })).enemies.ant.attack.damage).toBe("1d6");
@@ -162,4 +162,19 @@ it("races: the default one stays, a new one starts empty and its words go", () =
   const dwarf = after(addThing(data, texts, { table: "races", id: "gnome", names: {}, like: "dwarf" }));
   expect(dwarf.races.gnome).toEqual({ hpPerLevel: 1 });
   expect(after(removeThing(data, texts, langs, "races", "dwarf")).races).toEqual({ human: {} });
+});
+
+it("spells: enemies cast them, and deleting one takes it off them", () => {
+  expect(castersOf(data, "spark")).toEqual(["king"]);
+  expect(after(setSpells(data, "king", [])).enemies.king.spells).toBeUndefined();
+  expect(after(setSpells(data, "rat", ["spark"])).enemies.rat.spells).toEqual(["spark"]);
+  expect(after(removeThing(data, texts, langs, "spells", "spark")).enemies.king.spells).toBeUndefined();
+});
+
+it("saves: written in order, and gone when none", () => {
+  const next = after(setSaves(data, "guard", ["wis", "con"]));
+  expect(next.classes.guard.saves).toEqual(["con", "wis"]);
+  const saved = { ...data, classes: { guard: { saves: ["con"] } } };
+  expect(setSaves(saved, "guard", []).reduce(changedData, saved)).toMatchObject({ classes: { guard: {} } });
+  expect((setSaves(saved, "guard", []).reduce(changedData, saved) as Deep).classes.guard.saves).toBeUndefined();
 });

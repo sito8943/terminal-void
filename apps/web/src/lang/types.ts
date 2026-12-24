@@ -219,6 +219,9 @@ export interface UiTexts {
     manaAmount: (mp: number) => string;
     attackBonus: (bonus: number, attacks: number) => string;
     ac: (ac: number) => string;
+    /** The saves the class is good at: "Constitution +4, Wisdom +4". */
+    saves: (list: string) => string;
+    saveNames: Readonly<Record<"dex" | "con" | "wis", string>>;
     xp: (xp: number, next: number) => string;
     gold: (gold: number) => string;
     defeated: (names: string) => string;

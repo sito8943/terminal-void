@@ -5,6 +5,7 @@ import { NumberIn } from "@/features/things/ThingsView/fields";
 import type { FormProps } from "@/features/things/ThingsView/types";
 import { optionsOf } from "@/features/things/ThingsView/utils";
 import { ArmorLevels } from "./ArmorLevels";
+import { ClassSaves } from "./ClassSaves";
 import { ClassWeapon } from "./ClassWeapon";
 
 const HIT_DICE = ["4", "6", "8", "10", "12"];
@@ -26,6 +27,7 @@ export function ClassForm(props: FormProps) {
       </div>
       <ClassWeapon {...props} />
       <ArmorLevels {...props} />
+      <ClassSaves {...props} />
       <p className="hint">{words.moves}</p>
     </>
   );

@@ -1,5 +1,5 @@
 import { WORDS } from "@/lang";
-import { blockersOf, enemyGroupsOf, roomsIn, scenariosIn, calledBy, dropsOf, enemiesWith, hasSpells, inGame, itemsOf, ITEM_TYPES, idsOf, problemsAt, tableOf, thingAt, type Problem, type Project, type SkillData, type ThingTable } from "@/shared/lib";
+import { blockersOf, enemyGroupsOf, roomsIn, scenariosIn, calledBy, dropsOf, enemiesWith, hasSpells, inGame, savesOf, spellsOf, itemsOf, ITEM_TYPES, idsOf, problemsAt, tableOf, thingAt, type Problem, type Project, type SkillData, type ThingTable } from "@/shared/lib";
 import type { Portrait, ThingShape } from "./types";
 
 type NameOf = (id: string, table?: string) => string;
@@ -43,8 +43,9 @@ export function factsOf({ editing: { data } }: Project, table: ThingTable, id: s
     scenarios: () => [words.rooms(names(roomsIn(data, id), "rooms"))],
     enemies: () => {
       const { hp, ac, attack } = thingAt(data, "enemies", id);
+      const spells = spellsOf(data, id).length;
       const drops = [...new Set(dropsOf(data, id).map(({ item }) => nameOf(item, "items")))].join(", ");
-      return [words.enemy(hp, ac), attack?.damage && words.damage(attack.damage, attack.count ?? 1), drops && words.drops(drops)];
+      return [words.enemy(hp, ac), attack?.damage && words.damage(attack.damage, attack.count ?? 1), drops && words.drops(drops), spells > 0 && words.spells(spells)];
     },
     skills: () => {
       const { cost, class: user, level } = thingAt(data, "skills", id);
@@ -62,7 +63,8 @@ export function factsOf({ editing: { data } }: Project, table: ThingTable, id: s
     classes: () => {
       const { hitDie } = thingAt(data, "classes", id);
       const weapon = inGame(data, "starterWeapons", id);
-      return [hitDie !== undefined && words.hitDie(hitDie), isText(weapon) && nameOf(weapon, "items")];
+      const saves = savesOf(data, id).map((save) => WORDS.things.class.saveNames[save as keyof typeof WORDS.things.class.saveNames]).join(", ");
+      return [hitDie !== undefined && words.hitDie(hitDie), isText(weapon) && nameOf(weapon, "items"), saves && words.saves(saves)];
     },
     races: () => {
       const race = thingAt(data, "races", id);
