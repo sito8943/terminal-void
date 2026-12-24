@@ -21,7 +21,7 @@ pnpm build                                   # the web app, in dist/: put it on 
 | `data/rules.json` | The numbers of the rules |
 | `texts/` | One file per language. For only one, delete the other |
 | `look.json` | Name, colors, icons, credits, and how the menus look |
-| `pictures/` | Areas, enemies and races. Each picture is named like the id of what it shows: `pictures/enemies/goblin.webp` |
+| `pictures/` | Areas, enemies, races, classes and items. Each picture is named like the id of what it shows: `pictures/enemies/goblin.webp` |
 | `public/` | The icon and the font |
 
 Dice are written `"2d4+2"`. In the texts, `{enemy}` is a blank that the game fills. JSON is strict: names between double quotes, and no

@@ -9,8 +9,8 @@ export const rowOf = ({ editing }: Project, table: ThingTable, id: string): Read
 export function problemsOfThing({ problems }: Project, table: ThingTable, id: string): Problem[] {
   const places: Record<ThingTable, readonly string[]> = {
     enemies: [`pictures.enemies.${id}`],
-    items: [`shopItems.${id}`, `sellValues.${id}`],
-    classes: [`starterWeapons.${id}`],
+    items: [`pictures.items.${id}`, `shopItems.${id}`, `sellValues.${id}`],
+    classes: [`pictures.classes.${id}`, `starterWeapons.${id}`],
   };
   return [`${table}.${id}`, ...places[table]].flatMap((where) => problemsAt(problems, where));
 }

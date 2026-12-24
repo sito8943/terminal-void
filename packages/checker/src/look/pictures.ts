@@ -1,7 +1,20 @@
-import { idsOf, obj, rowsOf, str } from "../data";
+import { idsOf, obj, rowsOf, str, type Obj } from "../data";
 import { suggestion, warning } from "../report";
 import type { Problem } from "../types";
 import type { Subject } from "./types";
+
+/** Portraits of races or classes: one for each gender, or one for all. Optional as a whole: only when some have one is another without it a mistake. */
+function portraits(game: Obj, table: "races" | "classes", entries: Obj): { ids: string[]; missing: Problem[] } {
+  const has = (id: string) => str(obj(entries[id]).src) !== undefined;
+  const genders = idsOf(game.genders);
+  const oneEach = idsOf(game[table]).flatMap((of) => genders.map((gender) => ({ of, id: `${of}_${gender}` })));
+  const wanted = genders.length > 0 ? oneEach : idsOf(game[table]).map((id) => ({ of: id, id }));
+  const without = Object.keys(entries).length === 0 ? [] : wanted.filter(({ of, id }) => !has(id) && !has(of));
+  return {
+    ids: [...idsOf(game[table]), ...oneEach.map(({ id }) => id)],
+    missing: without.map(({ id }) => warning(`pictures.${table}.${id}`, "Others have a portrait and this one doesn't. Add one.")),
+  };
+}
 
 /** Enemies and areas without a picture, damage spells without an element, and entries nothing uses. */
 export function pictures({ game, look }: Subject): Problem[] {
@@ -16,22 +29,20 @@ export function pictures({ game, look }: Subject): Problem[] {
     ),
     ...damaging.filter((id) => elements[id] === undefined).map((id) => warning(`spellElements.${id}`, `A damage spell without an element: it sounds and looks like "force". Add "fire", "cold", "force" or "dark".`)),
   ];
-  // Optional as a whole: only when some races have one is another without it a mistake. One for each gender, or one for all.
-  const portraits = obj(all.races);
-  const hasPortrait = (id: string) => str(obj(portraits[id]).src) !== undefined;
-  const genders = idsOf(game.genders);
-  const oneEach = idsOf(game.races).flatMap((race) => genders.map((gender) => ({ race, id: `${race}_${gender}` })));
-  const wanted = genders.length > 0 ? oneEach : idsOf(game.races).map((race) => ({ race, id: race }));
-  const faceless = Object.keys(portraits).length === 0 ? [] : wanted.filter(({ race, id }) => !hasPortrait(id) && !hasPortrait(race)).map(({ id }) => id);
+  const races = portraits(game, "races", obj(all.races));
+  const classes = portraits(game, "classes", obj(all.classes));
   const unknown = [
     { where: "pictures.enemies", entries: obj(all.enemies), ids: idsOf(game.enemies) },
     { where: "pictures.areas", entries: obj(all.areas), ids: idsOf(game.areas) },
-    { where: "pictures.races", entries: portraits, ids: [...idsOf(game.races), ...oneEach.map(({ id }) => id)] },
+    { where: "pictures.races", entries: obj(all.races), ids: races.ids },
+    { where: "pictures.classes", entries: obj(all.classes), ids: classes.ids },
+    // Not all items need one, so none is missing.
+    { where: "pictures.items", entries: obj(all.items), ids: idsOf(game.items) },
     { where: "spellElements", entries: elements, ids: idsOf(game.spells) },
   ].flatMap(({ where, entries, ids }) =>
     Object.keys(entries)
       .filter((id) => !ids.includes(id))
       .map((id) => warning(`${where}.${id}`, `The game has no such id, so it is never used. ${suggestion(id, ids)}`)),
   );
-  return [...without, ...faceless.map((id) => warning(`pictures.races.${id}`, "Others have a portrait and this one doesn't. Add one.")), ...unknown];
+  return [...without, ...races.missing, ...classes.missing, ...unknown];
 }

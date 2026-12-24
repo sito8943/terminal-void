@@ -3,7 +3,7 @@ import { resolveName, type Locale } from "../lang";
 import { sellPrice, shopOffers } from "../lib/engine";
 import { SCREENS } from "../lib/screens";
 import type { Option, ScreenView } from "./types";
-import { backOption, buyAction, offerText, weaponStats } from "./utils";
+import { backOption, buyAction, itemPicture, offerText, weaponStats } from "./utils";
 
 export function shopView(t: Locale, c: Character): ScreenView {
   const { sheet } = t.ui;
@@ -11,13 +11,14 @@ export function shopView(t: Locale, c: Character): ScreenView {
     label: sheet.shopOption(...offerText(t, o), o.price),
     // Weapons you own are never on offer, so only potions are counted.
     ...(o.item.type === "potion" && { detail: sheet.owned(c.inventory.filter((i) => i.id === o.item.id).length) }),
+    picture: itemPicture(o.item.id),
     echo: offerText(t, o)[0],
     effect: { kind: "action", action: buyAction(o), ...(o.item.type === "weapon" && { then: SCREENS.bought }) },
   }));
   const sales: Option[] = c.spareWeapons.flatMap((w) => {
     const price = sellPrice(w);
     if (price === null) return [];
-    return [{ label: sheet.sellOption(resolveName(t, { ref: "item", id: w.id }), price), effect: { kind: "action", action: { type: "sell", id: w.id } } }];
+    return [{ label: sheet.sellOption(resolveName(t, { ref: "item", id: w.id }), price), picture: itemPicture(w.id), effect: { kind: "action", action: { type: "sell", id: w.id } } }];
   });
   return {
     title: t.ui.titles.shop,
