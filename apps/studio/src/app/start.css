@@ -21,3 +21,48 @@
   margin: 0;
   color: var(--sito-ui-color-error-default);
 }
+.start__recent {
+  display: grid;
+  gap: var(--sito-ui-space-2);
+  width: 100%;
+}
+.start__subtitle {
+  margin: var(--sito-ui-space-4) 0 0;
+  font-size: 1rem;
+}
+.start__list {
+  display: grid;
+  gap: var(--sito-ui-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.start__game {
+  display: grid;
+  width: 100%;
+  padding: 0.6rem var(--sito-ui-space-3);
+  border: 1px solid var(--sito-ui-color-border);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.start__game:hover:not(:disabled),
+.start__game:focus-visible {
+  background: var(--sito-ui-color-default-light);
+}
+.start__game:disabled {
+  cursor: progress;
+}
+.start__name {
+  font-weight: 600;
+}
+.start__path {
+  overflow: hidden;
+  font-size: 0.875rem;
+  opacity: 0.75;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

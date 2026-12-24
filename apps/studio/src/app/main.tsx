@@ -6,7 +6,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { mountStudio } from "@/app/mount";
 import { tauriBackend } from "../shared/lib/backend";
-import { keepLast } from "../shared/lib/last";
+import { keepRecent } from "../shared/lib/recent";
 import { Start } from "./Start";
 
 const element = document.getElementById("root");
@@ -16,7 +16,7 @@ const root = element;
 /** The studio on that game, in place of the start. To open another one, the window starts again. */
 async function openGame(folder: string) {
   const backend = await tauriBackend(folder);
-  keepLast(folder);
+  keepRecent(folder);
   start.unmount();
   mountStudio(root, backend);
 }
