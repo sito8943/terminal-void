@@ -10,6 +10,7 @@ import { DeleteThingDialog } from "./DeleteThingDialog";
 import { NewThingDialog } from "./NewThingDialog";
 import { NewThingCard } from "./NewThingCard";
 import { ThingCard } from "./ThingCard";
+import { ThingDetail } from "./ThingDetail";
 import { ThingPanel } from "./ThingPanel";
 import { badgesOf, factsOf, groupsOf, problemsOfThing, shapeOf } from "./utils";
 
@@ -39,42 +40,60 @@ export function ThingsView({ project, view, item }: ViewProps) {
     if ((await actions.remove(deleting)) && deleting === selected) open();
   };
 
+  // Those with a picture open in a page of their own; the others in the panel next to their cards.
+  const isPage = selected !== undefined && shape !== "row";
+
   return (
     <div className="things">
-      <div className="things__list">
-        <div className="things__bar">
-          <SearchField label={words.search[table]} value={search} onChange={setSearch} />
-          <Button variant="submit" color="primary" type="button" onClick={() => setIsAdding(true)}>
-            <FontAwesomeIcon icon={faPlus} />
-            {words.new[table]}
-          </Button>
+      {isPage ? (
+        <ThingDetail
+          key={selected}
+          id={selected}
+          project={project}
+          actions={actions}
+          shape={shape}
+          facts={factsOf(project, table, selected, actions.nameOf)}
+          badges={badgesOf(project, table, selected)}
+          picture={pictures[table]?.[selected]}
+          problems={problemsOfThing(project, table, selected).length}
+          onDelete={() => setDeleting(selected)}
+        />
+      ) : (
+        <div className="things__list">
+          <div className="things__bar">
+            <SearchField label={words.search[table]} value={search} onChange={setSearch} />
+            <Button variant="submit" color="primary" type="button" onClick={() => setIsAdding(true)}>
+              <FontAwesomeIcon icon={faPlus} />
+              {words.new[table]}
+            </Button>
+          </div>
+          {found.length === 0 && wanted !== "" && <NoResults message={words.noResults(search.trim())} clearLabel={WORDS.texts.clear} onClear={() => setSearch("")} />}
+          {found.length === 0 && newCard && <div className="things__cards">{newCard}</div>}
+          {found.map((group, at) => (
+            <section key={group.title ?? table}>
+              {group.title && <h2 className="things__kind">{group.title}</h2>}
+              <div className="things__cards">
+                {group.ids.map((id) => (
+                  <ThingCard
+                    key={id}
+                    table={table}
+                    shape={shape}
+                    id={id}
+                    name={actions.nameOf(id)}
+                    facts={factsOf(project, table, id, actions.nameOf)}
+                    badges={badgesOf(project, table, id)}
+                    picture={pictures[table]?.[id]}
+                    problems={problemsOfThing(project, table, id).length}
+                    isOpen={id === selected}
+                  />
+                ))}
+                {at === found.length - 1 && newCard}
+              </div>
+            </section>
+          ))}
         </div>
-        {found.length === 0 && wanted !== "" && <NoResults message={words.noResults(search.trim())} clearLabel={WORDS.texts.clear} onClear={() => setSearch("")} />}
-        {found.length === 0 && newCard && <div className="things__cards">{newCard}</div>}
-        {found.map((group, at) => (
-          <section key={group.title ?? table}>
-            {group.title && <h2 className="things__kind">{group.title}</h2>}
-            <div className="things__cards">
-              {group.ids.map((id) => (
-                <ThingCard
-                  key={id}
-                  table={table}
-                  shape={shape}
-                  id={id}
-                  name={actions.nameOf(id)}
-                  facts={factsOf(project, table, id, actions.nameOf)}
-                  badges={badgesOf(project, table, id)}
-                  picture={pictures[table]?.[id]}
-                  problems={problemsOfThing(project, table, id).length}
-                  isOpen={id === selected}
-                />
-              ))}
-              {at === found.length - 1 && newCard}
-            </div>
-          </section>
-        ))}
-      </div>
-      {selected !== undefined && <ThingPanel key={selected} id={selected} project={project} actions={actions} onClose={() => open()} onDelete={() => setDeleting(selected)} />}
+      )}
+      {selected !== undefined && !isPage && <ThingPanel key={selected} id={selected} project={project} actions={actions} onClose={() => open()} onDelete={() => setDeleting(selected)} />}
       {isAdding && (
         <NewThingDialog
           project={project}

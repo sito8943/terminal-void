@@ -73,6 +73,7 @@ export const WORDS = {
     one: { areas: "area", scenarios: "scenario", enemies: "enemy", enemySkills: "skill", items: "item", classes: "class" } satisfies Record<ThingTable, string>,
     new: { areas: "New area", scenarios: "New scenario", enemies: "New enemy", enemySkills: "New skill", items: "New item", classes: "New class" } satisfies Record<ThingTable, string>,
     add: { areas: "Add the area", scenarios: "Add the scenario", enemies: "Add the enemy", enemySkills: "Add the skill", items: "Add the item", classes: "Add the class" } satisfies Record<ThingTable, string>,
+    back: { areas: "All the areas", scenarios: "All the scenarios", enemies: "All the enemies", enemySkills: "All the skills", items: "All the items", classes: "All the classes" } satisfies Record<ThingTable, string>,
     delete: { areas: "Delete the area", scenarios: "Delete the scenario", enemies: "Delete the enemy", enemySkills: "Delete the skill", items: "Delete the item", classes: "Delete the class" } satisfies Record<ThingTable, string>,
     search: { areas: "Search the areas", scenarios: "Search the scenarios", enemies: "Search the enemies", enemySkills: "Search the skills of enemies", items: "Search the items", classes: "Search the classes" } satisfies Record<ThingTable, string>,
     noResults: (search: string) => `Nothing is called “${search}”.`,
