@@ -5,7 +5,7 @@ import { createGame } from "@/shared/lib/engine";
 import { SCREENS } from "@/shared/lib/screens";
 import { autoSaveView } from "./autoSaveView";
 import { diceDetailsView } from "./diceDetailsView";
-import { logView } from "@/features/log";
+import { logView } from "@/features/history";
 import { textSpeedView } from "./textSpeedView";
 import { settingsView } from "./settingsView";
 import type { ScreenView } from "@/shared/views/types";
