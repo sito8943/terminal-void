@@ -27,20 +27,24 @@ export function ThingCard({ table, shape, id, name, facts, badges, isBoss, pictu
           {name}
           <Count of={problems} />
         </strong>
-        {badges.map((badge) => (
-          <span key={badge} className="thing__badge">
-            {badge}
-          </span>
-        ))}
-        {isBoss && <BossMark />}
       </span>
       {hasPlace && (
         <span className="thing__picture" aria-hidden="true">
           {picture ? <img src={picture} alt="" loading="lazy" /> : shape !== "row" && name.charAt(0).toUpperCase()}
         </span>
       )}
-      {facts.length > 0 && (
+      {(facts.length > 0 || badges.length > 0 || isBoss) && (
         <span className="thing__facts">
+          {(badges.length > 0 || isBoss) && (
+            <span className="thing__badges">
+              {badges.map((badge) => (
+                <span key={badge} className="thing__badge">
+                  {badge}
+                </span>
+              ))}
+              {isBoss && <BossMark />}
+            </span>
+          )}
           {facts.map((fact) => (
             <span key={fact} className="thing__fact">
               {fact}
