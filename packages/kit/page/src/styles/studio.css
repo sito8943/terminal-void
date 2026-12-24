@@ -222,15 +222,12 @@ button.path__crumb:hover {
   color: var(--sito-ui-color-text-muted);
   font-size: 0.75rem;
 }
-.topbar__status {
+/* The page's own buttons, right before the game's. */
+.topbar__slot {
+  display: flex;
   flex: 1;
+  justify-content: flex-end;
   min-width: 0;
-  margin: 0;
-  overflow: hidden;
-  color: var(--sito-ui-color-text-muted);
-  font-size: 0.875rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 h2 {

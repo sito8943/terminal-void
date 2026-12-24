@@ -4,9 +4,9 @@ import { PathBar } from "@/app/components/PathBar";
 import { useStudio } from "@/shared/hooks";
 import { WORDS } from "@/lang";
 
-/** Where one is and the way around, what was saved last, undo, and the game itself. */
-export function TopBar() {
-  const { last, undo, status, play, playsInTab } = useStudio();
+/** Where one is and the way around, the page's own buttons (`slot`: Save and Discard), and the game itself. */
+export function TopBar({ slot }: { slot: (element: HTMLElement | null) => void }) {
+  const { play, playsInTab } = useStudio();
   const toast = useToast();
   const [opening, setOpening] = useState(false);
 
@@ -30,12 +30,7 @@ export function TopBar() {
   return (
     <header className="topbar">
       <PathBar />
-      <p className="topbar__status" role="status">
-        {status}
-      </p>
-      <Button variant="outlined" disabled={!last} title={last && WORDS.undoWhat(last.label)} onClick={() => void undo()}>
-        {WORDS.undo}
-      </Button>
+      <div className="topbar__slot" ref={slot} />
       <Button variant="submit" color="primary" type="button" loading={opening} loadingLabel={WORDS.opening} onClick={() => void open()}>
         {WORDS.open}
       </Button>

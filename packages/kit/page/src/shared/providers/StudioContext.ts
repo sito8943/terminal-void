@@ -13,8 +13,6 @@ export interface Studio {
   /** The change `undo` takes back. */
   last: Change | undefined;
   undo: () => Promise<void>;
-  /** What was saved last. */
-  status: string;
   drafts: Readonly<Record<string, Draft>>;
   /** `undefined` drops it. */
   changeDraft: (key: string, change: (draft: Draft | undefined) => Draft | undefined) => void;

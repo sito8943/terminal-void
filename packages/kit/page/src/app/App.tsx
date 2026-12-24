@@ -1,8 +1,9 @@
 import { LoadError, Skeleton } from "@sito/ui";
-import { useEffect, type ComponentType } from "react";
+import { useEffect, useState, type ComponentType } from "react";
 import { Sidebar } from "@/app/components/Sidebar";
 import { TopBar } from "@/app/components/TopBar";
 import { useStudio } from "@/shared/hooks";
+import { TopBarSlot } from "@/shared/providers";
 import { usePlace } from "@/app/hooks/usePlace";
 import { WORDS } from "@/lang";
 import { THING_TABLES, type ViewId, type ViewProps } from "@/shared/lib";
@@ -22,6 +23,7 @@ export function App() {
   const { project, loadError, reload } = useStudio();
   const { view, item } = usePlace();
   const View = VIEWS[view];
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
   useEffect(() => {
     if (project) document.title = WORDS.pageTitle(project.name);
   }, [project]);
@@ -29,12 +31,14 @@ export function App() {
   return (
     <div className="shell">
       <Sidebar />
-      <TopBar />
-      {/* Another part starts at its top. */}
-      <main key={view} className={project && WHOLE.includes(view) ? "shell__view" : "shell__view shell__view--page"}>
-        {loadError && <LoadError message={loadError} retryLabel={WORDS.retry} onRetry={reload} />}
-        {project ? <View project={project} view={view} item={item} /> : !loadError && <Skeleton variant="rows" count={6} label={WORDS.loading} />}
-      </main>
+      <TopBar slot={setSlot} />
+      <TopBarSlot value={slot}>
+        {/* Another part starts at its top. */}
+        <main key={view} className={project && WHOLE.includes(view) ? "shell__view" : "shell__view shell__view--page"}>
+          {loadError && <LoadError message={loadError} retryLabel={WORDS.retry} onRetry={reload} />}
+          {project ? <View project={project} view={view} item={item} /> : !loadError && <Skeleton variant="rows" count={6} label={WORDS.loading} />}
+        </main>
+      </TopBarSlot>
     </div>
   );
 }

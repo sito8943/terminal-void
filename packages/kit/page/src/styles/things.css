@@ -301,7 +301,6 @@
   grid-template: "head body ." 1fr / 17rem minmax(0, 40rem) minmax(0, 1fr);
   align-content: start;
   gap: var(--sito-ui-space-4) var(--sito-ui-space-6, 2rem);
-  /* The save bar reaches into it, so both use this. */
   --detail-side: var(--sito-ui-space-5);
   overflow: hidden auto;
   padding: var(--sito-ui-space-4) var(--detail-side) 4rem;
@@ -516,35 +515,10 @@
   }
 }
 
-/* Without auto-save: the changes waiting, and saving them, always in sight at the bottom of the page. */
+/* Without auto-save: dropping or saving the changes that wait, in the top bar. */
 .savebar {
-  position: sticky;
-  z-index: 1;
-  bottom: 0;
-  grid-column: 1 / -1;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
   gap: var(--sito-ui-space-2);
-  margin-inline: calc(-1 * var(--detail-side));
-  padding: var(--sito-ui-space-3) var(--detail-side);
-  border-top: 1px solid var(--sito-ui-color-border);
-  background: var(--studio-bar);
-}
-/* The bar is the bottom of the page: a sticky one counts the padding under it. */
-.detail:has(> .savebar) {
-  padding-bottom: 0;
-}
-.savebar__status {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-  color: var(--sito-ui-color-text-muted);
-  font-size: 0.875rem;
-}
-.savebar:has(button:not(:disabled)) .savebar__status {
-  color: inherit;
-  font-weight: 600;
 }
 
 /* On a phone the form takes the place of the cards. */
