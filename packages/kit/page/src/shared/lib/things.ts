@@ -129,6 +129,12 @@ export const setSaves = (data: GameTables, cls: string, saves: readonly string[]
   const kept = SAVES.filter((save) => saves.includes(save));
   return [dataEdit(data, "classes", [cls, "saves"], kept.length > 0 ? kept : null)];
 };
+/** The scenarios an enemy comes to; none means every scenario of its areas. */
+export const scenariosOfEnemy = (data: GameTables, enemy: string): readonly string[] => textsOf(thingAt(data, "enemies", enemy).scenarios);
+export const setScenariosOf = (data: GameTables, enemy: string, scenarios: readonly string[]): Edit[] => [dataEdit(data, "enemies", [enemy, "scenarios"], scenarios.length > 0 ? scenarios : null)];
+/** The enemies that list this scenario. */
+export const enemiesIn = (data: GameTables, scenario: string): string[] => idsOf(data.enemies).filter((enemy) => scenariosOfEnemy(data, enemy).includes(scenario));
+
 export const setSkills = (data: GameTables, enemy: string, skills: readonly string[]): Edit[] => [dataEdit(data, "enemies", [enemy, "skills"], skills.length > 0 ? skills : null)];
 
 // Damage types and enemy types
@@ -321,7 +327,7 @@ export function removeThing(data: GameTables, texts: readonly TextRow[], langs: 
   const about = (name: string, ids: readonly string[]) => ids.map((key) => gameEdit(data, [name, key], null));
   const own: Record<ThingTable, () => Edit[]> = {
     areas: () => [],
-    scenarios: () => [],
+    scenarios: () => enemiesIn(data, id).flatMap((enemy) => setScenariosOf(data, enemy, scenariosOfEnemy(data, enemy).filter((one) => one !== id))),
     enemies: () => {
       const titles = keysWith(data, "titles", id);
       return [

@@ -40,8 +40,9 @@ export function rest(game: GameData, state: GameState, c: Character, turns: numb
   const risk = ambushMax(game, turns);
   const intro = [msg("rest.start", { turn: turns + 1 }, "story"), msg("rest.watch", { roll, ambushMax: risk, perfect: restPerfectRoll })];
 
-  if (roll <= risk) {
-    const enemies = spawnGroup(game, state.room, c.level, rng);
+  // Nobody may come to a room whose scenario no group's enemies come to: the rest goes on.
+  const enemies = roll <= risk ? spawnGroup(game, state.room, c.level, rng) : [];
+  if (enemies.length > 0) {
     const names = namesOf(enemies);
     const appears = Array.isArray(names)
       ? msg("rest.ambush.group", { enemies: names }, "bad")

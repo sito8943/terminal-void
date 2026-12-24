@@ -7,9 +7,19 @@ export const isRoomKey = (game: GameData, v: unknown): v is string => typeof v =
 export const areaOf = (game: GameData, room: string): string =>
   lookup(game, "scenarios", lookup(game, "rooms", room).scenario).area;
 
-/** Who can show up in this room for a hero of this level. */
-export const groupsIn = (game: GameData, room: string, level: number): GroupData[] =>
-  lookup(game, "areas", areaOf(game, room)).groups.filter(({ minLevel = 1, maxLevel = Infinity }) => level >= minLevel && level <= maxLevel);
+/** Whether this enemy may show up in this scenario: it lists none, or lists this one. */
+const comesTo = (game: GameData, enemy: string, scenario: string): boolean => {
+  const only = lookup(game, "enemies", enemy).scenarios;
+  return only === undefined || only.length === 0 || only.includes(scenario);
+};
+
+/** Who can show up in this room for a hero of this level: the groups of its area whose enemies may all come to its scenario. */
+export function groupsIn(game: GameData, room: string, level: number): GroupData[] {
+  const { scenario } = lookup(game, "rooms", room);
+  return lookup(game, "areas", areaOf(game, room)).groups.filter(
+    ({ enemies, minLevel = 1, maxLevel = Infinity }) => level >= minLevel && level <= maxLevel && enemies.every((enemy) => comesTo(game, enemy, scenario)),
+  );
+}
 
 /** The boss waiting in this room, or null if there is none or the hero already defeated it. */
 export function bossIn(game: GameData, room: string, c: Character): string | null {

@@ -186,6 +186,18 @@ In `look.json`, `damageElements` gives each damage type its sound and color (see
 A weapon of another class, or one the hero already has, never drops: a boss can have one for each class, all with `"chance": 1`.
 The weapon of a boss is told with `boss.loot` of the story; the rest, with the app's own words.
 
+## Where enemies show up
+
+An area's `groups` bring enemies to every room of its scenarios. `scenarios` on an enemy keeps it to some of them:
+
+```json
+"skeleton": { …, "scenarios": ["null_cathedral"] },
+```
+
+A group comes to a room only if all of its enemies may come to that room's scenario. Without `scenarios` (or with an empty list), an
+enemy comes to every scenario of its areas. A room where no group may come has no battles, also while camping. `check-game` warns about
+a scenario outside the enemy's areas, and about a group that no scenario takes. Bosses wait in their room: this is not for them.
+
 ## Room features
 
 A row of `features`, placed in a room with `feature`. `check` is an id of `checks` (the rules also need `sneak` and `spot`).

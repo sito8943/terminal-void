@@ -71,7 +71,10 @@ const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) =>
     find: (g) => rowsOf(g.enemies).flatMap(([k, e]) => [...textsOf(e.spells, `enemies.${k}.spells`), ...mechanicsOf(e).flatMap(([i, m]) => (m.cast === undefined ? [] : [{ where: `enemies.${k}.mechanics[${i}].cast`, id: m.cast }]))]),
   },
   { to: "areas", find: (g) => rowsOf(g.scenarios).map(([k, s]) => ({ where: `scenarios.${k}.area`, id: s.area })) },
-  { to: "scenarios", find: (g) => rowsOf(g.rooms).map(([k, r]) => ({ where: `rooms.${k}.scenario`, id: r.scenario })) },
+  {
+    to: "scenarios",
+    find: (g) => [...rowsOf(g.rooms).map(([k, r]) => ({ where: `rooms.${k}.scenario`, id: r.scenario })), ...rowsOf(g.enemies).flatMap(([k, e]) => textsOf(e.scenarios, `enemies.${k}.scenarios`))],
+  },
   {
     to: "rooms",
     find: (g) => [

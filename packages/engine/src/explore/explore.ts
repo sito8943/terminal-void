@@ -29,8 +29,9 @@ export function explore(game: GameData, state: GameState, c: Character, rng: Rng
   const { kind, roll } = rollEvent(game, rng);
   const rolled = msg("explore.roll", { roll, ...exploreThresholds(game) });
 
-  if (kind === "battle" || kind === "surprise") {
-    const enemies = spawnGroup(game, state.room, c.level, rng);
+  // A room where no group may come (their enemies' scenarios) stays quiet.
+  const enemies = kind === "battle" || kind === "surprise" ? spawnGroup(game, state.room, c.level, rng) : [];
+  if (enemies.length > 0) {
     const names = namesOf(enemies);
     const group = Array.isArray(names);
     if (kind === "surprise") {
