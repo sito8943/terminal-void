@@ -5,6 +5,7 @@ import "@/styles/core.css";
 import "@/styles/studio.css";
 import "@/styles/map.css";
 import "@/styles/things.css";
+import "@/styles/new-game.css";
 import { ToastProvider } from "@sito/ui";
 import { CLOSE_ICON } from "@/shared/components/core";
 import { StrictMode } from "react";
