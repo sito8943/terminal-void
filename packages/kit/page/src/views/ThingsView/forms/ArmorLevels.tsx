@@ -3,11 +3,10 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Button, IconButton } from "@sito/ui";
 import { FieldGroup, NumberField } from "@/components";
 import { WORDS } from "@/lang";
-import { thingAt, valueAt } from "@/lib";
+import { maxLevelOf, thingAt } from "@/lib";
 import type { FormProps } from "@/views/ThingsView/types";
 
 const FIRST_ARMOR = 12;
-const NO_LIMIT = 99;
 
 /** The armor of a class, that gets better at some levels. The first one is always from level 1, and they stay in order. */
 export function ArmorLevels({ id, project, actions }: FormProps) {
@@ -15,8 +14,7 @@ export function ArmorLevels({ id, project, actions }: FormProps) {
   const words = WORDS.things.class;
   const armor = thingAt(data, "classes", id).armor ?? [];
   const last = armor.at(-1);
-  const top = valueAt(data.rules, ["maxLevel"]);
-  const maxLevel = typeof top === "number" ? top : NO_LIMIT;
+  const maxLevel = maxLevelOf(data);
   const save = (next: typeof armor) => actions.set(id, ["armor"], next, words.armor);
   const change = (index: number, row: readonly [number, number]) => save(armor.map((own, i) => (i === index ? row : own)));
 

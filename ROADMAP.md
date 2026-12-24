@@ -63,7 +63,8 @@ Last update: 2026-12-23.
 | E10.0.2 | Items and classes can have a picture (`pictures/items`, `pictures/classes`): in the shop, the bag and while picking the class | ✅ Done |
 | E10.0.3 | The studio writes in one language at a time, picked in the sidebar; the checker tells what has no translation. Real addresses (`/enemies/goblin`) | ✅ Done |
 | E10.0.4 | A class has MP if it has spells, without a flag. Enemies have skills (`data/enemySkills.json`, an action or a bonus action): calling others is one of them, with its form in the studio | ✅ Done |
-| E10.1 | The studio edits areas and scenarios, then the spells and skills of classes | Next |
+| E10.1 | The studio edits areas (levels, the groups of enemies and how likely each one is at a level) and scenarios | ✅ Done |
+| E10.1.1 | The studio edits the spells and skills of classes | Next |
 | E10.2 | The studio edits pictures and colors | Later |
 | E11 | On npm, with a guide for non-coders. Before: the engine's name, the license, and the licenses of what the studio's page bundles (React, React Flow, Font Awesome, `@sito/ui`) | Later |
 | 8 | Remove classes: pick a skill on each level up | Later |

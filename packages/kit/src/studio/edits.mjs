@@ -18,8 +18,7 @@ const GAME_PARTS = ["startRoom", "potionItem", "starterPotions", "starterWeapons
 /** By file, the places the studio can change. */
 const ALLOWED = {
   "look.json": ([part]) => ["options", "campOnly", "autoSave"].includes(part),
-  ...Object.fromEntries(["rooms", "enemies", "enemySkills", "items", "classes"].map((table) => [`data/${table}.json`, () => true])),
-  "data/areas.json": (path) => path.length === 2 && path[1] === "groups",
+  ...Object.fromEntries(["rooms", "areas", "scenarios", "enemies", "enemySkills", "items", "classes"].map((table) => [`data/${table}.json`, () => true])),
   "data/game.json": ([part]) => GAME_PARTS.includes(part),
   [STUDIO_FILE]: ([part]) => part === "map",
 };

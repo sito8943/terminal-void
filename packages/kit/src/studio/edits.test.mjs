@@ -50,9 +50,8 @@ it("loses nothing written elsewhere meanwhile", () => {
 });
 
 it("changes only what the studio edits", () => {
-  for (const file of ["data/rules.json", "../look.json", "texts/../data/items.json", "package.json"]) expect(status({ file, path: ["a", "b"], value: "x" })).toBe(400);
+  for (const file of ["data/rules.json", "data/spells.json", "../look.json", "texts/../data/items.json", "package.json"]) expect(status({ file, path: ["a", "b"], value: "x" })).toBe(400);
   expect(status({ file: "data/game.json", path: ["rules"], value: 1 })).toBe(400);
-  expect(status({ file: "data/areas.json", path: ["sea", "levels"], value: [1, 2] })).toBe(400);
   expect(status({ file: "data/items.json", path: ["rum"], value: { type: "potion", effect: { hp: "1d6" } } })).toBe(200);
   expect(status({ file: "look.json", path: ["id"], value: "y", was: "x" })).toBe(400);
   expect(status({ file: "texts/en.json", path: ["story"], value: "x", was: null })).toBe(400);

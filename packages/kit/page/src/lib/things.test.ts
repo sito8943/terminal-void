@@ -87,6 +87,18 @@ it("a skill of enemies: who it calls, a new one like it, and without it nobody h
   expect([next.enemies.king.skills, next.enemySkills]).toEqual([undefined, {}]);
 });
 
+it("areas and scenarios: a new one, and the one in use stays", () => {
+  const world = { ...data, scenarios: { pipes: { area: "sewer" }, fog: { area: "tower" } }, rooms: { gate: { scenario: "pipes" } } };
+  const next = (edits: readonly Edit[]) => edits.reduce(changedData, world as GameTables) as any;
+  expect(next(addThing(world, texts, { table: "areas", id: "cave", names: { en: "Cave" }, like: "sewer" })).areas.cave).toEqual((data.areas as any).sewer);
+  expect(next(addThing(world, texts, { table: "areas", id: "cave", names: {}, like: undefined })).areas.cave).toEqual({ levels: [1, 3], groups: [] });
+  expect(next(addThing(world, texts, { table: "scenarios", id: "mud", names: {}, like: undefined, area: "tower" })).scenarios.mud).toEqual({ area: "tower" });
+  expect(blockersOf(world, "areas", "sewer")).toEqual([{ why: "scenarios", ids: ["pipes"] }]);
+  expect(blockersOf(world, "scenarios", "pipes")).toEqual([{ why: "rooms", ids: ["gate"] }]);
+  expect(blockersOf(world, "scenarios", "fog")).toEqual([]);
+  expect(next(removeThing(world, texts, langs, "scenarios", "fog")).scenarios).toEqual({ pipes: { area: "sewer" } });
+});
+
 it("says what still needs a thing", () => {
   expect(blockersOf(data, "items", "club")).toEqual([{ why: "starts", ids: ["guard", "monk"] }]);
   expect(blockersOf(data, "items", "relic")).toEqual([]);

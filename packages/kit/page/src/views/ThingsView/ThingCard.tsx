@@ -16,7 +16,7 @@ interface ThingCardProps {
 export function ThingCard({ table, id, name, facts, badges, picture, problems, isOpen }: ThingCardProps) {
   return (
     <Link className="thing" href={addressOf(table, id)} aria-current={isOpen ? "true" : undefined} data-id={id}>
-      {(table === "enemies" || picture) && <span className="thing__picture">{picture && <img src={picture} alt="" loading="lazy" />}</span>}
+      {(table === "enemies" || picture) && <span className={table === "areas" ? "thing__picture thing__picture--place" : "thing__picture"}>{picture && <img src={picture} alt="" loading="lazy" />}</span>}
       <span className="thing__text">
         <strong className="thing__name">
           {name}

@@ -1,11 +1,14 @@
+import { enemyGroupsOf, roomsIn, scenariosIn, setGroups } from "./areas";
 import { changesSomething, dataEdit, GAME, idsOf, listOf, tableOf, textsOf, valueAt } from "./data";
 import { textsFile, withoutWords } from "./texts";
-import type { ClassData, DropData, Edit, EnemyData, EnemySkillData, GameTables, ItemData, ItemType, SkillCost, TextRow, ThingTable } from "./types";
+import type { AreaData, ClassData, DropData, Edit, EnemyData, EnemySkillData, GameTables, GroupData, ItemData, ItemType, ScenarioData, SkillCost, TextRow, ThingTable } from "./types";
 
 /** What the studio has a form for, besides rooms. */
-export const THING_TABLES: readonly ThingTable[] = ["enemies", "enemySkills", "items", "classes"];
+export const THING_TABLES: readonly ThingTable[] = ["areas", "scenarios", "enemies", "enemySkills", "items", "classes"];
 
 interface Rows {
+  areas: AreaData;
+  scenarios: ScenarioData;
   enemies: EnemyData;
   enemySkills: EnemySkillData;
   items: ItemData;
@@ -23,10 +26,9 @@ export const keysWith = (data: GameTables, table: string, id: string): string[] 
 
 // Where enemies appear
 
-const groupsOf = (data: GameTables, area: string): readonly unknown[] => listOf(valueAt(data.areas, [area, "groups"]));
-const enemiesOf = (group: unknown) => textsOf(tableOf(group).enemies);
+const enemiesOf = (group: GroupData) => textsOf(group.enemies);
 
-export const areasWith = (data: GameTables, enemy: string): string[] => idsOf(data.areas).filter((area) => groupsOf(data, area).some((group) => enemiesOf(group).includes(enemy)));
+export const areasWith = (data: GameTables, enemy: string): string[] => idsOf(data.areas).filter((area) => enemyGroupsOf(data, area).some((group) => enemiesOf(group).includes(enemy)));
 export const roomsWith = (data: GameTables, boss: string): string[] => idsOf(data.rooms).filter((room) => valueAt(data.rooms, [room, "boss"]) === boss);
 
 // Skills of enemies
@@ -50,13 +52,13 @@ export const setSkills = (data: GameTables, enemy: string, skills: readonly stri
 // Where they appear
 
 /** By itself: a group of one. */
-export const joinArea = (data: GameTables, enemy: string, area: string): Edit[] => [dataEdit(data, "areas", [area, "groups"], [...groupsOf(data, area), { enemies: [enemy] }])];
+export const joinArea = (data: GameTables, enemy: string, area: string): Edit[] => setGroups(data, area, [...enemyGroupsOf(data, area), { enemies: [enemy] }]);
 /** The groups it was in go on without it. */
 export const leaveArea = (data: GameTables, enemy: string, area: string): Edit[] => {
-  const groups = groupsOf(data, area)
-    .map((group) => (enemiesOf(group).includes(enemy) ? { ...tableOf(group), enemies: enemiesOf(group).filter((id) => id !== enemy) } : group))
+  const groups = enemyGroupsOf(data, area)
+    .map((group) => (enemiesOf(group).includes(enemy) ? { ...group, enemies: enemiesOf(group).filter((id) => id !== enemy) } : group))
     .filter((group) => enemiesOf(group).length > 0);
-  return [dataEdit(data, "areas", [area, "groups"], groups)];
+  return setGroups(data, area, groups);
 };
 
 // Items
@@ -91,6 +93,8 @@ export function setEffect(data: GameTables, texts: readonly TextRow[], id: strin
 
 /** For the first one of its table: the others start like one that is there. */
 const PLAIN = {
+  areas: { levels: [1, 3], groups: [] },
+  scenarios: {},
   enemies: { hp: 8, ac: 12, initiative: 0, attack: { bonus: 3, damage: "1d6", count: 1 }, saves: { dex: 0, con: 0, wis: 0 }, xpReward: 25, goldReward: 3 },
   enemySkills: { cost: "action", uses: 1, below: 0.5, effects: [] },
   weapon: { type: "weapon", damage: "1d6" },
@@ -107,16 +111,19 @@ export interface NewThing {
   like: string | undefined;
   /** What an item is. */
   type?: ItemType | undefined;
+  /** Where a scenario is. */
+  area?: string | undefined;
 }
 
 /** The ids a new one can't have: an old id still leads saved games to the one that replaced it. */
 export const takenIds = (data: GameTables, table: ThingTable): string[] => [...idsOf(data[table]), ...(table === "enemies" ? idsOf(inGame(data, "renamedEnemies")) : [])];
 
-export function addThing(data: GameTables, texts: readonly TextRow[], { table, id, names, like, type = "weapon" }: NewThing): Edit[] {
+export function addThing(data: GameTables, texts: readonly TextRow[], { table, id, names, like, type = "weapon", area }: NewThing): Edit[] {
   // One of each is special; a copy isn't.
-  const { boss: _, drops: __, ...row } = { ...(like === undefined ? PLAIN[table === "items" ? type : table] : thingAt(data, table, like)) } as EnemyData;
+  const { boss: _, drops: __, ...numbers } = { ...(like === undefined ? PLAIN[table === "items" ? type : table] : thingAt(data, table, like)) } as EnemyData;
+  const row = table === "scenarios" ? { ...numbers, area } : numbers;
   // What it says besides its name.
-  const other = { items: "description", enemySkills: "used", enemies: undefined, classes: undefined }[table];
+  const other = { items: "description", enemySkills: "used", enemies: undefined, classes: undefined, areas: undefined, scenarios: undefined }[table];
   const line = other && like !== undefined ? texts.find(({ path }) => path.join("\n") === ["content", table, like, other].join("\n")) : undefined;
   const words = Object.entries(names).flatMap(([lang, written]): Edit[] => {
     const name = written.trim();
@@ -133,7 +140,7 @@ export function addThing(data: GameTables, texts: readonly TextRow[], { table, i
 
 /** What needs it, so it can't go yet. */
 export interface Blocker {
-  why: "starts" | "carried" | "found" | "last" | "spells" | "skills" | "checks";
+  why: "starts" | "carried" | "found" | "last" | "spells" | "skills" | "checks" | "scenarios" | "rooms";
   ids: readonly string[];
 }
 
@@ -144,6 +151,8 @@ export const hasSpells = (data: GameTables, id: string): boolean => rowsWith(dat
 
 export function blockersOf(data: GameTables, table: ThingTable, id: string): Blocker[] {
   const found: Record<ThingTable, () => Blocker[]> = {
+    areas: () => [{ why: "scenarios", ids: scenariosIn(data, id) }],
+    scenarios: () => [{ why: "rooms", ids: roomsIn(data, id) }],
     enemies: () => [],
     enemySkills: () => [],
     items: () => [
@@ -165,6 +174,8 @@ export function blockersOf(data: GameTables, table: ThingTable, id: string): Blo
 export function removeThing(data: GameTables, texts: readonly TextRow[], langs: readonly string[], table: ThingTable, id: string): Edit[] {
   const about = (name: string, ids: readonly string[]) => ids.map((key) => gameEdit(data, [name, key], null));
   const own: Record<ThingTable, () => Edit[]> = {
+    areas: () => [],
+    scenarios: () => [],
     enemies: () => {
       const titles = keysWith(data, "titles", id);
       return [

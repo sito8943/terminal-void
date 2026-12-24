@@ -1,4 +1,4 @@
-import { faBars, faBurst, faCircleCheck, faFont, faGhost, faHatWizard, faKhanda, faMap, faTable, type IconDefinition } from "@fortawesome/free-solid-svg-icons";
+import { faBars, faBurst, faCircleCheck, faFont, faGhost, faHatWizard, faKhanda, faLandmark, faMap, faMountainSun, faTable, type IconDefinition } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { usePlace, useStudio } from "@/hooks";
 import { WORDS } from "@/lang";
@@ -7,7 +7,7 @@ import { Count } from "./Count";
 import { LangPicker } from "./LangPicker";
 import { Link } from "./Link";
 
-const ICONS: Record<ViewId, IconDefinition> = { map: faMap, enemies: faGhost, enemySkills: faBurst, items: faKhanda, classes: faHatWizard, texts: faFont, menus: faBars, data: faTable, checker: faCircleCheck };
+const ICONS: Record<ViewId, IconDefinition> = { map: faMap, areas: faMountainSun, scenarios: faLandmark, enemies: faGhost, enemySkills: faBurst, items: faKhanda, classes: faHatWizard, texts: faFont, menus: faBars, data: faTable, checker: faCircleCheck };
 const VIEW_IDS = Object.keys(WORDS.views) as ViewId[];
 
 export function Sidebar() {

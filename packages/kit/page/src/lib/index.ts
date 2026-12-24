@@ -1,4 +1,5 @@
 export * from "./api";
+export * from "./areas";
 export * from "./data";
 export * from "./dice";
 export * from "./ids";

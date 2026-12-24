@@ -1,4 +1,4 @@
-/* The enemies, items and classes: cards, and the form of the open one. */
+/* The areas, enemies, items and the rest: cards, and the form of the open one. */
 .things {
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto;
@@ -77,6 +77,13 @@
   height: 100%;
   object-fit: contain;
 }
+.thing__picture--place {
+  padding: 0;
+  overflow: hidden;
+}
+.thing__picture--place img {
+  object-fit: cover;
+}
 .thing__text {
   display: grid;
   align-content: start;
@@ -119,6 +126,54 @@
 .levels > .field {
   align-self: start;
 }
+
+/* A group of enemies: a line, and its fields under it when it is open. */
+.group {
+  border: 1px solid var(--sito-ui-color-border);
+  border-radius: 0.5rem;
+}
+.group__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--sito-ui-space-3);
+  width: 100%;
+  min-height: var(--sito-ui-size-button-md);
+  padding: var(--sito-ui-space-2) var(--sito-ui-space-3);
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: start;
+  cursor: pointer;
+}
+.group__summary:hover {
+  background: var(--sito-ui-color-default-light);
+}
+.group__names {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.group__chance {
+  flex: none;
+  color: var(--sito-ui-color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.group__chevron {
+  flex: none;
+  font-size: 0.75rem;
+  transition: rotate var(--sito-ui-motion-duration-press) var(--sito-ui-motion-easing-standard);
+}
+.group__summary[aria-expanded="true"] .group__chevron {
+  rotate: 180deg;
+}
+.group__body {
+  display: grid;
+  gap: var(--sito-ui-space-3);
+  padding: var(--sito-ui-space-2) var(--sito-ui-space-3) var(--sito-ui-space-3);
+}
 .link {
   color: var(--studio-accent);
   font-size: 0.875rem;
@@ -137,7 +192,8 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .thing {
+  .thing,
+  .group__chevron {
     transition: none;
   }
 }

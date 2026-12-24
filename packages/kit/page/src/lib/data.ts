@@ -13,6 +13,13 @@ export const listOf = (value: unknown): readonly unknown[] => (Array.isArray(val
 export const textsOf = (value: unknown): readonly string[] => listOf(value).filter((one): one is string => typeof one === "string");
 export const valueAt = (value: unknown, path: Path): unknown => path.reduce<unknown>((inner, key) => (Object.hasOwn(tableOf(inner), key) ? tableOf(inner)[key] : undefined), value);
 
+const NO_LIMIT = 99;
+/** The last level a hero can have. */
+export function maxLevelOf(data: GameTables): number {
+  const top = valueAt(data.rules, ["maxLevel"]);
+  return typeof top === "number" ? top : NO_LIMIT;
+}
+
 /** `null` takes out what is there. */
 export function dataEdit(data: GameTables, table: string, path: Path, value: unknown): Edit {
   const edit = { file: dataFile(table), path, value, was: valueAt(data[table], path) ?? null };
