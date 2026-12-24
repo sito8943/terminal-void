@@ -306,6 +306,14 @@
   overflow: hidden auto;
   padding: var(--sito-ui-space-4) var(--detail-side) 4rem;
 }
+/* With tabs, the row of tabs takes the free space beside the form; the fields keep the form's width. */
+.detail:has(.tab-set) .detail__body {
+  grid-column-end: -1;
+}
+.detail:has(.tab-set) .detail__body > :not(.tab-set),
+.detail .tab-set__panel {
+  max-width: 40rem;
+}
 .detail__head {
   grid-area: head;
   position: sticky;
