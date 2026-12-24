@@ -83,6 +83,17 @@ export const WORDS = {
   },
   things: {
     broken: (table: string) => `data/${table}.json can't be read. The checker says what is wrong.`,
+    /** The tabs of each page, by table: what each part of its form is about. */
+    parts: {
+      areas: { overview: "Overview", groups: "Groups of enemies", scenarios: "Scenarios" },
+      enemies: { overview: "Overview", combat: "Combat", defenses: "Type and defenses", powers: "Skills and spells", mechanics: "Mechanics", loot: "Loot", places: "Places" },
+      classes: { overview: "Overview", weapon: "Starting weapon", armor: "Armor", saves: "Good saves" },
+      races: { overview: "Overview", bonuses: "Bonuses" },
+      items: { overview: "Overview", shop: "Shop", drops: "Dropped by" },
+      skills: { overview: "Overview", effects: "Effects", enemies: "Enemies" },
+      spells: { overview: "Overview", effect: "Effect", enemies: "Enemies" },
+    } satisfies Partial<Record<ThingTable, Record<string, string>>>,
+    partsOf: (one: string) => `Parts of the ${one}`,
     one: { areas: "area", scenarios: "scenario", enemies: "enemy", skills: "skill", spells: "spell", items: "item", classes: "class", races: "race", damageTypes: "damage type", enemyTypes: "enemy type" } satisfies Record<ThingTable, string>,
     new: { areas: "New area", scenarios: "New scenario", enemies: "New enemy", skills: "New skill", spells: "New spell", items: "New item", classes: "New class", races: "New race", damageTypes: "New damage type", enemyTypes: "New enemy type" } satisfies Record<ThingTable, string>,
     add: { areas: "Add the area", scenarios: "Add the scenario", enemies: "Add the enemy", skills: "Add the skill", spells: "Add the spell", items: "Add the item", classes: "Add the class", races: "Add the race", damageTypes: "Add the damage type", enemyTypes: "Add the enemy type" } satisfies Record<ThingTable, string>,
@@ -213,8 +224,6 @@ export const WORDS = {
       xp: "XP",
       xpHint: "Its challenge rating comes from it, as in D&D: 25 is CR 1/8, 200 is CR 1, 1800 is CR 5.",
       gold: "Gold",
-      parts: { overview: "Overview", combat: "Combat", defenses: "Type and defenses", powers: "Skills and spells", mechanics: "Mechanics", loot: "Loot", places: "Places" },
-      partsLabel: "Parts of the enemy",
       drops: "What it leaves",
       dropsHint: "When it falls, each one is tried on its own. Heroes only find weapons of their class that they don't have yet.",
       drop: "Add an item it leaves…",
@@ -412,6 +421,7 @@ export const WORDS = {
       price: "Price in the shop",
       priceHint: "Empty: it is not sold.",
       droppedBy: (enemy: string, percent: number) => `${enemy} leaves it: ${percent}%`,
+      noDroppers: "No enemy leaves it. Add it in the Loot tab of an enemy.",
     },
     throwable: {
       damage: "Damage when thrown",

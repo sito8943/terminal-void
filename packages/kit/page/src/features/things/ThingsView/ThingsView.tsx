@@ -12,7 +12,7 @@ import { NewThingCard } from "./NewThingCard";
 import { ThingCard } from "./ThingCard";
 import { ThingDetail } from "./ThingDetail";
 import { ThingPanel } from "./ThingPanel";
-import { cardOf, groupsOf, portraitsOf, problemsOfThing, shapeOf } from "./utils";
+import { cardOf, groupsOf, PICTURE_TABLES, portraitsOf, problemsOfThing, shapeOf } from "./utils";
 
 /** The areas, the scenarios, the enemies, their skills, the items or the classes as cards, and the open one's form at the side. */
 export function ThingsView({ project, view, item }: ViewProps) {
@@ -40,8 +40,8 @@ export function ThingsView({ project, view, item }: ViewProps) {
     if ((await actions.remove(deleting)) && deleting === selected) open();
   };
 
-  // Those with a picture open in a page of their own; the others in the panel next to their cards.
-  const isPage = selected !== undefined && shape !== "row";
+  // Those that can have a picture open in a page of their own; the others in the panel next to their cards.
+  const isPage = selected !== undefined && PICTURE_TABLES.includes(table);
 
   return (
     <div className="things">
