@@ -1,23 +1,25 @@
-import { armorClass, entryOf, type Character } from "@terminal-void/engine";
-import { resolveName, type Locale } from "../lang";
-import { attackBonus, attacksPerAction, isCaster, maxHp, maxMp, raceOf, skillsOf, spellsOf, titlesOf, xpToNextLevel } from "../lib/engine";
+import { armorClass, type Character } from "@terminal-void/engine";
+import { resolveName, titleName, type Locale } from "../lang";
+import { attackBonus, attacksPerAction, genderOf, isCaster, maxHp, maxMp, raceOf, skillsOf, spellsOf, titlesOf, xpToNextLevel } from "../lib/engine";
 import { SCREENS } from "../lib/screens";
-import { backOption, portraitOf, weaponStats } from "./utils";
+import { backOption, heroPortrait, weaponStats } from "./utils";
 import type { ScreenView } from "./types";
 
 export function characterView(t: Locale, c: Character): ScreenView {
   const race = raceOf(c.race);
+  const gender = genderOf(c.gender)?.id;
   const skills = skillsOf(c).map((id) => resolveName(t, { ref: "skill", id }));
   const spells = spellsOf(c).map((id) => resolveName(t, { ref: "spell", id }));
-  const titles = titlesOf(c).map((k) => entryOf(t.content.titles, k) ?? k);
+  const titles = titlesOf(c).map((k) => titleName(t, k, gender));
   return {
     title: t.ui.titles.character,
     tone: "info",
-    portrait: portraitOf(race?.id),
+    portrait: heroPortrait(c),
     lines: [
       t.ui.sheet.character(c.name, c.level),
-      ...(race ? [t.ui.sheet.race(resolveName(t, { ref: "race", id: race.id }))] : []),
-      t.ui.sheet.class(resolveName(t, { ref: "class", id: c.stats.id })),
+      ...(race ? [t.ui.sheet.race(resolveName(t, { ref: "race", id: race.id, gender }))] : []),
+      ...(gender ? [t.ui.sheet.gender(resolveName(t, { ref: "gender", id: gender }))] : []),
+      t.ui.sheet.class(resolveName(t, { ref: "class", id: c.stats.id, gender })),
       ...(titles.length > 0 ? [t.ui.sheet.titles(titles.join(", "))] : []),
       t.ui.sheet.hp(c.hp, maxHp(c.stats, c.level)),
       ...(isCaster(c) ? [t.ui.sheet.mp(c.mp, maxMp(c.stats, c.level))] : []),

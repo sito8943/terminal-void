@@ -5,8 +5,8 @@ import type { GameState, Message } from "../types";
  * A spell that hits several times also takes a list, one target per hit; the last one repeats if the list is short.
  */
 export type Action =
-  /** Without `raceKey`, the game's default race (if it has races). */
-  | { type: "newGame"; name: string; classKey: string; raceKey?: string }
+  /** Without `raceKey` or `genderKey`, the game's default ones (if it has any). */
+  | { type: "newGame"; name: string; classKey: string; raceKey?: string; genderKey?: string }
   | { type: "move"; to: string }
   | { type: "fight" }
   | { type: "sneak" }

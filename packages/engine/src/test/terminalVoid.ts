@@ -6,6 +6,7 @@ import classes from "../../../../games/terminal-void/data/classes.json";
 import enemies from "../../../../games/terminal-void/data/enemies.json";
 import features from "../../../../games/terminal-void/data/features.json";
 import game from "../../../../games/terminal-void/data/game.json";
+import genders from "../../../../games/terminal-void/data/genders.json";
 import items from "../../../../games/terminal-void/data/items.json";
 import races from "../../../../games/terminal-void/data/races.json";
 import rooms from "../../../../games/terminal-void/data/rooms.json";
@@ -18,7 +19,7 @@ import { gameFrom } from "../../../loader/src/game";
 import type { GameData, RoomData } from "../game-data";
 import type { ClassStats, Skill, Spell, Weapon } from "../types";
 
-export const TERMINAL_VOID: GameData = gameFrom({ game, areas, checks, classes, enemies, features, items, races, rooms, rules, scenarios, skills, spells, weapons });
+export const TERMINAL_VOID: GameData = gameFrom({ game, areas, checks, classes, enemies, features, genders, items, races, rooms, rules, scenarios, skills, spells, weapons });
 
 export type AreaKey = keyof typeof areas;
 export type ClassKey = keyof typeof classes;

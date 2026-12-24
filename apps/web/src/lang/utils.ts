@@ -6,6 +6,12 @@ import type { LangCode, Locale, MessageExtra } from "./types";
 
 const lookup = (table: Record<string, string>, id: string): string => table[id] ?? id;
 
+/** For a class, race or title: the hero's gender may change its name. */
+const nameFor = (t: Locale, table: "classes" | "races" | "titles", id: string, gender = ""): string =>
+  entryOf(entryOf(t.content.byGender ?? {}, gender)?.[table] ?? {}, id) ?? lookup(t.content[table] ?? {}, id);
+
+export const titleName = (t: Locale, id: string, gender?: string): string => nameFor(t, "titles", id, gender);
+
 /** Translated name of a content ref; plain strings (the hero's name) pass through. Unknown ids show as-is. */
 export function resolveName(t: Locale, name: Name): string {
   if (typeof name === "string") return name;
@@ -21,9 +27,11 @@ export function resolveName(t: Locale, name: Name): string {
     case "spell":
       return t.content.spells[name.id]?.name ?? name.id;
     case "class":
-      return lookup(t.content.classes, name.id);
+      return nameFor(t, "classes", name.id, name.gender);
     case "race":
-      return lookup(t.content.races ?? {}, name.id);
+      return nameFor(t, "races", name.id, name.gender);
+    case "gender":
+      return lookup(t.content.genders ?? {}, name.id);
     case "item":
       return t.content.items[name.id]?.name ?? name.id;
     case "room":

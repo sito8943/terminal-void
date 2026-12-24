@@ -9,6 +9,7 @@ export const ui: GenericUiTexts = {
     deleteHero: "Delete a Hero",
     name: "Create Your Character",
     race: "Choose Your Race",
+    gender: "Choose Your Gender",
     class: "Choose Your Class",
     map: "Map",
     character: "Character",
@@ -141,6 +142,7 @@ export const ui: GenericUiTexts = {
     location: (area, scenario) => `${area} · ${scenario}`,
     character: (name, level) => `Character: ${name} (level ${level})`,
     race: (name) => `Race: ${name}`,
+    gender: (name) => `Gender: ${name}`,
     class: (name) => `Class: ${name}`,
     raceBonus: {
       hpPerLevel: (bonus) => `${bonus} HP per level`,

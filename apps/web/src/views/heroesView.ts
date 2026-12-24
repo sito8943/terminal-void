@@ -1,14 +1,13 @@
 import type { Locale } from "../lang";
-import { raceOf } from "../lib/engine";
 import { SCREENS } from "../lib/screens";
 import type { Hero } from "../lib/session/types";
 import type { Option, ScreenView } from "./types";
-import { backOption, heroDetail, portraitOf } from "./utils";
+import { backOption, heroDetail, heroPortrait } from "./utils";
 
 const heroOption = (t: Locale, { game }: Hero, effect: Option["effect"]): Option => ({
   label: game.character?.name ?? "",
   detail: heroDetail(t, game),
-  portrait: portraitOf(raceOf(game.character?.race)?.id),
+  portrait: heroPortrait(game.character),
   effect,
 });
 
@@ -46,7 +45,7 @@ export function confirmDeleteView(t: Locale, { slot, game }: Hero): ScreenView {
   return {
     title: t.ui.titles.deleteHero,
     tone: "bad",
-    portrait: portraitOf(raceOf(c?.race)?.id),
+    portrait: heroPortrait(c),
     lines: c ? [t.ui.lines.willBeLost(c.name, c.level), t.ui.lines.areYouSure] : [],
     options: [
       { label: t.ui.options.confirmYes, effect: { kind: "deleteHero", slot } },

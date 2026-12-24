@@ -124,6 +124,13 @@
     "titles": { "wight_slayer": "Cazatumularios" },
     "classes": { "warrior": "Guerrero", "hunter": "Cazador", "rogue": "Pícaro", "mage": "Mago" },
     "races": { "human": "Humano", "dwarf": "Enano", "elf": "Elfo", "orc": "Orco" },
+    "genders": { "female": "Femenino", "male": "Masculino" },
+    "byGender": {
+      "female": {
+        "classes": { "warrior": "Guerrera", "hunter": "Cazadora", "rogue": "Pícara", "mage": "Maga" },
+        "races": { "human": "Humana", "dwarf": "Enana", "elf": "Elfa", "orc": "Orca" }
+      }
+    },
     "summons": { "wight": "{enemy} levanta a los muertos: ¡{enemies}!" }
   },
   "story": {
@@ -162,6 +169,7 @@
       "lines": {
         "nameStory": ["Un nuevo héroe entra en el vacío de la terminal...", "¿Cómo te llamas?"],
         "raceStory": ["El vacío recuerda cada linaje...", "Elige de dónde vienes."],
+        "genderStory": ["El vacío no tiene rostro propio...", "Elige el que va a recordar."],
         "classStory": ["Cada héroe recorre un camino distinto...", "Elige bien: tu clase define cómo creces."],
         "bossNear": "Una voz fría susurra tras la próxima puerta. Algo poderoso espera ahí: prepárate antes de entrar.",
         "reactionsDetail": "El Escudo aparece solo cuando evita un golpe, por 2 PM"

@@ -36,6 +36,8 @@ export interface Session {
   draftName: string;
   /** Race picked on its screen, until a class is chosen. */
   draftRace?: string;
+  /** The same with the gender. */
+  draftGender?: string;
   /** The topic of "How to play" and where it was opened from. */
   help?: HelpPlace;
 }

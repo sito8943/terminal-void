@@ -23,7 +23,7 @@ describe("how to play", () => {
   });
 
   it("opens from the game menu, right before Main Menu, and goes back there", () => {
-    const menu = run(["new", "Ada", "human", "warrior"]);
+    const menu = run(["new", "Ada", "human", "female", "warrior"]);
     const labels = sessionView(ctx, menu).options.map((o) => o.label);
     expect(labels[labels.indexOf("Main Menu") - 1]).toBe("How to play");
     expect(run(["how", "back"], menu).screen).toBe(SCREENS.menu);

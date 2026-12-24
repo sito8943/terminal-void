@@ -24,6 +24,11 @@ export interface ClassStats {
   mpPerLevel?: number;
 }
 
+/** Whether the hero is a man, a woman or what the game has. It changes names and portraits, no numbers. */
+export interface GenderData {
+  id: string;
+}
+
 /** What a race adds to the class of the hero. `id` names it. A game may have no races. */
 export interface RaceStats {
   id: string;
@@ -210,6 +215,8 @@ export interface Character {
   name: string;
   /** Missing in games without races. */
   race?: string;
+  /** Missing in games without genders. */
+  gender?: string;
   /** The class's, with what the race adds. */
   stats: ClassStats;
   /** The equipped one. */

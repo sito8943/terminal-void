@@ -52,6 +52,17 @@ describe("checkLook", () => {
     expect(check({ ...names, "pictures.races": { elf: src, elv: src } }, data).map((p) => p.where)).toEqual(["pictures.races.orc", "pictures.races.elv"]);
   });
 
+  it("portraits by gender: one for each, or one of the race for all", () => {
+    const data = { races: { elf: { id: "elf" }, orc: { id: "orc" } }, defaultRace: "elf", genders: { female: { id: "female" }, male: { id: "male" } }, defaultGender: "male" };
+    const names = { "texts.en.content.races": { elf: "Elf", orc: "Orc" }, "texts.en.content.genders": { female: "Female", male: "Male" } };
+    const src = { src: "p.svg" };
+    expect(check({ ...names, "pictures.races": { elf_female: src, elf_male: src, orc: src } }, data)).toEqual([]);
+    expect(check({ ...names, "pictures.races": { elf_female: src, orc: src } }, data).map((p) => p.where)).toEqual(["pictures.races.elf_male"]);
+    const says = (byGender: unknown) => check({ ...names, "texts.en.content.byGender": byGender }, data).map((p) => p.where.replace("texts.en.content.byGender.", ""));
+    expect(says({ female: { races: { elf: "Elfess" } } })).toEqual([]);
+    expect(says({ femal: {}, female: { race: {}, races: { elv: "Elfess", orc: 3 } } })).toEqual(["femal", "female.race", "female.races.orc", "female.races.elv"]);
+  });
+
   it("says what is wrong with a battle order", () => {
     expect(check({ battleOrder: { witch: ["spells", "attack"] } })).toEqual([]);
     const messages = check({ battleOrder: { wich: ["spels", "flee", "flee"] } }).map((p) => p.message);

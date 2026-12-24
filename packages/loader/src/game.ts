@@ -2,7 +2,7 @@ import type { Dice, GameData } from "@terminal-void/engine";
 import { isObj, mapValues, type Obj } from "./data";
 
 /** Tables whose rows carry their own id. In the files it is only the name of the row. */
-const WITH_ID: ReadonlySet<string> = new Set(["weapons", "classes", "races", "spells", "skills", "items"]);
+const WITH_ID: ReadonlySet<string> = new Set(["weapons", "classes", "races", "genders", "spells", "skills", "items"]);
 
 const DICE = /^(\d+)d(\d+)([+-]\d+)?$/;
 

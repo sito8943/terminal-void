@@ -57,6 +57,7 @@ describe("checkGame", () => {
     ["a summon list that is empty", { "enemies.queen.summons.enemies": [] }, "enemies.queen.summons.enemies", "calls nobody"],
     ["races without a default one", { races: { elf: { id: "elf" } } }, "defaultRace", "id of a race"],
     ["an unknown default race", { races: { elf: { id: "elf" } }, defaultRace: "elv" }, "defaultRace", 'Did you mean "elf"'],
+    ["genders without a default one", { genders: { female: { id: "female" } } }, "defaultGender", "id of a gender"],
     ["a race that changes something else", { races: { elf: { id: "elf", armour: 1 } }, defaultRace: "elf" }, "races.elf.armour", 'Did you mean "armor"'],
     ["a race bonus that isn't whole", { races: { elf: { id: "elf", armor: 0.5 } }, defaultRace: "elf" }, "races.elf.armor", "whole number"],
     ["a missing table", { titles: undefined }, "titles", 'no "titles"'],

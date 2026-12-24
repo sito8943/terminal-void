@@ -7,7 +7,7 @@ import { NAME_MIN_LENGTH, NAME_PATTERN } from "./constants";
 import { rollDice } from "../dice";
 import type { Rng } from "../rng";
 import { maxHp, maxMp, xpToNextLevel } from "../stats";
-import type { Character, Enemy, Item, Message, RaceStats, Weapon } from "../types";
+import type { Character, Enemy, GenderData, Item, Message, RaceStats, Weapon } from "../types";
 
 /** Returns the first validation error for a character name, or null when valid. */
 export function validateName(name: string): Message | null {
@@ -32,13 +32,19 @@ export function createWeapon(game: GameData, key: string): Weapon {
 export const raceOf = ({ races = {}, defaultRace = "" }: GameData, id?: string): RaceStats | undefined =>
   entryOf(races, id ?? "") ?? entryOf(races, defaultRace);
 
-/** New level-1 character with full HP/MP, the class starter weapon and starter potions. Without `raceKey`, the default race. */
-export function createCharacter(game: GameData, name: string, classKey: string, raceKey?: string): Character {
+/** The gender with this id, or the game's default one. Undefined in games without genders. */
+export const genderOf = ({ genders = {}, defaultGender = "" }: GameData, id?: string): GenderData | undefined =>
+  entryOf(genders, id ?? "") ?? entryOf(genders, defaultGender);
+
+/** New level-1 character with full HP/MP, the class starter weapon and starter potions. Without `raceKey` or `genderKey`, the default ones. */
+export function createCharacter(game: GameData, name: string, classKey: string, raceKey?: string, genderKey?: string): Character {
   const race = raceOf(game, raceKey);
+  const gender = genderOf(game, genderKey);
   const stats = withRace(lookup(game, "classes", classKey), race);
   return {
     name,
     ...(race && { race: race.id }),
+    ...(gender && { gender: gender.id }),
     stats,
     weapon: createWeapon(game, lookup(game, "starterWeapons", classKey)),
     spareWeapons: [],

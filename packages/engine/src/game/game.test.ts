@@ -8,7 +8,7 @@ describe("newGame", () => {
     expect(state.character?.stats.id).toBe("rogue");
     expect(messages[0]).toEqual({
       key: "game.welcome",
-      params: { hero: "Sito", class: { ref: "class", id: "rogue" } },
+      params: { hero: "Sito", class: { ref: "class", id: "rogue", gender: "male" } },
       tone: "good",
     });
   });

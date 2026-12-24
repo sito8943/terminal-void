@@ -1,7 +1,7 @@
 import { idsOf, isObj, list, obj, rowsOf, str, type Obj } from "../data";
 import { error, suggestion, warning } from "../report";
 import type { Problem } from "../types";
-import { CONTENT, REWARD_WORDS } from "./constants";
+import { BY_GENDER, CONTENT, REWARD_WORDS } from "./constants";
 import type { Field, Subject } from "./types";
 
 const missing = (value: unknown, field: Field): boolean => (field === "text" ? str(value) === undefined : typeof value !== "function");
@@ -28,6 +28,21 @@ const extra = (where: string, texts: Obj, ids: string[], what: string): Problem[
     .filter((id) => !ids.includes(id))
     .map((id) => warning(`${where}.${id}`, `No ${what} has this id, so it is never shown. ${suggestion(id, ids)}`));
 
+/** Names that change with the gender. All optional: without one, the usual name is shown. */
+function byGender(game: Obj, where: string, texts: Obj): Problem[] {
+  return [
+    ...extra(where, texts, idsOf(game.genders), "gender"),
+    ...rowsOf(texts).flatMap(([gender, tables]) => [
+      ...extra(`${where}.${gender}`, tables, BY_GENDER, "table with names by gender"),
+      ...BY_GENDER.flatMap((table) => {
+        const names = obj(tables[table]);
+        const at = `${where}.${gender}.${table}`;
+        return [...Object.keys(names).flatMap((id) => fields(`${at}.${id}`, names[id], "text")), ...extra(at, names, idsOf(game[table]), `row of "${table}"`)];
+      }),
+    ]),
+  ];
+}
+
 function language(game: Obj, lang: string, texts: Obj): Problem[] {
   const content = obj(texts.content);
   const parts = ["content", "story", "words"]
@@ -50,6 +65,7 @@ function language(game: Obj, lang: string, texts: Obj): Problem[] {
   return [
     ...parts,
     ...tables,
+    ...byGender(game, `texts.${lang}.content.byGender`, obj(content.byGender)),
     ...summoners.filter((id) => typeof lines[id] !== "function").map((id) => error(`${where}.${id}`, `"${id}" calls others, so it needs its line. Add it.`)),
     ...extra(where, lines, summoners, "enemy that summons"),
   ];

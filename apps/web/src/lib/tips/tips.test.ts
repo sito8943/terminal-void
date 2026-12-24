@@ -11,7 +11,7 @@ import { tipFor } from "./tips";
 const ctx = { t: LOCALES.en, dice: DEFAULT_SETTINGS.dice, rng: createRng(1) };
 
 const hero = (classKey: string): Session =>
-  ["new", "Ada", "human", classKey].reduce((s, command) => submitText(ctx, s, command).session, createSession(createGame()));
+  ["new", "Ada", "human", "female", classKey].reduce((s, command) => submitText(ctx, s, command).session, createSession(createGame()));
 
 const turn = (session: Session, ...entries: Turn["entries"]) => ({ session, entries });
 const said = (key: MessageKey) => engineLine({ key, params: {}, tone: "info" } as never);

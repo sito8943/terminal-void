@@ -23,6 +23,7 @@ const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) =>
   },
   // A game with races says which one older heroes get.
   { to: "races", find: (g) => (g.races === undefined && g.defaultRace === undefined ? [] : [{ where: "defaultRace", id: g.defaultRace }]) },
+  { to: "genders", find: (g) => (g.genders === undefined && g.defaultGender === undefined ? [] : [{ where: "defaultGender", id: g.defaultGender }]) },
   {
     to: "weapons",
     find: (g) => [

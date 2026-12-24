@@ -4,7 +4,7 @@ import {
 } from "@terminal-void/engine";
 import { featureTexts, resolveName, type Locale } from "../lang";
 import { range } from "../lang/format";
-import { canUseItem, checkChance, dataOf, featureHere, featureHurtMax, isCaster, maxHp, maxMp, raceOf, spellDice } from "../lib/engine";
+import { canUseItem, checkChance, dataOf, featureHere, featureHurtMax, genderOf, isCaster, maxHp, maxMp, raceOf, spellDice } from "../lib/engine";
 import { GAME, LOOK } from "../lib/game";
 import { SCREENS, type Screen } from "../lib/screens";
 import type { Foe, Option, ScreenView } from "./types";
@@ -56,14 +56,21 @@ export const weaponStats = (t: Locale, w: Weapon): string =>
     .filter(Boolean)
     .join(", ");
 
-/** The picture of a race, if the game has one. */
-export const portraitOf = (race: string | undefined): string | undefined => LOOK.pictures.races?.[race ?? ""]?.src;
+/** The picture of a race and gender (the default one, if it isn't known yet), or the one of the race for all of them. */
+export function portraitOf(race = "", gender?: string): string | undefined {
+  const pictures = LOOK.pictures.races ?? {};
+  return (entryOf(pictures, `${race}_${genderOf(gender)?.id}`) ?? entryOf(pictures, race))?.src;
+}
+
+/** The portrait of a hero, if there is one. */
+export const heroPortrait = (c: Character | null | undefined): string | undefined => portraitOf(raceOf(c?.race)?.id, c?.gender);
 
 /** "Elf Mage, level 3 · Null Nave". */
 export function heroDetail(t: Locale, { character: c, room }: GameState): string {
   if (!c) return "";
   const race = raceOf(c.race);
-  const about = t.ui.sheet.hero(race && resolveName(t, { ref: "race", id: race.id }), resolveName(t, { ref: "class", id: c.stats.id }), c.level);
+  const { gender } = c;
+  const about = t.ui.sheet.hero(race && resolveName(t, { ref: "race", id: race.id, gender }), resolveName(t, { ref: "class", id: c.stats.id, gender }), c.level);
   return `${about} · ${resolveName(t, { ref: "room", id: room })}`;
 }
 

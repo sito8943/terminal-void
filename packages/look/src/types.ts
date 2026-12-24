@@ -44,6 +44,10 @@ export interface ContentTexts {
   classes: Record<string, string>;
   /** Only in games with races. */
   races?: Record<string, string>;
+  /** Only in games with genders. */
+  genders?: Record<string, string>;
+  /** By gender, the names that a language says another way: "Maga", "Enana". Without one, the usual name is shown. */
+  byGender?: Record<string, { classes?: Record<string, string>; races?: Record<string, string>; titles?: Record<string, string> }>;
   titles: Record<string, string>;
   areas: Record<string, string>;
   scenarios: Record<string, string>;
@@ -88,6 +92,8 @@ export interface GameWords {
       classStory: string[];
       /** Only in games with races. */
       raceStory?: string[];
+      /** Only in games with genders. */
+      genderStory?: string[];
       /** The room before an undefeated boss. */
       bossNear: string;
       reactionsDetail: string;
@@ -163,7 +169,7 @@ export interface RacePicture {
 export interface GamePictures {
   areas: Record<string, AreaPicture>;
   enemies: Record<string, EnemyPicture>;
-  /** Shown while picking a race and on the character sheet. A race without one shows none. */
+  /** By race and gender ("elf_female"), or by race for all of them ("elf"). Shown while making a hero and on the character sheet. */
   races?: Record<string, RacePicture>;
 }
 
