@@ -128,6 +128,15 @@
   color: var(--sito-ui-color-text-muted);
   font-size: 0.8125rem;
 }
+/* Under the picture, so a long name has the whole line. */
+.thing__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sito-ui-space-1);
+}
+.thing--portrait .thing__badges {
+  justify-content: center;
+}
 .thing__badge {
   padding: 0.125rem var(--sito-ui-space-2);
   border-radius: 0.5rem;
