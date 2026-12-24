@@ -36,6 +36,10 @@ const enemiesOf = (group: GroupData) => textsOf(group.enemies);
 
 export const areasWith = (data: GameTables, enemy: string): string[] => idsOf(data.areas).filter((area) => enemyGroupsOf(data, area).some((group) => enemiesOf(group).includes(enemy)));
 export const roomsWith = (data: GameTables, boss: string): string[] => idsOf(data.rooms).filter((room) => valueAt(data.rooms, [room, "boss"]) === boss);
+/** The rooms with no boss yet, where one can wait. */
+export const roomsWithoutBoss = (data: GameTables): string[] => idsOf(data.rooms).filter((room) => valueAt(data.rooms, [room, "boss"]) === undefined);
+/** Puts the boss in that room, or (with `null`) takes the room's boss away. */
+export const setBossOf = (data: GameTables, room: string, boss: string | null): Edit[] => [dataEdit(data, "rooms", [room, "boss"], boss)];
 
 // Skills
 

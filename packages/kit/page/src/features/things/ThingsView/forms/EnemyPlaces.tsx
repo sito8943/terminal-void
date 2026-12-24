@@ -1,9 +1,9 @@
 import { FieldGroup, Link, RemovableList, SelectField } from "@/shared/components";
 import { WORDS } from "@/lang";
-import { addressOf, areasWith, callersOf, idsOf, joinArea, leaveArea, roomsWith, scenariosIn, scenariosOfEnemy, setScenariosOf, thingAt } from "@/shared/lib";
+import { addressOf, areasWith, callersOf, idsOf, joinArea, leaveArea, roomsWith, roomsWithoutBoss, scenariosIn, scenariosOfEnemy, setBossOf, setScenariosOf, thingAt } from "@/shared/lib";
 import type { FormProps } from "@/features/things/ThingsView/types";
 
-/** Where players meet an enemy: in some areas (in all their scenarios, or only some), as the boss of a room, or because a skill calls it. */
+/** Where players meet an enemy: a boss in the rooms it waits in; the others in some areas (in all their scenarios, or only some). Either may also come because a skill calls it. */
 export function EnemyPlaces({ id, project, actions }: FormProps) {
   const { data } = project.editing;
   const words = WORDS.things.enemy;
@@ -16,22 +16,42 @@ export function EnemyPlaces({ id, project, actions }: FormProps) {
   // Those of its areas, and any it lists from elsewhere (the checker says so), so none hides.
   const offered = areas.flatMap((area) => scenariosIn(data, area)).filter((scenario) => !scenarios.includes(scenario));
   const setScenarios = (next: readonly string[]) => void actions.run(id, setScenariosOf(data, id, next), words.scenarios);
+  const free = roomsWithoutBoss(data);
+  const callerLinks = callers.length > 0 && (
+    <FieldGroup label={words.calledByLabel}>
+      {callers.map((caller) => (
+        <Link key={caller} className="link" href={addressOf("skills", caller)}>
+          {words.calledBy(actions.nameOf(caller, "skills"))}
+        </Link>
+      ))}
+    </FieldGroup>
+  );
+  if (isBoss)
+    return (
+      <>
+        <FieldGroup label={words.rooms}>
+          {rooms.length + callers.length === 0 && <p className="hint">{words.bossNowhere}</p>}
+          <RemovableList items={rooms.map((room) => ({ id: room, name: actions.nameOf(room, "rooms") }))} removeLabel={words.unwait} onRemove={(room) => void actions.run(id, setBossOf(data, room, null), words.rooms)} />
+          {free.length > 0 && (
+            <SelectField
+              label={words.waitIn}
+              isLabelHidden
+              data-key="room"
+              value=""
+              options={[{ value: "", label: words.waitIn }, ...free.map((room) => ({ value: room, label: actions.nameOf(room, "rooms") }))]}
+              onChange={(room) => room && void actions.run(id, setBossOf(data, room, id), words.rooms)}
+            />
+          )}
+        </FieldGroup>
+        {callerLinks}
+      </>
+    );
   return (
     <>
       <FieldGroup label={words.areas}>
-        {areas.length + rooms.length + callers.length === 0 && <p className="hint">{isBoss ? words.bossNowhere : words.nowhere}</p>}
+        {areas.length + callers.length === 0 && <p className="hint">{words.nowhere}</p>}
         <RemovableList items={areas.map((area) => ({ id: area, name: actions.nameOf(area, "areas") }))} removeLabel={words.leave} onRemove={(area) => void actions.run(id, leaveArea(data, id, area), words.areas)} />
-        {rooms.map((room) => (
-          <Link key={room} className="link" href={addressOf("map", room)}>
-            {words.waitsIn(actions.nameOf(room, "rooms"))}
-          </Link>
-        ))}
-        {callers.map((caller) => (
-          <Link key={caller} className="link" href={addressOf("skills", caller)}>
-            {words.calledBy(actions.nameOf(caller, "skills"))}
-          </Link>
-        ))}
-        {!isBoss && others.length > 0 && (
+        {others.length > 0 && (
           <SelectField
             label={words.join}
             isLabelHidden
@@ -42,22 +62,21 @@ export function EnemyPlaces({ id, project, actions }: FormProps) {
           />
         )}
       </FieldGroup>
-      {!isBoss && (
-        <FieldGroup label={words.scenarios}>
-          <p className="hint">{areas.length === 0 && scenarios.length === 0 ? words.noAreaScenarios : words.scenariosHint}</p>
-          <RemovableList items={scenarios.map((scenario) => ({ id: scenario, name: actions.nameOf(scenario, "scenarios") }))} removeLabel={words.unscenario} onRemove={(scenario) => setScenarios(scenarios.filter((one) => one !== scenario))} />
-          {offered.length > 0 && (
-            <SelectField
-              label={words.addScenario}
-              isLabelHidden
-              data-key="scenario"
-              value=""
-              options={[{ value: "", label: words.addScenario }, ...offered.map((scenario) => ({ value: scenario, label: actions.nameOf(scenario, "scenarios") }))]}
-              onChange={(scenario) => scenario && setScenarios([...scenarios, scenario])}
-            />
-          )}
-        </FieldGroup>
-      )}
+      <FieldGroup label={words.scenarios}>
+        <p className="hint">{areas.length === 0 && scenarios.length === 0 ? words.noAreaScenarios : words.scenariosHint}</p>
+        <RemovableList items={scenarios.map((scenario) => ({ id: scenario, name: actions.nameOf(scenario, "scenarios") }))} removeLabel={words.unscenario} onRemove={(scenario) => setScenarios(scenarios.filter((one) => one !== scenario))} />
+        {offered.length > 0 && (
+          <SelectField
+            label={words.addScenario}
+            isLabelHidden
+            data-key="scenario"
+            value=""
+            options={[{ value: "", label: words.addScenario }, ...offered.map((scenario) => ({ value: scenario, label: actions.nameOf(scenario, "scenarios") }))]}
+            onChange={(scenario) => scenario && setScenarios([...scenarios, scenario])}
+          />
+        )}
+      </FieldGroup>
+      {callerLinks}
     </>
   );
 }

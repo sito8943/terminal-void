@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { changedData } from "./data";
 import { withEdit } from "./project";
-import { addThing, challengeOf, scenariosOfEnemy, setScenariosOf, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setCalled, setEffect, setSaves, setSpells, castersOf, defensesOf, enemiesOfType, setDefenses, usersOfDamage, shareOf, takenIds, enemiesWith, mechanicsOf, newMechanic, setMechanics, setSummon, spellCallersOf, summonedBy, withCondition, withCost, withPays, withTrigger, withUses, triggerOf } from "./things";
+import { addThing, challengeOf, roomsWith, roomsWithoutBoss, setBossOf, scenariosOfEnemy, setScenariosOf, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setCalled, setEffect, setSaves, setSpells, castersOf, defensesOf, enemiesOfType, setDefenses, usersOfDamage, shareOf, takenIds, enemiesWith, mechanicsOf, newMechanic, setMechanics, setSummon, spellCallersOf, summonedBy, withCondition, withCost, withPays, withTrigger, withUses, triggerOf } from "./things";
 import type { Edit, GameTables, Project, TextRow } from "./types";
 
 const data: GameTables = {
@@ -126,6 +126,14 @@ it("enemies come to some scenarios, and a deleted scenario leaves their lists", 
   expect(next(setScenariosOf(world, "rat", [])).enemies.rat).toEqual({ hp: 4 });
   const gone = next(removeThing(world, texts, langs, "scenarios", "fog"));
   expect([gone.enemies.rat, gone.enemies.bat]).toEqual([{ hp: 4, scenarios: ["pipes"] }, { hp: 2 }]);
+});
+
+it("puts a boss in a room with none, and takes it out", () => {
+  const world = { ...data, rooms: { gate: { scenario: "pipes" }, hall: { scenario: "pipes", boss: "king" } } } as GameTables;
+  const next = (edits: readonly Edit[]) => edits.reduce(changedData, world) as GameTables;
+  expect([roomsWith(world, "king"), roomsWithoutBoss(world)]).toEqual([["hall"], ["gate"]]);
+  const moved = next([...setBossOf(world, "gate", "king"), ...setBossOf(world, "hall", null)]);
+  expect([roomsWith(moved, "king"), roomsWithoutBoss(moved)]).toEqual([["gate"], ["hall"]]);
 });
 
 it("says what still needs a thing", () => {
