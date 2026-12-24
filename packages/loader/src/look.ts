@@ -3,10 +3,10 @@ import { mapValues, obj, type Obj } from "./data";
 import { textsFrom } from "./texts";
 
 /** By kind and id, the address of each picture. A picture is found by the name of its file. */
-export type PictureFiles = Readonly<Record<"areas" | "enemies" | "races", Readonly<Record<string, string>>>>;
+export type PictureFiles = Readonly<Record<"areas" | "enemies" | "races" | "classes" | "items", Readonly<Record<string, string>>>>;
 
 /** For the pictures `look.json` says nothing about. */
-const DEFAULTS = { areas: { focus: "50% 50%" }, enemies: { height: 1 }, races: {} } as const;
+const DEFAULTS = { areas: { focus: "50% 50%" }, enemies: { height: 1 }, races: {}, classes: {}, items: {} } as const;
 
 /** `look`: what look.json holds. `texts`: each file of `texts/`, by language. */
 export function lookFrom(look: unknown, texts: Obj, files: PictureFiles): GameLook {
@@ -20,6 +20,6 @@ export function lookFrom(look: unknown, texts: Obj, files: PictureFiles): GameLo
   return {
     ...rest,
     texts: mapValues(texts, textsFrom),
-    pictures: { areas: table("areas"), enemies: table("enemies"), races: table("races") },
+    pictures: { areas: table("areas"), enemies: table("enemies"), races: table("races"), classes: table("classes"), items: table("items") },
   } as unknown as GameLook;
 }

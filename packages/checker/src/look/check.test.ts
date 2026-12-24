@@ -52,6 +52,12 @@ describe("checkLook", () => {
     expect(check({ ...names, "pictures.races": { elf: src, elv: src } }, data).map((p) => p.where)).toEqual(["pictures.races.orc", "pictures.races.elv"]);
   });
 
+  it("classes have portraits like races, and any item may have a picture", () => {
+    const src = { src: "p.svg" };
+    expect(check({ "pictures.classes": { knight: src, witch: src }, "pictures.items": { crown: src } })).toEqual([]);
+    expect(check({ "pictures.classes": { knight: src }, "pictures.items": { crwn: src } }).map((p) => p.where)).toEqual(["pictures.classes.witch", "pictures.items.crwn"]);
+  });
+
   it("portraits by gender: one for each, or one of the race for all", () => {
     const data = { races: { elf: { id: "elf" }, orc: { id: "orc" } }, defaultRace: "elf", genders: { female: { id: "female" }, male: { id: "male" } }, defaultGender: "male" };
     const names = { "texts.en.content.races": { elf: "Elf", orc: "Orc" }, "texts.en.content.genders": { female: "Female", male: "Male" } };

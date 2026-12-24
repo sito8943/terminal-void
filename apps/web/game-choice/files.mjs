@@ -7,7 +7,7 @@ export const DATA_FOLDER = "data";
 export const TEXTS_FOLDER = "texts";
 export const PICTURES_FOLDER = "pictures";
 /** Each has one picture per id, named like it: pictures/enemies/goblin.webp. */
-const PICTURE_KINDS = ["areas", "enemies", "races"];
+const PICTURE_KINDS = ["areas", "enemies", "races", "classes", "items"];
 const PICTURE_TYPES = [".webp", ".png", ".svg", ".jpg", ".jpeg", ".gif", ".avif"];
 
 const list = (folder) => (existsSync(folder) ? readdirSync(folder).sort() : []);

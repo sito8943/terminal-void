@@ -50,6 +50,8 @@ export interface Option {
   icon?: OptionIcon;
   /** Address of a picture of it, seen before picking it. */
   portrait?: string;
+  /** Address of a small picture of it, in its own row: there can be many, with long texts. */
+  picture?: string;
   /** What the history shows when picked (default: the label). */
   echo?: string;
   /** While highlighted, the screen types these lines at this speed instead of its own. */

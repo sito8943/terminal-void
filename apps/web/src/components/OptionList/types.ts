@@ -1,7 +1,7 @@
 import type { Option } from "../../views";
 
 /** What the list draws of an option: one of a screen or of a dialog. */
-export type ListedOption = Pick<Option, "label" | "detail" | "portrait" | "icon">;
+export type ListedOption = Pick<Option, "label" | "detail" | "portrait" | "picture" | "icon">;
 
 export interface OptionListProps<T extends ListedOption> {
   options: T[];

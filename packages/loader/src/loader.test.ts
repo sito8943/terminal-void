@@ -58,18 +58,20 @@ describe("the texts", () => {
 });
 
 it("joins each picture with what the look says about it", () => {
-  const look = lookFrom({ id: "x", pictures: { enemies: { crab: { height: 0.5 }, ghost: {} } } }, {}, { areas: { bay: "/bay.svg" }, enemies: { crab: "/crab.svg", eel: "/eel.svg" }, races: {} });
+  const look = lookFrom({ id: "x", pictures: { enemies: { crab: { height: 0.5 }, ghost: {} } } }, {}, { areas: { bay: "/bay.svg" }, enemies: { crab: "/crab.svg", eel: "/eel.svg" }, races: {}, classes: {}, items: { club: "/club.svg" } });
   expect(look.pictures).toEqual({
     areas: { bay: { src: "/bay.svg", focus: "50% 50%" } },
     enemies: { crab: { src: "/crab.svg", height: 0.5 }, ghost: { src: undefined, height: 1 }, eel: { src: "/eel.svg", height: 1 } },
     races: {},
+    classes: {},
+    items: { club: { src: "/club.svg" } },
   });
 });
 
 it("never throws, whatever the files hold", () => {
   for (const value of [undefined, null, 7, "x", [], [null], { spells: null }, { content: { spells: [1], features: { a: null } }, story: 3, words: { ui: { update: { steps: [1, null] } } } }]) {
     expect(() => gameFrom({ game: value, items: value })).not.toThrow();
-    expect(() => lookFrom(value, { en: value }, { areas: {}, enemies: {}, races: {} })).not.toThrow();
+    expect(() => lookFrom(value, { en: value }, { areas: {}, enemies: {}, races: {}, classes: {}, items: {} })).not.toThrow();
     expect(() => wrongBlanks(value)).not.toThrow();
   }
 });

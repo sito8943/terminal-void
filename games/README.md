@@ -17,7 +17,7 @@ Ids are up to you: lowercase letters, numbers and `_`. Dice are written like in 
 | `data/game.json` | The start room, the potion of new heroes, the starter weapons, the prices of the shop, the titles |
 | `texts/` | One file per language: the names and descriptions of what is in `data/`, the story, and the app's words for this world |
 | `look.json` | Name, colors, icons, credits, and how the menus look |
-| `pictures/` | `areas/`, `enemies/` and `races/`: a picture is found by its name, the id of what it shows |
+| `pictures/` | `areas/`, `enemies/`, `races/`, `classes/` and `items/`: a picture is found by its name, the id of what it shows |
 | `public/` | The font (with its license) and the icon, served as they are |
 
 ## Skills
@@ -219,6 +219,8 @@ Some lines have blanks the game fills: `"The {enemy} rises!"`. Each one can use 
 | Area | `pictures/areas/boot_sector.webp` | In `look.json`, `"pictures": { "areas": { "boot_sector": { "focus": "68% 50%" } } }`: what stays in view on a phone (a CSS `object-position`; the center without it) |
 | Enemy | `pictures/enemies/slime.webp` | `"enemies": { "slime": { "height": 0.55 } }`: next to the tallest one (1) |
 | Race | `pictures/races/dwarf.webp`, or `dwarf_female.webp` in a game with genders | Square and transparent |
+| Class | `pictures/classes/mage.webp`, or `mage_female.webp` in a game with genders | The same. Shown while picking the class and, without portraits of races, on the character sheet |
+| Item | `pictures/items/potion.webp`, `pictures/items/sword.webp` | The same. Shown in the shop and in the bag. Each one is optional |
 | Element | `"spellElements": { "firebolt": "fire" }` | `fire`, `cold`, `force` or `dark`: the spell's sound and color |
 | Sound | `"sounds": { "hit": [{ "frequency": 190, "durationMs": 25, "gain": 0.12, "waveform": "square", "delayMs": 0, "releaseMs": 60 }] }` | Optional. Replaces a standard sound, on the same volume |
 | Credits | `"credits": ["…"]` | Same text in every language |

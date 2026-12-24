@@ -18,7 +18,7 @@ export function raceView(t: Locale): ScreenView {
     options: Object.entries(GAME.races ?? {}).map(([raceKey, race]) => ({
       label: resolveName(t, { ref: "race", id: raceKey }),
       detail: bonusText(t.ui.sheet, race),
-      portrait: portraitOf(raceKey),
+      portrait: portraitOf("races", raceKey),
       effect: { kind: "pickRace", raceKey },
     })),
   };

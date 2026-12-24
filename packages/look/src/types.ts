@@ -161,8 +161,8 @@ export interface EnemyPicture {
   height: number;
 }
 
-/** A square portrait: the head and shoulders of someone of that race. */
-export interface RacePicture {
+/** A square picture: the head and shoulders of someone of that race or class, or an item. */
+export interface SquarePicture {
   src: string;
 }
 
@@ -170,7 +170,11 @@ export interface GamePictures {
   areas: Record<string, AreaPicture>;
   enemies: Record<string, EnemyPicture>;
   /** By race and gender ("elf_female"), or by race for all of them ("elf"). Shown while making a hero and on the character sheet. */
-  races?: Record<string, RacePicture>;
+  races?: Record<string, SquarePicture>;
+  /** The same by class. Shown while picking it and, in games without portraits of races, on the character sheet. */
+  classes?: Record<string, SquarePicture>;
+  /** Any item may have one. Shown in the shop and in the bag. */
+  items?: Record<string, SquarePicture>;
 }
 
 /** What a spell is made of: decides its sound and its color. */

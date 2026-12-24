@@ -2,7 +2,7 @@ import type { Character } from "@terminal-void/engine";
 import type { Locale } from "../lang";
 import { SCREENS } from "../lib/screens";
 import { shopView } from "./shopView";
-import { backOption, compareWeapon, weaponLabel } from "./utils";
+import { backOption, compareWeapon, itemPicture, weaponLabel } from "./utils";
 import type { ScreenView } from "./types";
 
 /** The weapon just bought (the newest in the bag): equip it now or keep it for later. */
@@ -13,6 +13,7 @@ export function boughtView(t: Locale, c: Character): ScreenView {
   return {
     title: t.ui.titles.shop,
     tone: "warn",
+    portrait: itemPicture(weapon.id),
     lines: [sheet.inBag(weaponLabel(t, weapon)), sheet.equipped(weaponLabel(t, c.weapon)), compareWeapon(t, c, weapon)],
     question: lines.equipNow,
     options: [

@@ -60,6 +60,7 @@ Last update: 2026-12-23.
 | E10 | The studio edits enemies, weapons, items and classes: cards, and the form of the open one at the side; a new one starts like another; what the game still needs can't be deleted, and the studio says why | ✅ Done |
 | E10.0 | Heroes have a gender: after the race and before the class, with its own portraits and, in Spanish, its own names (`content.byGender`). Optional for each game | ✅ Done |
 | E10.0.1 | A weapon is an item (`type` in `data/items.json`), and each enemy has its own `drops`, with a chance each. No more legendary weapons per class: the Wight drops one for each | ✅ Done |
+| E10.0.2 | Items and classes can have a picture (`pictures/items`, `pictures/classes`): in the shop, the bag and while picking the class | ✅ Done |
 | E10.1 | The studio edits areas and scenarios, then spells and skills | Next |
 | E10.2 | The studio edits pictures and colors | Later |
 | E11 | On npm, with a guide for non-coders. Before: the engine's name, the license, and the licenses of what the studio's page bundles (React, React Flow, Font Awesome, `@sito/ui`) | Later |

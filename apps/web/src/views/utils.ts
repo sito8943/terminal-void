@@ -55,14 +55,17 @@ export const weaponStats = (t: Locale, w: Weapon): string =>
     .filter(Boolean)
     .join(", ");
 
-/** The picture of a race and gender (the default one, if it isn't known yet), or the one of the race for all of them. */
-export function portraitOf(race = "", gender?: string): string | undefined {
-  const pictures = LOOK.pictures.races ?? {};
-  return (entryOf(pictures, `${race}_${genderOf(gender)?.id}`) ?? entryOf(pictures, race))?.src;
+/** The picture of a race or class and a gender (the default one, if it isn't known yet), or the one for all genders. */
+export function portraitOf(kind: "races" | "classes", id = "", gender?: string): string | undefined {
+  const pictures = LOOK.pictures[kind] ?? {};
+  return (entryOf(pictures, `${id}_${genderOf(gender)?.id}`) ?? entryOf(pictures, id))?.src;
 }
 
-/** The portrait of a hero, if there is one. */
-export const heroPortrait = (c: Character | null | undefined): string | undefined => portraitOf(raceOf(c?.race)?.id, c?.gender);
+/** The picture of an item, if it has one. */
+export const itemPicture = (id: string): string | undefined => entryOf(LOOK.pictures.items ?? {}, id)?.src;
+
+/** The portrait of a hero: of their race or, in games without those, of their class. */
+export const heroPortrait = (c: Character | null | undefined): string | undefined => portraitOf("races", raceOf(c?.race)?.id, c?.gender) ?? portraitOf("classes", c?.stats.id, c?.gender);
 
 /** "Elf Mage, level 3 · Null Nave". */
 export function heroDetail(t: Locale, { character: c, room }: GameState): string {
