@@ -87,6 +87,22 @@ export function upFrom(path: string): string | undefined {
   return item === undefined ? undefined : addressOf(view);
 }
 
+/** The tab open in this place, after `#`: a reload opens it again. */
+export function tabInAddress(): string | undefined {
+  try {
+    return decodeURIComponent(window.location.hash.slice(1)) || undefined;
+  } catch {
+    // Not written well: no tab has that name.
+    return undefined;
+  }
+}
+
+/** Writes the open tab after `#`, in this same entry of the history: changing tabs isn't a step back. */
+export function setTabInAddress(tab: string): void {
+  const address = `${window.location.pathname}#${encodeURIComponent(tab)}`;
+  if (address !== `${window.location.pathname}${window.location.hash}`) window.history.replaceState(window.history.state, "", address);
+}
+
 export function onMoved(listener: () => void): () => void {
   const events = [MOVED, "popstate"];
   events.forEach((name) => window.addEventListener(name, listener));

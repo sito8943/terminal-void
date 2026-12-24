@@ -230,13 +230,6 @@
   align-items: start;
   gap: var(--sito-ui-space-3);
 }
-/* A field and its button on one line: a new one by name. */
-.add-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: var(--sito-ui-space-3);
-}
 .numbers input {
   max-width: none;
 }
