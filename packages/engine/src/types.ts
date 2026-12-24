@@ -47,18 +47,45 @@ export interface RaceStats {
 /** Abilities enemies roll saves with. */
 export type SaveKey = "dex" | "con" | "wis";
 
+/** Ids of `damageTypes` that hurt more, less, nothing, or heal. Weak and resists on the same type cancel out. */
+export interface Defenses {
+  /** Takes `rules.damage.weak` times the damage. */
+  weak?: readonly string[];
+  /** Takes `rules.damage.resists` times the damage. */
+  resists?: readonly string[];
+  /** Takes none of it. */
+  immune?: readonly string[];
+  /** Heals that much instead. */
+  absorbs?: readonly string[];
+}
+
+/** A row of `damageTypes`: only its id and its texts for now. */
+export type DamageTypeData = Readonly<Record<string, never>>;
+
+/** A kind of enemy (undead, beast…): the defenses and traits its enemies share, on top of their own. */
+export interface EnemyType extends Defenses {
+  /** How much of any healing they get: 0.5 is half, -1 hurts them instead (1 if missing). */
+  healing?: number;
+  /** Its enemies never sleep. */
+  sleepless?: boolean;
+}
+
 /** An enemy's fixed numbers. */
-export interface EnemyStats {
+export interface EnemyStats extends Defenses {
+  /** An id of `enemyTypes`: its defenses and traits are added to the enemy's own. */
+  type?: string;
   hp: number;
   ac: number;
   /** Added to its initiative roll. */
   initiative: number;
   /** `count`: how many it makes on each turn. */
-  attack: { bonus: number; damage: Dice; count: number };
+  attack: { bonus: number; damage: Dice; count: number; damageType?: string };
   /** Added to the d20 against the hero's spells. */
   saves: Record<SaveKey, number>;
   /** HP it recovers at the start of each of its turns. */
   regenerates?: number;
+  /** Damage types that keep it from regenerating on its next turn. */
+  stoppedBy?: readonly string[];
   /** Never sleeps: the `asleep` status doesn't work on it. */
   sleepless?: boolean;
   /** Its death ends the story and gives a title, and nobody stays in its room without beating it. */
@@ -117,6 +144,8 @@ export interface Weapon extends ItemBase {
   crit?: number;
   /** Added to spell attacks and to the save against the hero's spells. */
   spellBonus?: number;
+  /** An id of `damageTypes`; the extra damage of skills on its hits has it too. */
+  damageType?: string;
 }
 
 export type Item = Potion | Weapon;
@@ -144,8 +173,8 @@ export interface Spell {
   cantrip?: boolean;
   /** Share of the damage dealt that heals the caster. */
   drain?: number;
-  /** Stops the next regeneration of the enemies it hurts. */
-  fire?: boolean;
+  /** An id of `damageTypes`, for spells with `power`. */
+  damageType?: string;
   /** Puts on the enemies that fail their save instead of doing damage (needs a save `roll`). `sleepless` ones are immune to `asleep`. */
   status?: Status;
   /** For a `reaction` spell: raised by itself when it turns a hit into a miss, adding this AC until the hero's next turn. */
@@ -217,7 +246,7 @@ export interface BattleEffects {
   shield: number;
   /** Enemies asleep, by position. */
   asleep: Readonly<Record<number, boolean>>;
-  /** Enemies that won't regenerate on their next turn, by position (fire). */
+  /** Enemies that won't regenerate on their next turn, by position (hurt by a type in their `stoppedBy`). */
   burned: Readonly<Record<number, boolean>>;
   /** How many times each enemy, by position, used each of its skills. */
   enemyUsed: Readonly<Record<number, Readonly<Record<string, number>>>>;

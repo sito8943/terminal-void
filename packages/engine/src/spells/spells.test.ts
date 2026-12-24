@@ -112,10 +112,10 @@ describe("damage", () => {
 
   it("fire marks the troll, other damage doesn't", () => {
     for (const k of SPELL_KEYS) {
-      const { power, fire = false }: Spell = SPELLS[k];
+      const { power, damageType }: Spell = SPELLS[k];
       if (!power) continue;
       const r = step(fighting(9, "troll", { hp: 5 }), cast(k), low(d(15)));
-      expect(battle(r.state).effects.burned[0] ?? false, k).toBe(fire);
+      expect(battle(r.state).effects.burned[0] ?? false, k).toBe(damageType === "fire");
     }
   });
 });

@@ -100,7 +100,11 @@ export const messages: GenericMessageTexts = {
   "battle.asleep": ({ enemy }) => `${enemy} is fast asleep.`,
   "battle.wakes": ({ enemy }) => `${enemy} wakes up!`,
   "battle.regenerates": ({ enemy, hp }) => `${enemy} regenerates ${hp} HP.`,
-  "battle.burned": ({ enemy }) => `The fire keeps ${enemy} from regenerating.`,
+  "battle.burned": ({ enemy }) => `${enemy}'s wounds don't close this turn.`,
+  "battle.weak": ({ enemy, damageType, damage }) => `${enemy} is weak to ${damageType.toLowerCase()}: ${damage} damage!`,
+  "battle.resists": ({ enemy, damageType, damage }) => `${enemy} resists ${damageType.toLowerCase()}: only ${damage} damage.`,
+  "battle.immune": ({ enemy, damageType }) => `${enemy} is immune to ${damageType.toLowerCase()}.`,
+  "battle.absorbs": ({ enemy, damageType, damage }) => `${enemy} absorbs the ${damageType.toLowerCase()} and heals ${damage} HP!`,
   "battle.spell.learned": ({ spell }) => `You learned a new spell: ${spell}!`,
   "battle.skill.heal": ({ hero, skill, hp, dice: d, diceRoll }, show) =>
     `${lead(show.healing && rolled(d, diceRoll))}${hero} uses ${skill} and recovers ${hp} HP.`,

@@ -1,12 +1,12 @@
 {
   "salt_tonic": { "type": "potion", "effect": { "hp": "1d8+4" } },
   "ember_rum": { "type": "potion", "effect": { "hp": "1d6+2", "mp": "1d6+3" } },
-  "gaff_harpoon": { "type": "weapon", "class": "diver", "damage": "1d8" },
-  "barbed_harpoon": { "type": "weapon", "class": "diver", "damage": "1d10" },
-  "whaling_iron": { "type": "weapon", "class": "diver", "damage": "2d6", "bonus": 1 },
-  "tin_lantern": { "type": "weapon", "class": "lampkeeper", "damage": "1d4" },
-  "brass_lantern": { "type": "weapon", "class": "lampkeeper", "damage": "1d6", "spellBonus": 1 },
-  "storm_lantern": { "type": "weapon", "class": "lampkeeper", "damage": "1d6", "bonus": 1, "spellBonus": 2 },
-  "leviathan_tooth": { "type": "weapon", "class": "diver", "damage": "2d8", "bonus": 2, "crit": 19 },
-  "first_flame": { "type": "weapon", "class": "lampkeeper", "damage": "1d8", "bonus": 2, "spellBonus": 3 }
+  "gaff_harpoon": { "type": "weapon", "class": "diver", "damage": "1d8", "damageType": "stab" },
+  "barbed_harpoon": { "type": "weapon", "class": "diver", "damage": "1d10", "damageType": "stab" },
+  "whaling_iron": { "type": "weapon", "class": "diver", "damage": "2d6", "damageType": "stab", "bonus": 1 },
+  "tin_lantern": { "type": "weapon", "class": "lampkeeper", "damage": "1d4", "damageType": "crush" },
+  "brass_lantern": { "type": "weapon", "class": "lampkeeper", "damage": "1d6", "damageType": "crush", "spellBonus": 1 },
+  "storm_lantern": { "type": "weapon", "class": "lampkeeper", "damage": "1d6", "damageType": "crush", "bonus": 1, "spellBonus": 2 },
+  "leviathan_tooth": { "type": "weapon", "class": "diver", "damage": "2d8", "damageType": "stab", "bonus": 2, "crit": 19 },
+  "first_flame": { "type": "weapon", "class": "lampkeeper", "damage": "1d8", "damageType": "flame", "bonus": 2, "spellBonus": 3 }
 }

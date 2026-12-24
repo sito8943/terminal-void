@@ -56,6 +56,7 @@
         "xp": { "gained": "The light shows old carvings of the trench: +{xp} XP." }
       }
     },
+    "damageTypes": { "stab": "Stab", "crush": "Crush", "cut": "Cut", "flame": "Flame" },
     "rooms": {
       "old_quay": { "name": "Old Quay", "description": "The last dry stones. Below the edge, the village roofs sway under green water." },
       "eel_street": { "name": "Eel Street", "description": "Doors hang open on both sides. Something long turns a corner ahead of you." },

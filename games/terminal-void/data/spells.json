@@ -1,12 +1,13 @@
 {
-  "firebolt": { "class": "mage", "level": 1, "target": "enemy", "cost": 0, "roll": "attack", "power": "1d10", "cantrip": true, "fire": true },
-  "magic_missile": { "class": "mage", "level": 1, "target": "enemy", "hits": 3, "cost": 2, "roll": "none", "power": "1d4+1" },
+  "firebolt": { "class": "mage", "level": 1, "target": "enemy", "cost": 0, "roll": "attack", "power": "1d10", "damageType": "fire", "cantrip": true },
+  "magic_missile": { "class": "mage", "level": 1, "target": "enemy", "hits": 3, "cost": 2, "roll": "none", "power": "1d4+1", "damageType": "force" },
   "shield": { "class": "mage", "level": 1, "target": "self", "cost": 2, "roll": "none", "reaction": true, "shield": { "ac": 5 } },
   "sleep": { "class": "mage", "level": 2, "target": "enemy", "cost": 2, "roll": "wis", "status": "asleep" },
-  "burning_hands": { "class": "mage", "level": 2, "target": "enemies", "maxTargets": 2, "cost": 2, "roll": "dex", "power": "3d6", "fire": true },
-  "scorching_ray": { "class": "mage", "level": 3, "target": "enemy", "hits": 3, "cost": 3, "roll": "attack", "power": "2d6", "fire": true },
-  "vampiric_touch": { "class": "mage", "level": 5, "target": "enemy", "cost": 5, "roll": "attack", "power": "3d6", "drain": 0.5 },
-  "fireball": { "class": "mage", "level": 5, "target": "enemies", "cost": 5, "roll": "dex", "power": "8d6", "fire": true },
-  "blight": { "class": "mage", "level": 7, "target": "enemy", "cost": 6, "roll": "con", "power": "8d8" },
-  "cone_of_cold": { "class": "mage", "level": 9, "target": "enemies", "cost": 7, "roll": "con", "power": "8d8" }
+  "burning_hands": { "class": "mage", "level": 2, "target": "enemies", "maxTargets": 2, "cost": 2, "roll": "dex", "power": "3d6", "damageType": "fire" },
+  "scorching_ray": { "class": "mage", "level": 3, "target": "enemy", "hits": 3, "cost": 3, "roll": "attack", "power": "2d6", "damageType": "fire" },
+  "vampiric_touch": { "class": "mage", "level": 5, "target": "enemy", "cost": 5, "roll": "attack", "power": "3d6", "damageType": "dark", "drain": 0.5 },
+  "fireball": { "class": "mage", "level": 5, "target": "enemies", "cost": 5, "roll": "dex", "power": "8d6", "damageType": "fire" },
+  "lightning_bolt": { "class": "mage", "level": 5, "target": "enemies", "cost": 5, "roll": "dex", "power": "8d6", "damageType": "lightning" },
+  "blight": { "class": "mage", "level": 7, "target": "enemy", "cost": 6, "roll": "con", "power": "8d8", "damageType": "dark" },
+  "cone_of_cold": { "class": "mage", "level": 9, "target": "enemies", "cost": 7, "roll": "con", "power": "8d8", "damageType": "cold" }
 }

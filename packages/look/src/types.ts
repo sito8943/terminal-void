@@ -50,6 +50,10 @@ export interface ContentTexts {
   races?: Record<string, string>;
   /** Only in games with genders. */
   genders?: Record<string, string>;
+  /** Only in games with damage types. */
+  damageTypes?: Record<string, string>;
+  /** Only in games with enemy types. */
+  enemyTypes?: Record<string, string>;
   /** By gender, the names that a language says another way: "Maga", "Enana". Without one, the usual name is shown. */
   byGender?: Record<string, { classes?: Record<string, string>; races?: Record<string, string>; titles?: Record<string, string> }>;
   titles: Record<string, string>;

@@ -6,6 +6,7 @@ import { msg, nameOf, ref } from "../messages";
 import type { Rng } from "../rng";
 import { armorClass, enemySpellDc, heroSave } from "../stats";
 import type { Dice, Enemy } from "../types";
+import { healEnemy } from "./damage";
 import type { Turn } from "./types";
 import { hurtHero, rollAttack, say, withEffects } from "./utils";
 
@@ -29,10 +30,8 @@ function drain(game: GameData, turn: Turn, index: number, key: string, damage: n
   const share = lookup(game, "spells", key).drain;
   const enemy = turn.enemies[index];
   if (!share || !enemy) return turn;
-  const hp = Math.min(Math.floor(damage * share), enemy.maxHp - enemy.hp);
-  if (hp <= 0) return turn;
-  const enemies = turn.enemies.map((e, i) => (i === index ? { ...e, hp: e.hp + hp } : e));
-  return say({ ...turn, enemies }, msg("battle.spell.drain", { hero: nameOf(enemy), hp }, "bad"));
+  const healed = healEnemy(game, turn, index, damage * share);
+  return healed.hp > 0 ? say(healed.turn, msg("battle.spell.drain", { hero: nameOf(enemy), hp: healed.hp }, "bad")) : turn;
 }
 
 /** One hit of a spell that rolls to attack the hero, or that always hits. */

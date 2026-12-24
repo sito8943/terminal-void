@@ -86,7 +86,7 @@ describe("mage screens", () => {
     expect(sheet.options.map((o) => o.label)).toEqual(["Spells", "Back"]);
     const spells = spellsView(LOCALES.es, mage);
     expect(spells.lines[1]).toBe("Descarga de fuego (0 PM): ataque: 1d10 de daño. Fuego: impide regenerarse un turno");
-    expect(spells.lines.slice(4)).toEqual(["Nivel 2: Dormir", "Nivel 2: Manos ardientes", "Nivel 3: Rayo abrasador", "Nivel 5: Toque vampírico", "Nivel 5: Bola de fuego", "Nivel 7: Marchitar", "Nivel 9: Cono de frío"]);
+    expect(spells.lines.slice(4)).toEqual(["Nivel 2: Dormir", "Nivel 2: Manos ardientes", "Nivel 3: Rayo abrasador", "Nivel 5: Toque vampírico", "Nivel 5: Bola de fuego", "Nivel 5: Relámpago", "Nivel 7: Marchitar", "Nivel 9: Cono de frío"]);
     expect(spells.options[0]?.effect).toEqual({ kind: "go", screen: "character" });
   });
 });

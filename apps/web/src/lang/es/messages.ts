@@ -100,7 +100,11 @@ export const messages: GenericMessageTexts = {
   "battle.asleep": ({ enemy }) => `${enemy} duerme profundamente.`,
   "battle.wakes": ({ enemy }) => `¡${enemy} se despierta!`,
   "battle.regenerates": ({ enemy, hp }) => `${enemy} regenera ${hp} PV.`,
-  "battle.burned": ({ enemy }) => `El fuego impide que ${enemy} se regenere.`,
+  "battle.burned": ({ enemy }) => `Las heridas de ${enemy} no se cierran este turno.`,
+  "battle.weak": ({ enemy, damageType, damage }) => `¡${enemy} es débil al daño de tipo ${damageType.toLowerCase()}: ${damage} de daño!`,
+  "battle.resists": ({ enemy, damageType, damage }) => `${enemy} resiste el daño de tipo ${damageType.toLowerCase()}: solo ${damage} de daño.`,
+  "battle.immune": ({ enemy, damageType }) => `${enemy} es inmune al daño de tipo ${damageType.toLowerCase()}.`,
+  "battle.absorbs": ({ enemy, damageType, damage }) => `¡${enemy} absorbe el daño de tipo ${damageType.toLowerCase()} y recupera ${damage} PV!`,
   "battle.spell.learned": ({ spell }) => `Aprendes un hechizo nuevo: ¡${spell}!`,
   "battle.skill.heal": ({ hero, skill, hp, dice: d, diceRoll }, show) =>
     `${lead(show.healing && rolled(d, diceRoll))}${hero} usa ${skill} y recupera ${hp} PV.`,

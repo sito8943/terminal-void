@@ -29,6 +29,7 @@
     "burning_hands": "fire",
     "scorching_ray": "fire",
     "fireball": "fire",
+    "lightning_bolt": "force",
     "cone_of_cold": "cold",
     "magic_missile": "force",
     "shield": "force",
