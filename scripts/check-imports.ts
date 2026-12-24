@@ -1,5 +1,5 @@
 // No `../` imports where the code has an alias: `@/` is the folder's `src`.
-// `node scripts/check-imports.mjs` lists them and fails; `--fix` rewrites them.
+// `pnpm check-imports` lists them and fails; `pnpm check-imports --fix` rewrites them.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, posix, relative, resolve } from "node:path";
 
@@ -11,7 +11,7 @@ const ALIASED = ["apps/web/src", "packages/kit/page/src"];
 const SOURCE = /\.(ts|tsx|mts|js|mjs)$/;
 const SPECIFIER = /(\bfrom\s+|\bimport\s*\(\s*|\bimport\s+|\bvi\.mock\(\s*)(["'])(\.\.\/[^"']*)\2/g;
 
-const filesIn = (dir) =>
+const filesIn = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) return entry.name === "node_modules" ? [] : filesIn(path);
@@ -19,10 +19,10 @@ const filesIn = (dir) =>
   });
 
 /** The file's code with every `../` specifier written from `@/`, how many it changed and how many it couldn't. */
-const aliased = (code, file, src) => {
+const aliased = (code: string, file: string, src: string) => {
   let count = 0;
   let outside = 0;
-  const fixed = code.replace(SPECIFIER, (whole, start, quote, specifier) => {
+  const fixed = code.replace(SPECIFIER, (whole, start: string, quote: string, specifier: string) => {
     const target = relative(src, resolve(dirname(file), specifier)).split("\\").join(posix.sep);
     // Outside `src`, `@/` can't name it: it stays, and is listed.
     if (target.startsWith("..")) {
@@ -36,7 +36,7 @@ const aliased = (code, file, src) => {
 };
 
 const fix = process.argv.includes("--fix");
-const found = [];
+const found: string[] = [];
 
 for (const folder of ALIASED) {
   const src = join(ROOT, folder);
