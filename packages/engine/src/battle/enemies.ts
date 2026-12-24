@@ -9,6 +9,8 @@ import { effectDice, knownEffects } from "../skills/utils";
 import { spellsOf } from "../spells";
 import { armorClass, maxHp, spellDc } from "../stats";
 import type { Enemy, Skill, SkillEffect } from "../types";
+import { healingOf } from "../damage";
+import { healEnemy } from "./damage";
 import { createGroup } from "./group";
 import type { Advantage, Turn } from "./types";
 import { enemySpell, readySpell } from "./enemySpells";
@@ -56,7 +58,7 @@ function enemyAttack(game: GameData, before: Turn, enemy: Enemy, advantage: Adva
   return { turn: hurtHero(say(turn, message), damage), hit: true };
 }
 
-/** Enemies that regenerate recover HP before acting, unless fire hurt them since their last turn. */
+/** Enemies that regenerate recover HP before acting, unless a damage type in their `stoppedBy` hurt them since their last turn. */
 function regenerate(turn: Turn, index: number, enemy: Enemy): Turn {
   if (!enemy.regenerates) return turn;
   if (turn.effects.burned[index]) {
@@ -94,11 +96,11 @@ function enemyEffects<K extends SkillEffectKind>(game: GameData, enemy: Enemy, k
 }
 
 /** Whether the enemy at `index` can use this skill now: uses left, low enough HP, and the part of its turn it takes. */
-function isReady(turn: Turn, index: number, enemy: Enemy, budget: EnemyBudget, { id, cost, uses, below, effects }: Skill): boolean {
+function isReady(game: GameData, turn: Turn, index: number, enemy: Enemy, budget: EnemyBudget, { id, cost, uses, below, effects }: Skill): boolean {
   const used = turn.effects.enemyUsed[index]?.[id] ?? 0;
   const paid = cost === "free" || (cost === "bonus" && budget.bonus) || (cost === "action" && budget.actions > 0);
-  // Healing at full HP would be wasted: it waits.
-  const useful = effects.some((effect) => effect.do !== "heal" || enemy.hp < enemy.maxHp);
+  // Healing at full HP, or on an enemy whose type heals nothing, would be wasted: it waits.
+  const useful = effects.some((effect) => effect.do !== "heal" || (enemy.hp < enemy.maxHp && healingOf(game, enemy) > 0));
   return paid && useful && used < (uses ?? Infinity) && enemy.hp <= enemy.maxHp * (below ?? 1);
 }
 
@@ -109,14 +111,13 @@ function summon(game: GameData, turn: Turn, caller: Enemy, skill: string, keys: 
   return say(joined, msg("boss.raises", { enemy: nameOf(caller), skill: ref("skill", skill), enemies: called.map(nameOf) }, "bad"));
 }
 
-function enemyHeal(turn: Turn, index: number, skill: string, effect: EffectOf<"heal">, rng: Rng): Turn {
+function enemyHeal(game: GameData, turn: Turn, index: number, skill: string, effect: EffectOf<"heal">, rng: Rng): Turn {
   const enemy = turn.enemies[index];
   const power = effectDice(effect, enemy?.level ?? 1);
   if (!enemy || !power) return turn;
   const diceRoll = rollDice(rng, power);
-  const hp = Math.min(diceRoll, enemy.maxHp - enemy.hp);
-  const enemies = turn.enemies.map((e, i) => (i === index ? { ...e, hp: e.hp + hp } : e));
-  return say({ ...turn, enemies }, msg("battle.skill.heal", { hero: nameOf(enemy), skill: ref("skill", skill), hp, dice: formatDice(power), diceRoll }, "bad"));
+  const { turn: healed, hp } = healEnemy(game, turn, index, diceRoll);
+  return say(healed, msg("battle.skill.heal", { hero: nameOf(enemy), skill: ref("skill", skill), hp, dice: formatDice(power), diceRoll }, "bad"));
 }
 
 /** The enemy at `index` uses a skill: pays it, counts the use, and does every block of it, in order. */
@@ -132,7 +133,7 @@ function useEnemySkill(game: GameData, before: Turn, index: number, budget: Enem
         case "summon":
           return { ...now, turn: summon(game, now.turn, enemy, id, effect.enemies) };
         case "heal":
-          return { ...now, turn: enemyHeal(now.turn, index, id, effect, rng) };
+          return { ...now, turn: enemyHeal(game, now.turn, index, id, effect, rng) };
         case "extraActions":
           return { turn: say(now.turn, msg("battle.skill.surge", { hero: nameOf(enemy) }, "bad")), budget: { ...now.budget, actions: now.budget.actions + effect.count } };
         default:
@@ -190,7 +191,7 @@ export function enemyTurn(game: GameData, before: Turn, index: number, rng: Rng)
   let now = { turn, budget: { actions: 1, bonus: true, extra: true } };
   for (const skill of enemySkills(game, enemy)) {
     const self = now.turn.enemies[index] ?? enemy;
-    if (skill.cost !== "passive" && skill.cost !== "reaction" && isReady(now.turn, index, self, now.budget, skill)) now = useEnemySkill(game, now.turn, index, now.budget, skill, rng);
+    if (skill.cost !== "passive" && skill.cost !== "reaction" && isReady(game, now.turn, index, self, now.budget, skill)) now = useEnemySkill(game, now.turn, index, now.budget, skill, rng);
   }
   // Each action left: a spell it can cast, otherwise its attacks.
   while (now.budget.actions > 0 && now.turn.character.hp > 0) {

@@ -86,6 +86,7 @@ export const messages: GenericMessageTexts = {
     `${lead(show.healing && rolled(mpDice, mpRoll))}${hero} used ${item} and recovered ${mp} MP.`,
   "battle.potion.both": (p, show) =>
     `${lead(show.healing && rolled(p.dice, p.diceRoll), show.healing && rolled(p.mpDice, p.mpRoll))}${p.hero} used ${p.item} and recovered ${p.hp} HP and ${p.mp} MP.`,
+  "battle.throw": (p, show) => `${lead(show.damage && rolled(p.dice, p.diceRoll))}${p.hero} throws ${p.item} at ${p.target}: ${p.damage} damage.`,
   "battle.noPotions": () => "You have no potions!",
   "battle.spell.hit": (p, show) => `${lead(show.damage && rolled(p.dice, p.diceRoll))}${p.attacker} casts ${p.spell} on ${p.target}: ${p.damage} damage.`,
   "battle.spell.strike": (p, show) => `${lead(show.attack && dice.attack(p), show.damage && rolled(p.dice, p.diceRoll))}${p.attacker}'s ${p.spell} hits ${p.target}: ${p.damage} damage.`,
@@ -100,7 +101,11 @@ export const messages: GenericMessageTexts = {
   "battle.asleep": ({ enemy }) => `${enemy} is fast asleep.`,
   "battle.wakes": ({ enemy }) => `${enemy} wakes up!`,
   "battle.regenerates": ({ enemy, hp }) => `${enemy} regenerates ${hp} HP.`,
-  "battle.burned": ({ enemy }) => `The fire keeps ${enemy} from regenerating.`,
+  "battle.burned": ({ enemy }) => `${enemy}'s wounds don't close this turn.`,
+  "battle.weak": ({ enemy, damageType, damage }) => `${enemy} is weak to ${damageType.toLowerCase()}: ${damage} damage!`,
+  "battle.resists": ({ enemy, damageType, damage }) => `${enemy} resists ${damageType.toLowerCase()}: only ${damage} damage.`,
+  "battle.immune": ({ enemy, damageType }) => `${enemy} is immune to ${damageType.toLowerCase()}.`,
+  "battle.absorbs": ({ enemy, damageType, damage }) => `${enemy} absorbs the ${damageType.toLowerCase()} and heals ${damage} HP!`,
   "battle.spell.learned": ({ spell }) => `You learned a new spell: ${spell}!`,
   "battle.skill.heal": ({ hero, skill, hp, dice: d, diceRoll }, show) =>
     `${lead(show.healing && rolled(d, diceRoll))}${hero} uses ${skill} and recovers ${hp} HP.`,
@@ -147,6 +152,7 @@ export const messages: GenericMessageTexts = {
   "rest.manaFull": ({ mp }) => `Your magic is fully restored (+${mp} MP).`,
   "rest.notNeeded": () => "You're not tired. Your HP is already full.",
 
+  "inventory.onlyInBattle": () => "That is thrown in battle, not used here.",
   "inventory.hpFull": () => "Your HP is already full.",
   "inventory.mpFull": () => "Your MP is already full.",
   "inventory.hpMpFull": () => "Your HP and MP are already full.",

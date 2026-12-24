@@ -10,9 +10,11 @@ const GAME: GameData = {
     knight: { id: "knight", hitDie: 10, initiative: 1, armor: [[1, 16], [3, 17]] },
     witch: { id: "witch", hitDie: 6, initiative: 2, armor: [[1, 12]] },
   },
+  damageTypes: { fire: {}, slashing: {} },
+  enemyTypes: { vermin: { weak: ["fire"] } },
   starterWeapons: { knight: "club", witch: "wand" },
   spells: {
-    spark: { id: "spark", class: "witch", level: 1, target: "enemy", cost: 0, roll: "attack", power: dice(1, 8) },
+    spark: { id: "spark", class: "witch", level: 1, target: "enemy", cost: 0, roll: "attack", power: dice(1, 8), damageType: "fire" },
     lullaby: { id: "lullaby", class: "witch", level: 2, target: "enemy", cost: 1, roll: "wis", status: "asleep" },
     ward: { id: "ward", class: "witch", level: 1, target: "self", cost: 2, roll: "none", reaction: true, shield: { ac: 4 } },
   },
@@ -25,16 +27,17 @@ const GAME: GameData = {
   },
   items: {
     tonic: { id: "tonic", type: "potion", effect: { hp: dice(1, 6, 2) } },
-    club: { id: "club", type: "weapon", class: "knight", damage: dice(1, 6) },
+    flask: { id: "flask", type: "throwable", damage: dice(2, 8), damageType: "fire" },
+    club: { id: "club", type: "weapon", class: "knight", damage: dice(1, 6), damageType: "slashing" },
     wand: { id: "wand", type: "weapon", class: "witch", damage: dice(1, 4) },
     crown: { id: "crown", type: "weapon", damage: dice(2, 6) },
   },
   enemies: {
-    rat: { hp: 4, ac: 10, initiative: 0, attack: { bonus: 2, damage: dice(1, 4), count: 1 }, saves: { dex: 0, con: 0, wis: 0 }, xpReward: 10, goldReward: 1 },
+    rat: { type: "vermin", hp: 4, ac: 10, initiative: 0, attack: { bonus: 2, damage: dice(1, 4), count: 1 }, saves: { dex: 0, con: 0, wis: 0 }, xpReward: 10, goldReward: 1 },
     queen: { hp: 30, ac: 12, initiative: 0, attack: { bonus: 3, damage: dice(1, 6), count: 1 }, saves: { dex: 0, con: 0, wis: 0 }, boss: true, skills: ["swarm"], xpReward: 90, goldReward: 9, drops: [{ item: "crown", chance: 1 }] },
   },
   titles: { slayer: "queen" },
-  shopItems: { tonic: 5 },
+  shopItems: { tonic: 5, flask: 8 },
   sellValues: { club: 4 },
   areas: { cellar: { levels: [1, 3], groups: [{ enemies: ["rat"] }] } },
   scenarios: { damp: { area: "cellar" } },
@@ -83,12 +86,14 @@ const named = (ids: string[]) => Object.fromEntries(ids.map((id) => [id, { name:
 const content = {
   enemies: words(["rat", "queen"]),
   classes: words(["knight", "witch"]),
+  damageTypes: words(["fire", "slashing"]),
+  enemyTypes: words(["vermin"]),
   titles: words(["slayer"]),
   areas: words(["cellar"]),
   scenarios: words(["damp"]),
   spells: Object.fromEntries(["spark", "lullaby", "ward"].map((id) => [id, { name: id, description: () => id }])),
   skills: { ...named(["grit", "taunt", "flurry", "brace"]), swarm: { name: "Swarm", description: "Calls rats.", used: () => "" } },
-  items: { ...named(["tonic"]), club: { name: "Club" }, wand: { name: "Wand" }, crown: { name: "Crown" } },
+  items: { ...named(["tonic", "flask"]), club: { name: "Club" }, wand: { name: "Wand" }, crown: { name: "Crown" } },
   rooms: named(["gate", "hall", "throne"]),
   features: {
     well: {
@@ -110,7 +115,7 @@ const LOOK = {
   defaultLang: "en",
   texts: { en: { content, story: {}, words: {} } },
   pictures: { areas: { cellar: { ...picture, focus: "50% 50%" } }, enemies: { rat: { ...picture, height: 0.5 }, queen: { ...picture, height: 1 } } },
-  spellElements: { spark: "fire" },
+  damageElements: { fire: "fire" },
   credits: [],
 } as unknown as GameLook;
 

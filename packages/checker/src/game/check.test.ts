@@ -81,6 +81,22 @@ describe("checkGame", () => {
     ["genders without a default one", { genders: { female: { id: "female" } } }, "defaultGender", "id of a gender"],
     ["a race that changes something else", { races: { elf: { id: "elf", armour: 1 } }, defaultRace: "elf" }, "races.elf.armour", 'Did you mean "armor"'],
     ["a race bonus that isn't whole", { races: { elf: { id: "elf", armor: 0.5 } }, defaultRace: "elf" }, "races.elf.armor", "whole number"],
+    ["an unknown damage type of a weapon", { "items.club.damageType": "slashin" }, "items.club.damageType", 'Did you mean "slashing"'],
+    ["an unknown damage type of a throwable", { "items.flask.damageType": "fyre" }, "items.flask.damageType", 'Did you mean "fire"'],
+    ["a throwable with a die with no faces", { "items.flask.damage": { count: 1, sides: 0, bonus: 0 } }, "items.flask.damage", "can't be rolled"],
+    ["a throwable as a starter weapon", { "starterWeapons.knight": "flask" }, "starterWeapons.knight", 'needs a weapon, and "flask" is a throwable'],
+    ["an unknown damage type of a spell", { "spells.spark.damageType": "fyre" }, "spells.spark.damageType", 'Did you mean "fire"'],
+    ["an unknown damage type of an attack", { "enemies.rat.attack.damageType": "bite" }, "enemies.rat.attack.damageType", 'no damage type "bite"'],
+    ["an unknown damage type in a list of an enemy", { "enemies.rat.weak": ["fyre"] }, "enemies.rat.weak", 'Did you mean "fire"'],
+    ["an unknown damage type in stoppedBy", { "enemies.rat.regenerates": 2, "enemies.rat.stoppedBy": ["fyre"] }, "enemies.rat.stoppedBy", 'Did you mean "fire"'],
+    ["an unknown damage type in a list of a type", { "enemyTypes.vermin.immune": ["posion"] }, "enemyTypes.vermin.immune", 'no damage type "posion"'],
+    ["an unknown enemy type", { "enemies.rat.type": "vermn" }, "enemies.rat.type", 'Did you mean "vermin"'],
+    ["a damage type with no table", { damageTypes: undefined }, "items.club.damageType", 'no damage type "slashing"'],
+    ["a spell with the old fire", { "spells.spark.fire": true }, "spells.spark.fire", "stoppedBy"],
+    ["healing that is not a number", { "enemyTypes.vermin.healing": "half" }, "enemyTypes.vermin.healing", "has to be a number"],
+    ["weak damage below 1", { "rules.damage": { weak: 0.5, resists: 0.5 } }, "rules.damage.weak", "1 or more"],
+    ["resisted damage above 1", { "rules.damage": { weak: 2, resists: 2 } }, "rules.damage.resists", "from 0 to 1"],
+    ["a damage type that isn't an object", { "damageTypes.fire": 3 }, "damageTypes.fire", "must be an object"],
     ["a missing table", { titles: undefined }, "titles", 'no "titles"'],
   ])("error: %s", (_, changes, where, message) => {
     expectOne(changes, "error", where, message);
@@ -96,11 +112,17 @@ describe("checkGame", () => {
     ["a class with spells but no damage at level 1", { "spells.spark.level": 2 }, "classes.witch"],
     ["a spell above the last level", { "spells.lullaby.level": 9 }, "spells.lullaby.level"],
     ["an enemy that can't pay its spell", { "enemies.rat.spells": ["lullaby"] }, "enemies.rat.mp"],
+    ["a damage spell without a damage type", { "spells.spark.damageType": undefined }, "spells.spark.damageType"],
+    ["stoppedBy on an enemy that doesn't regenerate", { "enemies.rat.stoppedBy": ["fire"] }, "enemies.rat.stoppedBy"],
     ["a skill nobody knows", { "skills.howl": { id: "howl", cost: "bonus", uses: 1, effects: [{ do: "summon", enemies: ["rat"] }] } }, "skills.howl"],
     ["a skill that never stops calling", { "skills.swarm.uses": undefined }, "skills.swarm.uses"],
     ["a skill above the last level", { "skills.brace.level": 9 }, "skills.brace.level"],
   ])("warning: %s", (_, changes, where) => {
     expect(checkGame(game(changes))).toEqual([{ level: "warning", where, message: expect.any(String) }]);
+  });
+
+  it("accepts a game with healing and the damage numbers", () => {
+    expect(found({ "enemyTypes.vermin.healing": -1, "rules.damage": { weak: 1.5, resists: 0 } })).toEqual([]);
   });
 
   it("never throws, and goes on with the rest", () => {

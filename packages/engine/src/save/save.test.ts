@@ -124,7 +124,7 @@ describe("save", () => {
     save.character.inventory = [{ id: "potion", type: "potion", effect: { hp: 30 } }];
     const c = deserialize(JSON.stringify(save))?.character;
     expect(c?.weapon).toEqual({ id: "rusty_spoon", type: "weapon", damage: { count: 0, sides: 0, bonus: 2 } });
-    expect(c?.inventory[0]?.effect.hp).toEqual(POTION_DICE);
+    expect(c?.inventory[0]).toMatchObject({ effect: { hp: POTION_DICE } });
   });
 
   it("known weapons load with their current dice and bonuses", () => {

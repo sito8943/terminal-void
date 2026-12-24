@@ -19,6 +19,8 @@ export const ELEMENT_COLORS: Record<Element, string> = {
   cold: "var(--color-story)",
   force: "var(--color-dice)",
   dark: "var(--color-bad)",
+  lightning: "var(--color-accent)",
+  holy: "var(--color-good)",
 };
 
 /** When the player skips the text many lines end at once: only the last sounds play, one after another. */
@@ -57,6 +59,10 @@ export const STANDARD_SOUNDS: Record<SoundKey, ToneSound> = {
   cold: sound(note(1568, 50, 0.04, "sine"), note(1976, 60, 0.04, "triangle", 60), note(2637, 160, 0.03, "sine", 130, 240)),
   force: sound(note(523, 40, 0.06, "triangle"), note(1047, 90, 0.05, "triangle", 45, 140)),
   dark: sound(note(123, 120, 0.12, "triangle"), note(116, 220, 0.12, "sawtooth", 60, 240)),
+  // A crack: three quick jumps down, then a rumble.
+  lightning: sound(note(1760, 18, 0.07, "square"), note(880, 18, 0.07, "square", 25), note(1320, 18, 0.06, "sawtooth", 50), note(90, 220, 0.12, "sawtooth", 80, 240)),
+  // A bright chime going up.
+  holy: sound(note(784, 70, 0.05, "sine"), note(988, 70, 0.05, "sine", 70), note(1319, 200, 0.05, "triangle", 140, 280), note(1976, 260, 0.025, "sine", 160, 320)),
   step: sound(note(180, 18, 0.09, "triangle", 0, 40), note(150, 18, 0.09, "triangle", 190, 40)),
   alert: sound(note(622, 50, 0.05, "square"), note(932, 130, 0.05, "square", 90, 120)),
   fight: sound(note(147, 80, 0.09, "sawtooth"), note(196, 80, 0.09, "sawtooth", 110), note(294, 200, 0.09, "sawtooth", 220, 160)),

@@ -14,14 +14,15 @@
       "wight": "Wight"
     },
     "spells": {
-      "firebolt": { "name": "Fire Bolt", "description": "attack: {dice} damage. Fire: stops regeneration for a turn" },
+      "firebolt": { "name": "Fire Bolt", "description": "attack: {dice} damage" },
       "magic_missile": { "name": "Magic Missile", "description": "3 darts of {dice} damage; never misses" },
       "shield": { "name": "Shield", "description": "reaction: +5 armor until your next turn, by itself when it stops a hit" },
       "sleep": { "name": "Sleep", "description": "an enemy that fails its save sleeps; damage wakes it up" },
-      "burning_hands": { "name": "Burning Hands", "description": "{dice} damage to the first two enemies, half if they save. Fire: stops regeneration for a turn" },
-      "scorching_ray": { "name": "Scorching Ray", "description": "3 attacks of {dice} damage. Fire: stops regeneration for a turn" },
+      "burning_hands": { "name": "Burning Hands", "description": "{dice} damage to the first two enemies, half if they save" },
+      "scorching_ray": { "name": "Scorching Ray", "description": "3 attacks of {dice} damage" },
       "vampiric_touch": { "name": "Vampiric Touch", "description": "attack: {dice} damage, and you recover half of it" },
-      "fireball": { "name": "Fireball", "description": "{dice} damage to every enemy, half if they save. Fire: stops regeneration for a turn" },
+      "fireball": { "name": "Fireball", "description": "{dice} damage to every enemy, half if they save" },
+      "lightning_bolt": { "name": "Lightning Bolt", "description": "{dice} damage to every enemy, half if they save" },
       "blight": { "name": "Blight", "description": "{dice} damage to one enemy, half if it saves" },
       "cone_of_cold": { "name": "Cone of Cold", "description": "{dice} damage to every enemy, half if they save" }
     },
@@ -44,6 +45,7 @@
     "items": {
       "potion": { "name": "Potion", "description": "Restores 2d4+2 HP." },
       "greater_potion": { "name": "Greater Potion", "description": "Restores 4d4+4 HP." },
+      "holy_water": { "name": "Holy Water", "description": "throw it at one enemy in battle: 2d8 holy damage, twice against the undead" },
       "dagger": { "name": "Dagger" },
       "sword": { "name": "Sword" },
       "bow": { "name": "Bow" },
@@ -65,6 +67,8 @@
     "classes": { "warrior": "Warrior", "hunter": "Hunter", "rogue": "Rogue", "mage": "Mage" },
     "races": { "human": "Human", "dwarf": "Dwarf", "elf": "Elf", "orc": "Orc" },
     "genders": { "female": "Female", "male": "Male" },
+    "damageTypes": { "slashing": "Slashing", "piercing": "Piercing", "bludgeoning": "Bludgeoning", "fire": "Fire", "cold": "Cold", "force": "Force", "dark": "Dark", "poison": "Poison", "lightning": "Lightning", "holy": "Holy" },
+    "enemyTypes": { "humanoid": "Humanoid", "beast": "Beast", "ooze": "Ooze", "undead": "Undead", "giant": "Giant" },
     "areas": { "boot_sector": "Boot Sector", "deep_net": "Deep Net", "kernel_abyss": "Kernel Abyss" },
     "scenarios": {
       "cold_start": "Cold Start",

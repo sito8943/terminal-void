@@ -39,7 +39,7 @@ missing, so you can follow its list.
 |---|---|---|
 | 1 | Rooms: areas, scenarios, exits, the start room | `data/areas.json`, `scenarios.json`, `rooms.json`, `game.json`; their names in `texts/` |
 | 2 | Enemies: numbers, what they leave, groups per area, the boss | `data/enemies.json`, `areas.json`, `game.json` (`titles`) |
-| 3 | Classes and their weapons, the shop, and [races](README.md#races) and [genders](README.md#genders) if you want them | `data/classes.json`, `items.json`, `races.json`, `genders.json`, `game.json` |
+| 3 | Classes and their weapons, the shop, and [races](README.md#races), [genders](README.md#genders) and [damage types](README.md#damage-types) if you want them | `data/classes.json`, `items.json`, `races.json`, `genders.json`, `damageTypes.json`, `enemyTypes.json`, `game.json` |
 | 4 | Skills, spells, potions, checks, room features | `data/skills.json`, `spells.json`, `items.json`, `checks.json`, `features.json` ([the building blocks](README.md)) |
 | 5 | Story, words and credits | `texts/` (`story`, `words`), `look.json` (`credits`) |
 | 6 | Pictures, colors, sounds, icon | `pictures/`, `look.json`, `public/` |

@@ -40,6 +40,10 @@ export function resolveName(t: Locale, name: Name): string {
       return lookup(t.content.scenarios, name.id);
     case "feature":
       return featureTexts(t.content.features, name)?.name ?? name.id;
+    case "damageType":
+      return lookup(t.content.damageTypes ?? {}, name.id);
+    case "enemyType":
+      return lookup(t.content.enemyTypes ?? {}, name.id);
   }
 }
 

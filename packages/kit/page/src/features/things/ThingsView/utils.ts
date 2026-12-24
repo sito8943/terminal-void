@@ -1,5 +1,5 @@
 import { WORDS } from "@/lang";
-import { blockersOf, enemyGroupsOf, roomsIn, scenariosIn, calledBy, dropsOf, enemiesWith, hasSpells, inGame, savesOf, spellsOf, itemsOf, ITEM_TYPES, idsOf, problemsAt, tableOf, thingAt, type Problem, type Project, type SkillData, type ThingTable } from "@/shared/lib";
+import { blockersOf, enemyGroupsOf, roomsIn, scenariosIn, calledBy, dropsOf, enemiesOfType, enemiesWith, hasSpells, inGame, savesOf, spellsOf, usersOfDamage, itemsOf, ITEM_TYPES, idsOf, problemsAt, tableOf, thingAt, type Problem, type Project, type SkillData, type ThingTable } from "@/shared/lib";
 import type { Portrait, ThingShape } from "./types";
 
 type NameOf = (id: string, table?: string) => string;
@@ -17,6 +17,8 @@ export function problemsOfThing({ problems }: Project, table: ThingTable, id: st
     items: [`pictures.items.${id}`, `shopItems.${id}`, `sellValues.${id}`],
     classes: [`pictures.classes.${id}`, `starterWeapons.${id}`],
     races: [`pictures.races.${id}`],
+    damageTypes: [],
+    enemyTypes: [],
   };
   return [`${table}.${id}`, ...places[table]].flatMap((where) => problemsAt(problems, where));
 }
@@ -42,10 +44,10 @@ export function factsOf({ editing: { data } }: Project, table: ThingTable, id: s
     },
     scenarios: () => [words.rooms(names(roomsIn(data, id), "rooms"))],
     enemies: () => {
-      const { hp, ac, attack } = thingAt(data, "enemies", id);
+      const { hp, ac, attack, type } = thingAt(data, "enemies", id);
       const spells = spellsOf(data, id).length;
       const drops = [...new Set(dropsOf(data, id).map(({ item }) => nameOf(item, "items")))].join(", ");
-      return [words.enemy(hp, ac), attack?.damage && words.damage(attack.damage, attack.count ?? 1), drops && words.drops(drops), spells > 0 && words.spells(spells)];
+      return [type && nameOf(type, "enemyTypes"), words.enemy(hp, ac), attack?.damage && words.damage(attack.damage, attack.count ?? 1), drops && words.drops(drops), spells > 0 && words.spells(spells)];
     },
     skills: () => {
       const { cost, class: user, level } = thingAt(data, "skills", id);
@@ -53,12 +55,12 @@ export function factsOf({ editing: { data } }: Project, table: ThingTable, id: s
       return [cost && WORDS.things.skill.costs[cost], user ? words.learnedBy(nameOf(user, "classes"), level) : words.enemiesWith(enemiesWith(data, id).length), called && words.calls(called)];
     },
     spells: () => {
-      const { class: user, level, cost } = thingAt(data, "spells", id);
-      return [user && words.learnedBy(nameOf(user, "classes"), level), typeof cost === "number" && words.mp(cost)];
+      const { class: user, level, cost, damageType } = thingAt(data, "spells", id);
+      return [user && words.learnedBy(nameOf(user, "classes"), level), typeof cost === "number" && words.mp(cost), damageType && nameOf(damageType, "damageTypes")];
     },
     items: () => {
-      const { damage, bonus, class: user, effect: { hp, mp } = {} } = thingAt(data, "items", id);
-      return [damage && words.damage(damage + plus(bonus), 1), user && nameOf(user, "classes"), hp && words.heals(hp, "HP"), mp && words.heals(mp, "MP"), priced(inGame(data, "shopItems", id))];
+      const { damage, bonus, damageType, class: user, effect: { hp, mp } = {} } = thingAt(data, "items", id);
+      return [damage && words.damage(damage + plus(bonus), 1), damageType && nameOf(damageType, "damageTypes"), user && nameOf(user, "classes"), hp && words.heals(hp, "HP"), mp && words.heals(mp, "MP"), priced(inGame(data, "shopItems", id))];
     },
     classes: () => {
       const { hitDie } = thingAt(data, "classes", id);
@@ -70,6 +72,11 @@ export function factsOf({ editing: { data } }: Project, table: ThingTable, id: s
       const race = thingAt(data, "races", id);
       return RACE_STATS.map((stat) => typeof race[stat] === "number" && race[stat] !== 0 && words[stat](race[stat]));
     },
+    damageTypes: () => {
+      const users = usersOfDamage(data, id);
+      return [words.usedBy(Object.values(users).reduce((all, ids) => all + ids.length, 0))];
+    },
+    enemyTypes: () => [words.enemiesOfType(enemiesOfType(data, id).length), thingAt(data, "enemyTypes", id).sleepless === true && words.sleepless],
   };
   return facts[table]().filter(isText);
 }

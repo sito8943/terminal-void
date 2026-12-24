@@ -20,6 +20,8 @@ export type Action =
   | { type: "skill"; skill: string; target?: number }
   /** The first potion with this `id` (default: the first one). */
   | { type: "usePotion"; id?: string }
+  /** Throws the first throwable with this id at the enemy at `target` (the first one standing, if missing). */
+  | { type: "throwItem"; id: string; target?: number }
   | { type: "endTurn" }
   /** Turns the hero's automatic reactions on or off. */
   | { type: "toggleReactions" }

@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { changedData } from "./data";
 import { withEdit } from "./project";
-import { addThing, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setCalled, setEffect, setSaves, setSpells, castersOf, shareOf, takenIds } from "./things";
+import { addThing, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setCalled, setEffect, setSaves, setSpells, castersOf, defensesOf, enemiesOfType, setDefenses, usersOfDamage, shareOf, takenIds } from "./things";
 import type { Edit, GameTables, Project, TextRow } from "./types";
 
 const data: GameTables = {
@@ -55,8 +55,9 @@ it("adds one like another, without what makes that one special", () => {
 it("adds what a new one needs to work", () => {
   const scout = after(addThing(data, texts, { table: "classes", id: "scout", names: {}, like: "guard" })).game;
   expect(scout.starterWeapons.scout).toBe("club");
-  const fresh = (type?: "potion") => after(addThing({ items: {} }, texts, { table: "items", id: "new", names: {}, like: undefined, type })).items;
-  expect([fresh().new.type, fresh("potion").new.type]).toEqual(["weapon", "potion"]);
+  const fresh = (type?: "potion" | "throwable") => after(addThing({ items: {} }, texts, { table: "items", id: "new", names: {}, like: undefined, type })).items;
+  expect([fresh().new.type, fresh("potion").new.type, fresh("throwable").new.type]).toEqual(["weapon", "potion", "throwable"]);
+  expect(fresh("throwable").new.damage).toBe("2d6");
   const words = addThing(data, texts, { table: "items", id: "ale", names: { en: "Ale", es: "" }, like: "tonic" }).filter(({ file }) => file.startsWith("texts"));
   expect(words.map(({ value }) => value)).toEqual([{ name: "Ale", description: "Restores 2d4+2 HP, not 12d4+2." }]);
   expect(takenIds(data, "enemies")).toContain("lich");
@@ -177,4 +178,41 @@ it("saves: written in order, and gone when none", () => {
   const saved = { ...data, classes: { guard: { saves: ["con"] } } };
   expect(setSaves(saved, "guard", []).reduce(changedData, saved)).toMatchObject({ classes: { guard: {} } });
   expect((setSaves(saved, "guard", []).reduce(changedData, saved) as Deep).classes.guard.saves).toBeUndefined();
+});
+
+it("damage types: deleting one takes it off everything that uses it", () => {
+  const typed: GameTables = {
+    damageTypes: { fire: {}, cold: {} },
+    enemyTypes: { undead: { weak: ["fire"], immune: ["cold", "fire"] } },
+    enemies: { ghoul: { type: "undead", attack: { damageType: "cold" }, resists: ["fire"], stoppedBy: ["fire", "cold"] }, rat: { type: "beast" } },
+    items: { torch: { type: "weapon", damageType: "fire" }, club: { type: "weapon" } },
+    spells: { spark: { damageType: "fire" } },
+  };
+  const edited = (edits: readonly Edit[]) => edits.reduce(changedData, typed) as Deep;
+  expect(usersOfDamage(typed, "fire")).toEqual({ weapons: ["torch"], spells: ["spark"], enemies: ["ghoul"], enemyTypes: ["undead"] });
+  const gone = edited(removeThing(typed, [], langs, "damageTypes", "fire"));
+  expect(gone.damageTypes).toEqual({ cold: {} });
+  expect(gone.items.torch).toEqual({ type: "weapon" });
+  expect(gone.spells.spark).toEqual({});
+  expect(gone.enemyTypes.undead).toEqual({ immune: ["cold"] });
+  expect(gone.enemies.ghoul).toEqual({ type: "undead", attack: { damageType: "cold" }, stoppedBy: ["cold"] });
+  expect(removeThing(typed, [], langs, "damageTypes", "fire").every(({ was }) => was !== undefined)).toBe(true);
+  expect(edited(removeThing(typed, [], langs, "damageTypes", "cold")).enemies.ghoul.attack).toEqual({});
+  expect(blockersOf(typed, "damageTypes", "fire")).toEqual([]);
+});
+
+it("enemy types: deleting one clears the type of its enemies; lists change on their own", () => {
+  const typed: GameTables = { enemyTypes: { undead: {}, beast: {} }, enemies: { ghoul: { type: "undead", weak: ["fire"] }, rat: { type: "beast" } } };
+  const edited = (edits: readonly Edit[]) => edits.reduce(changedData, typed) as Deep;
+  expect(enemiesOfType(typed, "undead")).toEqual(["ghoul"]);
+  expect(edited(removeThing(typed, [], langs, "enemyTypes", "undead")).enemies.ghoul).toEqual({ weak: ["fire"] });
+  expect(defensesOf(typed, "enemies", "ghoul", "weak")).toEqual(["fire"]);
+  expect(edited(setDefenses(typed, "enemies", "ghoul", "weak", [])).enemies.ghoul.weak).toBeUndefined();
+  expect(edited(setDefenses(typed, "enemyTypes", "beast", "immune", ["fire"])).enemyTypes.beast.immune).toEqual(["fire"]);
+});
+
+it("the first row of a table the game doesn't have creates it, with its name", () => {
+  const edits = addThing({}, texts, { table: "enemyTypes", id: "undead", names: { en: "Undead" }, like: undefined });
+  expect((edits.reduce(changedData, {} as GameTables) as Deep).enemyTypes).toEqual({ undead: {} });
+  expect(edits.map(({ file }) => file)).toEqual(["data/enemyTypes.json", "texts/en.json"]);
 });

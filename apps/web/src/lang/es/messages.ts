@@ -86,6 +86,7 @@ export const messages: GenericMessageTexts = {
     `${lead(show.healing && rolled(mpDice, mpRoll))}${hero} usa ${item} y recupera ${mp} PM.`,
   "battle.potion.both": (p, show) =>
     `${lead(show.healing && rolled(p.dice, p.diceRoll), show.healing && rolled(p.mpDice, p.mpRoll))}${p.hero} usa ${p.item} y recupera ${p.hp} PV y ${p.mp} PM.`,
+  "battle.throw": (p, show) => `${lead(show.damage && rolled(p.dice, p.diceRoll))}${p.hero} lanza ${p.item} contra ${p.target}: ${p.damage} de daño.`,
   "battle.noPotions": () => "¡No te quedan pociones!",
   "battle.spell.hit": (p, show) => `${lead(show.damage && rolled(p.dice, p.diceRoll))}${p.attacker} lanza ${p.spell} contra ${p.target}: ${p.damage} de daño.`,
   "battle.spell.strike": (p, show) => `${lead(show.attack && dice.attack(p), show.damage && rolled(p.dice, p.diceRoll))}${p.attacker} acierta a ${p.target} con ${p.spell}: ${p.damage} de daño.`,
@@ -100,7 +101,11 @@ export const messages: GenericMessageTexts = {
   "battle.asleep": ({ enemy }) => `${enemy} duerme profundamente.`,
   "battle.wakes": ({ enemy }) => `¡${enemy} se despierta!`,
   "battle.regenerates": ({ enemy, hp }) => `${enemy} regenera ${hp} PV.`,
-  "battle.burned": ({ enemy }) => `El fuego impide que ${enemy} se regenere.`,
+  "battle.burned": ({ enemy }) => `Las heridas de ${enemy} no se cierran este turno.`,
+  "battle.weak": ({ enemy, damageType, damage }) => `¡${enemy} es débil al daño de tipo ${damageType.toLowerCase()}: ${damage} de daño!`,
+  "battle.resists": ({ enemy, damageType, damage }) => `${enemy} resiste el daño de tipo ${damageType.toLowerCase()}: solo ${damage} de daño.`,
+  "battle.immune": ({ enemy, damageType }) => `${enemy} es inmune al daño de tipo ${damageType.toLowerCase()}.`,
+  "battle.absorbs": ({ enemy, damageType, damage }) => `¡${enemy} absorbe el daño de tipo ${damageType.toLowerCase()} y recupera ${damage} PV!`,
   "battle.spell.learned": ({ spell }) => `Aprendes un hechizo nuevo: ¡${spell}!`,
   "battle.skill.heal": ({ hero, skill, hp, dice: d, diceRoll }, show) =>
     `${lead(show.healing && rolled(d, diceRoll))}${hero} usa ${skill} y recupera ${hp} PV.`,
@@ -147,6 +152,7 @@ export const messages: GenericMessageTexts = {
   "rest.manaFull": ({ mp }) => `Tu magia se restaura por completo (+${mp} PM).`,
   "rest.notNeeded": () => "No te hace falta descansar. Ya tienes los PV al máximo.",
 
+  "inventory.onlyInBattle": () => "Eso se lanza en combate; aquí no se usa.",
   "inventory.hpFull": () => "Ya tienes los PV al máximo.",
   "inventory.mpFull": () => "Ya tienes los PM al máximo.",
   "inventory.hpMpFull": () => "Ya tienes los PV y los PM al máximo.",

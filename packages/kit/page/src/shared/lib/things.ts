@@ -1,10 +1,12 @@
 import { enemyGroupsOf, roomsIn, scenariosIn, setGroups } from "./areas";
 import { changesSomething, dataEdit, GAME, idsOf, listOf, tableOf, textsOf, valueAt } from "./data";
 import { textsFile, withoutWords } from "./texts";
-import type { AreaData, ClassData, DropData, Edit, EnemyData, GameTables, GroupData, ItemData, ItemType, RaceData, ScenarioData, SkillCost, SkillData, SpellData, TextRow, ThingTable } from "./types";
+import type { AreaData, ClassData, DamageTypeData, Defense, DefensesData, DropData, Edit, EnemyData, EnemyTypeData, GameTables, GroupData, ItemData, ItemType, RaceData, ScenarioData, SkillCost, SkillData, SpellData, TextRow, ThingTable } from "./types";
 
 /** What the studio has a form for, besides rooms. */
-export const THING_TABLES: readonly ThingTable[] = ["areas", "scenarios", "enemies", "skills", "spells", "items", "classes", "races"];
+export const THING_TABLES: readonly ThingTable[] = ["areas", "scenarios", "enemies", "skills", "spells", "items", "classes", "races", "damageTypes", "enemyTypes"];
+/** Games may not have these files: a missing one is an empty table, and the first row creates it. */
+export const OPTIONAL_TABLES: readonly ThingTable[] = ["damageTypes", "enemyTypes"];
 
 interface Rows {
   areas: AreaData;
@@ -15,6 +17,8 @@ interface Rows {
   items: ItemData;
   classes: ClassData;
   races: RaceData;
+  damageTypes: DamageTypeData;
+  enemyTypes: EnemyTypeData;
 }
 /** As its file has it. Anything may be missing. */
 export const thingAt = <T extends ThingTable>(data: GameTables, table: T, id: string): Rows[T] => tableOf(tableOf(data[table])[id]);
@@ -64,6 +68,57 @@ export const setSaves = (data: GameTables, cls: string, saves: readonly string[]
 };
 export const setSkills = (data: GameTables, enemy: string, skills: readonly string[]): Edit[] => [dataEdit(data, "enemies", [enemy, "skills"], skills.length > 0 ? skills : null)];
 
+// Damage types and enemy types
+
+export const DEFENSES: readonly Defense[] = ["weak", "resists", "immune", "absorbs"];
+/** The tables whose rows have the four lists. */
+type Defended = "enemies" | "enemyTypes";
+const listAt = (row: DefensesData, key: Defense | "stoppedBy"): readonly string[] => textsOf((row as Record<string, unknown>)[key]);
+
+export const defensesOf = (data: GameTables, table: Defended, id: string, kind: Defense): readonly string[] => listAt(thingAt(data, table, id), kind);
+/** None: gone from the file. */
+export const setDefenses = (data: GameTables, table: Defended, id: string, kind: Defense, types: readonly string[]): Edit[] => [dataEdit(data, table, [id, kind], types.length > 0 ? types : null)];
+export const stoppedByOf = (data: GameTables, enemy: string): readonly string[] => listAt(thingAt(data, "enemies", enemy), "stoppedBy");
+export const setStoppedBy = (data: GameTables, enemy: string, types: readonly string[]): Edit[] => [dataEdit(data, "enemies", [enemy, "stoppedBy"], types.length > 0 ? types : null)];
+
+/** The enemies of this type. */
+export const enemiesOfType = (data: GameTables, type: string): string[] => rowsWith(data.enemies, (enemy) => enemy.type === type);
+
+/** What uses a damage type: weapons, spells, enemies (their attack, their lists) and enemy types (their lists). */
+export interface DamageUsers {
+  weapons: string[];
+  spells: string[];
+  enemies: string[];
+  enemyTypes: string[];
+}
+const KEYS: readonly (Defense | "stoppedBy")[] = [...DEFENSES, "stoppedBy"];
+export function usersOfDamage(data: GameTables, type: string): DamageUsers {
+  const lists = (row: DefensesData) => KEYS.some((key) => listAt(row, key).includes(type));
+  return {
+    weapons: rowsWith(data.items, (item) => item.damageType === type),
+    spells: rowsWith(data.spells, (spell) => spell.damageType === type),
+    enemies: rowsWith(data.enemies, (enemy) => tableOf(enemy.attack).damageType === type || lists(enemy)),
+    enemyTypes: rowsWith(data.enemyTypes, lists),
+  };
+}
+
+/** Takes it out of everything that uses it: the rest of each list stays. */
+export function withoutDamageType(data: GameTables, type: string): Edit[] {
+  const users = usersOfDamage(data, type);
+  const lists = (table: Defended, ids: readonly string[]) =>
+    ids.flatMap((id) => KEYS.filter((key) => listAt(thingAt(data, table, id), key).includes(type)).map((key) => {
+      const left = listAt(thingAt(data, table, id), key).filter((one) => one !== type);
+      return dataEdit(data, table, [id, key], left.length > 0 ? left : null);
+    }));
+  return [
+    ...users.weapons.map((item) => dataEdit(data, "items", [item, "damageType"], null)),
+    ...users.spells.map((spell) => dataEdit(data, "spells", [spell, "damageType"], null)),
+    ...users.enemies.filter((enemy) => tableOf(thingAt(data, "enemies", enemy).attack).damageType === type).map((enemy) => dataEdit(data, "enemies", [enemy, "attack", "damageType"], null)),
+    ...lists("enemies", users.enemies),
+    ...lists("enemyTypes", users.enemyTypes),
+  ];
+}
+
 // Where they appear
 
 /** By itself: a group of one. */
@@ -82,7 +137,7 @@ export const leaveArea = (data: GameTables, enemy: string, area: string): Edit[]
 export const percentOf = (share: number): number => Number((share * 100).toFixed(4));
 export const shareOf = (percent: number): number => Number((percent / 100).toFixed(6));
 
-export const ITEM_TYPES: readonly ItemType[] = ["weapon", "potion"];
+export const ITEM_TYPES: readonly ItemType[] = ["weapon", "potion", "throwable"];
 export const itemsOf = (data: GameTables, type: ItemType): string[] => idsOf(data.items).filter((id) => thingAt(data, "items", id).type === type);
 
 export const dropsOf = (data: GameTables, enemy: string): readonly DropData[] => listOf(thingAt(data, "enemies", enemy).drops).map((drop) => tableOf(drop) as unknown as DropData);
@@ -115,8 +170,11 @@ const PLAIN = {
   spells: { level: 1, target: "enemy", cost: 2, roll: "attack", power: "1d8" },
   weapon: { type: "weapon", damage: "1d6" },
   potion: { type: "potion", effect: { hp: "2d4+2" } },
+  throwable: { type: "throwable", damage: "2d6" },
   classes: { hitDie: 8, initiative: 1, armor: [[1, 14]] },
   races: {},
+  damageTypes: {},
+  enemyTypes: {},
 } satisfies Record<Exclude<ThingTable, "items"> | ItemType, object>;
 
 export interface NewThing {
@@ -177,6 +235,8 @@ export function blockersOf(data: GameTables, table: ThingTable, id: string): Blo
     enemies: () => [],
     skills: () => [],
     spells: () => [],
+    damageTypes: () => [],
+    enemyTypes: () => [],
     items: () => [
       { why: "starts", ids: keysWith(data, "starterWeapons", id) },
       { why: "carried", ids: inGame(data, "potionItem") === id ? [id] : [] },
@@ -214,6 +274,8 @@ export function removeThing(data: GameTables, texts: readonly TextRow[], langs: 
     items: () => [...about("shopItems", [id]), ...about("sellValues", [id]), ...droppersOf(data, id).flatMap((enemy) => setDrops(data, enemy, dropsOf(data, enemy).filter((drop) => drop.item !== id)))],
     spells: () => castersOf(data, id).flatMap((enemy) => setSpells(data, enemy, spellsOf(data, enemy).filter((spell) => spell !== id))),
     races: () => [],
+    damageTypes: () => withoutDamageType(data, id),
+    enemyTypes: () => enemiesOfType(data, id).map((enemy) => dataEdit(data, "enemies", [enemy, "type"], null)),
     classes: () => [
       ...about("starterWeapons", [id]),
       // Its weapons are then for everyone.

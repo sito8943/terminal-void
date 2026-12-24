@@ -11,7 +11,7 @@ const whole = (v: unknown, from: number): boolean => Number.isInteger(v) && (v a
 
 /** Every place that rolls dice. */
 const diceOf = (game: Obj): { where: string; dice: unknown }[] => [
-  ...rowsOf(game.items).filter(([, i]) => i.type === "weapon").map(([k, w]) => ({ where: `items.${k}.damage`, dice: w.damage })),
+  ...rowsOf(game.items).filter(([, i]) => i.type === "weapon" || i.type === "throwable").map(([k, w]) => ({ where: `items.${k}.damage`, dice: w.damage })),
   ...rowsOf(game.items).flatMap(([k, i]) => Object.entries(obj(i.effect)).map(([what, dice]) => ({ where: `items.${k}.effect.${what}`, dice }))),
   ...rowsOf(game.enemies).map(([k, e]) => ({ where: `enemies.${k}.attack.damage`, dice: obj(e.attack).damage })),
   ...rowsOf(game.spells).flatMap(([k, s]) => (s.power === undefined ? [] : [{ where: `spells.${k}.power`, dice: s.power }])),

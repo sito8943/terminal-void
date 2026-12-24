@@ -1,13 +1,17 @@
 import { entryOf, type Message, type Name, type Ref } from "@terminal-void/engine";
 import type { HistoryEntry } from "@/shared/lib/session";
-import { LOOK } from "@/shared/lib/game";
+import { GAME, LOOK } from "@/shared/lib/game";
 import { ARRIVAL_KEYS, MAX_SOUNDS, MINOR_SOUNDS } from "./constants";
 import type { Element, GameEffect, SoundKey } from "./types";
 
 const isEnemy = (name: Name): name is Ref => typeof name !== "string" && name.ref === "enemy";
 
-const elementOf = (spell: Name): Element | undefined =>
-  typeof spell === "string" ? undefined : entryOf<Element>(LOOK.spellElements, spell.id);
+/** A spell's element comes from its damage type; with none, or none in the look, there is none (the caller falls back to "force"). */
+const elementOf = (spell: Name): Element | undefined => {
+  if (typeof spell === "string") return undefined;
+  const type = entryOf(GAME.spells, spell.id)?.damageType;
+  return type === undefined ? undefined : entryOf<Element>(LOOK.damageElements, type);
+};
 
 /** An attack that lands: on an enemy it flashes, on the hero the screen shakes. */
 const strike = (target: Name, damage: number, sound: SoundKey, critical = false, element?: Element): GameEffect =>
@@ -21,6 +25,7 @@ const glow = (sound: SoundKey, color: "good" | "warn" | "story"): GameEffect => 
 export function effectOf(message: Message, cast: Element = "force"): GameEffect | null {
   switch (message.key) {
     case "battle.hit":
+    case "battle.throw":
       return strike(message.params.target, message.params.damage, "hit");
     case "battle.crit":
       return strike(message.params.target, message.params.damage, "crit", true);
@@ -120,6 +125,7 @@ export function readEffects(entries: readonly HistoryEntry[], cast?: Element): {
 export function damageOf(message: Message): { target: Ref; damage: number } | null {
   switch (message.key) {
     case "battle.hit":
+    case "battle.throw":
     case "battle.crit":
     case "battle.spell.hit":
     case "battle.spell.strike":

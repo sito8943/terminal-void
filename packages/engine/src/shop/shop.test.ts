@@ -8,11 +8,11 @@ const bag = (gold = 0) => withHero({ gold, spareWeapons: [createWeapon("sword"),
 
 describe("shop", () => {
   it("only offers pricier weapons than the best one owned, for the hero's class", () => {
-    expect(keys(createCharacter("Sito", "hunter"))).toEqual(["potion", "greater_potion", "longbow", "crossbow"]);
-    expect(keys(createCharacter("Sito", "rogue"))).toEqual(["potion", "greater_potion", "twin_daggers", "shadow_blade"]);
-    expect(keys(createCharacter("Sito", "warrior"))).toEqual(["potion", "greater_potion", "axe", "war_hammer"]);
+    expect(keys(createCharacter("Sito", "hunter"))).toEqual(["potion", "greater_potion", "holy_water", "longbow", "crossbow"]);
+    expect(keys(createCharacter("Sito", "rogue"))).toEqual(["potion", "greater_potion", "holy_water", "twin_daggers", "shadow_blade"]);
+    expect(keys(createCharacter("Sito", "warrior"))).toEqual(["potion", "greater_potion", "holy_water", "axe", "war_hammer"]);
     // The best one counts even if it is in the bag.
-    expect(keys({ ...createCharacter("Sito", "warrior"), spareWeapons: [createWeapon("axe")] })).toEqual(["potion", "greater_potion", "war_hammer"]);
+    expect(keys({ ...createCharacter("Sito", "warrior"), spareWeapons: [createWeapon("axe")] })).toEqual(["potion", "greater_potion", "holy_water", "war_hammer"]);
   });
 
   it("buying a weapon pays and puts it in the bag, without equipping it", () => {

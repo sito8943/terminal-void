@@ -19,7 +19,7 @@ export function validateName(name: string): Message | null {
 
 export function createItem(game: GameData, key: string): Item {
   const item = lookup(game, "items", key);
-  if (item.type === "weapon") return { ...item, damage: { ...item.damage } };
+  if (item.type === "weapon" || item.type === "throwable") return { ...item, damage: { ...item.damage } };
   const { hp, mp } = item.effect;
   return { ...item, effect: { ...(hp && { hp: { ...hp } }), ...(mp && { mp: { ...mp } }) } };
 }

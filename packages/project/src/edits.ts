@@ -3,6 +3,8 @@ import { STUDIO_FILE } from "./files";
 import { isRecord, sameValue, setIn, valueAt } from "./json";
 import type { Edit, GameFolder, Path } from "./types";
 
+/** Tables a game may not have: its first row creates the file. */
+const OPTIONAL_FILES = ["data/damageTypes.json", "data/enemyTypes.json"];
 const TEXTS_FILE = /^texts\/[a-z]{2,3}(-[A-Za-z]+)?\.json$/;
 
 /** A text, a list of lines, or a table of them. */
@@ -14,7 +16,7 @@ const GAME_PARTS = ["startRoom", "potionItem", "starterPotions", "starterWeapons
 /** By file, the places the studio can change. */
 const ALLOWED: Record<string, (path: Path) => boolean> = {
   "look.json": ([part = ""]) => ["options", "campOnly", "autoSave"].includes(part),
-  ...Object.fromEntries(["rooms", "areas", "scenarios", "enemies", "skills", "spells", "items", "classes", "races"].map((table) => [`data/${table}.json`, () => true])),
+  ...Object.fromEntries(["rooms", "areas", "scenarios", "enemies", "skills", "spells", "items", "classes", "races", "damageTypes", "enemyTypes"].map((table) => [`data/${table}.json`, () => true])),
   "data/game.json": ([part = ""]) => GAME_PARTS.includes(part),
   [STUDIO_FILE]: ([part]) => part === "map",
 };
@@ -43,7 +45,7 @@ function isAllowed(edit: unknown): edit is Edit {
 async function sourceOf(folder: GameFolder, file: string) {
   const source = await folder.read(file);
   if (source !== undefined) return source;
-  if (file === STUDIO_FILE) return "{}\n";
+  if (file === STUDIO_FILE || OPTIONAL_FILES.includes(file)) return "{}\n";
   throw new EditError(404, `There is no ${file}`);
 }
 

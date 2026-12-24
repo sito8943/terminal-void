@@ -9,6 +9,8 @@ const play = (...sounds: SoundKey[]) => soundsToPlay(sounds.map((sound) => ({ so
 const goblin: Ref = { ref: "enemy", id: "goblin", number: 2 };
 const line = <K extends MessageKey>(key: K, params: Partial<MessageParams[K]>) => ({ key, params, tone: "info" }) as unknown as Message;
 
+const spell = (id: string) => line("battle.spell.hit", { spell: { ref: "spell", id }, target: goblin, damage: 5 });
+
 describe("effectOf", () => {
   it("a blow on an enemy hits its picture; one on the hero shakes the screen", () => {
     expect(effectOf(line("battle.hit", { target: goblin, damage: 6 }))).toEqual({
@@ -29,6 +31,12 @@ describe("effectOf", () => {
     }
     expect(effectOf(line("battle.potion", {}))?.sound).toBe("heal");
     expect(effectOf(line("battle.potion.both", {}))?.sound).toBe("heal");
+  });
+
+  it("a spell takes its sound and color from its damage type", () => {
+    expect(effectOf(spell("lightning_bolt"))?.sound).toBe("lightning");
+    expect(effectOf(spell("firebolt"))?.sound).toBe("fire");
+    expect(effectOf(spell("magic_missile"))?.sound).toBe("force");
   });
 
   it("nothing for plain text", () => {

@@ -2,7 +2,7 @@
 
 Date: 2026-12-24
 
-Status: **proposal**, waiting for the user's choices (see "Decisions").
+Status: steps 1–6 done (2026-12-24); step 7 (heroes) later.
 
 Summary: every hit gets a damage type (fire, holy, slashing…). Enemies get a type (undead, beast…), and a type says what its
 enemies are weak to, resist, ignore or even heal from, plus traits they share (undead never sleep). Nothing is hardcoded in the
@@ -98,6 +98,10 @@ A game without damage types works as today: nothing is weak or resists anything.
 7. *(later)* **Heroes**: races get the same lists (an undead race), enemy attacks on the hero follow them.
 
 ## Decisions
+
+Taken on 2026-12-24 (the user: "if your proposals are like D&D, let's go"): the 10 types of the table; ×2 and ×½; Lightning Bolt
+(no Shocking Grasp); Holy Water, a throwable item in the shop, for every class; enemy attacks typed now, with no effect until heroes
+have defenses (step 7). Open: the slime resists slashing and piercing, which makes the first fight harder for three classes.
 
 1. **The 10 types**: the table above (D&D's, with "dark" for necrotic and "holy" for radiant, and no acid, psychic or thunder)?
 2. **×2 and ×½** like D&D, or softer (×1.5 and ×0.75)? Either way it's in `rules.json`.

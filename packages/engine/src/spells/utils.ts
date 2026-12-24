@@ -1,3 +1,4 @@
+import { isSleepless } from "../damage";
 import { lookup, type GameData } from "../game-data";
 import { line, msg, nameOf } from "../messages";
 import type { BattlePhase, Character, Dice, Enemy, Message, Status } from "../types";
@@ -21,7 +22,7 @@ export function spellDice(game: GameData, c: Character, key: string): Dice | nul
 }
 
 /** Enemies a status never works on. */
-export const isImmune = (enemy: Enemy, status: Status): boolean => status === "asleep" && !!enemy.sleepless;
+const isImmune = (game: GameData, enemy: Enemy, status: Status): boolean => status === "asleep" && isSleepless(game, enemy);
 
 /** Why the hero can't cast this now, or null if they can. `target` only matters for spells aimed at one enemy. */
 export function spellError(game: GameData, c: Character, battle: BattlePhase, key: string, target: number): Message | null {
@@ -32,7 +33,7 @@ export function spellError(game: GameData, c: Character, battle: BattlePhase, ke
   if (c.mp < cost) return msg("error.notEnoughMana", { cost }, "error");
   const enemy = battle.enemies[target];
   if (aim === "enemy" && !((enemy?.hp ?? 0) > 0)) return line("error.noTarget", "error");
-  if (status && aim === "enemy" && enemy && isImmune(enemy, status)) return msg("error.unshakable", { enemy: nameOf(enemy) }, "warn");
+  if (status && aim === "enemy" && enemy && isImmune(game, enemy, status)) return msg("error.unshakable", { enemy: nameOf(enemy) }, "warn");
   if (status === "asleep" && aim === "enemy" && battle.effects.asleep[target]) return line("error.alreadyAsleep", "warn");
   return null;
 }

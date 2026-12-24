@@ -9,6 +9,7 @@
   "shopItems": {
     "potion": 15,
     "greater_potion": 40,
+    "holy_water": 25,
     "sword": 40,
     "axe": 80,
     "war_hammer": 150,

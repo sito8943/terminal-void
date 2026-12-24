@@ -5,7 +5,7 @@ import { attacksPerAction, dataOf, skillError, skillsOf, skillUsesLeft, spellErr
 import { LOOK } from "@/shared/lib/game";
 import { BATTLE_ROOT } from "@/shared/views/constants";
 import type { BattleMenu, Option, ScreenView } from "@/shared/views/types";
-import { countNames, foeLine, heroLine, inOrder, potionIds, spellDetail, tag, toFoe } from "@/shared/views/utils";
+import { countNames, foeLine, heroLine, inOrder, potionIds, spellDetail, tag, throwableIds, toFoe } from "@/shared/views/utils";
 import { actOption, openMenu, typedOption } from "./utils";
 
 /**
@@ -74,6 +74,18 @@ export function battleView(
       };
     });
 
+  const throwables = throwableIds(c, battle).map((id) => {
+    const name = resolveName(t, { ref: "item", id });
+    const label = lines.throwItem(name);
+    const option = single ? actOption(label, { type: "throwItem", id }) : openMenu(label, { kind: "throw", item: id });
+    return {
+      id,
+      name,
+      option: { ...option, icon: "potion" as const, detail: entryOf(t.content.items, id)?.description },
+      targets: single ? [] : aim((e) => lines.useOn(label, e), (target) => ({ type: "throwItem", id, target })),
+    };
+  });
+
   const names = (targets: number[]) => countNames(targets.map((i) => foes[i]?.name ?? ""));
 
   /** Next hit of a spell with several: every enemy, or all the hits left at the last one picked. Nothing is spent until the final pick. */
@@ -104,11 +116,11 @@ export function battleView(
     attack: attacks > 0 ? [{ ...attack, icon: "attack" }] : [],
     skills: skills.length > 0 ? [{ ...openMenu(options.skills, { kind: "skills" }), icon: "skills" }] : [],
     spells: spells.length > 0 ? [{ ...openMenu(options.spells, { kind: "spells" }), icon: "spells" }] : [],
-    potions: potionIds(c, battle).map((id) => ({
+    potions: potionIds(c, battle).map((id): Option => ({
       ...actOption(lines.usePotion(resolveName(t, { ref: "item", id })), { type: "usePotion", id }),
       icon: "potion",
       detail: entryOf(t.content.items, id)?.description,
-    })),
+    })).concat(throwables.map((th) => th.option)),
     flee: budget.actions > 0 ? [{ ...actOption(options.flee, { type: "flee" }), icon: "flee" }] : [],
     reactions: reaction,
     endTurn: [{ ...actOption(options.endTurn, { type: "endTurn" }), icon: "endTurn" }],
@@ -130,6 +142,10 @@ export function battleView(
         const picked = skills.find((s) => s.skill === menu.skill);
         return picked ? { question: lines.useOnWho(picked.name), options: [...picked.targets, back({ kind: "skills" })] } : root;
       }
+      case "throw": {
+        const picked = throwables.find((th) => th.id === menu.item);
+        return picked ? { question: lines.useOnWho(picked.name), options: [...picked.targets, back(BATTLE_ROOT)] } : root;
+      }
       case "spell": {
         const picked = spells.find((s) => s.spell === menu.spell);
         const { hits = 1 } = dataOf("spells", menu.spell);
@@ -146,6 +162,7 @@ export function battleView(
     ...moves.map((m) => m.option),
     ...attackTargets.map(typedOption),
     ...moves.flatMap((m) => m.targets.map(typedOption)),
+    ...throwables.flatMap((th) => th.targets.map(typedOption)),
   ];
 
   // Enemies of the same kind in a row are named once: "Skeleton 2 → 1 → Ada".

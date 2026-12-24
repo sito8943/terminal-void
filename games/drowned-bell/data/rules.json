@@ -21,5 +21,6 @@
   "restAmbushBase": 2,
   "restAmbushCap": 8,
   "restPerfectRoll": 20,
-  "restManaSides": 6
+  "restManaSides": 6,
+  "damage": { "weak": 2, "resists": 0.5 }
 }

@@ -3,6 +3,7 @@ import type { Obj } from "../data";
 import type { Rule } from "../report";
 import type { OptionalTable } from "./types";
 import { classes } from "./classes";
+import { damage } from "./damage";
 import { items } from "./items";
 import { levels } from "./levels";
 import { map } from "./map";
@@ -17,6 +18,7 @@ export const GAME_RULES: readonly Rule<Obj>[] = [
   { topic: "references", find: references },
   { topic: "items", find: items },
   { topic: "classes", find: classes },
+  { topic: "damage types", find: damage },
   { topic: "skills and spells", find: moves },
   { topic: "map", find: map },
   { topic: "level tables", find: levels },
@@ -29,6 +31,8 @@ export const TABLES: Readonly<Record<TableName | OptionalTable, { noun: string; 
   classes: { noun: "class", row: "object", hasId: true },
   races: { noun: "race", row: "object", hasId: true, optional: true },
   genders: { noun: "gender", row: "object", hasId: true, optional: true },
+  damageTypes: { noun: "damage type", row: "object", optional: true },
+  enemyTypes: { noun: "enemy type", row: "object", optional: true },
   starterWeapons: { noun: "starter weapon", row: "string" },
   spells: { noun: "spell", row: "object", hasId: true },
   skills: { noun: "skill", row: "object", hasId: true },
@@ -45,7 +49,7 @@ export const TABLES: Readonly<Record<TableName | OptionalTable, { noun: string; 
 };
 
 /** What an item can be. */
-export const ITEM_TYPES = ["potion", "weapon"];
+export const ITEM_TYPES = ["potion", "weapon", "throwable"];
 /** What a race can add. */
 export const RACE_BONUSES = ["hpPerLevel", "mpPerLevel", "initiative", "armor", "attackBonus"];
 export const SKILL_BLOCKS = ["summon", "heal", "extraActions", "markEnemy", "conceal", "aim", "critFrom", "attacks", "extraDamage", "guardAfterHit", "minimumRoll", "softenHit"];

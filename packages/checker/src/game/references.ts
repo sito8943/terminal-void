@@ -8,6 +8,9 @@ import { TABLES } from "./constants";
 import type { OptionalTable, Reference } from "./types";
 import { blocksOf, dropsOf, rewardsOf } from "./utils";
 
+/** The lists of damage types that make something weak, resistant, immune or absorbent. */
+const DEFENSES = ["weak", "resists", "immune", "absorbs"];
+
 /** Places that name a row of the `to` table. */
 const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) => Reference[] }[] = [
   {
@@ -44,6 +47,20 @@ const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) =>
       ...Object.entries(obj(g.renamedEnemies)).map(([k, id]) => ({ where: `renamedEnemies.${k}`, id })),
     ],
   },
+  {
+    to: "damageTypes",
+    find: (g) => [
+      ...rowsOf(g.items).flatMap(([k, i]) => (i.damageType === undefined ? [] : [{ where: `items.${k}.damageType`, id: i.damageType }])),
+      ...rowsOf(g.spells).flatMap(([k, s]) => (s.damageType === undefined ? [] : [{ where: `spells.${k}.damageType`, id: s.damageType }])),
+      ...rowsOf(g.enemies).flatMap(([k, e]) => {
+        const type = obj(e.attack).damageType;
+        return type === undefined ? [] : [{ where: `enemies.${k}.attack.damageType`, id: type }];
+      }),
+      ...rowsOf(g.enemies).flatMap(([k, e]) => [...DEFENSES, "stoppedBy"].flatMap((name) => textsOf(e[name], `enemies.${k}.${name}`))),
+      ...rowsOf(g.enemyTypes).flatMap(([k, t]) => DEFENSES.flatMap((name) => textsOf(t[name], `enemyTypes.${k}.${name}`))),
+    ],
+  },
+  { to: "enemyTypes", find: (g) => rowsOf(g.enemies).flatMap(([k, e]) => (e.type === undefined ? [] : [{ where: `enemies.${k}.type`, id: e.type }])) },
   { to: "skills", find: (g) => rowsOf(g.enemies).flatMap(([k, e]) => textsOf(e.skills, `enemies.${k}.skills`)) },
   { to: "spells", find: (g) => rowsOf(g.enemies).flatMap(([k, e]) => textsOf(e.spells, `enemies.${k}.spells`)) },
   { to: "areas", find: (g) => rowsOf(g.scenarios).map(([k, s]) => ({ where: `scenarios.${k}.area`, id: s.area })) },

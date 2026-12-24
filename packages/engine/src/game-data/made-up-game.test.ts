@@ -6,7 +6,7 @@ import { FULL_BUDGET, NO_EFFECTS } from "../battle";
 import { dice, flat } from "../dice";
 import * as publicApi from "../index";
 import { d, keysOf, never, seq, TERMINAL_VOID } from "../test/helpers";
-import type { BattlePhase, Character, ClassStats, EnemyStats, GameState } from "../types";
+import type { BattlePhase, Character, ClassStats, EnemyStats, GameState, Throwable } from "../types";
 import type { GameData } from "./types";
 
 const battle = ({ phase }: GameState): BattlePhase => {
@@ -276,6 +276,63 @@ describe("a made-up game's own building blocks", () => {
     expect(battle(r.state).enemies[0]?.hp).toBe(107);
     // 1 and 1, then 3 once: the hero was wounded by the first hit.
     expect(r.state.character?.hp).toBe(knight.hp - 5);
+  });
+
+  describe("damage types", () => {
+    const spells = { ...TINY.spells, zap: { id: "zap", class: "witch", level: 1, target: "enemy", cost: 0, roll: "none", power: flat(10), damageType: "shock" } } as const;
+    const golem = { weak: ["shock"], healing: 0.5, sleepless: true };
+    const withTypes = (enemy: Partial<EnemyStats>, rules = TINY.rules) =>
+      createEngine({ ...TINY, rules, spells, damageTypes: { shock: {} }, enemyTypes: { golem }, enemies: { ...TINY.enemies, target: { ...tank, ...enemy } } });
+    /** The witch zaps the target at 100 HP: what the line after the hit says, and the HP it has left. */
+    const zap = (enemy: Partial<EnemyStats>, rules = TINY.rules) => {
+      const own = withTypes(enemy, rules);
+      const r = own.step(facing(hero("witch", { hp: 100 }), "tank", { enemies: [{ ...own.createEnemy("target"), hp: 100 }], effects: calm }), { type: "cast", spell: "zap" }, seq(d(2)));
+      return { said: r.messages[1], hp: battle(r.state).enemies[0]?.hp, keys: keysOf(r) };
+    };
+
+    it("weak, resists, immune and absorbs, from the enemy or from its type", () => {
+      expect(zap({}).hp).toBe(90);
+      expect(zap({ weak: ["shock"] })).toMatchObject({ hp: 80, said: { key: "battle.weak", params: { damageType: { ref: "damageType", id: "shock" }, damage: 20 } } });
+      expect(zap({ resists: ["shock"] })).toMatchObject({ hp: 95, said: { key: "battle.resists", params: { damage: 5 } } });
+      expect(zap({ immune: ["shock"] })).toMatchObject({ hp: 100, said: { key: "battle.immune" } });
+      expect(zap({ absorbs: ["shock"], immune: ["shock"] })).toMatchObject({ hp: 110, said: { key: "battle.absorbs", params: { damage: 10 } } });
+      expect(zap({ type: "golem" })).toMatchObject({ hp: 80, said: { key: "battle.weak" } });
+      // Weak by its type, resisting by itself: they cancel out.
+      expect(zap({ type: "golem", resists: ["shock"] }).hp).toBe(90);
+      expect(zap({ weak: ["fire"] }).hp).toBe(90);
+    });
+
+    it("the multipliers are the game's", () => {
+      const rules = { ...TINY.rules, damage: { weak: 3, resists: 0.25 } };
+      expect(zap({ weak: ["shock"] }, rules).hp).toBe(70);
+      expect(zap({ resists: ["shock"] }, rules).hp).toBe(98);
+    });
+
+    it("a type in stoppedBy stops the next regeneration", () => {
+      expect(zap({ regenerates: 5, stoppedBy: ["shock"] })).toMatchObject({ hp: 90, keys: expect.arrayContaining(["battle.burned"]) });
+      expect(zap({ regenerates: 5, stoppedBy: ["fire"] })).toMatchObject({ hp: 95, keys: expect.arrayContaining(["battle.regenerates"]) });
+    });
+
+    it("a throwable takes the action, always lands and has its damage type", () => {
+      const own = createEngine({ ...TINY, items: { ...TINY.items, vial: { id: "vial", type: "throwable", damage: flat(6), damageType: "shock" } }, damageTypes: { shock: {} }, enemyTypes: { golem }, enemies: { ...TINY.enemies, target: { ...tank, type: "golem" } } });
+      const vial = own.createItem("vial") as Throwable;
+      const knight = hero("knight", { hp: 100, inventory: [vial] });
+      const r = own.step(facing(knight, "tank", { enemies: [{ ...own.createEnemy("target"), hp: 100 }], effects: calm }), { type: "throwItem", id: "vial" }, seq(d(2)));
+      expect(keysOf(r).slice(0, 2)).toEqual(["battle.throw", "battle.weak"]);
+      expect(battle(r.state).enemies[0]?.hp).toBe(88);
+      expect(r.state.character?.inventory).toEqual([]);
+      expect(keysOf(own.step(at(knight), { type: "useItem", index: 0 }, never))).toEqual(["inventory.onlyInBattle"]);
+      expect(keysOf(own.step(facing(hero("knight"), "tank"), { type: "throwItem", id: "vial" }, never))).toEqual(["error.noSuchItem"]);
+    });
+
+    it("the type's healing and traits count for its enemies", () => {
+      const skills = { ...TINY.skills, mend: { id: "mend", cost: "bonus", effects: [{ do: "heal", dice: flat(10) }] } } as const;
+      const own = createEngine({ ...TINY, skills, enemyTypes: { golem }, enemies: { ...TINY.enemies, target: { ...tank, type: "golem", attack: { ...tank.attack, damage: flat(1) }, skills: ["mend"] } } });
+      const r = own.step(facing(hero("knight", { hp: 100 }), "tank", { enemies: [{ ...own.createEnemy("target"), hp: 100 }], effects: calm }), { type: "endTurn" }, seq(d(10)));
+      expect(battle(r.state).enemies[0]?.hp).toBe(105);
+      const sleepy = facing(hero("witch"), "tank", { enemies: [own.createEnemy("target")] });
+      expect(keysOf(own.step(sleepy, { type: "cast", spell: "lullaby" }, seq(0)))).toEqual(["error.unshakable"]);
+    });
   });
 });
 

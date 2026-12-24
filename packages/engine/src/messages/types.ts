@@ -2,7 +2,7 @@ import type { CheckRoll } from "../checks/types";
 import type { Tone } from "../types";
 
 /** Content that the UI translates by id. */
-export type RefKind = "enemy" | "spell" | "skill" | "item" | "class" | "race" | "gender" | "area" | "scenario" | "room" | "feature";
+export type RefKind = "enemy" | "spell" | "skill" | "item" | "class" | "race" | "gender" | "area" | "scenario" | "room" | "feature" | "damageType" | "enemyType";
 
 export interface Ref {
   ref: RefKind;
@@ -194,9 +194,15 @@ export interface MessageParams {
   "battle.asleep": { enemy: Name };
   "battle.wakes": { enemy: Name };
   "battle.regenerates": { enemy: Name; hp: number };
-  /** Fire kept it from regenerating this turn. */
+  /** A damage type in its `stoppedBy` kept it from regenerating this turn. */
   "battle.burned": { enemy: Name };
+  /** After a hit with a damage type, what the enemy really took: more, less, none, or HP back. */
+  "battle.weak": { enemy: Name; damageType: Name; damage: number };
+  "battle.resists": { enemy: Name; damageType: Name; damage: number };
+  "battle.immune": { enemy: Name; damageType: Name; damage: number };
+  "battle.absorbs": { enemy: Name; damageType: Name; damage: number };
   "battle.spell.learned": { spell: Name };
+  "battle.throw": { hero: Name; item: Name; target: Name; damage: number } & DiceRoll;
   "battle.skill.heal": { hero: Name; skill: Name; hp: number } & DiceRoll;
   "battle.skill.surge": { hero: Name };
   "battle.skill.hide": { hero: string } & CheckRoll;
@@ -249,6 +255,8 @@ export interface MessageParams {
 
   // inventory & shop
   "inventory.hpFull": None;
+  /** A throwable is used in battle, at an enemy. */
+  "inventory.onlyInBattle": None;
   "inventory.mpFull": None;
   "inventory.hpMpFull": None;
   "inventory.used": { item: Name; hp: number } & DiceRoll;

@@ -1,7 +1,7 @@
 // Single entry point: step(state, action, rng) → { state, messages }.
 // Routes each action to its domain; domains hold the rules.
 
-import { attack, battlePotion, cast, endTurn, flee, toggleReactions, useSkill } from "../battle";
+import { attack, battlePotion, cast, endTurn, flee, throwItem, toggleReactions, useSkill } from "../battle";
 import { fight, move, sneak } from "../explore";
 import { tryFeature } from "../features";
 import { newGame } from "../game";
@@ -31,6 +31,8 @@ export function step(game: GameData, state: GameState, action: Action, rng: Rng)
         return useSkill(game, state, c, battle, action.skill, action.target, rng);
       case "usePotion":
         return battlePotion(game, state, c, battle, action.id, rng);
+      case "throwItem":
+        return throwItem(game, state, c, battle, action.id, action.target, rng);
       case "flee":
         return flee(game, state, c, battle, rng);
       case "endTurn":

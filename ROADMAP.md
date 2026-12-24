@@ -66,6 +66,7 @@ Last update: 2026-12-23.
 | E10.1 | The studio edits areas (levels, the groups of enemies and how likely each one is at a level) and scenarios | ✅ Done |
 | E10.1.1 | The studio edits the spells and skills of classes (E13 step 2) | ✅ Done |
 | E10.2 | The studio edits pictures and colors | Later |
+| E14 | Damage types (fire, holy, slashing…) and enemy types (undead, beast…): weak, resists, immune, absorbs, healing, all in the game's data; Lightning Bolt and Holy Water in Terminal Void. Plan: `plans/damage-types.md` | ✅ Done (heroes' defenses later) |
 | E13 | Skills and spells for heroes and enemies: one skills table (no more `enemySkills.json`), an enemy lists the skills and spells it knows and pays like a hero. Plan: `plans/shared-skills.md` | Next |
 | E12 | The studio is a desktop app (Tauri + Vite): open a game folder, edit, play inside it. Plan: `plans/studio-desktop.md` | Next |
 | E12.1 | The studio's page doesn't know its server: reading the game is pure TS over a folder, no Vite server | ✅ Done |

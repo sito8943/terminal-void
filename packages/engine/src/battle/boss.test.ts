@@ -84,7 +84,7 @@ describe("boss reward", () => {
       expect(prize.spellBonus ?? 0, item.id).toBeGreaterThanOrEqual(item.spellBonus ?? 0);
     }
     expect(sellPrice(prize)).toBeNull();
-    expect(shopOffers(c).every(({ item }) => item.type === "potion")).toBe(true);
+    expect(shopOffers(c).every(({ item }) => item.type !== "weapon")).toBe(true);
   });
 
   it("the ending, the title, and the game goes on", () => {

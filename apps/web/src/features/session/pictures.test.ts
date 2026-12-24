@@ -19,7 +19,7 @@ describe("pictures of items and classes", () => {
 
   it("items: in the shop, in the bag and when bought, and only the ones that have one", () => {
     pictures.items = { potion: { src: "potion.webp" }, sword: { src: "sword.webp" }, axe: { src: "axe.webp" } };
-    expect(shopView(LOCALES.en, hero).options.map((o) => o.picture)).toEqual(["potion.webp", undefined, undefined, "axe.webp", undefined]);
+    expect(shopView(LOCALES.en, hero).options.map((o) => o.picture)).toEqual(["potion.webp", undefined, undefined, undefined, "axe.webp", undefined]);
     expect(inventoryView(LOCALES.en, hero).options.map((o) => o.picture)).toEqual(["potion.webp", "potion.webp", "axe.webp", undefined]);
     expect(boughtView(LOCALES.en, hero).portrait).toBe("axe.webp");
   });

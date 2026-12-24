@@ -10,7 +10,8 @@ export function WeaponForm(props: FormProps) {
   const { id, project, actions } = props;
   const { data } = project.editing;
   const words = WORDS.things.weapon;
-  const { damage, class: user } = thingAt(data, "items", id);
+  const dmg = WORDS.things.damageType;
+  const { damage, class: user, damageType } = thingAt(data, "items", id);
   const classOf = (one: string) => actions.nameOf(one, "classes");
   const starters = keysWith(data, "starterWeapons", id).map(classOf).join(", ");
   return (
@@ -21,6 +22,9 @@ export function WeaponForm(props: FormProps) {
         <NumberIn {...props} path={["crit"]} label={words.crit} hint={words.critHint} min={2} max={20} isOptional />
         <NumberIn {...props} path={["spellBonus"]} label={words.spellBonus} hint={words.spellBonusHint} isOptional />
       </div>
+      {(idsOf(data.damageTypes).length > 0 || damageType !== undefined) && (
+        <SelectField label={dmg.label} data-key="damageType" value={damageType ?? ""} options={[{ value: "", label: dmg.none }, ...optionsOf(idsOf(data.damageTypes), damageType, (one) => actions.nameOf(one, "damageTypes"))]} onChange={(next) => void actions.set(id, ["damageType"], next || null, dmg.label)} />
+      )}
       <SelectField
         label={words.users}
         hint={user && words.usersHint}

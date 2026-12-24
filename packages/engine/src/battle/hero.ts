@@ -2,13 +2,14 @@
 
 import { heal } from "../character";
 import { rollCheck } from "../checks";
+import { defend, isSleepless } from "../damage";
 import { critDice, d20, formatDice, rollDice } from "../dice";
 import { lookup, type GameData } from "../game-data";
 import { msg, nameOf, ref } from "../messages";
 import type { Rng } from "../rng";
 import type { EffectOf, KnownEffect } from "../skills/types";
 import { attacksPerAction, critRoll, effectDice, knownEffects, wasted } from "../skills/utils";
-import { isImmune, spellDice } from "../spells/utils";
+import { spellDice } from "../spells/utils";
 import { attackBonus, damageBonus, spellAttack, spellDc } from "../stats";
 import type { DamageCondition, Message, SkillEffect, Status } from "../types";
 import { DAMAGE_PRIORITY } from "./constants";
@@ -31,7 +32,7 @@ function extraDamage(game: GameData, turn: Turn, { key, effect }: KnownEffect<"e
   const dice = crit ? critDice(power) : power;
   const damage = rollDice(rng, dice);
   const params = { skill: ref("skill", key), target: nameOf(enemy), damage, dice: formatDice(dice), diceRoll: damage };
-  return hurtEnemy(game, say(turn, msg("battle.skill.extra", params)), index, damage, rng);
+  return hurtEnemy(game, say(turn, msg("battle.skill.extra", params)), index, damage, rng, turn.character.weapon.damageType);
 }
 
 /** Whether the condition of extra damage holds for this hit. */
@@ -76,7 +77,7 @@ export function heroAttack(game: GameData, before: Turn, index: number, rng: Rng
   const plus = damageBonus(game, c);
   const params = { ...names, damage: diceRoll + plus, plus, ...check, dice: formatDice(dice), diceRoll };
   turn = say(turn, crit ? msg("battle.crit", params, "warn") : msg("battle.hit", params));
-  turn = hurtEnemy(game, turn, index, params.damage, rng);
+  turn = hurtEnemy(game, turn, index, params.damage, rng, c.weapon.damageType);
   return extraDamages(game, turn, { index, crit, advantage, wounded: enemy.hp < enemy.maxHp }, rng);
 }
 
@@ -129,15 +130,15 @@ export function heroSkill(game: GameData, before: Turn, key: string, index: numb
   return useful.reduce((turn, effect) => useEffect(game, turn, key, effect, index, rng), paid);
 }
 
-/** Damage of a spell to the enemy at `index`, once it is rolled: fire stops regeneration and drains heal the hero. */
-function spellDamage(game: GameData, turn: Turn, key: string, index: number, damage: number, rng: Rng): Turn {
-  const { fire, drain } = lookup(game, "spells", key);
+/** Damage of a spell to the enemy at `index`, once it is rolled, with its damage type. Drains heal the hero from what the enemy really lost. */
+function spellDamage(game: GameData, turn: Turn, key: string, index: number, rolled: number, rng: Rng): Turn {
+  const { damageType, drain } = lookup(game, "spells", key);
   const enemy = turn.enemies[index];
   if (!enemy) return turn;
-  let next = hurtEnemy(game, turn, index, damage, rng);
-  if (fire && enemy.regenerates) next = withEffects(next, { burned: { ...next.effects.burned, [index]: true } });
+  const next = hurtEnemy(game, turn, index, rolled, rng, damageType);
   if (!drain) return next;
-  const character = heal(game, next.character, Math.floor(damage * drain));
+  const dealt = Math.min(Math.max(defend(game, enemy, rolled, damageType).damage, 0), enemy.hp);
+  const character = heal(game, next.character, Math.floor(dealt * drain));
   const hp = character.hp - next.character.hp;
   return hp > 0 ? say({ ...next, character }, msg("battle.spell.drain", { hero: character.name, hp }, "good")) : next;
 }
@@ -195,7 +196,7 @@ export function heroSpell(game: GameData, before: Turn, key: string, targets: Ta
   if (status) {
     for (const i of aimed) {
       const enemy = turn.enemies[i];
-      if (!enemy || isImmune(enemy, status)) continue;
+      if (!enemy || (status === "asleep" && isSleepless(game, enemy))) continue;
       const { check, saved } = save(i);
       turn = saved
         ? say(turn, msg("battle.spell.resist", { target: nameOf(enemy), ...check }, "warn"))
