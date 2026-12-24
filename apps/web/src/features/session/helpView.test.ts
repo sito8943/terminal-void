@@ -6,7 +6,7 @@ import { createSession, type Session } from "@/shared/lib/session";
 import { sessionView, submitText } from "./session";
 import { DEFAULT_SETTINGS } from "@/shared/lib/settings";
 import { HELP_TOPICS } from "@/shared/views/constants";
-import { helpView } from "@/features/log";
+import { helpView } from "@/features/history";
 
 const t = LOCALES.en;
 const ctx = { t, dice: DEFAULT_SETTINGS.dice, rng: () => 0.5 };

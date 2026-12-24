@@ -4,7 +4,7 @@ import { useAutoScroll, lastTypedId, useLineEffects, useScreenSeq, useSettled, u
 import { useGame } from "@/app/providers";
 import { EnemyScene } from "@/features/battle";
 import { AreaBackground, MapPanel } from "@/features/explore";
-import { HistoryLog, type HistoryLogLine } from "@/features/log";
+import { HistoryLog, type HistoryLogLine } from "@/features/history";
 import { UpdateDialog, useAppUpdate } from "@/features/update";
 import { ScreenPanel } from "@/shared/components";
 import { useOptionCursor, useTypewriter } from "@/shared/hooks";
