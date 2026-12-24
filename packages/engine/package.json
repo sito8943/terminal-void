@@ -12,6 +12,8 @@
     "prepack": "node ../../scripts/run.mjs ../../scripts/build-dist.ts"
   },
   "devDependencies": {
+    "@terminal-void/game": "workspace:*",
+    "@terminal-void/loader": "workspace:*",
     "typescript": "~5.9.3",
     "vitest": "^4.1.12"
   },

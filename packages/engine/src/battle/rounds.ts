@@ -16,13 +16,13 @@ import { firstAlive, goesOn, rollD20, say, show, withEffects } from "./utils";
 /** Everyone rolls d20 + initiative and acts from high to low; on ties the hero goes first. Surprised ones roll with disadvantage. */
 export function rollInitiative(turn: Turn, surprised: BattleIntro["surprised"], rng: Rng): Turn {
   const { character: c, enemies } = turn;
-  const roll = (who: Combatant, name: ReturnType<typeof nameOf>, bonus: number, advantage: Advantage) => ({ who, name, bonus, ...rollD20(rng, advantage) });
+  const roll = (who: Combatant, name: ReturnType<typeof nameOf>, bonus: number, advantage: Advantage) => ({ who, params: { name, bonus, ...rollD20(rng, advantage) } });
   const rolls = [
     roll("hero", c.name, c.stats.initiative, surprised === "hero" ? -1 : 0),
     ...enemies.map((e, i) => roll(i, nameOf(e), e.initiative, surprised === "enemies" ? -1 : 0)),
-  ].sort((a, b) => b.roll + b.bonus - (a.roll + a.bonus));
-  const rolled = rolls.reduce((t, { who: _, ...r }) => say(t, msg("battle.initiative", r)), turn);
-  return { ...show(rolled, msg("battle.order", { names: rolls.map((r) => r.name) })), order: rolls.map((r) => r.who) };
+  ].sort((a, b) => b.params.roll + b.params.bonus - (a.params.roll + a.params.bonus));
+  const rolled = rolls.reduce((t, { params }) => say(t, msg("battle.initiative", params)), turn);
+  return { ...show(rolled, msg("battle.order", { names: rolls.map((r) => r.params.name) })), order: rolls.map((r) => r.who) };
 }
 
 const enemyTurns = (game: GameData, turn: Turn, who: readonly Combatant[], rng: Rng): Turn =>

@@ -12,14 +12,17 @@
     "play": "pnpm --silent --filter @terminal-void/web play",
     "check-game": "pnpm --silent --filter @terminal-void/web check-game",
     "build": "pnpm -r build",
-    "test": "pnpm -r test",
+    "test": "pnpm -r test && vitest run scripts",
     "typecheck": "pnpm -r typecheck && tsc -p scripts",
     "pack-kit": "node scripts/run.mjs scripts/pack.ts",
-    "check-imports": "node scripts/run.mjs scripts/check-imports.ts"
+    "check-imports": "node scripts/run.mjs scripts/check-imports.ts",
+    "lint": "oxlint --max-warnings 0"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
+    "oxlint": "^1.99.0",
     "typescript": "~5.9.3",
-    "vite": "^7.3.8"
+    "vite": "^7.3.8",
+    "vitest": "^4.1.12"
   }
 }

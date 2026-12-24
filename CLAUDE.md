@@ -11,10 +11,12 @@ TS port + continuation of the Python midterm RPG
 
 - `pnpm install` · `pnpm dev` (web, :5173) · `pnpm build` · `pnpm typecheck`
 - Play it yourself: `pnpm --silent play --file /tmp/x.json --new --seed 1 new human female mage Ada`, then `pnpm --silent play --file /tmp/x.json walk fight` (README, "Play in the terminal")
+- Lint: `pnpm lint` (oxlint, `.oxlintrc.json`, `--max-warnings 0`: `no-empty`, `no-explicit-any`, no `console` in `packages/engine`). Never silence it with disable comments: fix the cause. `unicorn/no-thenable` is off because effects have a `then` field.
 - Imports: `pnpm check-imports` (no `../` in `apps/web/src` and `packages/kit/page/src`: use `@/`; `--fix` rewrites them). Run it with typecheck before every commit.
 - All tests: `pnpm test 2>&1 | tail -40`
 - Engine only: `pnpm --filter @terminal-void/engine exec vitest run --reporter=dot`
 - Single file/test: `pnpm --filter @terminal-void/engine exec vitest run path/to.test.ts -t "name"` (same for `@terminal-void/web`)
+- Before writing a helper, search `apps/web/src/shared`, the feature's own folder, the engine's `index.ts` and the `@sito/*` / `sito-sound-provider` libs, and extend what exists.
 - Prettier config in `.prettierrc` (semi, double quotes, trailing commas "all"); not a devDependency, do not install.
 
 ## Structure

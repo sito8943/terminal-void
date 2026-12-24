@@ -20,6 +20,7 @@ export function deserialize(game: GameData, text: string): GameState | null {
   try {
     data = JSON.parse(text);
   } catch {
+    // Null is the contract (the engine can't log): SaveManager reports a corrupt save and keeps a backup.
     return null;
   }
   if (!isObject(data)) return null;

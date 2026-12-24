@@ -25,6 +25,7 @@ export function parsePlay(text: string): PlayState | null {
     const game = { ...session.game, visited: session.game.visited ?? guessVisited(session.game) };
     return { ...rest, session: { ...session, slot: session.slot ?? 1, others: session.others ?? {}, game } };
   } catch {
+    // Null is the contract: `pnpm play` (tooling/play.ts) throws "not a kept game" and says what to do.
     return null;
   }
 }

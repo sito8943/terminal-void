@@ -299,7 +299,6 @@ in the area for its level, rests, shops, and tries the Wight at level 8. All for
 - The Troll is much easier for the hunter (70% at level 8) than for the rest.
 - Warrior and hunter learn nothing new after level 7.
 - Treasure is the same in every area.
-- Lint and CI are still missing (`plans/code-health.md`).
 - Idea: show the room where you would wake up.
 
 ## Technical notes

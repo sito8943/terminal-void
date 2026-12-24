@@ -1,21 +1,21 @@
 // Terminal Void's content for the tests, read from its files like the app does, with its ids as types.
 
-import areas from "../../../../games/terminal-void/data/areas.json";
-import checks from "../../../../games/terminal-void/data/checks.json";
-import classes from "../../../../games/terminal-void/data/classes.json";
-import enemies from "../../../../games/terminal-void/data/enemies.json";
-import enemySkills from "../../../../games/terminal-void/data/enemySkills.json";
-import features from "../../../../games/terminal-void/data/features.json";
-import game from "../../../../games/terminal-void/data/game.json";
-import genders from "../../../../games/terminal-void/data/genders.json";
-import items from "../../../../games/terminal-void/data/items.json";
-import races from "../../../../games/terminal-void/data/races.json";
-import rooms from "../../../../games/terminal-void/data/rooms.json";
-import rules from "../../../../games/terminal-void/data/rules.json";
-import scenarios from "../../../../games/terminal-void/data/scenarios.json";
-import skills from "../../../../games/terminal-void/data/skills.json";
-import spells from "../../../../games/terminal-void/data/spells.json";
-import { gameFrom } from "../../../loader/src/game";
+import areas from "@terminal-void/game/data/areas.json";
+import checks from "@terminal-void/game/data/checks.json";
+import classes from "@terminal-void/game/data/classes.json";
+import enemies from "@terminal-void/game/data/enemies.json";
+import enemySkills from "@terminal-void/game/data/enemySkills.json";
+import features from "@terminal-void/game/data/features.json";
+import game from "@terminal-void/game/data/game.json";
+import genders from "@terminal-void/game/data/genders.json";
+import items from "@terminal-void/game/data/items.json";
+import races from "@terminal-void/game/data/races.json";
+import rooms from "@terminal-void/game/data/rooms.json";
+import rules from "@terminal-void/game/data/rules.json";
+import scenarios from "@terminal-void/game/data/scenarios.json";
+import skills from "@terminal-void/game/data/skills.json";
+import spells from "@terminal-void/game/data/spells.json";
+import { gameFrom } from "@terminal-void/loader";
 import type { GameData, RoomData } from "../game-data";
 import type { ClassStats, Skill, Spell } from "../types";
 

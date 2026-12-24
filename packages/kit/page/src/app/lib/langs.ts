@@ -6,7 +6,8 @@ const KEY = "terminal-void-studio:lang";
 export function readLang(): string | null {
   try {
     return window.localStorage.getItem(KEY);
-  } catch {
+  } catch (error) {
+    console.warn("The language kept could not be read.", error);
     return null;
   }
 }

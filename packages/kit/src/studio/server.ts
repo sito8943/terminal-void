@@ -27,6 +27,7 @@ function decoded(path: string) {
   try {
     return decodeURIComponent(path);
   } catch {
+    // Looked up as written, it matches no picture: the other files are tried.
     return path;
   }
 }

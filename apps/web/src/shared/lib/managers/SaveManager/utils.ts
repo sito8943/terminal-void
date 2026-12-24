@@ -2,7 +2,8 @@
 export function safeLocalStorage(): Storage | null {
   try {
     return window.localStorage;
-  } catch {
+  } catch (error) {
+    console.warn("This browser keeps nothing: saves and settings will be lost when the page closes", error);
     return null;
   }
 }
