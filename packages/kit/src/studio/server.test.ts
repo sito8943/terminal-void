@@ -3,7 +3,7 @@ import { request, type IncomingHttpHeaders } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { EditError } from "./edits";
+import { EditError } from "@terminal-void/project";
 import { createStudioServer, isLocal } from "./server";
 import type { StudioServer } from "./types";
 

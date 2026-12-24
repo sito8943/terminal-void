@@ -182,6 +182,23 @@ export interface Change {
 /** `conflict`: the file changed meanwhile, and says `now`. */
 export type Result = { ok: true } | { ok: false; error: string; conflict: boolean; now?: unknown };
 
+/** As the backend tells it: which language to write in is a choice of the page. */
+export type ReadProject = Omit<Project, "editing"> & { editing: Omit<Editing, "lang"> };
+
+/**
+ * Where the game's folder is: the Node server of `terminal-void studio` (`httpBackend`), and later the desktop app. The page knows only
+ * this. Pictures come in the project as addresses the page can show.
+ */
+export interface StudioBackend {
+  readProject: () => Promise<ReadProject>;
+  /** All of them or none. Never throws: `Result` says what went wrong. */
+  applyEdits: (change: Pick<Change, "edits">) => Promise<Result>;
+  /** Starts the game; its address. */
+  play: () => Promise<string>;
+  /** Calls back each time the game's files change; returns how to stop. */
+  onFilesChanged: (listener: () => void) => () => void;
+}
+
 /** What is written and not saved yet. `now`: what the file says, if it changed meanwhile. */
 export interface Draft {
   text: string;

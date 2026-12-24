@@ -4,8 +4,7 @@ import { createServer, type IncomingHttpHeaders, type IncomingMessage, type Serv
 import type { AddressInfo } from "node:net";
 import { extname, join, sep } from "node:path";
 import { PAGE_TYPES, PICTURE_TYPES } from "./constants";
-import { EditError } from "./edits";
-import { isRecord } from "./json";
+import { EditError } from "@terminal-void/project";
 import type { StudioServer, StudioServerOptions } from "./types";
 
 /** Address → file and type of what the page is made of. Only these are served. */
@@ -72,7 +71,7 @@ export async function createStudioServer({ page, snapshot, pictureAt, openGame, 
     if (request.method === "POST" && path === "/api/play") return json(response, 200, { url: await openGame() });
     if (request.method === "PUT" && path === "/api/edit") {
       const body = await bodyOf(request);
-      edit(isRecord(body) ? body.edits : undefined);
+      await edit(typeof body === "object" && body !== null && !Array.isArray(body) ? (body as Record<string, unknown>).edits : undefined);
       return json(response, 200, {});
     }
     if (request.method !== "GET") return json(response, 405, { error: "The studio doesn't do that" });

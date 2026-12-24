@@ -1,12 +1,8 @@
 // Writes what the studio changes in the game's files.
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-import { isDeepStrictEqual } from "node:util";
-import { isRecord, setIn, valueAt } from "./json";
-import type { Edit, Path } from "./types";
+import { STUDIO_FILE } from "./files";
+import { isRecord, sameValue, setIn, valueAt } from "./json";
+import type { Edit, GameFolder, Path } from "./types";
 
-/** Only for the studio: where the maker put each room on the map. The game never reads it, and it may not be there yet. */
-export const STUDIO_FILE = "studio.json";
 const TEXTS_FILE = /^texts\/[a-z]{2,3}(-[A-Za-z]+)?\.json$/;
 
 /** A text, a list of lines, or a table of them. */
@@ -44,9 +40,9 @@ function isAllowed(edit: unknown): edit is Edit {
   return Object.hasOwn(ALLOWED, file) && ALLOWED[file]?.(path) === true;
 }
 
-function sourceOf(dir: string, file: string) {
-  const address = join(dir, file);
-  if (existsSync(address)) return readFileSync(address, "utf8");
+async function sourceOf(folder: GameFolder, file: string) {
+  const source = await folder.read(file);
+  if (source !== undefined) return source;
   if (file === STUDIO_FILE) return "{}\n";
   throw new EditError(404, `There is no ${file}`);
 }
@@ -71,7 +67,7 @@ function edited(source: string, { file, path, value, was = null, next: following
     throw new EditError(422, `${file} has a mistake, so nothing was saved: ${error instanceof Error ? error.message : String(error)}`);
   }
   const now = valueAt(json, path) ?? null;
-  if (!isDeepStrictEqual(now, was)) throw new EditError(409, `This also changed in ${file}`, { now });
+  if (!sameValue(now, was)) throw new EditError(409, `This also changed in ${file}`, { now });
   let next: string;
   try {
     next = setIn(source, path, value ?? undefined, following);
@@ -79,7 +75,7 @@ function edited(source: string, { file, path, value, was = null, next: following
     throw new EditError(422, `${file}: ${error instanceof Error ? error.message : String(error)}`);
   }
   // Never leave a broken file behind.
-  if (!isDeepStrictEqual(valueAt(JSON.parse(next), path) ?? null, value)) throw new EditError(500, `${file} could not be changed safely, so nothing was saved`);
+  if (!sameValue(valueAt(JSON.parse(next), path) ?? null, value)) throw new EditError(500, `${file} could not be changed safely, so nothing was saved`);
   return value === null && TEXTS_FILE.test(file) ? withoutEmpty(next, path) : next;
 }
 
@@ -87,9 +83,9 @@ function edited(source: string, { file, path, value, was = null, next: following
  * All of them, in order, or none. In each one, `file` and `path`: the place. `value`: what goes there. `was`: what the page saw there, so
  * nothing written elsewhere meanwhile is lost. `next`: the key a new one goes before (at the end, without it). In both values, `null` is "nothing there".
  */
-export function applyEdits(dir: string, edits: unknown) {
+export async function applyEdits(folder: GameFolder, edits: unknown) {
   if (!Array.isArray(edits) || edits.length === 0 || !edits.every(isAllowed)) throw new EditError(400, "The studio can't change that");
   const sources = new Map<string, string>();
-  for (const edit of edits) sources.set(edit.file, edited(sources.get(edit.file) ?? sourceOf(dir, edit.file), edit));
-  for (const [file, source] of sources) writeFileSync(join(dir, file), source);
+  for (const edit of edits) sources.set(edit.file, edited(sources.get(edit.file) ?? (await sourceOf(folder, edit.file)), edit));
+  for (const [file, source] of sources) await folder.write(file, source);
 }

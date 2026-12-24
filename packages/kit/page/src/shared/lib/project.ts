@@ -1,4 +1,4 @@
-import type { ReadProject } from "./api";
+import type { ReadProject } from "./types";
 import { changedData } from "./data";
 import { STUDIO_FILE } from "./map";
 import { isTable, LOOK_FILE } from "./menus";

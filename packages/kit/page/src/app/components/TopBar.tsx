@@ -2,11 +2,10 @@ import { Button, useToast } from "@sito/ui";
 import { useState } from "react";
 import { useStudio } from "@/shared/hooks";
 import { WORDS } from "@/lang";
-import { startGame } from "@/shared/lib";
 
 /** What was saved last, undo, and the game itself. */
 export function TopBar() {
-  const { last, undo, status } = useStudio();
+  const { last, undo, status, play } = useStudio();
   const toast = useToast();
   const [opening, setOpening] = useState(false);
 
@@ -15,7 +14,7 @@ export function TopBar() {
     const tab = window.open("about:blank", "_blank");
     setOpening(true);
     try {
-      const url = await startGame();
+      const url = await play();
       if (tab) tab.location.href = url;
       else toast({ color: "info", message: WORDS.gameAt(url) });
     } catch (error) {

@@ -2,9 +2,10 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:f
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import * as project from "@terminal-void/project";
+import * as files from "../game-choice/files";
 import { chooseGame, listGames, projectGame, readData, type GameChoice } from "../game-choice/index";
 import { inspectGame } from "./check";
-import { loaderServer } from "./vite";
 
 // Tables keyed by another table's ids (starter weapons, shop…) and the numbers of the rules add nothing.
 const idsOf = (id: string) =>
@@ -12,17 +13,14 @@ const idsOf = (id: string) =>
     .filter(([name]) => name !== "rules" && name !== "game")
     .flatMap(([, table]) => Object.keys(table as Record<string, unknown>));
 
-const inspect = async (game: GameChoice) => {
-  const vite = await loaderServer(game, { logLevel: "silent" });
-  try {
-    return await inspectGame(vite, game);
-  } finally {
-    await vite.close();
-  }
-};
+const inspect = (game: GameChoice) => inspectGame(game);
 
 it.each(listGames())("%s has no mistakes the checker can find", async (id) => {
   expect((await inspect(chooseGame(id))).problems).toEqual([]);
+});
+
+it("finds a game's files where the studio does", () => {
+  for (const name of ["LOOK_FILE", "DATA_FOLDER", "TEXTS_FOLDER", "PICTURES_FOLDER", "PICTURE_KINDS", "PICTURE_TYPES"] as const) expect(files[name], name).toEqual(project[name]);
 });
 
 it("the two games share no id but the checks the rules ask for", () => {

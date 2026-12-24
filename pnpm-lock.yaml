@@ -41,6 +41,9 @@ importers:
       '@terminal-void/look':
         specifier: workspace:*
         version: link:../../packages/look
+      '@terminal-void/project':
+        specifier: workspace:*
+        version: link:../../packages/project
       '@vitejs/plugin-react':
         specifier: ^5.2.0
         version: 5.2.0(vite@7.3.8(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0))
@@ -122,6 +125,9 @@ importers:
 
   packages/kit:
     dependencies:
+      '@terminal-void/project':
+        specifier: workspace:*
+        version: link:../project
       '@terminal-void/web':
         specifier: workspace:*
         version: link:../../apps/web
@@ -191,6 +197,28 @@ importers:
       typescript:
         specifier: ~5.9.3
         version: 5.9.3
+
+  packages/project:
+    dependencies:
+      '@terminal-void/checker':
+        specifier: workspace:*
+        version: link:../checker
+      '@terminal-void/engine':
+        specifier: workspace:*
+        version: link:../engine
+      '@terminal-void/loader':
+        specifier: workspace:*
+        version: link:../loader
+      '@terminal-void/look':
+        specifier: workspace:*
+        version: link:../look
+    devDependencies:
+      typescript:
+        specifier: ~5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: ^4.1.12
+        version: 4.1.12(@types/node@22.20.8)(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0))
 
 packages:
 

@@ -1,11 +1,9 @@
 // The studio of one game: reads it again after each change, and can start it.
-import { readFileSync, watch } from "node:fs";
-import { basename, join, sep } from "node:path";
-import { applyEdits, STUDIO_FILE } from "./edits";
+import { watch } from "node:fs";
+import { join, sep } from "node:path";
+import { applyEdits, readPlaces, readProject, STUDIO_FILE, type GameFolder } from "@terminal-void/project";
 import { readyPage } from "./page";
-import { isRecord } from "./json";
 import { createStudioServer } from "./server";
-import { editingOf, pictureAddress, snapshotOf } from "./snapshot";
 import type { StudioTools } from "./types";
 import type { Game } from "../types";
 
@@ -14,43 +12,33 @@ const SETTLE_MS = 200;
 const PARTS = ["look.json", "data", "texts", "pictures", "public", STUDIO_FILE];
 
 /** Where the maker put the rooms. A file that can't be read only loses that, and saving says what is wrong with it. */
-function readPlaces(dir: string) {
+async function placesOf(folder: GameFolder) {
   try {
-    const studio: unknown = JSON.parse(readFileSync(join(dir, STUDIO_FILE), "utf8"));
-    return isRecord(studio) ? studio.map : undefined;
+    return await readPlaces(folder);
   } catch (error) {
-    // A new project has none yet: nothing went wrong.
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
-      console.warn(`${STUDIO_FILE} could not be read: the rooms go back to their default places.`, error);
-    }
+    console.warn(`${STUDIO_FILE} could not be read: the rooms go back to their default places.`, error);
     return undefined;
   }
 }
 
-export async function startStudio(game: Game, { inspectGame, loaderServer, readForEditing, startDevServer }: StudioTools, { port }: { port: number }) {
+export async function startStudio(game: Game, { ICONS, nodeFolder, startDevServer }: StudioTools, { port }: { port: number }) {
   let kept = null;
   let playing: ReturnType<StudioTools["startDevServer"]> | null = null;
+  const folder = nodeFolder(game.dir);
   /** By address, the pictures of the last reading: only these are served. */
   let pictures = new Map<string, string>();
 
-  // A new loader each time, so nothing of the last reading is left over.
   const read = async () => {
-    const vite = await loaderServer(game, { logLevel: "silent" });
-    try {
-      const found = await inspectGame(vite, game);
-      const editable = await readForEditing(vite, game, found.data);
-      pictures = new Map(Object.entries(editable.pictures).flatMap(([kind, files]) => Object.values(files).map((file): [string, string] => [pictureAddress(kind, file), file])));
-      return { ...snapshotOf(found, basename(game.dir)), editing: editingOf(editable, readPlaces(game.dir)) };
-    } finally {
-      await vite.close();
-    }
+    const { project, pictures: found } = await readProject(folder, { id: game.id, external: game.external, icons: ICONS, places: await placesOf(folder), pictureUrl: (file) => `/${file}` });
+    pictures = new Map(Object.values(found).flatMap((files) => Object.values(files).map((file): [string, string] => [`/${file}`, join(game.dir, file)])));
+    return project;
   };
   const server = await createStudioServer({
     port,
     page: await readyPage(),
     snapshot: () => (kept ??= read()),
     pictureAt: (address: string) => pictures.get(address),
-    edit: (edits: unknown) => applyEdits(game.dir, edits),
+    edit: (edits: unknown) => applyEdits(folder, edits),
     openGame: async () => {
       // Next to the studio, or the next free one: the usual port may be taken by another game.
       playing ??= startDevServer({ port: port + 1, strictPort: false }).catch((error) => {

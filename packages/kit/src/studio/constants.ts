@@ -7,12 +7,6 @@ export const PAGE_DIR = resolve(KIT_DIR, "dist/page");
 /** What it is built from: only in the engine's repo. */
 export const PAGE_SOURCE = resolve(KIT_DIR, "page");
 
-/** Shown first, in this order. A table the engine adds later is shown after them without being named here. */
-export const FIRST_TABLES = ["areas", "scenarios", "rooms", "enemies", "enemySkills", "classes", "spells", "skills", "items"];
-
-/** Not content: the numbers of the rules get their own part. */
-export const RULES_KEY = "rules";
-
 /** The kinds of file the page has. */
 export const PAGE_TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8",

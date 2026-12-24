@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 
-const PACKAGES = ["engine", "look", "loader", "checker", "web", "kit", "create"];
+const PACKAGES = ["engine", "look", "loader", "checker", "project", "web", "kit", "create"];
 
 const target = process.argv[2];
 if (!target) {

@@ -1,11 +1,12 @@
 import { useToast } from "@sito/ui";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { WORDS } from "@/lang";
-import { fetchProject, onFilesChanged, sendChange, withEdit, type Change, type Draft, type Project, type ReadProject, type Result } from "@/shared/lib";
+import { withEdit, type Change, type Draft, type Project, type ReadProject, type Result, type StudioBackend } from "@/shared/lib";
 import { keepLang, langOf, readLang } from "@/app/lib/langs";
 import { StudioContext, type Studio } from "@/shared/providers/StudioContext";
 
-export function StudioProvider({ children }: { children: ReactNode }) {
+/** `backend`: where the game's folder is. */
+export function StudioProvider({ backend, children }: { backend: StudioBackend; children: ReactNode }) {
   const toast = useToast();
   const [read, setProject] = useState<ReadProject>();
   const [picked, setPicked] = useState(readLang);
@@ -19,29 +20,29 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   const reload = useCallback(async () => {
     const mine = ++asked.current;
     try {
-      const next = await fetchProject();
+      const next = await backend.readProject();
       if (mine !== asked.current) return;
       setProject(next);
       setLoadError(undefined);
     } catch (error) {
       if (mine === asked.current) setLoadError(WORDS.loadFailed(error instanceof Error ? error.message : String(error)));
     }
-  }, []);
+  }, [backend]);
   useEffect(() => {
     void reload();
-    return onFilesChanged(() => void reload());
-  }, [reload]);
+    return backend.onFilesChanged(() => void reload());
+  }, [backend, reload]);
 
   // One at a time, in order: two changes to the same place would not see each other.
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   const send = useCallback((change: Pick<Change, "edits">): Promise<Result> => {
-    const result = queue.current.then(() => sendChange(change));
+    const result = queue.current.then(() => backend.applyEdits(change));
     queue.current = result;
     return result.then((done) => {
       if (done.ok) setProject((current) => current && change.edits.reduce(withEdit, current));
       return done;
     });
-  }, []);
+  }, [backend]);
 
   const save = useCallback(
     async (change: Change) => {
@@ -87,8 +88,8 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   }, [hasDrafts]);
 
   const value = useMemo<Studio>(
-    () => ({ project, pickLang, loadError, reload: () => void reload(), save, last, undo, status, drafts, changeDraft }),
-    [project, pickLang, loadError, reload, save, last, undo, status, drafts, changeDraft],
+    () => ({ project, pickLang, loadError, reload: () => void reload(), save, last, undo, status, drafts, changeDraft, play: backend.play }),
+    [project, pickLang, loadError, reload, save, last, undo, status, drafts, changeDraft, backend],
   );
   return <StudioContext value={value}>{children}</StudioContext>;
 }

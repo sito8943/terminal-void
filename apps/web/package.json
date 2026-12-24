@@ -18,6 +18,7 @@
     "@terminal-void/engine": "workspace:*",
     "@terminal-void/loader": "workspace:*",
     "@terminal-void/look": "workspace:*",
+    "@terminal-void/project": "workspace:*",
     "@vitejs/plugin-react": "^5.2.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

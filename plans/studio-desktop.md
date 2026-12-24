@@ -2,7 +2,7 @@
 
 Date: 2026-12-24
 
-Status: **open**. Next: step 1.
+Status: **open**. Step 1 done (branch `refactor/studio-backend`). Next: step 2.
 
 Summary: Terminal Void becomes the engine, and the game Terminal Void is its first example and the template new games start from.
 Everything stays in this repo. Today the studio is a Node server (`packages/kit/src/studio`) serving a page that Vite builds at each start,
@@ -35,9 +35,14 @@ CLI (`terminal-void dev | play | check | build`) stay as they are.
 
 Each step is a branch merged into `main`, with tests, like the roadmap's steps.
 
-### 1. The studio's page doesn't know its server (E12.1)
+### 1. The studio's page doesn't know its server (E12.1) ✅
 
 Nothing visible changes. Worth it even if the app waits.
+
+Done: `packages/project` (`@terminal-void/project`) reads, checks and edits a game over a `GameFolder`; `apps/web/tooling/folder.ts` is
+Node's; `check-game` and the studio read without a Vite server. The page gets a `StudioBackend` (`httpBackend` for Node) through
+`StudioProvider`. Vite's config can't import the package (Node loads it unbundled), so `game-choice/files.ts` keeps its own copy of the
+folder names; `tooling/games.test.ts` checks they match. Pictures come in the project as addresses, so the backend needs no `pictureUrl`.
 
 - A `GameFolder` interface: list a folder's files, read a file (text or bytes), write a file, watch for changes. Node implements it with `fs`
   (in `kit/src/studio`), tests with an in-memory one.

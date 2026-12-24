@@ -10,6 +10,9 @@ Two layers, two rule sets:
 - `games/*` — one package per game: its content as plain data, and its look (sections 2–3).
 - `packages/look` — types only: what a game's look must provide to the app (section 3).
 - `packages/checker` — pure functions that explain the mistakes in a game's data and look (sections 1–3).
+- `packages/project` — a game's folder as the studio sees it: reads it, checks it, changes it (sections 1–3, minus RNG: no game
+  rules). No Node and no DOM (`types: []`): it works on any `GameFolder` (Node's in `apps/web/tooling/folder.ts`, Tauri's later, one in
+  memory for tests), so the desktop studio can run it in its window.
 - `packages/kit`, `packages/create`, `apps/web/tooling` — Node tools for games in their own projects (I/O shell). No game
   rules and no game content. TypeScript like the rest: Node starts a small `.mjs` file (`bin/`, `apps/web/play.mjs`,
   `check-game.mjs`, `scripts/run.mjs`), which loads the `.ts` through Vite (`apps/web/run.mjs`, also from `node_modules`). Only

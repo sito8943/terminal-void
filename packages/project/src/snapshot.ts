@@ -1,5 +1,4 @@
 // What the studio shows of a game, as plain JSON. It knows no table by heart: any table in the data is shown.
-import { basename } from "node:path";
 import { FIRST_TABLES, RULES_KEY } from "./constants";
 import { isRecord, valueAt } from "./json";
 import { textRows } from "./texts";
@@ -58,22 +57,21 @@ export function snapshotOf({ data, look, problems }: Found, fallbackName: string
   };
 }
 
-/** The address of each picture, as the page asks for it. */
-export const pictureAddress = (kind: string, file: string) => `/pictures/${kind}/${basename(file)}`;
-
-const addressesOf = (pictures: Editable["pictures"]) => Object.fromEntries(Object.entries(pictures).map(([kind, files]) => [kind, Object.fromEntries(Object.entries(files).map(([id, file]) => [id, pictureAddress(kind, file)]))]));
+/** By kind and id, the address the page shows each picture from. */
+const addressesOf = (pictures: Editable["pictures"], pictureUrl: (file: string) => string) =>
+  Object.fromEntries(Object.entries(pictures).map(([kind, files]) => [kind, Object.fromEntries(Object.entries(files).map(([id, file]) => [id, pictureUrl(file)]))]));
 
 /**
  * What the page can edit: every text, the data as its files have it (a table that can't be read is not there), and how the menus look (`null`
- * if look.json can't be read). `places`: where the maker put each room.
+ * if look.json can't be read). `places`: where the maker put each room. `pictureUrl`: the address of a picture's file.
  */
-export function editingOf({ look, texts, data, pictures, wanted, blanksAt, icons, keepText, campOptions }: Editable, places: unknown) {
+export function editingOf({ look, texts, data, pictures, wanted, blanksAt, icons, keepText, campOptions }: Editable, places: unknown, pictureUrl: (file: string) => string) {
   return {
     langs: Object.keys(texts),
     mainLang: valueAt(look, ["defaultLang"]) ?? null,
     data,
     places: isRecord(places) ? places : null,
-    pictures: addressesOf(pictures),
+    pictures: addressesOf(pictures, pictureUrl),
     texts: textRows(texts, wanted, blanksAt),
     menus: isRecord(look) ? { options: look.options ?? null, campOnly: look.campOnly ?? null, autoSave: look.autoSave ?? null, colors: look.colors ?? {}, icons, keepText, campOptions } : null,
   };
