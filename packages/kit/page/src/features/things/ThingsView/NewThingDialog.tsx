@@ -1,6 +1,6 @@
-import { Dialog, DialogActions } from "@sito/ui";
+import { Dialog } from "@sito/ui";
 import { useState } from "react";
-import { CLOSE_ICON, Note, SelectField, TextField } from "@/shared/components";
+import { CLOSE_ICON, FormActions, Note, SelectField, TextField } from "@/shared/components";
 import type { ThingActions } from "@/features/things/hooks/useThings";
 import { langName, WORDS } from "@/lang";
 import { idFrom, idsOf, ITEM_TYPES, itemsOf, takenIds, thingAt, type ItemType, type Project } from "@/shared/lib";
@@ -78,7 +78,7 @@ export function NewThingDialog({ project: { editing }, actions, like: open, onCl
         {isScenario && area === undefined && <Note tone="error">{words.scenario.noArea}</Note>}
         {like !== undefined && <SelectField label={words.like} hint={words.likeHint} data-key="like" value={like} options={ids.map((value) => ({ value, label: actions.nameOf(value) }))} onChange={setLike} />}
       </div>
-      <DialogActions primaryText={words.add[table]} primaryType="submit" cancelText={WORDS.cancel} onCancel={onClose} isLoading={saving} disabled={!isReady} alignEnd />
+      <FormActions submitText={words.add[table]} cancelText={WORDS.cancel} onCancel={onClose} isLoading={saving} canSubmit={isReady} />
     </Dialog>
   );
 }
