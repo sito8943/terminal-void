@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { CURRENT_KEY, SAVE_KEY } from "@/shared/lib/managers/SaveManager/constants";
 import { corruptKey, slotKey } from "@/shared/lib/managers/SaveManager/utils";
 import { SETTINGS_KEY } from "@/shared/lib/managers/SettingsManager/constants";
-import { UPDATED_KEY } from "@/features/update/lib/pwa/constants";
+import { UPDATED_KEY } from "@/features/update";
 import { STORAGE_PREFIX } from "@/shared/providers/SoundProvider/constants";
 
 it("keeps the names players already have their games under", () => {

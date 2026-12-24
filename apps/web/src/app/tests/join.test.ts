@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { LOOK } from "@/shared/lib/game";
 import { DEFAULT_SETTINGS } from "@/shared/lib/settings";
 import { parseSettings } from "@/shared/lib/settings/utils";
-import { settingsView } from "@/features/settings/views/settingsView";
+import { settingsView } from "@/features/settings";
 import { GENERIC_LOCALES, LOCALES } from "@/lang/constants";
 import { localesOf, offeredLangs } from "@/lang/join";
 import { detectLang, formatMessage } from "@/lang/utils";
