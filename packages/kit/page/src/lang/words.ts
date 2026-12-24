@@ -160,9 +160,9 @@ export const WORDS = {
       sleepless: "Never sleeps",
     },
     badges: { boss: "Boss", spells: "Has spells" },
-    types: { weapon: "Weapons", potion: "Potions", other: "Without a type" } satisfies Record<ItemType | "other", string>,
+    types: { weapon: "Weapons", potion: "Potions", throwable: "Throwables", other: "Without a type" } satisfies Record<ItemType | "other", string>,
     type: "What it is",
-    typeNames: { weapon: "A weapon", potion: "A potion" } satisfies Record<ItemType, string>,
+    typeNames: { weapon: "A weapon", potion: "A potion", throwable: "A throwable" } satisfies Record<ItemType, string>,
     area: {
       levels: "Recommended levels",
       levelsHint: "Players read them on the map. Who shows up is said in each group.",
@@ -373,6 +373,10 @@ export const WORDS = {
       price: "Price in the shop",
       priceHint: "Empty: it is not sold.",
       droppedBy: (enemy: string, percent: number) => `${enemy} leaves it: ${percent}%`,
+    },
+    throwable: {
+      damage: "Damage when thrown",
+      damageHint: "It always lands: nothing to roll to hit. The enemy's resistances still count.",
     },
     potion: {
       effect: "What it recovers",

@@ -174,6 +174,7 @@ export interface UiTexts {
     /** "Second Wind (1 left)". */
     usesLeft: (skill: string, left: number) => string;
     usePotion: (potion: string) => string;
+    throwItem: (item: string) => string;
     reactionsDetail: string;
     /** Recommended levels of the area behind an exit. */
     areaLevels: (area: string, from: number, to: number) => string;

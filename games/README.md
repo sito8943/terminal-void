@@ -93,9 +93,14 @@ Everything a hero can find, buy or start with is in `data/items.json`. `type` sa
 
 A `potion` restores HP, MP or both. It can be drunk while something it restores isn't full.
 
+A `throwable` is thrown at one enemy in battle, takes the action and is used up. It always lands (no attack roll); the enemy's
+defenses still count. It has `damage` (dice) and, if the game has damage types, `damageType` (an id of `damageTypes`). It needs a
+name and a description in the texts, like a potion, and it is sold, dropped or found like any item. Outside battle it can't be used.
+
 ```json
 "elixir": { "type": "potion", "effect": { "hp": "2d4+2", "mp": "1d8" } },
 "war_hammer": { "type": "weapon", "class": "warrior", "damage": "1d10", "bonus": 1 },
+"holy_water": { "type": "throwable", "damage": "2d8", "damageType": "holy" },
 ```
 
 | Field of a `weapon` | What it does |

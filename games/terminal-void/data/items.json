@@ -1,6 +1,7 @@
 {
   "potion": { "type": "potion", "effect": { "hp": "2d4+2" } },
   "greater_potion": { "type": "potion", "effect": { "hp": "4d4+4" } },
+  "holy_water": { "type": "throwable", "damage": "2d8", "damageType": "holy" },
   "sword": { "type": "weapon", "class": "warrior", "damage": "1d8", "damageType": "slashing" },
   "axe": { "type": "weapon", "class": "warrior", "damage": "1d10", "damageType": "slashing" },
   "war_hammer": { "type": "weapon", "class": "warrior", "damage": "1d10", "damageType": "bludgeoning", "bonus": 1 },

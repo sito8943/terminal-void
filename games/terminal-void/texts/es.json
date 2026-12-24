@@ -51,6 +51,7 @@
     "items": {
       "potion": { "name": "Poción", "description": "Restaura 2d4+2 PV." },
       "greater_potion": { "name": "Poción mayor", "description": "Restaura 4d4+4 PV." },
+      "holy_water": { "name": "Agua bendita", "description": "lánzala a un enemigo en combate: 2d8 de daño sagrado, el doble contra los no muertos" },
       "dagger": { "name": "Daga" },
       "sword": { "name": "Espada" },
       "bow": { "name": "Arco" },

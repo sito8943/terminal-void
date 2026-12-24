@@ -59,6 +59,19 @@ describe("battleView", () => {
     expect(view.options.filter((o) => o.label.startsWith("Use"))).toHaveLength(2);
   });
 
+  it("a throwable is thrown at the only enemy, or at the one picked; it takes the action", () => {
+    const holy = { ...hero, inventory: [{ id: "holy_water", type: "throwable" as const, damage: { count: 2, sides: 8, bonus: 0 }, damageType: "holy" }] };
+    const one = battleView(LOCALES.en, holy, battle([createEnemy("orc")]));
+    expect(matchCommand(one, "throw holy")?.effect).toEqual({ kind: "action", action: { type: "throwItem", id: "holy_water" } });
+    const many = battleView(LOCALES.en, holy, battle([goblin(1), goblin(2)]));
+    expect(matchCommand(many, "throw holy water")?.effect).toEqual({ kind: "battleMenu", menu: { kind: "throw", item: "holy_water" } });
+    const aimed = battleView(LOCALES.en, holy, battle([goblin(1), goblin(2)]), { kind: "throw", item: "holy_water" });
+    expect(aimed.options[1]?.effect).toEqual({ kind: "action", action: { type: "throwItem", id: "holy_water", target: 1 } });
+    expect(matchCommand(many, "throw holy water goblin 2")?.effect).toEqual(aimed.options[1]?.effect);
+    const spent = battle([createEnemy("orc")], { budget: { ...FULL_BUDGET, actions: 0 } });
+    expect(battleView(LOCALES.en, holy, spent).options.some((o) => o.label.startsWith("Throw"))).toBe(false);
+  });
+
   it("a group: Attack, then the enemy, with a way back", () => {
     const group = battle([goblin(1, 0), createEnemy("wolf"), goblin(2, 4)], { order: [0, 2, "hero", 1] });
     const root = battleView(LOCALES.en, hero, group);

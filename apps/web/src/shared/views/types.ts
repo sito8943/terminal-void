@@ -11,6 +11,8 @@ export type BattleMenu =
   | { kind: "skills" }
   | { kind: "spells" }
   | { kind: "skill"; skill: string }
+  /** Which enemy to throw an item at. */
+  | { kind: "throw"; item: string }
   /** `aimed`: targets already picked, for spells that hit several times. */
   | { kind: "spell"; spell: string; aimed?: number[] };
 

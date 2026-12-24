@@ -202,6 +202,7 @@ export interface MessageParams {
   "battle.immune": { enemy: Name; damageType: Name; damage: number };
   "battle.absorbs": { enemy: Name; damageType: Name; damage: number };
   "battle.spell.learned": { spell: Name };
+  "battle.throw": { hero: Name; item: Name; target: Name; damage: number } & DiceRoll;
   "battle.skill.heal": { hero: Name; skill: Name; hp: number } & DiceRoll;
   "battle.skill.surge": { hero: Name };
   "battle.skill.hide": { hero: string } & CheckRoll;
@@ -254,6 +255,8 @@ export interface MessageParams {
 
   // inventory & shop
   "inventory.hpFull": None;
+  /** A throwable is used in battle, at an enemy. */
+  "inventory.onlyInBattle": None;
   "inventory.mpFull": None;
   "inventory.hpMpFull": None;
   "inventory.used": { item: Name; hp: number } & DiceRoll;

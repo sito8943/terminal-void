@@ -6,7 +6,7 @@ import { FULL_BUDGET, NO_EFFECTS } from "../battle";
 import { dice, flat } from "../dice";
 import * as publicApi from "../index";
 import { d, keysOf, never, seq, TERMINAL_VOID } from "../test/helpers";
-import type { BattlePhase, Character, ClassStats, EnemyStats, GameState } from "../types";
+import type { BattlePhase, Character, ClassStats, EnemyStats, GameState, Throwable } from "../types";
 import type { GameData } from "./types";
 
 const battle = ({ phase }: GameState): BattlePhase => {
@@ -311,6 +311,18 @@ describe("a made-up game's own building blocks", () => {
     it("a type in stoppedBy stops the next regeneration", () => {
       expect(zap({ regenerates: 5, stoppedBy: ["shock"] })).toMatchObject({ hp: 90, keys: expect.arrayContaining(["battle.burned"]) });
       expect(zap({ regenerates: 5, stoppedBy: ["fire"] })).toMatchObject({ hp: 95, keys: expect.arrayContaining(["battle.regenerates"]) });
+    });
+
+    it("a throwable takes the action, always lands and has its damage type", () => {
+      const own = createEngine({ ...TINY, items: { ...TINY.items, vial: { id: "vial", type: "throwable", damage: flat(6), damageType: "shock" } }, damageTypes: { shock: {} }, enemyTypes: { golem }, enemies: { ...TINY.enemies, target: { ...tank, type: "golem" } } });
+      const vial = own.createItem("vial") as Throwable;
+      const knight = hero("knight", { hp: 100, inventory: [vial] });
+      const r = own.step(facing(knight, "tank", { enemies: [{ ...own.createEnemy("target"), hp: 100 }], effects: calm }), { type: "throwItem", id: "vial" }, seq(d(2)));
+      expect(keysOf(r).slice(0, 2)).toEqual(["battle.throw", "battle.weak"]);
+      expect(battle(r.state).enemies[0]?.hp).toBe(88);
+      expect(r.state.character?.inventory).toEqual([]);
+      expect(keysOf(own.step(at(knight), { type: "useItem", index: 0 }, never))).toEqual(["inventory.onlyInBattle"]);
+      expect(keysOf(own.step(facing(hero("knight"), "tank"), { type: "throwItem", id: "vial" }, never))).toEqual(["error.noSuchItem"]);
     });
 
     it("the type's healing and traits count for its enemies", () => {

@@ -86,6 +86,7 @@ export const messages: GenericMessageTexts = {
     `${lead(show.healing && rolled(mpDice, mpRoll))}${hero} usa ${item} y recupera ${mp} PM.`,
   "battle.potion.both": (p, show) =>
     `${lead(show.healing && rolled(p.dice, p.diceRoll), show.healing && rolled(p.mpDice, p.mpRoll))}${p.hero} usa ${p.item} y recupera ${p.hp} PV y ${p.mp} PM.`,
+  "battle.throw": (p, show) => `${lead(show.damage && rolled(p.dice, p.diceRoll))}${p.hero} lanza ${p.item} contra ${p.target}: ${p.damage} de daño.`,
   "battle.noPotions": () => "¡No te quedan pociones!",
   "battle.spell.hit": (p, show) => `${lead(show.damage && rolled(p.dice, p.diceRoll))}${p.attacker} lanza ${p.spell} contra ${p.target}: ${p.damage} de daño.`,
   "battle.spell.strike": (p, show) => `${lead(show.attack && dice.attack(p), show.damage && rolled(p.dice, p.diceRoll))}${p.attacker} acierta a ${p.target} con ${p.spell}: ${p.damage} de daño.`,
@@ -151,6 +152,7 @@ export const messages: GenericMessageTexts = {
   "rest.manaFull": ({ mp }) => `Tu magia se restaura por completo (+${mp} PM).`,
   "rest.notNeeded": () => "No te hace falta descansar. Ya tienes los PV al máximo.",
 
+  "inventory.onlyInBattle": () => "Eso se lanza en combate; aquí no se usa.",
   "inventory.hpFull": () => "Ya tienes los PV al máximo.",
   "inventory.mpFull": () => "Ya tienes los PM al máximo.",
   "inventory.hpMpFull": () => "Ya tienes los PV y los PM al máximo.",

@@ -27,6 +27,7 @@ const GAME: GameData = {
   },
   items: {
     tonic: { id: "tonic", type: "potion", effect: { hp: dice(1, 6, 2) } },
+    flask: { id: "flask", type: "throwable", damage: dice(2, 8), damageType: "fire" },
     club: { id: "club", type: "weapon", class: "knight", damage: dice(1, 6), damageType: "slashing" },
     wand: { id: "wand", type: "weapon", class: "witch", damage: dice(1, 4) },
     crown: { id: "crown", type: "weapon", damage: dice(2, 6) },
@@ -36,7 +37,7 @@ const GAME: GameData = {
     queen: { hp: 30, ac: 12, initiative: 0, attack: { bonus: 3, damage: dice(1, 6), count: 1 }, saves: { dex: 0, con: 0, wis: 0 }, boss: true, skills: ["swarm"], xpReward: 90, goldReward: 9, drops: [{ item: "crown", chance: 1 }] },
   },
   titles: { slayer: "queen" },
-  shopItems: { tonic: 5 },
+  shopItems: { tonic: 5, flask: 8 },
   sellValues: { club: 4 },
   areas: { cellar: { levels: [1, 3], groups: [{ enemies: ["rat"] }] } },
   scenarios: { damp: { area: "cellar" } },
@@ -92,7 +93,7 @@ const content = {
   scenarios: words(["damp"]),
   spells: Object.fromEntries(["spark", "lullaby", "ward"].map((id) => [id, { name: id, description: () => id }])),
   skills: { ...named(["grit", "taunt", "flurry", "brace"]), swarm: { name: "Swarm", description: "Calls rats.", used: () => "" } },
-  items: { ...named(["tonic"]), club: { name: "Club" }, wand: { name: "Wand" }, crown: { name: "Crown" } },
+  items: { ...named(["tonic", "flask"]), club: { name: "Club" }, wand: { name: "Wand" }, crown: { name: "Crown" } },
   rooms: named(["gate", "hall", "throne"]),
   features: {
     well: {

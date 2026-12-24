@@ -131,6 +131,7 @@ export const ui: GenericUiTexts = {
     moreAbout: (option) => `More about ${option}`,
     usesLeft: (skill, left) => `${skill} (${left} left)`,
     usePotion: (potion) => `Use ${potion}`,
+    throwItem: (item) => `Throw ${item}`,
     areaLevels: (area, from, to) => `${area}: levels ${from}–${to}`,
     list: (names) => [names.slice(0, -1).join(", "), names.at(-1)].filter(Boolean).join(" and "),
   },

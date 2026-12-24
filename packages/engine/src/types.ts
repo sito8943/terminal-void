@@ -148,7 +148,18 @@ export interface Weapon extends ItemBase {
   damageType?: string;
 }
 
-export type Item = Potion | Weapon;
+/** Thrown at one enemy in battle, taking the action; it always lands. */
+export interface Throwable extends ItemBase {
+  type: "throwable";
+  damage: Dice;
+  /** An id of `damageTypes`. */
+  damageType?: string;
+}
+
+export type Item = Potion | Weapon | Throwable;
+
+/** What goes in the bag besides weapons: used up once. */
+export type BagItem = Potion | Throwable;
 
 export interface Spell {
   id: string;
@@ -286,7 +297,7 @@ export interface Character {
   weapon: Weapon;
   /** The other weapons in the bag, never two with the same id nor the equipped one. Newest last. */
   spareWeapons: Weapon[];
-  inventory: Potion[];
+  inventory: BagItem[];
   level: number;
   hp: number;
   mp: number;

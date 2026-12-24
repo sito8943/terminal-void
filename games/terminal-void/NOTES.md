@@ -43,6 +43,7 @@ HP, AC, attack bonuses, damage dice and XP. What the SRD doesn't have, or we cha
 - What it means for each class: the warrior's hammer is best against skeletons; arrows and daggers do half against slimes and
   skeletons; the mage's fire is twice as good against slimes and trolls, and dark spells are halved against undead, so the Wight
   asks for fire, cold or lightning.
+- Holy Water is the SRD's (2d8 radiant → holy, 25 gp). Ours: it always lands (no save or attack roll) and every class can buy and throw it.
 - `lightning_bolt`: the SRD's, at the level a wizard could cast it (5, with Fireball): the same damage, another type.
 
 ## Shop, checks and what there is in rooms

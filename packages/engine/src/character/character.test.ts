@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { takeDamage, validateName } from ".";
 import { RULES, applyItem, createCharacter, createEnemy, d, flatPotion, gainXp, heal, seq, xpToNextLevel } from "../test/helpers";
-import type { Character } from "../types";
+import type { Character, Potion } from "../types";
 
 const after = (xp: number) => { const c = gainXp(defaultHero(), xp); return [c.level, c.xp]; };
 
@@ -67,7 +67,7 @@ describe("gainXp", () => {
 describe("damage and heal", () => {
   it("potions roll their dice and never overheal", () => {
     const hero = { ...defaultHero(), hp: 1 };
-    const potion = hero.inventory[0]!; // 2d4+2
+    const potion = hero.inventory[0] as Potion; // 2d4+2
     expect(applyItem(hero, potion, seq(0))).toMatchObject({ hpRoll: 4, character: { hp: 5 } });
     expect(applyItem({ ...hero, hp: 10 }, potion, seq(0.99))).toMatchObject({ hpRoll: 10, character: { hp: 12 } });
     expect(applyItem(hero, flatPotion(30), seq(d(1))).hpRoll).toBe(30);

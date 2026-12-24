@@ -49,7 +49,7 @@ export const TABLES: Readonly<Record<TableName | OptionalTable, { noun: string; 
 };
 
 /** What an item can be. */
-export const ITEM_TYPES = ["potion", "weapon"];
+export const ITEM_TYPES = ["potion", "weapon", "throwable"];
 /** What a race can add. */
 export const RACE_BONUSES = ["hpPerLevel", "mpPerLevel", "initiative", "armor", "attackBonus"];
 export const SKILL_BLOCKS = ["summon", "heal", "extraActions", "markEnemy", "conceal", "aim", "critFrom", "attacks", "extraDamage", "guardAfterHit", "minimumRoll", "softenHit"];

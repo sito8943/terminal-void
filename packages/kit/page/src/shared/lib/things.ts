@@ -137,7 +137,7 @@ export const leaveArea = (data: GameTables, enemy: string, area: string): Edit[]
 export const percentOf = (share: number): number => Number((share * 100).toFixed(4));
 export const shareOf = (percent: number): number => Number((percent / 100).toFixed(6));
 
-export const ITEM_TYPES: readonly ItemType[] = ["weapon", "potion"];
+export const ITEM_TYPES: readonly ItemType[] = ["weapon", "potion", "throwable"];
 export const itemsOf = (data: GameTables, type: ItemType): string[] => idsOf(data.items).filter((id) => thingAt(data, "items", id).type === type);
 
 export const dropsOf = (data: GameTables, enemy: string): readonly DropData[] => listOf(thingAt(data, "enemies", enemy).drops).map((drop) => tableOf(drop) as unknown as DropData);
@@ -170,6 +170,7 @@ const PLAIN = {
   spells: { level: 1, target: "enemy", cost: 2, roll: "attack", power: "1d8" },
   weapon: { type: "weapon", damage: "1d6" },
   potion: { type: "potion", effect: { hp: "2d4+2" } },
+  throwable: { type: "throwable", damage: "2d6" },
   classes: { hitDie: 8, initiative: 1, armor: [[1, 14]] },
   races: {},
   damageTypes: {},

@@ -1,16 +1,17 @@
 // The player's moves in battle. Each one checks that it is possible, pays for it and leaves the rest of the turn open.
 
 import { rollCheck } from "../checks";
-import { d20 } from "../dice";
+import { d20, formatDice, rollDice } from "../dice";
 import type { GameData } from "../game-data";
 import { canUseItem, drink, itemWasted, potionMessage } from "../inventory/utils";
-import { fail, line, msg, namesOf } from "../messages";
+import { fail, line, msg, nameOf, namesOf, ref } from "../messages";
 import type { Rng } from "../rng";
 import { skillError } from "../skills";
 import { spellError } from "../spells";
 import type { StepResult } from "../step/types";
 import type { BattlePhase, Character, Enemy, GameState, Message } from "../types";
 import { FULL_BUDGET, NO_EFFECTS } from "./constants";
+import { hurtEnemy } from "./damage";
 import { heroAttack, heroSkill, heroSpell } from "./hero";
 import { resolve } from "./outcome";
 import { afterMove, openRound, passTurn, rollInitiative } from "./rounds";
@@ -58,12 +59,29 @@ export function useSkill(game: GameData, state: GameState, c: Character, battle:
 export function battlePotion(game: GameData, state: GameState, c: Character, battle: BattlePhase, id: string | undefined, rng: Rng): StepResult {
   const index = c.inventory.findIndex((i) => i.type === "potion" && (id === undefined || i.id === id));
   const potion = c.inventory[index];
-  if (!potion) return fail(state, line("battle.noPotions", "warn"));
+  if (potion?.type !== "potion") return fail(state, line("battle.noPotions", "warn"));
   if (!battle.budget.bonus) return fail(state, line("error.noBonus", "warn"));
   if (!canUseItem(game, c, potion)) return fail(state, itemWasted(game, c, potion));
 
   const { character, drunk } = drink(game, c, potion, index, rng);
   return afterMove(game, state, say(spend(openTurn(character, battle), { bonus: false }), potionMessage(c.name, potion, drunk)), rng);
+}
+
+/** Throws a throwable from the bag at one enemy, taking the action. It always lands; the enemy's defenses count. */
+export function throwItem(game: GameData, state: GameState, c: Character, battle: BattlePhase, id: string, target: number | undefined, rng: Rng): StepResult {
+  const index = c.inventory.findIndex((i) => i.type === "throwable" && i.id === id);
+  const item = c.inventory[index];
+  if (item?.type !== "throwable") return fail(state, line("error.noSuchItem", "error"));
+  if (battle.budget.actions <= 0) return fail(state, line("error.noAction", "warn"));
+  const aimed = target ?? firstAlive(battle.enemies);
+  const enemy = battle.enemies[aimed];
+  if (!enemy || enemy.hp <= 0) return fail(state, line("error.noTarget", "error"));
+
+  const character = { ...c, inventory: c.inventory.filter((_, i) => i !== index) };
+  const damage = rollDice(rng, item.damage);
+  const params = { hero: c.name, item: ref("item", id), target: nameOf(enemy), damage, dice: formatDice(item.damage), diceRoll: damage };
+  const thrown = say(spend(openTurn(character, battle), { actions: battle.budget.actions - 1 }), msg("battle.throw", params));
+  return afterMove(game, state, hurtEnemy(game, thrown, aimed, damage, rng, item.damageType), rng);
 }
 
 /** Takes the action: a high enough d20 escapes. */

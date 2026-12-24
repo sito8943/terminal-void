@@ -45,6 +45,7 @@
     "items": {
       "potion": { "name": "Potion", "description": "Restores 2d4+2 HP." },
       "greater_potion": { "name": "Greater Potion", "description": "Restores 4d4+4 HP." },
+      "holy_water": { "name": "Holy Water", "description": "throw it at one enemy in battle: 2d8 holy damage, twice against the undead" },
       "dagger": { "name": "Dagger" },
       "sword": { "name": "Sword" },
       "bow": { "name": "Bow" },

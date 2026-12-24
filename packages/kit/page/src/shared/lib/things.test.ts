@@ -55,8 +55,9 @@ it("adds one like another, without what makes that one special", () => {
 it("adds what a new one needs to work", () => {
   const scout = after(addThing(data, texts, { table: "classes", id: "scout", names: {}, like: "guard" })).game;
   expect(scout.starterWeapons.scout).toBe("club");
-  const fresh = (type?: "potion") => after(addThing({ items: {} }, texts, { table: "items", id: "new", names: {}, like: undefined, type })).items;
-  expect([fresh().new.type, fresh("potion").new.type]).toEqual(["weapon", "potion"]);
+  const fresh = (type?: "potion" | "throwable") => after(addThing({ items: {} }, texts, { table: "items", id: "new", names: {}, like: undefined, type })).items;
+  expect([fresh().new.type, fresh("potion").new.type, fresh("throwable").new.type]).toEqual(["weapon", "potion", "throwable"]);
+  expect(fresh("throwable").new.damage).toBe("2d6");
   const words = addThing(data, texts, { table: "items", id: "ale", names: { en: "Ale", es: "" }, like: "tonic" }).filter(({ file }) => file.startsWith("texts"));
   expect(words.map(({ value }) => value)).toEqual([{ name: "Ale", description: "Restores 2d4+2 HP, not 12d4+2." }]);
   expect(takenIds(data, "enemies")).toContain("lich");

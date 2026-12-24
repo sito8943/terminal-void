@@ -13,6 +13,7 @@ describe("checkLook", () => {
 
   it.each<[string, Record<string, unknown>, string]>([
     ["a missing name", { "texts.en.content.enemies.rat": undefined }, "texts.en.content.enemies.rat"],
+    ["a throwable without its description", { "texts.en.content.items.flask.description": undefined }, "texts.en.content.items.flask.description"],
     ["a missing damage type name", { "texts.en.content.damageTypes.fire": undefined }, "texts.en.content.damageTypes.fire"],
     ["a missing enemy type name", { "texts.en.content.enemyTypes.vermin": undefined }, "texts.en.content.enemyTypes.vermin"],
     ["a missing description", { "texts.en.content.rooms.gate.description": undefined }, "texts.en.content.rooms.gate.description"],

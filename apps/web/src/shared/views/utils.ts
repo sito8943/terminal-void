@@ -136,8 +136,14 @@ export const lastFight = (log: readonly Message[]): readonly Message[] =>
 /** The kinds of potion the hero can drink now: with something to restore, and with the bonus action left. */
 export function potionIds(c: Character, { budget }: BattlePhase): string[] {
   if (!budget.bonus) return [];
-  const known = c.inventory.filter((i) => canUseItem(c, i)).map((i) => i.id).filter((id) => entryOf<unknown>(GAME.items, id) !== undefined);
+  const known = c.inventory.filter((i) => i.type === "potion" && canUseItem(c, i)).map((i) => i.id).filter((id) => entryOf<unknown>(GAME.items, id) !== undefined);
   return [...new Set(known)];
+}
+
+/** The kinds of throwable in the bag, once each, if the hero still has an action to throw it. */
+export function throwableIds(c: Character, { budget }: BattlePhase): string[] {
+  if (budget.actions <= 0) return [];
+  return [...new Set(c.inventory.filter((i) => i.type === "throwable").map((i) => i.id))];
 }
 
 /** Times a skill can be used per battle; null if there is no limit. */

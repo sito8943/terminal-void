@@ -105,8 +105,8 @@ export interface DropData {
   /** From 0 to 1. */
   chance: number;
 }
-export type ItemType = "weapon" | "potion";
-/** What it can have goes with its type: `effect` for a potion, the rest for a weapon. */
+export type ItemType = "weapon" | "potion" | "throwable";
+/** What it can have goes with its type: `effect` for a potion, `damage` and `damageType` for a throwable, the rest for a weapon. */
 export interface ItemData {
   type?: ItemType;
   effect?: { hp?: string; mp?: string };

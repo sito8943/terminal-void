@@ -4,6 +4,7 @@ import { addressOf, droppersOf, dropsOf, inGame, percentOf, thingAt } from "@/sh
 import type { FormProps } from "@/features/things/ThingsView/types";
 import { ItemPrice } from "./ItemPrice";
 import { PotionForm } from "./PotionForm";
+import { ThrowableForm } from "./ThrowableForm";
 import { WeaponForm } from "./WeaponForm";
 
 /** What every item has, and what goes with its type. */
@@ -16,6 +17,7 @@ export function ItemForm(props: FormProps) {
   return (
     <>
       {type === "weapon" && <WeaponForm {...props} />}
+      {type === "throwable" && <ThrowableForm {...props} />}
       {type === "potion" && <PotionForm {...props} />}
       <ItemPrice {...props} table="shopItems" label={words.price} hint={words.priceHint} />
       {type === "weapon" && inGame(data, "shopItems", id) === undefined && <ItemPrice {...props} table="sellValues" label={WORDS.things.weapon.worth} hint={WORDS.things.weapon.worthHint} />}

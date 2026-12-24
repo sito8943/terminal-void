@@ -86,6 +86,7 @@ export const messages: GenericMessageTexts = {
     `${lead(show.healing && rolled(mpDice, mpRoll))}${hero} used ${item} and recovered ${mp} MP.`,
   "battle.potion.both": (p, show) =>
     `${lead(show.healing && rolled(p.dice, p.diceRoll), show.healing && rolled(p.mpDice, p.mpRoll))}${p.hero} used ${p.item} and recovered ${p.hp} HP and ${p.mp} MP.`,
+  "battle.throw": (p, show) => `${lead(show.damage && rolled(p.dice, p.diceRoll))}${p.hero} throws ${p.item} at ${p.target}: ${p.damage} damage.`,
   "battle.noPotions": () => "You have no potions!",
   "battle.spell.hit": (p, show) => `${lead(show.damage && rolled(p.dice, p.diceRoll))}${p.attacker} casts ${p.spell} on ${p.target}: ${p.damage} damage.`,
   "battle.spell.strike": (p, show) => `${lead(show.attack && dice.attack(p), show.damage && rolled(p.dice, p.diceRoll))}${p.attacker}'s ${p.spell} hits ${p.target}: ${p.damage} damage.`,
@@ -151,6 +152,7 @@ export const messages: GenericMessageTexts = {
   "rest.manaFull": ({ mp }) => `Your magic is fully restored (+${mp} MP).`,
   "rest.notNeeded": () => "You're not tired. Your HP is already full.",
 
+  "inventory.onlyInBattle": () => "That is thrown in battle, not used here.",
   "inventory.hpFull": () => "Your HP is already full.",
   "inventory.mpFull": () => "Your MP is already full.",
   "inventory.hpMpFull": () => "Your HP and MP are already full.",

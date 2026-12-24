@@ -25,6 +25,7 @@ const glow = (sound: SoundKey, color: "good" | "warn" | "story"): GameEffect => 
 export function effectOf(message: Message, cast: Element = "force"): GameEffect | null {
   switch (message.key) {
     case "battle.hit":
+    case "battle.throw":
       return strike(message.params.target, message.params.damage, "hit");
     case "battle.crit":
       return strike(message.params.target, message.params.damage, "crit", true);
@@ -124,6 +125,7 @@ export function readEffects(entries: readonly HistoryEntry[], cast?: Element): {
 export function damageOf(message: Message): { target: Ref; damage: number } | null {
   switch (message.key) {
     case "battle.hit":
+    case "battle.throw":
     case "battle.crit":
     case "battle.spell.hit":
     case "battle.spell.strike":

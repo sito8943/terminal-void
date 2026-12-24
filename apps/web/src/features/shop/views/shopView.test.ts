@@ -7,11 +7,11 @@ const labels = (lang: "en" | "es", cls: "hunter" | "rogue") =>
   shopView(LOCALES[lang], createCharacter("Ada", cls)).options.map((o) => o.label).join("\n");
 
 describe("shop items", () => {
-  it("say how many of each you already have; weapons don't", () => {
+  it("say how many of each you already have (potions and throwables); weapons don't", () => {
     const hero = createCharacter("Ada", "warrior");
     const details = (lang: "en" | "es") => shopView(LOCALES[lang], hero).options.map((o) => o.detail);
     expect(hero.inventory.map((i) => i.id)).toEqual(["potion", "potion"]);
-    expect(details("en").slice(0, 3)).toEqual(["You have 2", "You have none", undefined]);
+    expect(details("en").slice(0, 4)).toEqual(["You have 2", "You have none", "You have none", undefined]);
     expect(details("es").slice(0, 2)).toEqual(["Tienes 2", "No tienes ninguna"]);
   });
 });

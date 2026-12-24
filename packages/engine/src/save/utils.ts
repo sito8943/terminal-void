@@ -7,7 +7,7 @@ import { flat } from "../dice";
 import { entryOf, type GameData } from "../game-data";
 import { sellPrice } from "../shop";
 import { maxHp, maxMp, xpToNextLevel } from "../stats";
-import type { Character, ClassStats, Dice, Item, Message, Potion, Weapon } from "../types";
+import type { BagItem, Character, ClassStats, Dice, Item, Message, Potion, Weapon } from "../types";
 import { ADDED_PARAMS, OLD_XP_PER_LEVEL, TONES } from "./constants";
 import type { Obj } from "./types";
 
@@ -69,6 +69,15 @@ export function parsePotion(game: GameData, v: unknown): Potion | null {
   return { id, type: "potion", effect: { ...(hp && { hp }), ...(mp && { mp }) } };
 }
 
+/** A bag item: a potion (known or not), or a throwable the game still has. */
+function parseBagItem(game: GameData, v: unknown): BagItem | null {
+  if (isObject(v) && v.type === "throwable") {
+    const known = knownItem(game, idOf(v));
+    return known?.type === "throwable" ? known : null;
+  }
+  return parsePotion(game, v);
+}
+
 /** Known enemies become ids (and replaced ones, the current one); unknown names (e.g. D&D API monsters) are kept as-is. */
 const enemyRef = (game: GameData, name: string): string => {
   if (entryOf(game.enemies, name)) return name;
@@ -107,7 +116,7 @@ export function parseCharacter(game: GameData, v: unknown): Character | null {
   const cls = parseStats(game, v.stats);
   const weapon = parseWeapon(game, v.weapon);
   if (!cls || !weapon || !Array.isArray(v.inventory)) return null;
-  const inventory = v.inventory.map((i) => parsePotion(game, i));
+  const inventory = v.inventory.map((i) => parseBagItem(game, i));
   if (inventory.some((i) => i === null)) return null;
   if (![v.level, v.hp, v.mp, v.xp, v.gold].every(isNum)) return null;
   if (!Array.isArray(v.defeatedEnemies) || !v.defeatedEnemies.every(isStr)) return null;
@@ -122,7 +131,7 @@ export function parseCharacter(game: GameData, v: unknown): Character | null {
     stats: withRace(cls, race),
     weapon,
     spareWeapons: parseSpareWeapons(game, v.spareWeapons, weapon),
-    inventory: inventory as Potion[],
+    inventory: inventory as BagItem[],
     level: v.level as number,
     hp: v.hp as number,
     mp: v.mp as number,

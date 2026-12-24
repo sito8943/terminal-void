@@ -9,6 +9,7 @@ import { canUseItem, drink, itemWasted, usedMessage } from "./utils";
 export function useItem(game: GameData, state: GameState, c: Character, index: number, rng: Rng): StepResult {
   const item = c.inventory[index];
   if (!item) return fail(state, line("error.noSuchItem", "error"));
+  if (item.type !== "potion") return fail(state, line("inventory.onlyInBattle", "warn"));
   if (!canUseItem(game, c, item)) return { state, messages: [itemWasted(game, c, item)] };
 
   const { character, drunk } = drink(game, c, item, index, rng);
