@@ -1,5 +1,6 @@
 // What enemies do on their turns, and the hero's automatic reactions to it.
 
+import { casterLevel } from "../challenge";
 import { critDice, d20, formatDice, rollDice } from "../dice";
 import { lookup, type GameData } from "../game-data";
 import { msg, nameOf, ref } from "../messages";
@@ -107,7 +108,7 @@ function isReady(game: GameData, turn: Turn, index: number, enemy: Enemy, budget
 
 function enemyHeal(game: GameData, turn: Turn, index: number, skill: string, effect: EffectOf<"heal">, rng: Rng): Turn {
   const enemy = turn.enemies[index];
-  const power = effectDice(effect, enemy?.level ?? 1);
+  const power = enemy && effectDice(effect, casterLevel(enemy));
   if (!enemy || !power) return turn;
   const diceRoll = rollDice(rng, power);
   const { turn: healed, hp } = healEnemy(game, turn, index, diceRoll);
@@ -148,7 +149,7 @@ function extraDamage(game: GameData, before: Turn, enemy: Enemy, wounded: boolea
   let left = budget;
   for (const { key, effect } of enemyEffects(game, enemy, "extraDamage")) {
     if (effect.when !== "wounded" || !wounded || (effect.oncePerTurn && !left.extra) || turn.character.hp <= 0) continue;
-    const dice = effectDice(effect, enemy.level ?? 1);
+    const dice = effectDice(effect, casterLevel(enemy));
     if (!dice) continue;
     const damage = rollDice(rng, dice);
     if (effect.oncePerTurn) left = { ...left, extra: false };

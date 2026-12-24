@@ -114,7 +114,6 @@ export interface EnemyData extends DefensesData {
   spells?: readonly string[];
   mp?: number;
   spellDc?: number;
-  level?: number;
   xpReward?: number;
   goldReward?: number;
   drops?: readonly DropData[];

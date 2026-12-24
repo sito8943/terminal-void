@@ -89,7 +89,6 @@ describe("checkGame", () => {
     ["a save that doesn't exist", { "classes.knight.saves": ["dex", "str"] }, "classes.knight.saves[1]", 'no save "str"'],
     ["an enemy MP below 0", { "enemies.rat.mp": -1 }, "enemies.rat.mp", "0 or more"],
     ["an enemy spell DC with decimals", { "enemies.rat.spellDc": 11.5 }, "enemies.rat.spellDc", "whole number"],
-    ["an enemy level of 0", { "enemies.rat.level": 0 }, "enemies.rat.level", "1 or more"],
     ["a skill that costs 0 HP", { "skills.grit.hp": 0 }, "skills.grit.hp", "1 or more"],
     ["a spell that costs half an HP", { "spells.spark.hp": 1.5 }, "spells.spark.hp", "whole number"],
     ["a skill cost that doesn't exist", { "skills.swarm.cost": "never" }, "skills.swarm.cost", 'no cost "never"'],
@@ -145,6 +144,7 @@ describe("checkGame", () => {
     ["a mechanic that pays with a cost too", { "enemies.queen.mechanics": [{ when: { alone: true }, cast: "spark", pays: true, cost: "action" }] }, "enemies.queen.mechanics[0].cost"],
     ["a mechanic that pays an MP the enemy never has", { "spells.lullaby.level": 2, "enemies.queen.mechanics": [{ when: { alone: true }, cast: "lullaby", pays: true }] }, "enemies.queen.mechanics[0].pays"],
     ["a skill above the last level", { "skills.brace.level": 9 }, "skills.brace.level"],
+    ["an enemy with a level of its own", { "enemies.rat.level": 3 }, "enemies.rat.level"],
   ])("warning: %s", (_, changes, where) => {
     expect(checkGame(game(changes))).toEqual([{ level: "warning", where, message: expect.any(String) }]);
   });

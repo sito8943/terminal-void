@@ -267,7 +267,7 @@ describe("a made-up game's own building blocks", () => {
       claws: { id: "claws", cost: "passive", effects: [{ do: "attacks", count: 2 }] },
       maul: { id: "maul", cost: "passive", effects: [{ do: "extraDamage", dice: flat(3), when: "wounded", oncePerTurn: true }] },
     } as const;
-    const brute = { ...tank, level: 2, attack: { ...tank.attack, damage: flat(1) }, skills: ["mend", "claws", "maul"] };
+    const brute = { ...tank, xpReward: 450, attack: { ...tank.attack, damage: flat(1) }, skills: ["mend", "claws", "maul"] };
     const own = createEngine({ ...TINY, skills, enemies: { ...TINY.enemies, brute } });
     const knight = hero("knight");
     const hurt = facing(knight, "tank", { enemies: [{ ...own.createEnemy("brute"), hp: 100 }], effects: calm });

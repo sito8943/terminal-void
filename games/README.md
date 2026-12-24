@@ -84,7 +84,7 @@ An enemy lists the spells of `data/spells.json` it casts, and pays for them like
 | `spells` | Ids of spells. Each action it casts the first ready one instead of attacking: enough `mp`, and not a `reaction` or a spell on itself (the checker says so) |
 | `mp` | What it pays them with. Without it, only free spells (cantrips) |
 | `spellDc` | What the hero's save has to reach. Without it: `spellDcBase` of `rules.json` + its attack bonus |
-| `level` | For cantrips and skills that grow with the level; `1` if missing |
+| (caster level) | Not a field: cantrips and skills that grow with the level use its challenge rating, from `xpReward` as in D&D (200 XP is CR 1, 1800 is CR 5), and 1 below CR 1 |
 
 An attack spell rolls its attack bonus against the hero's armor. A spell with a save asks the hero for one. A spell with `status: "asleep"`
 puts the hero to sleep: they lose their turns, a wisdom save at the start of each turn can wake them, a hit wakes them, and they sleep

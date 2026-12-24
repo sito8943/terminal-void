@@ -119,8 +119,6 @@ export interface EnemyStats extends Defenses {
   boss?: boolean;
   /** Ids of `skills` it knows, the first ones first: it uses each one as soon as it can. */
   skills?: readonly string[];
-  /** For the skills and spells that grow with the level (`perLevel`, `moreDieEvery`, cantrips); 1 if missing. */
-  level?: number;
   /** What it does by itself when a condition holds, before the rest of its turn, without paying for it. */
   mechanics?: readonly Mechanic[];
   /** Ids of `spells` it casts at the hero, the first ones first, while it has the MP. */

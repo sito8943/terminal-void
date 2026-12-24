@@ -1,7 +1,7 @@
 // Dice and shares that make sense.
 
 import { isObj, num, obj, rowsOf, type Obj } from "../data";
-import { error, suggestion } from "../report";
+import { error, suggestion, warning } from "../report";
 import type { Problem } from "../types";
 import { RACE_BONUSES } from "./constants";
 import { blocksOf, dropsOf, mechanicsOf, rewardsOf } from "./utils";
@@ -66,11 +66,13 @@ export function numbers(game: Obj): Problem[] {
       return Number.isInteger(value) ? [] : [error(where, "This bonus must be a whole number.")];
     }),
   );
-  const enemies = rowsOf(game.enemies).flatMap(([k, e]) =>
-    ([["mp", 0], ["spellDc", 0], ["level", 1]] as const).flatMap(([name, from]) =>
+  const enemies = rowsOf(game.enemies).flatMap(([k, e]) => [
+    ...([["mp", 0], ["spellDc", 0]] as const).flatMap(([name, from]) =>
       e[name] === undefined || whole(e[name], from) ? [] : [error(`enemies.${k}.${name}`, `This has to be a whole number, ${from} or more. It is ${String(e[name])}.`)],
     ),
-  );
+    // Its caster level comes from its CR now, as in the 2024 Monster Manual.
+    ...(e.level === undefined ? [] : [warning(`enemies.${k}.level`, `An enemy has no level any more: it casts at its challenge rating, which comes from its xpReward (1 below CR 1). Remove "level".`)]),
+  ]);
   const hpCosts = (["skills", "spells"] as const).flatMap((table) =>
     rowsOf(game[table]).flatMap(([k, row]) => (row.hp === undefined || whole(row.hp, 1) ? [] : [error(`${table}.${k}.hp`, `What it costs in HP has to be a whole number, 1 or more. It is ${String(row.hp)}.`)])),
   );
