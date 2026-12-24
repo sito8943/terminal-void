@@ -22,8 +22,12 @@ Ids are up to you: lowercase letters, numbers and `_`. Dice are written like in 
 
 ## Skills
 
-A skill has `cost` (`bonus` or `free`: the player uses it; `passive` or `reaction`: it works by itself) and one or more
-blocks in `effects`. `uses` limits it per battle.
+A skill has `cost` (`action`: instead of attacking; `bonus` or `free`: on top of it; `passive` or `reaction`: it works by itself)
+and one or more blocks in `effects`. `uses` limits it per battle, `below` keeps it for when the user's HP is at that share or less
+(`0.5` is half), and `hp` makes it cost HP: it can't be used with that much HP or less.
+
+A class learns it with `class` and `level`. Without `class`, only the enemies that list it in their `skills` know it; heroes and
+enemies use the same table (see [Skills of enemies](#skills-of-enemies)).
 
 A skill the player uses is only refused if all it does would be wasted (healing at full HP, hiding when already hidden…).
 
@@ -52,7 +56,8 @@ lands each turn. `moreDieEvery: 2` adds a die at levels 3, 5, 7…
 ## Spells
 
 Plain fields: `roll` (`attack`, `none`, or the save `dex`/`con`/`wis`), `power`, `hits`, `maxTargets`, `cantrip`, `drain`,
-`cost`, and `damageType` (see [Damage types](#damage-types)). Two more change what a spell does:
+`cost` (MP), `hp` (HP it costs too: it can't be cast with that much HP or less), and `damageType` (see
+[Damage types](#damage-types)). Two more change what a spell does:
 
 | Field | What it does | Example |
 |---|---|---|
@@ -196,15 +201,13 @@ The game's texts need the words of every feature (`content.features`): `check-ga
 
 ## Skills of enemies
 
-Optional. A row of `data/enemySkills.json` is something an enemy does besides attacking; the enemy names it in its `skills`.
-It uses each one as soon as it can, the first ones first: one action and one bonus action per turn, like heroes.
+An enemy lists ids of `data/skills.json` in its `skills`, the same table as heroes. On its turn it uses each one as soon as it can,
+in its order (uses left, HP under `below`, more HP than `hp`, the part of its turn free): one action and one bonus action per turn,
+like heroes. Then it attacks with the actions left.
 
-| Field | What it is |
-|---|---|
-| `cost` | `"action"`: instead of attacking. `"bonus"`: and it attacks too |
-| `uses` | Times in one battle. Without it, no limit |
-| `below` | Only at this share of its HP or less (`0.5` is half). Without it, at any time |
-| `effects` | What it does. For now `{ "do": "summon", "enemies": […] }`: these enemies join the battle and act from the next round |
+What enemies can use for now: `summon` (only enemies: these enemies join the battle and act from the next round), `extraActions`,
+`heal` (`perLevel` counts its `level`, 1 if missing) and, as passives on its attacks, `attacks`, `critFrom` and `extraDamage` with
+`wounded`. The checker says which blocks an enemy can't use yet.
 
 ```json
 "raise_the_dead": { "cost": "action", "uses": 1, "below": 0.5, "effects": [{ "do": "summon", "enemies": ["skeleton", "skeleton"] }] }
@@ -212,9 +215,10 @@ It uses each one as soon as it can, the first ones first: one action and one bon
 
 ```json
 "wight": { …, "boss": true, "skills": ["raise_the_dead"] },
+"orc": { …, "skills": ["action_surge"] },
 ```
 
-Its texts are in `content.enemySkills`: `name`, and `used`, the line players read.
+Its texts are in `content.skills`: `name`, `description`, and for a `summon`, `used`: the line players read.
 
 `boss: true` is apart: beating it ends the story.
 
@@ -297,7 +301,7 @@ Some lines have blanks the game fills: `"The {enemy} rises!"`. Each one can use 
 | `features.*.fail` | `{damage}` |
 | `features.*.loot` | `gold`: `{gold}`, `{total}`. `item`: `{item}` |
 | `features.*.mana.gained`, `features.*.xp.gained` | `{mp}`, `{xp}` |
-| `enemySkills.*.used` | `{enemy}`, `{skill}`, `{enemies}` |
+| `skills.*.used` | `{enemy}`, `{skill}`, `{enemies}` |
 | `boss.appears`, `boss.loot`, `boss.ending.3` | `{enemy}`, `{weapon}`, `{hero}` |
 | `firstSpeed.sample` | `{speed}` |
 | `update.steps` | `{hero}`: that step is left out while there is no hero |

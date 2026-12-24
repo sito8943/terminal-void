@@ -42,8 +42,9 @@ export function battleView(
   const castable = budget.actions > 0 ? spellsOf(c).filter((k) => !dataOf("spells", k).reaction) : [];
   const spells = castable.map((spell) => {
     const name = resolveName(t, { ref: "spell", id: spell });
-    const { cost, target } = dataOf("spells", spell);
-    const label = cost > 0 ? sheet.spellCost(name, cost) : name;
+    const { cost, target, hp } = dataOf("spells", spell);
+    const withMp = cost > 0 ? sheet.spellCost(name, cost) : name;
+    const label = hp ? sheet.hpCost(withMp, hp) : withMp;
     const valid = standing.filter((s) => spellError(c, battle, spell, s.target) === null);
     // When no enemy works (not enough MP, everyone asleep) it goes straight to the engine, which explains why not.
     const aimed = target === "enemy" && !single && valid.length > 0;
@@ -63,8 +64,10 @@ export function battleView(
       const name = resolveName(t, { ref: "skill", id: skill });
       const description = entryOf(t.content.skills, skill)?.description;
       const left = skillUsesLeft(battle, skill);
-      const label = left === null ? name : lines.usesLeft(name, left);
-      const aimed = dataOf("skills", skill).target === "enemy" && !single;
+      const { hp, target } = dataOf("skills", skill);
+      const counted = left === null ? name : lines.usesLeft(name, left);
+      const label = hp ? sheet.hpCost(counted, hp) : counted;
+      const aimed = target === "enemy" && !single;
       const option = aimed ? openMenu(label, { kind: "skill", skill }) : actOption(label, { type: "skill", skill }, name);
       return {
         skill,

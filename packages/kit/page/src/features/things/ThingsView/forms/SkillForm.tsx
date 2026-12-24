@@ -55,6 +55,7 @@ export function SkillForm(props: FormProps) {
       )}
       <div className="numbers">
         <NumberIn {...props} path={["uses"]} label={words.uses} hint={words.usesHint} min={1} max={99} isOptional />
+        <NumberIn {...props} path={["hp"]} label={words.hp} hint={words.hpHint} min={1} max={999} isOptional />
         <NumberField
           label={words.below}
           hint={words.belowHint}

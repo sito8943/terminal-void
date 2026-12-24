@@ -68,5 +68,8 @@ export function numbers(game: Obj): Problem[] {
       e[name] === undefined || whole(e[name], from) ? [] : [error(`enemies.${k}.${name}`, `This has to be a whole number, ${from} or more. It is ${String(e[name])}.`)],
     ),
   );
-  return [...enemies, ...races, ...dice, ...faces, ...shares];
+  const hpCosts = (["skills", "spells"] as const).flatMap((table) =>
+    rowsOf(game[table]).flatMap(([k, row]) => (row.hp === undefined || whole(row.hp, 1) ? [] : [error(`${table}.${k}.hp`, `What it costs in HP has to be a whole number, 1 or more. It is ${String(row.hp)}.`)])),
+  );
+  return [...enemies, ...races, ...dice, ...faces, ...shares, ...hpCosts];
 }

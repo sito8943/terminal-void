@@ -170,6 +170,8 @@ export interface Spell {
   target: "enemy" | "enemies" | "self";
   /** MP. */
   cost: number;
+  /** HP it costs too; it can't be cast with that much HP or less. */
+  hp?: number;
   /** `attack`: d20 + bonus against AC. An ability: the enemy saves, for half of the damage. `none`: always works. */
   roll: "attack" | "none" | SaveKey;
   /** Used by itself on an enemy's turn; the rest take the hero's action. */
@@ -208,6 +210,8 @@ export interface Skill {
   cost: "action" | "bonus" | "free" | "passive" | "reaction";
   /** Times it can be used in one battle (no limit, if missing). */
   uses?: number;
+  /** HP it costs; it can't be used with that much HP or less. */
+  hp?: number;
   /** Only at this share of the user's HP or less (always, if missing). */
   below?: number;
   /** What it does: one or more building blocks. */

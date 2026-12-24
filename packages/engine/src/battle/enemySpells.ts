@@ -20,8 +20,8 @@ function enemySpellDice(game: GameData, enemy: Enemy, key: string): Dice | null 
 /** The first spell the enemy can cast at the hero now: not a reaction nor on itself, with the MP for it, and no sleep on a sleeping hero. */
 export function readySpell(game: GameData, turn: Turn, enemy: Enemy): string | undefined {
   return enemy.spells?.find((key) => {
-    const { reaction, target, cost, status } = lookup(game, "spells", key);
-    return !reaction && target !== "self" && (enemy.mp ?? 0) >= cost && !(status === "asleep" && turn.effects.heroAsleep > 0);
+    const { reaction, target, cost, status, hp = 0 } = lookup(game, "spells", key);
+    return !reaction && target !== "self" && (enemy.mp ?? 0) >= cost && enemy.hp > hp && !(status === "asleep" && turn.effects.heroAsleep > 0);
   });
 }
 
@@ -58,8 +58,9 @@ function spellHit(game: GameData, before: Turn, index: number, key: string, rng:
 export function enemySpell(game: GameData, before: Turn, index: number, key: string, rng: Rng): Turn {
   const enemy = before.enemies[index];
   if (!enemy) return before;
-  const { cost, roll, hits = 1, status } = lookup(game, "spells", key);
-  let turn: Turn = { ...before, enemies: before.enemies.map((e, i) => (i === index ? { ...e, mp: (e.mp ?? 0) - cost } : e)) };
+  const { cost, roll, hits = 1, status, hp = 0 } = lookup(game, "spells", key);
+  let turn: Turn = { ...before, enemies: before.enemies.map((e, i) => (i === index ? { ...e, mp: (e.mp ?? 0) - cost, hp: e.hp - hp } : e)) };
+  if (hp) turn = say(turn, msg("battle.paysHp", { hero: nameOf(enemy), hp }, "good"));
   if (roll === "attack" || roll === "none") {
     for (let n = 0; n < hits && turn.character.hp > 0; n++) turn = spellHit(game, turn, index, key, rng);
     return turn;

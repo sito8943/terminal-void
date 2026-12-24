@@ -71,11 +71,12 @@ export function wasted(game: GameData, c: Character, { budget, effects, enemies 
 /** Why the hero can't use this skill now, or null if they can. `target` only matters for skills aimed at one enemy. */
 export function skillError(game: GameData, c: Character, battle: BattlePhase, key: string, target: number): Message | null {
   if (!skillsOf(game, c).includes(key)) return line("error.unknownSkill", "error");
-  const { cost, target: aim, effects } = lookup(game, "skills", key);
+  const { cost, target: aim, effects, hp } = lookup(game, "skills", key);
   if (cost === "passive" || cost === "reaction") return msg("error.skillPassive", { skill: ref("skill", key) }, "warn");
   if (skillUsesLeft(game, battle, key) === 0) return msg("error.skillSpent", { skill: ref("skill", key) }, "error");
   if (cost === "bonus" && !battle.budget.bonus) return line("error.noBonus", "warn");
   if (cost === "action" && battle.budget.actions <= 0) return line("error.noAction", "warn");
+  if (hp && c.hp <= hp) return msg("error.notEnoughHp", { cost: hp }, "error");
   if (aim === "enemy" && !((battle.enemies[target]?.hp ?? 0) > 0)) return line("error.noTarget", "error");
   // Refused only if nothing it does would work.
   const errors = effects.filter((e) => !PASSIVE.has(e.do)).map((e) => wasted(game, c, battle, e));

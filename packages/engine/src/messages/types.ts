@@ -103,6 +103,8 @@ export interface MessageParams {
   /** Aiming with no attack left to use it. */
   "error.nothingToAim": None;
   "error.notEnoughMana": { cost: number };
+  /** A skill or spell that costs HP needs more than that left. */
+  "error.notEnoughHp": { cost: number };
 
   // moving between rooms (a new area/scenario gets a heading first)
   "move.area": { area: Name };
@@ -202,6 +204,8 @@ export interface MessageParams {
   "battle.immune": { enemy: Name; damageType: Name; damage: number };
   "battle.absorbs": { enemy: Name; damageType: Name; damage: number };
   "battle.spell.learned": { spell: Name };
+  /** A hero or an enemy pays a skill or a spell with its HP. */
+  "battle.paysHp": { hero: Name; hp: number };
   "battle.throw": { hero: Name; item: Name; target: Name; damage: number } & DiceRoll;
   "battle.skill.heal": { hero: Name; skill: Name; hp: number } & DiceRoll;
   "battle.skill.surge": { hero: Name };

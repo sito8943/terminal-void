@@ -96,12 +96,12 @@ function enemyEffects<K extends SkillEffectKind>(game: GameData, enemy: Enemy, k
 }
 
 /** Whether the enemy at `index` can use this skill now: uses left, low enough HP, and the part of its turn it takes. */
-function isReady(game: GameData, turn: Turn, index: number, enemy: Enemy, budget: EnemyBudget, { id, cost, uses, below, effects }: Skill): boolean {
+function isReady(game: GameData, turn: Turn, index: number, enemy: Enemy, budget: EnemyBudget, { id, cost, uses, below, effects, hp = 0 }: Skill): boolean {
   const used = turn.effects.enemyUsed[index]?.[id] ?? 0;
   const paid = cost === "free" || (cost === "bonus" && budget.bonus) || (cost === "action" && budget.actions > 0);
   // Healing at full HP, or on an enemy whose type heals nothing, would be wasted: it waits.
   const useful = effects.some((effect) => effect.do !== "heal" || (enemy.hp < enemy.maxHp && healingOf(game, enemy) > 0));
-  return paid && useful && used < (uses ?? Infinity) && enemy.hp <= enemy.maxHp * (below ?? 1);
+  return paid && useful && enemy.hp > hp && used < (uses ?? Infinity) && enemy.hp <= enemy.maxHp * (below ?? 1);
 }
 
 /** The ones called act after everyone else, from the next round. */
@@ -121,9 +121,11 @@ function enemyHeal(game: GameData, turn: Turn, index: number, skill: string, eff
 }
 
 /** The enemy at `index` uses a skill: pays it, counts the use, and does every block of it, in order. */
-function useEnemySkill(game: GameData, before: Turn, index: number, budget: EnemyBudget, { id, cost, effects }: Skill, rng: Rng): { turn: Turn; budget: EnemyBudget } {
+function useEnemySkill(game: GameData, before: Turn, index: number, budget: EnemyBudget, { id, cost, effects, hp = 0 }: Skill, rng: Rng): { turn: Turn; budget: EnemyBudget } {
   const own = before.effects.enemyUsed[index] ?? {};
-  const counted = withEffects(before, { enemyUsed: { ...before.effects.enemyUsed, [index]: { ...own, [id]: (own[id] ?? 0) + 1 } } });
+  const used = withEffects(before, { enemyUsed: { ...before.effects.enemyUsed, [index]: { ...own, [id]: (own[id] ?? 0) + 1 } } });
+  const payer = used.enemies[index];
+  const counted = hp && payer ? say({ ...used, enemies: used.enemies.map((e, i) => (i === index ? { ...e, hp: e.hp - hp } : e)) }, msg("battle.paysHp", { hero: nameOf(payer), hp }, "good")) : used;
   const paid = { ...budget, bonus: budget.bonus && cost !== "bonus", actions: budget.actions - (cost === "action" ? 1 : 0) };
   return effects.reduce(
     (now, effect) => {
