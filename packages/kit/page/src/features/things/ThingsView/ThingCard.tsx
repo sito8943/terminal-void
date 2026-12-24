@@ -1,6 +1,7 @@
 import { Count, Link } from "@/shared/components";
 import { addressOf, type ThingTable } from "@/shared/lib";
 import { BossMark } from "./BossMark";
+import { PICTURE_TABLES } from "./utils";
 import type { ThingShape } from "./types";
 
 interface ThingCardProps {
@@ -18,8 +19,8 @@ interface ThingCardProps {
 }
 
 export function ThingCard({ table, shape, id, name, facts, badges, isBoss, picture, problems, isOpen }: ThingCardProps) {
-  // A row shows a picture only when there is one; the big shapes keep their place, with the first letter until there is.
-  const hasPlace = shape !== "row" || picture !== undefined || table === "enemies";
+  // Things that can have a picture keep its place, with the first letter until there is one; other rows show none.
+  const hasPlace = shape !== "row" || picture !== undefined || PICTURE_TABLES.includes(table);
   return (
     <Link className={`thing thing--${shape}`} href={addressOf(table, id)} aria-current={isOpen ? "true" : undefined} data-id={id}>
       <span className="thing__head">
@@ -30,7 +31,7 @@ export function ThingCard({ table, shape, id, name, facts, badges, isBoss, pictu
       </span>
       {hasPlace && (
         <span className="thing__picture" aria-hidden="true">
-          {picture ? <img src={picture} alt="" loading="lazy" /> : shape !== "row" && name.charAt(0).toUpperCase()}
+          {picture ? <img src={picture} alt="" loading="lazy" /> : name.charAt(0).toUpperCase()}
         </span>
       )}
       {(facts.length > 0 || badges.length > 0 || isBoss) && (
