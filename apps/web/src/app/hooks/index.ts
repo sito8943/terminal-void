@@ -1,5 +1,5 @@
 export * from "./useAutoScroll";
-export * from "./useFoesAsTyped";
+export * from "./useDamageTyped";
 export * from "./useLineEffects";
 export * from "./useScreenSeq";
 export * from "./useSettled";
