@@ -26,7 +26,7 @@ Never change it once people play.
 pnpm install
 pnpm check-game glass-hill
 GAME=glass-hill pnpm dev                                                   # web, http://localhost:5173
-GAME=glass-hill pnpm --silent play --new --seed 1 new Ada human mage            # terminal
+GAME=glass-hill pnpm --silent play --new --seed 1 new Ada human female mage            # terminal
 GAME=glass-hill pnpm --silent play walk fight                              # go on with the kept game
 ```
 
@@ -39,7 +39,7 @@ missing, so you can follow its list.
 |---|---|---|
 | 1 | Rooms: areas, scenarios, exits, the start room | `data/areas.json`, `scenarios.json`, `rooms.json`, `game.json`; their names in `texts/` |
 | 2 | Enemies: numbers, groups per area, the boss | `data/enemies.json`, `areas.json`, `game.json` (`titles`) |
-| 3 | Classes and their weapons, the shop, and [races](README.md#races) if you want them | `data/classes.json`, `weapons.json`, `races.json`, `game.json` |
+| 3 | Classes and their weapons, the shop, and [races](README.md#races) and [genders](README.md#genders) if you want them | `data/classes.json`, `weapons.json`, `races.json`, `genders.json`, `game.json` |
 | 4 | Skills, spells, potions, checks, room features | `data/skills.json`, `spells.json`, `items.json`, `checks.json`, `features.json` ([the building blocks](README.md)) |
 | 5 | Story, words and credits | `texts/` (`story`, `words`), `look.json` (`credits`) |
 | 6 | Pictures, colors, sounds, icon | `pictures/`, `look.json`, `public/` |

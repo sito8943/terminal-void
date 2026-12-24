@@ -7,7 +7,7 @@ It starts as a full copy of Terminal Void, to change piece by piece.
 pnpm install
 pnpm check                                   # what is wrong in the data and the look
 pnpm dev                                     # in the browser, updated as you edit
-pnpm play --new --seed 1 new Ada human mage  # in the terminal (name, race, class)
+pnpm play --new --seed 1 new Ada human female mage  # in the terminal (name, race, gender, class)
 pnpm studio                                  # a local page to draw the map and change the enemies, weapons, items, classes, texts and menus
 pnpm build                                   # the web app, in dist/: put it on any static host
 ```

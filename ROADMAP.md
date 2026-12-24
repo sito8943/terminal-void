@@ -58,6 +58,7 @@ Last update: 2026-12-23.
 | E9 | The studio is a canvas made with `@sito/ui`: rooms are cards, paths are lines, and a room's form is at the side | ✅ Done |
 | E9.1 | The studio's own core components (`packages/kit/page/src/components/core`): fields, switch, note, card, side panel, confirmation. They know nothing about games, so other apps can share them later | ✅ Done |
 | E10 | The studio edits enemies, weapons, items and classes: cards, and the form of the open one at the side; a new one starts like another; what the game still needs can't be deleted, and the studio says why | ✅ Done |
+| E10.0 | Heroes have a gender: after the race and before the class, with its own portraits and, in Spanish, its own names (`content.byGender`). Optional for each game | ✅ Done |
 | E10.1 | The studio edits areas and scenarios, then spells and skills | Next |
 | E10.2 | The studio edits pictures and colors | Later |
 | E11 | On npm, with a guide for non-coders. Before: the engine's name, the license, and the licenses of what the studio's page bundles (React, React Flow, Font Awesome, `@sito/ui`) | Later |
@@ -388,7 +389,7 @@ features and summoning are building blocks, listed in [games/README.md](games/RE
 - Heroes: `Session.game` is the one being played and `others` the rest, each in a slot (`lib/session/heroes.ts`); the engine only knows
   one. `Turn.save` lists the slots to write, or to empty. Changing hero or creating one also saves the one before. Slot 1 keeps the key
   there was when only one could be kept, so nothing had to be converted. A party (several heroes in one fight) is a later, separate step.
-- Race portraits: `games/terminal-void/pictures/races`, 320×320 WebP with a transparent background. A mouse shows the highlighted
+- Hero portraits: `games/terminal-void/pictures/races`, one per race and gender (`elf_female.webp`; originals in `art/heroes`), 320×320 WebP with a transparent background. A mouse shows the highlighted
   one in the panel; on touch screens each button has its own. `check-game` says which race has no portrait.
 - PWA: a Vite plugin (`apps/web/pwa`) writes the page's title, icons, colors and font, and `manifest.webmanifest`, from the game's
   `look.json`. At the end of the build it writes `sw.js` from `pwa/sw.js`, with every file of the build to keep on the
