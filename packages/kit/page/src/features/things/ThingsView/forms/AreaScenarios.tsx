@@ -2,10 +2,12 @@ import { faPlus } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Button } from "@sito/ui";
 import { useState } from "react";
-import { FieldGroup, Link, SelectField, TextField } from "@/shared/components";
+import { FieldGroup, SelectField, TextField } from "@/shared/components";
 import { WORDS } from "@/lang";
-import { addressOf, addThing, dataEdit, idFrom, idsOf, scenariosIn, takenIds, thingAt } from "@/shared/lib";
+import { addThing, dataEdit, idFrom, idsOf, scenariosIn, takenIds, thingAt } from "@/shared/lib";
 import type { FormProps } from "@/features/things/ThingsView/types";
+import { ThingCard } from "@/features/things/ThingsView/ThingCard";
+import { cardOf, problemsOfThing, shapeOf } from "@/features/things/ThingsView/utils";
 
 /** The scenarios of an area: each opens its page; one from another area can come here, with its rooms, or a new one starts here. */
 export function AreaScenarios({ id, project, actions }: FormProps) {
@@ -27,11 +29,23 @@ export function AreaScenarios({ id, project, actions }: FormProps) {
   return (
     <FieldGroup label={words.scenarios}>
       {scenarios.length === 0 && <p className="hint">{words.noScenarios}</p>}
-      {scenarios.map((scenario) => (
-        <Link key={scenario} className="link" href={addressOf("scenarios", scenario)}>
-          {actions.nameOf(scenario, "scenarios")}
-        </Link>
-      ))}
+      {scenarios.length > 0 && (
+        <div className="things__cards">
+          {scenarios.map((scenario) => (
+            <ThingCard
+              key={scenario}
+              table="scenarios"
+              shape={shapeOf("scenarios")}
+              id={scenario}
+              name={actions.nameOf(scenario, "scenarios")}
+              {...cardOf(project, "scenarios", scenario, actions.nameOf)}
+              picture={undefined}
+              problems={problemsOfThing(project, "scenarios", scenario).length}
+              isOpen={false}
+            />
+          ))}
+        </div>
+      )}
       {others.length > 0 && (
         <SelectField
           label={words.bringScenario}
