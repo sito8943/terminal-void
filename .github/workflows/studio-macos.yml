@@ -1,12 +1,9 @@
 name: Studio (macOS)
 
 # Builds the desktop studio (apps/studio) as unsigned .dmgs for Apple Silicon and Intel, like sito-editor's build-macos.yml.
-# A tag studio-vX.Y.Z makes a draft release with both, to publish by hand; a manual run keeps them as the run's artifacts.
-# Never on pushes to main or on PRs: the game's own releases don't use these tags.
+# Only by hand: pushing never starts it, not even a tag. Run on a tag studio-vX.Y.Z it makes a draft release with both, to publish by
+# hand (gh workflow run studio-macos.yml --ref studio-vX.Y.Z); run on a branch it keeps them as the run's artifacts.
 on:
-  push:
-    tags:
-      - "studio-v*"
   workflow_dispatch:
 
 concurrency:
