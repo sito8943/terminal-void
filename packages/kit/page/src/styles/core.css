@@ -167,6 +167,11 @@
   border-radius: 0.5rem;
   background: var(--sito-ui-color-default-light);
 }
+.removable__name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 
 .card {
   margin-block: var(--sito-ui-space-3);

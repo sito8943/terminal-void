@@ -1,18 +1,17 @@
-import { DiceField } from "../../../components";
+import { DiceField, SelectField } from "../../../components";
 import { WORDS } from "../../../lang";
-import { keysWith, thingAt } from "../../../lib";
-import { NumberIn, SwitchIn } from "../fields";
+import { idsOf, keysWith, thingAt } from "../../../lib";
+import { NumberIn } from "../fields";
 import type { FormProps } from "../types";
-import { WeaponShop } from "./WeaponShop";
+import { optionsOf } from "../utils";
 
 export function WeaponForm(props: FormProps) {
   const { id, project, actions } = props;
   const { data } = project.editing;
   const words = WORDS.things.weapon;
-  const { damage, legendary } = thingAt(data, "weapons", id);
-  const classesWith = (table: string) => keysWith(data, table, id).map((one) => actions.nameOf(one, "classes")).join(", ");
-  const starters = classesWith("starterWeapons");
-  const winners = classesWith("legendaryWeapons");
+  const { damage, class: user } = thingAt(data, "items", id);
+  const classOf = (one: string) => actions.nameOf(one, "classes");
+  const starters = keysWith(data, "starterWeapons", id).map(classOf).join(", ");
   return (
     <>
       <div className="numbers">
@@ -21,10 +20,15 @@ export function WeaponForm(props: FormProps) {
         <NumberIn {...props} path={["crit"]} label={words.crit} hint={words.critHint} min={2} max={20} isOptional />
         <NumberIn {...props} path={["spellBonus"]} label={words.spellBonus} hint={words.spellBonusHint} isOptional />
       </div>
-      {!legendary && <WeaponShop {...props} />}
-      <SwitchIn {...props} path={["legendary"]} label={words.legendary} hint={words.legendaryHint} />
+      <SelectField
+        label={words.users}
+        hint={user && words.usersHint}
+        data-key="class"
+        value={user ?? ""}
+        options={[{ value: "", label: words.everyone }, ...optionsOf(idsOf(data.classes), user, classOf)]}
+        onChange={(cls) => void actions.set(id, ["class"], cls || null, words.users)}
+      />
       {starters && <p className="hint">{words.starters(starters)}</p>}
-      {winners && <p className="hint">{words.winners(winners)}</p>}
     </>
   );
 }

@@ -1,5 +1,5 @@
 import { WORDS } from "../../lang";
-import { blockersOf, inGame, keysWith, problemsAt, tableOf, thingAt, type Problem, type Project, type ThingTable } from "../../lib";
+import { blockersOf, dropsOf, inGame, itemsOf, ITEM_TYPES, idsOf, problemsAt, tableOf, thingAt, type Problem, type Project, type ThingTable } from "../../lib";
 
 type NameOf = (id: string, table?: string) => string;
 
@@ -9,9 +9,8 @@ export const rowOf = ({ editing }: Project, table: ThingTable, id: string): Read
 export function problemsOfThing({ problems }: Project, table: ThingTable, id: string): Problem[] {
   const places: Record<ThingTable, readonly string[]> = {
     enemies: [`pictures.enemies.${id}`],
-    weapons: [`shopWeapons.${id}`, `starterWeaponValues.${id}`],
-    items: [`shopItems.${id}`],
-    classes: [`starterWeapons.${id}`, `legendaryWeapons.${id}`],
+    items: [`shopItems.${id}`, `sellValues.${id}`],
+    classes: [`starterWeapons.${id}`],
   };
   return [`${table}.${id}`, ...places[table]].flatMap((where) => problemsAt(problems, where));
 }
@@ -26,30 +25,35 @@ export function factsOf({ editing: { data } }: Project, table: ThingTable, id: s
   const facts: Record<ThingTable, () => unknown[]> = {
     enemies: () => {
       const { hp, ac, attack } = thingAt(data, "enemies", id);
-      return [words.enemy(hp, ac), attack?.damage && words.damage(attack.damage, attack.count ?? 1)];
-    },
-    weapons: () => {
-      const { damage, bonus } = thingAt(data, "weapons", id);
-      const users = new Set([...keysWith(data, "starterWeapons", id), ...keysWith(data, "legendaryWeapons", id), inGame(data, "shopWeapons", id, "class")]);
-      return [damage && words.damage(damage + plus(bonus), 1), [...users].filter(isText).map((one) => nameOf(one, "classes")).join(", "), priced(inGame(data, "shopWeapons", id, "price"))];
+      const drops = [...new Set(dropsOf(data, id).map(({ item }) => nameOf(item, "items")))].join(", ");
+      return [words.enemy(hp, ac), attack?.damage && words.damage(attack.damage, attack.count ?? 1), drops && words.drops(drops)];
     },
     items: () => {
-      const { hp, mp } = thingAt(data, "items", id).effect ?? {};
-      return [hp && words.heals(hp, "HP"), mp && words.heals(mp, "MP"), priced(inGame(data, "shopItems", id))];
+      const { damage, bonus, class: user, effect: { hp, mp } = {} } = thingAt(data, "items", id);
+      return [damage && words.damage(damage + plus(bonus), 1), user && nameOf(user, "classes"), hp && words.heals(hp, "HP"), mp && words.heals(mp, "MP"), priced(inGame(data, "shopItems", id))];
     },
     classes: () => {
       const { hitDie } = thingAt(data, "classes", id);
       const weapon = inGame(data, "starterWeapons", id);
-      return [hitDie !== undefined && words.hitDie(hitDie), isText(weapon) && nameOf(weapon, "weapons")];
+      return [hitDie !== undefined && words.hitDie(hitDie), isText(weapon) && nameOf(weapon, "items")];
     },
   };
   return facts[table]().filter(isText);
 }
 
+/** Items go together with those of their type; the other tables are one group with no title. */
+export function groupsOf({ editing: { data } }: Project, table: ThingTable): { title?: string; ids: readonly string[] }[] {
+  const all = idsOf(data[table]);
+  if (table !== "items") return [{ ids: all }];
+  const typed = ITEM_TYPES.map((type) => ({ title: WORDS.things.types[type], ids: itemsOf(data, type) }));
+  const known = new Set(typed.flatMap(({ ids }) => ids));
+  return [...typed, { title: WORDS.things.types.other, ids: all.filter((id) => !known.has(id)) }];
+}
+
 /** What makes one different from the rest. */
 export function badgesOf(project: Project, table: ThingTable, id: string): string[] {
   const row = rowOf(project, table, id);
-  return (["boss", "legendary", "caster"] as const).filter((badge) => row[badge] === true).map((badge) => WORDS.things.badges[badge]);
+  return (["boss", "caster"] as const).filter((badge) => row[badge] === true).map((badge) => WORDS.things.badges[badge]);
 }
 
 const BLOCKER_TABLES = { starts: "classes", carried: "items", found: "features", last: "classes", spells: "spells", skills: "skills", checks: "checks" };

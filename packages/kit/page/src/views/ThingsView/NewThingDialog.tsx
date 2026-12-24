@@ -3,7 +3,7 @@ import { useState } from "react";
 import { SelectField, TextField } from "../../components";
 import type { ThingActions } from "../../hooks";
 import { langName, WORDS } from "../../lang";
-import { idFrom, idsOf, takenIds, type Project } from "../../lib";
+import { idFrom, idsOf, ITEM_TYPES, itemsOf, takenIds, thingAt, type ItemType, type Project } from "../../lib";
 
 interface NewThingDialogProps {
   project: Project;
@@ -18,9 +18,12 @@ export function NewThingDialog({ project: { editing }, actions, like: open, onCl
   const { data, langs, mainLang } = editing;
   const { table } = actions;
   const words = WORDS.things;
-  const ids = idsOf(data[table]);
+  const isItem = table === "items";
+  const [type, setType] = useState<ItemType>((isItem && open !== undefined && thingAt(data, "items", open).type) || "weapon");
+  const alike = (one: ItemType) => (isItem ? itemsOf(data, one) : idsOf(data[table]));
+  const ids = alike(type);
   const [names, setNames] = useState<Readonly<Record<string, string>>>({});
-  const [like, setLike] = useState(open ?? ids[0]);
+  const [like, setLike] = useState(open !== undefined && ids.includes(open) ? open : ids[0]);
   const [saving, setSaving] = useState(false);
   const main = mainLang && langs.includes(mainLang) ? mainLang : langs[0];
   const name = (main && names[main]?.trim()) || "";
@@ -29,7 +32,7 @@ export function NewThingDialog({ project: { editing }, actions, like: open, onCl
     if (saving || !name) return;
     setSaving(true);
     const id = idFrom(name, takenIds(data, table), words.one[table]);
-    const isAdded = await actions.add({ id, names, like });
+    const isAdded = await actions.add({ id, names, like, type });
     setSaving(false);
     if (isAdded) onAdded(id);
   };
@@ -47,6 +50,18 @@ export function NewThingDialog({ project: { editing }, actions, like: open, onCl
       }}
     >
       <div className="form">
+        {isItem && (
+          <SelectField
+            label={words.type}
+            data-key="type"
+            value={type}
+            options={ITEM_TYPES.map((value) => ({ value, label: words.typeNames[value] }))}
+            onChange={(value) => {
+              setType(value as ItemType);
+              setLike(alike(value as ItemType)[0]);
+            }}
+          />
+        )}
         {langs.map((lang) => (
           <TextField
             key={lang}

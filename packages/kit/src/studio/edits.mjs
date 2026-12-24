@@ -12,13 +12,13 @@ const isRecord = (value) => typeof value === "object" && value !== null && !Arra
 /** A text, a list of lines, or a table of them. */
 const isText = (value) => typeof value === "string" || (Array.isArray(value) && value.every((line) => typeof line === "string")) || (isRecord(value) && Object.values(value).every(isText));
 
-/** What data/game.json says about rooms, enemies, weapons, items and classes. */
-const GAME_PARTS = ["startRoom", "potionItem", "starterPotions", "starterWeapons", "legendaryWeapons", "titles", "shopItems", "shopWeapons", "starterWeaponValues", "renamedEnemies"];
+/** What data/game.json says about rooms, enemies, items and classes. */
+const GAME_PARTS = ["startRoom", "potionItem", "starterPotions", "starterWeapons", "titles", "shopItems", "sellValues", "renamedEnemies"];
 
 /** By file, the places the studio can change. */
 const ALLOWED = {
   "look.json": ([part]) => ["options", "campOnly", "autoSave"].includes(part),
-  ...Object.fromEntries(["rooms", "enemies", "weapons", "items", "classes"].map((table) => [`data/${table}.json`, () => true])),
+  ...Object.fromEntries(["rooms", "enemies", "items", "classes"].map((table) => [`data/${table}.json`, () => true])),
   "data/areas.json": (path) => path.length === 2 && path[1] === "groups",
   "data/game.json": ([part]) => GAME_PARTS.includes(part),
   [STUDIO_FILE]: ([part]) => part === "map",

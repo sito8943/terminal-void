@@ -73,17 +73,23 @@ export interface EnemyData {
   summons?: { below?: number; enemies?: readonly string[] };
   xpReward?: number;
   goldReward?: number;
+  drops?: readonly DropData[];
 }
-export interface WeaponData {
+export interface DropData {
+  item: string;
+  /** From 0 to 1. */
+  chance: number;
+}
+export type ItemType = "weapon" | "potion";
+/** What it can have goes with its type: `effect` for a potion, the rest for a weapon. */
+export interface ItemData {
+  type?: ItemType;
+  effect?: { hp?: string; mp?: string };
+  class?: string;
   damage?: string;
   bonus?: number;
   crit?: number;
   spellBonus?: number;
-  legendary?: boolean;
-}
-export interface ItemData {
-  type?: string;
-  effect?: { hp?: string; mp?: string };
 }
 export interface ClassData {
   hitDie?: number;
@@ -95,7 +101,7 @@ export interface ClassData {
   hpPerLevel?: number;
   mpPerLevel?: number;
 }
-export type ThingTable = "enemies" | "weapons" | "items" | "classes";
+export type ThingTable = "enemies" | "items" | "classes";
 
 export interface DataTable {
   name: string;

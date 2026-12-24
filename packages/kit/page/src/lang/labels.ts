@@ -8,7 +8,6 @@ const GROUPS: Record<string, string> = {
   words: "Title and questions",
   story: "Story",
   enemies: "Enemies",
-  weapons: "Weapons",
   spells: "Spells",
   skills: "Skills",
   items: "Items",

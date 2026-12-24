@@ -3,7 +3,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Button } from "@sito/ui";
 import { FieldGroup, GameText, ProblemNote, SidePanel } from "../../components";
 import { WORDS } from "../../lang";
-import { rowAt } from "../../lib";
+import { rowAt, thingAt } from "../../lib";
 import { FORMS } from "./forms";
 import type { FormProps } from "./types";
 import { problemsOfThing } from "./utils";
@@ -13,14 +13,15 @@ interface ThingPanelProps extends FormProps {
   onDelete: () => void;
 }
 
-/** Everything about one enemy, weapon, item or class. */
+/** Everything about one enemy, item or class. */
 export function ThingPanel({ onClose, onDelete, ...props }: ThingPanelProps) {
   const { id, project, actions } = props;
   const { texts, langs } = project.editing;
   const Form = FORMS[actions.table];
   const place = ["content", actions.table, id];
-  // Only items say what they do.
-  const parts = actions.table === "items" ? (["name", "description"] as const) : (["name"] as const);
+  // Only potions say what they do: the game shows the numbers of a weapon.
+  const isItem = actions.table === "items";
+  const parts = isItem && thingAt(project.editing.data, "items", id).type !== "weapon" ? (["name", "description"] as const) : (["name"] as const);
   return (
     <SidePanel
       title={actions.nameOf(id)}
@@ -40,7 +41,7 @@ export function ThingPanel({ onClose, onDelete, ...props }: ThingPanelProps) {
       {parts.map((part) => (
         <FieldGroup key={part} label={WORDS.map.fields[part]}>
           {langs.map((lang) => (
-            <GameText key={lang} row={rowAt(texts, parts.length > 1 ? [...place, part] : place)} lang={lang} problems={project.problems} hasLabel={langs.length > 1} />
+            <GameText key={lang} row={rowAt(texts, isItem ? [...place, part] : place)} lang={lang} problems={project.problems} hasLabel={langs.length > 1} />
           ))}
         </FieldGroup>
       ))}

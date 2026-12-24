@@ -10,9 +10,9 @@ import { DeleteThingDialog } from "./DeleteThingDialog";
 import { NewThingDialog } from "./NewThingDialog";
 import { ThingCard } from "./ThingCard";
 import { ThingPanel } from "./ThingPanel";
-import { badgesOf, factsOf, problemsOfThing } from "./utils";
+import { badgesOf, factsOf, groupsOf, problemsOfThing } from "./utils";
 
-/** The enemies, the weapons, the items or the classes as cards, and the open one's form at the side. */
+/** The enemies, the items or the classes as cards, and the open one's form at the side. */
 export function ThingsView({ project, view, item }: ViewProps) {
   const table = view as ThingTable;
   const actions = useThings(project, table);
@@ -25,7 +25,8 @@ export function ThingsView({ project, view, item }: ViewProps) {
 
   const ids = idsOf(data[table]);
   const wanted = search.trim().toLowerCase();
-  const found = ids.filter((id) => `${id} ${actions.nameOf(id)}`.toLowerCase().includes(wanted));
+  const isFound = (id: string) => `${id} ${actions.nameOf(id)}`.toLowerCase().includes(wanted);
+  const found = groupsOf(project, table).map((group) => ({ ...group, ids: group.ids.filter(isFound) })).filter((group) => group.ids.length > 0);
   const selected = item !== undefined && ids.includes(item) ? item : undefined;
   const open = (id?: string) => {
     window.location.hash = addressOf(table, id);
@@ -47,21 +48,26 @@ export function ThingsView({ project, view, item }: ViewProps) {
           </Button>
         </div>
         {found.length === 0 && wanted !== "" && <NoResults message={words.noResults(search.trim())} clearLabel={WORDS.texts.clear} onClear={() => setSearch("")} />}
-        <div className="things__cards">
-          {found.map((id) => (
-            <ThingCard
-              key={id}
-              table={table}
-              id={id}
-              name={actions.nameOf(id)}
-              facts={factsOf(project, table, id, actions.nameOf)}
-              badges={badgesOf(project, table, id)}
-              picture={pictures[table]?.[id]}
-              problems={problemsOfThing(project, table, id).length}
-              isOpen={id === selected}
-            />
-          ))}
-        </div>
+        {found.map((group) => (
+          <section key={group.title ?? table}>
+            {group.title && <h2 className="things__kind">{group.title}</h2>}
+            <div className="things__cards">
+              {group.ids.map((id) => (
+                <ThingCard
+                  key={id}
+                  table={table}
+                  id={id}
+                  name={actions.nameOf(id)}
+                  facts={factsOf(project, table, id, actions.nameOf)}
+                  badges={badgesOf(project, table, id)}
+                  picture={pictures[table]?.[id]}
+                  problems={problemsOfThing(project, table, id).length}
+                  isOpen={id === selected}
+                />
+              ))}
+            </div>
+          </section>
+        ))}
       </div>
       {selected !== undefined && <ThingPanel key={selected} id={selected} project={project} actions={actions} onClose={() => open()} onDelete={() => setDeleting(selected)} />}
       {isAdding && (
