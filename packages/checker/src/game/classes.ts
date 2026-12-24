@@ -1,7 +1,7 @@
-import { idsOf, obj, rowsOf, type Obj } from "../data";
-import { error, warning } from "../report";
+import { idsOf, list, obj, rowsOf, str, type Obj } from "../data";
+import { error, suggestion, warning } from "../report";
 import type { Problem } from "../types";
-import { REQUIRED_CHECKS } from "./constants";
+import { REQUIRED_CHECKS, SAVES } from "./constants";
 
 /** Each class can fight from the start, and the checks the rules ask for exist. */
 export function classes(game: Obj): Problem[] {
@@ -11,6 +11,11 @@ export function classes(game: Obj): Problem[] {
     if (obj(game.starterWeapons)[key] === undefined) {
       out.push(error(`starterWeapons.${key}`, `The class "${key}" has no starter weapon. Add "${key}: <weapon id>" to "starterWeapons".`));
     }
+    const saves = list(obj(game.classes)[key] === undefined ? [] : obj(obj(game.classes)[key]).saves);
+    saves.forEach((save, i) => {
+      const name = str(save) ?? "";
+      if (!SAVES.includes(name)) out.push(error(`classes.${key}.saves[${i}]`, `There is no save "${name}". ${suggestion(name, SAVES)}`));
+    });
     const own = spells.filter((s) => s.class === key);
     if (own.length > 0 && !own.some((s) => s.level === 1 && s.power !== undefined && !s.reaction)) {
       out.push(warning(`classes.${key}`, `"${key}" has spells, but none that does damage at level 1. Give it one with "power", like a cantrip.`));

@@ -1,7 +1,7 @@
 // Numbers that depend on class, level and weapon. Formulas from the D&D SRD 5.2.1.
 
 import type { GameData } from "./game-data";
-import type { Character, ClassStats } from "./types";
+import type { Character, ClassStats, Enemy, SaveKey } from "./types";
 
 /** Value of the last [from this level, value] the level reaches. */
 const atLevel = (table: readonly (readonly [number, number])[], level: number): number =>
@@ -45,3 +45,10 @@ export const weaponCrit = (game: GameData, c: Character): number => c.weapon.cri
 
 /** How many dice grow "every two levels": 1 at levels 1–2, 2 at 3–4… */
 export const halfLevel = (level: number): number => Math.ceil(level / 2);
+
+/** The hero's bonus to a save against an enemy's spell: the ability bonus, plus proficiency in the saves the class is good at (D&D). */
+export const heroSave = (game: GameData, c: Character, key: SaveKey): number =>
+  abilityBonus(game, c.level) + (c.stats.saves?.includes(key) ? proficiency(game, c.level) : 0);
+
+/** What the hero's save has to reach against this enemy's spells. */
+export const enemySpellDc = (game: GameData, enemy: Enemy): number => enemy.spellDc ?? game.rules.spellDcBase + enemy.attack.bonus;

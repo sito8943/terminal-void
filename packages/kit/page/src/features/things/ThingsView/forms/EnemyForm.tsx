@@ -7,6 +7,7 @@ import type { FormProps } from "@/features/things/ThingsView/types";
 import { EnemyDrops } from "./EnemyDrops";
 import { EnemyPlaces } from "./EnemyPlaces";
 import { EnemySkills } from "./EnemySkills";
+import { EnemySpells } from "./EnemySpells";
 
 export function EnemyForm(props: FormProps) {
   const { id, project, actions } = props;
@@ -18,6 +19,7 @@ export function EnemyForm(props: FormProps) {
         <NumberIn {...props} path={["hp"]} label={words.hp} min={1} />
         <NumberIn {...props} path={["ac"]} label={words.ac} hint={words.acHint} min={0} />
         <NumberIn {...props} path={["initiative"]} label={words.initiative} hint={words.initiativeHint} />
+        <NumberIn {...props} path={["level"]} label={words.level} hint={words.levelHint} min={1} max={99} isOptional />
       </div>
       <FieldGroup label={words.attack}>
         <div className="numbers">
@@ -41,6 +43,7 @@ export function EnemyForm(props: FormProps) {
         </div>
       </FieldGroup>
       <EnemySkills {...props} />
+      <EnemySpells {...props} />
       <EnemyDrops {...props} />
       <EnemyPlaces {...props} />
       <FieldGroup label={words.special}>

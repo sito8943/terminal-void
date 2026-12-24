@@ -14,12 +14,12 @@ import { canUseItem } from "./inventory";
 import { buy, sell, sellPrice, shopOffers } from "./shop";
 import { attacksPerAction, classSkills, critRoll, skillDice, skillError, skillsOf, skillUsesLeft } from "./skills";
 import { classSpells, isCaster, spellDice, spellError, spellsOf } from "./spells";
-import { abilityBonus, attackBonus, damageBonus, maxHp, maxMp, proficiency, spellAttack, spellDc, weaponCrit, xpToNextLevel } from "./stats";
+import { abilityBonus, attackBonus, damageBonus, enemySpellDc, heroSave, maxHp, maxMp, proficiency, spellAttack, spellDc, weaponCrit, xpToNextLevel } from "./stats";
 import { step } from "./step";
 import { areaOf, arrival, bossIn, bossNear, groupsIn, guessVisited, isRoomKey, pathTo } from "./world";
 
 const FUNCTIONS = {
-  abilityBonus, ambushMax, applyItem, areaOf, arrival, attackBonus, attacksPerAction, bossIn, bossNear, buy, canUseItem, checkBonus,
+  abilityBonus, ambushMax, applyItem, enemySpellDc, heroSave, areaOf, arrival, attackBonus, attacksPerAction, bossIn, bossNear, buy, canUseItem, checkBonus,
   checkChance, classSkills, classSpells, createCharacter, createEnemy, createGame, createItem,
   createPotion, createWeapon, critRoll, damageBonus, deserialize, explore, exploreThresholds, featureHere, featureHurtDice, featureHurtMax, fight, gainXp,
   genderOf, groupsIn, guessVisited, heal, isCaster, isRoomKey, maxHp, maxMp, move, newGame, pathTo, proficiency, raceOf, rest, restoreMp, rollCheck, rollEvent, sell,

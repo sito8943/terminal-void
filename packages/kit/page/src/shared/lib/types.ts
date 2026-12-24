@@ -72,6 +72,11 @@ export interface EnemyData {
   boss?: boolean;
   /** Ids of data/skills.json. */
   skills?: readonly string[];
+  /** Ids of data/spells.json. */
+  spells?: readonly string[];
+  mp?: number;
+  spellDc?: number;
+  level?: number;
   xpReward?: number;
   goldReward?: number;
   drops?: readonly DropData[];
@@ -100,6 +105,8 @@ export interface ClassData {
   attackBonus?: number;
   hpPerLevel?: number;
   mpPerLevel?: number;
+  /** "dex", "con" or "wis". */
+  saves?: readonly string[];
 }
 export interface RaceData {
   hpPerLevel?: number;

@@ -1,4 +1,4 @@
 {
-  "diver": { "hitDie": 10, "initiative": 2, "armor": [[1, 14], [3, 15], [5, 16]], "attackBonus": 1 },
-  "lampkeeper": { "hitDie": 8, "initiative": 2, "armor": [[1, 13], [4, 14]] }
+  "diver": { "hitDie": 10, "initiative": 2, "armor": [[1, 14], [3, 15], [5, 16]], "attackBonus": 1, "saves": ["con"] },
+  "lampkeeper": { "hitDie": 8, "initiative": 2, "armor": [[1, 13], [4, 14]], "saves": ["wis"] }
 }

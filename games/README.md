@@ -59,6 +59,34 @@ Plain fields: `roll` (`attack`, `none`, or the save `dex`/`con`/`wis`), `power`,
 | `status` | Enemies that fail the save get it instead of damage. `asleep`: lose turns until they wake; `sleepless` enemies are immune | `{ "roll": "wis", "status": "asleep" }` |
 | `shield` | With `reaction: true`: raised by itself when it turns a hit into a miss | `{ "roll": "none", "reaction": true, "shield": { "ac": 5 } }` |
 
+### Enemies that cast spells
+
+An enemy lists the spells of `data/spells.json` it casts, and pays for them like a hero:
+
+| Field of an enemy | What it is |
+|---|---|
+| `spells` | Ids of spells. Each action it casts the first ready one instead of attacking: enough `mp`, and not a `reaction` or a spell on itself (the checker says so) |
+| `mp` | What it pays them with. Without it, only free spells (cantrips) |
+| `spellDc` | What the hero's save has to reach. Without it: `spellDcBase` of `rules.json` + its attack bonus |
+| `level` | For cantrips and skills that grow with the level; `1` if missing |
+
+An attack spell rolls its attack bonus against the hero's armor. A spell with a save asks the hero for one. A spell with `status: "asleep"`
+puts the hero to sleep: they lose their turns, a wisdom save at the start of each turn can wake them, a hit wakes them, and they sleep
+three turns at most.
+
+```json
+"orc_mage": { …, "mp": 6, "spellDc": 12, "level": 2, "spells": ["spark", "lullaby"] },
+```
+
+### Good saves of a class
+
+As in D&D, a hero's save is the ability bonus, plus proficiency in the saves their class is good at. A class says which with `saves`
+(`"dex"`, `"con"`, `"wis"`; none if missing):
+
+```json
+"knight": { …, "saves": ["con"] },
+```
+
 ## Items
 
 Everything a hero can find, buy or start with is in `data/items.json`. `type` says what it is, and what else it has.

@@ -20,6 +20,8 @@ export interface ClassStats {
   hpPerLevel?: number;
   /** Added to the max MP for every level, if the class has spells. */
   mpPerLevel?: number;
+  /** Saves it is good at, as in D&D: proficiency is added to them (none, if missing). */
+  saves?: readonly SaveKey[];
 }
 
 /** Whether the hero is a man, a woman or what the game has. It changes names and portraits, no numbers. */
@@ -63,8 +65,14 @@ export interface EnemyStats {
   boss?: boolean;
   /** Ids of `skills` it knows, the first ones first: it uses each one as soon as it can. */
   skills?: readonly string[];
-  /** For the skills that grow with the level (`perLevel`, `moreDieEvery`); 1 if missing. */
+  /** For the skills and spells that grow with the level (`perLevel`, `moreDieEvery`, cantrips); 1 if missing. */
   level?: number;
+  /** Ids of `spells` it casts at the hero, the first ones first, while it has the MP. */
+  spells?: readonly string[];
+  /** What it has to pay its spells with. */
+  mp?: number;
+  /** What the hero's save has to reach against its spells (spellDcBase + its attack bonus, if missing). */
+  spellDc?: number;
   xpReward: number;
   goldReward: number;
   /** What it may leave when it falls. Each one is tried on its own. */
@@ -215,6 +223,10 @@ export interface BattleEffects {
   enemyUsed: Readonly<Record<number, Readonly<Record<string, number>>>>;
   /** The hero uses reactions (they can cost MP, so the player can turn them off). */
   reactions: boolean;
+  /** What the hero's wisdom save has to reach to wake up from an enemy's sleep; 0: awake. */
+  heroAsleep: number;
+  /** Turns the hero has slept through. */
+  sleptTurns: number;
 }
 
 /** What the hero has left this turn. */

@@ -45,6 +45,7 @@ const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) =>
     ],
   },
   { to: "skills", find: (g) => rowsOf(g.enemies).flatMap(([k, e]) => textsOf(e.skills, `enemies.${k}.skills`)) },
+  { to: "spells", find: (g) => rowsOf(g.enemies).flatMap(([k, e]) => textsOf(e.spells, `enemies.${k}.spells`)) },
   { to: "areas", find: (g) => rowsOf(g.scenarios).map(([k, s]) => ({ where: `scenarios.${k}.area`, id: s.area })) },
   { to: "scenarios", find: (g) => rowsOf(g.rooms).map(([k, r]) => ({ where: `rooms.${k}.scenario`, id: r.scenario })) },
   {

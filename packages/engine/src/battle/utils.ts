@@ -1,4 +1,6 @@
+import { takeDamage } from "../character";
 import { d20 } from "../dice";
+import { msg } from "../messages";
 import type { GameData } from "../game-data";
 import type { Rng } from "../rng";
 import type { BattlePhase, Character, Enemy, Message } from "../types";
@@ -56,4 +58,11 @@ export function rollAttack(
   const d = rollD20(rng, advantage);
   const hits = d.roll > rules.fumbleRoll && d.roll + bonus >= ac;
   return { check: { ...d, bonus, ac, crit }, result: d.roll >= crit ? "crit" : hits ? "hit" : "miss" };
+}
+
+/** Damage to the hero from an enemy; it wakes them up. */
+export function hurtHero(turn: Turn, damage: number): Turn {
+  const hurt = { ...turn, character: takeDamage(turn.character, damage) };
+  if (damage <= 0 || turn.effects.heroAsleep <= 0 || hurt.character.hp <= 0) return hurt;
+  return say(withEffects(hurt, { heroAsleep: 0, sleptTurns: 0 }), msg("battle.wakes", { enemy: turn.character.name }, "good"));
 }

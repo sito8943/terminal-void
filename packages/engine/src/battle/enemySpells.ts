@@ -1,0 +1,84 @@
+// The spells enemies cast at the hero, and the hero's saves against them.
+
+import { critDice, d20, formatDice, rollDice } from "../dice";
+import { lookup, type GameData } from "../game-data";
+import { msg, nameOf, ref } from "../messages";
+import type { Rng } from "../rng";
+import { armorClass, enemySpellDc, heroSave } from "../stats";
+import type { Dice, Enemy } from "../types";
+import type { Turn } from "./types";
+import { hurtHero, rollAttack, say, withEffects } from "./utils";
+
+/** What each hit of an enemy's spell rolls: cantrips grow with its level, as with heroes. */
+function enemySpellDice(game: GameData, enemy: Enemy, key: string): Dice | null {
+  const { power, cantrip } = lookup(game, "spells", key);
+  if (!power || !cantrip) return power ?? null;
+  return { ...power, count: power.count + game.rules.cantripLevels.filter((level) => (enemy.level ?? 1) >= level).length };
+}
+
+/** The first spell the enemy can cast at the hero now: not a reaction nor on itself, with the MP for it, and no sleep on a sleeping hero. */
+export function readySpell(game: GameData, turn: Turn, enemy: Enemy): string | undefined {
+  return enemy.spells?.find((key) => {
+    const { reaction, target, cost, status } = lookup(game, "spells", key);
+    return !reaction && target !== "self" && (enemy.mp ?? 0) >= cost && !(status === "asleep" && turn.effects.heroAsleep > 0);
+  });
+}
+
+/** Drain heals the caster with a share of the damage it dealt. */
+function drain(game: GameData, turn: Turn, index: number, key: string, damage: number): Turn {
+  const share = lookup(game, "spells", key).drain;
+  const enemy = turn.enemies[index];
+  if (!share || !enemy) return turn;
+  const hp = Math.min(Math.floor(damage * share), enemy.maxHp - enemy.hp);
+  if (hp <= 0) return turn;
+  const enemies = turn.enemies.map((e, i) => (i === index ? { ...e, hp: e.hp + hp } : e));
+  return say({ ...turn, enemies }, msg("battle.spell.drain", { hero: nameOf(enemy), hp }, "bad"));
+}
+
+/** One hit of a spell that rolls to attack the hero, or that always hits. */
+function spellHit(game: GameData, before: Turn, index: number, key: string, rng: Rng): Turn {
+  const enemy = before.enemies[index];
+  const power = enemy && enemySpellDice(game, enemy, key);
+  if (!enemy || !power) return before;
+  const c = before.character;
+  const names = { attacker: nameOf(enemy), target: c.name, spell: ref("spell", key) };
+  if (lookup(game, "spells", key).roll === "none") {
+    const damage = rollDice(rng, power);
+    return drain(game, hurtHero(say(before, msg("battle.spell.hit", { ...names, damage, dice: formatDice(power), diceRoll: damage }, "bad")), damage), index, key, damage);
+  }
+  const advantage = before.effects.heroAsleep > 0 ? 1 : 0;
+  const { check, result } = rollAttack(game, rng, enemy.attack.bonus, armorClass(c) + before.effects.shield, undefined, advantage);
+  if (result === "miss") return say(before, msg("battle.spell.miss", { ...names, ...check }, "good"));
+  const dice = result === "crit" ? critDice(power) : power;
+  const damage = rollDice(rng, dice);
+  const params = { ...names, damage, ...check, dice: formatDice(dice), diceRoll: damage };
+  return drain(game, hurtHero(say(before, msg("battle.spell.strike", params, "bad")), damage), index, key, damage);
+}
+
+/** The enemy at `index` casts a spell at the hero (see readySpell): pays the MP, then rolls its hits or the hero saves. */
+export function enemySpell(game: GameData, before: Turn, index: number, key: string, rng: Rng): Turn {
+  const enemy = before.enemies[index];
+  if (!enemy) return before;
+  const { cost, roll, hits = 1, status } = lookup(game, "spells", key);
+  let turn: Turn = { ...before, enemies: before.enemies.map((e, i) => (i === index ? { ...e, mp: (e.mp ?? 0) - cost } : e)) };
+  if (roll === "attack" || roll === "none") {
+    for (let n = 0; n < hits && turn.character.hp > 0; n++) turn = spellHit(game, turn, index, key, rng);
+    return turn;
+  }
+
+  const c = turn.character;
+  const check = { roll: d20(rng), bonus: heroSave(game, c, roll), dc: enemySpellDc(game, enemy) };
+  const saved = check.roll + check.bonus >= check.dc;
+  if (status) {
+    if (saved) return say(turn, msg("battle.spell.resist", { target: c.name, ...check }, "good"));
+    return say(withEffects(turn, { heroAsleep: check.dc, sleptTurns: 0 }), msg("battle.spell.sleep", { hero: nameOf(enemy), target: c.name, ...check }, "bad"));
+  }
+  const power = enemySpellDice(game, enemy, key);
+  if (!power) return turn;
+  const diceRoll = rollDice(rng, power);
+  turn = say(turn, msg("battle.spell.cast", { hero: nameOf(enemy), spell: ref("spell", key) }, "bad"));
+  const damage = saved ? Math.floor(diceRoll / 2) : diceRoll;
+  const params = { target: c.name, damage, ...check, dice: formatDice(power), diceRoll };
+  turn = say(turn, msg(saved ? "battle.spell.half" : "battle.spell.burst", params, saved ? "warn" : "bad"));
+  return drain(game, hurtHero(turn, damage), index, key, damage);
+}

@@ -1,7 +1,7 @@
-import { FieldGroup, NumberField, SelectField, Switch } from "@/shared/components";
+import { FieldGroup, Link, NumberField, SelectField, Switch } from "@/shared/components";
 import { DiceField } from "@/features/things/components/DiceField";
 import { WORDS } from "@/lang";
-import { idsOf, percentOf, shareOf, thingAt } from "@/shared/lib";
+import { addressOf, castersOf, idsOf, percentOf, shareOf, thingAt } from "@/shared/lib";
 import { NumberIn, SwitchIn } from "@/features/things/ThingsView/fields";
 import type { FormProps } from "@/features/things/ThingsView/types";
 import { optionsOf } from "@/features/things/ThingsView/utils";
@@ -16,6 +16,7 @@ export function SpellForm(props: FormProps) {
   const words = WORDS.things.spell;
   const { class: user, roll, target, power, drain, shield, status } = thingAt(data, "spells", id);
   const classOf = (one: string) => actions.nameOf(one, "classes");
+  const casters = castersOf(data, id);
   const aims = target !== "self";
   return (
     <>
@@ -57,6 +58,14 @@ export function SpellForm(props: FormProps) {
             <p className="hint">{words.statusHint}</p>
           </div>
         )}
+      </FieldGroup>
+      <FieldGroup label={words.casters}>
+        {casters.length === 0 && <p className="hint">{words.noCasters}</p>}
+        {casters.map((enemy) => (
+          <Link key={enemy} className="link" href={addressOf("enemies", enemy)}>
+            {actions.nameOf(enemy, "enemies")}
+          </Link>
+        ))}
       </FieldGroup>
     </>
   );

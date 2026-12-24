@@ -2,7 +2,7 @@
 
 Date: 2026-12-24
 
-Status: **open**. Steps 1 and 2 done; next: step 3 (enemies cast spells).
+Status: **open**. Steps 1, 2 and 3 done; next: step 4 (HP cost).
 
 Summary: today there are three tables: `spells.json` (heroes, MP), `skills.json` (heroes, part of the turn) and `enemySkills.json`
 (enemies, only `summon`). They become two tables that anyone can use: a class learns a skill or a spell at a level, as now, and an
@@ -50,12 +50,12 @@ The hero side doesn't change in step 1 (same menus, same rules), except that a c
 2. **Studio**: one Skills view for everything (who learns it: class and level, and which enemies list it), the enemy form picks from
    all skills. The "Enemy skills" view goes away. Roadmap E10.1.1 (spells and skills of classes) is done here too, with a Spells view.
    In the sidebar, Skills and Spells sit in a group of their own.
-3. **Enemies cast spells**: `mp` and `spells` on an enemy; a spell attack uses its `attack.bonus`; a save uses the hero's (to be
+3. **Enemies cast spells** (done): `mp` and `spells` on an enemy; a spell attack uses its `attack.bonus`; a save uses the hero's (to be
    decided: D&D gives classes two good saves). `sleep` on the hero loses its turns.
 4. **HP cost**: `hp` on a skill or a spell; it can't be used with that much HP or less.
 5. Docs: `games/README.md`, `games/GUIDE.md`, `NOTES.md`, `ROADMAP.md`.
 
 ## Open questions
 
-- Step 3: which saves a hero has against a spell.
+- ~~Step 3: which saves a hero has against a spell.~~ Answered: as in D&D, the ability bonus plus proficiency in the saves of the class (`classes.*.saves`); an enemy's DC is `spellDcBase` + its attack bonus unless it has `spellDc`.
 - Should heroes also get `"action"` skills (a skill instead of attacking)? Cheap once step 1 is done.

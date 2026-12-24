@@ -1,8 +1,11 @@
 import type { BattleEffects, DamageCondition, TurnBudget } from "../types";
 
 export const NO_EFFECTS: BattleEffects = {
-  used: {}, hidden: false, aiming: false, marked: null, shield: 0, asleep: {}, burned: {}, enemyUsed: {}, reactions: true,
+  used: {}, hidden: false, aiming: false, marked: null, shield: 0, asleep: {}, burned: {}, enemyUsed: {}, reactions: true, heroAsleep: 0, sleptTurns: 0,
 };
+
+/** A sleeping hero wakes up after this many lost turns, even without a good save. */
+export const MAX_SLEEP = 3;
 
 /** What the hero has at the start of each of their turns. */
 export const FULL_BUDGET: TurnBudget = { actions: 1, attacks: 0, bonus: true, reaction: true, extra: true };
