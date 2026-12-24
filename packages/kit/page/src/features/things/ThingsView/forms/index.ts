@@ -4,7 +4,7 @@ import type { FormProps } from "@/features/things/ThingsView/types";
 import { AreaForm } from "./AreaForm";
 import { ClassForm } from "./ClassForm";
 import { DamageTypeForm } from "./DamageTypeForm";
-import { EnemyForm } from "./EnemyForm";
+import { ENEMY_PARTS, EnemyForm } from "./EnemyForm";
 import { EnemyTypeForm } from "./EnemyTypeForm";
 import { ItemForm } from "./ItemForm";
 import { RaceForm } from "./RaceForm";
@@ -12,4 +12,7 @@ import { ScenarioForm } from "./ScenarioForm";
 import { SkillForm } from "./SkillForm";
 import { SpellForm } from "./SpellForm";
 
-export const FORMS: Readonly<Record<ThingTable, ComponentType<FormProps>>> = { areas: AreaForm, scenarios: ScenarioForm, enemies: EnemyForm, skills: SkillForm, spells: SpellForm, items: ItemForm, classes: ClassForm, races: RaceForm, damageTypes: DamageTypeForm, enemyTypes: EnemyTypeForm };
+export const FORMS: Readonly<Record<ThingTable, ComponentType<FormProps & { part?: string }>>> = { areas: AreaForm, scenarios: ScenarioForm, enemies: EnemyForm, skills: SkillForm, spells: SpellForm, items: ItemForm, classes: ClassForm, races: RaceForm, damageTypes: DamageTypeForm, enemyTypes: EnemyTypeForm };
+
+/** The tabs of a thing's own page, when its form is long: the first one also has its texts. */
+export const PARTS: Partial<Readonly<Record<ThingTable, readonly string[]>>> = { enemies: ENEMY_PARTS };

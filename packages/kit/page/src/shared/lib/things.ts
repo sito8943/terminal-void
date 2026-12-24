@@ -359,3 +359,18 @@ export function removeThing(data: GameTables, texts: readonly TextRow[], langs: 
   const byGender = genders.flatMap((gender) => withoutWords(texts, langs, ["content", "byGender", gender, table, id]));
   return [...own[table](), ...withoutWords(texts, langs, ["content", table, id]), ...byGender, dataEdit(data, table, [id], null)].filter(changesSomething);
 }
+
+/** The XP a monster of each challenge rating gives, as in D&D 5e: the rating is the highest whose XP its reward reaches. */
+const XP_BY_CR: readonly (readonly [string, number])[] = [
+  ["0", 0],
+  ["1/8", 25],
+  ["1/4", 50],
+  ["1/2", 100],
+  ...[200, 450, 700, 1100, 1800, 2300, 2900, 3900, 5000, 5900, 7200, 8400, 10000, 11500, 13000, 15000, 18000, 20000, 22000, 25000, 33000, 41000, 50000, 62000, 75000, 90000, 105000, 120000, 135000, 155000].map((xp, at) => [String(at + 1), xp] as const),
+];
+
+/** Its challenge rating, from the XP it gives; none when it gives none. */
+export function challengeOf(xp: unknown): string | undefined {
+  if (typeof xp !== "number" || !Number.isFinite(xp)) return undefined;
+  return XP_BY_CR.findLast(([, least]) => xp >= least)?.[0] ?? "0";
+}

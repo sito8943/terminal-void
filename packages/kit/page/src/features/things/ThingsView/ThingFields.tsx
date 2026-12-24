@@ -1,34 +1,63 @@
-import { FieldGroup, GameText, ProblemNote } from "@/shared/components";
+import { useState } from "react";
+import { FieldGroup, GameText, ProblemNote, Tabs } from "@/shared/components";
 import { WORDS } from "@/lang";
-import { rowAt, summonedBy, TEXT_PARTS, thingAt } from "@/shared/lib";
-import { FORMS } from "./forms";
+import { rowAt, summonedBy, TEXT_PARTS, thingAt, type ThingTable } from "@/shared/lib";
+import { FORMS, PARTS } from "./forms";
 import type { FormProps } from "./types";
 import { problemsOfThing } from "./utils";
 
-/** Its problems, its texts and its form: the same in the side panel and in its own page. */
-export function ThingFields(props: FormProps) {
+/** The tab last open in each table's pages, so the next enemy opens where the last one was. */
+const lastPart = new Map<ThingTable, string>();
+
+/** Its problems, its texts and its form: the same in the side panel and in its own page, where a long form is in tabs. */
+export function ThingFields({ isTabbed = false, ...props }: FormProps & { isTabbed?: boolean }) {
   const { id, project, actions } = props;
   const { texts } = project.editing;
   const Form = FORMS[actions.table];
+  const parts = isTabbed ? PARTS[actions.table] : undefined;
+  const [part, setPart] = useState(() => lastPart.get(actions.table) ?? parts?.[0] ?? "");
   const place = ["content", actions.table, id];
   // Only potions say what they do: the game shows the numbers of a weapon.
   const isItem = actions.table === "items";
   // The others are only a name in the texts.
   const hasParts = TEXT_PARTS[actions.table] !== undefined;
   // A spell says what happens when an enemy uses it only if it calls others.
-  const says = (part: string) => part !== "used" || actions.table !== "spells" || summonedBy(project.editing.data, id).length > 0;
-  const parts = ["name", ...(isItem && thingAt(project.editing.data, "items", id).type === "weapon" ? [] : (TEXT_PARTS[actions.table] ?? []).filter(says))];
+  const says = (one: string) => one !== "used" || actions.table !== "spells" || summonedBy(project.editing.data, id).length > 0;
+  const textParts = ["name", ...(isItem && thingAt(project.editing.data, "items", id).type === "weapon" ? [] : (TEXT_PARTS[actions.table] ?? []).filter(says))];
+  const textGroups = textParts.map((one) => (
+    <FieldGroup key={one} label={one === "used" ? WORDS.things.skill.used : WORDS.map.fields[one as "name" | "description"]}>
+      <GameText row={rowAt(texts, hasParts ? [...place, one] : place)} />
+    </FieldGroup>
+  ));
+  const problems = problemsOfThing(project, actions.table, id).map((problem) => <ProblemNote key={problem.where + problem.message} problem={problem} />);
+  if (!parts) {
+    return (
+      <>
+        {problems}
+        {textGroups}
+        <Form {...props} />
+      </>
+    );
+  }
+  const pick = (next: string) => {
+    lastPart.set(actions.table, next);
+    setPart(next);
+  };
+  const labels: Readonly<Record<string, string>> = WORDS.things.enemy.parts;
+  const tabs = parts.map((one, at) => ({
+    key: one,
+    label: labels[one] ?? one,
+    content: (
+      <>
+        {at === 0 && textGroups}
+        <Form {...props} part={one} />
+      </>
+    ),
+  }));
   return (
     <>
-      {problemsOfThing(project, actions.table, id).map((problem) => (
-        <ProblemNote key={problem.where + problem.message} problem={problem} />
-      ))}
-      {parts.map((part) => (
-        <FieldGroup key={part} label={part === "used" ? WORDS.things.skill.used : WORDS.map.fields[part as "name" | "description"]}>
-          <GameText row={rowAt(texts, hasParts ? [...place, part] : place)} />
-        </FieldGroup>
-      ))}
-      <Form {...props} />
+      {problems}
+      <Tabs label={WORDS.things.enemy.partsLabel} tabs={tabs} current={part} onPick={pick} />
     </>
   );
 }

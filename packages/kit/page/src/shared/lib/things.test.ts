@@ -1,7 +1,7 @@
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { changedData } from "./data";
 import { withEdit } from "./project";
-import { addThing, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setCalled, setEffect, setSaves, setSpells, castersOf, defensesOf, enemiesOfType, setDefenses, usersOfDamage, shareOf, takenIds, enemiesWith, mechanicsOf, newMechanic, setMechanics, setSummon, spellCallersOf, summonedBy, withCondition, withCost, withPays, withTrigger, withUses, triggerOf } from "./things";
+import { addThing, challengeOf, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setCalled, setEffect, setSaves, setSpells, castersOf, defensesOf, enemiesOfType, setDefenses, usersOfDamage, shareOf, takenIds, enemiesWith, mechanicsOf, newMechanic, setMechanics, setSummon, spellCallersOf, summonedBy, withCondition, withCost, withPays, withTrigger, withUses, triggerOf } from "./things";
 import type { Edit, GameTables, Project, TextRow } from "./types";
 
 const data: GameTables = {
@@ -257,4 +257,14 @@ it("spells that call others: the first enemy makes it a spell on itself, and a f
   expect(afterMech(setSummon(data, "spark", ["rat"])).spells.spark).toEqual({ class: "monk", summon: ["rat"], target: "self" });
   expect(afterMech(setSummon(mech, "raise", [])).spells.raise.summon).toBeUndefined();
   expect(afterMech(removeThing(mech, texts, langs, "enemies", "rat")).spells.raise.summon).toBeUndefined();
+});
+
+describe("challengeOf", () => {
+  it("gives the D&D challenge rating its XP reaches", () => {
+    expect([25, 50, 100, 200, 450, 700, 1800, 155000].map(challengeOf)).toEqual(["1/8", "1/4", "1/2", "1", "2", "3", "5", "30"]);
+  });
+  it("rounds down between ratings and has none without XP", () => {
+    expect([0, 20, 60, 300, 999999].map(challengeOf)).toEqual(["0", "0", "1/4", "1", "30"]);
+    expect(challengeOf(undefined)).toBeUndefined();
+  });
 });

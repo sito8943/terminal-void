@@ -58,13 +58,15 @@ describe("the texts", () => {
 });
 
 it("joins each picture with what the look says about it", () => {
-  const look = lookFrom({ id: "x", pictures: { enemies: { crab: { height: 0.5 }, ghost: {} } } }, {}, { areas: { bay: "/bay.svg" }, enemies: { crab: "/crab.svg", eel: "/eel.svg" }, races: {}, classes: {}, items: { club: "/club.svg" } });
+  const look = lookFrom({ id: "x", pictures: { enemies: { crab: { height: 0.5 }, ghost: {} } } }, {}, { areas: { bay: "/bay.svg" }, enemies: { crab: "/crab.svg", eel: "/eel.svg" }, races: {}, classes: {}, items: { club: "/club.svg" }, spells: { spark: "/spark.svg" } });
   expect(look.pictures).toEqual({
     areas: { bay: { src: "/bay.svg", focus: "50% 50%" } },
     enemies: { crab: { src: "/crab.svg", height: 0.5 }, ghost: { src: undefined, height: 1 }, eel: { src: "/eel.svg", height: 1 } },
     races: {},
     classes: {},
     items: { club: { src: "/club.svg" } },
+    skills: {},
+    spells: { spark: { src: "/spark.svg" } },
   });
 });
 

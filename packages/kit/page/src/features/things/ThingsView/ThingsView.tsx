@@ -12,7 +12,7 @@ import { NewThingCard } from "./NewThingCard";
 import { ThingCard } from "./ThingCard";
 import { ThingDetail } from "./ThingDetail";
 import { ThingPanel } from "./ThingPanel";
-import { badgesOf, factsOf, groupsOf, portraitsOf, problemsOfThing, shapeOf } from "./utils";
+import { cardOf, groupsOf, portraitsOf, problemsOfThing, shapeOf } from "./utils";
 
 /** The areas, the scenarios, the enemies, their skills, the items or the classes as cards, and the open one's form at the side. */
 export function ThingsView({ project, view, item }: ViewProps) {
@@ -78,8 +78,7 @@ export function ThingsView({ project, view, item }: ViewProps) {
                     shape={shape}
                     id={id}
                     name={actions.nameOf(id)}
-                    facts={factsOf(project, table, id, actions.nameOf)}
-                    badges={badgesOf(project, table, id)}
+                    {...cardOf(project, table, id, actions.nameOf)}
                     picture={portraitsOf(project, table, id, actions.nameOf).find((one) => one.picture)?.picture}
                     problems={problemsOfThing(project, table, id).length}
                     isOpen={id === selected}
