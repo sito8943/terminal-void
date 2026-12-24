@@ -362,6 +362,95 @@
   border-top: 1px solid var(--sito-ui-color-border);
 }
 
+/* A class has a portrait per gender: side by side, each with whose it is. */
+.detail__portraits {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+  gap: var(--sito-ui-space-3);
+}
+.detail__portraits--one {
+  grid-template-columns: minmax(0, 1fr);
+}
+.detail__portraits:not(.detail__portraits--one) .detail__picture {
+  padding: var(--sito-ui-space-2);
+  font-size: 2rem;
+}
+.detail__caption {
+  color: var(--sito-ui-color-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+/* Where pictures can be written: a click or a dropped image changes it. */
+.detail__media {
+  display: grid;
+  justify-items: center;
+  gap: var(--sito-ui-space-1);
+}
+.detail__picture--editable {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color var(--sito-ui-motion-duration-press) var(--sito-ui-motion-easing-standard);
+}
+.detail__picture--editable:hover,
+.detail__picture--editable:focus-within,
+.detail__picture--over {
+  border-color: var(--studio-accent);
+}
+.detail__picture--editable:focus-within {
+  outline: 2px solid var(--studio-accent);
+  outline-offset: 2px;
+}
+.detail__picture--over {
+  border-style: dashed;
+}
+.detail__picture--editable[aria-busy="true"] {
+  cursor: progress;
+}
+.detail__picture--editable[aria-busy="true"] img {
+  opacity: 0.4;
+}
+/* On the picture's lower part, shown on hover, on focus and while there is none or it is saving. */
+.detail__change {
+  position: absolute;
+  inset: auto 0 0;
+  padding: var(--sito-ui-space-2) var(--sito-ui-space-3) var(--sito-ui-space-4);
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.75));
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: center;
+  opacity: 0;
+  transition: opacity var(--sito-ui-motion-duration-press) var(--sito-ui-motion-easing-standard);
+}
+.detail__picture--editable:hover .detail__change,
+.detail__picture--editable:focus-within .detail__change,
+.detail__picture--over .detail__change,
+.detail__picture--editable[aria-busy="true"] .detail__change,
+.detail__picture--editable:not(:has(img)) .detail__change {
+  opacity: 1;
+}
+.detail__file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.detail__remove {
+  display: flex;
+  gap: var(--sito-ui-space-2);
+}
+.detail--banner .detail__media {
+  justify-items: stretch;
+}
+.detail--banner .detail__media > button,
+.detail--banner .detail__remove {
+  justify-self: start;
+}
+
 /* Areas: their background across the top, then the form under it. */
 .detail--banner {
   grid-template: "head" auto "body" 1fr / minmax(0, 48rem);
@@ -390,7 +479,7 @@
     position: static;
   }
   .detail--portrait .detail__head {
-    grid-template-columns: 8rem minmax(0, 1fr);
+    grid-template-columns: minmax(8rem, 16rem) minmax(0, 1fr);
     align-items: center;
   }
   .detail--portrait .detail__picture {
@@ -412,6 +501,10 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .detail__picture--editable,
+  .detail__change {
+    transition: none;
+  }
   .thing:hover {
     translate: none;
   }

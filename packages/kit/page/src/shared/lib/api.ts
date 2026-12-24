@@ -25,6 +25,22 @@ async function sendChange({ edits }: Pick<Change, "edits">): Promise<Result> {
   return { ok: false, conflict: response.status === 409, error, now };
 }
 
+/** `.png` of `rat.PNG`, `""` without one. */
+const typeOf = (name: string) => /\.[^./]+$/.exec(name)?.[0].toLowerCase() ?? "";
+
+async function sendPicture(kind: string, id: string, file: File | null): Promise<Result> {
+  const query = new URLSearchParams({ kind, id, type: file ? typeOf(file.name) : "" });
+  let response: Response;
+  try {
+    response = await fetch(`/api/picture?${query}`, { method: file ? "PUT" : "DELETE", body: file });
+  } catch {
+    return { ok: false, conflict: false, error: WORDS.notRunning };
+  }
+  if (response.ok) return { ok: true };
+  const { error } = (await response.json()) as { error: string };
+  return { ok: false, conflict: false, error };
+}
+
 /** Calls back each time the game's files change. */
 function onFilesChanged(listener: () => void): () => void {
   const events = new EventSource("/api/events");
@@ -33,4 +49,4 @@ function onFilesChanged(listener: () => void): () => void {
 }
 
 /** The studio of `terminal-void studio`: its Node server, on this computer. */
-export const httpBackend: StudioBackend = { readProject: fetchProject, applyEdits: sendChange, play: startGame, playsInTab: true, onFilesChanged };
+export const httpBackend: StudioBackend = { readProject: fetchProject, applyEdits: sendChange, play: startGame, playsInTab: true, onFilesChanged, setPicture: sendPicture };

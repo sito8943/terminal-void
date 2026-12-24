@@ -199,6 +199,8 @@ export interface StudioBackend {
   playsInTab: boolean;
   /** Calls back each time the game's files change; returns how to stop. */
   onFilesChanged: (listener: () => void) => () => void;
+  /** Puts `file` as the picture of a thing (`kind`: areas, enemies…), or takes it away with `null`. Never throws. Missing where pictures can't be written. */
+  setPicture?: (kind: string, id: string, file: File | null) => Promise<Result>;
 }
 
 /** What is written and not saved yet. `now`: what the file says, if it changed meanwhile. */

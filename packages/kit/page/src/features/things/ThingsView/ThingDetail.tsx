@@ -3,29 +3,31 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Button } from "@sito/ui";
 import { Count } from "@/shared/components";
 import { WORDS } from "@/lang";
+import { PictureWell } from "./PictureWell";
 import { ThingFields } from "./ThingFields";
-import type { FormProps, ThingShape } from "./types";
+import type { FormProps, Portrait, ThingShape } from "./types";
 
 interface ThingDetailProps extends FormProps {
   shape: ThingShape;
   facts: readonly string[];
   badges: readonly string[];
-  /** The address of its picture. */
-  picture: string | undefined;
+  portraits: readonly Portrait[];
   problems: number;
   onDelete: () => void;
 }
 
 /** One enemy, area or class in a page of its own: its picture big, what to know of it, and its form. */
-export function ThingDetail({ shape, facts, badges, picture, problems, onDelete, ...props }: ThingDetailProps) {
+export function ThingDetail({ shape, facts, badges, portraits, problems, onDelete, ...props }: ThingDetailProps) {
   const { id, actions } = props;
   const name = actions.nameOf(id);
   return (
     <article className={`detail detail--${shape}`} aria-label={name}>
       <header className="detail__head">
-        <span className="detail__picture" aria-hidden="true">
-          {picture ? <img src={picture} alt="" /> : name.charAt(0).toUpperCase()}
-        </span>
+        <div className={portraits.length > 1 ? "detail__portraits" : "detail__portraits detail__portraits--one"}>
+          {portraits.map(({ pictureId, label, picture }) => (
+            <PictureWell key={pictureId} table={actions.table} pictureId={pictureId} name={name} label={label} picture={picture} />
+          ))}
+        </div>
         <div className="detail__heading">
           <h1 className="detail__title">
             {name}

@@ -16,3 +16,11 @@ export interface ThingFieldProps extends FormProps {
 
 /** How a table's cards look: a big picture in a round well, a picture across the top, or a small one at the side. */
 export type ThingShape = "portrait" | "banner" | "row";
+
+/** One picture slot of a thing: the id of its file and, when it is one of several (a class's portrait per gender), whose it is. */
+export interface Portrait {
+  pictureId: string;
+  label?: string;
+  /** Its address, if it has one. */
+  picture?: string;
+}

@@ -1,5 +1,5 @@
 import { createContext } from "react";
-import type { Change, Draft, Project, Result } from "@/shared/lib";
+import type { Change, Draft, Project, Result, StudioBackend } from "@/shared/lib";
 
 export interface Studio {
   /** `undefined` until it is read the first time. */
@@ -21,6 +21,8 @@ export interface Studio {
   /** Starts the game; its address, if it opens in a tab. */
   play: () => Promise<string | undefined>;
   playsInTab: boolean;
+  /** Puts or (with `null`) takes away the picture of a thing; `undefined` where pictures can't be written. */
+  setPicture: StudioBackend["setPicture"];
 }
 
 export const StudioContext = createContext<Studio | null>(null);

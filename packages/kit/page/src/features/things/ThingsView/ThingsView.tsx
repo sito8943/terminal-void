@@ -12,7 +12,7 @@ import { NewThingCard } from "./NewThingCard";
 import { ThingCard } from "./ThingCard";
 import { ThingDetail } from "./ThingDetail";
 import { ThingPanel } from "./ThingPanel";
-import { badgesOf, factsOf, groupsOf, problemsOfThing, shapeOf } from "./utils";
+import { badgesOf, factsOf, groupsOf, portraitsOf, problemsOfThing, shapeOf } from "./utils";
 
 /** The areas, the scenarios, the enemies, their skills, the items or the classes as cards, and the open one's form at the side. */
 export function ThingsView({ project, view, item }: ViewProps) {
@@ -22,7 +22,7 @@ export function ThingsView({ project, view, item }: ViewProps) {
   const [isAdding, setIsAdding] = useState(false);
   const [deleting, setDeleting] = useState<string>();
   const words = WORDS.things;
-  const { data, pictures } = project.editing;
+  const { data } = project.editing;
   if (!isTable(data[table])) return <EmptyState title={words.broken(table)} />;
 
   const ids = idsOf(data[table]);
@@ -54,7 +54,7 @@ export function ThingsView({ project, view, item }: ViewProps) {
           shape={shape}
           facts={factsOf(project, table, selected, actions.nameOf)}
           badges={badgesOf(project, table, selected)}
-          picture={pictures[table]?.[selected]}
+          portraits={portraitsOf(project, table, selected, actions.nameOf)}
           problems={problemsOfThing(project, table, selected).length}
           onDelete={() => setDeleting(selected)}
         />
@@ -82,7 +82,7 @@ export function ThingsView({ project, view, item }: ViewProps) {
                     name={actions.nameOf(id)}
                     facts={factsOf(project, table, id, actions.nameOf)}
                     badges={badgesOf(project, table, id)}
-                    picture={pictures[table]?.[id]}
+                    picture={portraitsOf(project, table, id, actions.nameOf).find((one) => one.picture)?.picture}
                     problems={problemsOfThing(project, table, id).length}
                     isOpen={id === selected}
                   />
