@@ -15,7 +15,8 @@
     "attack": { "bonus": 4, "damage": "1d4+2", "count": 1 },
     "saves": { "dex": 2, "con": 0, "wis": -1 },
     "xpReward": 25,
-    "goldReward": 3
+    "goldReward": 3,
+    "drops": [{ "item": "potion", "chance": 0.1 }]
   },
   "kobold": {
     "hp": 7,
@@ -24,7 +25,8 @@
     "attack": { "bonus": 4, "damage": "1d4+2", "count": 1 },
     "saves": { "dex": 2, "con": -1, "wis": -2 },
     "xpReward": 25,
-    "goldReward": 3
+    "goldReward": 3,
+    "drops": [{ "item": "potion", "chance": 0.1 }]
   },
   "goblin": {
     "hp": 10,
@@ -33,7 +35,8 @@
     "attack": { "bonus": 4, "damage": "1d6+2", "count": 1 },
     "saves": { "dex": 2, "con": 0, "wis": -1 },
     "xpReward": 50,
-    "goldReward": 6
+    "goldReward": 6,
+    "drops": [{ "item": "potion", "chance": 0.1 }]
   },
   "wolf": {
     "hp": 11,
@@ -52,7 +55,8 @@
     "saves": { "dex": 3, "con": 2, "wis": -1 },
     "sleepless": true,
     "xpReward": 50,
-    "goldReward": 8
+    "goldReward": 8,
+    "drops": [{ "item": "potion", "chance": 0.15 }]
   },
   "orc": {
     "hp": 15,
@@ -61,7 +65,8 @@
     "attack": { "bonus": 5, "damage": "1d12+3", "count": 1 },
     "saves": { "dex": 1, "con": 3, "wis": 0 },
     "xpReward": 100,
-    "goldReward": 12
+    "goldReward": 12,
+    "drops": [{ "item": "potion", "chance": 0.15 }, { "item": "axe", "chance": 0.05 }]
   },
   "ghoul": {
     "hp": 22,
@@ -71,7 +76,8 @@
     "saves": { "dex": 2, "con": 0, "wis": 0 },
     "sleepless": true,
     "xpReward": 200,
-    "goldReward": 15
+    "goldReward": 15,
+    "drops": [{ "item": "greater_potion", "chance": 0.1 }]
   },
   "ogre": {
     "hp": 68,
@@ -80,7 +86,8 @@
     "attack": { "bonus": 6, "damage": "2d8+4", "count": 1 },
     "saves": { "dex": -1, "con": 3, "wis": -2 },
     "xpReward": 450,
-    "goldReward": 30
+    "goldReward": 30,
+    "drops": [{ "item": "greater_potion", "chance": 0.25 }]
   },
   "troll": {
     "hp": 94,
@@ -90,7 +97,13 @@
     "saves": { "dex": 1, "con": 5, "wis": -1 },
     "regenerates": 15,
     "xpReward": 1800,
-    "goldReward": 100
+    "goldReward": 100,
+    "drops": [
+      { "item": "war_hammer", "chance": 0.2 },
+      { "item": "crossbow", "chance": 0.2 },
+      { "item": "shadow_blade", "chance": 0.2 },
+      { "item": "void_staff", "chance": 0.2 }
+    ]
   },
   "wight": {
     "hp": 82,
