@@ -10,7 +10,8 @@ HP, AC, attack bonuses, damage dice and XP. What the SRD doesn't have, or we cha
   boss drops one for each class, always, and a hero only finds the one of their class.
 - `armor` is the AC from each level on. The warrior is a Fighter with the Defense style (+1), the hunter a Ranger with the Archery
   style, the mage a Wizard with Mage Armor on.
-- The dwarf's bonus is the SRD's Dwarven Toughness; the elf's and the orc's are ours. Heroes from before there were races are human: it
+- The dwarf's bonus is the SRD's Dwarven Toughness, and its poison resistance the SRD's Dwarven Resilience (only the damage: the game has
+  no poisoned condition); the elf's and the orc's are ours. Heroes from before there were races are human: it
   adds nothing, so they stay as they were.
 
 ## Spells and skills

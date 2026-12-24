@@ -97,7 +97,7 @@ A game without damage types works as today: nothing is weak or resists anything.
    `games/GUIDE.md`, `ROADMAP.md`.
 7. **Heroes**: races get the same lists (an undead race), enemy attacks on the hero follow them. Their spells, the extra damage of
    their skills and drain too. A race's `healing` has to be above 0: a hero nothing can heal couldn't be played, so "healing hurts"
-   stays for enemy types. Terminal Void's races have no defenses yet: which ones get them is a choice about its balance.
+   stays for enemy types. In Terminal Void the dwarf resists poison, as in D&D.
 
 ## Decisions
 
