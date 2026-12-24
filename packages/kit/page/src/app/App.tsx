@@ -11,7 +11,7 @@ import { DataView } from "@/features/data";
 import { MapView } from "@/features/map";
 import { MenusView } from "@/features/menus";
 import { TextsView } from "@/features/texts";
-import { ThingsView } from "@/features/things";
+import { backFrom, ThingsView } from "@/features/things";
 
 /** They fill the screen, and each of their parts scrolls by itself. */
 const WHOLE: readonly ViewId[] = ["map", ...THING_TABLES];
@@ -29,7 +29,7 @@ export function App() {
   return (
     <div className="shell">
       <Sidebar />
-      <TopBar />
+      <TopBar back={backFrom(view, item)} />
       {/* Another part starts at its top. */}
       <main key={view} className={project && WHOLE.includes(view) ? "shell__view" : "shell__view shell__view--page"}>
         {loadError && <LoadError message={loadError} retryLabel={WORDS.retry} onRetry={reload} />}

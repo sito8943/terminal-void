@@ -1,9 +1,8 @@
-import { faArrowLeft, faTrash } from "@fortawesome/free-solid-svg-icons";
+import { faTrash } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Button } from "@sito/ui";
-import { Count, Link } from "@/shared/components";
+import { Count } from "@/shared/components";
 import { WORDS } from "@/lang";
-import { addressOf } from "@/shared/lib";
 import { ThingFields } from "./ThingFields";
 import type { FormProps, ThingShape } from "./types";
 
@@ -23,10 +22,6 @@ export function ThingDetail({ shape, facts, badges, picture, problems, onDelete,
   const name = actions.nameOf(id);
   return (
     <article className={`detail detail--${shape}`} aria-label={name}>
-      <Link className="detail__back" href={addressOf(actions.table)}>
-        <FontAwesomeIcon icon={faArrowLeft} />
-        {WORDS.things.back[actions.table]}
-      </Link>
       <header className="detail__head">
         <span className="detail__picture" aria-hidden="true">
           {picture ? <img src={picture} alt="" /> : name.charAt(0).toUpperCase()}

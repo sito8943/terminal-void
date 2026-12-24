@@ -84,6 +84,19 @@ body {
   border-bottom: 1px solid var(--sito-ui-color-border);
   background: var(--studio-bar);
 }
+.topbar__back {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sito-ui-space-2);
+  color: var(--studio-accent);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.topbar__back:hover {
+  text-decoration: underline;
+}
 .topbar__status {
   flex: 1;
   min-width: 0;

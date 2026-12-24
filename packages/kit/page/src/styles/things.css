@@ -289,25 +289,11 @@
 /* One enemy, area or class in a page of its own. Enemies and classes: picture and facts at the side, the form next to them. */
 .detail {
   display: grid;
-  grid-template: "back back" auto "head body" 1fr / 17rem minmax(0, 40rem);
+  grid-template: "head body" 1fr / 17rem minmax(0, 40rem);
   align-content: start;
   gap: var(--sito-ui-space-4) var(--sito-ui-space-6, 2rem);
   overflow-y: auto;
   padding: var(--sito-ui-space-4) var(--sito-ui-space-5) 4rem;
-}
-.detail__back {
-  grid-area: back;
-  display: inline-flex;
-  align-items: center;
-  justify-self: start;
-  gap: var(--sito-ui-space-2);
-  color: var(--studio-accent);
-  font-size: 0.875rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-.detail__back:hover {
-  text-decoration: underline;
 }
 .detail__head {
   grid-area: head;
@@ -378,7 +364,7 @@
 
 /* Areas: their background across the top, then the form under it. */
 .detail--banner {
-  grid-template: "back" auto "head" auto "body" 1fr / minmax(0, 48rem);
+  grid-template: "head" auto "body" 1fr / minmax(0, 48rem);
 }
 .detail--banner .detail__head {
   position: static;
@@ -397,7 +383,7 @@
 
 @media (max-width: 60rem) {
   .detail {
-    grid-template: "back" auto "head" auto "body" 1fr / minmax(0, 1fr);
+    grid-template: "head" auto "body" 1fr / minmax(0, 1fr);
     padding-inline: var(--sito-ui-space-4);
   }
   .detail__head {
