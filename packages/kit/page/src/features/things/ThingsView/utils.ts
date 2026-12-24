@@ -119,6 +119,15 @@ export const optionsOf = (ids: readonly string[], own: unknown, nameOf: (id: str
   (!isText(own) || ids.includes(own) ? ids : [own, ...ids]).map((value) => ({ value, label: nameOf(value) }));
 
 /** Enemies and classes show their picture big, areas across the top; the long tables stay small. */
+/** Whether a form shows this part: all of them without one (the side panel), or the one of its open tab. */
+export const partShown =
+  (part: string | undefined) =>
+  (one: string): boolean =>
+    part === undefined || part === one;
+
+/** The tables whose rows can have a picture: they open in a page of their own, with its place to drop one. */
+export const PICTURE_TABLES: readonly ThingTable[] = ["areas", "enemies", "classes", "races", "items", "skills", "spells"];
+
 export const shapeOf = (table: ThingTable): ThingShape => (table === "areas" ? "banner" : table === "enemies" || table === "classes" || table === "races" ? "portrait" : "row");
 
 /** Its pictures: one, or for a class one portrait per gender (warrior_female), as the game shows them. */

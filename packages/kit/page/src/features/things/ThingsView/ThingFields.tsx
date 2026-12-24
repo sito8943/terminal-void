@@ -43,7 +43,7 @@ export function ThingFields({ isTabbed = false, ...props }: FormProps & { isTabb
     lastPart.set(actions.table, next);
     setPart(next);
   };
-  const labels: Readonly<Record<string, string>> = WORDS.things.enemy.parts;
+  const labels: Readonly<Record<string, string>> = (WORDS.things.parts as Partial<Record<ThingTable, Record<string, string>>>)[actions.table] ?? {};
   const tabs = parts.map((one, at) => ({
     key: one,
     label: labels[one] ?? one,
@@ -57,7 +57,7 @@ export function ThingFields({ isTabbed = false, ...props }: FormProps & { isTabb
   return (
     <>
       {problems}
-      <Tabs label={WORDS.things.enemy.partsLabel} tabs={tabs} current={part} onPick={pick} />
+      <Tabs label={WORDS.things.partsOf(WORDS.things.one[actions.table])} tabs={tabs} current={part} onPick={pick} />
     </>
   );
 }

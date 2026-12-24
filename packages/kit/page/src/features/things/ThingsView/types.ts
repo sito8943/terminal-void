@@ -7,6 +7,11 @@ export interface FormProps {
   actions: ThingActions;
 }
 
+/** The form of one, or only one part of it: a tab of its page. */
+export interface PartProps extends FormProps {
+  part?: string;
+}
+
 /** A field that is one value of the open thing. */
 export interface ThingFieldProps extends FormProps {
   path: Path;
