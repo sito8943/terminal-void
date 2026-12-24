@@ -11,6 +11,7 @@ TS port + continuation of the Python midterm RPG
 
 - `pnpm install` · `pnpm dev` (web, :5173) · `pnpm build` · `pnpm typecheck`
 - Play it yourself: `pnpm --silent play --file /tmp/x.json --new --seed 1 new human female mage Ada`, then `pnpm --silent play --file /tmp/x.json walk fight` (README, "Play in the terminal")
+- Imports: `pnpm check-imports` (no `../` in `apps/web/src` and `packages/kit/page/src`: use `@/`; `--fix` rewrites them). Run it with typecheck before every commit.
 - All tests: `pnpm test 2>&1 | tail -40`
 - Engine only: `pnpm --filter @terminal-void/engine exec vitest run --reporter=dot`
 - Single file/test: `pnpm --filter @terminal-void/engine exec vitest run path/to.test.ts -t "name"` (same for `@terminal-void/web`)
@@ -45,6 +46,10 @@ TS port + continuation of the Python midterm RPG
 - Engine emits message keys + content ids, no text; web translates (`lang/en`, `lang/es`, plus the game's `texts/`). Web imports packages by name, never deep paths, and only `src/lib/game` imports the game (`#game`: Terminal Void unless `GAME=` chose another); bound engine functions come from `src/lib/engine`.
 - Validate external data (localStorage, imported saves) via `deserialize` (returns `null` on invalid).
 - New UI motion respects prefers-reduced-motion.
+
+## Plans
+
+- `plans/<name>.md`: open work. When one is finished and checked, set its Status to done and `git mv` it to `plans/done/`.
 
 ## On-demand docs
 
