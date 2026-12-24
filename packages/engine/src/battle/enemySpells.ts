@@ -1,5 +1,6 @@
 // The spells enemies cast at the hero, and the hero's saves against them.
 
+import { casterLevel } from "../challenge";
 import { critDice, d20, formatDice, rollDice } from "../dice";
 import { lookup, type GameData } from "../game-data";
 import { msg, nameOf, ref } from "../messages";
@@ -11,11 +12,11 @@ import { summon } from "./summon";
 import type { Turn } from "./types";
 import { hurtHero, rollAttack, say, withEffects } from "./utils";
 
-/** What each hit of an enemy's spell rolls: cantrips grow with its level, as with heroes. */
+/** What each hit of an enemy's spell rolls: cantrips grow with its caster level (from its CR), as with heroes. */
 function enemySpellDice(game: GameData, enemy: Enemy, key: string): Dice | null {
   const { power, cantrip } = lookup(game, "spells", key);
   if (!power || !cantrip) return power ?? null;
-  return { ...power, count: power.count + game.rules.cantripLevels.filter((level) => (enemy.level ?? 1) >= level).length };
+  return { ...power, count: power.count + game.rules.cantripLevels.filter((level) => casterLevel(enemy) >= level).length };
 }
 
 /** The first spell the enemy can cast at the hero now: not a reaction nor on itself, with the MP for it, and no sleep on a sleeping hero. */

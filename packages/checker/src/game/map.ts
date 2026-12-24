@@ -1,5 +1,5 @@
 import { list, num, obj, rowsOf, str, type Obj } from "../data";
-import { error } from "../report";
+import { error, warning } from "../report";
 import type { Problem } from "../types";
 import { maxLevelOf } from "./utils";
 
@@ -52,7 +52,30 @@ function bosses(game: Obj): Problem[] {
   });
 }
 
+/** The scenarios an enemy lists are in its areas, and every group of an area has a scenario that all of its enemies come to. */
+function scenariosOfEnemies(game: Obj): Problem[] {
+  const scenariosOf = (area: string) => rowsOf(game.scenarios).filter(([, s]) => s.area === area).map(([k]) => k);
+  const only = (enemy: unknown) => list(obj(obj(game.enemies)[String(enemy)]).scenarios).filter((s): s is string => typeof s === "string");
+  const comes = (enemy: unknown, scenario: string) => only(enemy).length === 0 || only(enemy).includes(scenario);
+  const areas = rowsOf(game.areas).map(([k, a]) => ({ key: k, groups: list(a.groups).map((g) => list(obj(g).enemies)) }));
+  const outside = rowsOf(game.enemies).flatMap(([k]) => {
+    const own = new Set(areas.filter(({ groups }) => groups.some((g) => g.includes(k))).flatMap(({ key }) => scenariosOf(key)));
+    return only(k)
+      .filter((s) => obj(game.scenarios)[s] !== undefined && !own.has(s))
+      .map((s) => warning(`enemies.${k}.scenarios`, `"${s}" is not in an area where it shows up, so it never comes there. Add it to a group of that scenario's area, or remove "${s}".`));
+  });
+  const never = areas.flatMap(({ key, groups }) =>
+    groups.flatMap((enemies, i) =>
+      // An area with no scenario has its own warning.
+      enemies.length > 0 && scenariosOf(key).length > 0 && !scenariosOf(key).some((s) => enemies.every((e) => comes(e, s)))
+        ? [warning(`areas.${key}.groups[${i}]`, `No scenario of this area takes all of its enemies (their "scenarios"), so the group never shows up.`)]
+        : [],
+    ),
+  );
+  return [...outside, ...never];
+}
+
 export function map(game: Obj): Problem[] {
   const rooms = obj(game.rooms);
-  return [...exits(rooms), ...unreachable(game, rooms), ...empty(game), ...bosses(game)];
+  return [...exits(rooms), ...unreachable(game, rooms), ...empty(game), ...bosses(game), ...scenariosOfEnemies(game)];
 }

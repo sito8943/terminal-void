@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { changedData } from "./data";
 import { withEdit } from "./project";
-import { addThing, challengeOf, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setCalled, setEffect, setSaves, setSpells, castersOf, defensesOf, enemiesOfType, setDefenses, usersOfDamage, shareOf, takenIds, enemiesWith, mechanicsOf, newMechanic, setMechanics, setSummon, spellCallersOf, summonedBy, withCondition, withCost, withPays, withTrigger, withUses, triggerOf } from "./things";
+import { addThing, challengeOf, scenariosOfEnemy, setScenariosOf, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setCalled, setEffect, setSaves, setSpells, castersOf, defensesOf, enemiesOfType, setDefenses, usersOfDamage, shareOf, takenIds, enemiesWith, mechanicsOf, newMechanic, setMechanics, setSummon, spellCallersOf, summonedBy, withCondition, withCost, withPays, withTrigger, withUses, triggerOf } from "./things";
 import type { Edit, GameTables, Project, TextRow } from "./types";
 
 const data: GameTables = {
@@ -117,6 +117,15 @@ it("areas and scenarios: a new one, and the one in use stays", () => {
   expect(blockersOf(world, "scenarios", "pipes")).toEqual([{ why: "rooms", ids: ["gate"] }]);
   expect(blockersOf(world, "scenarios", "fog")).toEqual([]);
   expect(next(removeThing(world, texts, langs, "scenarios", "fog")).scenarios).toEqual({ pipes: { area: "sewer" } });
+});
+
+it("enemies come to some scenarios, and a deleted scenario leaves their lists", () => {
+  const world = { ...data, scenarios: { pipes: { area: "sewer" }, fog: { area: "sewer" } }, enemies: { ...data.enemies, rat: { hp: 4, scenarios: ["fog", "pipes"] }, bat: { hp: 2, scenarios: ["fog"] } } };
+  const next = (edits: readonly Edit[]) => edits.reduce(changedData, world as GameTables) as Deep;
+  expect(scenariosOfEnemy(world, "rat")).toEqual(["fog", "pipes"]);
+  expect(next(setScenariosOf(world, "rat", [])).enemies.rat).toEqual({ hp: 4 });
+  const gone = next(removeThing(world, texts, langs, "scenarios", "fog"));
+  expect([gone.enemies.rat, gone.enemies.bat]).toEqual([{ hp: 4, scenarios: ["pipes"] }, { hp: 2 }]);
 });
 
 it("says what still needs a thing", () => {

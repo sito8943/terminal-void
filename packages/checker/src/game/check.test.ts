@@ -89,7 +89,6 @@ describe("checkGame", () => {
     ["a save that doesn't exist", { "classes.knight.saves": ["dex", "str"] }, "classes.knight.saves[1]", 'no save "str"'],
     ["an enemy MP below 0", { "enemies.rat.mp": -1 }, "enemies.rat.mp", "0 or more"],
     ["an enemy spell DC with decimals", { "enemies.rat.spellDc": 11.5 }, "enemies.rat.spellDc", "whole number"],
-    ["an enemy level of 0", { "enemies.rat.level": 0 }, "enemies.rat.level", "1 or more"],
     ["a skill that costs 0 HP", { "skills.grit.hp": 0 }, "skills.grit.hp", "1 or more"],
     ["a spell that costs half an HP", { "spells.spark.hp": 1.5 }, "spells.spark.hp", "whole number"],
     ["a skill cost that doesn't exist", { "skills.swarm.cost": "never" }, "skills.swarm.cost", 'no cost "never"'],
@@ -145,6 +144,8 @@ describe("checkGame", () => {
     ["a mechanic that pays with a cost too", { "enemies.queen.mechanics": [{ when: { alone: true }, cast: "spark", pays: true, cost: "action" }] }, "enemies.queen.mechanics[0].cost"],
     ["a mechanic that pays an MP the enemy never has", { "spells.lullaby.level": 2, "enemies.queen.mechanics": [{ when: { alone: true }, cast: "lullaby", pays: true }] }, "enemies.queen.mechanics[0].pays"],
     ["a skill above the last level", { "skills.brace.level": 9 }, "skills.brace.level"],
+    ["an enemy with a level of its own", { "enemies.rat.level": 3 }, "enemies.rat.level"],
+    ["a scenario of an enemy outside its areas", { "enemies.queen.scenarios": ["damp"] }, "enemies.queen.scenarios"],
   ])("warning: %s", (_, changes, where) => {
     expect(checkGame(game(changes))).toEqual([{ level: "warning", where, message: expect.any(String) }]);
   });
@@ -160,6 +161,15 @@ describe("checkGame", () => {
 
   it("accepts a game with healing and the damage numbers", () => {
     expect(found({ "enemyTypes.vermin.healing": -1, "rules.damage": { weak: 1.5, resists: 0 } })).toEqual([]);
+  });
+
+  it("knows the scenarios of enemies: an unknown one, and a group no scenario takes", () => {
+    expect(checkGame(game({ "enemies.rat.scenarios": ["damp"] }))).toEqual([]);
+    expect(checkGame(game({ "enemies.rat.scenarios": ["dmp"] })).map((p) => [p.level, p.where])).toContainEqual(["error", "enemies.rat.scenarios"]);
+    const split = { "scenarios.dry": { area: "cellar" }, "rooms.gate.scenario": "dry", "enemies.rat.scenarios": ["damp", "dry"], "skills.swarm.effects": [{ do: "summon", enemies: ["rat"] }] };
+    expect(checkGame(game({ ...split, "areas.cellar.groups": [{ enemies: ["rat"] }, { enemies: ["rat", "rat"] }] }))).toEqual([]);
+    const apart = { ...split, "enemies.rat.scenarios": ["damp"], "enemies.mole": { hp: 4, ac: 10, initiative: 0, attack: { bonus: 2, damage: { count: 1, sides: 4, bonus: 0 }, count: 1 }, saves: { dex: 0, con: 0, wis: 0 }, xpReward: 10, goldReward: 1, scenarios: ["dry"] } };
+    expect(checkGame(game({ ...apart, "areas.cellar.groups": [{ enemies: ["rat"] }, { enemies: ["mole"] }, { enemies: ["rat", "mole"] }] })).map((p) => p.where)).toContain("areas.cellar.groups[2]");
   });
 
   it("never throws, and goes on with the rest", () => {

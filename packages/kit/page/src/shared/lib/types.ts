@@ -110,11 +110,12 @@ export interface EnemyData extends DefensesData {
   boss?: boolean;
   /** Ids of data/skills.json. */
   skills?: readonly string[];
+  /** Ids of data/scenarios.json: its areas' groups bring it only there. Without them, everywhere in its areas. */
+  scenarios?: readonly string[];
   /** Ids of data/spells.json. */
   spells?: readonly string[];
   mp?: number;
   spellDc?: number;
-  level?: number;
   xpReward?: number;
   goldReward?: number;
   drops?: readonly DropData[];

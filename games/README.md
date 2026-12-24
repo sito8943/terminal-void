@@ -84,7 +84,7 @@ An enemy lists the spells of `data/spells.json` it casts, and pays for them like
 | `spells` | Ids of spells. Each action it casts the first ready one instead of attacking: enough `mp`, and not a `reaction` or a spell on itself (the checker says so) |
 | `mp` | What it pays them with. Without it, only free spells (cantrips) |
 | `spellDc` | What the hero's save has to reach. Without it: `spellDcBase` of `rules.json` + its attack bonus |
-| `level` | For cantrips and skills that grow with the level; `1` if missing |
+| (caster level) | Not a field: cantrips and skills that grow with the level use its challenge rating, from `xpReward` as in D&D (200 XP is CR 1, 1800 is CR 5), and 1 below CR 1 |
 
 An attack spell rolls its attack bonus against the hero's armor. A spell with a save asks the hero for one. A spell with `status: "asleep"`
 puts the hero to sleep: they lose their turns, a wisdom save at the start of each turn can wake them, a hit wakes them, and they sleep
@@ -185,6 +185,18 @@ In `look.json`, `damageElements` gives each damage type its sound and color (see
 
 A weapon of another class, or one the hero already has, never drops: a boss can have one for each class, all with `"chance": 1`.
 The weapon of a boss is told with `boss.loot` of the story; the rest, with the app's own words.
+
+## Where enemies show up
+
+An area's `groups` bring enemies to every room of its scenarios. `scenarios` on an enemy keeps it to some of them:
+
+```json
+"skeleton": { …, "scenarios": ["null_cathedral"] },
+```
+
+A group comes to a room only if all of its enemies may come to that room's scenario. Without `scenarios` (or with an empty list), an
+enemy comes to every scenario of its areas. A room where no group may come has no battles, also while camping. `check-game` warns about
+a scenario outside the enemy's areas, and about a group that no scenario takes. Bosses wait in their room: this is not for them.
 
 ## Room features
 

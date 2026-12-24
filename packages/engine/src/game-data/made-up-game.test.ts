@@ -102,6 +102,36 @@ describe("a made-up game", () => {
     expect(loaded?.character).toMatchObject({ stats: { id: "oldWitch" }, defeatedEnemies: ["lich", "rat"] });
   });
 
+  describe("scenarios of enemies", () => {
+    // The hall is in another scenario of the cellar: the rat comes only to the damp one, the tank everywhere.
+    const rooms = { gate: { scenario: "damp", exits: ["hall"] }, hall: { scenario: "dry", exits: ["gate"] } };
+    const withScenarios = (rat: readonly string[] | undefined, groups = [{ enemies: ["rat"] }, { enemies: ["tank"] }]): GameData => ({
+      ...TINY,
+      enemies: { ...TINY.enemies, rat: { ...TINY.enemies.rat!, scenarios: rat } },
+      areas: { cellar: { levels: [1, 3], groups } },
+      scenarios: { damp: { area: "cellar" }, dry: { area: "cellar" } },
+      rooms,
+    });
+
+    it("brings a group only where all of its enemies may come", () => {
+      const game = createEngine(withScenarios(["damp"], [{ enemies: ["rat"] }, { enemies: ["tank"] }, { enemies: ["rat", "tank"] }]));
+      expect(game.groupsIn("gate", 1).map((g) => g.enemies.join())).toEqual(["rat", "tank", "rat,tank"]);
+      expect(game.groupsIn("hall", 1).map((g) => g.enemies.join())).toEqual(["tank"]);
+    });
+
+    it("brings an enemy that lists no scenario, or an empty list, everywhere in its areas", () => {
+      for (const rat of [undefined, []]) expect(createEngine(withScenarios(rat)).groupsIn("hall", 1).map((g) => g.enemies.join())).toEqual(["rat", "tank"]);
+    });
+
+    it("keeps a room quiet where no group may come", () => {
+      const game = createEngine(withScenarios(["damp"], [{ enemies: ["rat"] }]));
+      const started = game.step(game.createGame(), { type: "newGame", name: "Ada", classKey: "knight" }, seq(0));
+      const entered = game.step(started.state, { type: "move", to: "hall" }, seq(d(5), 0));
+      expect(entered.state.phase).toEqual({ kind: "explore" });
+      expect(keysOf(entered)).toContain("explore.nothing.1");
+    });
+  });
+
   it("says which table has no such id", () => {
     expect(() => engine.createEnemy("wolf")).toThrow('Unknown id "wolf" in the game\'s "enemies" table');
     expect(() => engine.createEnemy("toString")).toThrow("Unknown id");
@@ -267,7 +297,7 @@ describe("a made-up game's own building blocks", () => {
       claws: { id: "claws", cost: "passive", effects: [{ do: "attacks", count: 2 }] },
       maul: { id: "maul", cost: "passive", effects: [{ do: "extraDamage", dice: flat(3), when: "wounded", oncePerTurn: true }] },
     } as const;
-    const brute = { ...tank, level: 2, attack: { ...tank.attack, damage: flat(1) }, skills: ["mend", "claws", "maul"] };
+    const brute = { ...tank, xpReward: 450, attack: { ...tank.attack, damage: flat(1) }, skills: ["mend", "claws", "maul"] };
     const own = createEngine({ ...TINY, skills, enemies: { ...TINY.enemies, brute } });
     const knight = hero("knight");
     const hurt = facing(knight, "tank", { enemies: [{ ...own.createEnemy("brute"), hp: 100 }], effects: calm });
