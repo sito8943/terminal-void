@@ -98,6 +98,11 @@ describe("the studio's server", () => {
     expect((await ask("/notes.txt")).status).toBe(404);
   });
 
+  it("serves the files of a page built again while it runs", async () => {
+    writeFileSync(join(page, "assets", "page-2.js"), "again();");
+    expect((await ask("/assets/page-2.js")).body).toBe("again();");
+  });
+
   it("refuses other sites", async () => {
     expect((await ask("/api/project", { headers: { host: "evil.example" } })).status).toBe(403);
     expect((await ask("/api/edit", { method: "PUT", headers: { origin: "https://evil.example" }, body: "{}" })).status).toBe(403);

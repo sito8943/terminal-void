@@ -1,19 +1,22 @@
 // The studio's HTTP server. Only for this computer: it can write in the game's files.
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { createServer, type IncomingHttpHeaders, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import { extname, join, sep } from "node:path";
+import { extname, resolve, sep } from "node:path";
 import { PAGE_TYPES, PICTURE_TYPES } from "./constants";
 import { EditError } from "@terminal-void/project";
 import type { StudioServer, StudioServerOptions } from "./types";
 
-/** Address → file and type of what the page is made of. Only these are served. */
-const pageFiles = (dir: string) =>
-  new Map(
-    readdirSync(dir, { recursive: true, encoding: "utf8" })
-      .filter((file) => Object.hasOwn(PAGE_TYPES, extname(file)))
-      .map((file) => [file === "index.html" ? "/" : `/${file.split(sep).join("/")}`, { file: join(dir, file), type: PAGE_TYPES[extname(file)] ?? "application/octet-stream" }]),
-  );
+/**
+ * Address → file and type of what the page is made of; only those files are served. Looked up on each request, not once:
+ * when the page is built again while the studio runs, its new files have new names.
+ */
+function pageFile(dir: string, path: string) {
+  const file = resolve(dir, `.${path === "/" ? "/index.html" : path}`);
+  const type = PAGE_TYPES[extname(file)];
+  if (type === undefined || !file.startsWith(`${resolve(dir)}${sep}`) || !existsSync(file) || !statSync(file).isFile()) return undefined;
+  return { file, type };
+}
 
 /** A web page elsewhere must not reach the studio, also not by pointing its own domain at this computer. */
 export function isLocal({ host, origin }: Pick<IncomingHttpHeaders, "host" | "origin">, port: number) {
@@ -67,7 +70,6 @@ async function bodyOf(request: IncomingMessage): Promise<unknown> {
 
 /** `page`: the folder of the built page. `snapshot()`: what to show. `pictureAt(address)`: the file of a picture of the game, if it has it. `openGame()`: the address of the running game. `edit(edits)`: writes them, or throws an EditError. `setPicture(kind, id, type, bytes)`: puts or (with `null`) takes away a picture. */
 export async function createStudioServer({ page, snapshot, pictureAt, openGame, edit, setPicture, port }: StudioServerOptions): Promise<StudioServer> {
-  const files = pageFiles(page);
   const listeners = new Set<ServerResponse>();
   // It listens on a port, not on a socket file.
   const portOf = () => (server.address() as AddressInfo).port;
@@ -102,10 +104,10 @@ export async function createStudioServer({ page, snapshot, pictureAt, openGame, 
       response.setHeader("Content-Security-Policy", "sandbox");
       return send(response, 200, PICTURE_TYPES[extname(picture).toLowerCase()] ?? "application/octet-stream", readFileSync(picture));
     }
-    const found = files.get(path);
+    const found = pageFile(page, path);
     if (found) return send(response, 200, found.type, readFileSync(found.file));
     // The parts of the studio have their own addresses (/enemies/rat), and the page knows them.
-    const index = files.get("/");
+    const index = pageFile(page, "/");
     if (index && isPart(path)) return send(response, 200, index.type, readFileSync(index.file));
     return json(response, 404, { error: "Not found" });
   };
