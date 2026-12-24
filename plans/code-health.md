@@ -41,6 +41,10 @@ Done: `@/` alias in `apps/web/src` and `packages/kit/page/src` (Vite, loader ser
 (`engine/src/test/terminalVoid.ts`, `apps/web/pwa/utils.test.ts`, `kit/src/imports.test.mjs`): they need the game data
 and `gameFrom` by package name, not an alias.
 
+## TypeScript tools (2026-12-24)
+
+Done: every Node tool is TypeScript (`plans/typescript-tooling.md`). Left `.mjs`: only the start files.
+
 ## Not verified
 
 Engine internals beyond grep (no `console`/`Date` rule compliance), `apps/server`, runtime behaviour of corrupt-save flow, unit test pass state (no builds run).
