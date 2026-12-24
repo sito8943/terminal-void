@@ -67,13 +67,13 @@ export function OptionList<T extends ListedOption>({ options, selected, onChoose
               {option.portrait && <img src={option.portrait} alt="" className="float-left mr-3 hidden size-16 object-contain pointer-coarse:block" />}
               {option.picture && <img src={option.picture} alt="" className="float-left mr-3 hidden size-16 object-contain pointer-coarse:block" />}
               <span className="pointer-coarse:hidden">{mark(i)}</span>
-              {/* The ones without a picture leave its place, so the names line up. */}
+              {/* The ones without a picture leave its place, so the names line up; their icon, if any, takes it. */}
               {hasPictures && (
-                <span className="mr-2 inline-block size-10 align-middle pointer-coarse:hidden">
-                  {option.picture && <img src={option.picture} alt="" className="size-full object-contain" />}
+                <span className="mr-2 inline-flex size-10 items-center justify-center align-middle pointer-coarse:hidden">
+                  {option.picture ? <img src={option.picture} alt="" className="size-full object-contain" /> : option.icon && show === "both" && <OptionIcon icon={option.icon} className="size-5" />}
                 </span>
               )}
-              {option.icon && show === "both" && <OptionIcon icon={option.icon} className="mr-2 inline-block size-5 align-[-0.25em] pointer-coarse:hidden" />}
+              {option.icon && show === "both" && !hasPictures && <OptionIcon icon={option.icon} className="mr-2 inline-block size-5 align-[-0.25em] pointer-coarse:hidden" />}
               <span className="pointer-coarse:hidden">{option.label}</span>
               <span className="hidden items-center gap-2 pointer-coarse:flex">
                 {option.icon && show === "both" && <OptionIcon icon={option.icon} className="size-5 shrink-0" />}
