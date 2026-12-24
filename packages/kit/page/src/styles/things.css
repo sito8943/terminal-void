@@ -15,12 +15,16 @@
   display: flex;
   align-items: center;
   gap: var(--sito-ui-space-3);
-  padding-block: var(--sito-ui-space-1);
+  /* A gap under it, not covered by it: a lifted or open card shows its whole border. */
+  margin-bottom: var(--sito-ui-space-2);
+  padding-block: var(--sito-ui-space-4) var(--sito-ui-space-2);
   background: var(--studio-page);
 }
+/* Its own space is the bar's, so it is in line with the button. */
 .things__bar .search {
   flex: 1;
   min-width: 0;
+  margin-block: 0;
 }
 .things__cards {
   display: grid;
