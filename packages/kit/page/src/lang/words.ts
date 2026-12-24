@@ -31,9 +31,8 @@ export const WORDS = {
   deleteTitle: (name: string) => `Delete ${name}?`,
   cancel: "Cancel",
   closePanel: "Close the form",
-  autoSave: { label: "Save each change by itself", hint: "Off: a page keeps its changes until you press Save." },
+  autoSave: { label: "Autosave", hint: "Off: changes wait until you press Save." },
   changeGame: "Open another game",
-  settings: { saving: "Saving" },
   langs: {
     pick: "Language of the texts",
     missing: (lang: string, missing: number) => (missing > 0 ? `${lang} (${missing} missing)` : lang),
