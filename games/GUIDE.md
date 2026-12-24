@@ -90,6 +90,9 @@ Keep the `~/tv-packages` folder: the project installs from it. After a new versi
 The project starts as a copy of Terminal Void with your names, so the steps above about what to change, and what to keep,
 apply to it (its files are in the project's folder).
 
+To start from nothing instead: run the studio in an empty folder (`terminal-void studio`, from the kit). It asks for a name and an
+id, writes a small game that already plays (one area, two rooms, a class, a weapon, a potion and a rat) and opens the studio on it.
+
 To try the tools of this repo on a game folder somewhere else (it needs its own `node_modules`):
 `GAME_DIR=/path/to/game pnpm dev` (also `build`, `play` and `check-game`).
 

@@ -13,6 +13,8 @@ import { App } from "./App";
 import { WORDS } from "@/lang";
 import { StudioProvider } from "@/app/providers/StudioProvider";
 import type { StudioBackend } from "@/shared/lib";
+import { NewGameForm } from "@/features/newGame";
+import type { ComponentProps } from "react";
 
 /** The studio in `root`, on the game `backend` reads and writes: the Node server's (`httpBackend`) or the desktop app's. */
 export function mountStudio(root: HTMLElement, backend: StudioBackend) {
@@ -24,6 +26,17 @@ export function mountStudio(root: HTMLElement, backend: StudioBackend) {
           <App />
         </StudioProvider>
       </ToastProvider>
+    </StrictMode>,
+  );
+  return app;
+}
+
+/** In `root`, the page that makes a new game in an empty folder; what comes after it is up to `onCreate`. */
+export function mountNewGame(root: HTMLElement, props: ComponentProps<typeof NewGameForm>) {
+  const app = createRoot(root);
+  app.render(
+    <StrictMode>
+      <NewGameForm {...props} />
     </StrictMode>,
   );
   return app;

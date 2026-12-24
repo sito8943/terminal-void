@@ -439,3 +439,27 @@ h2 {
     transition: none;
   }
 }
+
+/* The page that makes a new game in an empty folder. */
+.new-game {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: var(--sito-ui-space-4);
+  background: var(--studio-page);
+  color: var(--sito-ui-color-text);
+}
+.new-game__form {
+  display: grid;
+  gap: var(--sito-ui-space-3);
+  width: min(100%, 32rem);
+}
+.new-game__form h1 {
+  margin: 0;
+}
+.new-game__form p {
+  margin: 0;
+}
+.new-game__problem {
+  color: var(--sito-ui-color-error);
+}
