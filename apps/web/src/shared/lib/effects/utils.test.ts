@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Message, MessageKey, MessageParams, Ref } from "@terminal-void/engine";
 import { engineLine, feedbackLine } from "@/shared/lib/session";
 import type { SoundKey } from "./types";
-import { effectOf, enemyTag, haveArrived, readEffects, soundsToPlay } from "./utils";
+import { damageTyped, effectOf, enemyTag, haveArrived, readEffects, soundsToPlay } from "./utils";
 
 const play = (...sounds: SoundKey[]) => soundsToPlay(sounds.map((sound) => ({ sound })));
 
@@ -50,6 +50,20 @@ it("enemies arrive with their own line", () => {
   expect(haveArrived(history, 0)).toBe(false);
   expect(haveArrived(history, 1)).toBe(true);
   expect(haveArrived(history.slice(0, 1), 0)).toBe(false);
+});
+
+it("damageTyped adds up the hits typed so far, per enemy", () => {
+  const orc: Ref = { ref: "enemy", id: "orc" };
+  const history = [
+    line("battle.spell.hit", { target: goblin, damage: 5 }),
+    line("battle.spell.hit", { target: goblin, damage: 4 }),
+    line("battle.hit", { target: "Ada", damage: 3 }),
+    line("battle.crit", { target: orc, damage: 9 }),
+    line("battle.spell.hit", { target: goblin, damage: 4 }),
+  ].map((message, id) => ({ ...engineLine(message), id }));
+  expect(damageTyped(history, -1, 1)).toEqual(new Map([["goblin-2", 9]]));
+  expect(damageTyped(history, 0, 4)).toEqual(new Map([["goblin-2", 8], ["orc-0", 9]]));
+  expect(damageTyped(history, 4, 4).size).toBe(0);
 });
 
 it("soundsToPlay keeps the last three, once each", () => {
