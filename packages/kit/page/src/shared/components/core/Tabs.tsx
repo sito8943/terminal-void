@@ -1,4 +1,4 @@
-import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 
 export interface Tab {
   key: string;
@@ -19,6 +19,10 @@ export function Tabs({ label, tabs, current, onPick }: TabsProps) {
   const id = useId();
   const list = useRef<HTMLDivElement>(null);
   const open = tabs.find((tab) => tab.key === current) ?? tabs[0];
+  // When the row scrolls, the open tab is always in view.
+  useEffect(() => {
+    list.current?.querySelector(`[data-tab="${open?.key}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [open?.key]);
   const pickAt = (at: number) => {
     const tab = tabs[(at + tabs.length) % tabs.length];
     if (!tab) return;

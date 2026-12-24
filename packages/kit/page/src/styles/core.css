@@ -242,7 +242,7 @@
   }
 }
 
-/* Tabs: a row of labels over one panel; the labels wrap when they don't fit. */
+/* Tabs: a row of labels over one panel; the row scrolls sideways when they don't fit. */
 .tab-set {
   display: grid;
   gap: var(--sito-ui-space-4);
@@ -250,13 +250,14 @@
 }
 .tab-set__list {
   display: flex;
-  flex-wrap: wrap;
   gap: var(--sito-ui-space-1);
-  border-bottom: 1px solid var(--sito-ui-color-border);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  /* A line under the tabs that the open tab's own line covers, inside the box the scroll would clip. */
+  box-shadow: inset 0 -1px var(--sito-ui-color-border);
 }
 .tab-set__tab {
   flex: none;
-  margin-bottom: -1px;
   padding: var(--sito-ui-space-2) var(--sito-ui-space-3);
   border: 0;
   border-bottom: 2px solid transparent;
