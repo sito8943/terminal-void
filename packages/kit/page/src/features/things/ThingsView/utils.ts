@@ -1,5 +1,5 @@
 import { WORDS } from "@/lang";
-import { blockersOf, enemyGroupsOf, roomsIn, scenariosIn, calledBy, dropsOf, enemiesOfType, enemiesWith, hasSpells, inGame, savesOf, spellsOf, usersOfDamage, itemsOf, ITEM_TYPES, idsOf, problemsAt, tableOf, thingAt, type Problem, type Project, type SkillData, type ThingTable } from "@/shared/lib";
+import { blockersOf, enemyGroupsOf, roomsIn, scenariosIn, calledBy, castersOf, dropsOf, enemiesOfType, enemiesWith, hasSpells, inGame, savesOf, spellsOf, usersOfDamage, itemsOf, ITEM_TYPES, idsOf, problemsAt, tableOf, thingAt, type Problem, type Project, type SkillData, type ThingTable } from "@/shared/lib";
 import type { Portrait, ThingShape } from "./types";
 
 type NameOf = (id: string, table?: string) => string;
@@ -56,7 +56,7 @@ export function factsOf({ editing: { data } }: Project, table: ThingTable, id: s
     },
     spells: () => {
       const { class: user, level, cost, damageType } = thingAt(data, "spells", id);
-      return [user && words.learnedBy(nameOf(user, "classes"), level), typeof cost === "number" && words.mp(cost), damageType && nameOf(damageType, "damageTypes")];
+      return [user ? words.learnedBy(nameOf(user, "classes"), level) : words.enemiesWith(castersOf(data, id).length), typeof cost === "number" && words.mp(cost), damageType && nameOf(damageType, "damageTypes")];
     },
     items: () => {
       const { damage, bonus, damageType, class: user, effect: { hp, mp } = {} } = thingAt(data, "items", id);

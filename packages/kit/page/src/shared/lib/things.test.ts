@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { changedData } from "./data";
 import { withEdit } from "./project";
-import { addThing, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setCalled, setEffect, setSaves, setSpells, castersOf, defensesOf, enemiesOfType, setDefenses, usersOfDamage, shareOf, takenIds } from "./things";
+import { addThing, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setCalled, setEffect, setSaves, setSpells, castersOf, defensesOf, enemiesOfType, setDefenses, usersOfDamage, shareOf, takenIds, enemiesWith, mechanicsOf, newMechanic, setMechanics, setSummon, spellCallersOf, summonedBy, withCondition, withCost, withPays, withTrigger, withUses, triggerOf } from "./things";
 import type { Edit, GameTables, Project, TextRow } from "./types";
 
 const data: GameTables = {
@@ -215,4 +215,46 @@ it("the first row of a table the game doesn't have creates it, with its name", (
   const edits = addThing({}, texts, { table: "enemyTypes", id: "undead", names: { en: "Undead" }, like: undefined });
   expect((edits.reduce(changedData, {} as GameTables) as Deep).enemyTypes).toEqual({ undead: {} });
   expect(edits.map(({ file }) => file)).toEqual(["data/enemyTypes.json", "texts/en.json"]);
+});
+
+const mech: GameTables = {
+  ...data,
+  enemies: { ...data.enemies, wight: { hp: 9, mechanics: [{ when: { hpBelow: 0.5 }, cast: "raise", cost: "action" }, { when: { alone: true }, use: "horde" }] } },
+  spells: { ...data.spells, raise: { target: "self", cost: 0, roll: "none", summon: ["rat"] } },
+};
+const afterMech = (edits: readonly Edit[]) => edits.reduce(changedData, mech) as Deep;
+
+it("mechanics: they count as casting and having, and deleting a spell or skill takes them out", () => {
+  expect(castersOf(mech, "raise")).toEqual(["wight"]);
+  expect(enemiesWith(mech, "horde")).toEqual(["king", "wight"]);
+  expect(afterMech(removeThing(mech, texts, langs, "spells", "raise")).enemies.wight.mechanics).toEqual([{ when: { alone: true }, use: "horde" }]);
+  expect(afterMech(removeThing(mech, texts, langs, "skills", "horde")).enemies.wight.mechanics).toEqual([{ when: { hpBelow: 0.5 }, cast: "raise", cost: "action" }]);
+  const none = afterMech(removeThing(afterMech(removeThing(mech, texts, langs, "skills", "horde")) as unknown as GameTables, texts, langs, "spells", "raise"));
+  expect(none.enemies.wight.mechanics).toBeUndefined();
+});
+
+it("mechanics: each field is written only when it says something", () => {
+  const [m] = mechanicsOf(mech, "wight");
+  const base = m ?? {};
+  expect(withCondition(base, "hpBelow", null)).toEqual({ when: {}, cast: "raise", cost: "action" });
+  expect(withCondition(base, "mpAtLeast", 3).when).toEqual({ hpBelow: 0.5, mpAtLeast: 3 });
+  expect(withCondition(base, "alone", false).when).toEqual({ hpBelow: 0.5 });
+  expect(withUses(base, 1)).toEqual(base);
+  expect(withUses(base, 3).uses).toBe(3);
+  expect(withCost(base, "free").cost).toBeUndefined();
+  expect(withCost(base, "bonus").cost).toBe("bonus");
+  expect(withPays(base, true).pays).toBe(true);
+  expect(withPays(withPays(base, true), false).pays).toBeUndefined();
+  expect(triggerOf(withTrigger(base, "use:horde"))).toBe("use:horde");
+  expect(withTrigger(base, "use:horde").cast).toBeUndefined();
+  expect(newMechanic(mech)).toEqual({ when: {}, cast: "spark" });
+  expect(afterMech(setMechanics(mech, "wight", [])).enemies.wight.mechanics).toBeUndefined();
+});
+
+it("spells that call others: the first enemy makes it a spell on itself, and a fallen enemy leaves it", () => {
+  expect(summonedBy(mech, "raise")).toEqual(["rat"]);
+  expect(spellCallersOf(mech, "rat")).toEqual(["raise"]);
+  expect(afterMech(setSummon(data, "spark", ["rat"])).spells.spark).toEqual({ class: "monk", summon: ["rat"], target: "self" });
+  expect(afterMech(setSummon(mech, "raise", [])).spells.raise.summon).toBeUndefined();
+  expect(afterMech(removeThing(mech, texts, langs, "enemies", "rat")).spells.raise.summon).toBeUndefined();
 });

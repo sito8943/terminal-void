@@ -7,6 +7,7 @@ import type { Rng } from "../rng";
 import { armorClass, enemySpellDc, heroSave } from "../stats";
 import type { Dice, Enemy } from "../types";
 import { healEnemy } from "./damage";
+import { summon } from "./summon";
 import type { Turn } from "./types";
 import { hurtHero, rollAttack, say, withEffects } from "./utils";
 
@@ -54,13 +55,19 @@ function spellHit(game: GameData, before: Turn, index: number, key: string, rng:
   return drain(game, hurtHero(say(before, msg("battle.spell.strike", params, "bad")), damage), index, key, damage);
 }
 
-/** The enemy at `index` casts a spell at the hero (see readySpell): pays the MP, then rolls its hits or the hero saves. */
-export function enemySpell(game: GameData, before: Turn, index: number, key: string, rng: Rng): Turn {
+/**
+ * The enemy at `index` casts a spell at the hero (see readySpell): pays the MP and HP (not when `free`, from a mechanic), then
+ * calls others, rolls its hits, or the hero saves.
+ */
+export function enemySpell(game: GameData, before: Turn, index: number, key: string, rng: Rng, free = false): Turn {
   const enemy = before.enemies[index];
   if (!enemy) return before;
-  const { cost, roll, hits = 1, status, hp = 0 } = lookup(game, "spells", key);
-  let turn: Turn = { ...before, enemies: before.enemies.map((e, i) => (i === index ? { ...e, mp: (e.mp ?? 0) - cost, hp: e.hp - hp } : e)) };
+  const spell = lookup(game, "spells", key);
+  const { roll, hits = 1, status } = spell;
+  const [cost, hp] = free ? [0, 0] : [spell.cost, spell.hp ?? 0];
+  let turn: Turn = { ...before, enemies: before.enemies.map((e, i) => (i === index ? { ...e, mp: Math.max((e.mp ?? 0) - cost, 0), hp: e.hp - hp } : e)) };
   if (hp) turn = say(turn, msg("battle.paysHp", { hero: nameOf(enemy), hp }, "good"));
+  if (spell.summon) return summon(game, turn, enemy, ref("spell", key), spell.summon);
   if (roll === "attack" || roll === "none") {
     for (let n = 0; n < hits && turn.character.hp > 0; n++) turn = spellHit(game, turn, index, key, rng);
     return turn;

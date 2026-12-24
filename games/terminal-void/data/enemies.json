@@ -125,7 +125,7 @@
     "attack": { "bonus": 4, "damage": "2d8+2", "count": 2, "damageType": "dark" },
     "saves": { "dex": 2, "con": 3, "wis": 1 },
     "boss": true,
-    "skills": ["raise_the_dead"],
+    "mechanics": [{ "when": { "hpBelow": 0.5 }, "cast": "raise_the_dead", "cost": "action" }],
     "xpReward": 700,
     "goldReward": 200,
     "drops": [

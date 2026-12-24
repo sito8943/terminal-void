@@ -49,6 +49,28 @@ describe("checkGame", () => {
     ["a status without a save", { "spells.lullaby.roll": "none" }, "spells.lullaby.roll", "needs a save"],
     ["a shield without reaction", { "spells.ward.reaction": undefined }, "spells.ward.reaction", "reaction: true"],
     ["a spell that does nothing", { "spells.spark.power": undefined }, "spells.spark", "does nothing"],
+    ["a spell of a class without a level", { "spells.spark.level": undefined }, "spells.spark.level", "needs a level"],
+    ["a summon spell of a class", { "spells.spark.summon": ["rat"] }, "spells.spark.summon", "Only enemies"],
+    ["a summon spell not on itself", { "spells.howl": { id: "howl", target: "enemy", cost: 0, roll: "none", summon: ["rat"] }, "enemies.queen.mechanics": [{ when: { hpBelow: 0.5 }, cast: "howl" }] }, "spells.howl.target", 'target: "self"'],
+    ["a summon spell that calls nobody", { "spells.howl": { id: "howl", target: "self", cost: 0, roll: "none", summon: [] }, "enemies.queen.mechanics": [{ when: { hpBelow: 0.5 }, cast: "howl" }] }, "spells.howl.summon", "calls nobody"],
+    ["an unknown enemy summoned by a spell", { "spells.howl": { id: "howl", target: "self", cost: 0, roll: "none", summon: ["bat"] }, "enemies.queen.mechanics": [{ when: { hpBelow: 0.5 }, cast: "howl" }] }, "spells.howl.summon", 'no enemy "bat"'],
+    ["a summon spell in the spells of an enemy", { "spells.howl": { id: "howl", target: "self", cost: 0, roll: "none", summon: ["rat"] }, "enemies.queen.spells": ["howl"] }, "enemies.queen.spells", "mechanic"],
+    ["a mechanic that casts an unknown spell", { "enemies.queen.mechanics": [{ when: { hpBelow: 0.5 }, cast: "hwl" }] }, "enemies.queen.mechanics[0].cast", "no spell"],
+    ["a mechanic that uses an unknown skill", { "enemies.queen.mechanics": [{ when: { hpBelow: 0.5 }, use: "swarn" }] }, "enemies.queen.mechanics[0].use", 'Did you mean "swarm"'],
+    ["a mechanic with a spell and a skill", { "enemies.queen.mechanics": [{ when: { hpBelow: 0.5 }, cast: "spark", use: "swarm" }] }, "enemies.queen.mechanics[0]", "one of"],
+    ["a mechanic with nothing to trigger", { "enemies.queen.mechanics": [{ when: { hpBelow: 0.5 }, uses: 1 }] }, "enemies.queen.mechanics[0]", "one of"],
+    ["a mechanic that casts a spell on itself", { "enemies.queen.mechanics": [{ when: { hpBelow: 0.5 }, cast: "ward" }] }, "enemies.queen.mechanics[0].cast", "on themselves"],
+    ["a mechanic without a condition", { "enemies.queen.mechanics": [{ cast: "spark" }] }, "enemies.queen.mechanics[0].when", "condition"],
+    ["a mechanic with an unknown condition", { "enemies.queen.mechanics": [{ when: { hpBelw: 0.5 }, cast: "spark" }] }, "enemies.queen.mechanics[0].when.hpBelw", 'Did you mean "hpBelow"'],
+    ["a mechanic with an unknown field", { "enemies.queen.mechanics": [{ when: { alone: true }, cast: "spark", cots: "free" }] }, "enemies.queen.mechanics[0].cots", 'Did you mean "cost"'],
+    ["a mechanic with a percentage", { "enemies.queen.mechanics": [{ when: { hpBelow: 50 }, cast: "spark" }] }, "enemies.queen.mechanics[0].when.hpBelow", "from 0 to 1"],
+    ["a mechanic from round 0", { "enemies.queen.mechanics": [{ when: { fromRound: 0 }, cast: "spark" }] }, "enemies.queen.mechanics[0].when.fromRound", "1 or more"],
+    ["a mechanic with alone as a word", { "enemies.queen.mechanics": [{ when: { alone: "yes" }, cast: "spark" }] }, "enemies.queen.mechanics[0].when.alone", "true or false"],
+    ["a mechanic with MP as a fraction", { "enemies.queen.mechanics": [{ when: { mpAtLeast: 1.5 }, cast: "spark" }] }, "enemies.queen.mechanics[0].when.mpAtLeast", "0 or more"],
+    ["a mechanic that pays with something that isn't a boolean", { "enemies.queen.mechanics": [{ when: { alone: true }, cast: "spark", pays: "yes" }] }, "enemies.queen.mechanics[0].pays", "true or false"],
+    ["a mechanic with no uses", { "enemies.queen.mechanics": [{ when: { alone: true }, cast: "spark", uses: 0 }] }, "enemies.queen.mechanics[0].uses", "1 or more"],
+    ["a mechanic with an unknown cost", { "enemies.queen.mechanics": [{ when: { alone: true }, cast: "spark", cost: "actoin" }] }, "enemies.queen.mechanics[0].cost", 'Did you mean "action"'],
+    ["mechanics that are no list", { "enemies.queen.mechanics": {} }, "enemies.queen.mechanics", "list"],
     ["a short XP table", { "rules.xpTable": [0, 100] }, "rules.xpTable", "maxLevel is 3"],
     ["a short MP table", { "rules.mpTable": [4] }, "rules.mpTable", "maxLevel is 3"],
     ["XP that doesn't go up", { "rules.xpTable": [0, 300, 100] }, "rules.xpTable", "go up"],
@@ -118,9 +140,22 @@ describe("checkGame", () => {
     ["stoppedBy on an enemy that doesn't regenerate", { "enemies.rat.stoppedBy": ["fire"] }, "enemies.rat.stoppedBy"],
     ["a skill nobody knows", { "skills.howl": { id: "howl", cost: "bonus", uses: 1, effects: [{ do: "summon", enemies: ["rat"] }] } }, "skills.howl"],
     ["a skill that never stops calling", { "skills.swarm.uses": undefined }, "skills.swarm.uses"],
+    ["a spell of enemies that nobody casts", { "spells.howl": { id: "howl", target: "self", cost: 0, roll: "none", summon: ["rat"] } }, "spells.howl"],
+    ["a mechanic without a condition field", { "enemies.queen.mechanics": [{ when: {}, cast: "spark" }] }, "enemies.queen.mechanics[0].when"],
+    ["a mechanic that pays with a cost too", { "enemies.queen.mechanics": [{ when: { alone: true }, cast: "spark", pays: true, cost: "action" }] }, "enemies.queen.mechanics[0].cost"],
+    ["a mechanic that pays an MP the enemy never has", { "spells.lullaby.level": 2, "enemies.queen.mechanics": [{ when: { alone: true }, cast: "lullaby", pays: true }] }, "enemies.queen.mechanics[0].pays"],
     ["a skill above the last level", { "skills.brace.level": 9 }, "skills.brace.level"],
   ])("warning: %s", (_, changes, where) => {
     expect(checkGame(game(changes))).toEqual([{ level: "warning", where, message: expect.any(String) }]);
+  });
+
+  it("accepts mechanics, and the spells without a class that they cast", () => {
+    const changes = { "spells.howl": { id: "howl", target: "self", cost: 0, roll: "none", summon: ["rat"] }, "enemies.queen.mechanics": [{ when: { hpBelow: 0.5, fromRound: 2, alone: false, mpAtLeast: 3 }, cast: "howl", cost: "action", uses: 2 }, { when: { alone: true }, use: "swarm", cost: "free" }] };
+    expect(found(changes)).toEqual([]);
+  });
+
+  it("counts the skill of a mechanic as known", () => {
+    expect(found({ "skills.howl": { id: "howl", cost: "bonus", uses: 1, effects: [{ do: "summon", enemies: ["rat"] }] }, "enemies.queen.mechanics": [{ when: { alone: true }, use: "howl" }] })).toEqual([]);
   });
 
   it("accepts a game with healing and the damage numbers", () => {

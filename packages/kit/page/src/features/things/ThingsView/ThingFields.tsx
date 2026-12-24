@@ -1,6 +1,6 @@
 import { FieldGroup, GameText, ProblemNote } from "@/shared/components";
 import { WORDS } from "@/lang";
-import { rowAt, TEXT_PARTS, thingAt } from "@/shared/lib";
+import { rowAt, summonedBy, TEXT_PARTS, thingAt } from "@/shared/lib";
 import { FORMS } from "./forms";
 import type { FormProps } from "./types";
 import { problemsOfThing } from "./utils";
@@ -15,7 +15,9 @@ export function ThingFields(props: FormProps) {
   const isItem = actions.table === "items";
   // The others are only a name in the texts.
   const hasParts = TEXT_PARTS[actions.table] !== undefined;
-  const parts = ["name", ...(isItem && thingAt(project.editing.data, "items", id).type === "weapon" ? [] : (TEXT_PARTS[actions.table] ?? []))];
+  // A spell says what happens when an enemy uses it only if it calls others.
+  const says = (part: string) => part !== "used" || actions.table !== "spells" || summonedBy(project.editing.data, id).length > 0;
+  const parts = ["name", ...(isItem && thingAt(project.editing.data, "items", id).type === "weapon" ? [] : (TEXT_PARTS[actions.table] ?? []).filter(says))];
   return (
     <>
       {problemsOfThing(project, actions.table, id).map((problem) => (

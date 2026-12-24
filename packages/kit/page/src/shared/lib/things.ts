@@ -1,7 +1,7 @@
 import { enemyGroupsOf, roomsIn, scenariosIn, setGroups } from "./areas";
 import { changesSomething, dataEdit, GAME, idsOf, listOf, tableOf, textsOf, valueAt } from "./data";
 import { textsFile, withoutWords } from "./texts";
-import type { AreaData, ClassData, DamageTypeData, Defense, DefensesData, DropData, Edit, EnemyData, EnemyTypeData, GameTables, GroupData, ItemData, ItemType, RaceData, ScenarioData, SkillCost, SkillData, SpellData, TextRow, ThingTable } from "./types";
+import type { AreaData, ClassData, DamageTypeData, Defense, DefensesData, DropData, Edit, EnemyData, MechanicCost, MechanicData, MechanicWhen, EnemyTypeData, GameTables, GroupData, ItemData, ItemType, RaceData, ScenarioData, SkillCost, SkillData, SpellData, TextRow, ThingTable } from "./types";
 
 /** What the studio has a form for, besides rooms. */
 export const THING_TABLES: readonly ThingTable[] = ["areas", "scenarios", "enemies", "skills", "spells", "items", "classes", "races", "damageTypes", "enemyTypes"];
@@ -52,10 +52,73 @@ export function setCalled(data: GameTables, skill: string, enemies: readonly str
 }
 
 export const skillsOf = (data: GameTables, enemy: string): readonly string[] => textsOf(thingAt(data, "enemies", enemy).skills);
-export const enemiesWith = (data: GameTables, skill: string): string[] => idsOf(data.enemies).filter((id) => skillsOf(data, id).includes(skill));
+/** The enemies that have this skill, in their list or in a mechanic. */
+export const enemiesWith = (data: GameTables, skill: string): string[] =>
+  idsOf(data.enemies).filter((id) => skillsOf(data, id).includes(skill) || mechanicsOf(data, id).some((m) => m.use === skill));
 export const spellsOf = (data: GameTables, enemy: string): readonly string[] => textsOf(thingAt(data, "enemies", enemy).spells);
-/** The enemies that cast this spell. */
-export const castersOf = (data: GameTables, spell: string): string[] => idsOf(data.enemies).filter((id) => spellsOf(data, id).includes(spell));
+/** The enemies that cast this spell, in their list or in a mechanic. */
+export const castersOf = (data: GameTables, spell: string): string[] =>
+  idsOf(data.enemies).filter((id) => spellsOf(data, id).includes(spell) || mechanicsOf(data, id).some((m) => m.cast === spell));
+
+// Spells that call others
+
+export const summonedBy = (data: GameTables, spell: string): readonly string[] => textsOf(thingAt(data, "spells", spell).summon);
+/** The first one it calls makes it a spell on itself. None: it calls nobody. */
+export const setSummon = (data: GameTables, spell: string, enemies: readonly string[]): Edit[] => [
+  dataEdit(data, "spells", [spell, "summon"], enemies.length > 0 ? enemies : null),
+  ...(enemies.length > 0 && summonedBy(data, spell).length === 0 ? [dataEdit(data, "spells", [spell, "target"], "self")] : []),
+];
+/** The spells that call this enemy. */
+export const spellCallersOf = (data: GameTables, enemy: string): string[] => idsOf(data.spells).filter((id) => summonedBy(data, id).includes(enemy));
+
+// Mechanics
+
+/**
+ * The conditions of a mechanic, in the order of the form: how each is written and what its field is. To add one, a line here,
+ * its words in `WORDS.things.enemy.mechanic.when` and the condition in the engine.
+ */
+export const MECHANIC_CONDITIONS: readonly { key: keyof MechanicWhen; kind: "share" | "number" | "switch"; min?: number; max?: number }[] = [
+  { key: "hpBelow", kind: "share" },
+  { key: "fromRound", kind: "number", min: 1, max: 99 },
+  { key: "mpAtLeast", kind: "number", min: 0, max: 999 },
+  { key: "alone", kind: "switch" },
+];
+export const MECHANIC_COSTS: readonly MechanicCost[] = ["free", "bonus", "action"];
+
+export const mechanicsOf = (data: GameTables, enemy: string): readonly MechanicData[] => listOf(thingAt(data, "enemies", enemy).mechanics).map((m) => tableOf(m) as MechanicData);
+export const setMechanics = (data: GameTables, enemy: string, mechanics: readonly MechanicData[]): Edit[] => [dataEdit(data, "enemies", [enemy, "mechanics"], mechanics.length > 0 ? mechanics : null)];
+
+/** One condition changed; empty (or off) takes it out. */
+export function withCondition(mechanic: MechanicData, key: keyof MechanicWhen, value: number | boolean | null): MechanicData {
+  const { [key]: _, ...rest } = mechanic.when ?? {};
+  return { ...mechanic, when: value === null || value === false ? rest : { ...rest, [key]: value } };
+}
+/** What a mechanic triggers, as one value for a select: `cast:<spell>` or `use:<skill>`. */
+export const triggerOf = (mechanic: MechanicData): string => (mechanic.cast !== undefined ? `cast:${mechanic.cast}` : mechanic.use !== undefined ? `use:${mechanic.use}` : "");
+export function withTrigger(mechanic: MechanicData, trigger: string): MechanicData {
+  const { cast: _, use: __, ...rest } = mechanic;
+  const [kind, ...id] = trigger.split(":");
+  return kind === "cast" ? { ...rest, cast: id.join(":") } : kind === "use" ? { ...rest, use: id.join(":") } : rest;
+}
+/** Empty is the default: once, free. */
+export const withUses = (mechanic: MechanicData, uses: number | null): MechanicData => {
+  const { uses: _, ...rest } = mechanic;
+  return uses === null || uses === 1 ? rest : { ...rest, uses };
+};
+export const withCost = (mechanic: MechanicData, cost: string): MechanicData => {
+  const { cost: _, ...rest } = mechanic;
+  return cost === "" || cost === "free" ? rest : { ...rest, cost: cost as MechanicCost };
+};
+export const withPays = (mechanic: MechanicData, pays: boolean): MechanicData => {
+  const { pays: _, ...rest } = mechanic;
+  return pays ? { ...rest, pays } : rest;
+};
+/** What a new mechanic starts with: the first spell, so it is valid. */
+export const newMechanic = (data: GameTables): MechanicData => {
+  const spell = idsOf(data.spells)[0];
+  const skill = idsOf(data.skills)[0];
+  return { when: {}, ...(spell !== undefined ? { cast: spell } : skill !== undefined ? { use: skill } : {}) };
+};
 export const setSpells = (data: GameTables, enemy: string, spells: readonly string[]): Edit[] => [dataEdit(data, "enemies", [enemy, "spells"], spells.length > 0 ? spells : null)];
 
 /** The saves a class is good at. */
@@ -194,7 +257,7 @@ export interface NewThing {
 export const takenIds = (data: GameTables, table: ThingTable): string[] => [...idsOf(data[table]), ...(table === "enemies" ? idsOf(inGame(data, "renamedEnemies")) : [])];
 
 /** What each table says besides the name: the others are only a name in the texts. */
-export const TEXT_PARTS: Partial<Record<ThingTable, readonly string[]>> = { items: ["description"], skills: ["description", "used"], spells: ["description"] };
+export const TEXT_PARTS: Partial<Record<ThingTable, readonly string[]>> = { items: ["description"], skills: ["description", "used"], spells: ["description", "used"] };
 
 export function addThing(data: GameTables, texts: readonly TextRow[], { table, id, names, like, type = "weapon", area }: NewThing): Edit[] {
   // One of each is special; a copy isn't.
@@ -265,14 +328,23 @@ export function removeThing(data: GameTables, texts: readonly TextRow[], langs: 
         ...areasWith(data, id).flatMap((area) => leaveArea(data, id, area)),
         ...roomsWith(data, id).map((room) => dataEdit(data, "rooms", [room, "boss"], null)),
         ...callersOf(data, id).flatMap((skill) => setCalled(data, skill, calledBy(data, skill).filter((called) => called !== id))),
+        ...spellCallersOf(data, id).flatMap((spell) => setSummon(data, spell, summonedBy(data, spell).filter((called) => called !== id))),
         ...about("titles", titles),
         ...titles.flatMap((title) => withoutWords(texts, langs, ["content", "titles", title])),
         ...about("renamedEnemies", keysWith(data, "renamedEnemies", id)),
       ];
     },
-    skills: () => enemiesWith(data, id).flatMap((enemy) => setSkills(data, enemy, skillsOf(data, enemy).filter((skill) => skill !== id))),
+    skills: () =>
+      enemiesWith(data, id).flatMap((enemy) => [
+        ...setSkills(data, enemy, skillsOf(data, enemy).filter((skill) => skill !== id)),
+        ...setMechanics(data, enemy, mechanicsOf(data, enemy).filter((m) => m.use !== id)),
+      ]),
     items: () => [...about("shopItems", [id]), ...about("sellValues", [id]), ...droppersOf(data, id).flatMap((enemy) => setDrops(data, enemy, dropsOf(data, enemy).filter((drop) => drop.item !== id)))],
-    spells: () => castersOf(data, id).flatMap((enemy) => setSpells(data, enemy, spellsOf(data, enemy).filter((spell) => spell !== id))),
+    spells: () =>
+      castersOf(data, id).flatMap((enemy) => [
+        ...setSpells(data, enemy, spellsOf(data, enemy).filter((spell) => spell !== id)),
+        ...setMechanics(data, enemy, mechanicsOf(data, enemy).filter((m) => m.cast !== id)),
+      ]),
     races: () => [],
     damageTypes: () => withoutDamageType(data, id),
     enemyTypes: () => enemiesOfType(data, id).map((enemy) => dataEdit(data, "enemies", [enemy, "type"], null)),

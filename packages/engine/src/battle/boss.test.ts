@@ -20,7 +20,7 @@ const END = { type: "endTurn" } as const;
 
 /** In the boss's room, against it, with this HP left. */
 function facing(cls: ClassKey, hp = 82, over: Partial<Character> = {}, raised = false): GameState {
-  const s = inBattle("wight", heroOf(cls, 8, over), { effects: { ...NO_EFFECTS, enemyUsed: raised ? { 0: { raise_the_dead: 1 } } : {} } });
+  const s = inBattle("wight", heroOf(cls, 8, over), { effects: { ...NO_EFFECTS, enemyUsed: raised ? { 0: { "mechanic:0": 1 } } : {} } });
   const phase = s.phase as BattlePhase;
   return { ...s, room: "panic_throne", phase: { ...phase, enemies: [{ ...phase.enemies[0]!, hp }] } };
 }

@@ -18,8 +18,8 @@ export function spellsView(t: Locale, c: Character): ScreenView {
         return `${hp ? t.ui.sheet.hpCost(named, hp) : named}: ${spellDetail(t, c, id)}`;
       }),
       ...classSpells(c)
-        .filter((k) => dataOf("spells", k).level > c.level)
-        .map((id) => t.ui.sheet.learnedAt(dataOf("spells", id).level, resolveName(t, { ref: "spell", id }))),
+        .filter((k) => (dataOf("spells", k).level ?? 1) > c.level)
+        .map((id) => t.ui.sheet.learnedAt(dataOf("spells", id).level ?? 1, resolveName(t, { ref: "spell", id }))),
     ],
     options: [backOption(t, SCREENS.character)],
   };

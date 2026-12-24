@@ -27,6 +27,7 @@
       "fireball": { "name": "Bola de fuego", "description": "{dice} de daño a todos los enemigos, la mitad si se salvan" },
       "lightning_bolt": { "name": "Relámpago", "description": "{dice} de daño a todos los enemigos, la mitad si se salvan" },
       "blight": { "name": "Marchitar", "description": "{dice} de daño a un enemigo, la mitad si se salva" },
+      "raise_the_dead": { "name": "Levantar a los muertos", "description": "cuatro esqueletos se unen a la batalla", "used": "{enemy} levanta a los muertos: ¡{enemies}!" },
       "cone_of_cold": { "name": "Cono de frío", "description": "{dice} de daño a todos los enemigos, la mitad si se salvan" }
     },
     "skills": {
@@ -45,8 +46,7 @@
       "hide": { "name": "Esconderse", "description": "acción adicional, con tirada: te atacan con desventaja y tu próximo ataque tiene ventaja" },
       "steady_aim": { "name": "Puntería firme", "description": "acción adicional: ventaja en tu próximo ataque de este turno" },
       "uncanny_dodge": { "name": "Esquiva asombrosa", "description": "reacción: mitad de daño del primer golpe, por sí sola" },
-      "reliable_talent": { "name": "Talento fiable", "description": "por sí solo: nunca sacas menos de 10 al escabullirte o esconderte" },
-      "raise_the_dead": { "name": "Levantar a los muertos", "description": "acción, una vez, con la mitad de PV o menos: cuatro esqueletos se unen a la batalla", "used": "{enemy} levanta a los muertos: ¡{enemies}!" }
+      "reliable_talent": { "name": "Talento fiable", "description": "por sí solo: nunca sacas menos de 10 al escabullirte o esconderte" }
     },
     "items": {
       "potion": { "name": "Poción", "description": "Restaura 2d4+2 PV." },

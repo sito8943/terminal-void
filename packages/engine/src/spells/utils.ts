@@ -9,7 +9,7 @@ export const classSpells = (game: GameData, c: Character): string[] =>
 
 /** Spells the hero knows at their level. */
 export const spellsOf = (game: GameData, c: Character): string[] =>
-  classSpells(game, c).filter((k) => lookup(game, "spells", k).level <= c.level);
+  classSpells(game, c).filter((k) => (lookup(game, "spells", k).level ?? 1) <= c.level);
 
 /** Casters use MP; for everyone else it stays hidden. */
 export const isCaster = (game: GameData, c: Character): boolean => classSpells(game, c).length > 0;

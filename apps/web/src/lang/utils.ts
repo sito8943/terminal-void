@@ -55,7 +55,7 @@ const extraOf = (t: Locale, params: object): MessageExtra => {
   const { feature, skill } = params as { feature?: Name; skill?: Name };
   return {
     feature: feature === undefined ? undefined : featureTexts(t.content.features, feature),
-    skill: typeof skill === "object" && skill.ref === "skill" ? t.content.skills[skill.id] : undefined,
+    skill: typeof skill !== "object" ? undefined : skill.ref === "spell" ? t.content.spells[skill.id] : skill.ref === "skill" ? (t.content.skills[skill.id] ?? t.content.spells[skill.id]) : undefined,
   };
 };
 

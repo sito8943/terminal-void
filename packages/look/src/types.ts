@@ -38,10 +38,17 @@ export interface SkillTexts {
   used?: (p: Resolved<MessageParams["boss.raises"]>) => string;
 }
 
+/** What players read about a spell; `used` is what happens when an enemy casts a summon spell (names already resolved). */
+export interface SpellTexts {
+  name: string;
+  description: (dice: string) => string;
+  used?: (p: Resolved<MessageParams["boss.raises"]>) => string;
+}
+
 /** Ids are plain text here. A game narrows them with its own, so a missing text doesn't compile. */
 export interface ContentTexts {
   enemies: Record<string, string>;
-  spells: Record<string, { name: string; description: (dice: string) => string }>;
+  spells: Record<string, SpellTexts>;
   skills: Record<string, SkillTexts>;
   /** Potions say what they do; the numbers of a weapon are shown by themselves. */
   items: Record<string, { name: string; description?: string }>;

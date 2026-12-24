@@ -76,6 +76,25 @@ export interface EnemyTypeData extends DefensesData {
   healing?: number;
   sleepless?: boolean;
 }
+/** When a mechanic fires: every field given has to hold. */
+export interface MechanicWhen {
+  /** From 0 to 1: its HP is at this share or less. */
+  hpBelow?: number;
+  fromRound?: number;
+  alone?: boolean;
+  mpAtLeast?: number;
+}
+export type MechanicCost = "free" | "bonus" | "action";
+/** What an enemy does by itself: a spell (`cast`) or a skill (`use`) when the condition holds. */
+export interface MechanicData {
+  when?: MechanicWhen;
+  cast?: string;
+  use?: string;
+  uses?: number;
+  cost?: MechanicCost;
+  /** It uses the spell or skill for real: its MP, HP and turn. Then `cost` is ignored. */
+  pays?: boolean;
+}
 export interface EnemyData extends DefensesData {
   /** An id of data/enemyTypes.json. */
   type?: string;
@@ -99,6 +118,7 @@ export interface EnemyData extends DefensesData {
   xpReward?: number;
   goldReward?: number;
   drops?: readonly DropData[];
+  mechanics?: readonly MechanicData[];
 }
 export interface DropData {
   item: string;
@@ -172,6 +192,8 @@ export interface SpellData {
   damageType?: string;
   status?: "asleep";
   shield?: { ac?: number };
+  /** Enemies that join the battle; only for spells that no class learns. */
+  summon?: readonly string[];
 }
 /** Enemies that show up together. Without levels, always. */
 export interface GroupData {
