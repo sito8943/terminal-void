@@ -23,8 +23,8 @@ export default defineConfig(({ mode }) => {
       cacheDir: game.cacheDir,
       server: { fs: { allow: [searchForWorkspaceRoot(game.dir), WEB_DIR] } },
     }),
-    // One React, whoever asks for it.
-    resolve: { dedupe: ["react", "react-dom"] },
+    // `@/` is `src`. One React, whoever asks for it.
+    resolve: { alias: [{ find: /^@\//, replacement: `${WEB_DIR}/src/` }], dedupe: ["react", "react-dom"] },
     // The only page. Without this the dev server also scans the pages built for other games.
     // `include`: installed, the scan doesn't follow this app's own files to the packages they import.
     optimizeDeps: {
