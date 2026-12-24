@@ -1,0 +1,32 @@
+{
+  "name": "@terminal-void/studio",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@sito/plugin-workspace": "0.3.0",
+    "@sito/ui": "0.17.0",
+    "@tauri-apps/api": "~2.12.5",
+    "@tauri-apps/plugin-dialog": "~2.7.3",
+    "@terminal-void/project": "workspace:*",
+    "@terminal-void/web": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.8",
+    "vitest": "^4.1.12"
+  }
+}

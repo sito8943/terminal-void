@@ -2,7 +2,7 @@
 
 Date: 2026-12-24
 
-Status: **open**. Step 1 done (branch `refactor/studio-backend`). Next: step 2.
+Status: **open**. Steps 1 and 2 done. Next: step 3.
 
 Summary: Terminal Void becomes the engine, and the game Terminal Void is its first example and the template new games start from.
 Everything stays in this repo. Today the studio is a Node server (`packages/kit/src/studio`) serving a page that Vite builds at each start,
@@ -61,6 +61,13 @@ folder names; `tooling/games.test.ts` checks they match. Pictures come in the pr
   Everything else is the step 1 TS, running in the window.
 - First screen: open a game folder (dialog), or the last one. New game from the template (Terminal Void), like `packages/create`.
 - `pnpm studio:dev` (hot reload) and `pnpm studio:build`. Same look as the page today.
+
+Done (branch `feat/studio-desktop`): `apps/studio` (`@terminal-void/studio`), `pnpm studio:dev`. Files go through
+`tauri-plugin-sito-workspace` (the user's own plugin, as in sito-editor: list, read, write only if the version still matches, watch);
+Rust only adds `allow_pictures`, which opens the asset protocol to the game's `pictures/` and nothing else. The page is the kit's, mounted
+by `mountStudio(root, backend)` (`packages/kit/page/src/app/mount.tsx`). Start screen: the last game, or another folder. Rust 1.93 here:
+`tauri-plugin-dialog` stays on 2.7 (2.9 needs 1.94); npm and Rust Tauri packages share their minor. Left for later: a new game from the
+template, and changing game without starting the window again.
 
 ### 3. Play inside the studio (E12.3)
 

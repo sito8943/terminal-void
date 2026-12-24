@@ -1,0 +1,80 @@
+// The studio's page on a game's folder, in the desktop app: no server, the reading and editing run here.
+import { onWorkspaceChange, unwatchWorkspace, watchWorkspace } from "@sito/plugin-workspace";
+import { convertFileSrc, invoke } from "@tauri-apps/api/core";
+import { applyEdits, EditError, readPlaces, readProject, STUDIO_FILE, type GameFolder } from "@terminal-void/project";
+import { ICONS } from "@terminal-void/web/icons";
+import type { ReadProject, Result, StudioBackend } from "@/shared/lib";
+import { asError, tauriFolder } from "./folder";
+import { WORDS } from "./words";
+
+/** What a game is made of: a change anywhere else doesn't read it again. */
+const PARTS = ["look.json", "data", "texts", "pictures", "public", STUDIO_FILE];
+const SETTLE_MS = 200;
+
+/** `C:\games\bell` or `/games/bell`: `bell`. */
+export const folderName = (root: string) => root.split(/[\\/]/).findLast((part) => part !== "") ?? root;
+
+/** Where the maker put the rooms. A file that can't be read only loses that, and saving says what is wrong with it. */
+async function placesOf(folder: GameFolder) {
+  try {
+    return await readPlaces(folder);
+  } catch (error) {
+    console.warn(`${STUDIO_FILE} could not be read: the rooms go back to their default places.`, error);
+    return undefined;
+  }
+}
+
+/** Calls back once the changes inside the game's parts settle. Returns how to stop. */
+function watchGame(root: string, listener: () => void) {
+  let settle: ReturnType<typeof setTimeout> | undefined;
+  const isPart = (path: string) => PARTS.includes(path.slice(root.length + 1).split(/[\\/]/)[0] ?? "");
+  const stopping = (async () => {
+    const unlisten = await onWorkspaceChange(({ root: watched, paths }) => {
+      if (watched !== root || !paths.some(isPart)) return;
+      clearTimeout(settle);
+      settle = setTimeout(listener, SETTLE_MS);
+    });
+    await watchWorkspace(root);
+    return unlisten;
+  })();
+  stopping.catch((error: unknown) => console.warn("The game's folder can't be watched: changes made elsewhere show after a reload.", error));
+  return () => {
+    clearTimeout(settle);
+    void stopping.then((unlisten) => {
+      unlisten();
+      return unwatchWorkspace(root);
+    });
+  };
+}
+
+/** `root`: a game's folder, as the dialog gave it. */
+export async function tauriBackend(root: string): Promise<StudioBackend> {
+  // The window may show the pictures of this game, and no other file.
+  await invoke("allow_pictures", { root });
+  const folder = tauriFolder(root);
+  return {
+    readProject: async () => {
+      const { project } = await readProject(folder, {
+        id: folderName(root),
+        // Any folder: a game's id need not be its folder's name.
+        external: true,
+        icons: ICONS,
+        places: await placesOf(folder),
+        pictureUrl: (file) => convertFileSrc(`${root}/${file}`),
+      });
+      // What the Node server sends as JSON, with the same shape.
+      return project as unknown as ReadProject;
+    },
+    applyEdits: async ({ edits }): Promise<Result> => {
+      try {
+        await applyEdits(folder, edits);
+        return { ok: true };
+      } catch (error) {
+        if (error instanceof EditError) return { ok: false, conflict: error.status === 409, error: error.message, now: error.more.now };
+        return { ok: false, conflict: false, error: asError(error).message };
+      }
+    },
+    play: () => Promise.reject(new Error(WORDS.playLater)),
+    onFilesChanged: (listener) => watchGame(root, listener),
+  };
+}

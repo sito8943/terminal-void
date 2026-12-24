@@ -16,7 +16,9 @@
     "typecheck": "pnpm -r typecheck && tsc -p scripts",
     "pack-kit": "node scripts/run.mjs scripts/pack.ts",
     "check-imports": "node scripts/run.mjs scripts/check-imports.ts",
-    "lint": "oxlint --max-warnings 0"
+    "lint": "oxlint --max-warnings 0",
+    "studio:dev": "pnpm --filter @terminal-void/studio tauri dev",
+    "studio:build": "pnpm --filter @terminal-void/studio tauri build"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",

@@ -19,6 +19,8 @@ Two layers, two rule sets:
   `packages/create`, installed on its own with no Vite, is compiled into `dist/` before packing. The studio only reads, listens on localhost only, names no content table it doesn't need to (unknown ones show too), and is in
   English only.
 - `apps/web` (and later `apps/server`) — UI / I/O shell (sections 4–9).
+- `apps/studio` — the desktop studio (Tauri): an I/O shell around the kit's page. Rust only touches files; what a game is stays in
+  `packages/project`. Its own files import each other with `./`: `@/` is the kit page's `src`, so the page's files resolve.
 
 ---
 

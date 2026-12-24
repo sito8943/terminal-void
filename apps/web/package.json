@@ -35,6 +35,7 @@
   },
   "exports": {
     "./tooling": "./tooling/index.ts",
+    "./icons": "./src/shared/lib/icons/constants.ts",
     "./run": "./run.mjs"
   },
   "files": [
