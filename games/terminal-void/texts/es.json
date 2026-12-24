@@ -14,17 +14,17 @@
       "wight": "Tumulario"
     },
     "spells": {
-      "firebolt": { "name": "Descarga de fuego", "description": "ataque: {dice} de daño. Fuego: impide regenerarse un turno" },
+      "firebolt": { "name": "Descarga de fuego", "description": "ataque: {dice} de daño" },
       "magic_missile": { "name": "Proyectil mágico", "description": "3 dardos de {dice} de daño; nunca fallan" },
       "shield": { "name": "Escudo", "description": "reacción: +5 de armadura hasta tu próximo turno, por sí solo cuando evita un golpe" },
       "sleep": { "name": "Dormir", "description": "un enemigo que falle su salvación se duerme; el daño lo despierta" },
       "burning_hands": {
         "name": "Manos ardientes",
-        "description": "{dice} de daño a los dos primeros enemigos, la mitad si se salvan. Fuego: impide regenerarse un turno"
+        "description": "{dice} de daño a los dos primeros enemigos, la mitad si se salvan"
       },
-      "scorching_ray": { "name": "Rayo abrasador", "description": "3 ataques de {dice} de daño. Fuego: impide regenerarse un turno" },
+      "scorching_ray": { "name": "Rayo abrasador", "description": "3 ataques de {dice} de daño" },
       "vampiric_touch": { "name": "Toque vampírico", "description": "ataque: {dice} de daño, y recuperas la mitad" },
-      "fireball": { "name": "Bola de fuego", "description": "{dice} de daño a todos los enemigos, la mitad si se salvan. Fuego: impide regenerarse un turno" },
+      "fireball": { "name": "Bola de fuego", "description": "{dice} de daño a todos los enemigos, la mitad si se salvan" },
       "lightning_bolt": { "name": "Relámpago", "description": "{dice} de daño a todos los enemigos, la mitad si se salvan" },
       "blight": { "name": "Marchitar", "description": "{dice} de daño a un enemigo, la mitad si se salva" },
       "cone_of_cold": { "name": "Cono de frío", "description": "{dice} de daño a todos los enemigos, la mitad si se salvan" }

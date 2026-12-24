@@ -229,7 +229,7 @@ export const WORDS = {
       sleepless: "It never sleeps",
       sleeplessHint: "Sleep spells do nothing to it.",
       regenerates: "HP it recovers each turn",
-      regeneratesHint: "Empty: none. Fire stops it.",
+      regeneratesHint: "Empty: none. What stops it: Stopped by.",
       skills: "Skills",
       skillsHint: "It uses them as soon as it can, the first ones first.",
       learn: "Add a skill…",

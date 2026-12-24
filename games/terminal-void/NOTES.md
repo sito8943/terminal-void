@@ -30,6 +30,21 @@ HP, AC, attack bonuses, damage dice and XP. What the SRD doesn't have, or we cha
   class at 20% from the troll. The slime and the wolf carry nothing.
 - `troll` in the Kernel Abyss: most heroes alone should flee or sneak past it.
 
+## Damage types and enemy types
+
+- D&D's damage types, with "dark" for necrotic and "holy" for radiant; no acid, psychic or thunder. Weapons and attacks take the SRD's
+  type (a wolf bites: piercing; an ogre's club: bludgeoning). The slime's attack is poison (acid in the SRD). Ours: the Shadow Blade
+  is dark, every staff is bludgeoning.
+- `rules.damage`: ×2 when weak and ×½ when resisting, as the SRD's vulnerability and resistance.
+- Enemy types are SRD creature types: humanoid, beast, ooze, undead, giant. The ooze's defenses are the Gray Ooze's and the Black
+  Pudding's together; the undead's are ours from the SRD's undead (poison immune, sleepless, weak to holy, resist dark).
+- Ours: the skeleton is weak to bludgeoning and resists piercing (the SRD's skeleton is only weak to bludgeoning); the troll is weak to
+  fire, which also stops its regeneration (the SRD's troll: fire or acid stops it).
+- What it means for each class: the warrior's hammer is best against skeletons; arrows and daggers do half against slimes and
+  skeletons; the mage's fire is twice as good against slimes and trolls, and dark spells are halved against undead, so the Wight
+  asks for fire, cold or lightning.
+- `lightning_bolt`: the SRD's, at the level a wizard could cast it (5, with Fireball): the same damage, another type.
+
 ## Shop, checks and what there is in rooms
 
 - The shop only offers the weapons each class is trained with, and none cheaper than the best one the player owns. Starter weapons it

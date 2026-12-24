@@ -14,14 +14,14 @@
       "wight": "Wight"
     },
     "spells": {
-      "firebolt": { "name": "Fire Bolt", "description": "attack: {dice} damage. Fire: stops regeneration for a turn" },
+      "firebolt": { "name": "Fire Bolt", "description": "attack: {dice} damage" },
       "magic_missile": { "name": "Magic Missile", "description": "3 darts of {dice} damage; never misses" },
       "shield": { "name": "Shield", "description": "reaction: +5 armor until your next turn, by itself when it stops a hit" },
       "sleep": { "name": "Sleep", "description": "an enemy that fails its save sleeps; damage wakes it up" },
-      "burning_hands": { "name": "Burning Hands", "description": "{dice} damage to the first two enemies, half if they save. Fire: stops regeneration for a turn" },
-      "scorching_ray": { "name": "Scorching Ray", "description": "3 attacks of {dice} damage. Fire: stops regeneration for a turn" },
+      "burning_hands": { "name": "Burning Hands", "description": "{dice} damage to the first two enemies, half if they save" },
+      "scorching_ray": { "name": "Scorching Ray", "description": "3 attacks of {dice} damage" },
       "vampiric_touch": { "name": "Vampiric Touch", "description": "attack: {dice} damage, and you recover half of it" },
-      "fireball": { "name": "Fireball", "description": "{dice} damage to every enemy, half if they save. Fire: stops regeneration for a turn" },
+      "fireball": { "name": "Fireball", "description": "{dice} damage to every enemy, half if they save" },
       "lightning_bolt": { "name": "Lightning Bolt", "description": "{dice} damage to every enemy, half if they save" },
       "blight": { "name": "Blight", "description": "{dice} damage to one enemy, half if it saves" },
       "cone_of_cold": { "name": "Cone of Cold", "description": "{dice} damage to every enemy, half if they save" }

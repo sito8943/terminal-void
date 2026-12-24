@@ -23,7 +23,7 @@ describe("mage screens", () => {
 
     const spells = battleView(LOCALES.en, mage, group, { kind: "spells" });
     expect(spells.options.map((o) => o.label)).toEqual(["Fire Bolt", "Magic Missile (2 MP)", "Back"]);
-    expect(spells.options[0]).toMatchObject({ detail: "attack: 1d10 damage. Fire: stops regeneration for a turn (fire)", effect: { menu: { kind: "spell", spell: "firebolt" } } });
+    expect(spells.options[0]).toMatchObject({ detail: "attack: 1d10 damage (fire)", effect: { menu: { kind: "spell", spell: "firebolt" } } });
 
     const targets = battleView(LOCALES.en, mage, group, { kind: "spell", spell: "firebolt" });
     expect(targets.options.map((o) => o.echo ?? o.label)).toEqual(["Fire Bolt Orc", "Fire Bolt Goblin", "Back"]);
@@ -85,7 +85,7 @@ describe("mage screens", () => {
     expect(sheet.lines.at(-1)).toBe("Spells: Fire Bolt, Magic Missile, Shield");
     expect(sheet.options.map((o) => o.label)).toEqual(["Spells", "Back"]);
     const spells = spellsView(LOCALES.es, mage);
-    expect(spells.lines[1]).toBe("Descarga de fuego (0 PM): ataque: 1d10 de daño. Fuego: impide regenerarse un turno (fuego)");
+    expect(spells.lines[1]).toBe("Descarga de fuego (0 PM): ataque: 1d10 de daño (fuego)");
     expect(spells.lines.slice(4)).toEqual(["Nivel 2: Dormir", "Nivel 2: Manos ardientes", "Nivel 3: Rayo abrasador", "Nivel 5: Toque vampírico", "Nivel 5: Bola de fuego", "Nivel 5: Relámpago", "Nivel 7: Marchitar", "Nivel 9: Cono de frío"]);
     expect(spells.options[0]?.effect).toEqual({ kind: "go", screen: "character" });
   });

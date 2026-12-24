@@ -8,10 +8,10 @@
       "sexton": "Sunken Sexton"
     },
     "spells": {
-      "wick_flame": { "name": "Wick Flame", "description": "attack: {dice} damage. Fire: stops regeneration for a turn" },
+      "wick_flame": { "name": "Wick Flame", "description": "attack: {dice} damage" },
       "lantern_ward": { "name": "Lantern Ward", "description": "reaction: +4 armor until your next turn, by itself when it stops a hit" },
       "tide_lullaby": { "name": "Tide Lullaby", "description": "an enemy that fails its save sleeps; damage wakes it up" },
-      "beacon_burst": { "name": "Beacon Burst", "description": "{dice} damage to every enemy, half if they save. Fire: stops regeneration for a turn" }
+      "beacon_burst": { "name": "Beacon Burst", "description": "{dice} damage to every enemy, half if they save" }
     },
     "skills": {
       "deep_breath": { "name": "Deep Breath", "description": "bonus action: recover 1d6 + your level HP, and advantage on your next attack this turn" },
