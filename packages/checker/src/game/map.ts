@@ -43,12 +43,18 @@ function empty(game: Obj): Problem[] {
   });
 }
 
-/** An enemy waiting in a room ends the story, so it is marked as a boss. */
+/** An enemy waiting in a room ends the story, so it is marked as a boss; and it waits in that room only (beaten once, it is gone from all). */
 function bosses(game: Obj): Problem[] {
-  return rowsOf(game.rooms).flatMap(([key, room]) => {
-    const enemy = str(room.boss) === undefined ? undefined : obj(game.enemies)[room.boss as string];
+  const firstRoom = new Map<string, string>();
+  return rowsOf(game.rooms).flatMap(([key, room]): Problem[] => {
+    const boss = str(room.boss);
+    if (boss === undefined) return [];
+    const first = firstRoom.get(boss);
+    if (first !== undefined) return [error(`rooms.${key}.boss`, `"${boss}" already waits in ${first}. A boss waits in one room only: for another fight, add a new enemy with the same numbers.`)];
+    firstRoom.set(boss, key);
+    const enemy = obj(game.enemies)[boss];
     if (enemy === undefined || obj(enemy).boss === true) return [];
-    return [error(`rooms.${key}.boss`, `"${String(room.boss)}" is not a boss. Add boss: true to enemies.${String(room.boss)}.`)];
+    return [error(`rooms.${key}.boss`, `"${boss}" is not a boss. Add boss: true to enemies.${boss}.`)];
   });
 }
 

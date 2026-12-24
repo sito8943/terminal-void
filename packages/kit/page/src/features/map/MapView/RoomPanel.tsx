@@ -28,6 +28,9 @@ export function RoomPanel({ id, project, map, actions, onClose, onDelete }: Room
   const named = (table: string, ids: readonly string[]) => ids.map((one) => ({ value: one, label: nameIn(texts, lang, table, one) }));
   const others = Object.keys(map.rooms).filter((other) => other !== id && !exits.includes(other));
 
+  // A boss waits in one room only: those waiting elsewhere aren't offered.
+  const waiting = new Set(Object.entries(map.rooms).flatMap(([other, { boss }]) => (other !== id && boss !== undefined ? [boss] : [])));
+  const freeBosses = map.bosses.filter((boss) => !waiting.has(boss));
   return (
     <SidePanel
       title={actions.nameOf(id)}
@@ -69,7 +72,7 @@ export function RoomPanel({ id, project, map, actions, onClose, onDelete }: Room
         label={words.fields.boss}
         data-key="boss"
         value={room.boss ?? ""}
-        options={[{ value: "", label: words.nobody }, ...named("enemies", withOwn(map.bosses, room.boss))]}
+        options={[{ value: "", label: words.nobody }, ...named("enemies", withOwn(freeBosses, room.boss))]}
         onChange={(boss) => void actions.set(id, "boss", boss || null)}
       />
       <FieldGroup label={words.fields.paths}>
