@@ -19,8 +19,8 @@ export type Effect =
   /** "How to play": the list of topics, or one of them. */
   | { kind: "help"; from: Screen; topic?: HelpTopic }
   | { kind: "go"; screen: Screen }
-  /** `then`: screen to go to if the action worked. */
-  | { kind: "action"; action: Action; then?: Screen }
+  /** `next`: screen to go to if the action worked. */
+  | { kind: "action"; action: Action; next?: Screen }
   | { kind: "battleMenu"; menu: BattleMenu }
   | { kind: "pickRace"; raceKey: string }
   | { kind: "pickGender"; genderKey: string }
@@ -33,7 +33,7 @@ export type Effect =
   | { kind: "askDelete"; slot: number }
   | { kind: "deleteHero"; slot: number }
   | { kind: "save" }
-  | { kind: "setting"; change: SettingChange; then?: Screen };
+  | { kind: "setting"; change: SettingChange; next?: Screen };
 
 /** Where the player is in "How to play". */
 export interface HelpPlace {

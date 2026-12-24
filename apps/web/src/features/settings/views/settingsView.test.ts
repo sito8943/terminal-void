@@ -99,12 +99,12 @@ it("first time: highlighting a speed previews it, and picking it saves it and go
   expect(v.lines[0]).toContain("(Fast)");
   expect(v.options[v.startAt ?? 0]?.label).toBe("Fast");
   expect(v.options[0]?.preview).toEqual({ lines: [expect.stringContaining("(Slow)")], speed: "slow" });
-  expect(matchCommand(v, "slow")?.effect).toEqual({ kind: "setting", change: { key: "textSpeed", value: "slow" }, then: SCREENS.autoSave });
-  expect(textSpeedView(LOCALES.en, "fast", false).options[0]?.effect).toMatchObject({ then: SCREENS.title });
+  expect(matchCommand(v, "slow")?.effect).toEqual({ kind: "setting", change: { key: "textSpeed", value: "slow" }, next: SCREENS.autoSave });
+  expect(textSpeedView(LOCALES.en, "fast", false).options[0]?.effect).toMatchObject({ next: SCREENS.title });
 });
 
 it("then asks about auto-save, on unless they say no", () => {
   const v = autoSaveView(LOCALES.en, base.autoSave);
   expect(v.options[v.startAt ?? 0]?.label).toBe("Yes");
-  expect(matchCommand(v, "no")?.effect).toEqual({ kind: "setting", change: { key: "autoSave", value: false }, then: SCREENS.title });
+  expect(matchCommand(v, "no")?.effect).toEqual({ kind: "setting", change: { key: "autoSave", value: false }, next: SCREENS.title });
 });

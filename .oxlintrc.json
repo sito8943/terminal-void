@@ -17,8 +17,7 @@
     "prefer-const": "error",
     "no-empty": "error",
     "no-warning-comments": ["error", { "terms": ["todo", "fixme"], "location": "start" }],
-    "react/react-in-jsx-scope": "off",
-    "unicorn/no-thenable": "off"
+    "react/react-in-jsx-scope": "off"
   },
   "overrides": [
     {

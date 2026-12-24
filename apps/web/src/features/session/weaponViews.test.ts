@@ -23,11 +23,11 @@ describe("weapon bag", () => {
 
   it("after buying a weapon the shop asks whether to equip it", () => {
     const buy = matchCommand(shopView(LOCALES.en, createCharacter("Ada", "warrior")), "axe");
-    expect(buy?.effect).toMatchObject({ kind: "action", then: SCREENS.bought });
+    expect(buy?.effect).toMatchObject({ kind: "action", next: SCREENS.bought });
     const view = boughtView(LOCALES.es, hero);
     expect(view.question).toBe("¿La equipas ahora?");
     expect(view.options.map((o) => o.effect)).toEqual([
-      { kind: "action", action: { type: "equip", id: "axe" }, then: SCREENS.shop },
+      { kind: "action", action: { type: "equip", id: "axe" }, next: SCREENS.shop },
       { kind: "go", screen: SCREENS.shop },
     ]);
   });
@@ -42,7 +42,7 @@ describe("weapon bag", () => {
   });
 
   it("potions don't ask", () => {
-    expect(matchCommand(shopView(LOCALES.en, hero), "potion")?.effect).not.toHaveProperty("then");
+    expect(matchCommand(shopView(LOCALES.en, hero), "potion")?.effect).not.toHaveProperty("next");
   });
 
   it("the shop buys the weapons in the bag, never the equipped one", () => {
