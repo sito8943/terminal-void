@@ -149,12 +149,14 @@ export interface ClassData {
   /** "dex", "con" or "wis". */
   saves?: readonly string[];
 }
-export interface RaceData {
+export interface RaceData extends DefensesData {
   hpPerLevel?: number;
   mpPerLevel?: number;
   initiative?: number;
   armor?: number;
   attackBonus?: number;
+  /** How much of any healing the hero gets, above 0; 1 if missing. */
+  healing?: number;
 }
 export type SkillCost = "action" | "bonus" | "free" | "passive" | "reaction";
 export interface SkillData {

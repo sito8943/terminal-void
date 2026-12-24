@@ -200,6 +200,11 @@ export interface UiTexts {
     class: (name: string) => string;
     /** What a race adds, one by one; `none` if it adds nothing. */
     raceBonus: Record<"hpPerLevel" | "mpPerLevel" | "initiative" | "armor" | "attackBonus", (bonus: string) => string> & { none: string };
+    /** What damage types do to a race: `types` is a list of their names. */
+    raceDefense: Record<"weak" | "resists" | "immune" | "absorbs", (types: string) => string>;
+    /** How much of any healing a race gets, as a percentage. */
+    raceHealing: (percent: number) => string;
+    defenses: (list: string) => string;
     titles: (list: string) => string;
     hp: (hp: number, max: number) => string;
     mp: (mp: number, max: number) => string;

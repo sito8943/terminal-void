@@ -105,6 +105,8 @@ describe("checkGame", () => {
     ["genders without a default one", { genders: { female: { id: "female" } } }, "defaultGender", "id of a gender"],
     ["a race that changes something else", { races: { elf: { id: "elf", armour: 1 } }, defaultRace: "elf" }, "races.elf.armour", 'Did you mean "armor"'],
     ["a race bonus that isn't whole", { races: { elf: { id: "elf", armor: 0.5 } }, defaultRace: "elf" }, "races.elf.armor", "whole number"],
+    ["a race with a healing of 0", { races: { elf: { id: "elf", healing: 0 } }, defaultRace: "elf" }, "races.elf.healing", "above 0"],
+    ["an unknown damage type in a list of a race", { races: { elf: { id: "elf", resists: ["fyre"] } }, defaultRace: "elf" }, "races.elf.resists", 'Did you mean "fire"'],
     ["an unknown damage type of a weapon", { "items.club.damageType": "slashin" }, "items.club.damageType", 'Did you mean "slashing"'],
     ["an unknown damage type of a throwable", { "items.flask.damageType": "fyre" }, "items.flask.damageType", 'Did you mean "fire"'],
     ["a throwable with a die with no faces", { "items.flask.damage": { count: 1, sides: 0, bonus: 0 } }, "items.flask.damage", "can't be rolled"],
@@ -162,6 +164,10 @@ describe("checkGame", () => {
 
   it("accepts a game with healing and the damage numbers", () => {
     expect(found({ "enemyTypes.vermin.healing": -1, "rules.damage": { weak: 1.5, resists: 0 } })).toEqual([]);
+  });
+
+  it("accepts a race with defenses and healing", () => {
+    expect(found({ races: { elf: { id: "elf", armor: 1, weak: ["fire"], resists: ["slashing"], immune: [], healing: 0.5 } }, defaultRace: "elf" })).toEqual([]);
   });
 
   it("knows the scenarios of enemies: an unknown one, and a group no scenario takes", () => {

@@ -11,11 +11,11 @@ import { spellsOf } from "../spells";
 import { armorClass, maxHp, spellDc } from "../stats";
 import type { Enemy, Mechanic, MechanicCondition, Skill, SkillEffect } from "../types";
 import { healingOf } from "../damage";
-import { healEnemy } from "./damage";
+import { healEnemy, hurtHero } from "./damage";
 import { summon } from "./summon";
 import type { Advantage, Turn } from "./types";
 import { enemySpell, readySpell } from "./enemySpells";
-import { hurtHero, rollAttack, say, spend, withEffects } from "./utils";
+import { rollAttack, say, spend, withEffects } from "./utils";
 
 /** The first shield spell the hero can raise that turns this hit into a miss, or null. */
 function shieldFor(game: GameData, turn: Turn, total: number, ac: number): { key: string; ac: number; cost: number } | null {
@@ -56,7 +56,7 @@ function enemyAttack(game: GameData, before: Turn, enemy: Enemy, advantage: Adva
   const damage = soften ? Math.floor(total * soften.takes) : total;
   const params = { ...names, damage, plus: 0, ...check, dice: formatDice(dice), diceRoll: total };
   const message = result === "crit" ? msg("battle.crit", params, "warn") : msg("battle.hit", params);
-  return { turn: hurtHero(say(turn, message), damage), hit: true };
+  return { turn: hurtHero(game, say(turn, message), damage, enemy.attack.damageType).turn, hit: true };
 }
 
 /** Enemies that regenerate recover HP before acting, unless a damage type in their `stoppedBy` hurt them since their last turn. */
@@ -143,7 +143,7 @@ function useEnemySkill(game: GameData, before: Turn, index: number, budget: Enem
   );
 }
 
-/** Extra damage of its skills on a hit that landed: only on a hero already wounded, for now. */
+/** Extra damage of its skills on a hit that landed, of the attack's damage type: only on a hero already wounded, for now. */
 function extraDamage(game: GameData, before: Turn, enemy: Enemy, wounded: boolean, budget: EnemyBudget, rng: Rng): { turn: Turn; budget: EnemyBudget } {
   let turn = before;
   let left = budget;
@@ -154,7 +154,7 @@ function extraDamage(game: GameData, before: Turn, enemy: Enemy, wounded: boolea
     const damage = rollDice(rng, dice);
     if (effect.oncePerTurn) left = { ...left, extra: false };
     const params = { skill: ref("skill", key), target: turn.character.name, damage, dice: formatDice(dice), diceRoll: damage };
-    turn = hurtHero(say(turn, msg("battle.skill.extra", params, "bad")), damage);
+    turn = hurtHero(game, say(turn, msg("battle.skill.extra", params, "bad")), damage, enemy.attack.damageType).turn;
   }
   return { turn, budget: left };
 }

@@ -73,8 +73,10 @@ export function takeDamage<T extends Character | Enemy>(target: T, damage: numbe
   return { ...target, hp: Math.max(target.hp - damage, 0) };
 }
 
+/** Heals the hero by `amount` times the healing of their race, up to their max HP. */
 export function heal(game: GameData, c: Character, amount: number): Character {
-  return { ...c, hp: Math.min(c.hp + amount, maxHp(game, c.stats, c.level)) };
+  const healed = Math.floor(amount * (raceOf(game, c.race)?.healing ?? 1));
+  return { ...c, hp: Math.min(c.hp + healed, maxHp(game, c.stats, c.level)) };
 }
 
 export function restoreMp(game: GameData, c: Character, amount: number): Character {

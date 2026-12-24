@@ -5,12 +5,15 @@ import { SCREENS } from "@/shared/lib/screens";
 import { stepBefore } from "@/shared/lib/session/steps";
 import type { Option, ScreenView } from "@/shared/views/types";
 import { backOption, portraitOf, signed } from "@/shared/views/utils";
+import { raceDefenses } from "./utils";
 
 const BONUSES = ["hpPerLevel", "mpPerLevel", "initiative", "armor", "attackBonus"] as const;
 
-/** "+1 HP per level, +2 to initiative". */
-const bonusText = ({ raceBonus }: Locale["ui"]["sheet"], race: RaceStats): string =>
-  BONUSES.flatMap((key) => (race[key] ? [raceBonus[key](signed(race[key]))] : [])).join(", ") || raceBonus.none;
+/** "+1 HP per level, +2 to initiative, resists poison". */
+const bonusText = (t: Locale, race: RaceStats): string => {
+  const { raceBonus } = t.ui.sheet;
+  return [...BONUSES.flatMap((key) => (race[key] ? [raceBonus[key](signed(race[key]))] : [])), ...raceDefenses(t, race)].join(", ") || raceBonus.none;
+};
 
 export function raceView(t: Locale): ScreenView {
   return {
@@ -20,7 +23,7 @@ export function raceView(t: Locale): ScreenView {
     options: [
       ...Object.entries(GAME.races ?? {}).map<Option>(([raceKey, race]) => ({
       label: resolveName(t, { ref: "race", id: raceKey }),
-      detail: bonusText(t.ui.sheet, race),
+      detail: bonusText(t, race),
       portrait: portraitOf("races", raceKey),
       effect: { kind: "pickRace", raceKey },
     })),

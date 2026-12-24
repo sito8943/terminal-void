@@ -4,12 +4,9 @@ import type { TableName } from "@terminal-void/engine";
 import { idsOf, list, obj, rowsOf, str, textsOf, type Obj } from "../data";
 import { error, suggestion } from "../report";
 import type { Problem } from "../types";
-import { TABLES } from "./constants";
+import { DEFENSES, TABLES } from "./constants";
 import type { OptionalTable, Reference } from "./types";
 import { blocksOf, dropsOf, mechanicsOf, rewardsOf } from "./utils";
-
-/** The lists of damage types that make something weak, resistant, immune or absorbent. */
-const DEFENSES = ["weak", "resists", "immune", "absorbs"];
 
 /** Places that name a row of the `to` table. */
 const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) => Reference[] }[] = [
@@ -58,6 +55,7 @@ const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) =>
         return type === undefined ? [] : [{ where: `enemies.${k}.attack.damageType`, id: type }];
       }),
       ...rowsOf(g.enemies).flatMap(([k, e]) => [...DEFENSES, "stoppedBy"].flatMap((name) => textsOf(e[name], `enemies.${k}.${name}`))),
+      ...rowsOf(g.races).flatMap(([k, r]) => DEFENSES.flatMap((name) => textsOf(r[name], `races.${k}.${name}`))),
       ...rowsOf(g.enemyTypes).flatMap(([k, t]) => DEFENSES.flatMap((name) => textsOf(t[name], `enemyTypes.${k}.${name}`))),
     ],
   },
