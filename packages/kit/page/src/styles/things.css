@@ -544,3 +544,11 @@
     transition: none;
   }
 }
+/* A boss: the red of the map's boss rooms, with its skull. */
+.thing__badge--boss {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sito-ui-space-1);
+  background: color-mix(in srgb, var(--sito-ui-color-error-default) 18%, transparent);
+  color: var(--sito-ui-color-error-default);
+}

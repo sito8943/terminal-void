@@ -243,41 +243,42 @@
 }
 
 /* Tabs: a row of labels over one panel; the labels wrap when they don't fit. */
-.tabs {
+.tab-set {
   display: grid;
   gap: var(--sito-ui-space-4);
   min-width: 0;
 }
-.tabs__list {
+.tab-set__list {
   display: flex;
   flex-wrap: wrap;
   gap: var(--sito-ui-space-1);
   border-bottom: 1px solid var(--sito-ui-color-border);
 }
-.tabs__tab {
+.tab-set__tab {
   flex: none;
   margin-bottom: -1px;
   padding: var(--sito-ui-space-2) var(--sito-ui-space-3);
   border: 0;
   border-bottom: 2px solid transparent;
+  border-radius: 0;
   background: none;
   color: var(--sito-ui-color-text-muted);
   font: inherit;
   cursor: pointer;
 }
-.tabs__tab:hover {
+.tab-set__tab:hover {
   color: inherit;
 }
-.tabs__tab[aria-selected="true"] {
+.tab-set__tab[aria-selected="true"] {
   border-bottom-color: var(--sito-ui-color-primary-default);
   color: inherit;
   font-weight: 600;
 }
-.tabs__tab:focus-visible {
+.tab-set__tab:focus-visible {
   outline: 2px solid var(--sito-ui-color-primary-default);
   outline-offset: -2px;
 }
-.tabs__panel {
+.tab-set__panel {
   display: grid;
   align-content: start;
   gap: var(--sito-ui-space-4);
