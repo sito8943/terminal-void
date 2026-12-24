@@ -167,7 +167,7 @@
       },
       "terminal": { "goodbye": "Tu partida queda guardada. Nos vemos en el vacío." },
       "lines": {
-        "nameStory": ["Un nuevo héroe entra en el vacío de la terminal...", "¿Cómo te llamas?"],
+        "nameStory": ["Una última cosa antes de que el vacío te deje entrar...", "¿Cómo te llamas?"],
         "raceStory": ["El vacío recuerda cada linaje...", "Elige de dónde vienes."],
         "genderStory": ["El vacío no tiene rostro propio...", "Elige el que va a recordar."],
         "classStory": ["Cada héroe recorre un camino distinto...", "Elige bien: tu clase define cómo creces."],

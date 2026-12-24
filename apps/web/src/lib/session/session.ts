@@ -1,17 +1,13 @@
 import { validateName, type Action } from "@terminal-void/engine";
 import { BATTLE_ROOT, buildView, matchCommand, type Effect, type Option, type ScreenView } from "../../views";
 import { createGame, step } from "../engine";
-import { GAME } from "../game";
 import { iconsLast } from "../icons";
 import { SCREENS } from "../screens";
 import { MAX_HEROES } from "./constants";
 import { freeSlot, heroesOf, playAs, withoutHero } from "./heroes";
+import { FIRST_STEP, stepAfter } from "./steps";
 import type { Session, SessionContext, Turn } from "./types";
 import { echo, engineLine, feedbackLine, fightEnded } from "./utils";
-
-const HAS_RACES = Object.keys(GAME.races ?? {}).length > 0;
-/** After the race, or after the name in games without races. */
-const AFTER_RACE = Object.keys(GAME.genders ?? {}).length > 0 ? SCREENS.gender : SCREENS.class;
 
 /** The screen the player sees now. */
 export const sessionView = ({ t, dice, preferences }: Pick<SessionContext, "t" | "dice" | "preferences">, s: Session): ScreenView =>
@@ -28,18 +24,34 @@ export function chooseOption(ctx: SessionContext, session: Session, option: Opti
 /** Free text from the prompt: a name on the name screen, otherwise a command. */
 export function submitText(ctx: SessionContext, session: Session, text: string): Turn {
   const view = sessionView(ctx, session);
-  if (view.prompt === "name") return submitName(session, text);
+  if (view.prompt === "name") return submitName(ctx, session, text);
   if (!text.trim()) return stay(session);
   const option = matchCommand(view, text);
   if (option) return chooseOption(ctx, session, option);
   return { ...stay(session), entries: [echo(text.trim()), feedbackLine("invalidChoice", {}, "error")] };
 }
 
-function submitName(session: Session, text: string): Turn {
+function submitName(ctx: SessionContext, session: Session, text: string): Turn {
   const name = text.trim();
   const error = validateName(name);
   if (error) return { ...stay(session), entries: [echo(name), engineLine(error)] };
-  return { ...stay({ ...session, draftName: name, draftRace: undefined, draftGender: undefined, screen: HAS_RACES ? SCREENS.race : AFTER_RACE }), entries: [echo(name)] };
+  const turn = goOn(ctx, { ...session, draftName: name });
+  return { ...turn, entries: [echo(name), ...turn.entries] };
+}
+
+/** Asks the next thing about the new hero. After the last one, the game starts. */
+function goOn(ctx: SessionContext, session: Session): Turn {
+  const screen = stepAfter(session.screen);
+  return screen ? stay({ ...session, screen }) : createHero(ctx, session);
+}
+
+function createHero(ctx: SessionContext, session: Session): Turn {
+  const slot = freeSlot(session);
+  if (!slot) return stay(session);
+  const { draftName: name, draftClass: classKey = "", draftRace: raceKey, draftGender: genderKey } = session;
+  const turn = dispatch(ctx, playAs(session, slot, createGame()), { type: "newGame", name, classKey, raceKey, genderKey });
+  if (!turn.session.game.character) return { ...turn, session };
+  return { ...turn, session: { ...turn.session, screen: SCREENS.menu }, save: session.game.character ? [session.slot, slot] : [slot] };
 }
 
 function runEffect(ctx: SessionContext, session: Session, effect: Effect): Turn {
@@ -59,9 +71,9 @@ function runEffect(ctx: SessionContext, session: Session, effect: Effect): Turn 
     case "map":
       return stay({ ...session, mapArea: effect.area, screen: SCREENS.map });
     case "continue":
-      return stay({ ...session, screen: game.character ? SCREENS.menu : SCREENS.name });
+      return stay({ ...session, screen: game.character ? SCREENS.menu : FIRST_STEP });
     case "newGame":
-      if (freeSlot(session)) return stay({ ...session, screen: SCREENS.name });
+      if (freeSlot(session)) return stay({ ...session, screen: FIRST_STEP });
       return { ...stay({ ...session, screen: SCREENS.heroes }), entries: [feedbackLine("heroesFull", { max: MAX_HEROES }, "error")] };
     case "playHero": {
       if (effect.slot === session.slot) return stay({ ...session, screen: SCREENS.menu });
@@ -87,16 +99,11 @@ function runEffect(ctx: SessionContext, session: Session, effect: Effect): Turn 
       };
     }
     case "pickRace":
-      return stay({ ...session, draftRace: effect.raceKey, screen: AFTER_RACE });
+      return goOn(ctx, { ...session, draftRace: effect.raceKey });
     case "pickGender":
-      return stay({ ...session, draftGender: effect.genderKey, screen: SCREENS.class });
-    case "create": {
-      const slot = freeSlot(session);
-      if (!slot) return stay(session);
-      const turn = dispatch(ctx, playAs(session, slot, createGame()), { type: "newGame", name: session.draftName, classKey: effect.classKey, raceKey: session.draftRace, genderKey: session.draftGender });
-      if (!turn.session.game.character) return { ...turn, session };
-      return { ...turn, session: { ...turn.session, screen: SCREENS.menu }, save: game.character ? [session.slot, slot] : [slot] };
-    }
+      return goOn(ctx, { ...session, draftGender: effect.genderKey });
+    case "pickClass":
+      return goOn(ctx, { ...session, draftClass: effect.classKey });
     case "save":
       return { ...stay(session), save: [session.slot] };
     case "setting":

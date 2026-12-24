@@ -6,6 +6,7 @@ import { DEFAULT_SETTINGS, type Preferences } from "../settings";
 import { MAX_HEROES } from "./constants";
 import { heroesOf } from "./heroes";
 import { sessionView, submitText } from "./session";
+import { newHeroSteps } from "./steps";
 import type { Session, Turn } from "./types";
 import { createSession, fightEnded } from "./utils";
 
@@ -15,14 +16,14 @@ const type = (session: Session, ...inputs: string[]): Turn =>
 
 describe("session", () => {
   it("creates a hero from typed text and asks to save", () => {
-    const turn = type(createSession(createGame()), "new", "Ada", "dwarf", "female", "warrior");
+    const turn = type(createSession(createGame()), "new", "dwarf", "female", "warrior", "Ada");
     expect(turn.session).toMatchObject({ screen: "menu", game: { character: { name: "Ada", race: "dwarf", hp: 13, stats: { id: "warrior" } } } });
     expect(turn.save).toEqual([1]);
     expect(turn.entries[0]).toMatchObject({ type: "echo" });
   });
 
   it("asks for the race, says what it adds, and the classes already count it", () => {
-    const race = type(createSession(createGame()), "new", "Ada").session;
+    const race = type(createSession(createGame()), "new").session;
     expect(sessionView(ctx, race).options.map((o) => [o.label, o.detail])).toEqual([
       ["Human", "No bonus"],
       ["Dwarf", "+1 HP per level"],
@@ -35,11 +36,11 @@ describe("session", () => {
   });
 
   it("asks for the gender after the race, each with its portrait of that race", () => {
-    const { session } = type(createSession(createGame()), "new", "Ada", "elf");
+    const { session } = type(createSession(createGame()), "new", "elf");
     const { options } = sessionView(ctx, session);
     expect(options.map((o) => o.label)).toEqual(["Female", "Male"]);
     expect(options.map((o) => o.portrait)).toEqual([expect.stringContaining("elf_female"), expect.stringContaining("elf_male")]);
-    const made = type(session, "female", "mage").session;
+    const made = type(session, "female", "mage", "Ada").session;
     expect(made.game.character).toMatchObject({ race: "elf", gender: "female" });
     const sheet = sessionView(ctx, { ...made, screen: "character" });
     expect(sheet.lines).toContain("Gender: Female");
@@ -49,15 +50,22 @@ describe("session", () => {
   it("in Spanish, the names of the class and the race go with the gender", () => {
     const es = { ...ctx, t: LOCALES.es };
     const lines = (gender: string) => {
-      const { session } = type(createSession(createGame()), "new", "Ada", "elf", gender, "mage");
+      const { session } = type(createSession(createGame()), "new", "elf", gender, "mage", "Ada");
       return sessionView(es, { ...session, screen: "character" }).lines;
     };
     expect(lines("female")).toEqual(expect.arrayContaining(["Raza: Elfa", "Clase: Maga"]));
     expect(lines("male")).toEqual(expect.arrayContaining(["Raza: Elfo", "Clase: Mago"]));
   });
 
+  it("asks only what the game has, and the name first or last, as it says", () => {
+    const table = { a: { id: "a" } };
+    expect(newHeroSteps({ races: table, genders: table }, { nameLast: true })).toEqual(["race", "gender", "class", "name"]);
+    expect(newHeroSteps({ races: table, genders: table }, {})).toEqual(["name", "race", "gender", "class"]);
+    expect(newHeroSteps({}, {})).toEqual(["name", "class"]);
+  });
+
   it("a hero kept without a race reads as human", () => {
-    const { session } = type(createSession(createGame()), "new", "Ada", "human", "female", "mage");
+    const { session } = type(createSession(createGame()), "new", "human", "female", "mage", "Ada");
     const { race: _, ...character } = session.game.character!;
     expect(sessionView(ctx, { ...session, screen: "character", game: { ...session.game, character } }).lines).toContain("Race: Human");
   });
@@ -67,7 +75,7 @@ describe("session", () => {
     const unknown = type(start, "dance");
     expect(unknown.session).toBe(start);
     expect(unknown.entries).toMatchObject([{ text: "> dance" }, { key: "invalidChoice" }]);
-    const naming = type(start, "new").session;
+    const naming = type(start, "new", "elf", "female", "mage").session;
     expect(type(naming, " ").session).toBe(naming);
     expect(sessionView(ctx, naming).prompt).toBe("name");
   });
@@ -83,13 +91,13 @@ describe("session", () => {
   });
 
   it("the hero saves in camp, not on the way", () => {
-    const hero = type(createSession(createGame()), "new", "Ada", "human", "female", "warrior").session;
+    const hero = type(createSession(createGame()), "new", "human", "female", "warrior", "Ada").session;
     expect(type(hero, "save").save).toEqual([]);
     expect(type(hero, "make camp", "save").save).toEqual([1]);
   });
 
   it("saves when a fight ends, only if the player asked for it", () => {
-    const hero = type(createSession(createGame()), "new", "Ada", "human", "female", "warrior").session;
+    const hero = type(createSession(createGame()), "new", "human", "female", "warrior", "Ada").session;
     const goblin = { ...createEnemy("goblin"), hp: 1 };
     const start = (autoSave: boolean) => {
       const preferences: Preferences = { ...DEFAULT_SETTINGS, autoSave, lang: "en", sound: true, volume: { sfx: 100, ui: 100 }, reducedMotion: false };
@@ -117,7 +125,7 @@ describe("session", () => {
   });
 
   describe("several heroes", () => {
-    const make = (session: Session, name: string) => type({ ...session, screen: "title" }, "new", name, "human", "female", "mage");
+    const make = (session: Session, name: string) => type({ ...session, screen: "title" }, "new", "human", "female", "mage", name);
     const names = (session: Session) => heroesOf(session).map((h) => `${h.slot} ${h.game.character?.name}`);
     const labels = (session: Session) => sessionView(ctx, session).options.map((o) => o.label);
     const ada = make(createSession(createGame()), "Ada").session;

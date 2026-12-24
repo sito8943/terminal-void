@@ -13,6 +13,6 @@ export function campOnly({ look }: Subject): Problem[] {
   );
 }
 
-export function autoSave({ look }: Subject): Problem[] {
-  return look.autoSave === undefined || typeof look.autoSave === "boolean" ? [] : [warning("autoSave", "It has to be true or false.")];
-}
+/** The things of the look that are only yes or no. */
+export const switches = ({ look }: Subject): Problem[] =>
+  ["autoSave", "nameLast"].filter((key) => look[key] !== undefined && typeof look[key] !== "boolean").map((key) => warning(key, "It has to be true or false."));

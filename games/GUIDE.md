@@ -26,7 +26,7 @@ Never change it once people play.
 pnpm install
 pnpm check-game glass-hill
 GAME=glass-hill pnpm dev                                                   # web, http://localhost:5173
-GAME=glass-hill pnpm --silent play --new --seed 1 new Ada human female mage            # terminal
+GAME=glass-hill pnpm --silent play --new --seed 1 new human female mage Ada            # terminal
 GAME=glass-hill pnpm --silent play walk fight                              # go on with the kept game
 ```
 

@@ -32,12 +32,13 @@ export interface Session {
   battleMenu: BattleMenu;
   /** Area on the map (default: the one the hero is in). */
   mapArea?: string;
-  /** Name typed on the name screen, until a class is chosen. */
+  /** Name typed on its screen, until the hero is ready. */
   draftName: string;
-  /** Race picked on its screen, until a class is chosen. */
+  /** Race picked on its screen, until the hero is ready. */
   draftRace?: string;
-  /** The same with the gender. */
+  /** The same with the gender and the class. */
   draftGender?: string;
+  draftClass?: string;
   /** The topic of "How to play" and where it was opened from. */
   help?: HelpPlace;
 }

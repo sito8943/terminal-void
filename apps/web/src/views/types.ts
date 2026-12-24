@@ -24,7 +24,7 @@ export type Effect =
   | { kind: "battleMenu"; menu: BattleMenu }
   | { kind: "pickRace"; raceKey: string }
   | { kind: "pickGender"; genderKey: string }
-  | { kind: "create"; classKey: string }
+  | { kind: "pickClass"; classKey: string }
   /** The map of one area. */
   | { kind: "map"; area: string }
   | { kind: "continue" }

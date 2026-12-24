@@ -16,7 +16,7 @@ export function classView(t: Locale, race?: string, gender?: string): ScreenView
       const gear = isCaster(c) ? `${weaponLabel(t, c.weapon)}, ${t.ui.sheet.manaAmount(c.mp)}` : weaponLabel(t, c.weapon);
       return {
         label: t.ui.sheet.classOption(resolveName(t, { ref: "class", id: key, gender }), c.hp, armorClass(c), gear),
-        effect: { kind: "create", classKey: key },
+        effect: { kind: "pickClass", classKey: key },
       };
     }),
   };

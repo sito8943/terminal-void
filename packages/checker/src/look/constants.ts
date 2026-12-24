@@ -1,7 +1,7 @@
 import type { BattleMove, CampOption, OptionIcon, OptionShow } from "@terminal-void/look";
 import type { Rule } from "../report";
 import { battleOrder } from "./battle";
-import { autoSave, campOnly } from "./camp";
+import { campOnly, switches } from "./camp";
 import { colors } from "./colors";
 import { options } from "./options";
 import { pictures } from "./pictures";
@@ -15,7 +15,7 @@ export const LOOK_RULES: readonly Rule<Subject>[] = [
   { topic: "battle order", find: battleOrder },
   { topic: "options", find: options },
   { topic: "camp", find: campOnly },
-  { topic: "auto-save", find: autoSave },
+  { topic: "switches", find: switches },
 ];
 
 /** By table of the game's data: what each of its ids needs in `content`. */
