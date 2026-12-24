@@ -15,6 +15,11 @@ const edit = (changes: unknown) => {
   if (change?.was === "old") throw new EditError(409, "Changed", { now: "new" });
   edits.push(change);
 };
+const pictures: unknown[] = [];
+const setPicture = async (kind: string, id: string, type: string, bytes: Buffer | null) => {
+  if (kind !== "enemies") throw new EditError(400, "No such kind");
+  pictures.push([kind, id, type, bytes?.toString("utf8") ?? null]);
+};
 beforeAll(async () => {
   page = mkdtempSync(join(tmpdir(), "page-"));
   mkdirSync(join(page, "assets"));
@@ -23,7 +28,7 @@ beforeAll(async () => {
   writeFileSync(join(page, "notes.txt"), "Not for the page");
   writeFileSync(join(page, "a bat.svg"), "<svg/>");
   const pictureAt = (address: string) => (address === "/pictures/enemies/a bat.svg" ? join(page, "a bat.svg") : undefined);
-  studio = await createStudioServer({ page, port: 0, snapshot: async () => ({ name: "Glass Hill" }), pictureAt, openGame: async () => "http://localhost:1/", edit });
+  studio = await createStudioServer({ page, port: 0, snapshot: async () => ({ name: "Glass Hill" }), pictureAt, openGame: async () => "http://localhost:1/", edit, setPicture });
 });
 afterAll(async () => {
   await studio.close();
@@ -70,6 +75,17 @@ describe("the studio's server", () => {
     expect([body, headers["content-type"], headers["content-security-policy"]]).toEqual(["<svg/>", "image/svg+xml", "sandbox"]);
     expect((await ask("/pictures/enemies/rat.svg")).status).toBe(404);
     expect((await ask("/pictures/%")).status).toBe(404);
+  });
+
+  it("puts and takes away the pictures of the game", async () => {
+    expect((await ask("/api/picture?kind=enemies&id=rat&type=.png", { method: "PUT", body: "png" })).status).toBe(200);
+    expect((await ask("/api/picture?kind=enemies&id=rat", { method: "DELETE" })).status).toBe(200);
+    expect(pictures).toEqual([
+      ["enemies", "rat", ".png", "png"],
+      ["enemies", "rat", "", null],
+    ]);
+    expect((await ask("/api/picture?kind=sounds&id=rat&type=.png", { method: "PUT", body: "png" })).status).toBe(400);
+    expect((await ask("/api/picture?kind=enemies&id=rat&type=.png", { method: "PUT", headers: { origin: "https://evil.example" }, body: "png" })).status).toBe(403);
   });
 
   it("serves nothing else", async () => {
