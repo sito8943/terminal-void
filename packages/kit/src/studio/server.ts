@@ -11,7 +11,7 @@ import type { StudioServer, StudioServerOptions } from "./types";
  * Address → file and type of what the page is made of; only those files are served. Looked up on each request, not once:
  * when the page is built again while the studio runs, its new files have new names.
  */
-function pageFile(dir: string, path: string) {
+export function pageFile(dir: string, path: string) {
   const file = resolve(dir, `.${path === "/" ? "/index.html" : path}`);
   const type = PAGE_TYPES[extname(file)];
   if (type === undefined || !file.startsWith(`${resolve(dir)}${sep}`) || !existsSync(file) || !statSync(file).isFile()) return undefined;
@@ -24,12 +24,12 @@ export function isLocal({ host, origin }: Pick<IncomingHttpHeaders, "host" | "or
   return host !== undefined && hosts.includes(host) && (origin === undefined || hosts.some((local) => origin === `http://${local}`));
 }
 
-const send = (response: ServerResponse, status: number, type: string, body: string | Buffer) => {
+export const send = (response: ServerResponse, status: number, type: string, body: string | Buffer) => {
   response.writeHead(status, { "Content-Type": type, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
   response.end(body);
 };
 
-const json = (response: ServerResponse, status: number, value: unknown) => send(response, status, "application/json", JSON.stringify(value));
+export const json = (response: ServerResponse, status: number, value: unknown) => send(response, status, "application/json", JSON.stringify(value));
 
 /** An address that isn't written well is nobody's. */
 function decoded(path: string) {
@@ -41,7 +41,7 @@ function decoded(path: string) {
   }
 }
 
-const isPart = (path: string) => extname(path) === "" && !["/api", "/pictures"].some((own) => path === own || path.startsWith(`${own}/`));
+export const isPart = (path: string) => extname(path) === "" && !["/api", "/pictures"].some((own) => path === own || path.startsWith(`${own}/`));
 
 /** Much more than any text of a game. */
 const MAX_BODY = 1_000_000;
@@ -59,7 +59,7 @@ async function bytesOf(request: IncomingMessage, max: number): Promise<Buffer> {
   return Buffer.concat(chunks);
 }
 
-async function bodyOf(request: IncomingMessage): Promise<unknown> {
+export async function bodyOf(request: IncomingMessage): Promise<unknown> {
   const bytes = await bytesOf(request, MAX_BODY);
   try {
     return JSON.parse(bytes.toString("utf8"));

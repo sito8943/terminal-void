@@ -1,5 +1,6 @@
 // A whole new game, as the files to write: the least that plays and that `check-game` finds nothing wrong with. The studio
 // writes it into an empty folder; everything else is added from there.
+import type { GameFolder } from "./types";
 import { DATA_FOLDER, LOOK_FILE, PICTURES_FOLDER, PUBLIC_FOLDER, TEXTS_FOLDER } from "./files";
 
 export interface NewGame {
@@ -202,4 +203,11 @@ export function newGameFiles({ id, name }: NewGame): Record<string, string> {
     [`${PICTURES_FOLDER}/areas/outskirts.svg`]: AREA,
     [`${PICTURES_FOLDER}/enemies/rat.svg`]: RAT,
   };
+}
+
+/** Writes a new game into `folder`, after making sure its id and name are right. */
+export async function writeNewGame(folder: GameFolder, game: NewGame): Promise<void> {
+  const problems = Object.values(newGameProblems(game));
+  if (problems.length > 0) throw new Error(problems.join(" "));
+  for (const [file, text] of Object.entries(newGameFiles(game))) await folder.write(file, text);
 }
