@@ -1,5 +1,5 @@
-import type { Blocker } from "@/lib/things";
-import type { ItemType, Problem, Show, SkillCost, ThingTable, ViewId } from "@/lib/types";
+import type { Blocker } from "@/shared/lib/things";
+import type { ItemType, Problem, Show, SkillCost, ThingTable, ViewId } from "@/shared/lib/types";
 
 const count = (n: number, one: string): string => `${n} ${one}${n === 1 ? "" : "s"}`;
 

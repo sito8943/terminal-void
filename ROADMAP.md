@@ -56,7 +56,7 @@ Last update: 2026-12-23.
 | E7 | A game is only JSON and pictures, no code, so the studio can edit it | ✅ Done |
 | E8 | The studio edits texts and menu choices (icons, only in camp, auto-save) | ✅ Done |
 | E9 | The studio is a canvas made with `@sito/ui`: rooms are cards, paths are lines, and a room's form is at the side | ✅ Done |
-| E9.1 | The studio's own core components (`packages/kit/page/src/components/core`): fields, switch, note, card, side panel, confirmation. They know nothing about games, so other apps can share them later | ✅ Done |
+| E9.1 | The studio's own core components (`packages/kit/page/src/shared/components/core`): fields, switch, note, card, side panel, confirmation. They know nothing about games, so other apps can share them later | ✅ Done |
 | E10 | The studio edits enemies, weapons, items and classes: cards, and the form of the open one at the side; a new one starts like another; what the game still needs can't be deleted, and the studio says why | ✅ Done |
 | E10.0 | Heroes have a gender: after the race and before the class, with its own portraits and, in Spanish, its own names (`content.byGender`). Optional for each game | ✅ Done |
 | E10.0.1 | A weapon is an item (`type` in `data/items.json`), and each enemy has its own `drops`, with a chance each. No more legendary weapons per class: the Wight drops one for each | ✅ Done |
