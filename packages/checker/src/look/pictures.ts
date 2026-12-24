@@ -16,18 +16,19 @@ function portraits(game: Obj, table: "races" | "classes", entries: Obj): { ids: 
   };
 }
 
-/** Enemies and areas without a picture, damage spells without an element, and entries nothing uses. */
+/** Enemies and areas without a picture, damage types of spells without an element, and entries nothing uses. */
 export function pictures({ game, look }: Subject): Problem[] {
   const all = obj(look.pictures);
-  const elements = obj(look.spellElements);
-  const damaging = rowsOf(game.spells).filter(([, s]) => s.power !== undefined).map(([id]) => id);
+  const elements = obj(look.damageElements);
+  // Spells with no damage type look like "force", so only the types that spells use need an element.
+  const damaging = [...new Set(rowsOf(game.spells).flatMap(([, s]) => (s.power !== undefined && str(s.damageType) !== undefined ? [str(s.damageType) as string] : [])))];
   const without = [
     ...(["enemies", "areas"] as const).flatMap((table) =>
       idsOf(game[table])
         .filter((id) => str(obj(obj(all[table])[id]).src) === undefined)
         .map((id) => warning(`pictures.${table}.${id}`, `It has no picture: the screen shows none. Put one in pictures/${table}/${id}.webp (or .png, .svg).`)),
     ),
-    ...damaging.filter((id) => elements[id] === undefined).map((id) => warning(`spellElements.${id}`, `A damage spell without an element: it sounds and looks like "force". Add "fire", "cold", "force" or "dark".`)),
+    ...damaging.filter((id) => elements[id] === undefined).map((id) => warning(`damageElements.${id}`, `A spell deals this damage type but it has no element: it sounds and looks like "force". Add "fire", "cold", "force", "dark", "lightning" or "holy".`)),
   ];
   const races = portraits(game, "races", obj(all.races));
   const classes = portraits(game, "classes", obj(all.classes));
@@ -38,7 +39,7 @@ export function pictures({ game, look }: Subject): Problem[] {
     { where: "pictures.classes", entries: obj(all.classes), ids: classes.ids },
     // Not all items need one, so none is missing.
     { where: "pictures.items", entries: obj(all.items), ids: idsOf(game.items) },
-    { where: "spellElements", entries: elements, ids: idsOf(game.spells) },
+    { where: "damageElements", entries: elements, ids: idsOf(game.damageTypes) },
   ].flatMap(({ where, entries, ids }) =>
     Object.keys(entries)
       .filter((id) => !ids.includes(id))

@@ -22,7 +22,7 @@
     ]
   },
   "defaultLang": "en",
-  "spellElements": { "wick_flame": "fire", "lantern_ward": "force", "tide_lullaby": "cold", "beacon_burst": "fire" },
+  "damageElements": { "flame": "fire" },
   "battleOrder": { "lampkeeper": ["spells", "attack"] },
   "sounds": {
     "step": [

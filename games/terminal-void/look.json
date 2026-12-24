@@ -24,18 +24,13 @@
     ]
   },
   "defaultLang": "en",
-  "spellElements": {
-    "firebolt": "fire",
-    "burning_hands": "fire",
-    "scorching_ray": "fire",
-    "fireball": "fire",
-    "lightning_bolt": "force",
-    "cone_of_cold": "cold",
-    "magic_missile": "force",
-    "shield": "force",
-    "sleep": "force",
-    "vampiric_touch": "dark",
-    "blight": "dark"
+  "damageElements": {
+    "fire": "fire",
+    "cold": "cold",
+    "force": "force",
+    "dark": "dark",
+    "lightning": "lightning",
+    "holy": "holy"
   },
   "battleOrder": { "mage": ["spells", "attack"] },
   "options": {

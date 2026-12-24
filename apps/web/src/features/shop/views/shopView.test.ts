@@ -18,7 +18,7 @@ describe("shop items", () => {
 
 describe("weapon bonuses on screen", () => {
   it("the shop shows them in both languages", () => {
-    expect(labels("en", "hunter")).toMatch(/Crossbow +Damage 1d10 \(1–10\), \+1 magic +150 g/);
-    expect(labels("es", "rogue")).toMatch(/Hoja sombría +Daño 2d4 \(2–8\), \+1 mágica +150 o/);
+    expect(labels("en", "hunter")).toMatch(/Crossbow +Damage 1d10 \(1–10\) piercing, \+1 magic +150 g/);
+    expect(labels("es", "rogue")).toMatch(/Hoja sombría +Daño 2d4 \(2–8\) (\w+), \+1 mágica +150 o/);
   });
 });

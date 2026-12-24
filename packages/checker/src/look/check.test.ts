@@ -13,6 +13,8 @@ describe("checkLook", () => {
 
   it.each<[string, Record<string, unknown>, string]>([
     ["a missing name", { "texts.en.content.enemies.rat": undefined }, "texts.en.content.enemies.rat"],
+    ["a missing damage type name", { "texts.en.content.damageTypes.fire": undefined }, "texts.en.content.damageTypes.fire"],
+    ["a missing enemy type name", { "texts.en.content.enemyTypes.vermin": undefined }, "texts.en.content.enemyTypes.vermin"],
     ["a missing description", { "texts.en.content.rooms.gate.description": undefined }, "texts.en.content.rooms.gate.description"],
     ["a text where a line goes", { "texts.en.content.spells.spark.description": "x" }, "texts.en.content.spells.spark.description"],
     ["missing words of a reward", { "texts.en.content.features.well.xp": undefined }, "texts.en.content.features.well.xp"],
@@ -30,7 +32,8 @@ describe("checkLook", () => {
   it.each<[string, Record<string, unknown>, string]>([
     ["an enemy without a picture", { "pictures.enemies.rat": undefined }, "pictures.enemies.rat"],
     ["an area without a picture", { "pictures.areas.cellar": undefined }, "pictures.areas.cellar"],
-    ["a damage spell without an element", { "spellElements.spark": undefined }, "spellElements.spark"],
+    ["a damage type of a spell without an element", { "damageElements.fire": undefined }, "damageElements.fire"],
+    ["an element for no damage type", { "damageElements.acid": "force" }, "damageElements.acid"],
     ["a text for nothing", { "texts.en.content.enemies.bat": "Bat" }, "texts.en.content.enemies.bat"],
     ["a picture for nothing", { "pictures.enemies.bat": { src: "b.svg" } }, "pictures.enemies.bat"],
     ["a color hard to read", { "colors.dim": "#222" }, "look.colors.dim"],

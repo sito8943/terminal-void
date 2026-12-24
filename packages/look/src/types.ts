@@ -183,8 +183,8 @@ export interface GamePictures {
   items?: Record<string, SquarePicture>;
 }
 
-/** What a spell is made of: decides its sound and its color. */
-export type Element = "fire" | "cold" | "force" | "dark";
+/** What a spell is made of: decides its sound and its color. A game gives one to each damage type (`damageElements`); spells with none are "force". */
+export type Element = "fire" | "cold" | "force" | "dark" | "lightning" | "holy";
 
 export type SoundKey =
   | "hit" | "crit" | "miss" | "hurt" | "heal" | "mana" | "shield" | "fall" | "levelUp" | "treasure" | "boss" | "defeat"
@@ -246,8 +246,8 @@ export type GameLanguages = {
 
 export type GameLook = AppLook & GameLanguages & {
   pictures: GamePictures;
-  /** Spell id → element. */
-  spellElements: Record<string, Element>;
+  /** Damage type id → element: the sound and color of the spells that deal it. */
+  damageElements: Record<string, Element>;
   /** Class id → the battle options listed first, in this order; the rest follow in the usual one. */
   battleOrder?: Record<string, readonly BattleMove[]>;
   /** Which options show an icon, and which ones only that. Without it, all of them are text. */

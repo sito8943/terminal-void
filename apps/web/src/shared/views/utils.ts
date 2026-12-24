@@ -49,9 +49,12 @@ export function itemLabel(t: Locale, id: string): string {
 export const diceWithRange = (d: Dice): string =>
   d.count === 0 ? formatDice(d) : `${formatDice(d)} (${range(d.count + d.bonus, d.count * d.sides + d.bonus)})`;
 
-/** "1d10 (1–10), +1 magic, crit 18+" — damage dice plus the weapon's bonuses, if any. */
+/** The name of a damage type in the game's texts, in lower case to go after dice ("slashing"); undefined without one. */
+export const damageTypeName = (t: Locale, id?: string): string | undefined => (id === undefined ? undefined : entryOf(t.content.damageTypes ?? {}, id)?.toLowerCase());
+
+/** "1d10 (1–10) slashing, +1 magic, crit 18+" — damage dice and its type, plus the weapon's bonuses, if any. */
 export const weaponStats = (t: Locale, w: Weapon): string =>
-  [diceWithRange(w.damage), w.bonus && t.ui.sheet.magicBonus(w.bonus), w.crit && t.ui.sheet.critFrom(w.crit), w.spellBonus && t.ui.sheet.extraSpell(w.spellBonus)]
+  [[diceWithRange(w.damage), damageTypeName(t, w.damageType)].filter(Boolean).join(" "), w.bonus && t.ui.sheet.magicBonus(w.bonus), w.crit && t.ui.sheet.critFrom(w.crit), w.spellBonus && t.ui.sheet.extraSpell(w.spellBonus)]
     .filter(Boolean)
     .join(", ");
 
@@ -156,7 +159,9 @@ export function featureText(t: Locale, game: GameState): { line: string; option:
 /** A spell's effect in words, with this hero's dice. */
 export function spellDetail(t: Locale, c: Character, key: string): string {
   const power = spellDice(c, key);
-  return entryOf(t.content.spells, key)?.description(power ? formatDice(power) : "") ?? "";
+  const text = entryOf(t.content.spells, key)?.description(power ? formatDice(power) : "") ?? "";
+  const type = power ? damageTypeName(t, dataOf("spells", key).damageType) : undefined;
+  return type ? `${text} (${type})` : text;
 }
 
 /** The options of every key: those of the keys in `first` in that order, then the rest as written. None is lost or doubled. */

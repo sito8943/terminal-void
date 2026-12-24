@@ -52,7 +52,7 @@ lands each turn. `moreDieEvery: 2` adds a die at levels 3, 5, 7…
 ## Spells
 
 Plain fields: `roll` (`attack`, `none`, or the save `dex`/`con`/`wis`), `power`, `hits`, `maxTargets`, `cantrip`, `drain`,
-`fire`, `cost`. Two more change what a spell does:
+`cost`, and `damageType` (see [Damage types](#damage-types)). Two more change what a spell does:
 
 | Field | What it does | Example |
 |---|---|---|
@@ -105,9 +105,54 @@ A `potion` restores HP, MP or both. It can be drunk while something it restores 
 | `bonus` | Added to attack and damage rolls |
 | `crit` | The lowest d20 that is a critical hit |
 | `spellBonus` | Added to spell attacks and to the save against the hero's spells |
+| `damageType` | An id of `data/damageTypes.json`: what kind of damage it does (skills' extra damage on its hits too) |
 
 In `data/game.json`, `shopItems` has the price of each item on sale, and `sellValues` what a weapon that is never on sale is worth.
 A weapon in neither can't be sold. The shop never offers a weapon worse than one the hero has. In the texts, a weapon only needs its `name`.
+
+## Damage types
+
+Optional. A game without them works as always: nothing is weak to anything.
+
+`data/damageTypes.json` lists the kinds of damage, one row each. A row is empty for now (`{}`); its name goes in `content.damageTypes.<id>`
+of every language, as a plain text (`"fire": "Fire"`).
+
+```json
+{ "slashing": {}, "fire": {}, "holy": {} }
+```
+
+Put a `damageType` on what hurts: a weapon (`data/items.json`), a spell with `power` (`data/spells.json`) and an enemy's
+`attack` (`"attack": { "bonus": 4, "damage": "1d8", "count": 1, "damageType": "slashing" }`). A hit with none is plain damage, which
+nobody resists. `check-game` warns about a damage spell without a type. The app shows the type next to the weapon's and the spell's dice.
+
+`data/enemyTypes.json` (optional too) lists kinds of enemies (undead, beast…). An enemy says which with `type`; its name goes in
+`content.enemyTypes.<id>`. A type and an enemy can both have these lists of damage type ids (the enemy's own are added to its type's):
+
+| Field | What it does |
+|---|---|
+| `weak` | Takes `rules.damage.weak` times the damage |
+| `resists` | Takes `rules.damage.resists` times the damage |
+| `immune` | Takes none |
+| `absorbs` | Heals that much instead |
+
+Weak and resists on the same type cancel out. Absorbs beats immune, which beats the rest. Only enemy types (and enemies) have these for now.
+
+Only in an enemy type:
+
+| Field | What it does |
+|---|---|
+| `healing` | How much of any healing its enemies get: `0.5` is half, `-1` makes healing hurt them (`1` if missing). It counts for the enemy's own heals and for drain |
+| `sleepless` | Its enemies never fall asleep (an enemy can say it too) |
+
+Only in an enemy: `stoppedBy`, a list of damage types that stop its `regenerates` for its next turn (it was `fire: true` on spells):
+
+```json
+"troll": { "type": "giant", "weak": ["fire"], "regenerates": 15, "stoppedBy": ["fire"] }
+```
+
+`rules.json` can say how much: `"damage": { "weak": 2, "resists": 0.5 }` (D&D's, if missing). `weak` is 1 or more; `resists` from 0 to 1.
+
+In `look.json`, `damageElements` gives each damage type its sound and color (see [Pictures](#pictures-elements-sounds-and-credits)).
 
 ## What enemies leave
 
@@ -263,7 +308,7 @@ Some lines have blanks the game fills: `"The {enemy} rises!"`. Each one can use 
 | Race | `pictures/races/dwarf.webp`, or `dwarf_female.webp` in a game with genders | Square and transparent |
 | Class | `pictures/classes/mage.webp`, or `mage_female.webp` in a game with genders | The same. Shown while picking the class and, without portraits of races, on the character sheet |
 | Item | `pictures/items/potion.webp`, `pictures/items/sword.webp` | The same. Shown in the shop and in the bag. Each one is optional |
-| Element | `"spellElements": { "firebolt": "fire" }` | `fire`, `cold`, `force` or `dark`: the spell's sound and color |
+| Element | `"damageElements": { "fire": "fire", "slashing": "force" }` | By damage type: `fire`, `cold`, `force`, `dark`, `lightning` or `holy`. The sound and color of the spells that deal it. A spell with no damage type (or a type with no element) is `force` |
 | Sound | `"sounds": { "hit": [{ "frequency": 190, "durationMs": 25, "gain": 0.12, "waveform": "square", "delayMs": 0, "releaseMs": 60 }] }` | Optional. Replaces a standard sound, on the same volume |
 | Credits | `"credits": ["…"]` | Same text in every language |
 
