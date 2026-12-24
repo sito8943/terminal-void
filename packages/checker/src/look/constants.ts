@@ -24,6 +24,7 @@ export const CONTENT: Readonly<Record<string, Field | Record<string, Field>>> = 
   weapons: "text",
   classes: "text",
   races: "text",
+  genders: "text",
   titles: "text",
   areas: "text",
   scenarios: "text",
@@ -33,6 +34,9 @@ export const CONTENT: Readonly<Record<string, Field | Record<string, Field>>> = 
   rooms: { name: "text", description: "text" },
   features: { name: "text", here: "text", option: "text", detail: "line", success: "text", fail: "line" },
 };
+
+/** The names a language can say another way for each gender. */
+export const BY_GENDER = ["classes", "races", "titles"];
 
 /** The words each kind of room reward needs. */
 export const REWARD_WORDS: Readonly<Record<string, Record<string, Field>>> = {

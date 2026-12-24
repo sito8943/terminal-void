@@ -81,7 +81,7 @@ export type FeedbackTexts = { [K in FeedbackKey]: (p: FeedbackParams[K]) => stri
 
 export interface UiTexts {
   titles: Record<
-    "title" | "heroes" | "deleteHero" | "name" | "race" | "class" | "character" | "map" | "inventory" | "shop" | "log" | "menu" | "battle" | "encounter" | "camp" | "credits" | "skills" | "spells" | "settings" | "diceDetails" | "help",
+    "title" | "heroes" | "deleteHero" | "name" | "race" | "gender" | "class" | "character" | "map" | "inventory" | "shop" | "log" | "menu" | "battle" | "encounter" | "camp" | "credits" | "skills" | "spells" | "settings" | "diceDetails" | "help",
     string
   >;
   options: Record<
@@ -140,6 +140,8 @@ export interface UiTexts {
     nameStory: string[];
     /** Only in games with races. */
     raceStory?: string[];
+    /** Only in games with genders. */
+    genderStory?: string[];
     classStory: string[];
     bagEmpty: string;
     /** "Equip Axe (1d10+2)". */
@@ -190,6 +192,7 @@ export interface UiTexts {
     location: (area: string, scenario: string) => string;
     character: (name: string, level: number) => string;
     race: (name: string) => string;
+    gender: (name: string) => string;
     class: (name: string) => string;
     /** What a race adds, one by one; `none` if it adds nothing. */
     raceBonus: Record<"hpPerLevel" | "mpPerLevel" | "initiative" | "armor" | "attackBonus", (bonus: string) => string> & { none: string };

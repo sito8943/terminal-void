@@ -103,7 +103,7 @@ The game's texts need the words of every feature (`content.features`): `check-ga
 
 ## Races
 
-Optional. With a `data/races.json`, the player picks one after the name and before the class; without it, nobody is asked.
+Optional. With a `data/races.json`, the player picks one after the name and before the gender and the class; without it, nobody is asked.
 A race adds to the numbers of the class. It can have any of these, or none:
 
 | Field | What it adds |
@@ -120,6 +120,23 @@ A race adds to the numbers of the class. It can have any of these, or none:
 
 `defaultRace` (in `data/game.json`) is needed with races: heroes saved before the game had them get it. If people already play, make it one that adds
 nothing. The names go in `content.races` of the texts, the portraits (optional, square, transparent) in `pictures/races/`, and the text of the screen in `words.ui.lines.raceStory`.
+
+## Genders
+
+Optional, like races. With a `data/genders.json`, the player picks one right before the class. It changes names and portraits, no numbers.
+
+```json
+{ "female": {}, "male": {} }
+```
+
+`defaultGender` (in `data/game.json`) is needed with genders: heroes saved before the game had them get it. The names go in `content.genders`, and
+the text of the screen in `words.ui.lines.genderStory`. If classes, races or titles have another name in a language, say only those:
+
+```json
+"byGender": { "female": { "classes": { "mage": "Maga" }, "races": { "elf": "Elfa" } } }
+```
+
+Portraits are found by race and gender (`pictures/races/elf_female.webp`), or by race if one is enough for all (`pictures/races/elf.webp`).
 
 ## How a game looks and sounds
 
@@ -176,7 +193,7 @@ Some lines have blanks the game fills: `"The {enemy} rises!"`. Each one can use 
 |---|---|---|
 | Area | `pictures/areas/boot_sector.webp` | In `look.json`, `"pictures": { "areas": { "boot_sector": { "focus": "68% 50%" } } }`: what stays in view on a phone (a CSS `object-position`; the center without it) |
 | Enemy | `pictures/enemies/slime.webp` | `"enemies": { "slime": { "height": 0.55 } }`: next to the tallest one (1) |
-| Race | `pictures/races/dwarf.webp` | Square and transparent |
+| Race | `pictures/races/dwarf.webp`, or `dwarf_female.webp` in a game with genders | Square and transparent |
 | Element | `"spellElements": { "firebolt": "fire" }` | `fire`, `cold`, `force` or `dark`: the spell's sound and color |
 | Sound | `"sounds": { "hit": [{ "frequency": 190, "durationMs": 25, "gain": 0.12, "waveform": "square", "delayMs": 0, "releaseMs": 60 }] }` | Optional. Replaces a standard sound, on the same volume |
 | Credits | `"credits": ["…"]` | Same text in every language |

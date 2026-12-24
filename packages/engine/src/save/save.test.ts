@@ -79,6 +79,7 @@ describe("save", () => {
     expect(state?.character).toEqual({
       name: "Sito",
       race: "human",
+      gender: "male",
       stats: CLASSES.hunter,
       weapon: createWeapon("bow"),
       spareWeapons: [],

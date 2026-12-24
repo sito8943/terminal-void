@@ -2,13 +2,15 @@ import type { CheckRoll } from "../checks/types";
 import type { Tone } from "../types";
 
 /** Content that the UI translates by id. */
-export type RefKind = "enemy" | "weapon" | "spell" | "skill" | "item" | "class" | "race" | "area" | "scenario" | "room" | "feature";
+export type RefKind = "enemy" | "weapon" | "spell" | "skill" | "item" | "class" | "race" | "gender" | "area" | "scenario" | "room" | "feature";
 
 export interface Ref {
   ref: RefKind;
   id: string;
   /** Position among enemies of the same type in a group ("Goblin 2"). */
   number?: number;
+  /** Of the hero whose class it is: in some languages its name changes ("Mago", "Maga"). */
+  gender?: string;
 }
 
 /** A name in a message: the player's own name (string) or translatable content (Ref). */
@@ -68,6 +70,7 @@ export interface MessageParams {
   "error.notInBattle": None;
   "error.unknownClass": { class: string };
   "error.unknownRace": { race: string };
+  "error.unknownGender": { gender: string };
   "error.nameEmpty": None;
   "error.nameShort": { min: number };
   "error.nameLetters": None;

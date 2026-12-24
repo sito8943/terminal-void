@@ -3,7 +3,7 @@ import { dice } from "./dice";
 import type { GenericMessageTexts } from "../types";
 
 export const messages: GenericMessageTexts = {
-  "game.welcome": ({ hero, class: cls }) => `Bienvenido, ${hero}, ${cls}...`,
+  "game.welcome": ({ hero, class: cls }) => `Te damos la bienvenida, ${hero}, ${cls}...`,
   "game.carry": ({ weapon, potions }) => `Llevas: ${weapon} y ${potions} pociones. Úsalas bien.`,
   "game.begins": () => "Tu aventura empieza ahora.",
 
@@ -12,11 +12,12 @@ export const messages: GenericMessageTexts = {
   "error.notInBattle": () => "Aquí no hay nada contra lo que luchar.",
   "error.unknownClass": ({ class: cls }) => `Clase desconocida: ${cls}`,
   "error.unknownRace": ({ race }) => `Raza desconocida: ${race}`,
-  "error.nameEmpty": () => "Tu personaje necesita un nombre. ¡Venga, no seas tímido!",
+  "error.unknownGender": ({ gender }) => `Género desconocido: ${gender}`,
+  "error.nameEmpty": () => "Tu personaje necesita un nombre. ¡Venga, sin timidez!",
   "error.nameShort": ({ min }) => `¡Muy corto! El nombre necesita al menos ${min} letras.`,
   "error.nameLetters": () => "El nombre solo puede tener letras y espacios. ¡Nada de símbolos raros!",
   "error.noSuchItem": () => "Ese objeto no está en tu bolsa.",
-  "error.inCamp": () => "Estás acampado. Recoge el campamento primero.",
+  "error.inCamp": () => "Ya has acampado. Recoge el campamento primero.",
   "error.inEncounter": () => "Decide primero: luchar o pasar a escondidas.",
   "error.notCamping": () => "Primero tienes que acampar.",
   "error.noSuchWeapon": () => "Esa arma no está en tu bolsa.",
@@ -26,7 +27,7 @@ export const messages: GenericMessageTexts = {
   "error.notEnoughGold": ({ price }) => `No tienes oro suficiente. Necesitas ${price} de oro.`,
   "error.noExit": () => "No puedes ir allí desde aquí.",
   "error.noFeature": () => "Aquí no hay nada que intentar.",
-  "error.tooHurt": ({ hp }) => `Estás demasiado herido para intentarlo: un fallo puede costarte ${hp} PV.`,
+  "error.tooHurt": ({ hp }) => `Tienes demasiadas heridas para intentarlo: un fallo puede costarte ${hp} PV.`,
   "error.noTarget": () => "No hay ningún enemigo así al que atacar.",
   "error.reaction": () => "Eso funciona solo, en el turno de los enemigos.",
   "error.noAction": () => "Ya usaste tu acción este turno.",
@@ -35,7 +36,7 @@ export const messages: GenericMessageTexts = {
   "error.unshakable": ({ enemy }) => `${enemy} tiene demasiada voluntad: eso no funciona.`,
   "error.unknownSkill": () => "No conoces esa habilidad.",
   "error.skillSpent": ({ skill }) => `Ya no te quedan usos de ${skill} en este combate.`,
-  "error.alreadyHidden": () => "Ya estás oculto.",
+  "error.alreadyHidden": () => "Ya te has escondido.",
   "error.alreadyMarked": () => "Tu marca está en otro enemigo que sigue en pie.",
   "error.nothingToAim": () => "No te queda ningún ataque que apuntar este turno.",
   "error.skillPassive": ({ skill }) => `${skill} actúa por sí sola cuando la necesitas.`,
@@ -123,14 +124,14 @@ export const messages: GenericMessageTexts = {
   "battle.levelUp": ({ level, hp, mp }) => `¡Subes de nivel! Ahora eres nivel ${level}: +${hp} PV máximos${mp > 0 ? `, +${mp} PM máximos` : ""}.`,
   "battle.defeat.1": ({ enemy }) => `${enemy} era demasiado fuerte...`,
   "battle.defeat.group": () => "Eran demasiados...",
-  "battle.defeat.2": ({ room }) => `Despiertas en ${room}, totalmente curado.`,
+  "battle.defeat.2": ({ room }) => `Despiertas en ${room}, con toda tu salud.`,
   "battle.goldLost": ({ gold, total }) => `Tu bolsa pesa menos: has perdido ${gold} de oro. Total: ${total}`,
 
   "log.started": ({ hero, enemy }) => `Empieza el combate: ${hero} contra ${enemy}`,
   "log.fleeFailed": ({ hero, enemy }) => `${hero} no pudo huir de ${enemy}`,
   "log.fled": ({ hero, enemy }) => `${hero} huyó de ${enemy}`,
   "log.victory": ({ hero, enemy, xp, gold }) => `${hero} derrotó a ${enemy} (+${xp} XP, +${gold} de oro)`,
-  "log.defeat": ({ hero, enemy, gold }) => `${hero} fue derrotado por ${enemy}${gold ? ` (-${gold} de oro)` : ""}`,
+  "log.defeat": ({ hero, enemy, gold }) => `${enemy} derrotó a ${hero}${gold ? ` (-${gold} de oro)` : ""}`,
 
   "camp.broken": ({ turns }) => `Recoges el campamento tras ${turns} descanso${turns === 1 ? "" : "s"} y sigues adelante.`,
   "rest.start": ({ turn }) => `Descanso #${turn}: cierras los ojos...`,
@@ -139,11 +140,11 @@ export const messages: GenericMessageTexts = {
   "rest.ambush.appears": ({ enemy }) => `¡Te ataca un ${enemy}!`,
   "rest.ambush.group": ({ enemies }) => `¡Te atacan: ${enemies}!`,
   "rest.heal": ({ hp, dice: d, diceRoll }, show) =>
-    `${lead(show.healing && rolled(d, diceRoll))}Despiertas descansado y recuperas ${hp} PV.`,
+    `${lead(show.healing && rolled(d, diceRoll))}Despiertas con energía y recuperas ${hp} PV.`,
   "rest.perfect": ({ hp }) => `Una noche perfecta. ${hp > 0 ? `Recuperas ${hp} PV y te sientes como nuevo.` : "Te sientes como nuevo."}`,
   "rest.mana": ({ mp, dice: d, diceRoll }, show) => `${lead(show.healing && rolled(d, diceRoll))}Tu mente se despeja: recuperas ${mp} PM.`,
   "rest.manaFull": ({ mp }) => `Tu magia se restaura por completo (+${mp} PM).`,
-  "rest.notNeeded": () => "No estás cansado. Ya tienes los PV al máximo.",
+  "rest.notNeeded": () => "No te hace falta descansar. Ya tienes los PV al máximo.",
 
   "inventory.hpFull": () => "Ya tienes los PV al máximo.",
   "inventory.mpFull": () => "Ya tienes los PM al máximo.",

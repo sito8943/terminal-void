@@ -1,7 +1,7 @@
 // Validation of external save data. Every parser returns null on invalid input.
 // Older formats name content ("War Hammer"); they are migrated to ids ("war_hammer").
 
-import { createItem, raceOf, winLegendary } from "../character";
+import { createItem, genderOf, raceOf, winLegendary } from "../character";
 import { withRace } from "../character/utils";
 import { flat } from "../dice";
 import { entryOf, type GameData } from "../game-data";
@@ -99,9 +99,12 @@ export function parseCharacter(game: GameData, v: unknown): Character | null {
   if (!Array.isArray(v.defeatedEnemies) || !v.defeatedEnemies.every(isStr)) return null;
   // Heroes from before the game had races (or whose race is gone) get the default one.
   const race = raceOf(game, isStr(v.race) ? v.race : undefined);
+  // The same with the gender.
+  const gender = genderOf(game, isStr(v.gender) ? v.gender : undefined);
   const character: Character = {
     name: v.name,
     ...(race && { race: race.id }),
+    ...(gender && { gender: gender.id }),
     stats: withRace(cls, race),
     weapon,
     spareWeapons: parseSpareWeapons(game, v.spareWeapons, weapon),

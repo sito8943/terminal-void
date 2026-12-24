@@ -4,6 +4,8 @@ export const SCREENS = {
   name: "name",
   /** Only in games with races. */
   race: "race",
+  /** Only in games with genders. */
+  gender: "gender",
   class: "class",
   /** Every hero there is, to go on with one. */
   heroes: "heroes",

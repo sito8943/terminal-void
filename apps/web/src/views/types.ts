@@ -23,6 +23,7 @@ export type Effect =
   | { kind: "action"; action: Action; then?: Screen }
   | { kind: "battleMenu"; menu: BattleMenu }
   | { kind: "pickRace"; raceKey: string }
+  | { kind: "pickGender"; genderKey: string }
   | { kind: "create"; classKey: string }
   /** The map of one area. */
   | { kind: "map"; area: string }

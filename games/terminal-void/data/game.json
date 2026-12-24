@@ -1,6 +1,7 @@
 {
   "startRoom": "edge_of_void",
   "defaultRace": "human",
+  "defaultGender": "male",
   "potionItem": "potion",
   "starterPotions": 2,
   "starterWeapons": { "warrior": "sword", "hunter": "bow", "rogue": "dagger", "mage": "staff" },

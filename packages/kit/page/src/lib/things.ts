@@ -165,5 +165,8 @@ export function removeThing(data: GameTables, texts: readonly TextRow[], langs: 
       ...about("shopWeapons", rowsWith(inGame(data, "shopWeapons"), (sold) => sold.class === id)),
     ],
   };
-  return [...own[table](), ...withoutWords(texts, langs, ["content", table, id]), dataEdit(data, table, [id], null)].filter(changesSomething);
+  // The names a language says another way for each gender.
+  const genders = [...new Set(texts.filter(({ path }) => path[1] === "byGender" && path[3] === table && path[4] === id).map(({ path }) => path[2] ?? ""))];
+  const byGender = genders.flatMap((gender) => withoutWords(texts, langs, ["content", "byGender", gender, table, id]));
+  return [...own[table](), ...withoutWords(texts, langs, ["content", table, id]), ...byGender, dataEdit(data, table, [id], null)].filter(changesSomething);
 }

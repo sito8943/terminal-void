@@ -5,7 +5,7 @@ import { GAME } from "../game";
 
 export const {
   ambushMax, areaOf, attackBonus, attacksPerAction, bossIn, bossNear, canUseItem, checkChance, classSkills, classSpells,
-  createCharacter, createEnemy, createGame, createWeapon, deserialize, featureHere, featureHurtMax, guessVisited, isCaster, maxHp, maxMp, pathTo, raceOf, sellPrice,
+  createCharacter, createEnemy, createGame, createWeapon, deserialize, featureHere, featureHurtMax, genderOf, guessVisited, isCaster, maxHp, maxMp, pathTo, raceOf, sellPrice,
   shopOffers, skillError, skillsOf, skillUsesLeft, spellDice, spellError, spellsOf, step, titlesOf, xpToNextLevel,
 } = createEngine(GAME);
 

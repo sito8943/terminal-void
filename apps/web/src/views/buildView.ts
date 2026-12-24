@@ -13,6 +13,7 @@ import { classView } from "./classView";
 import { creditsView } from "./creditsView";
 import { diceDetailsView } from "./diceDetailsView";
 import { encounterView } from "./encounterView";
+import { genderView } from "./genderView";
 import { confirmDeleteView, deleteHeroView, heroesView } from "./heroesView";
 import { helpView } from "./helpView";
 import { inventoryView } from "./inventoryView";
@@ -32,6 +33,7 @@ import type { BattleMenu, HelpPlace, ScreenView } from "./types";
 /** What only some screens need. */
 interface ViewExtras {
   draftRace?: string;
+  draftGender?: string;
   mapArea?: string;
   help?: HelpPlace;
   heroes?: readonly Hero[];
@@ -47,7 +49,7 @@ export function buildView(
   show: DiceVisibility,
   menu: BattleMenu = BATTLE_ROOT,
   preferences?: Preferences,
-  { draftRace, mapArea, help, heroes = [], deleting }: ViewExtras = {},
+  { draftRace, draftGender, mapArea, help, heroes = [], deleting }: ViewExtras = {},
 ): ScreenView {
   const c = game.character;
   if (c && game.phase.kind === "battle") return battleView(t, c, game.phase, menu);
@@ -83,9 +85,11 @@ export function buildView(
     case SCREENS.name:
       return nameView(t);
     case SCREENS.class:
-      return classView(t, draftRace);
+      return classView(t, draftRace, draftGender);
     case SCREENS.race:
       return raceView(t);
+    case SCREENS.gender:
+      return genderView(t, draftRace);
     case SCREENS.log:
       return logView(t, game, show, (preferences ?? DEFAULT_SETTINGS).battleLog);
     case SCREENS.character:

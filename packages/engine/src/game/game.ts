@@ -9,18 +9,20 @@ export function createGame({ startRoom }: GameData): GameState {
 }
 
 /** Validates the name and replaces any current character with a new one. */
-export function newGame(game: GameData, state: GameState, rawName: string, classKey: string, raceKey?: string): StepResult {
+export function newGame(game: GameData, state: GameState, rawName: string, classKey: string, raceKey?: string, genderKey?: string): StepResult {
   const name = rawName.trim();
   const error = validateName(name);
   if (error) return fail(state, error);
   if (!entryOf(game.classes, classKey)) return fail(state, msg("error.unknownClass", { class: classKey }, "error"));
   if (raceKey !== undefined && !entryOf(game.races ?? {}, raceKey)) return fail(state, msg("error.unknownRace", { race: raceKey }, "error"));
+  if (genderKey !== undefined && !entryOf(game.genders ?? {}, genderKey)) return fail(state, msg("error.unknownGender", { gender: genderKey }, "error"));
 
-  const character = createCharacter(game, name, classKey, raceKey);
+  const character = createCharacter(game, name, classKey, raceKey, genderKey);
+  const { gender } = character;
   return {
     state: { ...state, character, phase: { kind: "explore" }, room: game.startRoom, respawn: game.startRoom, visited: [game.startRoom], searched: [] },
     messages: [
-      msg("game.welcome", { hero: name, class: ref("class", character.stats.id) }, "good"),
+      msg("game.welcome", { hero: name, class: { ...ref("class", character.stats.id), ...(gender !== undefined && { gender }) } }, "good"),
       line("game.waiting", "good"),
       msg("game.carry", { weapon: ref("weapon", character.weapon.id), potions: character.inventory.length }, "good"),
       line("game.begins", "good"),

@@ -10,6 +10,8 @@ import type { Session, SessionContext, Turn } from "./types";
 import { echo, engineLine, feedbackLine, fightEnded } from "./utils";
 
 const HAS_RACES = Object.keys(GAME.races ?? {}).length > 0;
+/** After the race, or after the name in games without races. */
+const AFTER_RACE = Object.keys(GAME.genders ?? {}).length > 0 ? SCREENS.gender : SCREENS.class;
 
 /** The screen the player sees now. */
 export const sessionView = ({ t, dice, preferences }: Pick<SessionContext, "t" | "dice" | "preferences">, s: Session): ScreenView =>
@@ -37,7 +39,7 @@ function submitName(session: Session, text: string): Turn {
   const name = text.trim();
   const error = validateName(name);
   if (error) return { ...stay(session), entries: [echo(name), engineLine(error)] };
-  return { ...stay({ ...session, draftName: name, draftRace: undefined, screen: HAS_RACES ? SCREENS.race : SCREENS.class }), entries: [echo(name)] };
+  return { ...stay({ ...session, draftName: name, draftRace: undefined, draftGender: undefined, screen: HAS_RACES ? SCREENS.race : AFTER_RACE }), entries: [echo(name)] };
 }
 
 function runEffect(ctx: SessionContext, session: Session, effect: Effect): Turn {
@@ -85,11 +87,13 @@ function runEffect(ctx: SessionContext, session: Session, effect: Effect): Turn 
       };
     }
     case "pickRace":
-      return stay({ ...session, draftRace: effect.raceKey, screen: SCREENS.class });
+      return stay({ ...session, draftRace: effect.raceKey, screen: AFTER_RACE });
+    case "pickGender":
+      return stay({ ...session, draftGender: effect.genderKey, screen: SCREENS.class });
     case "create": {
       const slot = freeSlot(session);
       if (!slot) return stay(session);
-      const turn = dispatch(ctx, playAs(session, slot, createGame()), { type: "newGame", name: session.draftName, classKey: effect.classKey, raceKey: session.draftRace });
+      const turn = dispatch(ctx, playAs(session, slot, createGame()), { type: "newGame", name: session.draftName, classKey: effect.classKey, raceKey: session.draftRace, genderKey: session.draftGender });
       if (!turn.session.game.character) return { ...turn, session };
       return { ...turn, session: { ...turn.session, screen: SCREENS.menu }, save: game.character ? [session.slot, slot] : [slot] };
     }

@@ -27,6 +27,7 @@ export const TABLES: Readonly<Record<TableName | OptionalTable, { noun: string; 
   weapons: { noun: "weapon", row: "object", hasId: true },
   classes: { noun: "class", row: "object", hasId: true },
   races: { noun: "race", row: "object", hasId: true, optional: true },
+  genders: { noun: "gender", row: "object", hasId: true, optional: true },
   starterWeapons: { noun: "starter weapon", row: "string" },
   legendaryWeapons: { noun: "legendary weapon", row: "string" },
   spells: { noun: "spell", row: "object", hasId: true },

@@ -65,6 +65,7 @@
     "titles": { "wight_slayer": "Wight slayer" },
     "classes": { "warrior": "Warrior", "hunter": "Hunter", "rogue": "Rogue", "mage": "Mage" },
     "races": { "human": "Human", "dwarf": "Dwarf", "elf": "Elf", "orc": "Orc" },
+    "genders": { "female": "Female", "male": "Male" },
     "areas": { "boot_sector": "Boot Sector", "deep_net": "Deep Net", "kernel_abyss": "Kernel Abyss" },
     "scenarios": {
       "cold_start": "Cold Start",
@@ -156,6 +157,7 @@
       "lines": {
         "nameStory": ["A new hero enters the terminal void...", "What is your name?"],
         "raceStory": ["The void remembers every bloodline...", "Choose where you come from"],
+        "genderStory": ["The void has no face of its own...", "Choose the one it will remember"],
         "classStory": ["Every hero walks a different path...", "Choose wisely. Your class shapes your journey"],
         "bossNear": "A cold voice whispers behind the next door. Something powerful waits there: get ready before you go in.",
         "reactionsDetail": "Shield goes up by itself when it stops a hit, for 2 MP"
