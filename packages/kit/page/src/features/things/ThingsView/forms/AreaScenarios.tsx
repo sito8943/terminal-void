@@ -7,11 +7,13 @@ import { NewThingCard } from "@/features/things/ThingsView/NewThingCard";
 import { ThingCard } from "@/features/things/ThingsView/ThingCard";
 import { cardOf, problemsOfThing, shapeOf } from "@/features/things/ThingsView/utils";
 import { AddScenarioDialog } from "./AddScenarioDialog";
+import { ScenarioDialog } from "./ScenarioDialog";
 
-/** The scenarios of an area, as cards that open their pages, and one more to add a scenario: a new one, or one of another area. */
+/** The scenarios of an area, as cards that open a dialog to rename one and give it rooms, and one more to add a scenario: a new one, or one of another area. */
 export function AreaScenarios({ id, project, actions }: FormProps) {
   const words = WORDS.things.area;
   const [isAdding, setIsAdding] = useState(false);
+  const [editing, setEditing] = useState<string>();
   const scenarios = scenariosIn(project.editing.data, id);
   const shape = shapeOf("scenarios");
   return (
@@ -29,10 +31,12 @@ export function AreaScenarios({ id, project, actions }: FormProps) {
             picture={undefined}
             problems={problemsOfThing(project, "scenarios", scenario).length}
             isOpen={false}
+            onOpen={() => setEditing(scenario)}
           />
         ))}
         <NewThingCard label={words.addScenario} shape={shape} onClick={() => setIsAdding(true)} />
       </div>
+      {editing !== undefined && <ScenarioDialog scenario={editing} area={id} project={project} actions={actions} onClose={() => setEditing(undefined)} />}
       {isAdding && <AddScenarioDialog area={id} project={project} actions={actions} onClose={() => setIsAdding(false)} />}
     </FieldGroup>
   );
