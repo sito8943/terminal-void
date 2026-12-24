@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FULL_BUDGET, NO_EFFECTS } from "../battle";
-import { type EnemyKey, SPELLS, SPELL_KEYS, type SpellKey, d, heroOf, inBattle, isCaster, keysOf, never, seq, spellDice, spellsOf, step } from "../test/helpers";
+import { type EnemyKey, SPELLS, SPELL_KEYS, type SpellKey, d, heroOf, inBattle, isCaster, keysOf, never, spellDice, spellsOf, step } from "../test/helpers";
 import type { BattleEffects, BattlePhase, Character, GameState, Spell } from "../types";
 
 const END = { type: "endTurn" } as const;

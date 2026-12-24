@@ -33,7 +33,11 @@ const texts = [
   text("content.items.tonic.description", "Restores 2d4+2 HP, not 12d4+2.", "Cura 2d4+2."),
 ];
 const project: Project = { name: "x", tables: [], settings: [], rules: [], problems: [], editing: { langs: ["en", "es"], mainLang: "en", lang: "en", texts, menus: null, data, places: null, pictures: {} } };
-const after = (edits: readonly Edit[]) => edits.reduce(changedData, data) as any;
+/** Edited data read by any path: the tests know what they look for. */
+interface Deep {
+  [key: string]: Deep;
+}
+const after = (edits: readonly Edit[]) => edits.reduce(changedData, data) as Deep;
 /** Each edit has to say what was there, or it could not be saved or undone. */
 const undone = (edits: readonly Edit[]) => edits.map((edit) => ({ ...edit, value: edit.was, was: edit.value })).reverse().reduce(withEdit, edits.reduce(withEdit, project));
 const langs = ["en", "es"];
@@ -64,7 +68,7 @@ it("puts an enemy in an area and takes it out, and the others stay", () => {
 
 it("takes an enemy out from everywhere, and puts it back", () => {
   const next = after(removeThing(data, texts, langs, "enemies", "bat"));
-  expect(next.enemies).toEqual({ rat: { hp: 4 }, king: (data.enemies as any).king });
+  expect(next.enemies).toEqual({ rat: { hp: 4 }, king: (data.enemies as Deep).king });
   expect(next.enemySkills.horde.effects).toEqual([{ do: "summon", enemies: ["rat"] }]);
   expect([next.areas.sewer.groups, next.areas.tower.groups]).toEqual([[{ enemies: ["rat"], weight: 2 }, { enemies: ["rat"] }], []]);
   const king = removeThing(data, texts, langs, "enemies", "king");
@@ -89,8 +93,8 @@ it("a skill of enemies: who it calls, a new one like it, and without it nobody h
 
 it("areas and scenarios: a new one, and the one in use stays", () => {
   const world = { ...data, scenarios: { pipes: { area: "sewer" }, fog: { area: "tower" } }, rooms: { gate: { scenario: "pipes" } } };
-  const next = (edits: readonly Edit[]) => edits.reduce(changedData, world as GameTables) as any;
-  expect(next(addThing(world, texts, { table: "areas", id: "cave", names: { en: "Cave" }, like: "sewer" })).areas.cave).toEqual((data.areas as any).sewer);
+  const next = (edits: readonly Edit[]) => edits.reduce(changedData, world as GameTables) as Deep;
+  expect(next(addThing(world, texts, { table: "areas", id: "cave", names: { en: "Cave" }, like: "sewer" })).areas.cave).toEqual((data.areas as Deep).sewer);
   expect(next(addThing(world, texts, { table: "areas", id: "cave", names: {}, like: undefined })).areas.cave).toEqual({ levels: [1, 3], groups: [] });
   expect(next(addThing(world, texts, { table: "scenarios", id: "mud", names: {}, like: undefined, area: "tower" })).scenarios.mud).toEqual({ area: "tower" });
   expect(blockersOf(world, "areas", "sewer")).toEqual([{ why: "scenarios", ids: ["pipes"] }]);
