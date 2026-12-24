@@ -1,6 +1,6 @@
 import type { AppLook } from "@terminal-void/look";
 import { describe, expect, it } from "vitest";
-import look from "../../../games/terminal-void/look.json";
+import look from "@terminal-void/game/look.json";
 import { cachePrefix, fillHtml, manifestOf } from "./utils";
 
 const APP = look as AppLook;

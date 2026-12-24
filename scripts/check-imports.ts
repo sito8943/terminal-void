@@ -1,5 +1,7 @@
 // No `../` imports where the code has an alias: `@/` is the folder's `src`.
 // `pnpm check-imports` lists them and fails; `pnpm check-imports --fix` rewrites them.
+// Anywhere in `apps` and `packages`, an import never climbs two levels (`../../`): that reaches into another folder or package.
+// Import it by its package name.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, posix, relative, resolve } from "node:path";
 
@@ -8,13 +10,17 @@ const ROOT = resolve(import.meta.dirname, "..");
 /** Folders whose files import with `@/`, each one the folder `@` stands for. */
 const ALIASED = ["apps/web/src", "packages/kit/page/src"];
 
+/** Where `../../` is checked: all the code, not only the aliased folders. */
+const EVERYWHERE = ["apps", "packages"];
+const SKIPPED = (name: string) => name === "node_modules" || name === "dist" || name.startsWith("dist-") || name === "template";
+
 const SOURCE = /\.(ts|tsx|mts|js|mjs)$/;
 const SPECIFIER = /(\bfrom\s+|\bimport\s*\(\s*|\bimport\s+|\bvi\.mock\(\s*)(["'])(\.\.\/[^"']*)\2/g;
 
 const filesIn = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
-    if (entry.isDirectory()) return entry.name === "node_modules" ? [] : filesIn(path);
+    if (entry.isDirectory()) return SKIPPED(entry.name) ? [] : filesIn(path);
     return SOURCE.test(entry.name) ? [path] : [];
   });
 
@@ -50,5 +56,19 @@ for (const folder of ALIASED) {
 
 if (found.length > 0) {
   console.error(`Imports with "../" (use "@/", or run with --fix):\n${found.join("\n")}`);
+  process.exitCode = 1;
+}
+
+const DEEP = /(\bfrom\s+|\bimport\s*\(\s*|\bimport\s+|\bvi\.mock\(\s*)(["'])(\.\.\/\.\.\/[^"']*)\2/g;
+const deep: string[] = [];
+for (const folder of EVERYWHERE) {
+  for (const file of filesIn(join(ROOT, folder))) {
+    const count = [...readFileSync(file, "utf8").matchAll(DEEP)].length;
+    if (count > 0) deep.push(`${relative(ROOT, file)}: ${count}`);
+  }
+}
+
+if (deep.length > 0) {
+  console.error(`Imports with "../../" (import the package by its name):\n${deep.join("\n")}`);
   process.exitCode = 1;
 }
