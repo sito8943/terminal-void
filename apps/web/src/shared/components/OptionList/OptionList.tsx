@@ -1,16 +1,22 @@
-import { useEffect, useRef, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { showOf } from "@/shared/lib/icons";
 import { OptionIcon } from "@/shared/components/OptionIcon";
+import { useLocale } from "@/shared/providers";
 import type { ListedOption, OptionListProps } from "./types";
 import { fullRows, labelParts } from "./utils";
 
 /**
  * A numbered list for mouse and keyboard; on touch screens, two columns of buttons (options with a detail or a long label, or
  * alone in their row, take both). Options that are only an icon come last (`iconsLast`) and share one row, that stays in
- * view at the bottom of a panel that scrolls (so the list has no box of its own: the panel holds the row).
+ * view at the bottom of a panel that scrolls (so the list has no box of its own: the panel holds the row). An option's tip
+ * waits behind an info button at its right, so long explanations don't take the screen.
  */
 export function OptionList<T extends ListedOption>({ options, selected, onChoose, onHover, follow = true }: OptionListProps<T>) {
+  const { t } = useLocale();
   const listRef = useRef<HTMLDivElement>(null);
+  const [tipOpen, setTipOpen] = useState<number>();
+  // Another screen, another list: no tip stays open.
+  useEffect(() => setTipOpen(undefined), [options]);
   const numbered = options.map((option, i) => ({ option, i, show: showOf(option) }));
   const small = numbered.filter(({ show }) => show === "icon");
   const written = numbered.filter(({ show }) => show !== "icon");
@@ -40,10 +46,10 @@ export function OptionList<T extends ListedOption>({ options, selected, onChoose
     <div ref={listRef} className="contents">
       <ol className="mt-2 flow-root list-none p-0 pointer-coarse:grid pointer-coarse:grid-flow-dense pointer-coarse:grid-cols-2 pointer-coarse:gap-2">
         {written.map(({ option, i, show }, n) => (
-          <li key={i} className={full[n] ? "pointer-coarse:col-span-2" : undefined}>
+          <li key={i} className={`relative flex flex-col ${full[n] ? "pointer-coarse:col-span-2" : ""}`}>
             <button
               {...events(option, i)}
-              className={`${small.length > 0 ? "scroll-mb-32" : ""} block w-full cursor-pointer overflow-x-auto whitespace-pre py-1 text-left font-mono focus-visible:outline-none pointer-coarse:h-full pointer-coarse:min-h-11 pointer-coarse:whitespace-normal pointer-coarse:border pointer-coarse:border-dim pointer-coarse:px-3 pointer-coarse:py-2 pointer-coarse:active:border-accent pointer-coarse:active:bg-accent/20 ${color(i)}`}
+              className={`${small.length > 0 ? "scroll-mb-32" : ""} ${option.tip ? "pr-10 pointer-coarse:pr-12" : ""} block w-full cursor-pointer overflow-x-auto whitespace-pre py-1 text-left font-mono focus-visible:outline-none pointer-coarse:flex-1 pointer-coarse:min-h-11 pointer-coarse:whitespace-normal pointer-coarse:border pointer-coarse:border-dim pointer-coarse:px-3 pointer-coarse:py-2 pointer-coarse:active:border-accent pointer-coarse:active:bg-accent/20 ${color(i)}`}
             >
               {/* Nothing is highlighted on touch screens, so each button has its own; with a mouse the panel shows it. */}
               {option.portrait && <img src={option.portrait} alt="" className="float-left mr-3 hidden size-16 object-contain pointer-coarse:block" />}
@@ -65,6 +71,26 @@ export function OptionList<T extends ListedOption>({ options, selected, onChoose
               </span>
               {option.detail && <span className="block whitespace-pre-wrap pl-[6ch] text-dim pointer-coarse:pl-0">{option.detail}</span>}
             </button>
+            {option.tip && (
+              <>
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  aria-label={t.ui.lines.moreAbout(option.label)}
+                  aria-expanded={tipOpen === i}
+                  aria-controls={`tip-${i}`}
+                  onClick={() => setTipOpen(tipOpen === i ? undefined : i)}
+                  className={`absolute top-0 right-0 flex size-8 cursor-pointer items-center justify-center focus-visible:outline-none pointer-coarse:size-11 ${tipOpen === i ? "text-accent" : "text-dim"} hover:text-accent`}
+                >
+                  <OptionIcon icon="help" className="size-4 pointer-coarse:size-5" />
+                </button>
+                {tipOpen === i && (
+                  <span id={`tip-${i}`} role="note" className="block whitespace-pre-wrap py-1 pl-[6ch] font-mono text-dim pointer-coarse:-mt-px pointer-coarse:border pointer-coarse:border-t-0 pointer-coarse:border-dim pointer-coarse:px-3 pointer-coarse:pb-2">
+                    {option.tip}
+                  </span>
+                )}
+              </>
+            )}
           </li>
         ))}
       </ol>

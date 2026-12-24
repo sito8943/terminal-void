@@ -46,6 +46,8 @@ export interface Option {
   label: string;
   /** Dim explanation under the label. */
   detail?: string;
+  /** More about it, behind an info button next to the option. */
+  tip?: string;
   /** The game may draw it next to the text, or instead of it. */
   icon?: OptionIcon;
   /** Address of a picture of it, seen before picking it. */
