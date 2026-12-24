@@ -20,6 +20,7 @@ const GAME: GameData = {
     grit: { id: "grit", class: "knight", level: 1, target: "self", cost: "bonus", effects: [{ do: "heal", dice: dice(1, 6) }] },
     taunt: { id: "taunt", class: "knight", level: 1, target: "enemy", cost: "bonus", effects: [{ do: "markEnemy" }] },
     flurry: { id: "flurry", class: "knight", level: 2, target: "self", cost: "passive", effects: [{ do: "attacks", count: 2 }] },
+    swarm: { id: "swarm", cost: "action", uses: 1, below: 0.5, effects: [{ do: "summon", enemies: ["rat"] }] },
     brace: { id: "brace", class: "knight", level: 3, target: "self", cost: "reaction", effects: [{ do: "softenHit", takes: 0.5 }] },
   },
   items: {
@@ -28,7 +29,6 @@ const GAME: GameData = {
     wand: { id: "wand", type: "weapon", class: "witch", damage: dice(1, 4) },
     crown: { id: "crown", type: "weapon", damage: dice(2, 6) },
   },
-  enemySkills: { swarm: { id: "swarm", cost: "action", uses: 1, below: 0.5, effects: [{ do: "summon", enemies: ["rat"] }] } },
   enemies: {
     rat: { hp: 4, ac: 10, initiative: 0, attack: { bonus: 2, damage: dice(1, 4), count: 1 }, saves: { dex: 0, con: 0, wis: 0 }, xpReward: 10, goldReward: 1 },
     queen: { hp: 30, ac: 12, initiative: 0, attack: { bonus: 3, damage: dice(1, 6), count: 1 }, saves: { dex: 0, con: 0, wis: 0 }, boss: true, skills: ["swarm"], xpReward: 90, goldReward: 9, drops: [{ item: "crown", chance: 1 }] },
@@ -87,7 +87,7 @@ const content = {
   areas: words(["cellar"]),
   scenarios: words(["damp"]),
   spells: Object.fromEntries(["spark", "lullaby", "ward"].map((id) => [id, { name: id, description: () => id }])),
-  skills: named(["grit", "taunt", "flurry", "brace"]),
+  skills: { ...named(["grit", "taunt", "flurry", "brace"]), swarm: { name: "Swarm", description: "Calls rats.", used: () => "" } },
   items: { ...named(["tonic"]), club: { name: "Club" }, wand: { name: "Wand" }, crown: { name: "Crown" } },
   rooms: named(["gate", "hall", "throne"]),
   features: {
@@ -96,7 +96,6 @@ const content = {
       loot: { gold: () => "", item: () => "" }, xp: { gained: () => "" },
     },
   },
-  enemySkills: { swarm: { name: "Swarm", used: () => "" } },
 };
 
 const picture = { src: "p.svg" };

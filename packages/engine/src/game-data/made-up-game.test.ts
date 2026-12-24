@@ -6,7 +6,7 @@ import { FULL_BUDGET, NO_EFFECTS } from "../battle";
 import { dice, flat } from "../dice";
 import * as publicApi from "../index";
 import { d, keysOf, never, seq, TERMINAL_VOID } from "../test/helpers";
-import type { BattlePhase, Character, GameState } from "../types";
+import type { BattlePhase, Character, EnemyStats, GameState } from "../types";
 import type { GameData } from "./types";
 
 const battle = ({ phase }: GameState): BattlePhase => {
@@ -32,6 +32,7 @@ const TINY: GameData = {
     flurry: { id: "flurry", class: "knight", level: 1, target: "self", cost: "passive", effects: [{ do: "attacks", count: 3 }] },
     gouge: { id: "gouge", class: "knight", level: 1, target: "self", cost: "passive", effects: [{ do: "extraDamage", dice: flat(7), when: "wounded", oncePerTurn: true }] },
     brace: { id: "brace", class: "knight", level: 1, target: "self", cost: "reaction", effects: [{ do: "softenHit", takes: 0.25 }] },
+    swarm: { id: "swarm", cost: "action", uses: 1, below: 0.5, effects: [{ do: "summon", enemies: ["rat", "rat"] }] },
   },
   items: {
     club: { id: "club", type: "weapon", damage: dice(0, 0, 20) },
@@ -39,7 +40,6 @@ const TINY: GameData = {
     ether: { id: "ether", type: "potion", effect: { mp: flat(3) } },
     elixir: { id: "elixir", type: "potion", effect: { hp: flat(5), mp: flat(3) } },
   },
-  enemySkills: { swarm: { id: "swarm", cost: "action", uses: 1, below: 0.5, effects: [{ do: "summon", enemies: ["rat", "rat"] }] } },
   enemies: {
     rat: { hp: 4, ac: 5, initiative: -5, attack: { bonus: 0, damage: dice(0, 0, 1), count: 1 }, saves: { dex: 0, con: 0, wis: 0 }, xpReward: 10, goldReward: 1 },
     tank: { hp: 200, ac: 5, initiative: -5, attack: { bonus: 20, damage: flat(8), count: 1 }, saves: { dex: 0, con: 0, wis: 0 }, xpReward: 10, goldReward: 1 },
@@ -192,7 +192,7 @@ describe("a made-up game's own building blocks", () => {
   });
 
   it("a bonus action goes with the attack, as often as it says", () => {
-    const own = createEngine({ ...TINY, enemySkills: { swarm: { id: "swarm", cost: "bonus", uses: 2, effects: [{ do: "summon", enemies: ["rat"] }] } } });
+    const own = createEngine({ ...TINY, skills: { ...TINY.skills, swarm: { id: "swarm", cost: "bonus", uses: 2, effects: [{ do: "summon", enemies: ["rat"] }] } } });
     const start = own.step(facing(hero("knight", { hp: 100 }), "queen"), { type: "endTurn" }, seq(d(2)));
     expect(keysOf(start)).toEqual(["boss.raises", "battle.miss", "battle.turn"]);
     const again = own.step(start.state, { type: "endTurn" }, seq(d(2)));
@@ -208,6 +208,37 @@ describe("a made-up game's own building blocks", () => {
     expect(keysOf(r)).toEqual(["boss.raises", "battle.turn"]);
     expect(battle(r.state).enemies.map((e) => e.id)).toEqual(["queen", "rat", "rat"]);
     expect(keysOf(engine.step(r.state, { type: "endTurn" }, seq(d(2))))).not.toContain("boss.raises");
+  });
+
+  const tank = TINY.enemies.tank as EnemyStats;
+  // The knight's reaction would soften the hits.
+  const calm = { ...NO_EFFECTS, reactions: false };
+
+  it("an enemy uses a class's skill like a hero: one more action, once a battle", () => {
+    const rally = { id: "rally", class: "knight", level: 1, cost: "free", uses: 1, effects: [{ do: "extraActions", count: 1 }] } as const;
+    const own = createEngine({ ...TINY, skills: { ...TINY.skills, rally }, enemies: { ...TINY.enemies, brute: { ...tank, skills: ["rally"] } } });
+    const first = own.step(facing(hero("knight", { hp: 100 }), "tank", { enemies: [own.createEnemy("brute")], effects: calm }), { type: "endTurn" }, seq(d(10)));
+    expect(keysOf(first)).toEqual(["battle.skill.surge", "battle.hit", "battle.hit", "battle.turn"]);
+    expect(first.state.character?.hp).toBe(100 - 16);
+    expect(keysOf(own.step(first.state, { type: "endTurn" }, seq(d(10))))).toEqual(["battle.hit", "battle.turn"]);
+  });
+
+  it("an enemy heals when hurt, and its passives work on its attacks", () => {
+    const skills = {
+      ...TINY.skills,
+      mend: { id: "mend", cost: "bonus", effects: [{ do: "heal", dice: flat(5), perLevel: 1 }] },
+      claws: { id: "claws", cost: "passive", effects: [{ do: "attacks", count: 2 }] },
+      maul: { id: "maul", cost: "passive", effects: [{ do: "extraDamage", dice: flat(3), when: "wounded", oncePerTurn: true }] },
+    } as const;
+    const brute = { ...tank, level: 2, attack: { ...tank.attack, damage: flat(1) }, skills: ["mend", "claws", "maul"] };
+    const own = createEngine({ ...TINY, skills, enemies: { ...TINY.enemies, brute } });
+    const knight = hero("knight");
+    const hurt = facing(knight, "tank", { enemies: [{ ...own.createEnemy("brute"), hp: 100 }], effects: calm });
+    const r = own.step(hurt, { type: "endTurn" }, seq(d(10)));
+    expect(keysOf(r)).toEqual(["battle.skill.heal", "battle.hit", "battle.hit", "battle.skill.extra", "battle.turn"]);
+    expect(battle(r.state).enemies[0]?.hp).toBe(107);
+    // 1 and 1, then 3 once: the hero was wounded by the first hit.
+    expect(r.state.character?.hp).toBe(knight.hp - 5);
   });
 });
 

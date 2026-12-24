@@ -122,7 +122,8 @@ function conceal(game: GameData, turn: Turn, effect: EffectOf<"conceal">, rng: R
 export function heroSkill(game: GameData, before: Turn, key: string, index: number, rng: Rng): Turn {
   const used = { ...before.effects.used, [key]: (before.effects.used[key] ?? 0) + 1 };
   const { cost, effects } = lookup(game, "skills", key);
-  const paid = spend(withEffects(before, { used }), cost === "bonus" ? { bonus: false } : {});
+  const costs = { bonus: { bonus: false }, action: { actions: before.budget.actions - 1 } };
+  const paid = spend(withEffects(before, { used }), cost === "bonus" || cost === "action" ? costs[cost] : {});
   // A block that would do nothing now (healing at full HP) stays out; skillError refuses the skill if they all would.
   const useful = effects.filter((effect) => !wasted(game, before.character, before, effect));
   return useful.reduce((turn, effect) => useEffect(game, turn, key, effect, index, rng), paid);

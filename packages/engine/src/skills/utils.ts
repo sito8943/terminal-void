@@ -1,7 +1,7 @@
-import { entryOf, lookup, type GameData } from "../game-data";
+import { lookup, type GameData } from "../game-data";
 import { line, msg, ref } from "../messages";
 import { maxHp, weaponCrit } from "../stats";
-import type { BattlePhase, Character, Dice, EnemySkill, Message, SkillEffect } from "../types";
+import type { BattlePhase, Character, Dice, Message, SkillEffect } from "../types";
 import { PASSIVE } from "./constants";
 import type { EffectOf, KnownEffect, SkillEffectKind } from "./types";
 
@@ -9,16 +9,9 @@ import type { EffectOf, KnownEffect, SkillEffectKind } from "./types";
 export const classSkills = (game: GameData, c: Character): string[] =>
   Object.keys(game.skills).filter((k) => lookup(game, "skills", k).class === c.stats.id);
 
-/** A skill of an enemy. The checker finds the ones that aren't there. */
-export function enemySkill(game: GameData, key: string): EnemySkill {
-  const skill = entryOf(game.enemySkills ?? {}, key);
-  if (!skill) throw new Error(`Unknown id "${key}" in "enemySkills"`);
-  return skill;
-}
-
 /** Skills the hero knows at their level. */
 export const skillsOf = (game: GameData, c: Character): string[] =>
-  classSkills(game, c).filter((k) => lookup(game, "skills", k).level <= c.level);
+  classSkills(game, c).filter((k) => (lookup(game, "skills", k).level ?? 1) <= c.level);
 
 /** The blocks of this kind in the skills the hero knows, in the order of the game's table. */
 export function knownEffects<K extends SkillEffectKind>(game: GameData, c: Character, kind: K): KnownEffect<K>[] {
@@ -82,6 +75,7 @@ export function skillError(game: GameData, c: Character, battle: BattlePhase, ke
   if (cost === "passive" || cost === "reaction") return msg("error.skillPassive", { skill: ref("skill", key) }, "warn");
   if (skillUsesLeft(game, battle, key) === 0) return msg("error.skillSpent", { skill: ref("skill", key) }, "error");
   if (cost === "bonus" && !battle.budget.bonus) return line("error.noBonus", "warn");
+  if (cost === "action" && battle.budget.actions <= 0) return line("error.noAction", "warn");
   if (aim === "enemy" && !((battle.enemies[target]?.hp ?? 0) > 0)) return line("error.noTarget", "error");
   // Refused only if nothing it does would work.
   const errors = effects.filter((e) => !PASSIVE.has(e.do)).map((e) => wasted(game, c, battle, e));

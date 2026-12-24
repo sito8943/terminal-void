@@ -15,7 +15,7 @@ export function unused(game: Obj): Problem[] {
   const rooms = rowsOf(game.rooms).map(([, r]) => r);
   const enemies = [
     ...rowsOf(game.areas).flatMap(([, a]) => list(a.groups).flatMap((g) => list(obj(g).enemies))),
-    ...rowsOf(game.enemySkills).flatMap(([, s]) => blocksOf(s).flatMap((b) => list(b.enemies))),
+    ...rowsOf(game.skills).flatMap(([, s]) => blocksOf(s).flatMap((b) => list(b.enemies))),
     ...rooms.map((r) => r.boss),
   ];
   const items = [
@@ -27,9 +27,12 @@ export function unused(game: Obj): Problem[] {
   ];
   const scenarios = rooms.map((r) => r.scenario);
   const areas = rowsOf(game.scenarios).filter(([id]) => scenarios.includes(id)).map(([, s]) => s.area);
+  const known = new Set(rowsOf(game.enemies).flatMap(([, e]) => list(e.skills)));
   return [
     ...left(game, "enemies", enemies, "Nobody can meet it. Add it to a group of an area, to a boss room or to a skill that calls others."),
-    ...left(game, "enemySkills", rowsOf(game.enemies).flatMap(([, e]) => list(e.skills)), "No enemy has it. Add it to the \"skills\" of one."),
+    ...rowsOf(game.skills)
+      .filter(([id, s]) => s.class === undefined && !known.has(id))
+      .map(([id]) => warning(`skills.${id}`, "Nobody knows it: no class learns it and no enemy has it. Give it a \"class\" or add it to the \"skills\" of an enemy.")),
     ...left(game, "items", items, "Nobody can get it. Sell it in \"shopItems\", add it to the \"drops\" of an enemy or put it in a room feature's loot."),
     ...left(game, "features", rooms.map((r) => r.feature), "No room has it. Add feature: \"<its id>\" to a room."),
     ...left(game, "scenarios", scenarios, "It has no rooms. Put a room in it, or remove it."),

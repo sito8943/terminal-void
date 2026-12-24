@@ -44,7 +44,8 @@
       "hide": { "name": "Esconderse", "description": "acción adicional, con tirada: te atacan con desventaja y tu próximo ataque tiene ventaja" },
       "steady_aim": { "name": "Puntería firme", "description": "acción adicional: ventaja en tu próximo ataque de este turno" },
       "uncanny_dodge": { "name": "Esquiva asombrosa", "description": "reacción: mitad de daño del primer golpe, por sí sola" },
-      "reliable_talent": { "name": "Talento fiable", "description": "por sí solo: nunca sacas menos de 10 al escabullirte o esconderte" }
+      "reliable_talent": { "name": "Talento fiable", "description": "por sí solo: nunca sacas menos de 10 al escabullirte o esconderte" },
+      "raise_the_dead": { "name": "Levantar a los muertos", "description": "acción, una vez, con la mitad de PV o menos: cuatro esqueletos se unen a la batalla", "used": "{enemy} levanta a los muertos: ¡{enemies}!" }
     },
     "items": {
       "potion": { "name": "Poción", "description": "Restaura 2d4+2 PV." },
@@ -128,8 +129,7 @@
         "classes": { "warrior": "Guerrera", "hunter": "Cazadora", "rogue": "Pícara", "mage": "Maga" },
         "races": { "human": "Humana", "dwarf": "Enana", "elf": "Elfa", "orc": "Orca" }
       }
-    },
-    "enemySkills": { "raise_the_dead": { "name": "Levantar a los muertos", "used": "{enemy} levanta a los muertos: ¡{enemies}!" } }
+    }
   },
   "story": {
     "game.waiting": "El vacío de la terminal te estaba esperando.",

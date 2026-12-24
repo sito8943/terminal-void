@@ -33,7 +33,7 @@ describe("the app's texts and the game's", () => {
   it("the line of an enemy that calls others is the game's", () => {
     const raises: Message = {
       key: "boss.raises",
-      params: { enemy: { ref: "enemy", id: "wight" }, skill: { ref: "enemySkill", id: "raise_the_dead" }, enemies: [{ ref: "enemy", id: "skeleton" }] },
+      params: { enemy: { ref: "enemy", id: "wight" }, skill: { ref: "skill", id: "raise_the_dead" }, enemies: [{ ref: "enemy", id: "skeleton" }] },
       tone: "error",
     };
     expect(formatMessage(LOCALES.en, raises, DEFAULT_SETTINGS.dice)).toBe("Wight raises the dead: Skeleton!");

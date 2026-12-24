@@ -1,3 +1,0 @@
-{
-  "raise_the_dead": { "cost": "action", "uses": 1, "below": 0.5, "effects": [{ "do": "summon", "enemies": ["skeleton", "skeleton", "skeleton", "skeleton"] }] }
-}

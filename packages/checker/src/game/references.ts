@@ -14,7 +14,7 @@ const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) =>
     to: "classes",
     find: (g) => [
       ...rowsOf(g.spells).map(([k, s]) => ({ where: `spells.${k}.class`, id: s.class })),
-      ...rowsOf(g.skills).map(([k, s]) => ({ where: `skills.${k}.class`, id: s.class })),
+      ...rowsOf(g.skills).filter(([, s]) => s.class !== undefined).map(([k, s]) => ({ where: `skills.${k}.class`, id: s.class })),
       ...idsOf(g.starterWeapons).map((id) => ({ where: `starterWeapons.${id}`, id })),
       ...rowsOf(g.items).flatMap(([k, i]) => (i.class === undefined ? [] : [{ where: `items.${k}.class`, id: i.class }])),
       ...rowsOf(g.checks).map(([k, c]) => ({ where: `checks.${k}.expert`, id: c.expert })),
@@ -38,13 +38,13 @@ const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) =>
     to: "enemies",
     find: (g) => [
       ...rowsOf(g.areas).flatMap(([k, a]) => list(a.groups).flatMap((group, i) => textsOf(obj(group).enemies, `areas.${k}.groups[${i}].enemies`))),
-      ...rowsOf(g.enemySkills).flatMap(([k, s]) => blocksOf(s).flatMap((b, i) => textsOf(b.enemies, `enemySkills.${k}.effects[${i}].enemies`))),
+      ...rowsOf(g.skills).flatMap(([k, s]) => blocksOf(s).flatMap((b, i) => (b.do === "summon" ? textsOf(b.enemies, `skills.${k}.effects[${i}].enemies`) : []))),
       ...rowsOf(g.rooms).flatMap(([k, r]) => (r.boss === undefined ? [] : [{ where: `rooms.${k}.boss`, id: r.boss }])),
       ...Object.entries(obj(g.titles)).map(([k, id]) => ({ where: `titles.${k}`, id })),
       ...Object.entries(obj(g.renamedEnemies)).map(([k, id]) => ({ where: `renamedEnemies.${k}`, id })),
     ],
   },
-  { to: "enemySkills", find: (g) => rowsOf(g.enemies).flatMap(([k, e]) => textsOf(e.skills, `enemies.${k}.skills`)) },
+  { to: "skills", find: (g) => rowsOf(g.enemies).flatMap(([k, e]) => textsOf(e.skills, `enemies.${k}.skills`)) },
   { to: "areas", find: (g) => rowsOf(g.scenarios).map(([k, s]) => ({ where: `scenarios.${k}.area`, id: s.area })) },
   { to: "scenarios", find: (g) => rowsOf(g.rooms).map(([k, r]) => ({ where: `rooms.${k}.scenario`, id: r.scenario })) },
   {
