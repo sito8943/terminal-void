@@ -43,7 +43,7 @@ and `gameFrom` by package name, not an alias.
 
 ## TypeScript tools (2026-12-24)
 
-Done: every Node tool is TypeScript (`plans/typescript-tooling.md`). Left `.mjs`: only the start files.
+Done: every Node tool is TypeScript (`plans/done/typescript-tooling.md`). Left `.mjs`: only the start files.
 
 ## Not verified
 
