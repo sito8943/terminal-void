@@ -35,6 +35,7 @@ TS port + continuation of the Python midterm RPG
   `apps/web/game-choice` reads them and gives the app `#game` and `#game/look`.
 - `packages/look` (`@terminal-void/look`): types of a game's look.
 - `apps/web`: Vite/React UI. `src/{app,features,shared}`: `app/` (App, layout, `GameProvider`+`useGame`), one folder per part of the game in `features/` (hero, battle, explore, shop, settings, history, update, session; each with its view builders in `views/` and an `index.ts`), `shared/` (components, hooks, providers, `lib` with `SaveManager`, the game in `shared/lib/game`), strings in `lang/` (en, es), neutral tokens in `styles/global.css`.
+- `apps/studio` (`@terminal-void/studio`): the desktop studio, Tauri 2 + Vite: the kit's page (`mountStudio`) on a folder opened from a dialog, files through `tauri-plugin-sito-workspace`. `pnpm studio:dev` (needs Rust).
 - `apps/server`: online server (reuses engine, authoritative). Build last.
 - `ARCHITECTURE_RULES.md` (root) is the full rulebook.
 

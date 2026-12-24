@@ -1,0 +1,23 @@
+.start {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: var(--sito-ui-space-4);
+  max-width: 36rem;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: var(--sito-ui-space-5) 1rem;
+}
+.start__title {
+  margin: 0;
+  font-size: 1.75rem;
+}
+.start__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sito-ui-space-3);
+}
+.start__problem {
+  margin: 0;
+  color: var(--sito-ui-color-error-default);
+}
