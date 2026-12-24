@@ -209,7 +209,12 @@ export const WORDS = {
       weightHint: "2 is twice as often as 1. Empty: 1.",
       removeGroup: "Delete the group",
       scenarios: "Its scenarios",
-      noScenarios: "None yet, so players can't get here. Add one in Scenarios, and then its rooms in the map.",
+      noScenarios: "None yet, so players can't get here. Bring or create one here, and then give it rooms in the map.",
+      bringScenario: "Bring a scenario here…",
+      bringHint: "It leaves its area, with its rooms.",
+      scenarioFrom: (scenario: string, area: string) => `${scenario} (from ${area})`,
+      newScenario: "New scenario",
+      createScenario: "Create",
     },
     scenario: {
       area: "Area",
