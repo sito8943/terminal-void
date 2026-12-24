@@ -16,6 +16,12 @@ apps/web          React + Vite, terminal-style UI (also wrapped for Android)
 apps/server       online mode (placeholder, later)
 ```
 
+## Requirements
+
+- Node ^22.13 (`.nvmrc`)
+- pnpm 10.12, through corepack (`corepack enable`; the version is the `packageManager` field)
+- No environment variables
+
 ## Commands
 
 ```bash

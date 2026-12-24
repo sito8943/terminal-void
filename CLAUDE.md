@@ -15,6 +15,7 @@ TS port + continuation of the Python midterm RPG
 - All tests: `pnpm test 2>&1 | tail -40`
 - Engine only: `pnpm --filter @terminal-void/engine exec vitest run --reporter=dot`
 - Single file/test: `pnpm --filter @terminal-void/engine exec vitest run path/to.test.ts -t "name"` (same for `@terminal-void/web`)
+- Before writing a helper, search `apps/web/src/shared`, the feature's own folder, the engine's `index.ts` and the `@sito/*` / `sito-sound-provider` libs, and extend what exists.
 - Prettier config in `.prettierrc` (semi, double quotes, trailing commas "all"); not a devDependency, do not install.
 
 ## Structure
