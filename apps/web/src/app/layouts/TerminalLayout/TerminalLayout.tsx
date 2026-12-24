@@ -1,6 +1,6 @@
 import { useMemo, useRef } from "react";
 import { CommandPrompt } from "@/app/components/CommandPrompt";
-import { useAutoScroll, lastTypedId, useLineEffects, useScreenSeq, useSettled, useTypingSound, useVolumeSample } from "@/app/hooks";
+import { useAutoScroll, lastTypedId, useDamageTyped, useLineEffects, useScreenSeq, useSettled, useTypingSound, useVolumeSample } from "@/app/hooks";
 import { useGame } from "@/app/providers";
 import { EnemyScene } from "@/features/battle";
 import { AreaBackground, MapPanel } from "@/features/explore";
@@ -47,8 +47,10 @@ export function TerminalLayout() {
   const typedId = lastTypedId(rendered, typewriter, history.at(-1)?.id ?? -1);
   useLineEffects(history, typedId, screenRef, columnRef);
 
-  // Enemies appear with the line that brings them in; after that they change once the whole turn is typed.
+  // Enemies appear with the line that brings them in; after that they change once the whole turn is typed, except
+  // their HP, which goes down with each hit as it is typed.
   const foes = useSettled(view.foes, (shown) => typewriter.done || (!shown && haveArrived(history, typedId)));
+  const damage = useDamageTyped(foes, history, typedId);
 
   const cursor = useOptionCursor(view.options.length, view.cursorKey ?? `${view.title}|${view.options.map((o) => o.label).join("|")}`, view.startAt);
   // Options with a preview stay in view while it types, so the highlight can move on at once.
@@ -137,7 +139,7 @@ export function TerminalLayout() {
       <div ref={screenRef} className="relative isolate h-full">
         <AreaBackground area={areaOf(game.room)} />
         <main ref={columnRef} className="mx-auto flex h-dvh max-w-[80ch] flex-col bg-bg/80 px-4 pt-4" onClick={refocus}>
-          {foes && <EnemyScene foes={foes} />}
+          {foes && <EnemyScene foes={foes} damage={damage} />}
           <div ref={historyRef} className={map ? "hidden" : "min-h-0 flex-1 overflow-y-auto"}>
             <HistoryLog lines={visible} onClick={typewriter.done ? undefined : typewriter.skip} />
           </div>

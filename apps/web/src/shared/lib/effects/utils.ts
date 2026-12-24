@@ -112,6 +112,33 @@ export function readEffects(entries: readonly HistoryEntry[], cast?: Element): {
   return { effects, cast };
 }
 
+/** The enemy a message hurts, and by how much; null when it hurts none. */
+export function damageOf(message: Message): { target: Ref; damage: number } | null {
+  switch (message.key) {
+    case "battle.hit":
+    case "battle.crit":
+    case "battle.spell.hit":
+    case "battle.spell.strike":
+    case "battle.spell.burst":
+    case "battle.spell.half":
+    case "battle.skill.extra":
+      return isEnemy(message.params.target) ? { target: message.params.target, damage: message.params.damage } : null;
+    default:
+      return null;
+  }
+}
+
+/** Damage each enemy (by `enemyTag`) takes in the history lines after `afterId` up to `typedId`. */
+export function damageTyped(history: readonly (HistoryEntry & { id: number })[], afterId: number, typedId: number): Map<string, number> {
+  const taken = new Map<string, number>();
+  for (const line of history) {
+    if (line.type !== "engine" || line.id <= afterId || line.id > typedId) continue;
+    const hurt = damageOf(line.message);
+    if (hurt) taken.set(enemyTag(hurt.target), (taken.get(enemyTag(hurt.target)) ?? 0) + hurt.damage);
+  }
+  return taken;
+}
+
 /** Whether the line that brings in the latest enemies is typed already (`typedId`: the last line that is). */
 export function haveArrived(history: readonly (HistoryEntry & { id: number })[], typedId: number): boolean {
   const arrival = history.filter((l) => l.type === "engine" && ARRIVAL_KEYS.has(l.message.key)).at(-1);
