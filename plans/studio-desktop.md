@@ -2,7 +2,7 @@
 
 Date: 2026-12-24
 
-Status: **open**. Steps 1 and 2 done. Next: step 3.
+Status: **open**. Steps 1-3 done. Next: step 4.
 
 Summary: Terminal Void becomes the engine, and the game Terminal Void is its first example and the template new games start from.
 Everything stays in this repo. Today the studio is a Node server (`packages/kit/src/studio`) serving a page that Vite builds at each start,
@@ -75,6 +75,14 @@ template, and changing game without starting the window again.
   `GameData` and `GameLook`, read in step 1. To find out: how much of `apps/web` can mount with a given game instead of `#game`
   (today only `src/shared/lib/game` imports it, which helps).
 - Saves of this play are kept apart from the real game's.
+
+Done (branch `feat/studio-play`): Play opens a second window, `play.html` (`apps/studio/src/play/main.ts`). It reads the open folder
+with `@terminal-void/project`, gives the web app its game through `#game` (`src/play/chosen.ts`, set before the app loads), adds the
+game's colors and font (`themeCss` from `@terminal-void/web/theme`, with addresses from the asset protocol) and mounts the app
+(`mountGame`, without offline play). Each Play makes the window again, so it plays what the files say now. It only refuses a game whose
+files can't be read; the checker shows the rest. The studio's Vite config resolves `@/` by who imports it (web or page); TypeScript
+can't, so the window loads the app as `virtual:web-app` (typed in `src/play/web.d.ts`) and the web app checks its own files. Its saves
+stay in the studio's own storage, apart from the published game's. Later: play again by itself when the files change.
 
 ### 4. Packages and release (E12.4)
 
