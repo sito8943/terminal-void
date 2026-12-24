@@ -9,5 +9,6 @@ export const WORDS = {
   notAGame: (name: string) => `${name} is not a game: it needs look.json and the folders data and texts.`,
   forgotten: (name: string) => `${name} is not a game anymore, so it left the recent games.`,
   failed: (why: string) => `It could not be opened. ${why}`,
-  playLater: "Playing inside the desktop studio comes in the next step. For now, run terminal-void studio in the game's folder.",
+  cantPlay: (errors: string[]) => ["The game can't be played until these are fixed (the checker shows them too):", ...errors].join("\n"),
+  playTitle: (name: string) => `Playing ${name}`,
 };

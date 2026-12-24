@@ -69,7 +69,8 @@ Last update: 2026-12-23.
 | E12 | The studio is a desktop app (Tauri + Vite): open a game folder, edit, play inside it. Plan: `plans/studio-desktop.md` | Next |
 | E12.1 | The studio's page doesn't know its server: reading the game is pure TS over a folder, no Vite server | ✅ Done |
 | E12.2 | A Tauri shell (`apps/studio`): open a game folder, the same page, Rust only touches files | ✅ Done |
-| E12.3 | Play inside the desktop studio | Next |
+| E12.3 | Play inside the desktop studio | ✅ Done |
+| E12.4 | Packages and release of the desktop studio | Next |
 | E11 | On npm, with a guide for non-coders. Before: the engine's name, the license, and the licenses of what the studio's page bundles (React, React Flow, Font Awesome, `@sito/ui`) | Later |
 | 8 | Remove classes: pick a skill on each level up | Later |
 | 9 | Online: meet other players in the same place | Later |

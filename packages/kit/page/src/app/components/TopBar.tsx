@@ -5,16 +5,17 @@ import { WORDS } from "@/lang";
 
 /** What was saved last, undo, and the game itself. */
 export function TopBar() {
-  const { last, undo, status, play } = useStudio();
+  const { last, undo, status, play, playsInTab } = useStudio();
   const toast = useToast();
   const [opening, setOpening] = useState(false);
 
   const open = async () => {
     // Opened before asking: a browser only allows it right after the click.
-    const tab = window.open("about:blank", "_blank");
+    const tab = playsInTab ? window.open("about:blank", "_blank") : null;
     setOpening(true);
     try {
       const url = await play();
+      if (url === undefined) return;
       if (tab) tab.location.href = url;
       else toast({ color: "info", message: WORDS.gameAt(url) });
     } catch (error) {

@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "The studio's window: open a game's folder, read and change its files",
-  "windows": ["main"],
-  "permissions": ["core:default", "dialog:allow-open", "sito-workspace:default", "sito-workspace:allow-write-text-file", "sito-workspace:allow-create-file"]
+  "description": "The studio's window and the one that plays the game: open a game's folder, read and change its files, open the play window",
+  "windows": ["main", "play"],
+  "permissions": ["core:default", "core:webview:allow-create-webview-window", "core:window:allow-destroy", "dialog:allow-open", "sito-workspace:default", "sito-workspace:allow-write-text-file", "sito-workspace:allow-create-file"]
 }

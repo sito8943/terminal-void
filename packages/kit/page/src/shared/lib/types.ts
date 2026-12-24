@@ -193,8 +193,10 @@ export interface StudioBackend {
   readProject: () => Promise<ReadProject>;
   /** All of them or none. Never throws: `Result` says what went wrong. */
   applyEdits: (change: Pick<Change, "edits">) => Promise<Result>;
-  /** Starts the game; its address. */
-  play: () => Promise<string>;
+  /** Starts the game. Its address, to open in a tab; nothing when the backend shows it itself (`playsInTab` false). */
+  play: () => Promise<string | undefined>;
+  /** The game opens in a browser tab, which has to be opened right on the click. */
+  playsInTab: boolean;
   /** Calls back each time the game's files change; returns how to stop. */
   onFilesChanged: (listener: () => void) => () => void;
 }

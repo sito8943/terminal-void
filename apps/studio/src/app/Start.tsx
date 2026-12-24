@@ -2,7 +2,7 @@ import { Button } from "@sito/ui";
 import { open } from "@tauri-apps/plugin-dialog";
 import { useEffect, useState } from "react";
 import { asError } from "../shared/lib/folder";
-import { folderName } from "../shared/lib/backend";
+import { folderName } from "../shared/lib/names";
 import { cardOf, isGame, type GameCard } from "../shared/lib/game";
 import { forgetRecent, parentOf, readRecent } from "../shared/lib/recent";
 import { WORDS } from "../shared/lib/words";

@@ -1,19 +1,19 @@
 // The studio's page on a game's folder, in the desktop app: no server, the reading and editing run here.
 import { onWorkspaceChange, unwatchWorkspace, watchWorkspace } from "@sito/plugin-workspace";
 import { convertFileSrc } from "@tauri-apps/api/core";
+import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { applyEdits, EditError, readPlaces, readProject, STUDIO_FILE, type GameFolder } from "@terminal-void/project";
 import { ICONS } from "@terminal-void/web/icons";
 import type { ReadProject, Result, StudioBackend } from "@/shared/lib";
 import { asError, tauriFolder } from "./folder";
 import { allowGameFiles } from "./game";
+import { folderName } from "./names";
 import { WORDS } from "./words";
 
 /** What a game is made of: a change anywhere else doesn't read it again. */
 const PARTS = ["look.json", "data", "texts", "pictures", "public", STUDIO_FILE];
 const SETTLE_MS = 200;
 
-/** `C:\games\bell` or `/games/bell`: `bell`. */
-export const folderName = (root: string) => root.split(/[\\/]/).findLast((part) => part !== "") ?? root;
 
 /** Where the maker put the rooms. A file that can't be read only loses that, and saving says what is wrong with it. */
 async function placesOf(folder: GameFolder) {
@@ -48,6 +48,20 @@ function watchGame(root: string, listener: () => void) {
   };
 }
 
+const PLAY_WINDOW = "play";
+
+/** The game in its own window, made again each time so it plays what the files say now. */
+async function openPlay(root: string) {
+  await (await WebviewWindow.getByLabel(PLAY_WINDOW))?.destroy();
+  const name = folderName(root);
+  const window = new WebviewWindow(PLAY_WINDOW, { url: `play.html?root=${encodeURIComponent(root)}`, title: WORDS.playTitle(name), width: 480, height: 860, minWidth: 360, minHeight: 560 });
+  await new Promise<void>((done, failed) => {
+    void window.once("tauri://created", () => done());
+    void window.once("tauri://error", (event) => failed(asError(event.payload)));
+  });
+  return undefined;
+}
+
 /** `root`: a game's folder, as the dialog gave it. */
 export async function tauriBackend(root: string): Promise<StudioBackend> {
   await allowGameFiles(root);
@@ -74,7 +88,8 @@ export async function tauriBackend(root: string): Promise<StudioBackend> {
         return { ok: false, conflict: false, error: asError(error).message };
       }
     },
-    play: () => Promise.reject(new Error(WORDS.playLater)),
+    play: () => openPlay(root),
+    playsInTab: false,
     onFilesChanged: (listener) => watchGame(root, listener),
   };
 }

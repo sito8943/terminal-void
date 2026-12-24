@@ -18,8 +18,9 @@ export interface Studio {
   drafts: Readonly<Record<string, Draft>>;
   /** `undefined` drops it. */
   changeDraft: (key: string, change: (draft: Draft | undefined) => Draft | undefined) => void;
-  /** Starts the game; its address. */
-  play: () => Promise<string>;
+  /** Starts the game; its address, if it opens in a tab. */
+  play: () => Promise<string | undefined>;
+  playsInTab: boolean;
 }
 
 export const StudioContext = createContext<Studio | null>(null);

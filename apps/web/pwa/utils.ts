@@ -10,17 +10,20 @@ const attribute = (text: string): string =>
 const address = (file: string): string => `./${file}`;
 
 // block = never paint the fallback; the font is preloaded.
-const fontFace = ({ family, file }: GameFont): string =>
-  `@font-face{font-family:${JSON.stringify(family)};src:url(${JSON.stringify(address(file))}) format("woff2");font-weight:400;font-style:normal;font-display:block}`;
+const fontFace = ({ family, file }: GameFont, addressOf: (file: string) => string): string =>
+  `@font-face{font-family:${JSON.stringify(family)};src:url(${JSON.stringify(addressOf(file))}) format("woff2");font-weight:400;font-style:normal;font-display:block}`;
 
 const fontPreload = ({ file }: GameFont): string =>
   `<link rel="preload" href="${attribute(address(file))}" as="font" type="font/woff2" crossorigin />`;
 
-/** The game's font and color tokens. Unlayered, so they win over the neutral ones of Tailwind's theme (global.css). */
-export function themeCss({ colors, font }: AppLook): string {
+/**
+ * The game's font and color tokens. Unlayered, so they win over the neutral ones of Tailwind's theme (global.css). `addressOf`: where a
+ * file of public/ is; the desktop studio, which has no public/ of its own, gives its own.
+ */
+export function themeCss({ colors, font }: Pick<AppLook, "colors" | "font">, addressOf: (file: string) => string = address): string {
   const tokens = Object.entries(colors).map(([name, value]) => `--color-${name}:${value};`);
   const mono = font ? `${JSON.stringify(font.family)}, ${MONO_FALLBACK}` : MONO_FALLBACK;
-  return [...(font ? [fontFace(font)] : []), `:root{${tokens.join("")}--font-mono:${mono}}`].join("\n");
+  return [...(font ? [fontFace(font, addressOf)] : []), `:root{${tokens.join("")}--font-mono:${mono}}`].join("\n");
 }
 
 export function headHtml(app: AppLook): string {
