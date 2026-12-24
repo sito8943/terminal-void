@@ -26,6 +26,13 @@ export function wantsWide(icon: OptionIcon, looks: Looks = LOOK.options): boolea
   return typeof own === "object" && own.wide === true;
 }
 
+/** Where ← (-1) or → (+1) goes in the row of options that are only an icon, round its ends. Undefined outside the row: the rest are one above the other. */
+export function besideInRow(options: readonly Shown[], index: number, delta: -1 | 1, looks: Looks = LOOK.options): number | undefined {
+  const row = options.flatMap((option, i) => (showOf(option, looks) === "icon" ? [i] : []));
+  const at = row.indexOf(index);
+  return at < 0 || row.length < 2 ? undefined : row[(at + delta + row.length) % row.length];
+}
+
 /** The painted squares of a drawing as an SVG path, one piece per run in a row. */
 export const pathOf = (drawing: readonly string[]): string =>
   drawing.flatMap((row, y) => [...row.matchAll(/#+/g)].map((run) => `M${run.index} ${y}h${run[0].length}v1h-${run[0].length}z`)).join("");

@@ -3,6 +3,7 @@ import { AreaBackground, CommandPrompt, EnemyScene, HistoryLog, MapPanel, Screen
 import { useAppUpdate, useAutoScroll, lastTypedId, useLineEffects, useOptionCursor, useScreenSeq, useSettled, useTypewriter, useTypingSound, useVolumeSample } from "../../hooks";
 import { haveArrived } from "../../lib/effects";
 import { areaOf } from "../../lib/engine";
+import { besideInRow } from "../../lib/icons";
 import { TEXT_SPEEDS } from "../../lib/settings";
 import { hasFinePointer, parseMarked, renderLine } from "../../lib/utils";
 import { useGame, useLocale, useSettings, useSound } from "../../providers";
@@ -12,7 +13,7 @@ import { canInterrupt } from "./utils";
 /**
  * History on top in its own scroll box (typed out like a slow terminal); the screen panel and the prompt stay
  * pinned at the bottom, so the current screen never leaves the view.
- * Keyboard: ↑/↓ move the highlight, Enter picks it (or runs what was typed).
+ * Keyboard: ↑/↓ move the highlight (and ←/→, along the row of icons), Enter picks it (or runs what was typed).
  * The panel waits for the history, then types its own text (again whenever it changes), then shows the options.
  * Any Enter, arrow or click skips all typing.
  * On touch screens the options are buttons, and the prompt only shows to ask for a name.
@@ -109,6 +110,14 @@ export function TerminalLayout() {
     cursor.move(delta);
   };
 
+  const onSideArrow = (delta: -1 | 1) => {
+    if (!canChoose) return skipAll();
+    const next = besideInRow(view.options, cursor.index, delta);
+    if (next === undefined) return;
+    playSound("move");
+    cursor.select(next);
+  };
+
   // Clicking anywhere keeps the keyboard working (focus back to the prompt), unless text is being selected.
   // Mouse only: on touch screens it would keep popping up the on-screen keyboard.
   const refocus = () => {
@@ -139,7 +148,7 @@ export function TerminalLayout() {
                 onHover={cursor.select}
               />
             )}
-            <CommandPrompt askName={view.prompt === "name"} onSubmit={onSubmit} onArrow={onArrow} inputRef={inputRef} />
+            <CommandPrompt askName={view.prompt === "name"} onSubmit={onSubmit} onArrow={onArrow} onSideArrow={onSideArrow} inputRef={inputRef} />
           </div>
           {askUpdate && (
             <UpdateDialog

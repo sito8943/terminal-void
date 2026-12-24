@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Option, ScreenView } from "../../views";
 import { ICONS } from "./constants";
-import { drawingOf, iconsLast, pathOf, showOf, wantsWide } from "./utils";
+import { besideInRow, drawingOf, iconsLast, pathOf, showOf, wantsWide } from "./utils";
 
 const option = (label: string, extra: Partial<Option> = {}): Option => ({ label, effect: { kind: "save" }, ...extra });
 
@@ -49,4 +49,14 @@ it("options that are only an icon go last, and the highlight stays on its option
   expect(gathered.options.map((o) => o.label)).toEqual(["A", "B", "Save"]);
   expect(gathered.startAt).toBe(0);
   expect(iconsLast(view, { save: "both" })).toBe(view);
+});
+
+it("left and right move along the row of icons, round its ends, and nowhere else", () => {
+  const options = [option("Walk"), option("Camp", { icon: "camp" }), option("Map", { icon: "map" }), option("Help", { icon: "help" })];
+  const looks = { default: "icon" } as const;
+  expect([1, 2, 3].map((i) => besideInRow(options, i, 1, looks))).toEqual([2, 3, 1]);
+  expect([1, 2, 3].map((i) => besideInRow(options, i, -1, looks))).toEqual([3, 1, 2]);
+  expect(besideInRow(options, 0, 1, looks)).toBeUndefined();
+  expect(besideInRow(options, 2, 1, {})).toBeUndefined();
+  expect(besideInRow(options.slice(0, 2), 1, 1, looks)).toBeUndefined();
 });
