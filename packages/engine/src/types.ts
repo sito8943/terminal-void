@@ -16,11 +16,9 @@ export interface ClassStats {
   armor: readonly (readonly [number, number])[];
   /** Added to weapon attack rolls (not to damage). */
   attackBonus?: number;
-  /** Has MP. */
-  caster?: boolean;
   /** Added to max HP for every level. */
   hpPerLevel?: number;
-  /** Added to a caster's max MP for every level. */
+  /** Added to the max MP for every level, if the class has spells. */
   mpPerLevel?: number;
 }
 
@@ -34,7 +32,7 @@ export interface RaceStats {
   id: string;
   /** Max HP for every level. */
   hpPerLevel?: number;
-  /** Max MP for every level, only for casters. */
+  /** Max MP for every level, only for classes with spells. */
   mpPerLevel?: number;
   /** Added to the initiative roll. */
   initiative?: number;

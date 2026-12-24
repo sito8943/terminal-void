@@ -1,5 +1,5 @@
 import { WORDS } from "../../lang";
-import { blockersOf, dropsOf, inGame, itemsOf, ITEM_TYPES, idsOf, problemsAt, tableOf, thingAt, type Problem, type Project, type ThingTable } from "../../lib";
+import { blockersOf, dropsOf, hasSpells, inGame, itemsOf, ITEM_TYPES, idsOf, problemsAt, tableOf, thingAt, type Problem, type Project, type ThingTable } from "../../lib";
 
 type NameOf = (id: string, table?: string) => string;
 
@@ -52,8 +52,8 @@ export function groupsOf({ editing: { data } }: Project, table: ThingTable): { t
 
 /** What makes one different from the rest. */
 export function badgesOf(project: Project, table: ThingTable, id: string): string[] {
-  const row = rowOf(project, table, id);
-  return (["boss", "caster"] as const).filter((badge) => row[badge] === true).map((badge) => WORDS.things.badges[badge]);
+  const has = { boss: rowOf(project, table, id).boss === true, spells: table === "classes" && hasSpells(project.editing.data, id) };
+  return (["boss", "spells"] as const).filter((badge) => has[badge]).map((badge) => WORDS.things.badges[badge]);
 }
 
 const BLOCKER_TABLES = { starts: "classes", carried: "items", found: "features", last: "classes", spells: "spells", skills: "skills", checks: "checks" };

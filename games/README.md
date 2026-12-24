@@ -103,7 +103,7 @@ A row of `features`, placed in a room with `feature`. `check` is an id of `check
 | `mana` | MP: this die once every two levels | `{ "do": "mana", "sides": 8, "only": "casters" }` |
 | `xp` | This share of the XP to the next level | `{ "do": "xp", "share": 0.33, "only": "others" }` |
 
-`only` gives a reward just to `"casters"` or to the `"others"`.
+`only` gives a reward just to `"casters"` (the classes with spells) or to the `"others"`.
 
 ```json
 "chest": { "check": "force", "retry": true, "hurt": { "sides": 4 }, "rewards": [{ "do": "loot", "item": "potion", "itemFrom": 11, "gold": "5d6+10" }] },
@@ -134,7 +134,7 @@ A race adds to the numbers of the class. It can have any of these, or none:
 | Field | What it adds |
 |---|---|
 | `hpPerLevel` | Max HP for every level |
-| `mpPerLevel` | Max MP for every level, only for casters |
+| `mpPerLevel` | Max MP for every level, only for classes with spells |
 | `initiative` | To the initiative roll |
 | `armor` | To AC |
 | `attackBonus` | To weapon attack rolls (not to damage) |

@@ -77,7 +77,7 @@ describe("checkGame", () => {
     ["a feature in no room", { "rooms.hall.feature": undefined }, "features.well"],
     ["a scenario without rooms", { "scenarios.dry": { area: "cellar" } }, "scenarios.dry"],
     ["an area without rooms", { "areas.roof": { levels: [1, 3], groups: [{ enemies: ["rat"] }] } }, "areas.roof"],
-    ["a caster without damage at level 1", { "spells.spark.level": 2 }, "classes.witch"],
+    ["a class with spells but no damage at level 1", { "spells.spark.level": 2 }, "classes.witch"],
     ["a spell above the last level", { "spells.lullaby.level": 9 }, "spells.lullaby.level"],
     ["a skill above the last level", { "skills.brace.level": 9 }, "skills.brace.level"],
   ])("warning: %s", (_, changes, where) => {

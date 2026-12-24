@@ -14,7 +14,7 @@ const check = { expert: "knight", target: 10 };
 const TINY: GameData = {
   classes: {
     knight: { id: "knight", hitDie: 12, initiative: 20, armor: [[1, 18]] },
-    witch: { id: "witch", hitDie: 6, initiative: 1, armor: [[1, 12]], caster: true },
+    witch: { id: "witch", hitDie: 6, initiative: 1, armor: [[1, 12]] },
   },
   starterWeapons: { knight: "club", witch: "club" },
   spells: {

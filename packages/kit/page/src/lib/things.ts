@@ -123,6 +123,9 @@ export interface Blocker {
 
 const rowsWith = (table: unknown, isIt: (row: Readonly<Record<string, unknown>>) => boolean): string[] => idsOf(table).filter((id) => isIt(tableOf(tableOf(table)[id])));
 
+/** A class has magic if some spell is for it. */
+export const hasSpells = (data: GameTables, id: string): boolean => rowsWith(data.spells, (spell) => spell.class === id).length > 0;
+
 export function blockersOf(data: GameTables, table: ThingTable, id: string): Blocker[] {
   const found: Record<ThingTable, () => Blocker[]> = {
     enemies: () => [],

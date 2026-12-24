@@ -8,7 +8,7 @@ const check = { expert: "knight", target: 10 };
 const GAME: GameData = {
   classes: {
     knight: { id: "knight", hitDie: 10, initiative: 1, armor: [[1, 16], [3, 17]] },
-    witch: { id: "witch", hitDie: 6, initiative: 2, armor: [[1, 12]], caster: true },
+    witch: { id: "witch", hitDie: 6, initiative: 2, armor: [[1, 12]] },
   },
   starterWeapons: { knight: "club", witch: "wand" },
   spells: {

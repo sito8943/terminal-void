@@ -97,7 +97,6 @@ export interface ClassData {
   /** [from this level, AC] */
   armor?: readonly (readonly [number, number])[];
   attackBonus?: number;
-  caster?: boolean;
   hpPerLevel?: number;
   mpPerLevel?: number;
 }

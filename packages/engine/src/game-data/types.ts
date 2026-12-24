@@ -51,7 +51,7 @@ export type FeatureReward = (
   /** This share of the XP to the next level. */
   | { do: "xp"; share: number }
 ) & {
-  /** Who gets it (default: everyone). */
+  /** Who gets it (default: everyone). `casters`: classes with spells. */
   only?: "casters" | "others";
 };
 
@@ -78,7 +78,7 @@ export interface GameRules {
   xpTable: readonly number[];
   /** Share of `xpTable` a hero really needs. */
   xpShare: number;
-  /** Max MP of casters at each level (index 0 = level 1). */
+  /** Max MP of classes with spells at each level (index 0 = level 1). */
   mpTable: readonly number[];
   /** Levels at which a cantrip rolls one more die. */
   cantripLevels: readonly number[];
