@@ -22,8 +22,8 @@ export function EnemyPlaces({ id, project, actions }: FormProps) {
         </Link>
       ))}
       {callers.map((caller) => (
-        <Link key={caller} className="link" href={addressOf("enemySkills", caller)}>
-          {words.calledBy(actions.nameOf(caller, "enemySkills"))}
+        <Link key={caller} className="link" href={addressOf("skills", caller)}>
+          {words.calledBy(actions.nameOf(caller, "skills"))}
         </Link>
       ))}
       {!isBoss && others.length > 0 && (

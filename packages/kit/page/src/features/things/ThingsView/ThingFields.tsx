@@ -1,6 +1,6 @@
 import { FieldGroup, GameText, ProblemNote } from "@/shared/components";
 import { WORDS } from "@/lang";
-import { rowAt, thingAt } from "@/shared/lib";
+import { rowAt, TEXT_PARTS, thingAt } from "@/shared/lib";
 import { FORMS } from "./forms";
 import type { FormProps } from "./types";
 import { problemsOfThing } from "./utils";
@@ -14,15 +14,15 @@ export function ThingFields(props: FormProps) {
   // Only potions say what they do: the game shows the numbers of a weapon.
   const isItem = actions.table === "items";
   // The others are only a name in the texts.
-  const hasParts = isItem || actions.table === "enemySkills";
-  const parts = isItem && thingAt(project.editing.data, "items", id).type !== "weapon" ? (["name", "description"] as const) : (["name"] as const);
+  const hasParts = TEXT_PARTS[actions.table] !== undefined;
+  const parts = ["name", ...(isItem && thingAt(project.editing.data, "items", id).type === "weapon" ? [] : (TEXT_PARTS[actions.table] ?? []))];
   return (
     <>
       {problemsOfThing(project, actions.table, id).map((problem) => (
         <ProblemNote key={problem.where + problem.message} problem={problem} />
       ))}
       {parts.map((part) => (
-        <FieldGroup key={part} label={WORDS.map.fields[part]}>
+        <FieldGroup key={part} label={part === "used" ? WORDS.things.skill.used : WORDS.map.fields[part as "name" | "description"]}>
           <GameText row={rowAt(texts, hasParts ? [...place, part] : place)} />
         </FieldGroup>
       ))}

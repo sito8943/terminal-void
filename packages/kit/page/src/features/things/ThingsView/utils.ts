@@ -1,6 +1,6 @@
 import { WORDS } from "@/lang";
 import { addressOf, THING_TABLES, type ViewId } from "@/shared/lib";
-import { blockersOf, enemyGroupsOf, roomsIn, scenariosIn, calledBy, dropsOf, hasSpells, inGame, itemsOf, ITEM_TYPES, idsOf, problemsAt, tableOf, thingAt, type Problem, type Project, type ThingTable } from "@/shared/lib";
+import { blockersOf, enemyGroupsOf, roomsIn, scenariosIn, calledBy, dropsOf, enemiesWith, hasSpells, inGame, itemsOf, ITEM_TYPES, idsOf, problemsAt, tableOf, thingAt, type Problem, type Project, type SkillData, type ThingTable } from "@/shared/lib";
 import type { Portrait, ThingShape } from "./types";
 
 type NameOf = (id: string, table?: string) => string;
@@ -13,7 +13,8 @@ export function problemsOfThing({ problems }: Project, table: ThingTable, id: st
     areas: [`pictures.areas.${id}`],
     scenarios: [],
     enemies: [`pictures.enemies.${id}`],
-    enemySkills: [],
+    skills: [],
+    spells: [],
     items: [`pictures.items.${id}`, `shopItems.${id}`, `sellValues.${id}`],
     classes: [`pictures.classes.${id}`, `starterWeapons.${id}`],
     races: [`pictures.races.${id}`],
@@ -46,10 +47,14 @@ export function factsOf({ editing: { data } }: Project, table: ThingTable, id: s
       const drops = [...new Set(dropsOf(data, id).map(({ item }) => nameOf(item, "items")))].join(", ");
       return [words.enemy(hp, ac), attack?.damage && words.damage(attack.damage, attack.count ?? 1), drops && words.drops(drops)];
     },
-    enemySkills: () => {
-      const { cost } = thingAt(data, "enemySkills", id);
+    skills: () => {
+      const { cost, class: user, level } = thingAt(data, "skills", id);
       const called = countedNames(calledBy(data, id), (enemy) => nameOf(enemy, "enemies"));
-      return [cost && WORDS.things.skill.costs[cost], called && words.calls(called)];
+      return [cost && WORDS.things.skill.costs[cost], user ? words.learnedBy(nameOf(user, "classes"), level) : words.enemiesWith(enemiesWith(data, id).length), called && words.calls(called)];
+    },
+    spells: () => {
+      const { class: user, level, cost } = thingAt(data, "spells", id);
+      return [user && words.learnedBy(nameOf(user, "classes"), level), typeof cost === "number" && words.mp(cost)];
     },
     items: () => {
       const { damage, bonus, class: user, effect: { hp, mp } = {} } = thingAt(data, "items", id);
@@ -109,4 +114,27 @@ export function portraitsOf({ editing: { data, pictures } }: Project, table: Thi
   const genders = table === "classes" || table === "races" ? idsOf(data.genders) : [];
   const slots: Portrait[] = genders.length > 0 ? genders.map((gender) => ({ pictureId: `${id}_${gender}`, label: nameOf(gender, "genders") })) : [{ pictureId: id }];
   return slots.map((slot) => ({ ...slot, picture: pictures[table]?.[slot.pictureId] }));
+}
+
+type Block = NonNullable<SkillData["effects"]>[number];
+
+/** One block of a skill in a line: "Heals 1d10 + level". Those with no words yet show their name. */
+export function describeBlock(block: Block, nameOf: (id: string) => string): string {
+  const words = WORDS.things.skill.block;
+  const { do: kind = "", enemies, dice = "", perLevel, count = 0, check = "", roll = 0, when = "", takes = 0 } = block;
+  const lines: Record<string, () => string> = {
+    summon: () => words.summon(countedNames(enemies ?? [], nameOf)),
+    heal: () => words.heal(dice, perLevel),
+    extraActions: () => words.extraActions(count),
+    markEnemy: () => words.markEnemy,
+    conceal: () => words.conceal(check),
+    aim: () => words.aim,
+    critFrom: () => words.critFrom(roll),
+    attacks: () => words.attacks(count),
+    extraDamage: () => words.extraDamage(dice, when),
+    guardAfterHit: () => words.guardAfterHit,
+    minimumRoll: () => words.minimumRoll(roll),
+    softenHit: () => words.softenHit(takes),
+  };
+  return (lines[kind] ?? (() => words.other(kind)))();
 }

@@ -8,18 +8,18 @@ export function EnemySkills({ id, project, actions }: FormProps) {
   const { data } = project.editing;
   const words = WORDS.things.enemy;
   const skills = skillsOf(data, id);
-  const nameOf = (skill: string) => actions.nameOf(skill, "enemySkills");
+  const nameOf = (skill: string) => actions.nameOf(skill, "skills");
   const change = (next: readonly string[]) => void actions.run(id, setSkills(data, id, next), words.skills);
   const items = skills.map((skill) => ({
     id: skill,
     name: nameOf(skill),
     field: (
-      <Link className="link" href={addressOf("enemySkills", skill)} aria-label={words.changeWhat(nameOf(skill))}>
+      <Link className="link" href={addressOf("skills", skill)} aria-label={words.changeWhat(nameOf(skill))}>
         {words.change}
       </Link>
     ),
   }));
-  const others = idsOf(data.enemySkills).filter((skill) => !skills.includes(skill));
+  const others = idsOf(data.skills).filter((skill) => !skills.includes(skill));
   return (
     <FieldGroup label={words.skills}>
       <p className="hint">{words.skillsHint}</p>

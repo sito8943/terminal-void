@@ -2,7 +2,7 @@
 
 Date: 2026-12-24
 
-Status: **open**. Step 1 done; step 2 in progress.
+Status: **open**. Steps 1 and 2 done; next: step 3 (enemies cast spells).
 
 Summary: today there are three tables: `spells.json` (heroes, MP), `skills.json` (heroes, part of the turn) and `enemySkills.json`
 (enemies, only `summon`). They become two tables that anyone can use: a class learns a skill or a spell at a level, as now, and an
