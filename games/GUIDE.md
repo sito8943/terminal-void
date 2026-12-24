@@ -38,8 +38,8 @@ missing, so you can follow its list.
 | Step | What | Files in `games/glass-hill/` |
 |---|---|---|
 | 1 | Rooms: areas, scenarios, exits, the start room | `data/areas.json`, `scenarios.json`, `rooms.json`, `game.json`; their names in `texts/` |
-| 2 | Enemies: numbers, groups per area, the boss | `data/enemies.json`, `areas.json`, `game.json` (`titles`) |
-| 3 | Classes and their weapons, the shop, and [races](README.md#races) and [genders](README.md#genders) if you want them | `data/classes.json`, `weapons.json`, `races.json`, `genders.json`, `game.json` |
+| 2 | Enemies: numbers, what they leave, groups per area, the boss | `data/enemies.json`, `areas.json`, `game.json` (`titles`) |
+| 3 | Classes and their weapons, the shop, and [races](README.md#races) and [genders](README.md#genders) if you want them | `data/classes.json`, `items.json`, `races.json`, `genders.json`, `game.json` |
 | 4 | Skills, spells, potions, checks, room features | `data/skills.json`, `spells.json`, `items.json`, `checks.json`, `features.json` ([the building blocks](README.md)) |
 | 5 | Story, words and credits | `texts/` (`story`, `words`), `look.json` (`credits`) |
 | 6 | Pictures, colors, sounds, icon | `pictures/`, `look.json`, `public/` |
@@ -84,7 +84,7 @@ Keep the `~/tv-packages` folder: the project installs from it. After a new versi
 | `pnpm dev` | The game in the browser (`--port`, `--open`, `--host`) |
 | `pnpm play` | The game in the terminal; the kept game is in `.play/` |
 | `pnpm check` | What the checker says |
-| `pnpm studio` | A local page to draw the map and change the enemies, weapons, items, classes, texts and menus, with undo; it also shows the rest of the game and the checker's report. What it saves goes to `data/` (rooms, enemies, weapons, items, classes, the enemies of each area, and what `game.json` says about them), `texts/` and `look.json`; `studio.json` is only where you put each room on the map |
+| `pnpm studio` | A local page to draw the map and change the enemies, items (weapons and potions), classes, texts and menus, with undo; it also shows the rest of the game and the checker's report. What it saves goes to `data/` (rooms, enemies, items, classes, the enemies of each area, and what `game.json` says about them), `texts/` and `look.json`; `studio.json` is only where you put each room on the map |
 | `pnpm build` | The web app, in `dist/` |
 
 The project starts as a copy of Terminal Void with your names, so the steps above about what to change, and what to keep,

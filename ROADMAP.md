@@ -59,6 +59,7 @@ Last update: 2026-12-23.
 | E9.1 | The studio's own core components (`packages/kit/page/src/components/core`): fields, switch, note, card, side panel, confirmation. They know nothing about games, so other apps can share them later | ✅ Done |
 | E10 | The studio edits enemies, weapons, items and classes: cards, and the form of the open one at the side; a new one starts like another; what the game still needs can't be deleted, and the studio says why | ✅ Done |
 | E10.0 | Heroes have a gender: after the race and before the class, with its own portraits and, in Spanish, its own names (`content.byGender`). Optional for each game | ✅ Done |
+| E10.0.1 | A weapon is an item (`type` in `data/items.json`), and each enemy has its own `drops`, with a chance each. No more legendary weapons per class: the Wight drops one for each | ✅ Done |
 | E10.1 | The studio edits areas and scenarios, then spells and skills | Next |
 | E10.2 | The studio edits pictures and colors | Later |
 | E11 | On npm, with a guide for non-coders. Before: the engine's name, the license, and the licenses of what the studio's page bundles (React, React Flow, Font Awesome, `@sito/ui`) | Later |
@@ -318,7 +319,7 @@ features and summoning are building blocks, listed in [games/README.md](games/RE
   themselves only need `sneak` and `spot`.
 - Boss: `boss` in `ROOMS` and `boss: true` in `ENEMIES`. Any enemy can call others (`summons`); `effects.summoned` remembers
   who already did. The win is remembered through `defeatedEnemies`.
-- Boss reward: `LEGENDARY_WEAPONS` and `TITLES`, given as it falls, like all rewards (`battle/damage.ts`). Titles come from `defeatedEnemies`.
+- Drops: `drops` of each enemy, tried as it falls, like all rewards (`battle/drops.ts`). `canReceive` leaves out weapons of another class or already owned. Titles come from `defeatedEnemies`.
 - Room features (chests, inscriptions): `FEATURES`, placed with `feature` in `ROOMS`, rules in `features/`. The action is
   `tryFeature`, the messages are `feature.*` and the words of each one are in `content.features` of each language. Each works
   once per hero.
@@ -326,8 +327,8 @@ features and summoning are building blocks, listed in [games/README.md](games/RE
 - Skills have a `cost`: `bonus`, `free`, `passive` or `reaction`. The last two work by themselves and never show in the battle menu.
 - `skillError` and `spellError` say why a move can't be used. The engine rejects it and the UI hides skills with the same check.
 - Hero numbers come from `stats.ts` (attack bonus, AC, spell save) and are never stored, so balance changes reach old saves.
-- The shop only offers weapons of your class that don't cost less than your best one. `weapon` is the equipped one and
-  `spareWeapons` the rest of the bag; `sellPrice` is null for weapons the shop doesn't want. New starter weapons need a value in `STARTER_WEAPON_VALUES`.
+- The shop only offers weapons of your class that aren't worse than one you own, by price or, if it has none, by what they do. `weapon` is the equipped one and
+  `spareWeapons` the rest of the bag; `sellPrice` is null for weapons the shop doesn't want. A weapon that is never on sale needs a value in `sellValues` to be sold.
 - Every roll travels in its message with its thresholds, so the UI can explain it or hide it.
 
 **Games and the checker (E4)**
