@@ -50,7 +50,20 @@ body {
 }
 .sidebar__nav {
   display: grid;
+  gap: var(--sito-ui-space-5);
+}
+.sidebar__group {
+  display: grid;
   gap: var(--sito-ui-space-1);
+}
+.sidebar__group-name {
+  margin: 0 0 var(--sito-ui-space-1);
+  padding-inline: var(--sito-ui-space-3);
+  color: var(--sito-ui-color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 .sidebar__lang {
   margin-top: auto;
@@ -276,7 +289,16 @@ h2 {
   .sidebar__name {
     display: none;
   }
+  /* One row on a phone: the groups melt into it, and their names hide. */
+  .sidebar__group {
+    display: contents;
+  }
+  .sidebar__group-name {
+    position: absolute;
+    clip-path: inset(50%);
+  }
   .sidebar__nav {
+    gap: var(--sito-ui-space-1);
     grid-auto-flow: column;
     grid-auto-columns: max-content;
     min-width: 0;

@@ -10,8 +10,12 @@ import { LangPicker } from "./LangPicker";
 import { Link } from "@/shared/components/Link";
 
 const ICONS: Record<ViewId, IconDefinition> = { map: faMap, areas: faMountainSun, scenarios: faLandmark, enemies: faGhost, enemySkills: faBurst, items: faKhanda, classes: faHatWizard, races: faPerson, texts: faFont, menus: faBars, data: faTable, checker: faCircleCheck, settings: faGear };
-/** Views of the game; the studio's own settings sit apart, at the bottom. */
-const VIEW_IDS = (Object.keys(WORDS.views) as ViewId[]).filter((id) => id !== "settings");
+/** The views by what they are about; the studio's own settings sit apart, at the bottom. */
+const GROUPS: readonly { id: keyof typeof WORDS.groups; views: readonly ViewId[] }[] = [
+  { id: "world", views: ["map", "areas", "scenarios", "enemies", "enemySkills"] },
+  { id: "player", views: ["races", "classes", "items"] },
+  { id: "game", views: ["texts", "menus", "data", "checker"] },
+];
 /** Views shown inside another one in the sidebar: scenarios belong to areas. */
 const PARENTS: Partial<Record<ViewId, ViewId>> = { scenarios: "areas" };
 
@@ -32,7 +36,14 @@ export function Sidebar() {
         <h1 className="sidebar__name">{project?.name}</h1>
       </div>
       <nav className="sidebar__nav" aria-label={WORDS.parts}>
-        {VIEW_IDS.map(linkTo)}
+        {GROUPS.map(({ id, views }) => (
+          <div key={id} className="sidebar__group" role="group" aria-labelledby={`sidebar-${id}`}>
+            <h2 id={`sidebar-${id}`} className="sidebar__group-name">
+              {WORDS.groups[id]}
+            </h2>
+            {views.map(linkTo)}
+          </div>
+        ))}
       </nav>
       <LangPicker />
       <nav className="sidebar__foot" aria-label={WORDS.views.settings}>
