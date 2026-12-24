@@ -37,7 +37,8 @@ HP, AC, attack bonuses, damage dice and XP. What the SRD doesn't have, or we cha
   is dark, every staff is bludgeoning.
 - `rules.damage`: ×2 when weak and ×½ when resisting, as the SRD's vulnerability and resistance.
 - Enemy types are SRD creature types: humanoid, beast, ooze, undead, giant. The ooze's defenses are the Gray Ooze's and the Black
-  Pudding's together. The slime keeps them, though the first fight is harder for the warrior, the hunter and the rogue; the undead's are ours from the SRD's undead (poison immune, sleepless, weak to holy, resist dark).
+  Pudding's together; the undead's are ours from the SRD's undead (poison immune, sleepless, weak to holy, resist dark).
+- The slime keeps the ooze's resistances, though its fight, the first one, is harder for the warrior, the hunter and the rogue.
 - Ours: the skeleton is weak to bludgeoning and resists piercing (the SRD's skeleton is only weak to bludgeoning); the troll is weak to
   fire, which also stops its regeneration (the SRD's troll: fire or acid stops it).
 - What it means for each class: the warrior's hammer is best against skeletons; arrows and daggers do half against slimes and
