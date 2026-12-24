@@ -4,12 +4,14 @@ import { attackBonus, attacksPerAction, genderOf, heroSave, isCaster, maxHp, max
 import { SCREENS } from "@/shared/lib/screens";
 import { backOption, heroPortrait, weaponStats } from "@/shared/views/utils";
 import type { ScreenView } from "@/shared/views/types";
+import { raceDefenses } from "./utils";
 
 const signed = (n: number): string => (n >= 0 ? `+${n}` : `−${Math.abs(n)}`);
 
 export function characterView(t: Locale, c: Character): ScreenView {
   const race = raceOf(c.race);
   const gender = genderOf(c.gender)?.id;
+  const defenses = race ? raceDefenses(t, race) : [];
   const skills = skillsOf(c).map((id) => resolveName(t, { ref: "skill", id }));
   const spells = spellsOf(c).map((id) => resolveName(t, { ref: "spell", id }));
   const saves = (c.stats.saves ?? []).map((key) => `${t.ui.sheet.saveNames[key]} ${signed(heroSave(c, key))}`);
@@ -28,6 +30,7 @@ export function characterView(t: Locale, c: Character): ScreenView {
       ...(isCaster(c) ? [t.ui.sheet.mp(c.mp, maxMp(c.stats, c.level))] : []),
       t.ui.sheet.attackBonus(attackBonus(c), attacksPerAction(c)),
       t.ui.sheet.ac(armorClass(c)),
+      ...(defenses.length > 0 ? [t.ui.sheet.defenses(defenses.join("; "))] : []),
       ...(saves.length > 0 ? [t.ui.sheet.saves(saves.join(", "))] : []),
       t.ui.sheet.xp(c.xp, xpToNextLevel(c.level)),
       t.ui.sheet.gold(c.gold),

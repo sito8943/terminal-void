@@ -12,6 +12,7 @@ export function DamageTypeForm({ id, project, actions }: FormProps) {
     { label: words.spells, table: "spells", ids: users.spells },
     { label: words.enemies, table: "enemies", ids: users.enemies },
     { label: words.enemyTypes, table: "enemyTypes", ids: users.enemyTypes },
+    { label: WORDS.views.races, table: "races", ids: users.races },
   ] as const;
   const used = groups.filter(({ ids }) => ids.length > 0);
   return (

@@ -145,7 +145,7 @@ export const setSkills = (data: GameTables, enemy: string, skills: readonly stri
 
 export const DEFENSES: readonly Defense[] = ["weak", "resists", "immune", "absorbs"];
 /** The tables whose rows have the four lists. */
-type Defended = "enemies" | "enemyTypes";
+export type Defended = "enemies" | "enemyTypes" | "races";
 const listAt = (row: DefensesData, key: Defense | "stoppedBy"): readonly string[] => textsOf((row as Record<string, unknown>)[key]);
 
 export const defensesOf = (data: GameTables, table: Defended, id: string, kind: Defense): readonly string[] => listAt(thingAt(data, table, id), kind);
@@ -157,12 +157,13 @@ export const setStoppedBy = (data: GameTables, enemy: string, types: readonly st
 /** The enemies of this type. */
 export const enemiesOfType = (data: GameTables, type: string): string[] => rowsWith(data.enemies, (enemy) => enemy.type === type);
 
-/** What uses a damage type: weapons, spells, enemies (their attack, their lists) and enemy types (their lists). */
+/** What uses a damage type: weapons, spells, enemies (their attack, their lists), enemy types and races (their lists). */
 export interface DamageUsers {
   weapons: string[];
   spells: string[];
   enemies: string[];
   enemyTypes: string[];
+  races: string[];
 }
 const KEYS: readonly (Defense | "stoppedBy")[] = [...DEFENSES, "stoppedBy"];
 export function usersOfDamage(data: GameTables, type: string): DamageUsers {
@@ -172,6 +173,7 @@ export function usersOfDamage(data: GameTables, type: string): DamageUsers {
     spells: rowsWith(data.spells, (spell) => spell.damageType === type),
     enemies: rowsWith(data.enemies, (enemy) => tableOf(enemy.attack).damageType === type || lists(enemy)),
     enemyTypes: rowsWith(data.enemyTypes, lists),
+    races: rowsWith(data.races, lists),
   };
 }
 
@@ -189,6 +191,7 @@ export function withoutDamageType(data: GameTables, type: string): Edit[] {
     ...users.enemies.filter((enemy) => tableOf(thingAt(data, "enemies", enemy).attack).damageType === type).map((enemy) => dataEdit(data, "enemies", [enemy, "attack", "damageType"], null)),
     ...lists("enemies", users.enemies),
     ...lists("enemyTypes", users.enemyTypes),
+    ...lists("races", users.races),
   ];
 }
 

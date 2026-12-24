@@ -156,7 +156,7 @@ nobody resists. `check-game` warns about a damage spell without a type. The app 
 | `immune` | Takes none |
 | `absorbs` | Heals that much instead |
 
-Weak and resists on the same type cancel out. Absorbs beats immune, which beats the rest. Only enemy types (and enemies) have these for now.
+Weak and resists on the same type cancel out. Absorbs beats immune, which beats the rest. [Races](#races) can have them too, for the hero.
 
 Only in an enemy type:
 
@@ -294,6 +294,8 @@ A race adds to the numbers of the class. It can have any of these, or none:
 | `initiative` | To the initiative roll |
 | `armor` | To AC |
 | `attackBonus` | To weapon attack rolls (not to damage) |
+| `weak`, `resists`, `immune`, `absorbs` | Lists of damage type ids, as in an [enemy type](#damage-types): what the attacks and spells of enemies do to the hero |
+| `healing` | How much of any healing the hero gets, above 0: `0.5` is half (`1` if missing) |
 
 ```json
 { "human": {}, "dwarf": { "hpPerLevel": 1 } }

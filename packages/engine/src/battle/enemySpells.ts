@@ -7,10 +7,10 @@ import { msg, nameOf, ref } from "../messages";
 import type { Rng } from "../rng";
 import { armorClass, enemySpellDc, heroSave } from "../stats";
 import type { Dice, Enemy } from "../types";
-import { healEnemy } from "./damage";
+import { healEnemy, hurtHero } from "./damage";
 import { summon } from "./summon";
 import type { Turn } from "./types";
-import { hurtHero, rollAttack, say, withEffects } from "./utils";
+import { rollAttack, say, withEffects } from "./utils";
 
 /** What each hit of an enemy's spell rolls: cantrips grow with its caster level (from its CR), as with heroes. */
 function enemySpellDice(game: GameData, enemy: Enemy, key: string): Dice | null {
@@ -27,12 +27,13 @@ export function readySpell(game: GameData, turn: Turn, enemy: Enemy): string | u
   });
 }
 
-/** Drain heals the caster with a share of the damage it dealt. */
-function drain(game: GameData, turn: Turn, index: number, key: string, damage: number): Turn {
-  const share = lookup(game, "spells", key).drain;
+/** Damage of a spell to the hero, once it is rolled, with its damage type. Drain heals the caster with a share of what the hero really lost. */
+function spellDamage(game: GameData, before: Turn, index: number, key: string, rolled: number): Turn {
+  const { damageType, drain: share } = lookup(game, "spells", key);
+  const { turn, lost } = hurtHero(game, before, rolled, damageType);
   const enemy = turn.enemies[index];
   if (!share || !enemy) return turn;
-  const healed = healEnemy(game, turn, index, damage * share);
+  const healed = healEnemy(game, turn, index, lost * share);
   return healed.hp > 0 ? say(healed.turn, msg("battle.spell.drain", { hero: nameOf(enemy), hp: healed.hp }, "bad")) : turn;
 }
 
@@ -45,7 +46,7 @@ function spellHit(game: GameData, before: Turn, index: number, key: string, rng:
   const names = { attacker: nameOf(enemy), target: c.name, spell: ref("spell", key) };
   if (lookup(game, "spells", key).roll === "none") {
     const damage = rollDice(rng, power);
-    return drain(game, hurtHero(say(before, msg("battle.spell.hit", { ...names, damage, dice: formatDice(power), diceRoll: damage }, "bad")), damage), index, key, damage);
+    return spellDamage(game, say(before, msg("battle.spell.hit", { ...names, damage, dice: formatDice(power), diceRoll: damage }, "bad")), index, key, damage);
   }
   const advantage = before.effects.heroAsleep > 0 ? 1 : 0;
   const { check, result } = rollAttack(game, rng, enemy.attack.bonus, armorClass(c) + before.effects.shield, undefined, advantage);
@@ -53,7 +54,7 @@ function spellHit(game: GameData, before: Turn, index: number, key: string, rng:
   const dice = result === "crit" ? critDice(power) : power;
   const damage = rollDice(rng, dice);
   const params = { ...names, damage, ...check, dice: formatDice(dice), diceRoll: damage };
-  return drain(game, hurtHero(say(before, msg("battle.spell.strike", params, "bad")), damage), index, key, damage);
+  return spellDamage(game, say(before, msg("battle.spell.strike", params, "bad")), index, key, damage);
 }
 
 /**
@@ -88,5 +89,5 @@ export function enemySpell(game: GameData, before: Turn, index: number, key: str
   const damage = saved ? Math.floor(diceRoll / 2) : diceRoll;
   const params = { target: c.name, damage, ...check, dice: formatDice(power), diceRoll };
   turn = say(turn, msg(saved ? "battle.spell.half" : "battle.spell.burst", params, saved ? "warn" : "bad"));
-  return drain(game, hurtHero(turn, damage), index, key, damage);
+  return spellDamage(game, turn, index, key, damage);
 }

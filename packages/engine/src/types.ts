@@ -29,8 +29,8 @@ export interface GenderData {
   id: string;
 }
 
-/** What a race adds to the class of the hero. `id` names it. A game may have no races. */
-export interface RaceStats {
+/** What a race adds to the class of the hero, and what damage types do to it. `id` names it. A game may have no races. */
+export interface RaceStats extends Defenses {
   id: string;
   /** Max HP for every level. */
   hpPerLevel?: number;
@@ -42,6 +42,8 @@ export interface RaceStats {
   armor?: number;
   /** Added to weapon attack rolls (not to damage). */
   attackBonus?: number;
+  /** How much of any healing the hero gets, above 0: 0.5 is half (1 if missing). */
+  healing?: number;
 }
 
 /** Abilities enemies roll saves with. */

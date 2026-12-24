@@ -2,7 +2,7 @@
 
 Date: 2026-12-24
 
-Status: steps 1–6 done (2026-12-24); step 7 (heroes) later.
+Status: **done** (2026-12-24).
 
 Summary: every hit gets a damage type (fire, holy, slashing…). Enemies get a type (undead, beast…), and a type says what its
 enemies are weak to, resist, ignore or even heal from, plus traits they share (undead never sleep). Nothing is hardcoded in the
@@ -95,7 +95,9 @@ A game without damage types works as today: nothing is weak or resists anything.
    in weapon, spell and enemy forms; the cards show the type.
 6. **Terminal Void's content**: a lightning spell for the mage, a holy source, the numbers above, `NOTES.md`, `games/README.md`,
    `games/GUIDE.md`, `ROADMAP.md`.
-7. *(later)* **Heroes**: races get the same lists (an undead race), enemy attacks on the hero follow them.
+7. **Heroes**: races get the same lists (an undead race), enemy attacks on the hero follow them. Their spells, the extra damage of
+   their skills and drain too. A race's `healing` has to be above 0: a hero nothing can heal couldn't be played, so "healing hurts"
+   stays for enemy types. Terminal Void's races have no defenses yet: which ones get them is a choice about its balance.
 
 ## Decisions
 

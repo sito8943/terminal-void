@@ -6,7 +6,7 @@ import { FULL_BUDGET, NO_EFFECTS } from "../battle";
 import { dice, flat } from "../dice";
 import * as publicApi from "../index";
 import { d, keysOf, never, seq, TERMINAL_VOID } from "../test/helpers";
-import type { BattlePhase, Character, ClassStats, EnemyStats, GameState, Throwable } from "../types";
+import type { BattlePhase, Character, ClassStats, EnemyStats, GameState, RaceStats, Throwable } from "../types";
 import type { GameData } from "./types";
 
 const battle = ({ phase }: GameState): BattlePhase => {
@@ -442,6 +442,78 @@ describe("a made-up game's own building blocks", () => {
       expect(battle(r.state).enemies[0]?.hp).toBe(105);
       const sleepy = facing(hero("witch"), "tank", { enemies: [own.createEnemy("target")] });
       expect(keysOf(own.step(sleepy, { type: "cast", spell: "lullaby" }, seq(0)))).toEqual(["error.unshakable"]);
+    });
+
+    describe("the hero's race", () => {
+      const leech = { ...spells.zap, id: "leech", drain: 0.5 } as const;
+      const withRace = (race: Partial<RaceStats>, enemy: Partial<EnemyStats> = {}) =>
+        createEngine({
+          ...TINY, damageTypes: { shock: {} }, spells: { ...spells, leech }, defaultRace: "stone",
+          races: { stone: { id: "stone", hpPerLevel: 90, ...race } },
+          enemies: { ...TINY.enemies, target: { ...tank, attack: { ...tank.attack, damage: flat(8), damageType: "shock" }, ...enemy } },
+        });
+      /** The hero, at 50 HP, takes the turn of an enemy at 100 HP. */
+      const hit = (race: Partial<RaceStats>, enemy: Partial<EnemyStats> = {}, effects = calm) => {
+        const own = withRace(race, enemy);
+        const state = facing({ ...own.createCharacter("Ada", "witch"), hp: 50 }, "tank", { enemies: [{ ...own.createEnemy("target"), hp: 100 }], effects });
+        const r = own.step(state, { type: "endTurn" }, seq(d(15)));
+        return { hp: r.state.character?.hp, enemy: battle(r.state).enemies[0]?.hp, said: r.messages[1], keys: keysOf(r), effects: battle(r.state).effects };
+      };
+
+      it("weak, resists, immune and absorbs count for an enemy's attack", () => {
+        expect(hit({})).toMatchObject({ hp: 42, keys: ["battle.hit", "battle.turn"] });
+        expect(hit({ weak: ["shock"] })).toMatchObject({ hp: 34, said: { key: "battle.weak", tone: "bad", params: { enemy: "Ada", damageType: { ref: "damageType", id: "shock" }, damage: 16 } } });
+        expect(hit({ resists: ["shock"] })).toMatchObject({ hp: 46, said: { key: "battle.resists", tone: "good", params: { damage: 4 } } });
+        expect(hit({ immune: ["shock"] })).toMatchObject({ hp: 50, said: { key: "battle.immune", tone: "good" } });
+        expect(hit({ absorbs: ["shock"] })).toMatchObject({ hp: 58, said: { key: "battle.absorbs", tone: "good", params: { damage: 8 } } });
+        expect(hit({ weak: ["shock"], resists: ["shock"] }).hp).toBe(42);
+        // Other types, and hits with none, do their plain damage.
+        expect(hit({ resists: ["fire"] }).hp).toBe(42);
+        expect(hit({ resists: ["shock"] }, { attack: { ...tank.attack, damage: flat(8) } }).hp).toBe(42);
+      });
+
+      it("the extra damage of an enemy's skill has the type of its attack", () => {
+        const skills = ["rend"];
+        const own = withRace({ resists: ["shock"] }, { skills });
+        const game = createEngine({
+          ...TINY, damageTypes: { shock: {} }, defaultRace: "stone", races: { stone: { id: "stone", hpPerLevel: 90, resists: ["shock"] } },
+          skills: { ...TINY.skills, rend: { id: "rend", cost: "passive", effects: [{ do: "extraDamage", dice: flat(6), when: "wounded" }] } },
+        });
+        const state = facing({ ...own.createCharacter("Ada", "witch"), hp: 50 }, "tank", { enemies: [own.createEnemy("target")], effects: calm });
+        const r = game.step(state, { type: "endTurn" }, seq(d(15)));
+        expect(keysOf(r)).toEqual(["battle.hit", "battle.resists", "battle.skill.extra", "battle.resists", "battle.turn"]);
+        expect(r.state.character?.hp).toBe(50 - 4 - 3);
+      });
+
+      it("an enemy's spell has its type, and its drain heals only from what the hero lost", () => {
+        const caster = { spells: ["leech"], mp: 0 };
+        expect(hit({}, caster)).toMatchObject({ hp: 40, enemy: 105 });
+        expect(hit({ resists: ["shock"] }, caster)).toMatchObject({ hp: 45, enemy: 102 });
+        expect(hit({ immune: ["shock"] }, caster)).toMatchObject({ hp: 50, enemy: 100 });
+        expect(hit({ absorbs: ["shock"] }, caster)).toMatchObject({ hp: 60, enemy: 100 });
+      });
+
+      it("a hit that does nothing doesn't wake a sleeping hero", () => {
+        const asleep = { ...calm, heroAsleep: 30 };
+        expect(hit({}, {}, asleep).keys.slice(0, 2)).toEqual(["battle.hit", "battle.wakes"]);
+        // Still asleep after the hit: the next line is the hero's lost turn.
+        expect(hit({ immune: ["shock"] }, {}, asleep).keys.slice(0, 3)).toEqual(["battle.hit", "battle.immune", "battle.asleep"]);
+      });
+
+      it("absorbing never goes over the max HP", () => {
+        const own = withRace({ absorbs: ["shock"] });
+        const full = own.createCharacter("Ada", "witch");
+        const r = own.step(facing(full, "tank", { enemies: [own.createEnemy("target")], effects: calm }), { type: "endTurn" }, seq(d(15)));
+        expect(r.state.character?.hp).toBe(full.hp);
+      });
+
+      it("healing: a share of any healing, 1 if missing", () => {
+        const healed = [{}, { healing: 0.5 }, { healing: 2 }].map((race) => {
+          const own = withRace(race);
+          return own.heal({ ...own.createCharacter("Ada", "witch"), hp: 50 }, 5).hp;
+        });
+        expect(healed).toEqual([55, 52, 60]);
+      });
     });
   });
 });

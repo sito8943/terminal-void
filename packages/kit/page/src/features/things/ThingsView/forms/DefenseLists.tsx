@@ -1,10 +1,10 @@
 import { FieldGroup, RemovableList, SelectField } from "@/shared/components";
 import { WORDS } from "@/lang";
-import { DEFENSES, defensesOf, idsOf, setDefenses } from "@/shared/lib";
+import { DEFENSES, defensesOf, idsOf, setDefenses, type Defended } from "@/shared/lib";
 import type { FormProps } from "@/features/things/ThingsView/types";
 
 interface DefenseListsProps extends FormProps {
-  table: "enemies" | "enemyTypes";
+  table: Defended;
 }
 
 /** The damage types something is weak to, resists, is immune to or absorbs. */

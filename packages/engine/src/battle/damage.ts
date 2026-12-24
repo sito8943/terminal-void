@@ -1,17 +1,25 @@
-// Hurting enemies, and what the hero earns the moment one falls.
+// Hurting enemies and the hero, and what the hero earns the moment an enemy falls.
 
-import { addDefeated, gainXp } from "../character";
+import { addDefeated, gainXp, takeDamage } from "../character";
 import { defend, healingOf, type Defended } from "../damage";
 import type { GameData } from "../game-data";
 import { line, msg, nameOf, ref } from "../messages";
 import { levelUpMessages } from "../progress";
 import type { Rng } from "../rng";
-import type { Enemy, Item, Message, Tone } from "../types";
+import { maxHp } from "../stats";
+import type { Enemy, Item, Message, Name, Tone } from "../types";
 import { collectDrops } from "./drops";
 import type { Turn } from "./types";
 import { say, show, withEffects } from "./utils";
 
-const DEFENDED_TONE: Record<Defended, Tone> = { weak: "good", resists: "warn", immune: "warn", absorbs: "bad" };
+const ENEMY_TONE: Record<Defended, Tone> = { weak: "good", resists: "warn", immune: "warn", absorbs: "bad" };
+const HERO_TONE: Record<Defended, Tone> = { weak: "bad", resists: "good", immune: "good", absorbs: "good" };
+
+/** Says how `target` took a hit of this damage type, when it wasn't plain damage. */
+function sayDefended(turn: Turn, target: Name, { damage, defended }: ReturnType<typeof defend>, tones: Record<Defended, Tone>, damageType?: string): Turn {
+  if (!defended || !damageType) return turn;
+  return say(turn, msg(`battle.${defended}`, { enemy: target, damageType: ref("damageType", damageType), damage: Math.abs(damage) }, tones[defended]));
+}
 
 /**
  * Takes HP from the enemy at `index` and wakes it up. If it falls, the hero is rewarded at once.
@@ -20,12 +28,9 @@ const DEFENDED_TONE: Record<Defended, Tone> = { weak: "good", resists: "warn", i
 export function hurtEnemy(game: GameData, before: Turn, index: number, rolled: number, rng: Rng, damageType?: string): Turn {
   const enemy = before.enemies[index];
   if (!enemy || enemy.hp <= 0 || rolled <= 0) return before;
-  const { damage, defended } = defend(game, enemy, rolled, damageType);
-  let turn = before;
-  if (defended && damageType) {
-    const params = { enemy: nameOf(enemy), damageType: ref("damageType", damageType), damage: Math.abs(damage) };
-    turn = say(turn, msg(`battle.${defended}`, params, DEFENDED_TONE[defended]));
-  }
+  const taken = defend(game, enemy, rolled, damageType);
+  const { damage } = taken;
+  let turn = sayDefended(before, nameOf(enemy), taken, ENEMY_TONE, damageType);
   if (damageType && enemy.regenerates && enemy.stoppedBy?.includes(damageType)) turn = withEffects(turn, { burned: { ...turn.effects.burned, [index]: true } });
   if (damage < 0) return { ...turn, enemies: turn.enemies.map((e, i) => (i === index ? { ...e, hp: Math.min(e.hp - damage, e.maxHp) } : e)) };
   if (damage === 0) return turn;
@@ -34,6 +39,24 @@ export function hurtEnemy(game: GameData, before: Turn, index: number, rolled: n
   if (hurt.hp <= 0) return reward(game, show(next, msg("battle.victory", { enemy: nameOf(enemy) }, "good")), enemy, rng);
   if (!next.effects.asleep[index]) return next;
   return say(withEffects(next, { asleep: { ...next.effects.asleep, [index]: false } }), msg("battle.wakes", { enemy: nameOf(enemy) }));
+}
+
+/**
+ * Takes HP from the hero, after the defenses of their race (and says so), and wakes them up. Returns the HP they lost: 0 when they
+ * are immune or absorb it (then it heals them that much, up to their max HP).
+ */
+export function hurtHero(game: GameData, before: Turn, rolled: number, damageType?: string): { turn: Turn; lost: number } {
+  const c = before.character;
+  if (rolled <= 0) return { turn: before, lost: 0 };
+  const taken = defend(game, c, rolled, damageType);
+  const { damage } = taken;
+  const turn = sayDefended(before, c.name, taken, HERO_TONE, damageType);
+  if (damage < 0) return { turn: { ...turn, character: { ...c, hp: Math.min(c.hp - damage, maxHp(game, c.stats, c.level)) } }, lost: 0 };
+  const character = takeDamage(c, damage);
+  const hurt = { ...turn, character };
+  const lost = c.hp - character.hp;
+  if (damage === 0 || turn.effects.heroAsleep <= 0 || character.hp <= 0) return { turn: hurt, lost };
+  return { turn: say(withEffects(hurt, { heroAsleep: 0, sleptTurns: 0 }), msg("battle.wakes", { enemy: c.name }, "good")), lost };
 }
 
 /**
