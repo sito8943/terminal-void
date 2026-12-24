@@ -64,6 +64,17 @@ Plain fields: `roll` (`attack`, `none`, or the save `dex`/`con`/`wis`), `power`,
 | `status` | Enemies that fail the save get it instead of damage. `asleep`: lose turns until they wake; `sleepless` enemies are immune | `{ "roll": "wis", "status": "asleep" }` |
 | `shield` | With `reaction: true`: raised by itself when it turns a hit into a miss | `{ "roll": "none", "reaction": true, "shield": { "ac": 5 } }` |
 
+A spell can have no `class` (and then no `level`): only the enemies that list it, in their `spells` or in a
+[mechanic](#mechanics), know it, like a skill without a class. `summon` is the other field only they can use:
+
+```json
+"raise_the_dead": { "target": "self", "cost": 0, "roll": "none", "summon": ["skeleton", "skeleton", "skeleton", "skeleton"] }
+```
+
+These enemies join the battle and act from the next round. It needs `target: "self"` and no `class` (the checker says so). An enemy
+casts it only from a mechanic, not from its `spells`. Its texts have `used` besides `name` and `description`: the line players read,
+with `{enemy}` and `{enemies}`.
+
 ### Enemies that cast spells
 
 An enemy lists the spells of `data/spells.json` it casts, and pays for them like a hero:
@@ -205,22 +216,55 @@ An enemy lists ids of `data/skills.json` in its `skills`, the same table as hero
 in its order (uses left, HP under `below`, more HP than `hp`, the part of its turn free): one action and one bonus action per turn,
 like heroes. Then it attacks with the actions left.
 
+Skills and spells can also be triggered by a condition, with no need of their cost: see [Mechanics](#mechanics).
+
 What enemies can use for now: `summon` (only enemies: these enemies join the battle and act from the next round), `extraActions`,
 `heal` (`perLevel` counts its `level`, 1 if missing) and, as passives on its attacks, `attacks`, `critFrom` and `extraDamage` with
 `wounded`. The checker says which blocks an enemy can't use yet.
 
 ```json
-"raise_the_dead": { "cost": "action", "uses": 1, "below": 0.5, "effects": [{ "do": "summon", "enemies": ["skeleton", "skeleton"] }] }
+"toll_the_bell": { "cost": "action", "uses": 1, "below": 0.5, "effects": [{ "do": "summon", "enemies": ["drowned", "drowned"] }] }
 ```
 
 ```json
-"wight": { …, "boss": true, "skills": ["raise_the_dead"] },
+"sexton": { …, "boss": true, "skills": ["toll_the_bell"] },
 "orc": { …, "skills": ["action_surge"] },
 ```
 
 Its texts are in `content.skills`: `name`, `description`, and for a `summon`, `used`: the line players read.
 
 `boss: true` is apart: beating it ends the story.
+
+## Mechanics
+
+An enemy can have `mechanics`: when a condition holds, it casts a spell or uses a skill without paying for it (no MP, no HP, no
+uses of the skill). Like the phases of a boss in other games.
+
+```json
+"wight": { …, "boss": true, "mechanics": [{ "when": { "hpBelow": 0.5 }, "cast": "raise_the_dead", "cost": "action" }] }
+```
+
+| Field | What it is |
+|---|---|
+| `when` | The condition: an object where every field has to hold |
+| `cast` / `use` | An id of `spells` / of `skills`. One of the two |
+| `uses` | Times in one battle; `1` if missing |
+| `cost` | What it takes from the enemy's turn: `"free"` (default), `"bonus"` or `"action"` |
+| `pays` | `true`: it uses the spell or skill for real: it pays its MP, HP and the part of the turn the spell (an action) or the skill says, and `cost` is ignored. It only fires, and only counts a use, when it can pay |
+
+Conditions (more will come, one by one):
+
+| `when` | Holds when |
+|---|---|
+| `hpBelow` | Its HP is at this share of its max or less (`0.5` is half) |
+| `fromRound` | The battle is at this round or later (the first is `1`) |
+| `alone` | `true`: every other enemy has fallen |
+| `mpAtLeast` | It has at least this much MP |
+
+When: at the start of the enemy's turn, before its skills, spells and attack, each mechanic whose condition holds and has uses left,
+in order. It fires even if the enemy has no action left, and then takes what is left of the turn: the Wight above raises the dead
+instead of attacking, once, the turn it goes below half its HP. The checker explains what a mechanic gets wrong (unknown fields,
+shares, references, both `cast` and `use`…). Reactions and spells on itself (other than `summon` ones) don't work for enemies yet.
 
 ## Races
 

@@ -21,14 +21,16 @@ HP, AC, attack bonuses, damage dice and XP. What the SRD doesn't have, or we cha
   spending spell slots, and the rogue hides as a bonus action from level 1 (level 2 in the SRD).
 - Good saves (`saves`) are the SRD's saving throw proficiencies of each class, among the three saves the game has: the Fighter's
   Constitution, the Ranger's and the Rogue's Dexterity, the Wizard's Wisdom.
-- Enemies use the same skills and spells as heroes. Only the Wight has one for now (`raise_the_dead`); none casts spells yet.
+- Enemies use the same skills and spells as heroes. Raise the Dead is a spell with no class (`raise_the_dead`, `summon`), and only the
+  Wight casts it, through a mechanic. The Drowned Bell's Sexton keeps its call as a skill (`toll_the_bell`): ringing a bell isn't magic.
 
 ## Enemies
 
 - Fixed stats, no level: a goblin is always a goblin. HP, AC, attacks, saves and XP from the SRD; the gold is ours.
 - Not included: special rules like the wolf's Pack Tactics or the ghoul's paralysis. Damage of two types is added in one roll.
 - Ours: `slime` (the closest one, the Gray Ooze, is too much for a level 1 hero alone) and `orc` (the SRD 5.2.1 has none).
-- `wight`, the boss: below half its HP it calls four skeletons, once. It replaced `lich` (`renamedEnemies` in `game.json`).
+- `wight`, the boss: through a mechanic (`hpBelow: 0.5`, `cost: "action"`), below half its HP it casts Raise the Dead, once: four
+  skeletons join and it spends its action on it. It replaced `lich` (`renamedEnemies` in `game.json`).
 - `drops` are ours: potions at 10–25% from the common ones, an axe at 5% from the orc, and the best weapon of the shop for the hero's
   class at 20% from the troll. The slime and the wolf carry nothing.
 - `troll` in the Kernel Abyss: most heroes alone should flee or sneak past it.

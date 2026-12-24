@@ -9,5 +9,6 @@
   "fireball": { "class": "mage", "level": 5, "target": "enemies", "cost": 5, "roll": "dex", "power": "8d6", "damageType": "fire" },
   "lightning_bolt": { "class": "mage", "level": 5, "target": "enemies", "cost": 5, "roll": "dex", "power": "8d6", "damageType": "lightning" },
   "blight": { "class": "mage", "level": 7, "target": "enemy", "cost": 6, "roll": "con", "power": "8d8", "damageType": "dark" },
+  "raise_the_dead": { "target": "self", "cost": 0, "roll": "none", "summon": ["skeleton", "skeleton", "skeleton", "skeleton"] },
   "cone_of_cold": { "class": "mage", "level": 9, "target": "enemies", "cost": 7, "roll": "con", "power": "8d8", "damageType": "cold" }
 }

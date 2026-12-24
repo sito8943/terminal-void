@@ -30,6 +30,15 @@ describe("checkLook", () => {
     expect(check(changes)).toContainEqual({ level: "error", where, message: expect.any(String) });
   });
 
+  it("asks for the line of a spell that calls others, as for a skill", () => {
+    const howl = { id: "howl", target: "self", cost: 0, roll: "none", summon: ["rat"] };
+    const data = { "spells.howl": howl, "enemies.queen.mechanics": [{ when: { alone: true }, cast: "howl" }] };
+    const named = { name: "Howl", description: () => "" };
+    expect(check({ "texts.en.content.spells.howl": named }, data)).toContainEqual({ level: "error", where: "texts.en.content.spells.howl.used", message: expect.any(String) });
+    expect(check({ "texts.en.content.spells.howl": { ...named, used: () => "" } }, data)).toEqual([]);
+    expect(wantedTexts(game(data)).map((path) => path.join("."))).toContain("content.spells.howl.used");
+  });
+
   it.each<[string, Record<string, unknown>, string]>([
     ["an enemy without a picture", { "pictures.enemies.rat": undefined }, "pictures.enemies.rat"],
     ["an area without a picture", { "pictures.areas.cellar": undefined }, "pictures.areas.cellar"],

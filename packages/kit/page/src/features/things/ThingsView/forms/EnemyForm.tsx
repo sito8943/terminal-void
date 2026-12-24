@@ -7,6 +7,7 @@ import type { FormProps } from "@/features/things/ThingsView/types";
 import { optionsOf } from "@/features/things/ThingsView/utils";
 import { EnemyDefenses } from "./EnemyDefenses";
 import { EnemyDrops } from "./EnemyDrops";
+import { EnemyMechanics } from "./EnemyMechanics";
 import { EnemyPlaces } from "./EnemyPlaces";
 import { EnemySkills } from "./EnemySkills";
 import { EnemySpells } from "./EnemySpells";
@@ -57,6 +58,7 @@ export function EnemyForm(props: FormProps) {
       <EnemyDefenses {...props} />
       <EnemySkills {...props} />
       <EnemySpells {...props} />
+      <EnemyMechanics {...props} />
       <EnemyDrops {...props} />
       <EnemyPlaces {...props} />
       <FieldGroup label={words.special}>

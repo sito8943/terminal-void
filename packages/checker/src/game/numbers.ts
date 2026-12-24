@@ -1,10 +1,10 @@
 // Dice and shares that make sense.
 
-import { num, obj, rowsOf, type Obj } from "../data";
+import { isObj, num, obj, rowsOf, type Obj } from "../data";
 import { error, suggestion } from "../report";
 import type { Problem } from "../types";
 import { RACE_BONUSES } from "./constants";
-import { blocksOf, dropsOf, rewardsOf } from "./utils";
+import { blocksOf, dropsOf, mechanicsOf, rewardsOf } from "./utils";
 import type { Reference } from "./types";
 
 const whole = (v: unknown, from: number): boolean => Number.isInteger(v) && (v as number) >= from;
@@ -40,6 +40,9 @@ const sharesOf = (game: Obj): Reference[] => {
     ...rowsOf(game.skills).flatMap(([k, s]) => blocksOf(s).filter((b) => b.do === "softenHit").map((b) => ({ where: `skills.${k}.effects`, id: b.takes }))),
     ...rowsOf(game.spells).flatMap(([k, s]) => (s.drain === undefined ? [] : [{ where: `spells.${k}.drain`, id: s.drain }])),
     ...rowsOf(game.features).flatMap(([k, f]) => rewardsOf(f).filter((r) => r.do === "xp").map((r) => ({ where: `features.${k}.rewards`, id: r.share }))),
+    ...rowsOf(game.enemies).flatMap(([k, e]) =>
+      mechanicsOf(e).flatMap(([i, m]) => (isObj(m.when) && m.when.hpBelow !== undefined ? [{ where: `enemies.${k}.mechanics[${i}].when.hpBelow`, id: m.when.hpBelow }] : [])),
+    ),
     ...rowsOf(game.skills).flatMap(([k, s]) => (s.below === undefined ? [] : [{ where: `skills.${k}.below`, id: s.below }])),
     ...rowsOf(game.enemies).flatMap(([k, e]) => dropsOf(e).map((drop, i) => ({ where: `enemies.${k}.drops[${i}].chance`, id: drop.chance }))),
   ];

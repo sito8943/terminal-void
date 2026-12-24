@@ -14,7 +14,7 @@ const low = (...rolls: number[]) => { const left = [...rolls]; return () => left
 describe("known spells", () => {
   it("by level, only for the mage", () => {
     expect(spellsOf(heroOf("mage", 1))).toEqual(["firebolt", "magic_missile", "shield"]);
-    expect(spellsOf(heroOf("mage", 9))).toEqual(SPELL_KEYS);
+    expect(spellsOf(heroOf("mage", 9))).toEqual(SPELL_KEYS.filter((k) => SPELLS[k].class === "mage"));
     expect(isCaster(heroOf("rogue", 9))).toBe(false);
   });
 

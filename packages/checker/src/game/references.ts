@@ -6,7 +6,7 @@ import { error, suggestion } from "../report";
 import type { Problem } from "../types";
 import { TABLES } from "./constants";
 import type { OptionalTable, Reference } from "./types";
-import { blocksOf, dropsOf, rewardsOf } from "./utils";
+import { blocksOf, dropsOf, mechanicsOf, rewardsOf } from "./utils";
 
 /** The lists of damage types that make something weak, resistant, immune or absorbent. */
 const DEFENSES = ["weak", "resists", "immune", "absorbs"];
@@ -16,7 +16,7 @@ const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) =>
   {
     to: "classes",
     find: (g) => [
-      ...rowsOf(g.spells).map(([k, s]) => ({ where: `spells.${k}.class`, id: s.class })),
+      ...rowsOf(g.spells).filter(([, s]) => s.class !== undefined).map(([k, s]) => ({ where: `spells.${k}.class`, id: s.class })),
       ...rowsOf(g.skills).filter(([, s]) => s.class !== undefined).map(([k, s]) => ({ where: `skills.${k}.class`, id: s.class })),
       ...idsOf(g.starterWeapons).map((id) => ({ where: `starterWeapons.${id}`, id })),
       ...rowsOf(g.items).flatMap(([k, i]) => (i.class === undefined ? [] : [{ where: `items.${k}.class`, id: i.class }])),
@@ -42,6 +42,7 @@ const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) =>
     find: (g) => [
       ...rowsOf(g.areas).flatMap(([k, a]) => list(a.groups).flatMap((group, i) => textsOf(obj(group).enemies, `areas.${k}.groups[${i}].enemies`))),
       ...rowsOf(g.skills).flatMap(([k, s]) => blocksOf(s).flatMap((b, i) => (b.do === "summon" ? textsOf(b.enemies, `skills.${k}.effects[${i}].enemies`) : []))),
+      ...rowsOf(g.spells).flatMap(([k, s]) => textsOf(s.summon, `spells.${k}.summon`)),
       ...rowsOf(g.rooms).flatMap(([k, r]) => (r.boss === undefined ? [] : [{ where: `rooms.${k}.boss`, id: r.boss }])),
       ...Object.entries(obj(g.titles)).map(([k, id]) => ({ where: `titles.${k}`, id })),
       ...Object.entries(obj(g.renamedEnemies)).map(([k, id]) => ({ where: `renamedEnemies.${k}`, id })),
@@ -61,8 +62,14 @@ const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) =>
     ],
   },
   { to: "enemyTypes", find: (g) => rowsOf(g.enemies).flatMap(([k, e]) => (e.type === undefined ? [] : [{ where: `enemies.${k}.type`, id: e.type }])) },
-  { to: "skills", find: (g) => rowsOf(g.enemies).flatMap(([k, e]) => textsOf(e.skills, `enemies.${k}.skills`)) },
-  { to: "spells", find: (g) => rowsOf(g.enemies).flatMap(([k, e]) => textsOf(e.spells, `enemies.${k}.spells`)) },
+  {
+    to: "skills",
+    find: (g) => rowsOf(g.enemies).flatMap(([k, e]) => [...textsOf(e.skills, `enemies.${k}.skills`), ...mechanicsOf(e).flatMap(([i, m]) => (m.use === undefined ? [] : [{ where: `enemies.${k}.mechanics[${i}].use`, id: m.use }]))]),
+  },
+  {
+    to: "spells",
+    find: (g) => rowsOf(g.enemies).flatMap(([k, e]) => [...textsOf(e.spells, `enemies.${k}.spells`), ...mechanicsOf(e).flatMap(([i, m]) => (m.cast === undefined ? [] : [{ where: `enemies.${k}.mechanics[${i}].cast`, id: m.cast }]))]),
+  },
   { to: "areas", find: (g) => rowsOf(g.scenarios).map(([k, s]) => ({ where: `scenarios.${k}.area`, id: s.area })) },
   { to: "scenarios", find: (g) => rowsOf(g.rooms).map(([k, r]) => ({ where: `rooms.${k}.scenario`, id: r.scenario })) },
   {

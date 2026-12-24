@@ -1,9 +1,9 @@
 import { PASSIVE } from "@terminal-void/engine";
-import { list, num, rowsOf, str, type Obj } from "../data";
+import { isObj, list, num, rowsOf, str, type Obj } from "../data";
 import { error, suggestion, warning } from "../report";
 import type { Problem } from "../types";
 import { ENEMY_BLOCKS, REWARDS, SAVE_ROLLS, SKILL_BLOCKS, SKILL_COSTS, SPELL_ROLLS } from "./constants";
-import { blocksOf, maxLevelOf, rewardsOf } from "./utils";
+import { blocksOf, maxLevelOf, mechanicsOf, rewardsOf } from "./utils";
 
 const PASSIVE_BLOCKS: ReadonlySet<unknown> = PASSIVE;
 
@@ -58,10 +58,18 @@ function spell(key: string, s: Obj): Problem[] {
     out.push(error(`${where}.roll`, `A spell with "status" needs a save. Set roll to "dex", "con" or "wis".`));
   }
   if (s.shield !== undefined && !s.reaction) out.push(error(`${where}.reaction`, `A "shield" spell is raised by itself. Add reaction: true.`));
-  const useful = s.reaction ? s.shield !== undefined : s.power !== undefined || s.status !== undefined;
+  const useful = s.reaction ? s.shield !== undefined : s.power !== undefined || s.status !== undefined || s.summon !== undefined;
   if (!useful) {
     const fix = s.reaction ? `A reaction spell only works with "shield".` : `Add "power" (damage) or "status".`;
     out.push(error(where, `This spell does nothing. ${fix}`));
+  }
+  if (s.class !== undefined && num(s.level) === undefined) {
+    out.push(error(`${where}.level`, `A class learns it, so it needs a level. Add "level": 1 or more, or remove the "class" to make it an enemy's.`));
+  }
+  if (s.summon !== undefined) {
+    if (list(s.summon).length === 0) out.push(error(`${where}.summon`, `It calls nobody. Add enemy ids to "summon".`));
+    if (s.class !== undefined) out.push(error(`${where}.summon`, `Only enemies can call others. Remove the "class", or the "summon".`));
+    if (s.target !== "self") out.push(error(`${where}.target`, `A spell that calls others is cast on its caster. Set target: "self".`));
   }
   return out;
 }
@@ -72,7 +80,14 @@ function enemySpells(game: Obj): Problem[] {
   return rowsOf(game.enemies).flatMap(([key, e]) => {
     const own = list(e.spells).flatMap((id) => (typeof id === "string" && table[id] !== undefined ? [[id, table[id]] as const] : []));
     const cant = own.filter(([, s]) => s.reaction === true || s.target === "self");
-    const out = cant.map(([id]) => error(`enemies.${key}.spells`, `An enemy lists "${id}", but enemies can't cast reactions or spells on themselves yet. Take it off the enemy.`));
+    const out = cant.map(([id, s]) =>
+      error(
+        `enemies.${key}.spells`,
+        s.summon === undefined
+          ? `An enemy lists "${id}", but enemies can't cast reactions or spells on themselves yet. Take it off the enemy.`
+          : `An enemy lists "${id}", but a spell that calls others is only cast from a mechanic. Move it to the "mechanics" of the enemy.`,
+      ),
+    );
     const costly = own.filter(([id, s]) => !cant.some(([c]) => c === id) && (num(s.cost) ?? 0) > 0);
     if (costly.length > 0 && (num(e.mp) ?? 0) <= 0) {
       out.push(warning(`enemies.${key}.mp`, `It never has the MP for ${costly.map(([id]) => `"${id}"`).join(", ")}. Give it "mp", or lower the cost of the spell.`));
@@ -81,13 +96,66 @@ function enemySpells(game: Obj): Problem[] {
   });
 }
 
+const MECHANIC_FIELDS = ["when", "cast", "use", "uses", "cost", "pays"];
+/**
+ * The conditions of a mechanic, each with what its value has to be (`hpBelow` is a share, checked with the numbers).
+ * To add one: a line here, in the engine's `MechanicCondition` and `holds`.
+ */
+const CONDITIONS: Readonly<Record<string, { holds: (v: unknown) => boolean; needs: string } | undefined>> = {
+  hpBelow: undefined,
+  fromRound: { holds: (v) => Number.isInteger(v) && Number(v) >= 1, needs: "It has to be a whole number, 1 or more (the first round is 1)." },
+  alone: { holds: (v) => typeof v === "boolean", needs: "It has to be true or false." },
+  mpAtLeast: { holds: (v) => Number.isInteger(v) && Number(v) >= 0, needs: "It has to be a whole number, 0 or more." },
+};
+const CONDITION_NAMES = Object.keys(CONDITIONS);
+const MECHANIC_COSTS = ["free", "bonus", "action"];
+
+/** What each mechanic of an enemy needs: a condition and one thing to trigger. References and shares are checked with the others. */
+function mechanics(game: Obj): Problem[] {
+  const spells = Object.fromEntries(rowsOf(game.spells));
+  return rowsOf(game.enemies).flatMap(([key, e]) => {
+    const where = `enemies.${key}.mechanics`;
+    if (e.mechanics === undefined) return [];
+    if (!Array.isArray(e.mechanics)) return [error(where, `This is a list of mechanics, like [{ "when": { "hpBelow": 0.5 }, "cast": "<spell id>" }].`)];
+    return list(e.mechanics).flatMap((m, i) => {
+      const at = `${where}[${i}]`;
+      if (!isObj(m)) return [error(at, `A mechanic is an object, like { "when": { "hpBelow": 0.5 }, "cast": "<spell id>" }.`)];
+      const out = Object.keys(m).filter((name) => !MECHANIC_FIELDS.includes(name)).map((name) => error(`${at}.${name}`, `A mechanic has no "${name}". ${suggestion(name, MECHANIC_FIELDS)}`));
+      if (!isObj(m.when)) out.push(error(`${at}.when`, `This needs the condition, like { "hpBelow": 0.5 }. Use ${CONDITION_NAMES.join(", ")}.`));
+      else {
+        const when = m.when;
+        out.push(...Object.keys(when).filter((name) => !CONDITION_NAMES.includes(name)).map((name) => error(`${at}.when.${name}`, `There is no condition "${name}". ${suggestion(name, CONDITION_NAMES)}`)));
+        for (const [name, rule] of Object.entries(CONDITIONS)) {
+          if (rule !== undefined && when[name] !== undefined && !rule.holds(when[name])) out.push(error(`${at}.when.${name}`, rule.needs));
+        }
+        if (Object.keys(when).length === 0) out.push(warning(`${at}.when`, "It has no condition, so it fires on every turn. Add one, like hpBelow."));
+      }
+      if ((m.cast === undefined) === (m.use === undefined)) out.push(error(at, `A mechanic needs one of "cast" (a spell) or "use" (a skill), not both and not none.`));
+      if (m.uses !== undefined && !(Number.isInteger(m.uses) && Number(m.uses) > 0)) out.push(error(`${at}.uses`, "It has to be a whole number, 1 or more. Without it, the mechanic fires once."));
+      if (m.cost !== undefined) out.push(...unknown(`${at}.cost`, "cost", m.cost, MECHANIC_COSTS));
+      if (m.pays !== undefined && typeof m.pays !== "boolean") out.push(error(`${at}.pays`, "It has to be true or false."));
+      if (m.pays === true && m.cost !== undefined) out.push(warning(`${at}.cost`, `It has "pays": true, so "cost" is ignored: the spell or skill takes what it takes. Remove "cost".`));
+      const spellId = str(m.cast);
+      const cast = spellId === undefined ? undefined : spells[spellId];
+      if (cast !== undefined && (cast.reaction === true || (cast.target === "self" && cast.summon === undefined))) {
+        out.push(error(`${at}.cast`, `Enemies can't cast reactions or spells on themselves yet, only spells that call others. Use another spell.`));
+      }
+      const mp = num(e.mp) ?? 0;
+      if (m.pays === true && cast !== undefined && (num(cast.cost) ?? 0) > mp) {
+        out.push(warning(`${at}.pays`, `It pays for "${spellId ?? ""}" but never has the MP for it. Give the enemy "mp", or lower the cost of the spell.`));
+      }
+      return out;
+    });
+  });
+}
+
 /** Skills, spells and room rewards do something, and can be learned. */
 export function moves(game: Obj): Problem[] {
   const maxLevel = maxLevelOf(game);
-  const enemyKnows = new Set(rowsOf(game.enemies).flatMap(([, e]) => list(e.skills)));
+  const enemyKnows = new Set(rowsOf(game.enemies).flatMap(([, e]) => [...list(e.skills), ...mechanicsOf(e).map(([, m]) => m.use)]));
   const late = (["spells", "skills"] as const).flatMap((table) =>
     rowsOf(game[table]).flatMap(([key, row]) =>
-      maxLevel !== undefined && (table === "spells" || row.class !== undefined) && (num(row.level) ?? 0) > maxLevel
+      maxLevel !== undefined && row.class !== undefined && (num(row.level) ?? 0) > maxLevel
         ? [warning(`${table}.${key}.level`, `Nobody learns it: its level is ${String(row.level)} and maxLevel is ${maxLevel}. Lower the level.`)]
         : [],
     ),
@@ -97,6 +165,7 @@ export function moves(game: Obj): Problem[] {
     ...rowsOf(game.spells).flatMap(([key, row]) => spell(key, row)),
     ...rowsOf(game.features).flatMap(([key, f]) => rewardsOf(f).flatMap((r, i) => unknown(`features.${key}.rewards[${i}].do`, "reward", r.do, REWARDS))),
     ...enemySpells(game),
+    ...mechanics(game),
     ...late,
   ];
 }

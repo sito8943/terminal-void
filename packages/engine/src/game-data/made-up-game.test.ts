@@ -297,6 +297,67 @@ describe("a made-up game's own building blocks", () => {
     expect(keysOf(own.step(brute(3), { type: "endTurn" }, seq(d(10))))[0]).toBe("battle.hit");
   });
 
+  describe("mechanics", () => {
+    const spells = { ...TINY.spells, horde: { id: "horde", target: "self", cost: 9, roll: "none", summon: ["rat"] } } as const;
+    const skills = { ...TINY.skills, roar: { id: "roar", cost: "bonus", effects: [{ do: "extraActions", count: 1 }] } } as const;
+    const boss = (mechanics: EnemyStats["mechanics"]) => createEngine({ ...TINY, spells, skills, enemies: { ...TINY.enemies, boss: { ...tank, attack: { ...tank.attack, damage: flat(1) }, mechanics } } });
+    /** The hero ends the turn against the boss at `hp`; what the boss did, in order. */
+    const endTurn = (own: ReturnType<typeof boss>, hp: number, over: Partial<BattlePhase> = {}) =>
+      own.step(facing(hero("knight", { hp: 100 }), "tank", { enemies: [{ ...own.createEnemy("boss"), hp }], effects: calm, ...over }), { type: "endTurn" }, seq(d(10)));
+
+    it("below half, once: casts a spell it has no MP for, and that takes its action", () => {
+      const own = boss([{ when: { hpBelow: 0.5 }, cast: "horde", cost: "action" }]);
+      expect(keysOf(endTurn(own, 200))).toEqual(["battle.hit", "battle.turn"]);
+      const raised = endTurn(own, 100);
+      expect(keysOf(raised)).toEqual(["boss.raises", "battle.turn"]);
+      expect(battle(raised.state).enemies.map((e) => e.id)).toEqual(["boss", "rat"]);
+      // Once: the next turn it only attacks (and the rat misses).
+      expect(keysOf(raised.state.phase.kind === "battle" ? own.step(raised.state, { type: "endTurn" }, seq(d(10))) : raised)).toEqual(["battle.hit", "battle.miss", "battle.turn"]);
+    });
+
+    it("free by default: it fires and the enemy still attacks; a skill works the same way", () => {
+      expect(keysOf(endTurn(boss([{ when: { hpBelow: 0.5 }, cast: "horde" }]), 100))).toEqual(["boss.raises", "battle.hit", "battle.turn"]);
+      expect(keysOf(endTurn(boss([{ when: {}, use: "roar" }]), 200))).toEqual(["battle.skill.surge", "battle.hit", "battle.hit", "battle.turn"]);
+    });
+
+    it("from a round on, and when it is alone", () => {
+      const late = boss([{ when: { fromRound: 2 }, use: "roar" }]);
+      expect(keysOf(endTurn(late, 200))).toEqual(["battle.hit", "battle.turn"]);
+      expect(keysOf(endTurn(late, 200, { effects: { ...calm, round: 2 } }))[0]).toBe("battle.skill.surge");
+      const lonely = boss([{ when: { alone: true }, use: "roar" }]);
+      const rat = { ...lonely.createEnemy("rat"), hp: 0 };
+      expect(keysOf(endTurn(lonely, 200, { enemies: [{ ...lonely.createEnemy("boss"), hp: 200 }, rat], order: ["hero", 0, 1] }))[0]).toBe("battle.skill.surge");
+      expect(keysOf(endTurn(lonely, 200, { enemies: [{ ...lonely.createEnemy("boss"), hp: 200 }, { ...rat, hp: 4 }], order: ["hero", 0, 1] }))[0]).toBe("battle.hit");
+    });
+
+    it("with pays, it uses the spell or skill for real: MP, an action, and only when it can", () => {
+      const own = boss([{ when: { hpBelow: 0.5 }, cast: "horde", pays: true }]);
+      const rich = endTurn(own, 100, { enemies: [{ ...own.createEnemy("boss"), hp: 100, mp: 9 }] });
+      expect(keysOf(rich)).toEqual(["boss.raises", "battle.turn"]);
+      expect(battle(rich.state).enemies[0]?.mp).toBe(0);
+      // Not enough MP: it doesn't fire, and keeps its use for later.
+      const poor = endTurn(own, 100, { enemies: [{ ...own.createEnemy("boss"), hp: 100, mp: 8 }] });
+      expect(keysOf(poor)).toEqual(["battle.hit", "battle.turn"]);
+      expect(battle(poor.state).effects.enemyUsed[0]?.["mechanic:0"]).toBeUndefined();
+      // A skill pays its bonus action and counts its own uses.
+      const roar = boss([{ when: {}, use: "roar", pays: true, uses: 2 }]);
+      const r = endTurn(roar, 200);
+      expect(keysOf(r)).toEqual(["battle.skill.surge", "battle.hit", "battle.hit", "battle.turn"]);
+      expect(battle(r.state).effects.enemyUsed[0]).toMatchObject({ roar: 1, "mechanic:0": 1 });
+    });
+
+    it("when it has enough MP", () => {
+      const own = boss([{ when: { mpAtLeast: 5 }, use: "roar" }]);
+      expect(keysOf(endTurn(own, 200, { enemies: [{ ...own.createEnemy("boss"), mp: 5 }] }))[0]).toBe("battle.skill.surge");
+      expect(keysOf(endTurn(own, 200, { enemies: [{ ...own.createEnemy("boss"), mp: 4 }] }))[0]).toBe("battle.hit");
+    });
+
+    it("the round goes up once everyone in the order has acted", () => {
+      const own = boss([]);
+      expect(battle(endTurn(own, 200).state).effects.round).toBe(2);
+    });
+  });
+
   describe("damage types", () => {
     const spells = { ...TINY.spells, zap: { id: "zap", class: "witch", level: 1, target: "enemy", cost: 0, roll: "none", power: flat(10), damageType: "shock" } } as const;
     const golem = { weak: ["shock"], healing: 0.5, sleepless: true };

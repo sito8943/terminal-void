@@ -70,6 +70,33 @@ export interface EnemyType extends Defenses {
   sleepless?: boolean;
 }
 
+/** When a mechanic fires: every field given has to hold. */
+export interface MechanicCondition {
+  /** Its HP is at this share of its max or less (0.5 is half). */
+  hpBelow?: number;
+  /** The battle is at this round or later (the first is 1). */
+  fromRound?: number;
+  /** Every other enemy has fallen. */
+  alone?: boolean;
+  /** It has at least this much MP. */
+  mpAtLeast?: number;
+}
+
+/**
+ * An enemy casts a spell (`cast`) or uses a skill (`use`) when its condition holds, at the start of its turn, `uses` times a battle
+ * (1 if missing). It needs no MP, HP or uses of the skill; `cost` is what it takes from the turn (nothing, if missing).
+ * With `pays`, the enemy uses it for real instead: it pays its MP, HP and part of the turn, as if it were its own (`cost` is then
+ * ignored), and the mechanic only fires when it can.
+ */
+export interface Mechanic {
+  when: MechanicCondition;
+  cast?: string;
+  use?: string;
+  uses?: number;
+  cost?: "free" | "bonus" | "action";
+  pays?: boolean;
+}
+
 /** An enemy's fixed numbers. */
 export interface EnemyStats extends Defenses {
   /** An id of `enemyTypes`: its defenses and traits are added to the enemy's own. */
@@ -94,6 +121,8 @@ export interface EnemyStats extends Defenses {
   skills?: readonly string[];
   /** For the skills and spells that grow with the level (`perLevel`, `moreDieEvery`, cantrips); 1 if missing. */
   level?: number;
+  /** What it does by itself when a condition holds, before the rest of its turn, without paying for it. */
+  mechanics?: readonly Mechanic[];
   /** Ids of `spells` it casts at the hero, the first ones first, while it has the MP. */
   spells?: readonly string[];
   /** What it has to pay its spells with. */
@@ -163,10 +192,10 @@ export type BagItem = Potion | Throwable;
 
 export interface Spell {
   id: string;
-  /** Class that knows it. */
-  class: string;
-  /** Hero level at which it is learned. */
-  level: number;
+  /** Class that knows it; without one, only the enemies that list it (in `spells` or a mechanic) know it. */
+  class?: string;
+  /** Hero level at which its class learns it (1 if missing). */
+  level?: number;
   target: "enemy" | "enemies" | "self";
   /** MP. */
   cost: number;
@@ -192,6 +221,8 @@ export interface Spell {
   status?: Status;
   /** For a `reaction` spell: raised by itself when it turns a hit into a miss, adding this AC until the hero's next turn. */
   shield?: { ac: number };
+  /** These enemies join the battle (with `target: "self"`). They act from the next round. Only for enemies. */
+  summon?: readonly string[];
 }
 
 /** What a spell can leave on an enemy. `asleep`: loses its turns until it saves (wisdom) or is hurt. */
@@ -271,6 +302,8 @@ export interface BattleEffects {
   heroAsleep: number;
   /** Turns the hero has slept through. */
   sleptTurns: number;
+  /** The round the battle is in; the first is 1. A round ends with the last one in the order. */
+  round: number;
 }
 
 /** What the hero has left this turn. */

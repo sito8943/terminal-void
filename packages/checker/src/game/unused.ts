@@ -3,7 +3,7 @@
 import { idsOf, list, num, obj, rowsOf, type Obj } from "../data";
 import { warning } from "../report";
 import type { Problem } from "../types";
-import { blocksOf, dropsOf, rewardsOf } from "./utils";
+import { blocksOf, dropsOf, mechanicsOf, rewardsOf } from "./utils";
 
 /** Rows of `table` whose id is in none of `used`. */
 const left = (game: Obj, table: string, used: unknown[], message: string): Problem[] => {
@@ -16,6 +16,7 @@ export function unused(game: Obj): Problem[] {
   const enemies = [
     ...rowsOf(game.areas).flatMap(([, a]) => list(a.groups).flatMap((g) => list(obj(g).enemies))),
     ...rowsOf(game.skills).flatMap(([, s]) => blocksOf(s).flatMap((b) => list(b.enemies))),
+    ...rowsOf(game.spells).flatMap(([, s]) => list(s.summon)),
     ...rooms.map((r) => r.boss),
   ];
   const items = [
@@ -27,12 +28,16 @@ export function unused(game: Obj): Problem[] {
   ];
   const scenarios = rooms.map((r) => r.scenario);
   const areas = rowsOf(game.scenarios).filter(([id]) => scenarios.includes(id)).map(([, s]) => s.area);
-  const known = new Set(rowsOf(game.enemies).flatMap(([, e]) => list(e.skills)));
+  const known = new Set(rowsOf(game.enemies).flatMap(([, e]) => [...list(e.skills), ...mechanicsOf(e).map(([, m]) => m.use)]));
+  const cast = new Set(rowsOf(game.enemies).flatMap(([, e]) => [...list(e.spells), ...mechanicsOf(e).map(([, m]) => m.cast)]));
   return [
-    ...left(game, "enemies", enemies, "Nobody can meet it. Add it to a group of an area, to a boss room or to a skill that calls others."),
+    ...left(game, "enemies", enemies, "Nobody can meet it. Add it to a group of an area, to a boss room or to a skill or spell that calls others."),
     ...rowsOf(game.skills)
       .filter(([id, s]) => s.class === undefined && !known.has(id))
-      .map(([id]) => warning(`skills.${id}`, "Nobody knows it: no class learns it and no enemy has it. Give it a \"class\" or add it to the \"skills\" of an enemy.")),
+      .map(([id]) => warning(`skills.${id}`, "Nobody knows it: no class learns it and no enemy has it. Give it a \"class\" or add it to the \"skills\" or the \"mechanics\" of an enemy.")),
+    ...rowsOf(game.spells)
+      .filter(([id, s]) => s.class === undefined && !cast.has(id))
+      .map(([id]) => warning(`spells.${id}`, "Nobody knows it: no class learns it and no enemy casts it. Give it a \"class\" or add it to the \"spells\" or the \"mechanics\" of an enemy.")),
     ...left(game, "items", items, "Nobody can get it. Sell it in \"shopItems\", add it to the \"drops\" of an enemy or put it in a room feature's loot."),
     ...left(game, "features", rooms.map((r) => r.feature), "No room has it. Add feature: \"<its id>\" to a room."),
     ...left(game, "scenarios", scenarios, "It has no rooms. Put a room in it, or remove it."),

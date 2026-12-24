@@ -1,5 +1,5 @@
 import type { Blocker } from "@/shared/lib/things";
-import type { ItemType, Problem, Show, SkillCost, SpellRoll, ThingTable, ViewId } from "@/shared/lib/types";
+import type { ItemType, MechanicCost, MechanicWhen, Problem, Show, SkillCost, SpellRoll, ThingTable, ViewId } from "@/shared/lib/types";
 
 const signed = (n: number): string => (n < 0 ? `−${-n}` : `+${n}`);
 const count = (n: number, one: string): string => `${n} ${one}${n === 1 ? "" : "s"}`;
@@ -243,6 +243,30 @@ export const WORDS = {
       mp: "MP",
       spellDc: "Spell difficulty (DC)",
       spellDcHint: "Empty: 8 + its attack bonus.",
+      mechanics: {
+        label: "Mechanics",
+        hint: "What it does by itself when something is true, at the start of its turn.",
+        add: "Add a mechanic",
+        group: (n: number) => `Mechanic ${n}`,
+        remove: "Remove this mechanic",
+        when: {
+          hpBelow: { label: "HP at or below, in %", hint: "Empty: any." },
+          fromRound: { label: "From round", hint: "Empty: any. The first round is 1." },
+          mpAtLeast: { label: "MP at least", hint: "Empty: any." },
+          alone: { label: "Only when it is alone", hint: "Every other enemy has fallen." },
+        } satisfies Record<keyof MechanicWhen, { label: string; hint: string }>,
+        trigger: "Spell or skill",
+        pick: "Choose one…",
+        spellOf: (name: string) => `${name} (spell)`,
+        skillOf: (name: string) => `${name} (skill)`,
+        uses: "Times per battle",
+        usesHint: "Empty: once.",
+        pays: "Pays for it",
+        paysHint: "On: it uses its MP, HP and turn like a normal cast. Off: free.",
+        cost: "What it takes from its turn",
+        costs: { free: "Free", bonus: "Bonus action", action: "Action" } satisfies Record<MechanicCost, string>,
+        costHint: "An action is instead of attacking.",
+      },
       cast: "Add a spell…",
       uncast: (spell: string) => `Take out ${spell}`,
       type: "Type",
@@ -307,7 +331,7 @@ export const WORDS = {
       call: "Add an enemy it calls…",
       uncall: (enemy: string) => `Don't call ${enemy}`,
       users: "Enemies that have it",
-      nobody: "No enemy yet: add it in the form of an enemy.",
+      nobody: "No enemy yet: add it in the form of an enemy, in its skills or its mechanics.",
       blocks: "What it does",
       blocksHint: "The blocks other than summoning are changed in data/skills.json.",
       block: {
@@ -352,10 +376,14 @@ export const WORDS = {
       reactionHint: "Cast by itself; the others take the hero's action.",
       status: "It puts to sleep",
       statusHint: "Instead of damage, the enemies that fail their save lose their turns.",
-      noClass: "Nobody",
-      nobody: "Choose the class that learns it.",
+      noClass: "Nobody: only enemies",
+      nobody: "Nobody learns it: only the enemies that cast it.",
+      calls: "Who it calls",
+      callsHint: "They join the battle and act from the next round. Only for spells of enemies.",
+      call: "Add an enemy it calls…",
+      uncall: (enemy: string) => `Don't call ${enemy}`,
       casters: "Enemies that cast it",
-      noCasters: "No enemy yet: add it in the form of an enemy.",
+      noCasters: "No enemy yet: add it in the form of an enemy, in its spells or its mechanics.",
     },
     weapon: {
       damage: "Damage",

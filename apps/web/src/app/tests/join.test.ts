@@ -33,11 +33,14 @@ describe("the app's texts and the game's", () => {
   it("the line of an enemy that calls others is the game's", () => {
     const raises: Message = {
       key: "boss.raises",
-      params: { enemy: { ref: "enemy", id: "wight" }, skill: { ref: "skill", id: "raise_the_dead" }, enemies: [{ ref: "enemy", id: "skeleton" }] },
+      params: { enemy: { ref: "enemy", id: "wight" }, skill: { ref: "spell", id: "raise_the_dead" }, enemies: [{ ref: "enemy", id: "skeleton" }] },
       tone: "error",
     };
     expect(formatMessage(LOCALES.en, raises, DEFAULT_SETTINGS.dice)).toBe("Wight raises the dead: Skeleton!");
     expect(formatMessage(LOCALES.es, raises, DEFAULT_SETTINGS.dice)).toBe("Tumulario levanta a los muertos: ¡Esqueleto!");
+    // Old logs named it as a skill, before it became a spell.
+    const old = { ...raises, params: { ...raises.params, skill: { ref: "skill" as const, id: "raise_the_dead" } } };
+    expect(formatMessage(LOCALES.en, old, DEFAULT_SETTINGS.dice)).toBe("Wight raises the dead: Skeleton!");
   });
 });
 

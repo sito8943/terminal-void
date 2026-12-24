@@ -35,8 +35,8 @@ export interface HelpTexts {
 export interface MessageExtra {
   /** The room feature the message is about. */
   feature?: AnyFeatureTexts;
-  /** The skill the message is about. */
-  skill?: SkillTexts;
+  /** The skill or spell the message is about. */
+  skill?: Pick<SkillTexts, "used">;
 }
 
 /**

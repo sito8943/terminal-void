@@ -58,7 +58,8 @@ export const openRound = (game: GameData, turn: Turn, rng: Rng): Turn => heroTur
 export function passTurn(game: GameData, turn: Turn, rng: Rng): Turn {
   const hero = turn.order.indexOf("hero");
   const later = enemyTurns(game, withEffects(turn, { aiming: false }), turn.order.slice(hero + 1), rng);
-  return heroTurn(game, enemyTurns(game, later, turn.order.slice(0, hero), rng), rng);
+  const next = withEffects(later, { round: later.effects.round + 1 });
+  return heroTurn(game, enemyTurns(game, next, turn.order.slice(0, hero), rng), rng);
 }
 
 /** There is still something worth choosing this turn. */

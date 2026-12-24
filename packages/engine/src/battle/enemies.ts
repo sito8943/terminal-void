@@ -8,10 +8,10 @@ import type { EffectOf, KnownEffect, SkillEffectKind } from "../skills/types";
 import { effectDice, knownEffects } from "../skills/utils";
 import { spellsOf } from "../spells";
 import { armorClass, maxHp, spellDc } from "../stats";
-import type { Enemy, Skill, SkillEffect } from "../types";
+import type { Enemy, Mechanic, MechanicCondition, Skill, SkillEffect } from "../types";
 import { healingOf } from "../damage";
 import { healEnemy } from "./damage";
-import { createGroup } from "./group";
+import { summon } from "./summon";
 import type { Advantage, Turn } from "./types";
 import { enemySpell, readySpell } from "./enemySpells";
 import { hurtHero, rollAttack, say, spend, withEffects } from "./utils";
@@ -104,12 +104,6 @@ function isReady(game: GameData, turn: Turn, index: number, enemy: Enemy, budget
   return paid && useful && enemy.hp > hp && used < (uses ?? Infinity) && enemy.hp <= enemy.maxHp * (below ?? 1);
 }
 
-/** The ones called act after everyone else, from the next round. */
-function summon(game: GameData, turn: Turn, caller: Enemy, skill: string, keys: readonly string[]): Turn {
-  const called = createGroup(game, keys);
-  const joined = { ...turn, enemies: [...turn.enemies, ...called], order: [...turn.order, ...called.map((_, i) => turn.enemies.length + i)] };
-  return say(joined, msg("boss.raises", { enemy: nameOf(caller), skill: ref("skill", skill), enemies: called.map(nameOf) }, "bad"));
-}
 
 function enemyHeal(game: GameData, turn: Turn, index: number, skill: string, effect: EffectOf<"heal">, rng: Rng): Turn {
   const enemy = turn.enemies[index];
@@ -121,19 +115,20 @@ function enemyHeal(game: GameData, turn: Turn, index: number, skill: string, eff
 }
 
 /** The enemy at `index` uses a skill: pays it, counts the use, and does every block of it, in order. */
-function useEnemySkill(game: GameData, before: Turn, index: number, budget: EnemyBudget, { id, cost, effects, hp = 0 }: Skill, rng: Rng): { turn: Turn; budget: EnemyBudget } {
+function useEnemySkill(game: GameData, before: Turn, index: number, budget: EnemyBudget, { id, cost, effects, hp: price = 0 }: Skill, rng: Rng, free = false): { turn: Turn; budget: EnemyBudget } {
+  const hp = free ? 0 : price;
   const own = before.effects.enemyUsed[index] ?? {};
   const used = withEffects(before, { enemyUsed: { ...before.effects.enemyUsed, [index]: { ...own, [id]: (own[id] ?? 0) + 1 } } });
   const payer = used.enemies[index];
   const counted = hp && payer ? say({ ...used, enemies: used.enemies.map((e, i) => (i === index ? { ...e, hp: e.hp - hp } : e)) }, msg("battle.paysHp", { hero: nameOf(payer), hp }, "good")) : used;
-  const paid = { ...budget, bonus: budget.bonus && cost !== "bonus", actions: budget.actions - (cost === "action" ? 1 : 0) };
+  const paid = free ? budget : { ...budget, bonus: budget.bonus && cost !== "bonus", actions: budget.actions - (cost === "action" ? 1 : 0) };
   return effects.reduce(
     (now, effect) => {
       const enemy = now.turn.enemies[index];
       if (!enemy) return now;
       switch (effect.do) {
         case "summon":
-          return { ...now, turn: summon(game, now.turn, enemy, id, effect.enemies) };
+          return { ...now, turn: summon(game, now.turn, enemy, ref("skill", id), effect.enemies) };
         case "heal":
           return { ...now, turn: enemyHeal(game, now.turn, index, id, effect, rng) };
         case "extraActions":
@@ -183,14 +178,54 @@ function attackAction(game: GameData, before: Turn, enemy: Enemy, budget: EnemyB
   return now;
 }
 
-/** The enemy at `index` takes its whole turn: each skill it can use, in its order, then a spell or its attacks with each action left. */
+/** Whether a mechanic's condition holds for the enemy at `index` now. */
+const holds = (turn: Turn, index: number, enemy: Enemy, { hpBelow, fromRound, alone, mpAtLeast }: MechanicCondition): boolean =>
+  (hpBelow === undefined || enemy.hp <= enemy.maxHp * hpBelow) &&
+  (mpAtLeast === undefined || (enemy.mp ?? 0) >= mpAtLeast) &&
+  (fromRound === undefined || turn.effects.round >= fromRound) &&
+  (!alone || turn.enemies.every((e, i) => i === index || e.hp <= 0));
+
+/** A mechanic with `pays` can only fire if the enemy could use it on its own now: its MP, HP, uses and part of the turn. */
+function canPay(game: GameData, { turn, budget }: { turn: Turn; budget: EnemyBudget }, index: number, enemy: Enemy, { cast, use }: Mechanic): boolean {
+  if (cast) {
+    const { cost, hp = 0 } = lookup(game, "spells", cast);
+    return budget.actions > 0 && (enemy.mp ?? 0) >= cost && enemy.hp > hp;
+  }
+  if (!use) return false;
+  const skill = lookup(game, "skills", use);
+  return skill.cost !== "passive" && skill.cost !== "reaction" && isReady(game, turn, index, enemy, budget, skill);
+}
+
+/** Each mechanic whose condition holds and has uses left fires, in order, needing nothing; its `cost` comes off the turn. */
+function useMechanics(game: GameData, start: { turn: Turn; budget: EnemyBudget }, index: number, rng: Rng): { turn: Turn; budget: EnemyBudget } {
+  const mechanics: readonly Mechanic[] = start.turn.enemies[index]?.mechanics ?? [];
+  return mechanics.reduce((now, mechanic, n) => {
+    const enemy = now.turn.enemies[index];
+    const key = `mechanic:${n}`;
+    const own = now.turn.effects.enemyUsed[index] ?? {};
+    if (!enemy || enemy.hp <= 0 || now.turn.character.hp <= 0 || (own[key] ?? 0) >= (mechanic.uses ?? 1) || !holds(now.turn, index, enemy, mechanic.when)) return now;
+    if (mechanic.pays && !canPay(game, now, index, enemy, mechanic)) return now;
+    const counted = withEffects(now.turn, { enemyUsed: { ...now.turn.effects.enemyUsed, [index]: { ...own, [key]: (own[key] ?? 0) + 1 } } });
+    if (mechanic.pays) {
+      // A spell takes an action, like any of its spells; a skill pays what it says.
+      if (mechanic.cast) return { turn: enemySpell(game, counted, index, mechanic.cast, rng), budget: { ...now.budget, actions: now.budget.actions - 1 } };
+      if (mechanic.use) return useEnemySkill(game, counted, index, now.budget, lookup(game, "skills", mechanic.use), rng);
+    }
+    const budget = { ...now.budget, actions: Math.max(now.budget.actions - (mechanic.cost === "action" ? 1 : 0), 0), bonus: now.budget.bonus && mechanic.cost !== "bonus" };
+    if (mechanic.cast) return { turn: enemySpell(game, counted, index, mechanic.cast, rng, true), budget };
+    if (mechanic.use) return useEnemySkill(game, counted, index, budget, lookup(game, "skills", mechanic.use), rng, true);
+    return { turn: counted, budget };
+  }, start);
+}
+
+/** The enemy at `index` takes its whole turn: its mechanics, each skill it can use, in its order, then a spell or its attacks with each action left. */
 export function enemyTurn(game: GameData, before: Turn, index: number, rng: Rng): Turn {
   const enemy = before.enemies[index];
   if (!enemy || enemy.hp <= 0) return before;
   const turn = regenerate(before, index, enemy);
   if (turn.effects.asleep[index]) return sleepOn(game, turn, index, enemy, rng);
 
-  let now = { turn, budget: { actions: 1, bonus: true, extra: true } };
+  let now = useMechanics(game, { turn, budget: { actions: 1, bonus: true, extra: true } }, index, rng);
   for (const skill of enemySkills(game, enemy)) {
     const self = now.turn.enemies[index] ?? enemy;
     if (skill.cost !== "passive" && skill.cost !== "reaction" && isReady(game, now.turn, index, self, now.budget, skill)) now = useEnemySkill(game, now.turn, index, now.budget, skill, rng);
