@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FieldGroup, GameText, ProblemNote, Tabs } from "@/shared/components";
 import { WORDS } from "@/lang";
-import { rowAt, summonedBy, TEXT_PARTS, thingAt, type ThingTable } from "@/shared/lib";
+import { rowAt, setTabInAddress, summonedBy, tabInAddress, TEXT_PARTS, thingAt, type ThingTable } from "@/shared/lib";
 import { FORMS, PARTS } from "./forms";
 import type { FormProps } from "./types";
 import { problemsOfThing } from "./utils";
@@ -15,7 +15,11 @@ export function ThingFields({ isTabbed = false, ...props }: FormProps & { isTabb
   const { texts } = project.editing;
   const Form = FORMS[actions.table];
   const parts = isTabbed ? PARTS[actions.table] : undefined;
-  const [part, setPart] = useState(() => lastPart.get(actions.table) ?? parts?.[0] ?? "");
+  // The one in the address first, so a reload stays on it; then the last one open in this table.
+  const [part, setPart] = useState(() => [tabInAddress(), lastPart.get(actions.table)].find((one) => one !== undefined && parts?.includes(one)) ?? parts?.[0] ?? "");
+  useEffect(() => {
+    if (parts !== undefined && part) setTabInAddress(part);
+  }, [parts, part]);
   const place = ["content", actions.table, id];
   // Only potions say what they do: the game shows the numbers of a weapon.
   const isItem = actions.table === "items";
