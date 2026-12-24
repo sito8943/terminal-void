@@ -1,25 +1,41 @@
-import { FieldGroup, GameText, Link, NumberField, RemovableList, SelectField } from "@/shared/components";
+import { FieldGroup, Link, NumberField, RemovableList, SelectField } from "@/shared/components";
 import { WORDS } from "@/lang";
-import { addressOf, calledBy, enemiesWith, idsOf, percentOf, rowAt, setCalled, shareOf, SKILL_COSTS, thingAt } from "@/shared/lib";
+import { addressOf, calledBy, dataEdit, enemiesWith, idsOf, listOf, percentOf, setCalled, shareOf, SKILL_COSTS, tableOf, thingAt } from "@/shared/lib";
 import { NumberIn } from "@/features/things/ThingsView/fields";
 import type { FormProps } from "@/features/things/ThingsView/types";
-import { optionsOf } from "@/features/things/ThingsView/utils";
+import { describeBlock, optionsOf } from "@/features/things/ThingsView/utils";
 
-/** A skill of enemies: when they use it, what it takes from their turn and who it calls. */
+const TARGETS = ["self", "enemy"] as const;
+
+/** A skill of a class, of enemies or of both: who learns it, what it takes from the turn, what it does and who has it. */
 export function SkillForm(props: FormProps) {
   const { id, project, actions } = props;
-  const { data, texts } = project.editing;
+  const { data } = project.editing;
   const words = WORDS.things.skill;
-  const { cost = "", below } = thingAt(data, "enemySkills", id);
+  const { cost = "", below, class: user, target, effects } = thingAt(data, "skills", id);
+  const blocks = listOf(effects).map((effect) => tableOf(effect));
   const called = calledBy(data, id);
   const enemyName = (enemy: string) => actions.nameOf(enemy, "enemies");
+  const classOf = (one: string) => actions.nameOf(one, "classes");
   const call = (next: readonly string[]) => void actions.run(id, setCalled(data, id, next), words.calls);
   const users = enemiesWith(data, id);
+  const learn = (cls: string) => void actions.run(id, [dataEdit(data, "skills", [id, "class"], cls || null), ...(cls ? [] : [dataEdit(data, "skills", [id, "level"], null)])], words.learns);
+  const needsEnemy = blocks.some(({ do: kind }) => kind === "markEnemy") || target === "enemy";
+  const hasSummon = blocks.some(({ do: kind }) => kind === "summon");
+  const others = blocks.filter(({ do: kind }) => kind !== "summon");
   return (
     <>
-      <FieldGroup label={words.used}>
-        <GameText row={rowAt(texts, ["content", "enemySkills", id, "used"])} />
-      </FieldGroup>
+      <div className="numbers">
+        <SelectField
+          label={words.learns}
+          hint={user === undefined ? words.learnsHint : undefined}
+          data-key="class"
+          value={typeof user === "string" ? user : ""}
+          options={[{ value: "", label: words.nobodyLearns }, ...optionsOf(idsOf(data.classes), user, classOf)]}
+          onChange={learn}
+        />
+        {user !== undefined && <NumberIn {...props} path={["level"]} label={words.level} min={1} max={99} isOptional />}
+      </div>
       <SelectField
         label={words.cost}
         hint={words.costHint}
@@ -28,6 +44,15 @@ export function SkillForm(props: FormProps) {
         options={optionsOf(SKILL_COSTS, cost, (one) => words.costs[one as keyof typeof words.costs] ?? one)}
         onChange={(next) => void actions.set(id, ["cost"], next, words.cost)}
       />
+      {needsEnemy && (
+        <SelectField
+          label={words.target}
+          data-key="target"
+          value={target ?? "self"}
+          options={optionsOf(TARGETS, target, (one) => words.targets[one as keyof typeof words.targets] ?? one)}
+          onChange={(next) => void actions.set(id, ["target"], next, words.target)}
+        />
+      )}
       <div className="numbers">
         <NumberIn {...props} path={["uses"]} label={words.uses} hint={words.usesHint} min={1} max={99} isOptional />
         <NumberField
@@ -42,18 +67,28 @@ export function SkillForm(props: FormProps) {
           onCommit={(percent) => actions.set(id, ["below"], percent === null ? null : shareOf(percent), words.below)}
         />
       </div>
-      <FieldGroup label={words.calls}>
-        <p className="hint">{words.callsHint}</p>
-        <RemovableList items={called.map((enemy) => ({ id: enemy, name: enemyName(enemy) }))} removeLabel={words.uncall} onRemove={(_, index) => call(called.filter((__, i) => i !== index))} />
-        <SelectField
-          label={words.call}
-          isLabelHidden
-          data-key="call"
-          value=""
-          options={[{ value: "", label: words.call }, ...idsOf(data.enemies).map((enemy) => ({ value: enemy, label: enemyName(enemy) }))]}
-          onChange={(enemy) => enemy && call([...called, enemy])}
-        />
-      </FieldGroup>
+      {(hasSummon || others.length === 0) && (
+        <FieldGroup label={words.calls}>
+          <p className="hint">{words.callsHint}</p>
+          <RemovableList items={called.map((enemy) => ({ id: enemy, name: enemyName(enemy) }))} removeLabel={words.uncall} onRemove={(_, index) => call(called.filter((__, i) => i !== index))} />
+          <SelectField
+            label={words.call}
+            isLabelHidden
+            data-key="call"
+            value=""
+            options={[{ value: "", label: words.call }, ...idsOf(data.enemies).map((enemy) => ({ value: enemy, label: enemyName(enemy) }))]}
+            onChange={(enemy) => enemy && call([...called, enemy])}
+          />
+        </FieldGroup>
+      )}
+      {others.length > 0 && (
+        <FieldGroup label={words.blocks}>
+          <p className="hint">{words.blocksHint}</p>
+          {others.map((block, i) => (
+            <p key={`${block.do} ${i}`}>{describeBlock(block, enemyName)}</p>
+          ))}
+        </FieldGroup>
+      )}
       <FieldGroup label={words.users}>
         {users.length === 0 && <p className="hint">{words.nobody}</p>}
         {users.map((enemy) => (

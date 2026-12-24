@@ -2,7 +2,7 @@
 
 Date: 2026-12-24
 
-Status: **open**. Step 1 in progress.
+Status: **open**. Steps 1 and 2 done; next: step 3 (enemies cast spells).
 
 Summary: today there are three tables: `spells.json` (heroes, MP), `skills.json` (heroes, part of the turn) and `enemySkills.json`
 (enemies, only `summon`). They become two tables that anyone can use: a class learns a skill or a spell at a level, as now, and an
@@ -21,7 +21,7 @@ same uses. Example: an orc warrior lists `action_surge` and attacks twice in one
 | `enemies.*.skills`: ids of `enemySkills` | ids of `skills` |
 | — | `enemies.*.spells` and `enemies.*.mp` (step 3) |
 | — | `hp` on a skill or a spell: what it costs in HP, for heroes and enemies (step 4) |
-| texts `content.enemySkills.<id>.{name, used}` | `content.skills.<id>.{name, description, used?}`; `used` says what happens when an enemy uses it, otherwise "{enemy} uses {skill}" |
+| texts `content.enemySkills.<id>.{name, used}` | `content.skills.<id>.{name, description, used?}`; `used` is the line of a `summon` (required there); healing and one more action say the same lines as for a hero |
 
 A save keeps no list of skills, only old log lines: a line that named an enemy skill (`ref: "enemySkill"`) is read as a skill.
 

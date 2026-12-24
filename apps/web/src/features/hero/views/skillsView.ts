@@ -13,8 +13,8 @@ export function skillsView(t: Locale, c: Character): ScreenView {
     lines: [
       ...skillsOf(c).map((id) => t.ui.sheet.skill(resolveName(t, { ref: "skill", id }), usesOf(id), entryOf(t.content.skills, id)?.description ?? "")),
       ...classSkills(c)
-        .filter((k) => dataOf("skills", k).level > c.level)
-        .map((id) => t.ui.sheet.learnedAt(dataOf("skills", id).level, resolveName(t, { ref: "skill", id }))),
+        .filter((k) => (dataOf("skills", k).level ?? 1) > c.level)
+        .map((id) => t.ui.sheet.learnedAt(dataOf("skills", id).level ?? 1, resolveName(t, { ref: "skill", id }))),
     ],
     options: [backOption(t, SCREENS.character)],
   };

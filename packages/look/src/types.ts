@@ -31,19 +31,18 @@ export interface FeatureRewardTexts {
 
 export type AnyFeatureTexts = BaseFeatureTexts & Partial<FeatureRewardTexts>;
 
-/** What players read when an enemy uses a skill (names already resolved). */
-export interface EnemySkillTexts {
+/** What players read about a skill; `used` is what happens when an enemy uses it (names already resolved). */
+export interface SkillTexts {
   name: string;
-  used: (p: Resolved<MessageParams["boss.raises"]>) => string;
+  description: string;
+  used?: (p: Resolved<MessageParams["boss.raises"]>) => string;
 }
 
 /** Ids are plain text here. A game narrows them with its own, so a missing text doesn't compile. */
 export interface ContentTexts {
   enemies: Record<string, string>;
   spells: Record<string, { name: string; description: (dice: string) => string }>;
-  skills: Record<string, { name: string; description: string }>;
-  /** Only in games whose enemies have skills. */
-  enemySkills?: Record<string, EnemySkillTexts>;
+  skills: Record<string, SkillTexts>;
   /** Potions say what they do; the numbers of a weapon are shown by themselves. */
   items: Record<string, { name: string; description?: string }>;
   classes: Record<string, string>;

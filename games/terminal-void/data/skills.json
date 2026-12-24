@@ -29,5 +29,6 @@
   "hide": { "class": "rogue", "level": 1, "target": "self", "cost": "bonus", "effects": [{ "do": "conceal", "check": "sneak" }] },
   "steady_aim": { "class": "rogue", "level": 3, "target": "self", "cost": "bonus", "effects": [{ "do": "aim" }] },
   "uncanny_dodge": { "class": "rogue", "level": 5, "target": "self", "cost": "reaction", "effects": [{ "do": "softenHit", "takes": 0.5 }] },
-  "reliable_talent": { "class": "rogue", "level": 7, "target": "self", "cost": "passive", "effects": [{ "do": "minimumRoll", "roll": 10 }] }
+  "reliable_talent": { "class": "rogue", "level": 7, "target": "self", "cost": "passive", "effects": [{ "do": "minimumRoll", "roll": 10 }] },
+  "raise_the_dead": { "cost": "action", "uses": 1, "below": 0.5, "effects": [{ "do": "summon", "enemies": ["skeleton", "skeleton", "skeleton", "skeleton"] }] }
 }

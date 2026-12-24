@@ -20,7 +20,6 @@ const GROUPS: Record<string, string> = {
   scenarios: "Scenarios",
   rooms: "Rooms",
   features: "Things in rooms",
-  enemySkills: "Enemy skills",
 };
 
 const PLACES: Record<string, string> = {

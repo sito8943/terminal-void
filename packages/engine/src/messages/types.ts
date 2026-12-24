@@ -2,7 +2,7 @@ import type { CheckRoll } from "../checks/types";
 import type { Tone } from "../types";
 
 /** Content that the UI translates by id. */
-export type RefKind = "enemy" | "spell" | "skill" | "enemySkill" | "item" | "class" | "race" | "gender" | "area" | "scenario" | "room" | "feature";
+export type RefKind = "enemy" | "spell" | "skill" | "item" | "class" | "race" | "gender" | "area" | "scenario" | "room" | "feature";
 
 export interface Ref {
   ref: RefKind;
@@ -197,8 +197,8 @@ export interface MessageParams {
   /** Fire kept it from regenerating this turn. */
   "battle.burned": { enemy: Name };
   "battle.spell.learned": { spell: Name };
-  "battle.skill.heal": { hero: string; skill: Name; hp: number } & DiceRoll;
-  "battle.skill.surge": { hero: string };
+  "battle.skill.heal": { hero: Name; skill: Name; hp: number } & DiceRoll;
+  "battle.skill.surge": { hero: Name };
   "battle.skill.hide": { hero: string } & CheckRoll;
   "battle.skill.hideFail": { hero: string } & CheckRoll;
   "battle.skill.aim": { hero: string };

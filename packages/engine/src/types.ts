@@ -61,30 +61,15 @@ export interface EnemyStats {
   sleepless?: boolean;
   /** Its death ends the story and gives a title, and nobody stays in its room without beating it. */
   boss?: boolean;
-  /** Ids of `enemySkills`, the first ones first. */
+  /** Ids of `skills` it knows, the first ones first: it uses each one as soon as it can. */
   skills?: readonly string[];
+  /** For the skills that grow with the level (`perLevel`, `moreDieEvery`); 1 if missing. */
+  level?: number;
   xpReward: number;
   goldReward: number;
   /** What it may leave when it falls. Each one is tried on its own. */
   drops?: readonly Drop[];
 }
-
-/** What an enemy can do besides attacking. It uses it as soon as it can. */
-export interface EnemySkill {
-  id: string;
-  /** As in D&D, one of each per turn. `action`: instead of attacking. `bonus`: and it attacks too. */
-  cost: "action" | "bonus";
-  /** Times each enemy can use it in one battle (no limit, if missing). */
-  uses?: number;
-  /** Only at this share of its HP or less (always, if missing). */
-  below?: number;
-  effects: readonly EnemySkillEffect[];
-}
-
-/** The building blocks of an enemy's skill. */
-export type EnemySkillEffect =
-  /** These enemies join the battle. They act from the next round. */
-  { do: "summon"; enemies: readonly string[] };
 
 /** An item an enemy may leave. */
 export interface Drop {
@@ -162,18 +147,21 @@ export interface Spell {
 /** What a spell can leave on an enemy. `asleep`: loses its turns until it saves (wisdom) or is hurt. */
 export type Status = "asleep";
 
-/** Class features. */
+/** What heroes and enemies can do besides attacking and casting: a class learns it at a level, an enemy lists it in its `skills`. */
 export interface Skill {
   id: string;
-  /** Class that knows it. */
-  class: string;
-  /** Hero level at which it is learned. */
-  level: number;
-  target: "enemy" | "self";
-  /** What it takes from the turn. `passive` and `reaction` work by themselves; the player never picks them. */
-  cost: "bonus" | "free" | "passive" | "reaction";
+  /** Class that learns it; without one, only the enemies that list it know it. */
+  class?: string;
+  /** Hero level at which its class learns it (1 if missing). */
+  level?: number;
+  /** `self` if missing. */
+  target?: "enemy" | "self";
+  /** What it takes from the turn. `action`: instead of attacking. `passive` and `reaction` work by themselves; nobody picks them. */
+  cost: "action" | "bonus" | "free" | "passive" | "reaction";
   /** Times it can be used in one battle (no limit, if missing). */
   uses?: number;
+  /** Only at this share of the user's HP or less (always, if missing). */
+  below?: number;
   /** What it does: one or more building blocks. */
   effects: readonly SkillEffect[];
 }
@@ -181,8 +169,10 @@ export interface Skill {
 /** When extra damage lands: on the marked enemy, if the attack had advantage, or on an enemy already wounded. */
 export type DamageCondition = "marked" | "advantage" | "wounded";
 
-/** The building blocks of a skill (games/README.md shows each one). The first five are used by the player. */
+/** The building blocks of a skill (games/README.md shows each one). The first five are used by the player; `summon` only by enemies. */
 export type SkillEffect =
+  /** These enemies join the battle. They act from the next round. Only for enemies. */
+  | { do: "summon"; enemies: readonly string[] }
   /** Heals the hero; `perLevel` is added to the roll for every level of the hero. */
   | { do: "heal"; dice: Dice; perLevel?: number }
   /** More actions this turn. */

@@ -5,4 +5,4 @@ export interface Reference {
 }
 
 /** Tables a game may leave out. */
-export type OptionalTable = "races" | "genders" | "enemySkills";
+export type OptionalTable = "races" | "genders";

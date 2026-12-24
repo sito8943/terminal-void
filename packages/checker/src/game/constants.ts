@@ -32,7 +32,6 @@ export const TABLES: Readonly<Record<TableName | OptionalTable, { noun: string; 
   starterWeapons: { noun: "starter weapon", row: "string" },
   spells: { noun: "spell", row: "object", hasId: true },
   skills: { noun: "skill", row: "object", hasId: true },
-  enemySkills: { noun: "enemy skill", row: "object", hasId: true, optional: true },
   items: { noun: "item", row: "object", hasId: true },
   enemies: { noun: "enemy", row: "object" },
   titles: { noun: "title", row: "string" },
@@ -49,9 +48,10 @@ export const TABLES: Readonly<Record<TableName | OptionalTable, { noun: string; 
 export const ITEM_TYPES = ["potion", "weapon"];
 /** What a race can add. */
 export const RACE_BONUSES = ["hpPerLevel", "mpPerLevel", "initiative", "armor", "attackBonus"];
-export const SKILL_BLOCKS = ["heal", "extraActions", "markEnemy", "conceal", "aim", "critFrom", "attacks", "extraDamage", "guardAfterHit", "minimumRoll", "softenHit"];
-export const ENEMY_SKILL_BLOCKS = ["summon"];
-export const ENEMY_SKILL_COSTS = ["action", "bonus"];
+export const SKILL_BLOCKS = ["summon", "heal", "extraActions", "markEnemy", "conceal", "aim", "critFrom", "attacks", "extraDamage", "guardAfterHit", "minimumRoll", "softenHit"];
+export const SKILL_COSTS = ["action", "bonus", "free", "passive", "reaction"];
+/** The blocks an enemy can use for now; `extraDamage` only with `when: "wounded"`. The rest are for heroes until the engine learns them. */
+export const ENEMY_BLOCKS = ["summon", "heal", "extraActions", "attacks", "critFrom", "extraDamage"];
 export const REWARDS = ["loot", "mana", "xp"];
 export const SPELL_ROLLS = ["attack", "none", "dex", "con", "wis"];
 export const SAVE_ROLLS = ["dex", "con", "wis"];

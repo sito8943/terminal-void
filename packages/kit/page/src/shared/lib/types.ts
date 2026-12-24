@@ -70,7 +70,7 @@ export interface EnemyData {
   regenerates?: number;
   sleepless?: boolean;
   boss?: boolean;
-  /** Ids of data/enemySkills.json. */
+  /** Ids of data/skills.json. */
   skills?: readonly string[];
   xpReward?: number;
   goldReward?: number;
@@ -108,14 +108,39 @@ export interface RaceData {
   armor?: number;
   attackBonus?: number;
 }
-export type SkillCost = "action" | "bonus";
-export interface EnemySkillData {
+export type SkillCost = "action" | "bonus" | "free" | "passive" | "reaction";
+export interface SkillData {
+  /** The class that learns it; none: only enemies that list it. */
+  class?: string;
+  /** Of its class. */
+  level?: number;
+  target?: "enemy" | "self";
   cost?: SkillCost;
   /** In one battle. */
   uses?: number;
   /** From 0 to 1: only at this share of its HP or less. */
   below?: number;
-  effects?: readonly { do?: string; enemies?: readonly string[] }[];
+  /** The blocks: `summon` has `enemies`, `heal` has `dice`… Others are only read. */
+  effects?: readonly { do?: string; enemies?: readonly string[]; dice?: string; perLevel?: number; count?: number; check?: string; roll?: number; when?: string; takes?: number }[];
+}
+export type SpellRoll = "attack" | "none" | "dex" | "con" | "wis";
+export interface SpellData {
+  class?: string;
+  level?: number;
+  target?: "enemy" | "enemies" | "self";
+  /** MP. */
+  cost?: number;
+  roll?: SpellRoll;
+  reaction?: boolean;
+  hits?: number;
+  maxTargets?: number;
+  power?: string;
+  cantrip?: boolean;
+  /** From 0 to 1. */
+  drain?: number;
+  fire?: boolean;
+  status?: "asleep";
+  shield?: { ac?: number };
 }
 /** Enemies that show up together. Without levels, always. */
 export interface GroupData {
@@ -133,7 +158,7 @@ export interface AreaData {
 export interface ScenarioData {
   area?: string;
 }
-export type ThingTable = "areas" | "scenarios" | "enemies" | "enemySkills" | "items" | "classes" | "races";
+export type ThingTable = "areas" | "scenarios" | "enemies" | "skills" | "spells" | "items" | "classes" | "races";
 
 export interface DataTable {
   name: string;

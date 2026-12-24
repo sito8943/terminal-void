@@ -1,13 +1,11 @@
-import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Button, useToast } from "@sito/ui";
 import { useState } from "react";
-import { Link } from "@/shared/components";
+import { PathBar } from "@/app/components/PathBar";
 import { useStudio } from "@/shared/hooks";
 import { WORDS } from "@/lang";
 
-/** Back to the list from a page of its own, what was saved last, undo, and the game itself. */
-export function TopBar({ back }: { back?: { href: string; label: string } }) {
+/** Where one is and the way around, what was saved last, undo, and the game itself. */
+export function TopBar() {
   const { last, undo, status, play, playsInTab } = useStudio();
   const toast = useToast();
   const [opening, setOpening] = useState(false);
@@ -31,12 +29,7 @@ export function TopBar({ back }: { back?: { href: string; label: string } }) {
 
   return (
     <header className="topbar">
-      {back && (
-        <Link className="topbar__back" href={back.href}>
-          <FontAwesomeIcon icon={faArrowLeft} />
-          {back.label}
-        </Link>
-      )}
+      <PathBar />
       <p className="topbar__status" role="status">
         {status}
       </p>

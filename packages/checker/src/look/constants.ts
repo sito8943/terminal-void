@@ -29,7 +29,6 @@ export const CONTENT: Readonly<Record<string, Field | Record<string, Field>>> = 
   scenarios: "text",
   spells: { name: "text", description: "line" },
   skills: { name: "text", description: "text" },
-  enemySkills: { name: "text", used: "line" },
   items: { name: "text", description: "text" },
   rooms: { name: "text", description: "text" },
   features: { name: "text", here: "text", option: "text", detail: "line", success: "text", fail: "line" },

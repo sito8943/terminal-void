@@ -27,6 +27,10 @@ function rewardWords(where: string, entry: unknown, feature: Obj): Problem[] {
   });
 }
 
+/** Skills that call others say what happens when an enemy uses them: that line is needed besides the name and the description. */
+const callers = (game: Obj): string[] =>
+  rowsOf(game.skills).filter(([, s]) => list(s.effects).some((b) => obj(b).do === "summon")).map(([id]) => id);
+
 const extra = (where: string, table: Obj, ids: string[], what: string): Problem[] =>
   Object.keys(table)
     .filter((id) => !ids.includes(id))
@@ -59,6 +63,7 @@ function language(game: Obj, lang: string, words: Obj): Problem[] {
     const ids = idsOf(game[table]);
     return [
       ...ids.flatMap((id) => fields(`${where}.${id}`, entries[id], wordsOf(game, table, id, wanted))),
+      ...(table === "skills" ? callers(game).flatMap((id) => fields(`${where}.${id}.used`, obj(entries[id]).used, "line")) : []),
       ...(table === "features" ? found.flatMap(([id, feature]) => rewardWords(`${where}.${id}`, entries[id], feature)) : []),
       ...extra(where, entries, ids, `row of "${table}"`),
     ];
@@ -78,6 +83,7 @@ export function wantedTexts(data: unknown): string[][] {
   const game = obj(data);
   return [
     ...Object.entries(CONTENT).flatMap(([table, wanted]) => idsOf(game[table]).flatMap((id) => places(["content", table, id], wordsOf(game, table, id, wanted)))),
+    ...callers(game).map((id) => ["content", "skills", id, "used"]),
     ...rowsOf(game.features).flatMap(([id, feature]) =>
       list(feature.rewards).flatMap((reward) => {
         const kind = str(obj(reward).do) ?? "";

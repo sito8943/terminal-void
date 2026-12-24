@@ -1,0 +1,63 @@
+import { FieldGroup, NumberField, SelectField, Switch } from "@/shared/components";
+import { DiceField } from "@/features/things/components/DiceField";
+import { WORDS } from "@/lang";
+import { idsOf, percentOf, shareOf, thingAt } from "@/shared/lib";
+import { NumberIn, SwitchIn } from "@/features/things/ThingsView/fields";
+import type { FormProps } from "@/features/things/ThingsView/types";
+import { optionsOf } from "@/features/things/ThingsView/utils";
+
+const ROLLS = ["attack", "none", "dex", "con", "wis"] as const;
+const TARGETS = ["enemy", "enemies", "self"] as const;
+
+/** A spell: who learns it, what it costs and how it hits. */
+export function SpellForm(props: FormProps) {
+  const { id, project, actions } = props;
+  const { data } = project.editing;
+  const words = WORDS.things.spell;
+  const { class: user, roll, target, power, drain, shield, status } = thingAt(data, "spells", id);
+  const classOf = (one: string) => actions.nameOf(one, "classes");
+  const aims = target !== "self";
+  return (
+    <>
+      <div className="numbers">
+        <SelectField label={words.learns} data-key="class" value={user ?? ""} options={[...(user === undefined ? [{ value: "", label: words.noClass }] : []), ...optionsOf(idsOf(data.classes), user, classOf)]} onChange={(cls) => cls && void actions.set(id, ["class"], cls, words.learns)} />
+        <NumberIn {...props} path={["level"]} label={words.level} min={1} max={99} />
+        <NumberIn {...props} path={["cost"]} label={words.cost} hint={words.costHint} min={0} max={99} />
+      </div>
+      {user === undefined && <p className="hint">{words.nobody}</p>}
+      <div className="numbers">
+        <SelectField label={words.target} data-key="target" value={target ?? ""} options={optionsOf(TARGETS, target, (one) => words.targets[one as keyof typeof words.targets] ?? one)} onChange={(next) => void actions.set(id, ["target"], next, words.target)} />
+        <SelectField label={words.roll} data-key="roll" value={roll ?? ""} options={optionsOf(ROLLS, roll, (one) => words.rolls[one as keyof typeof words.rolls] ?? one)} onChange={(next) => void actions.set(id, ["roll"], next, words.roll)} />
+      </div>
+      <div className="numbers">
+        <DiceField label={words.power} data-key="power" value={power ?? ""} onCommit={(dice) => actions.set(id, ["power"], dice || null, words.power)} />
+        <NumberIn {...props} path={["hits"]} label={words.hits} hint={words.hitsHint} min={1} max={20} isOptional />
+        {target === "enemies" && <NumberIn {...props} path={["maxTargets"]} label={words.maxTargets} hint={words.maxTargetsHint} min={1} max={20} isOptional />}
+        {aims && power !== undefined && (
+          <NumberField
+            label={words.drain}
+            data-key="drain"
+            value={typeof drain === "number" ? percentOf(drain) : null}
+            min={1}
+            max={100}
+            isRequired={false}
+            invalidText={WORDS.number(1, 100)}
+            onCommit={(percent) => actions.set(id, ["drain"], percent === null ? null : shareOf(percent), words.drain)}
+          />
+        )}
+        {shield !== undefined && <NumberIn {...props} path={["shield", "ac"]} label={words.shield} hint={words.shieldHint} min={1} max={20} />}
+      </div>
+      <FieldGroup label={words.special}>
+        <SwitchIn {...props} path={["cantrip"]} label={words.cantrip} hint={words.cantripHint} />
+        <SwitchIn {...props} path={["fire"]} label={words.fire} hint={words.fireHint} />
+        <SwitchIn {...props} path={["reaction"]} label={words.reaction} hint={words.reactionHint} />
+        {(status !== undefined || (roll !== undefined && roll !== "attack" && roll !== "none")) && (
+          <div>
+            <Switch label={words.status} data-key="status" isOn={status === "asleep"} onChange={(next) => void actions.set(id, ["status"], next ? "asleep" : null, words.status)} />
+            <p className="hint">{words.statusHint}</p>
+          </div>
+        )}
+      </FieldGroup>
+    </>
+  );
+}

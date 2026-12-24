@@ -7,6 +7,8 @@ export { FieldGroup } from "./FieldGroup";
 export { FormActions } from "./FormActions";
 export { Note } from "./Note";
 export { NumberField } from "./NumberField";
+export { PathCrumbs, type PathCrumb } from "./PathCrumbs";
+export { PathInput, type PathItem } from "./PathInput";
 export { RemovableList } from "./RemovableList";
 export { SearchField } from "./SearchField";
 export { SelectField } from "./SelectField";

@@ -1,5 +1,5 @@
-import { expect, it } from "vitest";
-import { addressOf, placeIn } from "./routes";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { addressOf, canGoBack, canGoForward, goBack, goForward, goTo, guardLeaving, placeIn, upFrom } from "./routes";
 
 it("each part of the studio, and what is open in it, has its address", () => {
   expect(addressOf("enemies")).toBe("/enemies");
@@ -11,4 +11,85 @@ it("each part of the studio, and what is open in it, has its address", () => {
 it("an address nobody has opens the first part", () => {
   for (const path of ["/", "/nothing/here", "/constructor"]) expect(placeIn(path)).toEqual({ view: "map", item: undefined });
   expect(placeIn("/map/%")).toEqual({ view: "map", item: undefined });
+});
+
+it("from a thing it goes up to its list, and from a part nowhere", () => {
+  expect(upFrom("/enemies/slime")).toBe("/enemies");
+  expect(upFrom("/map/old_mill")).toBe("/map");
+  expect(upFrom("/enemies")).toBeUndefined();
+  expect(upFrom("/nothing/here")).toBeUndefined();
+});
+
+/** A browser's history, as little as the studio asks of it. */
+function fakeBrowser() {
+  const entries: { state: unknown; path: string }[] = [{ state: null, path: "/map" }];
+  let at = 0;
+  const listeners = new Map<string, Set<() => void>>();
+  const fire = (name: string) => listeners.get(name)?.forEach((listener) => listener());
+  const window = {
+    location: {
+      get pathname() {
+        return entries[at].path;
+      },
+    },
+    history: {
+      get state() {
+        return entries[at].state;
+      },
+      pushState: (state: unknown, _: string, path: string) => {
+        entries.splice(at + 1, entries.length, { state, path });
+        at += 1;
+      },
+      back: () => {
+        at -= 1;
+        fire("popstate");
+      },
+      forward: () => {
+        at += 1;
+        fire("popstate");
+      },
+    },
+    addEventListener: (name: string, listener: () => void) => listeners.set(name, (listeners.get(name) ?? new Set()).add(listener)),
+    removeEventListener: (name: string, listener: () => void) => listeners.get(name)?.delete(listener),
+    dispatchEvent: (event: Event) => fire(event.type),
+  };
+  return window;
+}
+
+beforeEach(() => {
+  vi.stubGlobal("window", fakeBrowser());
+});
+afterEach(() => vi.unstubAllGlobals());
+
+it("the history knows if there is a place before and after this one", () => {
+  expect([canGoBack(), canGoForward()]).toEqual([false, false]);
+  goTo("/enemies");
+  goTo("/enemies/slime");
+  expect([canGoBack(), canGoForward()]).toEqual([true, false]);
+  goBack();
+  goBack();
+  expect([window.location.pathname, canGoBack(), canGoForward()]).toEqual(["/map", false, true]);
+  goBack();
+  expect(window.location.pathname).toBe("/map");
+  goForward();
+  expect([window.location.pathname, canGoBack(), canGoForward()]).toEqual(["/enemies", true, true]);
+});
+
+it("a new place drops those that were ahead", () => {
+  goTo("/enemies");
+  goTo("/items");
+  goBack();
+  goTo("/races");
+  expect(canGoForward()).toBe(false);
+  expect(canGoBack()).toBe(true);
+});
+
+it("the back of the browser asks the guard, and stays where it was if it says no", () => {
+  goTo("/enemies");
+  const stop = guardLeaving(() => false);
+  goBack();
+  expect(window.location.pathname).toBe("/enemies");
+  stop();
+  goBack();
+  expect(window.location.pathname).toBe("/map");
 });

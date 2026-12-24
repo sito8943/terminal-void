@@ -1,16 +1,17 @@
 import { enemyGroupsOf, roomsIn, scenariosIn, setGroups } from "./areas";
 import { changesSomething, dataEdit, GAME, idsOf, listOf, tableOf, textsOf, valueAt } from "./data";
 import { textsFile, withoutWords } from "./texts";
-import type { AreaData, ClassData, DropData, Edit, EnemyData, EnemySkillData, GameTables, GroupData, ItemData, ItemType, RaceData, ScenarioData, SkillCost, TextRow, ThingTable } from "./types";
+import type { AreaData, ClassData, DropData, Edit, EnemyData, GameTables, GroupData, ItemData, ItemType, RaceData, ScenarioData, SkillCost, SkillData, SpellData, TextRow, ThingTable } from "./types";
 
 /** What the studio has a form for, besides rooms. */
-export const THING_TABLES: readonly ThingTable[] = ["areas", "scenarios", "enemies", "enemySkills", "items", "classes", "races"];
+export const THING_TABLES: readonly ThingTable[] = ["areas", "scenarios", "enemies", "skills", "spells", "items", "classes", "races"];
 
 interface Rows {
   areas: AreaData;
   scenarios: ScenarioData;
   enemies: EnemyData;
-  enemySkills: EnemySkillData;
+  skills: SkillData;
+  spells: SpellData;
   items: ItemData;
   classes: ClassData;
   races: RaceData;
@@ -32,18 +33,18 @@ const enemiesOf = (group: GroupData) => textsOf(group.enemies);
 export const areasWith = (data: GameTables, enemy: string): string[] => idsOf(data.areas).filter((area) => enemyGroupsOf(data, area).some((group) => enemiesOf(group).includes(enemy)));
 export const roomsWith = (data: GameTables, boss: string): string[] => idsOf(data.rooms).filter((room) => valueAt(data.rooms, [room, "boss"]) === boss);
 
-// Skills of enemies
+// Skills
 
-export const SKILL_COSTS: readonly SkillCost[] = ["action", "bonus"];
+export const SKILL_COSTS: readonly SkillCost[] = ["action", "bonus", "free", "passive", "reaction"];
 const SUMMON = "summon";
-export const calledBy = (data: GameTables, skill: string): readonly string[] => listOf(thingAt(data, "enemySkills", skill).effects).flatMap((effect) => textsOf(tableOf(effect).enemies));
+export const calledBy = (data: GameTables, skill: string): readonly string[] => listOf(thingAt(data, "skills", skill).effects).flatMap((effect) => textsOf(tableOf(effect).enemies));
 /** The skills that call this enemy. */
-export const callersOf = (data: GameTables, enemy: string): string[] => idsOf(data.enemySkills).filter((id) => calledBy(data, id).includes(enemy));
+export const callersOf = (data: GameTables, enemy: string): string[] => idsOf(data.skills).filter((id) => calledBy(data, id).includes(enemy));
 
 /** Who a skill calls. The rest of what it does stays. */
 export function setCalled(data: GameTables, skill: string, enemies: readonly string[]): Edit[] {
-  const others = listOf(thingAt(data, "enemySkills", skill).effects).filter((effect) => tableOf(effect).do !== SUMMON);
-  return [dataEdit(data, "enemySkills", [skill, "effects"], [...others, ...(enemies.length > 0 ? [{ do: SUMMON, enemies }] : [])])];
+  const others = listOf(thingAt(data, "skills", skill).effects).filter((effect) => tableOf(effect).do !== SUMMON);
+  return [dataEdit(data, "skills", [skill, "effects"], [...others, ...(enemies.length > 0 ? [{ do: SUMMON, enemies }] : [])])];
 }
 
 export const skillsOf = (data: GameTables, enemy: string): readonly string[] => textsOf(thingAt(data, "enemies", enemy).skills);
@@ -97,7 +98,8 @@ const PLAIN = {
   areas: { levels: [1, 3], groups: [] },
   scenarios: {},
   enemies: { hp: 8, ac: 12, initiative: 0, attack: { bonus: 3, damage: "1d6", count: 1 }, saves: { dex: 0, con: 0, wis: 0 }, xpReward: 25, goldReward: 3 },
-  enemySkills: { cost: "action", uses: 1, below: 0.5, effects: [] },
+  skills: { cost: "bonus", effects: [{ do: "heal", dice: "1d6" }] },
+  spells: { level: 1, target: "enemy", cost: 2, roll: "attack", power: "1d8" },
   weapon: { type: "weapon", damage: "1d6" },
   potion: { type: "potion", effect: { hp: "2d4+2" } },
   classes: { hitDie: 8, initiative: 1, armor: [[1, 14]] },
@@ -120,18 +122,22 @@ export interface NewThing {
 /** The ids a new one can't have: an old id still leads saved games to the one that replaced it. */
 export const takenIds = (data: GameTables, table: ThingTable): string[] => [...idsOf(data[table]), ...(table === "enemies" ? idsOf(inGame(data, "renamedEnemies")) : [])];
 
+/** What each table says besides the name: the others are only a name in the texts. */
+export const TEXT_PARTS: Partial<Record<ThingTable, readonly string[]>> = { items: ["description"], skills: ["description", "used"], spells: ["description"] };
+
 export function addThing(data: GameTables, texts: readonly TextRow[], { table, id, names, like, type = "weapon", area }: NewThing): Edit[] {
   // One of each is special; a copy isn't.
-  const { boss: _, drops: __, ...numbers } = { ...(like === undefined ? PLAIN[table === "items" ? type : table] : thingAt(data, table, like)) } as EnemyData;
+  const plain = table === "spells" ? { ...PLAIN.spells, class: idsOf(data.classes)[0] } : PLAIN[table === "items" ? type : table];
+  const { boss: _, drops: __, ...numbers } = { ...(like === undefined ? plain : thingAt(data, table, like)) } as EnemyData;
   const row = table === "scenarios" ? { ...numbers, area } : numbers;
   // What it says besides its name.
-  const other = { items: "description", enemySkills: "used", enemies: undefined, classes: undefined, races: undefined, areas: undefined, scenarios: undefined }[table];
-  const line = other && like !== undefined ? texts.find(({ path }) => path.join("\n") === ["content", table, like, other].join("\n")) : undefined;
+  const others = TEXT_PARTS[table] ?? [];
+  const lines = like === undefined ? [] : others.flatMap((part) => texts.filter(({ path }) => path.join("\n") === ["content", table, like, part].join("\n")).map(({ values }) => [part, values] as const));
   const words = Object.entries(names).flatMap(([lang, written]): Edit[] => {
     const name = written.trim();
     if (!name) return [];
-    const said = line?.values[lang];
-    return [{ file: textsFile(lang), path: ["content", table, id], value: other ? { name, ...(said && { [other]: said }) } : name, was: null }];
+    const said = lines.flatMap(([part, values]) => (values[lang] ? [[part, values[lang]]] : []));
+    return [{ file: textsFile(lang), path: ["content", table, id], value: others.length > 0 ? { name, ...Object.fromEntries(said) } : name, was: null }];
   });
   const weapon = (like === undefined ? undefined : inGame(data, "starterWeapons", like)) ?? itemsOf(data, "weapon")[0];
   const starter = table === "classes" && weapon !== undefined ? [gameEdit(data, ["starterWeapons", id], weapon)] : [];
@@ -156,7 +162,8 @@ export function blockersOf(data: GameTables, table: ThingTable, id: string): Blo
     areas: () => [{ why: "scenarios", ids: scenariosIn(data, id) }],
     scenarios: () => [{ why: "rooms", ids: roomsIn(data, id) }],
     enemies: () => [],
-    enemySkills: () => [],
+    skills: () => [],
+    spells: () => [],
     items: () => [
       { why: "starts", ids: keysWith(data, "starterWeapons", id) },
       { why: "carried", ids: inGame(data, "potionItem") === id ? [id] : [] },
@@ -190,8 +197,9 @@ export function removeThing(data: GameTables, texts: readonly TextRow[], langs: 
         ...about("renamedEnemies", keysWith(data, "renamedEnemies", id)),
       ];
     },
-    enemySkills: () => enemiesWith(data, id).flatMap((enemy) => setSkills(data, enemy, skillsOf(data, enemy).filter((skill) => skill !== id))),
+    skills: () => enemiesWith(data, id).flatMap((enemy) => setSkills(data, enemy, skillsOf(data, enemy).filter((skill) => skill !== id))),
     items: () => [...about("shopItems", [id]), ...about("sellValues", [id]), ...droppersOf(data, id).flatMap((enemy) => setDrops(data, enemy, dropsOf(data, enemy).filter((drop) => drop.item !== id)))],
+    spells: () => [],
     races: () => [],
     classes: () => [
       ...about("starterWeapons", [id]),

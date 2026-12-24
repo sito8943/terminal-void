@@ -40,7 +40,7 @@ const sharesOf = (game: Obj): Reference[] => {
     ...rowsOf(game.skills).flatMap(([k, s]) => blocksOf(s).filter((b) => b.do === "softenHit").map((b) => ({ where: `skills.${k}.effects`, id: b.takes }))),
     ...rowsOf(game.spells).flatMap(([k, s]) => (s.drain === undefined ? [] : [{ where: `spells.${k}.drain`, id: s.drain }])),
     ...rowsOf(game.features).flatMap(([k, f]) => rewardsOf(f).filter((r) => r.do === "xp").map((r) => ({ where: `features.${k}.rewards`, id: r.share }))),
-    ...rowsOf(game.enemySkills).flatMap(([k, s]) => (s.below === undefined ? [] : [{ where: `enemySkills.${k}.below`, id: s.below }])),
+    ...rowsOf(game.skills).flatMap(([k, s]) => (s.below === undefined ? [] : [{ where: `skills.${k}.below`, id: s.below }])),
     ...rowsOf(game.enemies).flatMap(([k, e]) => dropsOf(e).map((drop, i) => ({ where: `enemies.${k}.drops[${i}].chance`, id: drop.chance }))),
   ];
 };

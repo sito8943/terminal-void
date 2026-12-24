@@ -14,5 +14,6 @@
     "cost": "passive",
     "effects": [{ "do": "critFrom", "roll": 19 }, { "do": "extraDamage", "dice": "1d4", "when": "wounded", "oncePerTurn": true }]
   },
-  "twin_thrust": { "class": "diver", "level": 4, "target": "self", "cost": "passive", "effects": [{ "do": "attacks", "count": 2 }] }
+  "twin_thrust": { "class": "diver", "level": 4, "target": "self", "cost": "passive", "effects": [{ "do": "attacks", "count": 2 }] },
+  "toll_the_bell": { "cost": "action", "uses": 1, "below": 0.5, "effects": [{ "do": "summon", "enemies": ["drowned_sailor", "drowned_sailor"] }] }
 }

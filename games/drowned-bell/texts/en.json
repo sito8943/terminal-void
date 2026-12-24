@@ -16,7 +16,8 @@
     "skills": {
       "deep_breath": { "name": "Deep Breath", "description": "bonus action: recover 1d6 + your level HP, and advantage on your next attack this turn" },
       "barbed_point": { "name": "Barbed Point", "description": "by itself: critical hits on 19 and 20, and once per turn +1d4 damage to an enemy already hurt" },
-      "twin_thrust": { "name": "Twin Thrust", "description": "by itself: two attacks with each attack action" }
+      "twin_thrust": { "name": "Twin Thrust", "description": "by itself: two attacks with each attack action" },
+      "toll_the_bell": { "name": "Toll the Bell", "description": "action, once, at half HP or less: two drowned sailors join the battle", "used": "{enemy} rings for the drowned: {enemies}!" }
     },
     "items": {
       "salt_tonic": { "name": "Salt Tonic", "description": "Restores 1d8+4 HP." },
@@ -62,8 +63,7 @@
       "salt_chapel": { "name": "Salt Chapel", "description": "White crust covers the pews. Behind the altar, steps go down into the dark." },
       "trench_stair": { "name": "Trench Stair", "description": "Stone steps without end. Every stroke of the bell shakes your teeth." },
       "bell_floor": { "name": "Bell Floor", "description": "A great bell rests in the sand. Its rope still moves." }
-    },
-    "enemySkills": { "toll_the_bell": { "name": "Toll the Bell", "used": "{enemy} rings for the drowned: {enemies}!" } }
+    }
   },
   "story": {
     "game.waiting": "The tide is high, and the bell is ringing.",

@@ -140,10 +140,12 @@ const withNewParams = (m: unknown): unknown => {
   return added ? { ...m, params: { ...added, ...m.params } } : m;
 };
 
-/** A name in a message, as it is written now: renamed rooms, and weapons, which had a name of their own before they were items. */
+/** A name in a message, as it is written now: renamed rooms, weapons (they had a name of their own before they were items) and enemies' skills. */
 const nameNow = (game: GameData, p: unknown): unknown => {
   if (!isObject(p)) return p;
   if (p.ref === "room") return { ...p, id: roomRef(game, p.id) };
+  // Enemies' skills were a table of their own.
+  if (p.ref === "enemySkill") return { ...p, ref: "skill" };
   return p.ref === "weapon" ? { ...p, ref: "item" } : p;
 };
 

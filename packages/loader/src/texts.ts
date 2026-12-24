@@ -35,7 +35,7 @@ const LINES: readonly { at: readonly string[]; blanks: readonly string[]; byName
   { at: ["content", "features", "*", "loot", "item"], blanks: ["item"] },
   { at: ["content", "features", "*", "mana", "gained"], blanks: ["mp"] },
   { at: ["content", "features", "*", "xp", "gained"], blanks: ["xp"] },
-  { at: ["content", "enemySkills", "*", "used"], blanks: ["enemy", "skill", "enemies"], byName: true },
+  { at: ["content", "skills", "*", "used"], blanks: ["enemy", "skill", "enemies"], byName: true },
   { at: ["words", "ui", "settings", "firstSpeed", "sample"], blanks: ["speed"] },
   { at: ["words", "feedback", "updated"], blanks: [] },
   ...Object.entries(STORY_BLANKS).map(([key, blanks]) => ({ at: ["story", key], blanks, byName: true as const })),
