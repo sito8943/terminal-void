@@ -385,7 +385,6 @@
 .detail__foot {
   display: flex;
   padding-top: var(--sito-ui-space-4);
-  border-top: 1px solid var(--sito-ui-color-border);
 }
 
 /* A class has a portrait per gender: side by side, each with whose it is. */
@@ -475,9 +474,19 @@
   justify-self: start;
 }
 
-/* Areas: like the others, picture and facts at the side; the side is wider, for a wide background. */
+/* Areas: their wide background and the facts side by side on top, the tabs and form under them. */
 .detail--banner {
-  grid-template-columns: 24rem minmax(0, 40rem) minmax(0, 1fr);
+  grid-template: "head ." auto "body ." 1fr / minmax(0, 60rem) minmax(0, 1fr);
+}
+.detail--banner .detail__head {
+  position: static;
+  grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sito-ui-space-5);
+}
+.detail--banner .tab-set__panel,
+.detail--banner .detail__body > :not(.tab-set) {
+  max-width: none;
 }
 .detail--banner .detail__picture {
   aspect-ratio: 16 / 7;
@@ -491,6 +500,11 @@
   object-fit: cover;
 }
 
+@media (max-width: 40rem) {
+  .detail--banner .detail__head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 @media (max-width: 60rem) {
   .detail {
     grid-template: "head" auto "body" 1fr / minmax(0, 1fr);

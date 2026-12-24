@@ -2,7 +2,6 @@ import { faTrash } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Button } from "@sito/ui";
 import { useStaging } from "@/features/things/hooks/useStaging";
-import { Count } from "@/shared/components";
 import { useStudio } from "@/shared/hooks";
 import { StudioContext } from "@/shared/providers/StudioContext";
 import { WORDS } from "@/lang";
@@ -11,18 +10,18 @@ import { PictureWell } from "./PictureWell";
 import { DetailFields } from "./DetailFields";
 import { SaveBar } from "./SaveBar";
 import { BossMark } from "./BossMark";
-import { badgesOf, factsOf, isBossOf } from "./utils";
+import { ProblemsCount } from "./ProblemsCount";
+import { badgesOf, factsOf, isBossOf, problemsOfThing } from "./utils";
 import type { FormProps, Portrait, ThingShape } from "./types";
 
 interface ThingDetailProps extends FormProps {
   shape: ThingShape;
   portraits: readonly Portrait[];
-  problems: number;
   onDelete: () => void;
 }
 
 /** One enemy, area or class in a page of its own: its picture big, what to know of it, and its form. Without auto-save, its changes wait for Save. */
-export function ThingDetail({ shape, portraits, problems, onDelete, id, project, actions }: ThingDetailProps) {
+export function ThingDetail({ shape, portraits, onDelete, id, project, actions }: ThingDetailProps) {
   const { autoSave } = useStudio();
   const name = actions.nameOf(id);
   const staging = useStaging(project, name);
@@ -43,7 +42,7 @@ export function ThingDetail({ shape, portraits, problems, onDelete, id, project,
         <div className="detail__heading">
           <h1 className="detail__title">
             {name}
-            <Count of={problems} />
+            <ProblemsCount problems={problemsOfThing(project, actions.table, id)} />
           </h1>
           <code className="hint">{id}</code>
           {(badges.length > 0 || isBoss) && (

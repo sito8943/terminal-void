@@ -270,6 +270,21 @@ h2 {
   color: var(--studio-warning);
   font-size: 0.75rem;
 }
+/* One that says its problems on hover or focus. */
+.count--button {
+  background: none;
+  font: inherit;
+  font-size: 0.75rem;
+  line-height: inherit;
+  cursor: help;
+}
+/* Each problem on a line of its own. */
+.sito-ui-tooltip:has(> .count--button) .sito-ui-tooltip__content {
+  width: max-content;
+  max-width: min(24rem, 80vw);
+  white-space: pre-line;
+  text-align: start;
+}
 
 .text-row {
   margin-block: var(--sito-ui-space-2) var(--sito-ui-space-3);

@@ -9,7 +9,7 @@ import { problemsOfThing } from "./utils";
 /** The tab last open in each table's pages, so the next enemy opens where the last one was. */
 const lastPart = new Map<ThingTable, string>();
 
-/** Its problems, its texts and its form: the same in the side panel and in its own page, where a long form is in tabs. */
+/** Its texts and its form: the same in the side panel and in its own page, where a long form is in tabs. In the panel its problems go first; in its page, they are on the count by its name. */
 export function ThingFields({ isTabbed = false, ...props }: FormProps & { isTabbed?: boolean }) {
   const { id, project, actions } = props;
   const { texts } = project.editing;
@@ -29,7 +29,7 @@ export function ThingFields({ isTabbed = false, ...props }: FormProps & { isTabb
       <GameText row={rowAt(texts, hasParts ? [...place, one] : place)} />
     </FieldGroup>
   ));
-  const problems = problemsOfThing(project, actions.table, id).map((problem) => <ProblemNote key={problem.where + problem.message} problem={problem} />);
+  const problems = isTabbed ? [] : problemsOfThing(project, actions.table, id).map((problem) => <ProblemNote key={problem.where + problem.message} problem={problem} />);
   if (!parts) {
     return (
       <>
