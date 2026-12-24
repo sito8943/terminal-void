@@ -170,3 +170,7 @@ FeatureName/
 
 - Clear boundaries: UI → provider/manager → engine.
 - Small, composable modules over monolithic files. Typed, explicit APIs.
+- Imports: in `apps/web/src` and `packages/kit/page/src`, anything outside the file's own folder is imported from `@/` (that
+  `src`), never with `../`. Other packages are imported by name. `pnpm check-imports` checks it (`--fix` rewrites them).
+  **Exception:** the packages compiled for Node (`engine`, `checker`, `loader`, `kit/src`, `create`) keep `./` and `../`:
+  `scripts/build-dist.mjs` and plain Node resolve no alias.
