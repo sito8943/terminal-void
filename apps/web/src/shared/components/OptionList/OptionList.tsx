@@ -46,10 +46,10 @@ export function OptionList<T extends ListedOption>({ options, selected, onChoose
     <div ref={listRef} className="contents">
       <ol className="mt-2 flow-root list-none p-0 pointer-coarse:grid pointer-coarse:grid-flow-dense pointer-coarse:grid-cols-2 pointer-coarse:gap-2">
         {written.map(({ option, i, show }, n) => (
-          <li key={i} className={`relative ${full[n] ? "pointer-coarse:col-span-2" : ""}`}>
+          <li key={i} className={`relative flex flex-col ${full[n] ? "pointer-coarse:col-span-2" : ""}`}>
             <button
               {...events(option, i)}
-              className={`${small.length > 0 ? "scroll-mb-32" : ""} ${option.tip ? "pr-10 pointer-coarse:pr-12" : ""} block w-full cursor-pointer overflow-x-auto whitespace-pre py-1 text-left font-mono focus-visible:outline-none pointer-coarse:h-full pointer-coarse:min-h-11 pointer-coarse:whitespace-normal pointer-coarse:border pointer-coarse:border-dim pointer-coarse:px-3 pointer-coarse:py-2 pointer-coarse:active:border-accent pointer-coarse:active:bg-accent/20 ${color(i)}`}
+              className={`${small.length > 0 ? "scroll-mb-32" : ""} ${option.tip ? "pr-10 pointer-coarse:pr-12" : ""} block w-full cursor-pointer overflow-x-auto whitespace-pre py-1 text-left font-mono focus-visible:outline-none pointer-coarse:flex-1 pointer-coarse:min-h-11 pointer-coarse:whitespace-normal pointer-coarse:border pointer-coarse:border-dim pointer-coarse:px-3 pointer-coarse:py-2 pointer-coarse:active:border-accent pointer-coarse:active:bg-accent/20 ${color(i)}`}
             >
               {/* Nothing is highlighted on touch screens, so each button has its own; with a mouse the panel shows it. */}
               {option.portrait && <img src={option.portrait} alt="" className="float-left mr-3 hidden size-16 object-contain pointer-coarse:block" />}
@@ -85,7 +85,7 @@ export function OptionList<T extends ListedOption>({ options, selected, onChoose
                   <OptionIcon icon="help" className="size-4 pointer-coarse:size-5" />
                 </button>
                 {tipOpen === i && (
-                  <span id={`tip-${i}`} role="note" className="block whitespace-pre-wrap py-1 pl-[6ch] font-mono text-dim pointer-coarse:pl-3">
+                  <span id={`tip-${i}`} role="note" className="block whitespace-pre-wrap py-1 pl-[6ch] font-mono text-dim pointer-coarse:-mt-px pointer-coarse:border pointer-coarse:border-t-0 pointer-coarse:border-dim pointer-coarse:px-3 pointer-coarse:pb-2">
                     {option.tip}
                   </span>
                 )}
