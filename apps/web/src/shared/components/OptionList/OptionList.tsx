@@ -23,6 +23,18 @@ export function OptionList<T extends ListedOption>({ options, selected, onChoose
   const full = fullRows(written.map(({ option }) => option));
   const hasPictures = written.some(({ option }) => option.picture);
   const current = small.find(({ i }) => i === selected)?.option;
+  const hasRow = small.length > 0;
+  // The row of icons only needs a solid background while text scrolls under it, which is when the end of the list is
+  // out of view; the rest of the time it lets the picture behind the panel show, like the panel does.
+  const endRef = useRef<HTMLSpanElement>(null);
+  const [overText, setOverText] = useState(false);
+  useEffect(() => {
+    const end = endRef.current;
+    if (!end) return;
+    const observer = new IntersectionObserver(([entry]) => setOverText(entry ? !entry.isIntersecting : false));
+    observer.observe(end);
+    return () => observer.disconnect();
+  }, [hasRow]);
 
   // Long panels scroll on their own: keep the highlighted option in view while moving with the arrows.
   useEffect(() => {
@@ -95,7 +107,7 @@ export function OptionList<T extends ListedOption>({ options, selected, onChoose
         ))}
       </ol>
       {small.length > 0 && (
-        <div className="sticky -bottom-3 -mb-3 flex flex-wrap items-center gap-x-[3ch] bg-bg pb-3 short:-bottom-2 short:-mb-2 short:pb-2">
+        <div className={`sticky -bottom-3 -mb-3 flex flex-wrap items-center gap-x-[3ch] ${overText ? "bg-bg" : ""} pb-3 short:-bottom-2 short:-mb-2 short:pb-2`}>
           <ol className="flex list-none flex-wrap gap-x-[2ch] p-0 pointer-coarse:mt-2 pointer-coarse:w-full pointer-coarse:gap-2">
             {small.map(({ option, i }) => (
               <li key={i} className="pointer-coarse:min-w-11 pointer-coarse:flex-1">
@@ -114,6 +126,7 @@ export function OptionList<T extends ListedOption>({ options, selected, onChoose
           <span aria-hidden className="min-h-[1lh] font-mono text-dim pointer-coarse:hidden">{current?.label}</span>
         </div>
       )}
+      {small.length > 0 && <span ref={endRef} aria-hidden className="block h-px" />}
     </div>
   );
 }
