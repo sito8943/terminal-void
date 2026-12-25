@@ -45,7 +45,7 @@
         "name": "Defensa contra ataques múltiples",
         "description": "por sí sola: un enemigo que te golpea tiene desventaja (2d20, el menor) en sus otros ataques de ese turno"
       },
-      "sneak_attack": { "name": "Ataque furtivo", "description": "por sí solo, una vez por turno: daño extra cuando atacas con ventaja (2d20, el mayor)" },
+      "sneak_attack": { "name": "Ataque furtivo", "description": "por sí solo, una vez por turno: +{dice} de daño cuando atacas con ventaja (2d20, el mayor); un dado más cada {every} niveles" },
       "shove": { "name": "Empujón", "description": "acción adicional: el enemigo salva (FUE o DES) o cae derribado hasta su turno; tus ataques contra él tienen ventaja (2d20, el mayor)" },
       "hide": { "name": "Esconderse", "description": "acción adicional, tirada de sigilo (DES) contra {target}: te atacan con desventaja (2d20, el menor) y tu próximo ataque tiene ventaja (2d20, el mayor); cada enemigo te busca antes de atacar" },
       "steady_aim": { "name": "Puntería firme", "description": "acción adicional: tu próximo ataque de este turno tiene ventaja (2d20, el mayor)" },
