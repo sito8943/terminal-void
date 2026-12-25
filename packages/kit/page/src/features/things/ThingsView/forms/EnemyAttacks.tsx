@@ -53,6 +53,7 @@ export function EnemyAttacks(props: FormProps) {
       <p className="hint">{words.attackListHint}</p>
       <div className="numbers">
         <NumberIn {...props} path={["attack", "count"]} label={words.attacks} min={1} max={10} />
+        <NumberIn {...props} path={["regenerates"]} label={words.regenerates} hint={words.regeneratesHint} min={0} isOptional />
       </div>
       <datalist id={NAMES_LIST}>
         {attackIds(texts).map((one) => (

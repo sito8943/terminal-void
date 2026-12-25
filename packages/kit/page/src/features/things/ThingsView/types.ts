@@ -17,8 +17,6 @@ export interface ThingFieldProps extends FormProps {
   path: Path;
   label: string;
   hint?: string;
-  /** Said by an icon next to the label. */
-  info?: string;
 }
 
 /** How a table's cards look: a big picture in a round well, a picture across the top, or a small one at the side. */
