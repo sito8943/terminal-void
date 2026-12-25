@@ -13,11 +13,16 @@ const isText = (value: unknown): boolean => typeof value === "string" || (Array.
 /** What data/game.json says about rooms, enemies, items, classes and races. */
 const GAME_PARTS = ["startRoom", "potionItem", "starterPotions", "starterWeapons", "titles", "shopItems", "sellValues", "renamedEnemies"];
 
+/** What a stat can go on, in data/rules.json's `statFor`. */
+const STAT_ROLES = ["armor", "hp", "initiative"];
+
 /** By file, the places the studio can change. */
 const ALLOWED: Record<string, (path: Path) => boolean> = {
   "look.json": ([part = ""]) => ["options", "campOnly", "autoSave"].includes(part),
   ...Object.fromEntries(["rooms", "areas", "scenarios", "enemies", "skills", "spells", "items", "classes", "races", "stats", "damageTypes", "enemyTypes"].map((table) => [`data/${table}.json`, () => true])),
   "data/game.json": ([part = ""]) => GAME_PARTS.includes(part),
+  // Only which stat goes on armor, HP and initiative: the other rules stay by hand.
+  "data/rules.json": ([part, role = "", ...rest]) => part === "statFor" && STAT_ROLES.includes(role) && rest.length === 0,
   [STUDIO_FILE]: ([part]) => part === "map",
 };
 

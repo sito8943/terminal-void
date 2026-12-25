@@ -1,7 +1,5 @@
-import { faCircleInfo } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { Tooltip } from "@sito/ui";
 import { useId, type ReactNode } from "react";
+import { InfoTip } from "./InfoTip";
 import { Note } from "./Note";
 import type { ControlProps, FieldProps } from "./types";
 
@@ -16,13 +14,7 @@ export function Field({ label, isLabelHidden = false, hint, info, error, warning
           <label className="field__label" htmlFor={id}>
             {label}
           </label>
-          {info && (
-            <Tooltip label={info} side="top">
-              <button type="button" className="field__info" aria-label={info}>
-                <FontAwesomeIcon icon={faCircleInfo} />
-              </button>
-            </Tooltip>
-          )}
+          {info && <InfoTip text={info} />}
         </span>
       )}
       {children({

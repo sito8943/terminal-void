@@ -10,6 +10,7 @@ beforeEach(() => {
     "texts/en.json": '{ "story": { "camp.made": "A fire." } }\n',
     "look.json": '{ "id": "x", "autoSave": true }\n',
     "data/items.json": "{}\n",
+    "data/rules.json": `{ "statFor": { "hp": "con" } }\n`,
   });
 });
 
@@ -47,7 +48,10 @@ it("loses nothing written elsewhere meanwhile", async () => {
 });
 
 it("changes only what the studio edits", async () => {
-  for (const file of ["data/rules.json", "data/checks.json", "../look.json", "texts/../data/items.json", "package.json"]) expect(await status({ file, path: ["a", "b"], value: "x" })).toBe(400);
+  expect(await status({ file: "data/rules.json", path: ["maxLevel"], value: 30 })).toBe(400);
+  expect(await status({ file: "data/rules.json", path: ["statFor", "luck"], value: "dex" })).toBe(400);
+  expect(await status({ file: "data/rules.json", path: ["statFor", "hp"], value: "str", was: "con" })).toBe(200);
+  for (const file of ["data/checks.json", "../look.json", "texts/../data/items.json", "package.json"]) expect(await status({ file, path: ["a", "b"], value: "x" })).toBe(400);
   expect(await status({ file: "data/game.json", path: ["rules"], value: 1 })).toBe(400);
   expect(await status({ file: "data/items.json", path: ["rum"], value: { type: "potion", effect: { hp: "1d6" } } })).toBe(200);
   expect(await status({ file: "look.json", path: ["id"], value: "y", was: "x" })).toBe(400);
