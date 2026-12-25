@@ -34,12 +34,12 @@
     "titles": { "bell_silencer": "Silencer of the Bell" },
     "classes": { "diver": "Diver", "lampkeeper": "Lampkeeper" },
     "stats": {
-      "str": { "name": "Strength", "short": "STR" },
-      "dex": { "name": "Dexterity", "short": "DEX" },
-      "con": { "name": "Constitution", "short": "CON" },
-      "int": { "name": "Intelligence", "short": "INT" },
-      "wis": { "name": "Wisdom", "short": "WIS" },
-      "cha": { "name": "Charisma", "short": "CHA" }
+      "str": { "name": "Strength", "short": "STR", "description": "Physical power: melee attacks and damage, forcing doors, shoves, and resisting being knocked down." },
+      "dex": { "name": "Dexterity", "short": "DEX", "description": "Agility and reflexes: bows and light blades, armor class, who acts first, sneaking, and dodging." },
+      "con": { "name": "Constitution", "short": "CON", "description": "Health and stamina: hit points every level, and resisting poison and paralysis." },
+      "int": { "name": "Intelligence", "short": "INT", "description": "Reason and memory: a mage's spells and deciphering runes." },
+      "wis": { "name": "Wisdom", "short": "WIS", "description": "Awareness and insight: noticing ambushes, and resisting spells on the mind." },
+      "cha": { "name": "Charisma", "short": "CHA", "description": "Force of personality: resisting curses and spells that bend the will." }
     },
     "areas": { "flooded_village": "Flooded Village", "bell_trench": "Bell Trench" },
     "scenarios": { "low_street": "Low Street", "sunken_stair": "Sunken Stair" },
