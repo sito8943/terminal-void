@@ -17,11 +17,11 @@
     },
     "spells": {
       "firebolt": { "name": "Fire Bolt", "description": "attack: {dice} damage" },
-      "magic_missile": { "name": "Magic Missile", "description": "3 darts of {dice} damage; never misses" },
-      "shield": { "name": "Shield", "description": "reaction: +5 armor until your next turn, by itself when it stops a hit" },
+      "magic_missile": { "name": "Magic Missile", "description": "{hits} darts of {dice} damage; never misses" },
+      "shield": { "name": "Shield", "description": "reaction: +{ac} armor until your next turn, by itself when it stops a hit" },
       "sleep": { "name": "Sleep", "description": "an enemy that fails its save sleeps; damage wakes it up" },
       "burning_hands": { "name": "Burning Hands", "description": "{dice} damage to the first two enemies, half if they save" },
-      "scorching_ray": { "name": "Scorching Ray", "description": "3 attacks of {dice} damage" },
+      "scorching_ray": { "name": "Scorching Ray", "description": "{hits} attacks of {dice} damage" },
       "vampiric_touch": { "name": "Vampiric Touch", "description": "attack: {dice} damage, and you recover half of it" },
       "fireball": { "name": "Fireball", "description": "{dice} damage to every enemy, half if they save" },
       "lightning_bolt": { "name": "Lightning Bolt", "description": "{dice} damage to every enemy, half if they save" },
@@ -31,27 +31,27 @@
       "cone_of_cold": { "name": "Cone of Cold", "description": "{dice} damage to every enemy, half if they save" }
     },
     "skills": {
-      "second_wind": { "name": "Second Wind", "description": "bonus action: recover 1d10 + your level HP" },
+      "second_wind": { "name": "Second Wind", "description": "bonus action: recover {dice} + your level HP" },
       "action_surge": { "name": "Action Surge", "description": "one more action this turn" },
-      "improved_critical": { "name": "Improved Critical", "description": "by itself: critical hits on 19 and 20" },
+      "improved_critical": { "name": "Improved Critical", "description": "by itself: critical hits on {roll} or more" },
       "extra_attack": { "name": "Extra Attack", "description": "by itself: two attacks with each attack action" },
-      "hunters_mark": { "name": "Hunter's Mark", "description": "bonus action: +1d6 damage with every hit on that enemy, until it falls" },
-      "colossus_slayer": { "name": "Colossus Slayer", "description": "by itself, once per turn: +1d8 damage to an enemy already hurt" },
+      "hunters_mark": { "name": "Hunter's Mark", "description": "bonus action: +{dice} damage with every hit on that enemy, until it falls" },
+      "colossus_slayer": { "name": "Colossus Slayer", "description": "by itself, once per turn: +{dice} damage to an enemy already hurt" },
       "extra_shot": { "name": "Extra Attack", "description": "by itself: two attacks with each attack action" },
       "multiattack_defense": { "name": "Multiattack Defense", "description": "by itself: an enemy that hits you has disadvantage (2d20, keep the lower) on its other attacks that turn" },
       "sneak_attack": { "name": "Sneak Attack", "description": "by itself, once per turn: extra damage when you attack with advantage (2d20, keep the higher)" },
       "shove": { "name": "Shove", "description": "bonus action: the enemy saves (STR or DEX) or falls prone until its turn; your attacks against it have advantage (2d20, keep the higher)" },
-      "hide": { "name": "Hide", "description": "bonus action, a sneak check (DEX) against 15: enemies attack you with disadvantage (2d20, keep the lower), and your next attack has advantage (2d20, keep the higher); each enemy looks for you before attacking" },
+      "hide": { "name": "Hide", "description": "bonus action, a sneak check (DEX) against {target}: enemies attack you with disadvantage (2d20, keep the lower), and your next attack has advantage (2d20, keep the higher); each enemy looks for you before attacking" },
       "steady_aim": { "name": "Steady Aim", "description": "bonus action: your next attack this turn has advantage (2d20, keep the higher)" },
       "uncanny_dodge": { "name": "Uncanny Dodge", "description": "reaction: half damage from the first hit, by itself" },
-      "reliable_talent": { "name": "Reliable Talent", "description": "by itself: you never roll under 10 when sneaking or hiding" },
+      "reliable_talent": { "name": "Reliable Talent", "description": "by itself: you never roll under {roll} when sneaking or hiding" },
       "pack_tactics": { "name": "Pack Tactics", "description": "by itself: it attacks with advantage (2d20, keep the higher) while another of its pack still stands" },
-      "nimble_escape": { "name": "Nimble Escape", "description": "bonus action, after attacking: it hides (sneak against 15), and you look for it before attacking it; you attack it with disadvantage (2d20, keep the lower) and its next attack has advantage (2d20, keep the higher)" }
+      "nimble_escape": { "name": "Nimble Escape", "description": "bonus action, after attacking: it hides (sneak against {target}), and you look for it before attacking it; you attack it with disadvantage (2d20, keep the lower) and its next attack has advantage (2d20, keep the higher)" }
     },
     "items": {
-      "potion": { "name": "Potion", "description": "Restores 2d4+2 HP." },
-      "greater_potion": { "name": "Greater Potion", "description": "Restores 4d4+4 HP." },
-      "holy_water": { "name": "Holy Water", "description": "throw it at one enemy in battle: 2d8 holy damage, twice against the undead" },
+      "potion": { "name": "Potion", "description": "Restores {hp} HP." },
+      "greater_potion": { "name": "Greater Potion", "description": "Restores {hp} HP." },
+      "holy_water": { "name": "Holy Water", "description": "throw it at one enemy in battle: {damage} holy damage, twice against the undead" },
       "dagger": { "name": "Dagger" },
       "sword": { "name": "Sword" },
       "bow": { "name": "Bow" },
@@ -196,7 +196,7 @@
         "genderStory": ["The void has no face of its own...", "Choose the one it will remember"],
         "classStory": ["Every hero walks a different path...", "Choose wisely. Your class shapes your journey"],
         "bossNear": "A cold voice whispers behind the next door. Something powerful waits there: get ready before you go in.",
-        "reactionsDetail": "Shield goes up by itself when it stops a hit, for 2 MP"
+        "reactionsDetail": "Shield goes up by itself when it stops a hit, for {cost} MP"
       }
     },
     "feedback": { "updated": "The void has been rebuilt. You are on the new version." }
