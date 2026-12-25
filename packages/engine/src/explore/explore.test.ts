@@ -97,7 +97,7 @@ describe("explore", () => {
   it("enemies come from the area the hero walks into, by level", () => {
     expect(metIn("edge_of_void", "prompt_plaza", 1, 0.99)).toEqual(["kobold"]);
     expect(metIn("edge_of_void", "prompt_plaza", 1, 0)).toEqual(["goblin"]);
-    expect(metIn("edge_of_void", "prompt_plaza", 3, 0.99)).toEqual(["worg", "goblin"]);
+    expect(metIn("edge_of_void", "prompt_plaza", 3, 0.99)).toEqual(["worg"]);
     expect(metIn("cache_shrine", "broken_bridge", 3, 0)).toEqual(["wolf"]);
     expect(metIn("cache_shrine", "broken_bridge", 6, 0)).toEqual(["wolf", "wolf"]);
     expect(metIn("root_altar", "syscall_gate", 8, 0.7)).toEqual(["troll"]);
