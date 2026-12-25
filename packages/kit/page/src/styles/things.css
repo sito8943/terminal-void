@@ -913,3 +913,27 @@
 .effect__switch .switch {
   min-height: 2.625rem;
 }
+
+/* Who a skill or spell calls: each enemy once, its card, how many and a ✕. */
+.called {
+  display: grid;
+  gap: var(--sito-ui-space-2);
+  max-width: 32rem;
+}
+.called__list {
+  display: grid;
+  gap: var(--sito-ui-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.called__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 5rem 2rem;
+  align-items: center;
+  gap: var(--sito-ui-space-2);
+}
+.called__row .control--number {
+  max-width: none;
+  text-align: center;
+}

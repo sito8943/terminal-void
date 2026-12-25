@@ -1,9 +1,11 @@
-import { FieldGroup, Link, NumberField, RemovableList, SelectField, Switch } from "@/shared/components";
+import { FieldGroup, NumberField, SelectField, Switch } from "@/shared/components";
 import { DiceField } from "@/features/things/components/DiceField";
 import { WORDS } from "@/lang";
-import { addressOf, castersOf, dataEdit, idsOf, percentOf, savesIn, setSummon, shareOf, summonedBy, thingAt } from "@/shared/lib";
+import { castersOf, dataEdit, idsOf, percentOf, savesIn, setSummon, shareOf, summonedBy, thingAt } from "@/shared/lib";
 import { NumberIn, SwitchIn } from "@/features/things/ThingsView/fields";
 import type { PartProps } from "@/features/things/ThingsView/types";
+import { CalledEnemies } from "./CalledEnemies";
+import { ThingLinks } from "./UsedBy";
 import { optionsOf, partShown, saveName } from "@/features/things/ThingsView/utils";
 
 const TARGETS = ["enemy", "enemies", "self"] as const;
@@ -19,7 +21,6 @@ export function SpellForm({ part, ...props }: PartProps) {
   const classOf = (one: string) => actions.nameOf(one, "classes");
   const casters = castersOf(data, id);
   const called = summonedBy(data, id);
-  const enemyName = (enemy: string) => actions.nameOf(enemy, "enemies");
   const learn = (cls: string) => void actions.run(id, [dataEdit(data, "spells", [id, "class"], cls || null), ...(cls ? [dataEdit(data, "spells", [id, "level"], thingAt(data, "spells", id).level ?? 1)] : [dataEdit(data, "spells", [id, "level"], null)])], words.learns);
   const aims = target !== "self";
   return (
@@ -77,27 +78,14 @@ export function SpellForm({ part, ...props }: PartProps) {
         </>
       )}
       {shows("enemies") && user === undefined && (
-          <FieldGroup label={words.calls}>
-            <p className="hint">{words.callsHint}</p>
-            <RemovableList items={called.map((enemy) => ({ id: enemy, name: enemyName(enemy) }))} removeLabel={words.uncall} onRemove={(_, index) => void actions.run(id, setSummon(data, id, called.filter((__, i) => i !== index)), words.calls)} />
-            <SelectField
-              label={words.call}
-              isLabelHidden
-              data-key="call"
-              value=""
-              options={[{ value: "", label: words.call }, ...idsOf(data.enemies).map((enemy) => ({ value: enemy, label: enemyName(enemy) }))]}
-              onChange={(enemy) => enemy && void actions.run(id, setSummon(data, id, [...called, enemy]), words.calls)}
-            />
+          <FieldGroup label={words.calls} info={words.callsHint}>
+            <CalledEnemies called={called} dataKey="summon" project={project} actions={actions} onChange={(next) => void actions.run(id, setSummon(data, id, next), words.calls)} />
           </FieldGroup>
       )}
       {shows("enemies") && (
         <FieldGroup label={words.casters}>
           {casters.length === 0 && <p className="hint">{words.noCasters}</p>}
-          {casters.map((enemy) => (
-            <Link key={enemy} className="link" href={addressOf("enemies", enemy)}>
-              {actions.nameOf(enemy, "enemies")}
-            </Link>
-          ))}
+          <ThingLinks groups={[{ label: "", table: "enemies", ids: casters }]} project={project} actions={actions} />
         </FieldGroup>
       )}
     </>

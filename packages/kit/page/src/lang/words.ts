@@ -556,6 +556,11 @@ export const WORDS = {
       scores: "What it adds to the scores",
       scoresHint: "Whole numbers, from -10 to 10, added to the scores of the class. Empty or 0 adds nothing.",
     },
+    called: {
+      add: "Add an enemy it calls…",
+      howMany: (enemy: string) => `How many ${enemy}`,
+      remove: (enemy: string) => `Don't call ${enemy}`,
+    },
     stat: {
       scores: "Scores",
       average: "10 is average; empty counts as 10.",

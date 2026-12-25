@@ -1,10 +1,11 @@
-import { FieldGroup, Link, NumberField, SelectField } from "@/shared/components";
+import { FieldGroup, NumberField, SelectField } from "@/shared/components";
 import { WORDS } from "@/lang";
-import { addressOf, dataEdit, enemiesWith, idsOf, listOf, percentOf, shareOf, SKILL_COSTS, tableOf, thingAt } from "@/shared/lib";
+import { dataEdit, enemiesWith, idsOf, listOf, percentOf, shareOf, SKILL_COSTS, tableOf, thingAt } from "@/shared/lib";
 import { NumberIn } from "@/features/things/ThingsView/fields";
 import type { PartProps } from "@/features/things/ThingsView/types";
 import { optionsOf, partShown } from "@/features/things/ThingsView/utils";
 import { SkillEffects } from "./SkillEffects";
+import { ThingLinks } from "./UsedBy";
 
 const TARGETS = ["self", "enemy"] as const;
 
@@ -16,7 +17,6 @@ export function SkillForm({ part, ...props }: PartProps) {
   const words = WORDS.things.skill;
   const { cost = "", below, class: user, target, effects } = thingAt(data, "skills", id);
   const blocks = listOf(effects).map((effect) => tableOf(effect));
-  const enemyName = (enemy: string) => actions.nameOf(enemy, "enemies");
   const classOf = (one: string) => actions.nameOf(one, "classes");
   const users = enemiesWith(data, id);
   const learn = (cls: string) => void actions.run(id, [dataEdit(data, "skills", [id, "class"], cls || null), ...(cls ? [] : [dataEdit(data, "skills", [id, "level"], null)])], words.learns);
@@ -74,11 +74,7 @@ export function SkillForm({ part, ...props }: PartProps) {
       {shows("enemies") && (
         <FieldGroup label={words.users}>
           {users.length === 0 && <p className="hint">{words.nobody}</p>}
-          {users.map((enemy) => (
-            <Link key={enemy} className="link" href={addressOf("enemies", enemy)}>
-              {enemyName(enemy)}
-            </Link>
-          ))}
+          <ThingLinks groups={[{ label: "", table: "enemies", ids: users }]} project={project} actions={actions} />
         </FieldGroup>
       )}
     </>
