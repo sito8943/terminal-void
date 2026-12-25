@@ -138,14 +138,35 @@ export function damageOf(message: Message): { target: Ref; damage: number } | nu
   }
 }
 
-/** Damage each enemy (by `enemyTag`) takes in the history lines after `afterId` up to `typedId`. */
+/**
+ * What a hit really took after the enemy's defenses: the engine says them on the line right after it ("resists: only 3"), and that
+ * line counts even before it is typed, so the HP never drops further than it will stay. Absorbing heals, which waits like any healing.
+ */
+function defendedDamage(next: HistoryEntry | undefined, target: Ref, rolled: number): number {
+  if (next?.type !== "engine") return rolled;
+  const { message } = next;
+  switch (message.key) {
+    case "battle.weak":
+    case "battle.resists":
+    case "battle.immune":
+      return isEnemy(message.params.enemy) && enemyTag(message.params.enemy) === enemyTag(target) ? message.params.damage : rolled;
+    case "battle.absorbs":
+      return isEnemy(message.params.enemy) && enemyTag(message.params.enemy) === enemyTag(target) ? 0 : rolled;
+    default:
+      return rolled;
+  }
+}
+
+/** Damage each enemy (by `enemyTag`) takes in the history lines after `afterId` up to `typedId`, after its defenses. */
 export function damageTyped(history: readonly (HistoryEntry & { id: number })[], afterId: number, typedId: number): Map<string, number> {
   const taken = new Map<string, number>();
-  for (const line of history) {
-    if (line.type !== "engine" || line.id <= afterId || line.id > typedId) continue;
+  history.forEach((line, i) => {
+    if (line.type !== "engine" || line.id <= afterId || line.id > typedId) return;
     const hurt = damageOf(line.message);
-    if (hurt) taken.set(enemyTag(hurt.target), (taken.get(enemyTag(hurt.target)) ?? 0) + hurt.damage);
-  }
+    if (!hurt) return;
+    const tag = enemyTag(hurt.target);
+    taken.set(tag, (taken.get(tag) ?? 0) + defendedDamage(history[i + 1], hurt.target, hurt.damage));
+  });
   return taken;
 }
 

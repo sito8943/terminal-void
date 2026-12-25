@@ -82,6 +82,23 @@ it("damageTyped adds up the hits typed so far, per enemy", () => {
   expect(damageTyped(history, 4, 4).size).toBe(0);
 });
 
+it("damageTyped takes the enemy's defenses, said on the next line, even before it is typed", () => {
+  const ghoul: Ref = { ref: "enemy", id: "ghoul" };
+  const dark: Ref = { ref: "damageType", id: "dark" };
+  const history = [
+    line("battle.hit", { target: ghoul, damage: 8 }),
+    line("battle.resists", { enemy: ghoul, damageType: dark, damage: 4 }),
+    line("battle.hit", { target: ghoul, damage: 6 }),
+    line("battle.absorbs", { enemy: ghoul, damageType: dark, damage: 6 }),
+    line("battle.hit", { target: goblin, damage: 5 }),
+    line("battle.immune", { enemy: ghoul, damageType: dark, damage: 0 }),
+  ].map((message, id) => ({ ...engineLine(message), id }));
+  expect(damageTyped(history, -1, 0)).toEqual(new Map([["ghoul-0", 4]]));
+  expect(damageTyped(history, -1, 3)).toEqual(new Map([["ghoul-0", 4]]));
+  // Another enemy's defenses don't change this hit
+  expect(damageTyped(history, 3, 5)).toEqual(new Map([["goblin-2", 5]]));
+});
+
 it("soundsToPlay keeps the last three, once each", () => {
   const effects = (["hit", "miss", "hurt", "miss", "fall", "levelUp"] as const).map((sound) => ({ sound }));
   expect(soundsToPlay(effects)).toEqual(["miss", "fall", "levelUp"]);
