@@ -139,7 +139,7 @@
 }
 .thing__badge {
   padding: 0.125rem var(--sito-ui-space-2);
-  border-radius: 0.5rem;
+  border-radius: 0.25rem;
   background: var(--sito-ui-color-primary-light);
   color: var(--studio-accent);
   font-size: 0.75rem;
@@ -309,7 +309,7 @@
   align-items: center;
   gap: var(--sito-ui-space-1);
   padding-inline-start: var(--sito-ui-space-3);
-  border-radius: 999px;
+  border-radius: 0.375rem;
   background: var(--sito-ui-color-default-light);
   font-size: 0.875rem;
 }
@@ -341,7 +341,7 @@
 .group__bar {
   flex: 1;
   height: 0.375rem;
-  border-radius: 999px;
+  border-radius: 0.125rem;
   background: var(--sito-ui-color-default-light);
   overflow: hidden;
 }
@@ -687,7 +687,7 @@
 }
 .room-row__badge {
   padding: 0 var(--sito-ui-space-2);
-  border-radius: 999px;
+  border-radius: 0.25rem;
   background: var(--sito-ui-color-default-light);
 }
 .room-row__badge--start {

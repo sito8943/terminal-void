@@ -259,7 +259,7 @@ h2 {
   margin-inline-start: 0.4rem;
   padding-inline: 0.4rem;
   border: 1px solid;
-  border-radius: 0.5rem;
+  border-radius: 0.25rem;
   color: var(--studio-warning);
   font-size: 0.75rem;
 }
