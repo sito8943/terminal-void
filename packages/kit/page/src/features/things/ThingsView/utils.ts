@@ -18,7 +18,7 @@ export function problemsOfThing({ problems }: Project, table: ThingTable, id: st
     classes: [`pictures.classes.${id}`, `starterWeapons.${id}`],
     races: [`pictures.races.${id}`],
     stats: [],
-    damageTypes: [],
+    damageTypes: [`pictures.damageTypes.${id}`],
     enemyTypes: [],
   };
   return [`${table}.${id}`, ...places[table]].flatMap((where) => problemsAt(problems, where));
@@ -133,7 +133,7 @@ export const partShown =
     part === undefined || part === one;
 
 /** The tables whose rows can have a picture: they open in a page of their own, with its place to drop one. */
-export const PICTURE_TABLES: readonly ThingTable[] = ["areas", "enemies", "classes", "races", "items", "skills", "spells"];
+export const PICTURE_TABLES: readonly ThingTable[] = ["areas", "enemies", "classes", "races", "items", "skills", "spells", "damageTypes"];
 
 export const shapeOf = (table: ThingTable): ThingShape => (table === "areas" ? "banner" : table === "enemies" || table === "classes" || table === "races" ? "portrait" : "row");
 

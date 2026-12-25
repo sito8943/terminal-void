@@ -86,6 +86,12 @@ describe("checkLook", () => {
     expect(check({ "pictures.classes": { knight: src }, "pictures.items": { crwn: src } }).map((p) => p.where)).toEqual(["pictures.classes.witch", "pictures.items.crwn"]);
   });
 
+  it("any damage type may have a picture, of one the game has", () => {
+    const src = { src: "p.svg" };
+    expect(check({ "pictures.damageTypes": { fire: src } }).map((p) => p.where)).not.toContain("pictures.damageTypes.fire");
+    expect(check({ "pictures.damageTypes": { fier: src } }).map((p) => p.where)).toContain("pictures.damageTypes.fier");
+  });
+
   it("any skill or spell may have a picture, of one the game has", () => {
     const src = { src: "p.svg" };
     expect(check({ "pictures.skills": { swarm: src }, "pictures.spells": { spark: src } })).toEqual([]);

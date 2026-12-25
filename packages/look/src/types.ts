@@ -196,6 +196,8 @@ export interface GamePictures {
   skills?: Record<string, SquarePicture>;
   /** Any spell may have one. Shown beside it in the battle menu. */
   spells?: Record<string, SquarePicture>;
+  /** Any damage type may have one: an icon for it in the studio. */
+  damageTypes?: Record<string, SquarePicture>;
 }
 
 /** What a spell is made of: decides its sound and its color. A game gives one to each damage type (`damageElements`); spells with none are "force". */
