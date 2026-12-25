@@ -1,0 +1,72 @@
+import { FieldGroup, GameText, ProblemNote, RemovableList, SelectField } from "@/shared/components";
+import { WORDS } from "@/lang";
+import { exitsOf, nameIn, problemsAt, rowAt, type GameMap, type Project } from "@/shared/lib";
+import { ScenarioPicker } from "./ScenarioPicker";
+import { withOwn } from "./utils";
+
+export interface RoomFieldsProps {
+  id: string;
+  project: Project;
+  map: GameMap;
+  onSet: (key: "scenario" | "feature" | "boss", value: string | null) => void;
+  onConnect: (to: string) => void;
+  onDisconnect: (to: string) => void;
+}
+
+/** Everything about one room that can be written: in the map's panel, and in a scenario's dialog. */
+export function RoomFields({ id, project, map, onSet, onConnect, onDisconnect }: RoomFieldsProps) {
+  const { texts, lang } = project.editing;
+  const words = WORDS.map;
+  const room = map.rooms[id];
+  if (!room) return null;
+  const exits = exitsOf(map, id);
+  const named = (table: string, ids: readonly string[]) => ids.map((one) => ({ value: one, label: nameIn(texts, lang, table, one) }));
+  const roomName = (one: string) => nameIn(texts, lang, "rooms", one);
+  const others = Object.keys(map.rooms).filter((other) => other !== id && !exits.includes(other));
+
+  // A boss waits in one room only: those waiting elsewhere aren't offered.
+  const waiting = new Set(Object.entries(map.rooms).flatMap(([other, { boss }]) => (other !== id && boss !== undefined ? [boss] : [])));
+  const freeBosses = map.bosses.filter((boss) => !waiting.has(boss));
+  return (
+    <>
+      {problemsAt(project.problems, `rooms.${id}`).map((problem) => (
+        <ProblemNote key={problem.where + problem.message} problem={problem} />
+      ))}
+      {(["name", "description"] as const).map((part) => (
+        <FieldGroup key={part} label={words.fields[part]}>
+          <GameText row={rowAt(texts, ["content", "rooms", id, part])} />
+        </FieldGroup>
+      ))}
+      <ScenarioPicker project={project} map={map} value={room.scenario} onPick={(scenario) => onSet("scenario", scenario)} />
+      <SelectField
+        label={words.fields.feature}
+        data-key="feature"
+        value={room.feature ?? ""}
+        options={[{ value: "", label: words.nothing }, ...named("features", withOwn(map.features, room.feature))]}
+        onChange={(feature) => onSet("feature", feature || null)}
+      />
+      <SelectField
+        label={words.fields.boss}
+        data-key="boss"
+        value={room.boss ?? ""}
+        options={[{ value: "", label: words.nobody }, ...named("enemies", withOwn(freeBosses, room.boss))]}
+        onChange={(boss) => onSet("boss", boss || null)}
+      />
+      <FieldGroup label={words.fields.paths}>
+        {exits.length === 0 && <p className="hint">{words.noPaths}</p>}
+        <RemovableList items={exits.map((to) => ({ id: to, name: roomName(to) }))} removeLabel={words.removePath} onRemove={(to) => onDisconnect(to)} />
+        {others.length > 0 && (
+          <SelectField
+            label={words.connectTo}
+            isLabelHidden
+            data-key="connect"
+            value=""
+            options={[{ value: "", label: words.connectTo }, ...others.map((other) => ({ value: other, label: roomName(other) }))]}
+            onChange={(to) => to && onConnect(to)}
+          />
+        )}
+      </FieldGroup>
+      {map.startRoom === id && <p className="hint">{words.startsHere}</p>}
+    </>
+  );
+}
