@@ -272,7 +272,9 @@ export const WORDS = {
       onHitSave: "Save",
       onHitDc: "It has to reach",
       checks: "Checks",
-      checksHint: "Its bonus in each check, like a goblin's sneak +6. The hero's sneak goes against the best spot of the enemies there, and their ambush against the hero's spot: 10 + the bonus. Empty: the modifier of the check's stat.",
+      /** "Its bonus to sneak. The hero's spot has to beat 10 + it. …": one check's tip. */
+      checkInfo: (check: string, stat: string, opposedBy?: string) =>
+        [`Its bonus to ${check.toLowerCase()}.`, opposedBy && `The hero's ${opposedBy.toLowerCase()} has to beat 10 + it.`, stat && `Empty: its ${stat} modifier.`].filter(Boolean).join(" "),
       saves: "Good saves",
       savesHint: "Against spells it also adds its proficiency, which comes from its challenge rating, to these.",
       saveNames: { dex: "Dexterity", con: "Constitution", wis: "Wisdom" },
