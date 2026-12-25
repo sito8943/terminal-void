@@ -24,7 +24,7 @@ export function battleView(
   const { enemies, order, budget, effects } = battle;
   const { sheet, options, lines } = t.ui;
   const foes = enemies.map((enemy, target) =>
-    toFoe(t, enemy, effects.marked === target && sheet.marked, !!effects.asleep[target] && sheet.asleep),
+    toFoe(t, enemy, effects.marked === target && sheet.marked, !!effects.asleep[target] && sheet.asleep, ...(effects.conditions[target] ?? []).map((condition) => sheet.conditions[condition])),
   );
   const standing = foes.map((foe, target) => ({ ...foe, target })).filter(({ enemy }) => enemy.hp > 0);
   const single = standing.length === 1;
@@ -180,7 +180,7 @@ export function battleView(
     title: t.ui.titles.battle,
     tone: "bad",
     lines: [
-      tag(heroLine(t, c), effects.hidden && sheet.hidden, effects.aiming && sheet.aiming, !effects.reactions && sheet.noReactions),
+      tag(heroLine(t, c), ...effects.heroConditions.map((condition) => sheet.conditions[condition]), effects.hidden && sheet.hidden, effects.aiming && sheet.aiming, !effects.reactions && sheet.noReactions),
       sheet.turnOrder(turns),
       sheet.turnLeft({ action: budget.actions > 0, attacks: budget.attacks, bonus: budget.bonus }),
     ],
