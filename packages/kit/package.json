@@ -20,8 +20,7 @@
   },
   "dependencies": {
     "@terminal-void/project": "workspace:*",
-    "@terminal-void/web": "workspace:*",
-    "@use-gesture/react": "10.3.1"
+    "@terminal-void/web": "workspace:*"
   },
   "devDependencies": {
     "@fortawesome/fontawesome-svg-core": "7.3.1",
@@ -30,6 +29,7 @@
     "@sito/ui": "0.17.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@use-gesture/react": "10.3.1",
     "@vitejs/plugin-react": "^5.2.0",
     "@xyflow/react": "12.12.1",
     "react": "^19.3.1",
