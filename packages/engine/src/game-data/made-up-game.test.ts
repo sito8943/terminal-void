@@ -276,6 +276,22 @@ describe("a made-up game's own building blocks", () => {
     expect(keysOf(own.step(first.state, { type: "endTurn" }, seq(d(10))))).toEqual(["battle.hit", "battle.turn"]);
   });
 
+  it("Pack Tactics: advantage while another enemy stands and can act; asleep, paralyzed or dead ones don't count, prone ones do", () => {
+    const pack = { id: "pack", cost: "passive", effects: [{ do: "packTactics" }] } as const;
+    const own = createEngine({ ...TINY, skills: { ...TINY.skills, pack }, enemies: { ...TINY.enemies, wolf: { ...tank, attack: { ...tank.attack, count: 1 }, skills: ["pack"] } } });
+    const advantageWith = (ally: Partial<BattlePhase["enemies"][number]>, effects: Partial<BattlePhase["effects"]> = {}) => {
+      const enemies = [own.createEnemy("wolf"), { ...own.createEnemy("tank"), ...ally }];
+      const { messages } = own.step(facing(hero("knight", { hp: 100 }), "tank", { enemies, effects: { ...calm, ...effects } }), { type: "endTurn" }, seq(d(10), d(10)));
+      const params = messages.find(({ key }) => key === "battle.hit" || key === "battle.miss")?.params;
+      return params && "advantage" in params ? params.advantage : undefined;
+    };
+    expect(advantageWith({})).toBe(1);
+    expect(advantageWith({ hp: 0 })).toBe(0);
+    expect(advantageWith({}, { asleep: { 1: true } })).toBe(0);
+    expect(advantageWith({}, { conditions: { 1: ["paralyzed"] } })).toBe(0);
+    expect(advantageWith({}, { conditions: { 1: ["prone"] } })).toBe(1);
+  });
+
   it("an enemy casts its spell while it has the MP, then attacks", () => {
     const bolt = { id: "bolt", classes: { witch: 1 }, target: "enemy", cost: 1, roll: "none", power: flat(4) } as const;
     const brute = { ...tank, attack: { ...tank.attack, damage: flat(1) }, mp: 1, spells: ["bolt"] };

@@ -27,8 +27,10 @@ describe("learning", () => {
   it("passive features and reactions can't be picked", () => {
     for (const k of SKILL_KEYS) {
       const { cost }: Skill = SKILLS[k];
-      if (cost !== "passive" && cost !== "reaction") continue;
-      const s0 = fighting(heroOf(Object.keys(SKILLS[k].classes ?? {})[0] as ClassKey, 20));
+      const cls = Object.keys(SKILLS[k].classes ?? {})[0];
+      // Enemy-only passives (Pack Tactics) are no hero's.
+      if ((cost !== "passive" && cost !== "reaction") || cls === undefined) continue;
+      const s0 = fighting(heroOf(cls as ClassKey, 20));
       expect(step(s0, use(k), never), k).toMatchObject({ state: s0, messages: [{ key: "error.skillPassive" }] });
     }
   });

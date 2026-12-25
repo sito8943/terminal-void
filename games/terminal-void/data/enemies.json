@@ -27,6 +27,7 @@
     "initiative": 2,
     "attack": { "bonus": 4, "damage": "1d4+2", "count": 1, "damageType": "piercing", "name": "dagger", "or": [{ "name": "sling", "ranged": true, "damage": "1d4+2", "damageType": "bludgeoning" }] },
     "stats": { "str": 7, "dex": 15, "con": 9, "int": 8, "wis": 7, "cha": 8 },
+    "skills": ["pack_tactics"],
     "xpReward": 25,
     "goldReward": 3,
     "drops": [{ "item": "potion", "chance": 0.1 }]
@@ -49,6 +50,7 @@
     "initiative": 2,
     "attack": { "bonus": 4, "damage": "1d6+2", "count": 1, "damageType": "piercing", "name": "bite", "onHit": { "condition": "prone", "save": "str", "dc": 11 } },
     "stats": { "str": 12, "dex": 15, "con": 12, "int": 3, "wis": 12, "cha": 6 }, "checks": { "sneak": 4, "spot": 3 },
+    "skills": ["pack_tactics"],
     "xpReward": 50,
     "goldReward": 4
   },

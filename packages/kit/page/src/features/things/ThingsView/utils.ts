@@ -163,6 +163,7 @@ export function describeBlock(block: Block, nameOf: (id: string) => string): str
     attacks: () => words.attacks(count),
     extraDamage: () => words.extraDamage(dice, WORDS.things.skill.when[when as keyof typeof WORDS.things.skill.when]?.toLowerCase() ?? when),
     guardAfterHit: () => words.guardAfterHit,
+    packTactics: () => words.packTactics,
     minimumRoll: () => words.minimumRoll(roll),
     softenHit: () => words.softenHit(takes),
     shove: () => words.shove(condition, stat, saves.join("/")),

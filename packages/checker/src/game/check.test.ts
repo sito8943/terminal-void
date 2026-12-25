@@ -169,6 +169,7 @@ describe("checkGame", () => {
     ["skill classes that are not a map", { "skills.grit.classes": ["knight"] }, "skills.grit.classes", "Write it as"],
     ["a skill of an unknown class", { "skills.grit.classes": { nite: 1 } }, "skills.grit.classes.nite", 'no class "nite"'],
     ["a share of HP above 1", { "skills.swarm.below": 2 }, "skills.swarm.below", "from 0 to 1"],
+    ["a class with Pack Tactics", { "skills.flurry.effects": [{ do: "packTactics" }] }, "skills.flurry.effects", "the hero has no pack"],
     ["a class that calls others", { "skills.swarm.classes": { knight: 1 } }, "skills.swarm.effects", "Only enemies can call others"],
     ["an enemy with a block enemies can't use", { "skills.taunt.classes": undefined, "enemies.rat.skills": ["taunt"] }, "skills.taunt.effects[0]", '"markEnemy"'],
     ["an enemy with extra damage that is not on the wounded", { "skills.flurry.effects": [{ do: "extraDamage", dice: { count: 1, sides: 6, bonus: 0 }, when: "marked" }], "skills.flurry.classes": undefined, "enemies.rat.skills": ["flurry"] }, "skills.flurry.effects[0]", 'when "marked"'],

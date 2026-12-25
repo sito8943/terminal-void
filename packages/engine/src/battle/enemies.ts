@@ -16,7 +16,7 @@ import { healEnemy, hurtHero } from "./damage";
 import { summon } from "./summon";
 import type { Advantage, Turn } from "./types";
 import { enemySpell, readySpell } from "./enemySpells";
-import { canReact, combine, conditionAdvantage, enemyStandsUp, hitHero, isHeldUpClose } from "./conditions";
+import { canReact, combine, conditionAdvantage, enemyHas, enemyStandsUp, hitHero, isHeldUpClose } from "./conditions";
 import { rollAttack, say, spend, withEffects } from "./utils";
 
 /** The first shield spell the hero can raise that turns this hit into a miss, or null. */
@@ -111,6 +111,10 @@ function enemyEffects<K extends SkillEffectKind>(game: GameData, enemy: Enemy, k
   return enemySkills(game, enemy).flatMap(({ id, effects }) => effects.filter(ofKind).map((effect) => ({ key: id, effect })));
 }
 
+/** Pack Tactics: another enemy of the battle still stands and can act (asleep or paralyzed ones don't count; prone ones do). */
+const hasAlly = (turn: Turn, index: number): boolean =>
+  turn.enemies.some((other, i) => i !== index && other.hp > 0 && !turn.effects.asleep[i] && !enemyHas(turn, i, "paralyzed"));
+
 /** Whether the enemy at `index` can use this skill now: uses left, low enough HP, and the part of its turn it takes. */
 function isReady(game: GameData, turn: Turn, index: number, enemy: Enemy, budget: EnemyBudget, { id, cost, uses, below, effects, hp = 0 }: Skill): boolean {
   const used = turn.effects.enemyUsed[index]?.[id] ?? 0;
@@ -179,14 +183,15 @@ function attackAction(game: GameData, before: Turn, index: number, enemy: Enemy,
   const count = Math.max(enemy.attack.count, ...enemyEffects(game, enemy, "attacks").map(({ effect }) => effect.count));
   const crit = Math.min(game.rules.critRoll, ...enemyEffects(game, enemy, "critFrom").map(({ effect }) => effect.roll));
   const wary = knownEffects(game, before.character, "guardAfterHit").length > 0;
+  const pack = enemyEffects(game, enemy, "packTactics").length > 0;
   let now = { turn: before, budget };
   let wasHit = false;
   for (let n = 0; n < count && now.turn.character.hp > 0; n++) {
     const c = now.turn.character;
     const wounded = c.hp < maxHp(game, c.stats, c.level);
     const worse = now.turn.effects.hidden || (wary && wasHit);
-    // A sleeping hero is easier to hit.
-    const advantage = worse ? -1 : now.turn.effects.heroAsleep > 0 ? 1 : 0;
+    // A sleeping hero is easier to hit, and so is one an enemy's pack stands around.
+    const advantage = combine(worse ? -1 : 0, now.turn.effects.heroAsleep > 0 || (pack && hasAlly(now.turn, index)) ? 1 : 0);
     const attack = enemyAttack(game, now.turn, index, enemy, advantage, crit, rng);
     now = attack.hit ? extraDamage(game, attack.turn, enemy, wounded, now.budget, rng, attack.damageType) : { ...now, turn: attack.turn };
     wasHit ||= attack.hit;

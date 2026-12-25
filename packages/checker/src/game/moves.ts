@@ -47,6 +47,7 @@ function skill(game: Obj, key: string, s: Obj, enemyHas: boolean): Problem[] {
   const calls = blocks.filter((b) => b.do === "summon");
   if (calls.some((b) => list(b.enemies).length === 0)) out.push(error(`${where}.effects`, `It calls nobody. Add enemy ids to "enemies".`));
   if (calls.length > 0 && s.uses === undefined) out.push(warning(`${where}.uses`, "It calls others on every turn, so the battle may never end. Say how many times it can."));
+  if (blocks.some((b) => b.do === "packTactics") && learnersOf(s).length > 0) out.push(error(`${where}.effects`, `"packTactics" is for enemies: the hero has no pack. Remove the "classes", or the block.`));
   if (calls.length > 0 && learnersOf(s).length > 0) out.push(error(`${where}.effects`, `Only enemies can call others. Remove the "classes", or the "summon" block.`));
   if (enemyHas) {
     out.push(...blocks.flatMap((b, i) => {

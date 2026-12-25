@@ -1,6 +1,6 @@
 # Enemy traits
 
-Status: open (step 1 done; next: step 2)
+Status: open (steps 1-2 done; next: step 3)
 
 ## Goal
 
@@ -18,7 +18,7 @@ Traits tab. Only SRD 5.2.1 traits, and only the ones our monsters (or the maker'
 
 1. **Traits tab** (done): sleep, regeneration and what stops it, and its passive skills as cards, moved out of Combat and
    Type and defenses.
-2. **Pack Tactics** (Wolf, Kobold): advantage on its attacks while another enemy of the battle still stands. Our battles have no
+2. **Pack Tactics** (done) (Wolf, Kobold): advantage on its attacks while another enemy of the battle still stands. Our battles have no
    distances, so "an ally within 5 feet" becomes "an ally alive". A new passive block `packTactics` that enemies can use; the
    engine, the checker, the skill effects editor, and the wolf and kobold get it.
 3. **Nimble Escape** (Goblin): hide as a bonus action. Enemies can't hide yet: what being hidden does to the hero's attacks
@@ -29,6 +29,6 @@ Traits tab. Only SRD 5.2.1 traits, and only the ones our monsters (or the maker'
 
 Left out: Sunlight Sensitivity (the game has no light), Keen Senses (no hiding from enemies yet).
 
-## Open questions
+## Decisions
 
-- Step 2: does an ally that is asleep or prone count? (SRD: it only has to be within reach and not incapacitated.)
+- Step 2: as in the SRD, the ally must not be incapacitated: asleep or paralyzed ones don't count, prone ones do.
