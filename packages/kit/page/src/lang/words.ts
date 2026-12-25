@@ -525,7 +525,7 @@ export const WORDS = {
     item: {
       price: "Price in the shop",
       priceHint: "Empty: it is not sold.",
-      droppedBy: (enemy: string, percent: number) => `${enemy} leaves it: ${percent}%`,
+      chance: (percents: string) => `Leaves it: ${percents}`,
       noDroppers: "No enemy leaves it. Add it in the Loot tab of an enemy.",
     },
     throwable: {
