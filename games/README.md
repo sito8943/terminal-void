@@ -412,8 +412,8 @@ Some lines have blanks the game fills: `"The {enemy} rises!"`. Each one can use 
 
 | Line | Blanks |
 |---|---|
-| `spells.*.description` | `{dice}`, and from its row: `{hits}`, `{cost}`, `{ac}` (of its `shield`) |
-| `skills.*.description` | From its effects: `{dice}`, `{roll}`, `{target}`. If two effects have one, the first |
+| `spells.*.description` | `{dice}`, and from its row: `{hits}`, `{targets}` (its `maxTargets`), `{cost}`, `{ac}` (of its `shield`), `{summons}` (how many join) |
+| `skills.*.description` | From its effects: `{dice}`, `{roll}`, `{target}`, `{count}`, `{summons}` (how many join). If two effects have one, the first |
 | `items.*.description` | From its row: `{hp}`, `{mp}` (of its `effect`), `{damage}` |
 | `words.ui.lines.reactionsDetail` | `{cost}`: the MP of the first reaction spell |
 | `features.*.detail` | `{percent}`, `{hp}` (what a failure can cost), `{mana}` (the hero uses magic) |

@@ -42,13 +42,17 @@ const LINES: readonly { at: readonly string[]; blanks: readonly string[]; byName
   ...Object.entries(STORY_BLANKS).map(([key, blanks]) => ({ at: ["story", key], blanks, byName: true as const })),
 ];
 
+/** How many a list of the data names; nothing if it isn't there. */
+const sizeOf = (list: unknown): number | undefined => (Array.isArray(list) ? list.length : undefined);
+
 /** The numbers of a spell that its description can say. Its dice depend on the hero, so the app fills `{dice}`. */
-const spellNumbers = (spell: Obj): Obj => ({ hits: spell.hits, cost: spell.cost, ac: obj(spell.shield).ac });
+const spellNumbers = (spell: Obj): Obj => ({ hits: spell.hits, targets: spell.maxTargets, cost: spell.cost, ac: obj(spell.shield).ac, summons: sizeOf(spell.summon) });
 
 /** The numbers of a skill's effects. The first effect that has each one gives it. */
 function skillNumbers({ effects }: Obj): Obj {
-  const first = (key: string) => (Array.isArray(effects) ? effects : []).map((effect) => obj(effect)[key]).find(isNumber);
-  return { dice: first("dice"), roll: first("roll"), target: first("target") };
+  const all = (Array.isArray(effects) ? effects : []).map(obj);
+  const first = (key: string) => all.map((effect) => effect[key]).find(isNumber);
+  return { dice: first("dice"), roll: first("roll"), target: first("target"), count: first("count"), summons: sizeOf(all.find((effect) => effect.do === "summon")?.enemies) };
 }
 
 const itemNumbers = (item: Obj): Obj => ({ hp: obj(item.effect).hp, mp: obj(item.effect).mp, damage: item.damage });
@@ -58,8 +62,8 @@ const reactionNumbers = (data: Obj): Obj => ({ cost: Object.values(obj(data.spel
 
 /** Lines that say numbers of `data/`, by place: they are filled when the game loads, so they can't disagree with the rules. */
 const NUMBERS: readonly { at: readonly string[]; blanks: readonly string[]; from: (data: Obj, id: string) => Obj }[] = [
-  { at: ["content", "spells", "*", "description"], blanks: ["hits", "cost", "ac"], from: (data, id) => spellNumbers(rowOf(data, "spells", id)) },
-  { at: ["content", "skills", "*", "description"], blanks: ["dice", "roll", "target"], from: (data, id) => skillNumbers(rowOf(data, "skills", id)) },
+  { at: ["content", "spells", "*", "description"], blanks: ["hits", "targets", "cost", "ac", "summons"], from: (data, id) => spellNumbers(rowOf(data, "spells", id)) },
+  { at: ["content", "skills", "*", "description"], blanks: ["dice", "roll", "target", "count", "summons"], from: (data, id) => skillNumbers(rowOf(data, "skills", id)) },
   { at: ["content", "items", "*", "description"], blanks: ["hp", "mp", "damage"], from: (data, id) => itemNumbers(rowOf(data, "items", id)) },
   { at: ["words", "ui", "lines", "reactionsDetail"], blanks: ["cost"], from: reactionNumbers },
 ];
