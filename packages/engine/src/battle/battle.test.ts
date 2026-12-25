@@ -120,7 +120,9 @@ describe("enemies' turns", () => {
     const javelin = step(armed, END, seq(0.99, d(5), 0));
     expect(javelin.messages[0]).toMatchObject({ key: "battle.hit", params: { weapon: { ref: "attack", id: "javelin" }, bonus: 9, dice: "1d6+3", damage: 4 } });
     // Unnamed, with no other attacks: no pick, no weapon.
-    expect(step(s0, END, seq(d(9), 0)).messages[0]?.params).not.toHaveProperty("weapon");
+    const { name: _, or: __, ...plain } = orc.attack;
+    const unnamed: GameState = { ...s0, phase: { ...phase, enemies: [{ ...orc, attack: plain }] } };
+    expect(step(unnamed, END, seq(d(9), 0)).messages[0]?.params).not.toHaveProperty("weapon");
   });
 
   it("some attack several times", () => {

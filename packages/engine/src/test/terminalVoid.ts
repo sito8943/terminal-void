@@ -20,7 +20,13 @@ import { gameFrom } from "@terminal-void/loader";
 import type { GameData, RoomData } from "../game-data";
 import type { ClassStats, Skill, Spell } from "../types";
 
-export const TERMINAL_VOID: GameData = gameFrom({ game, areas, checks, classes, damageTypes, enemies, enemyTypes, features, genders, items, races, rooms, rules, scenarios, skills, spells });
+/**
+ * Its enemies without their other attacks (`attack.or`): picking one takes a roll, and the tests give each roll by hand, so they
+ * would change with the game's content. battle.test.ts tests the picking on its own.
+ */
+const oneAttack = Object.fromEntries(Object.entries(enemies).map(([id, enemy]) => [id, { ...enemy, attack: { ...enemy.attack, or: undefined } }]));
+
+export const TERMINAL_VOID: GameData = gameFrom({ game, areas, checks, classes, damageTypes, enemies: oneAttack, enemyTypes, features, genders, items, races, rooms, rules, scenarios, skills, spells });
 
 export type AreaKey = keyof typeof areas;
 export type ClassKey = keyof typeof classes;
