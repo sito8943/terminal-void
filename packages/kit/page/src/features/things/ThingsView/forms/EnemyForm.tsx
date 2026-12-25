@@ -3,7 +3,7 @@ import { WORDS } from "@/lang";
 import { NumberIn, SwitchIn } from "@/features/things/ThingsView/fields";
 import type { PartProps } from "@/features/things/ThingsView/types";
 import { partShown } from "@/features/things/ThingsView/utils";
-import { AbilityScores } from "./AbilityScores";
+import { StatScores } from "./StatScores";
 import { ClassSaves } from "./ClassSaves";
 import { EnemyAttacks } from "./EnemyAttacks";
 import { EnemyDefenses } from "./EnemyDefenses";
@@ -37,7 +37,7 @@ export function EnemyForm({ part, ...props }: PartProps) {
       {shows("combat") && (
         <>
           <EnemyAttacks {...props} />
-          <AbilityScores {...props} table="enemies" />
+          <StatScores {...props} table="enemies" />
           <ClassSaves {...props} table="enemies" />
           <FieldGroup label={words.special}>
             <div className="numbers">

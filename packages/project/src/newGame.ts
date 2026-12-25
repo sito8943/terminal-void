@@ -127,7 +127,7 @@ export function newGameFiles({ id, name }: NewGame): Record<string, string> {
     items: { potion: { type: "potion", effect: { hp: "2d4+2" } }, short_sword: { type: "weapon", class: "adventurer", damage: "1d6", damageType: "piercing" } },
     damageTypes: { piercing: {}, slashing: {}, bludgeoning: {} },
     enemies: {
-      rat: { hp: 4, ac: 10, initiative: 2, attack: { bonus: 2, damage: "1d4", count: 1, damageType: "piercing" }, abilities: { dex: 14 }, xpReward: 25, goldReward: 2 },
+      rat: { hp: 4, ac: 10, initiative: 2, attack: { bonus: 2, damage: "1d4", count: 1, damageType: "piercing" }, stats: { dex: 14 }, xpReward: 25, goldReward: 2 },
     },
     areas: { outskirts: { levels: [1, 5], groups: [{ enemies: ["rat"] }, { enemies: ["rat", "rat"], minLevel: 2 }] } },
     scenarios: { road: { area: "outskirts" } },

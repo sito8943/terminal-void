@@ -17,7 +17,7 @@ export function problemsOfThing({ problems }: Project, table: ThingTable, id: st
     items: [`pictures.items.${id}`, `shopItems.${id}`, `sellValues.${id}`],
     classes: [`pictures.classes.${id}`, `starterWeapons.${id}`],
     races: [`pictures.races.${id}`],
-    abilities: [],
+    stats: [],
     damageTypes: [],
     enemyTypes: [],
   };
@@ -72,10 +72,10 @@ export function factsOf({ editing: { data, texts, lang } }: Project, table: Thin
     },
     races: () => {
       const race = thingAt(data, "races", id);
-      const bonuses = Object.entries(scoresOf(data, "races", id)).filter(([, bonus]) => bonus !== 0).map(([ability, bonus]) => `${signed(bonus)} ${shortIn(texts, lang, ability)}`);
+      const bonuses = Object.entries(scoresOf(data, "races", id)).filter(([, bonus]) => bonus !== 0).map(([stat, bonus]) => `${signed(bonus)} ${shortIn(texts, lang, stat)}`);
       return [...RACE_STATS.map((stat) => typeof race[stat] === "number" && race[stat] !== 0 && words[stat](race[stat])), bonuses.length > 0 && bonuses.join(", ")];
     },
-    abilities: () => [],
+    stats: () => [],
     damageTypes: () => {
       const users = usersOfDamage(data, id);
       return [words.usedBy(Object.values(users).reduce((all, ids) => all + ids.length, 0))];
@@ -118,8 +118,8 @@ export const whyNotDelete = ({ editing: { data } }: Project, table: ThingTable, 
   blockersOf(data, table, id).map(({ why, ids }) => WORDS.things.blocked[why](ids.map((one) => nameOf(one, BLOCKER_TABLES[why])).join(", ")));
 
 /** Something the file says and the game doesn't have stays in the list, or it would look like another one. */
-/** A save by name: its ability's, or the plain one when the game has no abilities. */
-export const saveName = (data: GameTables, id: string, nameOf: NameOf): string => (idsOf(data.abilities).length > 0 ? nameOf(id, "abilities") : (PLAIN_SAVE_NAMES[id] ?? id));
+/** A save by name: its stat's, or the plain one when the game has no stats. */
+export const saveName = (data: GameTables, id: string, nameOf: NameOf): string => (idsOf(data.stats).length > 0 ? nameOf(id, "stats") : (PLAIN_SAVE_NAMES[id] ?? id));
 const PLAIN_SAVE_NAMES: Readonly<Record<string, string>> = WORDS.things.class.saveNames;
 
 export const optionsOf = (ids: readonly string[], own: unknown, nameOf: (id: string) => string) =>

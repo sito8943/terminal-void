@@ -136,7 +136,7 @@
     "classes": { "warrior": "Guerrero", "hunter": "Cazador", "rogue": "Pícaro", "mage": "Mago" },
     "races": { "human": "Humano", "dwarf": "Enano", "elf": "Elfo", "orc": "Orco" },
     "genders": { "female": "Femenino", "male": "Masculino" },
-    "abilities": { "str": { "name": "Fuerza", "short": "FUE" }, "dex": { "name": "Destreza", "short": "DES" }, "con": { "name": "Constitución", "short": "CON" }, "int": { "name": "Inteligencia", "short": "INT" }, "wis": { "name": "Sabiduría", "short": "SAB" }, "cha": { "name": "Carisma", "short": "CAR" } },
+    "stats": { "str": { "name": "Fuerza", "short": "FUE" }, "dex": { "name": "Destreza", "short": "DES" }, "con": { "name": "Constitución", "short": "CON" }, "int": { "name": "Inteligencia", "short": "INT" }, "wis": { "name": "Sabiduría", "short": "SAB" }, "cha": { "name": "Carisma", "short": "CAR" } },
     "damageTypes": { "slashing": "Cortante", "piercing": "Perforante", "bludgeoning": "Contundente", "fire": "Fuego", "cold": "Frío", "force": "Fuerza", "dark": "Oscuro", "poison": "Veneno", "lightning": "Rayo", "holy": "Sagrado" },
     "enemyTypes": { "humanoid": "Humanoide", "beast": "Bestia", "ooze": "Cieno", "undead": "No muerto", "giant": "Gigante" },
     "attacks": { "pseudopod": "Pseudópodo", "dagger": "Daga", "sling": "Honda", "scimitar": "Cimitarra", "shortbow": "Arco corto", "bite": "Mordisco", "shortsword": "Espada corta", "greataxe": "Gran hacha", "javelin": "Jabalina", "claws": "Zarpazo", "greatclub": "Gran garrote", "life_drain": "Drenaje de vida", "longsword": "Espada larga" },

@@ -21,7 +21,7 @@ describe("stats", () => {
     expect(xpToNextLevel(20)).toBe(Infinity);
   });
 
-  it("attack: proficiency + ability + class + weapon; damage: ability + weapon", () => {
+  it("attack: proficiency + stat + class + weapon; damage: stat + weapon", () => {
     expect([1, 4, 5, 8, 9].map((level) => attackBonus(heroOf("warrior", level)))).toEqual([5, 6, 7, 8, 9]);
     expect(attackBonus(heroOf("hunter", 1))).toBe(7);
     const armed = heroOf("warrior", 1, { weapon: { id: "test", type: "weapon" as const, damage: { count: 1, sides: 6, bonus: 0 }, bonus: 2 } });
@@ -39,13 +39,13 @@ describe("stats", () => {
 });
 
 describe("saves", () => {
-  it("a hero's: the modifier of the ability, plus proficiency in the class's good saves", () => {
+  it("a hero's: the modifier of the stat, plus proficiency in the class's good saves", () => {
     const warrior = heroOf("warrior", 1);
     // CON 14 (+2) + proficiency 2; WIS 10 (+0); STR 16 (+3).
     expect([heroSave(TERMINAL_VOID, warrior, "con"), heroSave(TERMINAL_VOID, warrior, "wis"), heroSave(TERMINAL_VOID, warrior, "str")]).toEqual([4, 0, 3]);
     expect(heroSave(TERMINAL_VOID, heroOf("warrior", 5), "con")).toBe(5);
-    // Without abilities, the class's ability bonus stands in.
-    expect(heroSave({ ...TERMINAL_VOID, abilities: undefined }, warrior, "wis")).toBe(3);
+    // Without stats, the class's ability bonus stands in.
+    expect(heroSave({ ...TERMINAL_VOID, stats: undefined }, warrior, "wis")).toBe(3);
   });
 
   it("an enemy's: the modifier of its score, plus the proficiency of its CR in the saves it is good at", () => {

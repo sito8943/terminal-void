@@ -1,6 +1,6 @@
 import { armorClass, type Character } from "@terminal-void/engine";
 import { resolveName, titleName, type Locale } from "@/lang";
-import { abilityScores, attackBonus, attacksPerAction, genderOf, heroSave, isCaster, maxHp, maxMp, raceOf, skillsOf, spellsOf, titlesOf, xpToNextLevel } from "@/shared/lib/engine";
+import { statScores, attackBonus, attacksPerAction, genderOf, heroSave, isCaster, maxHp, maxMp, raceOf, skillsOf, spellsOf, titlesOf, xpToNextLevel } from "@/shared/lib/engine";
 import { SCREENS } from "@/shared/lib/screens";
 import { backOption, heroPortrait, weaponStats } from "@/shared/views/utils";
 import type { ScreenView } from "@/shared/views/types";
@@ -14,8 +14,8 @@ export function characterView(t: Locale, c: Character): ScreenView {
   const defenses = race ? raceDefenses(t, race) : [];
   const skills = skillsOf(c).map((id) => resolveName(t, { ref: "skill", id }));
   const spells = spellsOf(c).map((id) => resolveName(t, { ref: "spell", id }));
-  const saves = (c.stats.saves ?? []).map((key) => `${t.content.abilities?.[key]?.name ?? t.ui.sheet.saveNames[key] ?? key} ${signed(heroSave(c, key))}`);
-  const abilities = abilityScores(c).map(({ ability, score, modifier }) => `${t.content.abilities?.[ability]?.short ?? ability} ${score} (${signed(modifier)})`);
+  const saves = (c.stats.saves ?? []).map((key) => `${t.content.stats?.[key]?.name ?? t.ui.sheet.saveNames[key] ?? key} ${signed(heroSave(c, key))}`);
+  const stats = statScores(c).map(({ stat, score, modifier }) => `${t.content.stats?.[stat]?.short ?? stat} ${score} (${signed(modifier)})`);
   const titles = titlesOf(c).map((k) => titleName(t, k, gender));
   return {
     title: t.ui.titles.character,
@@ -27,7 +27,7 @@ export function characterView(t: Locale, c: Character): ScreenView {
       ...(gender ? [t.ui.sheet.gender(resolveName(t, { ref: "gender", id: gender }))] : []),
       t.ui.sheet.class(resolveName(t, { ref: "class", id: c.stats.id, gender })),
       ...(titles.length > 0 ? [t.ui.sheet.titles(titles.join(", "))] : []),
-      ...(abilities.length > 0 ? [t.ui.sheet.abilities(abilities.join(" · "))] : []),
+      ...(stats.length > 0 ? [t.ui.sheet.stats(stats.join(" · "))] : []),
       t.ui.sheet.hp(c.hp, maxHp(c.stats, c.level)),
       ...(isCaster(c) ? [t.ui.sheet.mp(c.mp, maxMp(c.stats, c.level))] : []),
       t.ui.sheet.attackBonus(attackBonus(c), attacksPerAction(c)),

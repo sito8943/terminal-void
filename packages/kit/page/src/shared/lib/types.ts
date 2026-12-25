@@ -80,8 +80,8 @@ export interface DefensesData {
 export type Defense = "weak" | "resists" | "immune" | "absorbs";
 /** Only its id and its texts for now. */
 export type DamageTypeData = Record<string, unknown>;
-/** An ability has no numbers: its name and short name are in the texts. */
-export type AbilityData = Record<string, unknown>;
+/** An stat has no numbers: its name and short name are in the texts. */
+export type StatData = Record<string, unknown>;
 export interface EnemyTypeData extends DefensesData {
   /** How much of any healing they get; 1 if missing. */
   healing?: number;
@@ -115,8 +115,8 @@ export interface EnemyData extends DefensesData {
   ac?: number;
   initiative?: number;
   attack?: { bonus?: number; damage?: string; count?: number; damageType?: string; name?: string; or?: readonly OtherAttack[] };
-  /** Scores by ability id, 1 to 30; 10 when missing. */
-  abilities?: Readonly<Record<string, number>>;
+  /** Scores by stat id, 1 to 30; 10 when missing. */
+  stats?: Readonly<Record<string, number>>;
   /** Saves it is good at: its challenge rating adds proficiency to them. */
   saves?: readonly string[];
   regenerates?: number;
@@ -162,12 +162,12 @@ export interface ClassData {
   mpPerLevel?: number;
   /** "dex", "con" or "wis". */
   saves?: readonly string[];
-  /** Scores 1 to 30 by ability; 10 if missing. */
-  abilities?: Readonly<Record<string, number>>;
+  /** Scores 1 to 30 by stat; 10 if missing. */
+  stats?: Readonly<Record<string, number>>;
 }
 export interface RaceData extends DefensesData {
-  /** Whole numbers added to the scores of the class, by ability. */
-  abilities?: Readonly<Record<string, number>>;
+  /** Whole numbers added to the scores of the class, by stat. */
+  stats?: Readonly<Record<string, number>>;
   hpPerLevel?: number;
   mpPerLevel?: number;
   initiative?: number;
@@ -236,7 +236,7 @@ export interface AreaData {
 export interface ScenarioData {
   area?: string;
 }
-export type ThingTable = "areas" | "scenarios" | "enemies" | "skills" | "spells" | "items" | "classes" | "races" | "abilities" | "damageTypes" | "enemyTypes";
+export type ThingTable = "areas" | "scenarios" | "enemies" | "skills" | "spells" | "items" | "classes" | "races" | "stats" | "damageTypes" | "enemyTypes";
 
 export interface DataTable {
   name: string;

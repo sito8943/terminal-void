@@ -4,7 +4,7 @@ export const NO_EFFECTS: BattleEffects = {
   used: {}, hidden: false, aiming: false, marked: null, shield: 0, asleep: {}, burned: {}, enemyUsed: {}, reactions: true, heroAsleep: 0, sleptTurns: 0, round: 1,
 };
 
-/** Sleep is shaken off with this save, as D&D's Sleep (Wisdom). Without that ability the save gets no modifier. */
+/** Sleep is shaken off with this save, as D&D's Sleep (Wisdom). Without that stat the save gets no modifier. */
 export const SLEEP_SAVE = "wis";
 
 /** A sleeping hero wakes up after this many lost turns, even without a good save. */
