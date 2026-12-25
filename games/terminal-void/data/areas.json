@@ -7,10 +7,9 @@
       { "enemies": ["goblin", "goblin"], "minLevel": 2, "weight": 2 },
       { "enemies": ["kobold", "kobold"], "minLevel": 2 },
       { "enemies": ["goblin", "kobold"], "minLevel": 2 },
-      { "enemies": ["worg"], "minLevel": 2 },
       { "enemies": ["goblin", "goblin", "goblin"], "minLevel": 3 },
       { "enemies": ["kobold", "kobold", "kobold"], "minLevel": 3 },
-      { "enemies": ["worg", "goblin"], "minLevel": 3 }
+      { "enemies": ["worg"], "minLevel": 3 }
     ]
   },
   "deep_net": {
@@ -20,6 +19,7 @@
       { "enemies": ["orc"], "weight": 2, "maxLevel": 5 },
       { "enemies": ["wolf", "wolf"], "weight": 2 },
       { "enemies": ["orc", "wolf"], "weight": 2 },
+      { "enemies": ["worg", "goblin"], "minLevel": 4, "maxLevel": 5 },
       { "enemies": ["wolf", "wolf", "wolf"], "minLevel": 4 },
       { "enemies": ["orc", "orc"], "minLevel": 4 },
       { "enemies": ["orc", "wolf", "wolf"], "minLevel": 5 },
