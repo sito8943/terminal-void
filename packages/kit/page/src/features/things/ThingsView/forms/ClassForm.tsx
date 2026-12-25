@@ -4,6 +4,7 @@ import { hasSpells, thingAt } from "@/shared/lib";
 import { NumberIn } from "@/features/things/ThingsView/fields";
 import type { PartProps } from "@/features/things/ThingsView/types";
 import { optionsOf, partShown } from "@/features/things/ThingsView/utils";
+import { AbilityScores } from "./AbilityScores";
 import { ArmorLevels } from "./ArmorLevels";
 import { ClassSaves } from "./ClassSaves";
 import { ClassWeapon } from "./ClassWeapon";
@@ -29,6 +30,7 @@ export function ClassForm({ part, ...props }: PartProps) {
             {hasSpells(data, id) && <NumberIn {...props} path={["mpPerLevel"]} label={words.mpPerLevel} isOptional />}
           </div>
           <p className="hint">{words.moves}</p>
+          <AbilityScores {...props} table="classes" />
         </>
       )}
       {shows("weapon") && <ClassWeapon {...props} />}

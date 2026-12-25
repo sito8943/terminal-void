@@ -23,6 +23,7 @@ export const CONTENT: Readonly<Record<string, Field | Record<string, Field>>> = 
   enemies: "text",
   damageTypes: "text",
   enemyTypes: "text",
+  abilities: { name: "text", short: "text" },
   classes: "text",
   races: "text",
   genders: "text",

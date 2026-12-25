@@ -22,6 +22,8 @@ export interface ClassStats {
   mpPerLevel?: number;
   /** Saves it is good at, as in D&D: proficiency is added to them (none, if missing). */
   saves?: readonly SaveKey[];
+  /** Its scores, by id of `abilities` (10 for one missing). On a hero, with what the race adds. */
+  abilities?: Readonly<Record<string, number>>;
 }
 
 /** Whether the hero is a man, a woman or what the game has. It changes names and portraits, no numbers. */
@@ -32,6 +34,8 @@ export interface GenderData {
 /** What a race adds to the class of the hero, and what damage types do to it. `id` names it. A game may have no races. */
 export interface RaceStats extends Defenses {
   id: string;
+  /** Added to the class's scores, by id of `abilities`. */
+  abilities?: Readonly<Record<string, number>>;
   /** Max HP for every level. */
   hpPerLevel?: number;
   /** Max MP for every level, only for classes with spells. */
@@ -60,6 +64,9 @@ export interface Defenses {
   /** Heals that much instead. */
   absorbs?: readonly string[];
 }
+
+/** A row of `abilities` (Strength, Dexterity…): only its id and its texts for now. */
+export type AbilityData = Readonly<Record<string, never>>;
 
 /** A row of `damageTypes`: only its id and its texts for now. */
 export type DamageTypeData = Readonly<Record<string, never>>;

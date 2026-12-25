@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { createEngine } from "../engine";
-import { armorClass } from "../stats";
+import { abilityModifier, abilityScores, armorClass } from "../stats";
 import { attackBonus, createCharacter, createGame, deserialize, gainXp, maxHp, never, step, TERMINAL_VOID } from "../test/helpers";
 import { serialize } from "../save";
+
+/** Each ability of the hero: [score, modifier]. */
+const scores = (c: ReturnType<typeof createCharacter>) => Object.fromEntries(abilityScores(TERMINAL_VOID, c).map(({ ability, score, modifier }) => [ability, [score, modifier]]));
 
 const saved = (character: object) => JSON.stringify({ ...JSON.parse(serialize({ ...createGame(), character: createCharacter("Ada", "warrior") })), character });
 
@@ -15,6 +18,16 @@ describe("races", () => {
     expect(gainXp(dwarf, 1_000_000).hp).toBe(maxHp(dwarf.stats, TERMINAL_VOID.rules.maxLevel));
     expect(createCharacter("Ada", "warrior", "elf").stats.initiative).toBe(human.stats.initiative + 2);
     expect(attackBonus(createCharacter("Ada", "hunter", "orc"))).toBe(attackBonus(createCharacter("Ada", "hunter")) + 1);
+  });
+
+  it("add to the class's scores, and a hero has a score in every ability of the game, 10 if nobody gave one", () => {
+    expect(scores(createCharacter("Ada", "warrior"))).toEqual({ str: [16, 3], dex: [12, 1], con: [14, 2], int: [8, -1], wis: [10, 0], cha: [10, 0] });
+    expect(scores(createCharacter("Ada", "warrior", "dwarf")).con).toEqual([16, 3]);
+    const races = { fey: { id: "fey", abilities: { cha: 3, luck: 1 } } };
+    const fey = createEngine({ ...TERMINAL_VOID, races, defaultRace: "fey" }).createCharacter("Ada", "warrior");
+    expect(fey.stats.abilities).toMatchObject({ cha: 13, luck: 11 });
+    expect(abilityScores({ ...TERMINAL_VOID, abilities: undefined }, fey)).toEqual([]);
+    expect([abilityModifier(1), abilityModifier(9), abilityModifier(11), abilityModifier(30)]).toEqual([-5, -1, 0, 10]);
   });
 
   it("human, the default one, leaves the class as it is", () => {

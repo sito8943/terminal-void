@@ -1,3 +1,4 @@
+import { abilities } from "./abilities";
 import { attacks } from "./attacks";
 import type { TableName } from "@terminal-void/engine";
 import type { Obj } from "../data";
@@ -21,6 +22,7 @@ export const GAME_RULES: readonly Rule<Obj>[] = [
   { topic: "classes", find: classes },
   { topic: "damage types", find: damage },
   { topic: "attacks", find: attacks },
+  { topic: "abilities", find: abilities },
   { topic: "skills and spells", find: moves },
   { topic: "map", find: map },
   { topic: "level tables", find: levels },
@@ -33,6 +35,7 @@ export const TABLES: Readonly<Record<TableName | OptionalTable, { noun: string; 
   classes: { noun: "class", row: "object", hasId: true },
   races: { noun: "race", row: "object", hasId: true, optional: true },
   genders: { noun: "gender", row: "object", hasId: true, optional: true },
+  abilities: { noun: "ability", row: "object", optional: true },
   damageTypes: { noun: "damage type", row: "object", optional: true },
   enemyTypes: { noun: "enemy type", row: "object", optional: true },
   starterWeapons: { noun: "starter weapon", row: "string" },
@@ -55,7 +58,7 @@ export const ITEM_TYPES = ["potion", "weapon", "throwable"];
 /** The lists of damage types that make something weak, resistant, immune or absorbent. */
 export const DEFENSES = ["weak", "resists", "immune", "absorbs"];
 /** What a race can add. */
-export const RACE_BONUSES = ["hpPerLevel", "mpPerLevel", "initiative", "armor", "attackBonus"];
+export const RACE_BONUSES = ["abilities", "hpPerLevel", "mpPerLevel", "initiative", "armor", "attackBonus"];
 export const SKILL_BLOCKS = ["summon", "heal", "extraActions", "markEnemy", "conceal", "aim", "critFrom", "attacks", "extraDamage", "guardAfterHit", "minimumRoll", "softenHit"];
 export const SKILL_COSTS = ["action", "bonus", "free", "passive", "reaction"];
 /** The blocks an enemy can use for now; `extraDamage` only with `when: "wounded"`. The rest are for heroes until the engine learns them. */

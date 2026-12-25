@@ -1,6 +1,6 @@
 {
   "human": {},
-  "dwarf": { "hpPerLevel": 1, "resists": ["poison"] },
-  "elf": { "initiative": 2 },
-  "orc": { "attackBonus": 1 }
+  "dwarf": { "abilities": { "con": 2 }, "hpPerLevel": 1, "resists": ["poison"] },
+  "elf": { "abilities": { "dex": 2 }, "initiative": 2 },
+  "orc": { "abilities": { "str": 2 }, "attackBonus": 1 }
 }

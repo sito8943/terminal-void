@@ -29,7 +29,7 @@ export function ThingFields({ isTabbed = false, ...props }: FormProps & { isTabb
   const says = (one: string) => one !== "used" || actions.table !== "spells" || summonedBy(project.editing.data, id).length > 0;
   const textParts = ["name", ...(isItem && thingAt(project.editing.data, "items", id).type === "weapon" ? [] : (TEXT_PARTS[actions.table] ?? []).filter(says))];
   const textGroups = textParts.map((one) => (
-    <FieldGroup key={one} label={one === "used" ? WORDS.things.skill.used : WORDS.map.fields[one as "name" | "description"]}>
+    <FieldGroup key={one} label={one === "used" ? WORDS.things.skill.used : WORDS.map.fields[one as "name" | "short" | "description"]}>
       <GameText row={rowAt(texts, hasParts ? [...place, one] : place)} />
     </FieldGroup>
   ));

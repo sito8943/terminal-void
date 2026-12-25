@@ -54,6 +54,13 @@ export function nameIn(rows: readonly TextRow[], lang: string | null, table: str
   return names.find((name): name is string => typeof name === "string" && name !== "") ?? id;
 }
 
+/** The short name of an ability ("STR"); its id in capitals if it has none. */
+export function shortIn(rows: readonly TextRow[], lang: string | null, id: string): string {
+  const row = rows.find(({ path }) => path.join("\n") === ["content", "abilities", id, "short"].join("\n"));
+  const names = [lang === null ? null : row?.values[lang], ...Object.values(row?.values ?? {})];
+  return names.find((name): name is string => typeof name === "string" && name !== "") ?? id.toUpperCase();
+}
+
 /** Whether a row has the words the maker looks for: in its texts, its place or its label. */
 export function matches({ path, values }: TextRow, search: string): boolean {
   const wanted = search.trim().toLowerCase();
