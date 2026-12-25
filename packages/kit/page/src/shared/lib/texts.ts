@@ -55,10 +55,13 @@ export function nameIn(rows: readonly TextRow[], lang: string | null, table: str
 }
 
 /** The short name of an stat ("STR"); its id in capitals if it has none. */
-export function shortIn(rows: readonly TextRow[], lang: string | null, id: string): string {
-  const row = rows.find(({ path }) => path.join("\n") === ["content", "stats", id, "short"].join("\n"));
-  const names = [lang === null ? null : row?.values[lang], ...Object.values(row?.values ?? {})];
-  return names.find((name): name is string => typeof name === "string" && name !== "") ?? id.toUpperCase();
+export const shortIn = (rows: readonly TextRow[], lang: string | null, id: string): string => partIn(rows, lang, ["content", "stats", id, "short"]) ?? id.toUpperCase();
+
+/** One text in the language, or in any other if that one is empty. */
+export function partIn(rows: readonly TextRow[], lang: string | null, path: readonly string[]): string | undefined {
+  const row = rows.find((one) => one.path.join("\n") === path.join("\n"));
+  const said = [lang === null ? null : row?.values[lang], ...Object.values(row?.values ?? {})];
+  return said.find((text): text is string => typeof text === "string" && text !== "");
 }
 
 /** Whether a row has the words the maker looks for: in its texts, its place or its label. */
