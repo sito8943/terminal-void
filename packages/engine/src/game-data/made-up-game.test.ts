@@ -305,7 +305,9 @@ describe("a made-up game's own building blocks", () => {
     const first = own.step(facing(hero("knight", { hp: 100 }), "tank", { enemies: [own.createEnemy("goblin")], effects: calm }), { type: "endTurn" }, seq(d(10), d(5)));
     expect(keysOf(first).slice(0, 2)).toEqual(["battle.hit", "battle.skill.hide"]);
     expect(advantageOf(first.messages, "battle.hit")).toBe(0);
-    const hit = own.step(first.state, { type: "attack" }, seq(d(15), d(15)));
+    // The hero looks for it first (a 1: not found), then attacks it with disadvantage
+    const hit = own.step(first.state, { type: "attack" }, seq(d(1), d(15), d(15)));
+    expect(keysOf(hit)).not.toContain("battle.foundEnemy");
     expect(advantageOf(hit.messages, "battle.miss") ?? advantageOf(hit.messages, "battle.hit")).toBe(-1);
     const second = own.step(first.state, { type: "endTurn" }, seq(d(10), d(10), d(5)));
     expect(advantageOf(second.messages, "battle.hit")).toBe(1);
@@ -313,6 +315,21 @@ describe("a made-up game's own building blocks", () => {
     const seen = createEngine({ ...TINY, skills: { ...TINY.skills, slip }, enemies: { ...TINY.enemies, goblin: { ...goblin, checks: { sneak: -30 } } } });
     const failed = seen.step(facing(hero("knight", { hp: 100 }), "tank", { enemies: [seen.createEnemy("goblin")], effects: calm }), { type: "endTurn" }, seq(d(10), d(5)));
     expect(keysOf(failed).slice(0, 2)).toEqual(["battle.hit", "battle.skill.hideFail"]);
+  });
+
+  it("a fixed difficulty to hide, and the hero finds a hidden enemy with their spot", () => {
+    const slip = { id: "slip", cost: "bonus", effects: [{ do: "conceal", check: "sneak", target: 15 }] } as const;
+    const sneaky = { ...tank, attack: { ...tank.attack, count: 1, damage: flat(1) }, checks: { sneak: 0 }, skills: ["slip"] };
+    const own = createEngine({ ...TINY, skills: { ...TINY.skills, slip }, enemies: { ...TINY.enemies, sneaky } });
+    const start = facing(hero("knight", { hp: 100 }), "tank", { enemies: [own.createEnemy("sneaky")], effects: calm });
+    const missed = own.step(start, { type: "endTurn" }, seq(d(10), d(14)));
+    expect(missed.messages[1]).toMatchObject({ key: "battle.skill.hideFail", params: { roll: 14, target: 15 } });
+    const hid = own.step(start, { type: "endTurn" }, seq(d(10), d(15)));
+    expect(hid.messages[1]).toMatchObject({ key: "battle.skill.hide", params: { target: 15 } });
+    // A 20 on the hero's spot reaches its 15: found, the attack is a plain one
+    const found = own.step(hid.state, { type: "attack" }, seq(d(20), d(15)));
+    expect(found.messages[0]).toMatchObject({ key: "battle.foundEnemy", params: { enemy: { id: "sneaky" }, roll: 20, target: 15 } });
+    expect(advantageOf(found.messages, "battle.miss") ?? advantageOf(found.messages, "battle.hit")).toBe(0);
   });
 
   it("an enemy casts its spell while it has the MP, then attacks", () => {

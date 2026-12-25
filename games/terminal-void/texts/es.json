@@ -2,8 +2,7 @@
   "content": {
     "enemies": {
       "slime": "Limo",
-      "goblin_minion": "Esbirro goblin",
-      "goblin": "Goblin",
+      "minion": "Esbirro",
       "kobold": "Kóbold",
       "wolf": "Lobo",
       "orc": "Orco",
@@ -50,7 +49,7 @@
       "uncanny_dodge": { "name": "Esquiva asombrosa", "description": "reacción: mitad de daño del primer golpe, por sí sola" },
       "reliable_talent": { "name": "Talento fiable", "description": "por sí solo: nunca sacas menos de 10 al escabullirte o esconderte" },
       "pack_tactics": { "name": "Tácticas de manada", "description": "por sí solo: ataca con ventaja (2d20, el mayor) mientras otro de su manada siga en pie" },
-      "nimble_escape": { "name": "Huida ágil", "description": "acción adicional, tras atacar: se esconde; lo atacas con desventaja (2d20, el menor) y su siguiente ataque tiene ventaja (2d20, el mayor)" }
+      "nimble_escape": { "name": "Huida ágil", "description": "acción adicional, tras atacar: se esconde (sigilo contra 15) y lo buscas antes de atacarlo; lo atacas con desventaja (2d20, el menor) y su siguiente ataque tiene ventaja (2d20, el mayor)" }
     },
     "items": {
       "potion": { "name": "Poción", "description": "Restaura 2d4+2 PV." },
@@ -143,7 +142,7 @@
     "stats": { "str": { "name": "Fuerza", "short": "FUE", "description": "Fuerza física: ataques cuerpo a cuerpo y su daño, forzar puertas, empujones y no caer derribado." }, "dex": { "name": "Destreza", "short": "DES", "description": "Agilidad y reflejos: arcos y armas ligeras, clase de armadura, quién actúa primero, moverse a escondidas, abrir cerraduras y esquivar." }, "con": { "name": "Constitución", "short": "CON", "description": "Salud y aguante: puntos de vida en cada nivel, y resistir veneno y parálisis." }, "int": { "name": "Inteligencia", "short": "INT", "description": "Razón y memoria: los hechizos del mago y descifrar runas." }, "wis": { "name": "Sabiduría", "short": "SAB", "description": "Atención e intuición: ver emboscadas y resistir hechizos sobre la mente." }, "cha": { "name": "Carisma", "short": "CAR", "description": "Fuerza de carácter: resistir maldiciones y hechizos que doblegan la voluntad." } },
     "damageTypes": { "slashing": "Cortante", "piercing": "Perforante", "bludgeoning": "Contundente", "fire": "Fuego", "cold": "Frío", "force": "Fuerza", "dark": "Oscuro", "poison": "Veneno", "lightning": "Rayo", "holy": "Sagrado" },
     "enemyTypes": { "humanoid": "Humanoide", "beast": "Bestia", "ooze": "Cieno", "undead": "No muerto", "giant": "Gigante" },
-    "attacks": { "pseudopod": "Pseudópodo", "dagger": "Daga", "sling": "Honda", "scimitar": "Cimitarra", "shortbow": "Arco corto", "bite": "Mordisco", "shortsword": "Espada corta", "greataxe": "Gran hacha", "javelin": "Jabalina", "claws": "Zarpazo", "greatclub": "Gran garrote", "life_drain": "Drenaje de vida", "longsword": "Espada larga" },
+    "attacks": { "pseudopod": "Pseudópodo", "dagger": "Daga", "sling": "Honda", "shortbow": "Arco corto", "bite": "Mordisco", "shortsword": "Espada corta", "greataxe": "Gran hacha", "javelin": "Jabalina", "claws": "Zarpazo", "greatclub": "Gran garrote", "life_drain": "Drenaje de vida", "longsword": "Espada larga" },
     "byGender": {
       "female": {
         "classes": { "warrior": "Guerrera", "hunter": "Cazadora", "rogue": "Pícara", "mage": "Maga" },

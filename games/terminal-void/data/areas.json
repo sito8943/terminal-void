@@ -4,13 +4,12 @@
     "groups": [
       { "enemies": ["slime"], "weight": 3 },
       { "enemies": ["kobold"], "weight": 2 },
-      { "enemies": ["goblin_minion"], "weight": 2 },
-      { "enemies": ["goblin"], "weight": 2 },
+      { "enemies": ["minion"], "weight": 2 },
       { "enemies": ["slime", "slime"], "minLevel": 2, "weight": 2 },
       { "enemies": ["kobold", "kobold"], "minLevel": 2 },
-      { "enemies": ["goblin", "goblin_minion"], "minLevel": 2 },
-      { "enemies": ["goblin", "goblin"], "minLevel": 3 },
-      { "enemies": ["goblin_minion", "goblin_minion", "goblin_minion"], "minLevel": 3 }
+      { "enemies": ["minion", "minion"], "minLevel": 2 },
+      { "enemies": ["kobold", "minion"], "minLevel": 3 },
+      { "enemies": ["minion", "minion", "minion"], "minLevel": 3 }
     ]
   },
   "deep_net": {
@@ -20,12 +19,12 @@
       { "enemies": ["orc"], "weight": 2, "maxLevel": 5 },
       { "enemies": ["wolf", "wolf"], "weight": 2 },
       { "enemies": ["skeleton", "skeleton"] },
-      { "enemies": ["orc", "goblin_minion"] },
-      { "enemies": ["goblin", "goblin_minion", "goblin_minion"] },
+      { "enemies": ["orc", "minion"] },
+      { "enemies": ["orc", "minion", "minion"] },
       { "enemies": ["wolf", "wolf", "wolf"], "minLevel": 4 },
       { "enemies": ["orc", "orc"], "minLevel": 4 },
-      { "enemies": ["goblin", "goblin", "goblin"], "minLevel": 4 },
-      { "enemies": ["orc", "orc", "goblin"], "minLevel": 5 },
+      { "enemies": ["minion", "minion", "minion", "minion"], "minLevel": 4 },
+      { "enemies": ["orc", "orc", "minion"], "minLevel": 5 },
       { "enemies": ["skeleton", "skeleton", "skeleton", "skeleton"], "minLevel": 5 },
       { "enemies": ["orc", "orc", "orc"], "minLevel": 6 }
     ]

@@ -16,10 +16,11 @@ describe("groups", () => {
       const key = spawnGroup("prompt_plaza", 1, rng).map((e) => e.id).join("+");
       seen[key] = (seen[key] ?? 0) + 1;
     }
-    // weights 3, 2, 2, 2
-    expect(Object.keys(seen).toSorted()).toEqual(["goblin", "goblin_minion", "kobold", "slime"]);
-    expect(seen.slime! / 9000).toBeCloseTo(3 / 9, 1);
-    expect(seen.goblin! / 9000).toBeCloseTo(2 / 9, 1);
+    // weights 3, 2, 2
+    expect(Object.keys(seen).toSorted()).toEqual(["kobold", "minion", "slime"]);
+    expect(seen.slime! / 9000).toBeCloseTo(3 / 7, 1);
+    expect(seen.minion! / 9000).toBeCloseTo(2 / 7, 1);
+    expect(seen.kobold! / 9000).toBeCloseTo(2 / 7, 1);
   });
 
   it("level limits", () => {

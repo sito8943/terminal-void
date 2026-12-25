@@ -62,8 +62,7 @@
     "areas": { "boot_sector": { "focus": "50% 50%" }, "deep_net": { "focus": "68% 50%" }, "kernel_abyss": { "focus": "68% 50%" } },
     "enemies": {
       "slime": { "height": 0.55 },
-      "goblin_minion": { "height": 0.6 },
-      "goblin": { "height": 0.75 },
+      "minion": { "height": 0.6 },
       "kobold": { "height": 0.6 },
       "wolf": { "height": 0.62 },
       "orc": { "height": 0.9 },
