@@ -4,12 +4,11 @@ import { knownEffects } from "../skills/utils";
 import type { Rng } from "../rng";
 import { proficiency, statModifier, statScore } from "../stats";
 import type { Character, Enemy } from "../types";
+import { PASSIVE_BASE } from "./constants";
 import type { CheckRoll } from "./types";
 
 /** The expert class adds its proficiency twice, like D&D's Expertise. */
 const EXPERTISE = 2;
-/** An opposed check's target: this + the best bonus of the enemies, like D&D's passive scores. */
-const PASSIVE_BASE = 10;
 
 /**
  * What the hero adds to the d20. With a `stat`: its modifier, plus twice the proficiency in the class's best check. Without one:

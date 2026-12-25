@@ -16,6 +16,12 @@ const battle = ({ phase }: GameState): BattlePhase => {
 
 const check = { expert: "knight", target: 10 };
 
+/** The advantage of the first message with this key that rolled one. */
+const advantageOf = (messages: readonly { key: string; params?: object }[], key: string): unknown => {
+  const params = messages.find((one) => one.key === key)?.params;
+  return params && "advantage" in params ? params.advantage : undefined;
+};
+
 const TINY: GameData = {
   classes: {
     knight: { id: "knight", hitDie: 12, initiative: 20, armor: [[1, 18]] },
@@ -290,6 +296,23 @@ describe("a made-up game's own building blocks", () => {
     expect(advantageWith({}, { asleep: { 1: true } })).toBe(0);
     expect(advantageWith({}, { conditions: { 1: ["paralyzed"] } })).toBe(0);
     expect(advantageWith({}, { conditions: { 1: ["prone"] } })).toBe(1);
+  });
+
+  it("Nimble Escape: it hides after attacking; the hero attacks it with disadvantage and its next attack has advantage", () => {
+    const slip = { id: "slip", cost: "bonus", effects: [{ do: "conceal", check: "sneak" }] } as const;
+    const goblin = { ...tank, attack: { ...tank.attack, count: 1, damage: flat(1) }, checks: { sneak: 30 }, skills: ["slip"] };
+    const own = createEngine({ ...TINY, skills: { ...TINY.skills, slip }, enemies: { ...TINY.enemies, goblin } });
+    const first = own.step(facing(hero("knight", { hp: 100 }), "tank", { enemies: [own.createEnemy("goblin")], effects: calm }), { type: "endTurn" }, seq(d(10), d(5)));
+    expect(keysOf(first).slice(0, 2)).toEqual(["battle.hit", "battle.skill.hide"]);
+    expect(advantageOf(first.messages, "battle.hit")).toBe(0);
+    const hit = own.step(first.state, { type: "attack" }, seq(d(15), d(15)));
+    expect(advantageOf(hit.messages, "battle.miss") ?? advantageOf(hit.messages, "battle.hit")).toBe(-1);
+    const second = own.step(first.state, { type: "endTurn" }, seq(d(10), d(10), d(5)));
+    expect(advantageOf(second.messages, "battle.hit")).toBe(1);
+    // A hiding check that fails leaves it in sight.
+    const seen = createEngine({ ...TINY, skills: { ...TINY.skills, slip }, enemies: { ...TINY.enemies, goblin: { ...goblin, checks: { sneak: -30 } } } });
+    const failed = seen.step(facing(hero("knight", { hp: 100 }), "tank", { enemies: [seen.createEnemy("goblin")], effects: calm }), { type: "endTurn" }, seq(d(10), d(5)));
+    expect(keysOf(failed).slice(0, 2)).toEqual(["battle.hit", "battle.skill.hideFail"]);
   });
 
   it("an enemy casts its spell while it has the MP, then attacks", () => {

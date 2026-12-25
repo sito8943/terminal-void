@@ -281,7 +281,9 @@ Skills and spells can also be triggered by a condition, with no need of their co
 What enemies can use for now: `summon` (only enemies: these enemies join the battle and act from the next round), `extraActions`,
 `heal` (`perLevel` counts its `level`, 1 if missing) and, as passives on its attacks, `attacks`, `critFrom`, `extraDamage` with
 `wounded` and `packTactics` (only enemies, like the SRD's Pack Tactics: advantage on its attacks while another enemy of the battle
-stands and can act; asleep or paralyzed ones don't count, prone ones do). The checker says which blocks an enemy can't use yet.
+stands and can act; asleep or paralyzed ones don't count, prone ones do). `conceal` too (the SRD goblin's Nimble Escape): a
+skill with only `conceal` waits until the enemy has attacked, then it rolls its check against 10 + the hero's opposing one; hidden,
+the hero attacks it with disadvantage and its next attack has advantage. The checker says which blocks an enemy can't use yet.
 
 ```json
 "toll_the_bell": { "cost": "action", "uses": 1, "below": 0.5, "effects": [{ "do": "summon", "enemies": ["drowned", "drowned"] }] }

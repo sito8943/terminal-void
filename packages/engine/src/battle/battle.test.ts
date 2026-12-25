@@ -88,7 +88,9 @@ describe("turn order", () => {
   it("those after the hero act, then those before, already in the next round", () => {
     const s0 = inBattle(["goblin", "wolf", "orc"], { hp: 12 }, { order: [2, "hero", 0, 1] });
     const r = step(s0, END, seq(d(2)));
-    expect(r.messages.slice(0, 3).map((m) => (m.params as { attacker: { id: string } }).attacker.id)).toEqual(["goblin", "wolf", "orc"]);
+    // The goblin also tries to hide after its attack (Nimble Escape).
+    const attacks = r.messages.filter(({ key }) => key === "battle.hit" || key === "battle.miss");
+    expect(attacks.slice(0, 3).map((m) => (m.params as { attacker: { id: string } }).attacker.id)).toEqual(["goblin", "wolf", "orc"]);
     expect(keysOf(r).at(-1)).toBe("battle.turn");
   });
 

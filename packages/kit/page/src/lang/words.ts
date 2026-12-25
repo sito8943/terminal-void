@@ -414,7 +414,7 @@ export const WORDS = {
         heal: { label: "Heal", info: "The hero gets back the dice in HP, plus a number for each of their levels." },
         extraActions: { label: "More actions", info: "More actions this turn, like the warrior's Action Surge." },
         markEnemy: { label: "Mark an enemy", info: "Marks the enemy it targets, for extra damage that needs a marked enemy (the hunter's Mark)." },
-        conceal: { label: "Hide", info: "A check to hide: on a success, enemies attack with disadvantage and the hero's next attack has advantage." },
+        conceal: { label: "Hide", info: "A check to hide. A hero who hides: enemies attack with disadvantage, and the hero's next attack has advantage. An enemy (Nimble Escape) hides after attacking, against 10 + the hero's opposing check: the hero attacks it with disadvantage, and its next attack has advantage." },
         aim: { label: "Aim", info: "Advantage on the hero's next attack this turn." },
         shove: { label: "Shove", info: "The enemy saves with the best of its chosen saves against 8 + the hero's modifier in the stat + proficiency, or gets the condition." },
         critFrom: { label: "Critical hits from", info: "Passive: attacks are critical hits from this d20 roll on (19: on 19 and 20)." },

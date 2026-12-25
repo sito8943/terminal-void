@@ -1,6 +1,8 @@
 // What enemies do on their turns, and the hero's automatic reactions to it.
 
 import { casterLevel } from "../challenge";
+import { checkBonus, enemyCheck } from "../checks";
+import { PASSIVE_BASE } from "../checks/constants";
 import { critDice, d20, formatDice, rollDice } from "../dice";
 import { lookup, type GameData } from "../game-data";
 import { msg, nameOf, ref } from "../messages";
@@ -119,8 +121,11 @@ const hasAlly = (turn: Turn, index: number): boolean =>
 function isReady(game: GameData, turn: Turn, index: number, enemy: Enemy, budget: EnemyBudget, { id, cost, uses, below, effects, hp = 0 }: Skill): boolean {
   const used = turn.effects.enemyUsed[index]?.[id] ?? 0;
   const paid = cost === "free" || (cost === "bonus" && budget.bonus) || (cost === "action" && budget.actions > 0);
-  // Healing at full HP, or on an enemy whose type heals nothing, would be wasted: it waits.
-  const useful = effects.some((effect) => effect.do !== "heal" || (enemy.hp < enemy.maxHp && healingOf(game, enemy) > 0));
+  // Healing at full HP, or on an enemy whose type heals nothing, would be wasted, and so would hiding when it is hidden: it waits.
+  const useful = effects.some((effect) => {
+    if (effect.do === "heal") return enemy.hp < enemy.maxHp && healingOf(game, enemy) > 0;
+    return effect.do !== "conceal" || !turn.effects.enemyHidden[index];
+  });
   return paid && useful && enemy.hp > hp && used < (uses ?? Infinity) && enemy.hp <= enemy.maxHp * (below ?? 1);
 }
 
@@ -132,6 +137,16 @@ function enemyHeal(game: GameData, turn: Turn, index: number, skill: string, eff
   const diceRoll = rollDice(rng, power);
   const { turn: healed, hp } = healEnemy(game, turn, index, diceRoll);
   return say(healed, msg("battle.skill.heal", { hero: nameOf(enemy), skill: ref("skill", skill), hp, dice: formatDice(power), diceRoll }, "bad"));
+}
+
+/** Nimble Escape: its check (sneak) against 10 + the hero's opposing one (spot), like D&D's passive Perception. */
+function enemyConceal(game: GameData, turn: Turn, index: number, effect: EffectOf<"conceal">, rng: Rng): Turn {
+  const enemy = turn.enemies[index];
+  if (!enemy) return turn;
+  const { opposedBy, target: plain } = lookup(game, "checks", effect.check);
+  const check = { roll: d20(rng), bonus: enemyCheck(game, enemy, effect.check) ?? 0, target: opposedBy === undefined ? plain : PASSIVE_BASE + checkBonus(game, turn.character, opposedBy) };
+  if (check.roll + check.bonus < check.target) return say(turn, msg("battle.skill.hideFail", { hero: nameOf(enemy), ...check }, "good"));
+  return say(withEffects(turn, { enemyHidden: { ...turn.effects.enemyHidden, [index]: true } }), msg("battle.skill.hide", { hero: nameOf(enemy), ...check }, "bad"));
 }
 
 /** The enemy at `index` uses a skill: pays it, counts the use, and does every block of it, in order. */
@@ -153,6 +168,8 @@ function useEnemySkill(game: GameData, before: Turn, index: number, budget: Enem
           return { ...now, turn: enemyHeal(game, now.turn, index, id, effect, rng) };
         case "extraActions":
           return { turn: say(now.turn, msg("battle.skill.surge", { hero: nameOf(enemy) }, "bad")), budget: { ...now.budget, actions: now.budget.actions + effect.count } };
+        case "conceal":
+          return { ...now, turn: enemyConceal(game, now.turn, index, effect, rng) };
         default:
           // The checker says which blocks an enemy can't use yet.
           return now;
@@ -190,9 +207,12 @@ function attackAction(game: GameData, before: Turn, index: number, enemy: Enemy,
     const c = now.turn.character;
     const wounded = c.hp < maxHp(game, c.stats, c.level);
     const worse = now.turn.effects.hidden || (wary && wasHit);
-    // A sleeping hero is easier to hit, and so is one an enemy's pack stands around.
-    const advantage = combine(worse ? -1 : 0, now.turn.effects.heroAsleep > 0 || (pack && hasAlly(now.turn, index)) ? 1 : 0);
-    const attack = enemyAttack(game, now.turn, index, enemy, advantage, crit, rng);
+    // A sleeping hero is easier to hit, and so is one an enemy's pack stands around, or that it attacks from hiding.
+    const hiding = now.turn.effects.enemyHidden[index] === true;
+    const advantage = combine(worse ? -1 : 0, now.turn.effects.heroAsleep > 0 || hiding || (pack && hasAlly(now.turn, index)) ? 1 : 0);
+    // Its attack gives it away.
+    const shown = hiding ? withEffects(now.turn, { enemyHidden: { ...now.turn.effects.enemyHidden, [index]: false } }) : now.turn;
+    const attack = enemyAttack(game, shown, index, enemy, advantage, crit, rng);
     now = attack.hit ? extraDamage(game, attack.turn, enemy, wounded, now.budget, rng, attack.damageType) : { ...now, turn: attack.turn };
     wasHit ||= attack.hit;
   }
@@ -239,6 +259,9 @@ function useMechanics(game: GameData, start: { turn: Turn; budget: EnemyBudget }
   }, start);
 }
 
+/** Skills that only hide wait until it has attacked, like a goblin that shoots and then slips away. */
+const hides = (skill: Skill): boolean => skill.effects.length > 0 && skill.effects.every((effect) => effect.do === "conceal");
+
 /** The enemy at `index` takes its whole turn: its mechanics, each skill it can use, in its order, then a spell or its attacks with each action left. */
 export function enemyTurn(game: GameData, before: Turn, index: number, rng: Rng): Turn {
   const enemy = before.enemies[index];
@@ -247,10 +270,13 @@ export function enemyTurn(game: GameData, before: Turn, index: number, rng: Rng)
   if (turn.effects.asleep[index]) return sleepOn(game, turn, index, enemy, rng);
 
   let now = useMechanics(game, { turn: enemyStandsUp(turn, index), budget: { actions: 1, bonus: true, extra: true } }, index, rng);
-  for (const skill of enemySkills(game, enemy)) {
-    const self = now.turn.enemies[index] ?? enemy;
-    if (skill.cost !== "passive" && skill.cost !== "reaction" && isReady(game, now.turn, index, self, now.budget, skill)) now = useEnemySkill(game, now.turn, index, now.budget, skill, rng);
-  }
+  const useReady = (skills: readonly Skill[]) => {
+    for (const skill of skills) {
+      const self = now.turn.enemies[index] ?? enemy;
+      if (skill.cost !== "passive" && skill.cost !== "reaction" && isReady(game, now.turn, index, self, now.budget, skill)) now = useEnemySkill(game, now.turn, index, now.budget, skill, rng);
+    }
+  };
+  useReady(enemySkills(game, enemy).filter((skill) => !hides(skill)));
   // Each action left: a spell it can cast, otherwise its attacks.
   while (now.budget.actions > 0 && now.turn.character.hp > 0) {
     const self = now.turn.enemies[index] ?? enemy;
@@ -258,5 +284,6 @@ export function enemyTurn(game: GameData, before: Turn, index: number, rng: Rng)
     const budget = { ...now.budget, actions: now.budget.actions - 1 };
     now = spell ? { turn: enemySpell(game, now.turn, index, spell, rng), budget } : attackAction(game, now.turn, index, self, budget, rng);
   }
+  if (now.turn.character.hp > 0) useReady(enemySkills(game, enemy).filter(hides));
   return now.turn;
 }
