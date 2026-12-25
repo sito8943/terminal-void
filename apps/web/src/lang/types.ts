@@ -203,6 +203,8 @@ export interface UiTexts {
     raceBonus: Record<"hpPerLevel" | "mpPerLevel" | "initiative" | "armor" | "attackBonus", (bonus: string) => string> & { none: string };
     /** What damage types do to a race: `types` is a list of their names. */
     raceDefense: Record<"weak" | "resists" | "immune" | "absorbs", (types: string) => string>;
+    /** On a hit its target absorbed: the HP it got back. */
+    hitHealed: (hp: number) => string;
     /** How much of any healing a race gets, as a percentage. */
     raceHealing: (percent: number) => string;
     /** "never paralyzed": the conditions a race never gets. */

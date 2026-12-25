@@ -1,4 +1,4 @@
-import { entryOf, type Message, type Name, type Names } from "@terminal-void/engine";
+import { entryOf, type Defense, type Message, type Name, type Names } from "@terminal-void/engine";
 import type { DiceVisibility } from "@/shared/lib/settings";
 import { DEFAULT_LANG, LANGS } from "./constants";
 import { featureTexts } from "./features";
@@ -61,13 +61,23 @@ const extraOf = (t: Locale, params: object): MessageExtra => {
   };
 };
 
+/** How the target's defenses changed a hit, in brackets before the line's last mark: " (resists dark)"; "" for a plain hit. */
+function defenseNote(t: Locale, params: object): string {
+  const { defense, damageType, healed } = params as Defense;
+  if (defense === undefined || damageType === undefined) return "";
+  const what = t.ui.sheet.raceDefense[defense](resolveName(t, damageType).toLowerCase());
+  return ` (${healed ? `${what} ${t.ui.sheet.hitHealed(healed)}` : what})`;
+}
+
 /** Engine message → text in the given locale, with the dice details `show` allows ("" if nothing to show). */
 export function formatMessage(t: Locale, message: Message, show: DiceVisibility): string {
   const params = Object.fromEntries(
     Object.entries(message.params).map(([k, v]) => [k, typeof v === "number" ? v : resolveNames(t, v as Names)]),
   );
   const render = t.messages[message.key] as (p: typeof params, s: DiceVisibility, extra: MessageExtra) => string;
-  return render(params, show, extraOf(t, message.params));
+  const text = render(params, show, extraOf(t, message.params));
+  const note = defenseNote(t, message.params);
+  return note ? text.replace(/([.!]?)$/, `${note}$1`) : text;
 }
 
 /** First offered language in the browser's preferences, else the default. */

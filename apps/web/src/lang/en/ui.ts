@@ -162,6 +162,7 @@ export const ui: GenericUiTexts = {
       immune: (types) => `immune to ${types}`,
       absorbs: (types) => `absorbs ${types}`,
     },
+    hitHealed: (hp) => `and heals ${hp} HP`,
     raceHealing: (percent) => `${percent}% of any healing`,
     raceNever: (conditions) => `never ${conditions}`,
     defenses: (list) => `Defenses: ${list}`,

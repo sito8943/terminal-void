@@ -42,6 +42,16 @@ describe("the app's texts and the game's", () => {
     const old = { ...raises, params: { ...raises.params, skill: { ref: "skill" as const, id: "raise_the_dead" } } };
     expect(formatMessage(LOCALES.en, old, DEFAULT_SETTINGS.dice)).toBe("The Wight raises the dead: Skeleton!");
   });
+
+  it("a hit says the damage its target really took, and why", () => {
+    const quiet = { ...DEFAULT_SETTINGS.dice, attack: false, damage: false };
+    const ghoul = { ref: "enemy", id: "ghoul" } as const;
+    const dark = { ref: "damageType", id: "dark" } as const;
+    const hit = (extra: object): Message => ({ key: "battle.hit", params: { attacker: "Ada", target: ghoul, damage: 4, plus: 0, roll: 15, other: 0, advantage: 0, bonus: 4, ac: 12, dice: "1d8", diceRoll: 8, ...extra }, tone: "info" }) as Message;
+    expect(formatMessage(LOCALES.en, hit({}), quiet)).toBe("Ada hits Ghoul for 4 damage.");
+    expect(formatMessage(LOCALES.en, hit({ defense: "resists", damageType: dark }), quiet)).toBe("Ada hits Ghoul for 4 damage (resists dark).");
+    expect(formatMessage(LOCALES.es, hit({ defense: "absorbs", damageType: dark, damage: 0, healed: 8 }), quiet)).toMatch(/: 0 de daño \(absorbe oscuro y recupera 8 PV\)\.$/);
+  });
 });
 
 describe("a game in one language", () => {

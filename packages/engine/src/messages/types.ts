@@ -1,5 +1,6 @@
 import type { CheckRoll } from "../checks/types";
 import type { Condition } from "../battle/types";
+import type { Defended } from "../damage/defenses";
 
 /** Content that the UI translates by id. */
 export type RefKind = "enemy" | "spell" | "skill" | "item" | "class" | "race" | "gender" | "area" | "scenario" | "room" | "feature" | "damageType" | "enemyType" | "attack";
@@ -15,6 +16,16 @@ export interface Ref {
 
 /** A name in a message: the player's own name (string) or translatable content (Ref). */
 export type Name = string | Ref;
+
+/**
+ * How the target's defenses changed a hit, said on the hit itself: `damage` is then what it really took (0 if it absorbed it, and
+ * `healed` is what it got back), and the dice still show what was rolled.
+ */
+export interface Defense {
+  defense?: Defended;
+  damageType?: Name;
+  healed?: number;
+}
 
 /** One name, or several for a group of enemies. */
 export type Names = Name | Name[];
@@ -168,8 +179,8 @@ export interface MessageParams {
   "battle.turn": { hero: string };
   /** `dice`/`diceRoll`: weapon damage roll; `plus`: the attacker's fixed damage on top of it. */
   /** `weapon`: the named attack an enemy hits with (its Bite, its Scimitar). */
-  "battle.hit": { attacker: Name; target: Name; damage: number; plus: number; weapon?: Name } & AttackRoll & DiceRoll;
-  "battle.crit": { attacker: Name; target: Name; damage: number; plus: number; weapon?: Name } & AttackRoll & DiceRoll;
+  "battle.hit": { attacker: Name; target: Name; damage: number; plus: number; weapon?: Name } & AttackRoll & DiceRoll & Defense;
+  "battle.crit": { attacker: Name; target: Name; damage: number; plus: number; weapon?: Name } & AttackRoll & DiceRoll & Defense;
   "battle.miss": { attacker: Name; target: Name; weapon?: Name } & AttackRoll;
   /** `hp`: actually healed (capped at max HP), `diceRoll`: what the potion rolled. */
   "battle.potion": { hero: string; item: Name; hp: number } & DiceRoll;
@@ -180,14 +191,14 @@ export interface MessageParams {
   "battle.drop": { enemy: Name; item: Name };
   "battle.noPotions": None;
   /** Spells that need no roll. One message per hit. */
-  "battle.spell.hit": { attacker: Name; target: Name; spell: Name; damage: number } & DiceRoll;
-  "battle.spell.strike": { attacker: Name; target: Name; spell: Name; damage: number } & AttackRoll & DiceRoll;
+  "battle.spell.hit": { attacker: Name; target: Name; spell: Name; damage: number } & DiceRoll & Defense;
+  "battle.spell.strike": { attacker: Name; target: Name; spell: Name; damage: number } & AttackRoll & DiceRoll & Defense;
   "battle.spell.miss": { attacker: Name; target: Name; spell: Name } & AttackRoll;
   /** Announces a spell whose saves follow. */
   "battle.spell.cast": { hero: Name; spell: Name };
-  "battle.spell.burst": { target: Name; damage: number } & SaveRoll & DiceRoll;
+  "battle.spell.burst": { target: Name; damage: number } & SaveRoll & DiceRoll & Defense;
   /** The save works: half of the damage. */
-  "battle.spell.half": { target: Name; damage: number } & SaveRoll & DiceRoll;
+  "battle.spell.half": { target: Name; damage: number } & SaveRoll & DiceRoll & Defense;
   /** Follows the hit of a spell that heals the caster with part of the damage. */
   "battle.spell.drain": { hero: Name; hp: number };
   /** A shield spell, by itself: `ac` is what it adds. */
@@ -215,7 +226,7 @@ export interface MessageParams {
   "battle.spell.learned": { spell: Name };
   /** A hero or an enemy pays a skill or a spell with its HP. */
   "battle.paysHp": { hero: Name; hp: number };
-  "battle.throw": { hero: Name; item: Name; target: Name; damage: number } & DiceRoll;
+  "battle.throw": { hero: Name; item: Name; target: Name; damage: number } & DiceRoll & Defense;
   "battle.skill.heal": { hero: Name; skill: Name; hp: number } & DiceRoll;
   "battle.skill.surge": { hero: Name };
   "battle.skill.hide": { hero: Name } & CheckRoll;
@@ -232,7 +243,7 @@ export interface MessageParams {
   "battle.reactions.off": None;
   "battle.skill.learned": { skill: Name };
   /** Damage a skill adds to a strike that landed. */
-  "battle.skill.extra": { skill: Name; target: Name; damage: number } & DiceRoll;
+  "battle.skill.extra": { skill: Name; target: Name; damage: number } & DiceRoll & Defense;
   /** d20 escapes at `target` or more. */
   "battle.fleeFailed": { roll: number; target: number };
   "battle.flee.1": { roll: number; target: number };
