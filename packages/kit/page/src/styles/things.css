@@ -880,6 +880,17 @@
   height: 100%;
   object-fit: cover;
 }
+.user__text {
+  display: grid;
+  min-width: 0;
+}
+.user__detail {
+  overflow: hidden;
+  color: var(--sito-ui-text-muted, #8a8a99);
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .user__name {
   overflow: hidden;
   font-weight: 600;

@@ -8,6 +8,8 @@ export interface UsersGroup {
   label: string;
   table: ThingTable;
   ids: readonly string[];
+  /** A short line under each name, like the chance an enemy leaves an item. */
+  detailOf?: (id: string) => string | undefined;
 }
 
 type CardsProps = Pick<FormProps, "project" | "actions"> & { groups: readonly UsersGroup[] };
@@ -27,9 +29,9 @@ export function UsedBy(props: CardsProps) {
 export function ThingLinks({ groups, project, actions }: CardsProps) {
   return (
     <>
-      {groups.filter(({ ids }) => ids.length > 0).map(({ label, table, ids }) => (
+      {groups.filter(({ ids }) => ids.length > 0).map(({ label, table, ids, detailOf }) => (
         <div key={table} className="users">
-          <p className="hint">{label}</p>
+          {label && <p className="hint">{label}</p>}
           <div className="users__cards">
             {ids.map((one) => {
               const name = actions.nameOf(one, table);
@@ -39,7 +41,10 @@ export function ThingLinks({ groups, project, actions }: CardsProps) {
                   <span className="user__picture" aria-hidden="true">
                     {picture ? <img src={picture} alt="" loading="lazy" /> : name.charAt(0).toUpperCase()}
                   </span>
-                  <span className="user__name">{name}</span>
+                  <span className="user__text">
+                    <span className="user__name">{name}</span>
+                    {detailOf?.(one) && <span className="user__detail">{detailOf(one)}</span>}
+                  </span>
                 </Link>
               );
             })}
