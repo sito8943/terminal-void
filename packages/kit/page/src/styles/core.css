@@ -9,6 +9,25 @@
   align-items: center;
   gap: var(--sito-ui-space-2);
 }
+/* Info tips open from the field's left edge, as wide as the field at most: centered on the icon, they ran out of a narrow panel. */
+.field,
+.field-group {
+  position: relative;
+}
+.field__head .sito-ui-tooltip:has(> .field__info) {
+  position: static;
+}
+.field__head .sito-ui-tooltip:has(> .field__info) .sito-ui-tooltip__content {
+  right: auto;
+  bottom: calc(100% + 0.25rem);
+  left: 0;
+  width: max-content;
+  max-width: min(100%, 26rem);
+  transform: none;
+  translate: none;
+  text-align: start;
+  white-space: normal;
+}
 .field__info {
   padding: 0;
   border: 0;
