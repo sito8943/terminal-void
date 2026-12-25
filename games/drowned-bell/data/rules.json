@@ -1,6 +1,6 @@
 {
-  "conBonus": 2,
-  "abilityBonus": [[1, 2], [4, 3]],
+  "statFor": { "armor": "dex", "hp": "con", "initiative": "dex" },
+  "statIncreases": [4],
   "proficiency": [[1, 2], [5, 3]],
   "maxLevel": 5,
   "xpTable": [0, 100, 250, 500, 850],
@@ -14,9 +14,6 @@
   "fumbleRoll": 1,
   "critRoll": 20,
   "fleeTarget": 9,
-  "checkExpertBonus": 5,
-  "checkBonus": 1,
-  "checkLevelsPerBonus": 2,
   "defeatGoldLoss": 0.25,
   "restAmbushBase": 2,
   "restAmbushCap": 8,

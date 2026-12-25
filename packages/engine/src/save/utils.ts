@@ -124,16 +124,18 @@ export function parseCharacter(game: GameData, v: unknown): Character | null {
   const race = raceOf(game, isStr(v.race) ? v.race : undefined);
   // The same with the gender.
   const gender = genderOf(game, isStr(v.gender) ? v.gender : undefined);
+  const stats = withRace(cls, race);
   const character: Character = {
     name: v.name,
     ...(race && { race: race.id }),
     ...(gender && { gender: gender.id }),
-    stats: withRace(cls, race),
+    stats,
     weapon,
     spareWeapons: parseSpareWeapons(game, v.spareWeapons, weapon),
     inventory: inventory as BagItem[],
     level: v.level as number,
-    hp: v.hp as number,
+    // The class and race are the game's of now (their stats may have changed): no more HP than they give.
+    hp: Math.min(v.hp as number, maxHp(game, stats, v.level as number)),
     mp: v.mp as number,
     xp: v.xp as number,
     gold: v.gold as number,

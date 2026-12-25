@@ -39,12 +39,13 @@ missing, so you can follow its list.
 |---|---|---|
 | 1 | Rooms: areas, scenarios, exits, the start room | `data/areas.json`, `scenarios.json`, `rooms.json`, `game.json`; their names in `texts/` |
 | 2 | Enemies: numbers, what they leave, groups per area, the boss | `data/enemies.json`, `areas.json`, `game.json` (`titles`) |
-| 3 | Classes and their weapons, the shop, and [races](README.md#races), [genders](README.md#genders) and [damage types](README.md#damage-types) if you want them | `data/classes.json`, `items.json`, `races.json`, `genders.json`, `damageTypes.json`, `enemyTypes.json`, `game.json` |
+| 3 | [Stats](README.md#stats) (D&D's six, or your own), classes (their scores and main stat) and their weapons, the shop, and [races](README.md#races), [genders](README.md#genders) and [damage types](README.md#damage-types) if you want them | `data/stats.json`, `classes.json`, `items.json`, `races.json`, `genders.json`, `damageTypes.json`, `enemyTypes.json`, `game.json` |
 | 4 | Skills, spells, potions, checks, room features | `data/skills.json`, `spells.json`, `items.json`, `checks.json`, `features.json` ([the building blocks](README.md)) |
 | 5 | Story, words and credits | `texts/` (`story`, `words`), `look.json` (`credits`) |
 | 6 | Pictures, colors, sounds, icon | `pictures/`, `look.json`, `public/` |
 
-The numbers of the rules (levels, XP, dice to explore, rest) are in `data/rules.json`. `NOTES.md` says why Terminal Void's numbers are
+The numbers of the rules (levels, XP, dice to explore, rest, which stat goes on AC, HP and initiative) are in `data/rules.json`. A game
+can go without stats: then `rules.abilityBonus`, `conBonus` and `checkBonus` give every hero the same numbers. `NOTES.md` says why Terminal Void's numbers are
 what they are.
 
 Things to know:

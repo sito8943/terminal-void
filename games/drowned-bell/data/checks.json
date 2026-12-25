@@ -1,6 +1,6 @@
 {
-  "sneak": { "expert": "lampkeeper", "target": 12 },
-  "spot": { "expert": "diver", "target": 12 },
-  "salvage": { "expert": "diver", "target": 12 },
-  "kindle": { "expert": "lampkeeper", "target": 12 }
+  "sneak": { "expert": "lampkeeper", "target": 12, "stat": "dex", "opposedBy": "spot" },
+  "spot": { "expert": "diver", "target": 12, "stat": "wis", "opposedBy": "sneak" },
+  "salvage": { "expert": "diver", "target": 12, "stat": "str" },
+  "kindle": { "expert": "lampkeeper", "target": 12, "stat": "wis" }
 }

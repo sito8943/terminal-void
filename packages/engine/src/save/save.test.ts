@@ -127,6 +127,15 @@ describe("save", () => {
     expect(c?.inventory[0]).toMatchObject({ effect: { hp: POTION_DICE } });
   });
 
+  it("a hero saved before stats gets the class's and race's stats of now, and no more HP than they give", () => {
+    const save = JSON.parse(serialize({ ...createGame(), character: createCharacter("Sito", "warrior", "elf") }));
+    save.character.stats = { id: "warrior", hitDie: 10, initiative: 1, armor: [[1, 17]], saves: ["con"] };
+    save.character.hp = 99;
+    const loaded = deserialize(JSON.stringify(save))?.character;
+    expect(loaded?.stats).toEqual(createCharacter("Sito", "warrior", "elf").stats);
+    expect(loaded?.hp).toBe(createCharacter("Sito", "warrior", "elf").hp);
+  });
+
   it("known weapons load with their current dice and bonuses", () => {
     const save = JSON.parse(serialize({ ...createGame(), character: createCharacter("Sito", "rogue") }));
     save.character.weapon = { id: "dagger", damage: { count: 1, sides: 4, bonus: 1 } };
