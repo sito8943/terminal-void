@@ -7,6 +7,8 @@ import { addRoom, idFrom, nameIn, roomsIn, setInRoom, spotFor, type GameMap, typ
 
 interface AddRoomDialogProps {
   scenario: string;
+  /** The thing whose page it is on, which the change is said to be of: the scenario unless said. */
+  owner?: string;
   project: Project;
   map: GameMap;
   actions: ThingActions;
@@ -16,7 +18,7 @@ interface AddRoomDialogProps {
 }
 
 /** A room for a scenario: a new one, with a path from a room players can already reach, or one of another scenario. */
-export function AddRoomDialog({ scenario, project, map, actions, onClose, onAdded }: AddRoomDialogProps) {
+export function AddRoomDialog({ scenario, owner = scenario, project, map, actions, onClose, onAdded }: AddRoomDialogProps) {
   const { data, texts, lang } = project.editing;
   const words = WORDS.things.scenario;
   const own = roomsIn(data, scenario);
@@ -41,7 +43,7 @@ export function AddRoomDialog({ scenario, project, map, actions, onClose, onAdde
     setSaving(true);
     const id = isNew ? idFrom(name, Object.keys(map.rooms), "room") : picked;
     const edits = isNew && lang !== null ? addRoom(map, { id, scenario, names: { [lang]: name }, from: from || undefined, at: spotFor(map, from || undefined) }) : setInRoom(map, picked, "scenario", scenario);
-    const isAdded = await actions.run(scenario, edits, words.rooms);
+    const isAdded = await actions.run(owner, edits, words.rooms);
     setSaving(false);
     if (!isAdded) return;
     onClose();
