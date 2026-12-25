@@ -815,6 +815,12 @@
   align-items: start;
   gap: var(--sito-ui-space-3);
 }
+/* Switches side by side, as many as fit: the good saves. */
+.switches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: var(--sito-ui-space-3);
+}
 .attack__spares {
   display: flex;
   flex-wrap: wrap;
