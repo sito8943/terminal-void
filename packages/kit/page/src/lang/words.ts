@@ -95,7 +95,7 @@ export const WORDS = {
     /** The tabs of each page, by table: what each part of its form is about. */
     parts: {
       areas: { overview: "Overview", groups: "Groups of enemies", scenarios: "Scenarios" },
-      enemies: { overview: "Overview", combat: "Combat", defenses: "Type and defenses", powers: "Skills and spells", mechanics: "Mechanics", loot: "Loot", places: "Places" },
+      enemies: { overview: "Overview", combat: "Combat", traits: "Traits", defenses: "Type and defenses", powers: "Skills and spells", mechanics: "Mechanics", loot: "Loot", places: "Places" },
       classes: { overview: "Overview", weapon: "Starting weapon", armor: "Armor", saves: "Good saves", skills: "Skills", spells: "Spells" },
       races: { overview: "Overview", bonuses: "Bonuses" },
       items: { overview: "Overview", shop: "Shop", drops: "Dropped by" },
@@ -307,7 +307,6 @@ export const WORDS = {
       sleepless: "It never sleeps",
       sleeplessHint: "Sleep spells do nothing to it.",
       regenerates: "HP it recovers each turn",
-      regeneratesHint: "Empty: none. What stops it: Stopped by.",
       skills: "Skills",
       skillsHint: "It uses them as soon as it can, the first ones first.",
       learn: "Add a skill…",
@@ -350,7 +349,6 @@ export const WORDS = {
       attackType: "Damage type",
       noAttackType: "None",
       stoppedBy: "Stopped by",
-      stoppedByHint: "Damage of these types stops its regeneration on its next turn.",
       stoppedByAdd: "Add a damage type…",
       unstop: (type: string) => `Take out ${type}`,
       defenses: "Defenses",
@@ -551,6 +549,15 @@ export const WORDS = {
       head: "How many",
       howMany: (enemy: string) => `How many ${enemy}`,
       remove: (enemy: string) => `Don't call ${enemy}`,
+    },
+    traits: {
+      sleep: "Sleep",
+      typeSleepless: (type: string) => `Never sleeps: every ${type} is like that.`,
+      regeneration: "Regeneration",
+      regenerationInfo: "HP it gets back at the start of each of its turns. A hit of a damage type it is stopped by keeps it from regenerating on its next turn (a troll and fire).",
+      passives: "Always on",
+      passivesInfo: "Its passive skills: they work by themselves, like more attacks or extra damage on the wounded. Give it one in Skills and spells.",
+      noPassives: "None: give it a passive skill in Skills and spells.",
     },
     learned: {
       label: "Classes that learn it",
