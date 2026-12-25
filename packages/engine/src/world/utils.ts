@@ -13,11 +13,15 @@ const comesTo = (game: GameData, enemy: string, scenario: string): boolean => {
   return only === undefined || only.length === 0 || only.includes(scenario);
 };
 
-/** Who can show up in this room for a hero of this level: the groups of its area whose enemies may all come to its scenario. */
+/** Whether a group shows up in this room: it names no place, or the room or its scenario. */
+const placedIn = ({ scenarios = [], rooms = [] }: GroupData, room: string, scenario: string): boolean =>
+  (scenarios.length === 0 && rooms.length === 0) || scenarios.includes(scenario) || rooms.includes(room);
+
+/** Who can show up in this room for a hero of this level: the groups of its area placed there whose enemies may all come to its scenario. */
 export function groupsIn(game: GameData, room: string, level: number): GroupData[] {
   const { scenario } = lookup(game, "rooms", room);
   return lookup(game, "areas", areaOf(game, room)).groups.filter(
-    ({ enemies, minLevel = 1, maxLevel = Infinity }) => level >= minLevel && level <= maxLevel && enemies.every((enemy) => comesTo(game, enemy, scenario)),
+    (group) => level >= (group.minLevel ?? 1) && level <= (group.maxLevel ?? Infinity) && placedIn(group, room, scenario) && group.enemies.every((enemy) => comesTo(game, enemy, scenario)),
   );
 }
 

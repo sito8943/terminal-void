@@ -123,6 +123,15 @@ describe("a made-up game", () => {
       for (const rat of [undefined, []]) expect(createEngine(withScenarios(rat)).groupsIn("hall", 1).map((g) => g.enemies.join())).toEqual(["rat", "tank"]);
     });
 
+    it("brings a group only to the scenarios and rooms it names, or everywhere in its area without any", () => {
+      const groups = [{ enemies: ["tank"] }, { enemies: ["tank", "tank"], scenarios: ["dry"] }, { enemies: ["rat"], rooms: ["gate"] }, { enemies: ["rat", "tank"], scenarios: ["dry"], rooms: ["gate"] }, { enemies: ["rat", "rat"], scenarios: [], rooms: [] }];
+      const game = createEngine(withScenarios(undefined, groups));
+      expect(game.groupsIn("gate", 1).map((g) => g.enemies.join())).toEqual(["tank", "rat", "rat,tank", "rat,rat"]);
+      expect(game.groupsIn("hall", 1).map((g) => g.enemies.join())).toEqual(["tank", "tank,tank", "rat,tank", "rat,rat"]);
+      // Its enemies' own scenarios still count: the rat never comes to the dry one.
+      expect(createEngine(withScenarios(["damp"], groups)).groupsIn("hall", 1).map((g) => g.enemies.join())).toEqual(["tank", "tank,tank"]);
+    });
+
     it("keeps a room quiet where no group may come", () => {
       const game = createEngine(withScenarios(["damp"], [{ enemies: ["rat"] }]));
       const started = game.step(game.createGame(), { type: "newGame", name: "Ada", classKey: "knight" }, seq(0));

@@ -245,7 +245,7 @@
 
 /* The groups of enemies: one line each, with the same columns. On a phone each line is a card. */
 .groups {
-  --group-columns: minmax(0, 1fr) 9rem 5.5rem 11rem var(--sito-ui-size-button-sm, 2rem);
+  --group-columns: minmax(0, 1fr) 10rem 9rem 5.5rem 11rem var(--sito-ui-size-button-sm, 2rem);
   display: grid;
   gap: var(--sito-ui-space-2);
 }
@@ -324,6 +324,42 @@
 .group__join {
   width: 11rem;
 }
+.group__where {
+  display: flex;
+  align-items: center;
+  gap: var(--sito-ui-space-2);
+  min-width: 0;
+  min-height: var(--sito-ui-size-button-sm, 2rem);
+  padding: var(--sito-ui-space-1) var(--sito-ui-space-2);
+  border: 1px solid var(--sito-ui-color-border);
+  border-radius: 0.5rem;
+  background: var(--sito-ui-color-surface);
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: start;
+  cursor: pointer;
+}
+.group__where > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.group__where:hover {
+  border-color: var(--sito-ui-color-text-muted);
+}
+.group__where--whole {
+  color: var(--sito-ui-color-text-muted);
+}
+.group-place {
+  display: grid;
+  gap: var(--sito-ui-space-2);
+}
+.group-place__rooms {
+  display: grid;
+  gap: var(--sito-ui-space-2);
+  padding-inline-start: var(--sito-ui-space-5);
+}
 .group__levels {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -370,10 +406,13 @@
   }
   .group {
     grid-template-columns: 1fr 1fr auto;
-    grid-template-areas: "enemies enemies enemies" "levels weight remove" "chance chance chance";
+    grid-template-areas: "enemies enemies enemies" "where where where" "levels weight remove" "chance chance chance";
   }
   .group__enemies {
     grid-area: enemies;
+  }
+  .group__where {
+    grid-area: where;
   }
   .group__levels {
     grid-area: levels;

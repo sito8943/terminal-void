@@ -71,7 +71,11 @@ const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) =>
   { to: "areas", find: (g) => rowsOf(g.scenarios).map(([k, s]) => ({ where: `scenarios.${k}.area`, id: s.area })) },
   {
     to: "scenarios",
-    find: (g) => [...rowsOf(g.rooms).map(([k, r]) => ({ where: `rooms.${k}.scenario`, id: r.scenario })), ...rowsOf(g.enemies).flatMap(([k, e]) => textsOf(e.scenarios, `enemies.${k}.scenarios`))],
+    find: (g) => [
+      ...rowsOf(g.rooms).map(([k, r]) => ({ where: `rooms.${k}.scenario`, id: r.scenario })),
+      ...rowsOf(g.enemies).flatMap(([k, e]) => textsOf(e.scenarios, `enemies.${k}.scenarios`)),
+      ...rowsOf(g.areas).flatMap(([k, a]) => list(a.groups).flatMap((group, i) => textsOf(obj(group).scenarios, `areas.${k}.groups[${i}].scenarios`))),
+    ],
   },
   {
     to: "rooms",
@@ -79,6 +83,7 @@ const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) =>
       { where: "startRoom", id: g.startRoom },
       ...Object.entries(obj(g.renamedRooms)).map(([k, id]) => ({ where: `renamedRooms.${k}`, id })),
       ...rowsOf(g.rooms).flatMap(([k, r]) => textsOf(r.exits, `rooms.${k}.exits`)),
+      ...rowsOf(g.areas).flatMap(([k, a]) => list(a.groups).flatMap((group, i) => textsOf(obj(group).rooms, `areas.${k}.groups[${i}].rooms`))),
     ],
   },
   { to: "features", find: (g) => rowsOf(g.rooms).flatMap(([k, r]) => (r.feature === undefined ? [] : [{ where: `rooms.${k}.feature`, id: r.feature }])) },
