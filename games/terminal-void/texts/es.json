@@ -71,7 +71,7 @@
       "venom_dagger": { "name": "Daga venenosa" },
       "magi_staff": { "name": "Bastón de los magos" }
     },
-    "areas": { "boot_sector": "Sector de Arranque", "deep_net": "Red Profunda", "kernel_abyss": "Abismo del Kernel", "swap_barrows": "Túmulos de Swap" },
+    "areas": { "boot_sector": "Sector de Arranque", "deep_net": "Red Profunda", "kernel_abyss": "Abismo del Kernel", "swap_barrows": "Tumbas de Swap" },
     "scenarios": {
       "cold_start": "Arranque en Frío",
       "memory_banks": "Bancos de Memoria",
