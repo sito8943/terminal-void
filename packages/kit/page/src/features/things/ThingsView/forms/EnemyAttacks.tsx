@@ -26,7 +26,7 @@ interface NameProps {
 /** The name of an attack, written in the language shown: the names other attacks have are offered. */
 function AttackName({ label, value, dataKey, onCommit }: NameProps) {
   const { input } = useDraft({ text: value, read: (text) => text, onCommit });
-  return <TextField label={label} hint={WORDS.things.enemy.attackNameHint} data-key={dataKey} list={NAMES_LIST} autoComplete="off" {...input} />;
+  return <TextField label={label} hint={WORDS.things.enemy.attackNameHint} data-key={dataKey} list={NAMES_LIST} placeholder={WORDS.things.enemy.namePlaceholder} autoComplete="off" {...input} />;
 }
 
 /** What an enemy hits with: its attack, and the others it may make instead, each attack of its turn picking one at random. */
