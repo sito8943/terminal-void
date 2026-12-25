@@ -5,6 +5,8 @@ export const rewardsOf = (feature: Obj): Obj[] => list(feature.rewards).map(obj)
 export const dropsOf = (enemy: Obj): Obj[] => list(enemy.drops).map(obj);
 /** The mechanics of an enemy that are objects, each with its place in the list. */
 export const mechanicsOf = (enemy: Obj): [number, Obj][] => list(enemy.mechanics).flatMap((m, i) => (isObj(m) ? [[i, m] as [number, Obj]] : []));
+/** The classes that learn a skill or spell, each with the level it says. */
+export const learnersOf = (move: Obj): [string, unknown][] => Object.entries(obj(move.classes));
 export const maxLevelOf = (game: Obj): number | undefined => num(obj(game.rules).maxLevel);
 
 /** Ids of the enemies that wait as the boss of a room or are marked as one. */

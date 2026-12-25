@@ -21,14 +21,14 @@ describe("learning", () => {
     expect(skillsOf(heroOf("warrior", 5))).toEqual(["second_wind", "shove", "action_surge", "improved_critical", "extra_attack"]);
     expect(skillsOf(heroOf("rogue", 3))).toEqual(["sneak_attack", "hide", "steady_aim"]);
     expect(skillsOf(heroOf("mage", 20))).toEqual([]);
-    for (const k of SKILL_KEYS) if (SKILLS[k].class !== undefined) expect(CLASS_KEYS, k).toContain(SKILLS[k].class);
+    for (const k of SKILL_KEYS) for (const cls of Object.keys(SKILLS[k].classes ?? {})) expect(CLASS_KEYS, k).toContain(cls);
   });
 
   it("passive features and reactions can't be picked", () => {
     for (const k of SKILL_KEYS) {
       const { cost }: Skill = SKILLS[k];
       if (cost !== "passive" && cost !== "reaction") continue;
-      const s0 = fighting(heroOf(SKILLS[k].class as ClassKey, 20));
+      const s0 = fighting(heroOf(Object.keys(SKILLS[k].classes ?? {})[0] as ClassKey, 20));
       expect(step(s0, use(k), never), k).toMatchObject({ state: s0, messages: [{ key: "error.skillPassive" }] });
     }
   });

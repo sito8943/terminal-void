@@ -1,15 +1,15 @@
 import { isSleepless } from "../damage";
-import { lookup, type GameData } from "../game-data";
+import { learnLevel, lookup, type GameData } from "../game-data";
 import { line, msg, nameOf } from "../messages";
 import type { BattlePhase, Character, Dice, Enemy, Message, Status } from "../types";
 
 /** Every spell of the hero's class, learned or not. */
 export const classSpells = (game: GameData, c: Character): string[] =>
-  Object.keys(game.spells).filter((k) => lookup(game, "spells", k).class === c.stats.id);
+  Object.keys(game.spells).filter((k) => learnLevel(lookup(game, "spells", k), c.stats.id) !== undefined);
 
 /** Spells the hero knows at their level. */
 export const spellsOf = (game: GameData, c: Character): string[] =>
-  classSpells(game, c).filter((k) => (lookup(game, "spells", k).level ?? 1) <= c.level);
+  classSpells(game, c).filter((k) => (learnLevel(lookup(game, "spells", k), c.stats.id) ?? 1) <= c.level);
 
 /** Casters use MP; for everyone else it stays hidden. */
 export const isCaster = (game: GameData, c: Character): boolean => classSpells(game, c).length > 0;

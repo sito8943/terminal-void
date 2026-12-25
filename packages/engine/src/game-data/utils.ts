@@ -4,6 +4,9 @@ import type { Bound, ContentTables, GameData, GameFunction, TableName, Tables } 
 export const entryOf = <T>(table: Readonly<Record<string, T>>, id: string): T | undefined =>
   Object.hasOwn(table, id) ? table[id] : undefined;
 
+/** Hero level at which this class learns a skill or spell, or undefined if it never does. */
+export const learnLevel = (move: { classes?: Readonly<Record<string, number>> }, classId: string): number | undefined => entryOf(move.classes ?? {}, classId);
+
 /** The row with this id in one of the game's tables. Throws for an unknown id: check data from outside with entryOf first. */
 export function lookup<K extends TableName>(game: GameData, table: K, id: string): Tables[K] {
   const tables: ContentTables = game;

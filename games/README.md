@@ -26,7 +26,8 @@ A skill has `cost` (`action`: instead of attacking; `bonus` or `free`: on top of
 and one or more blocks in `effects`. `uses` limits it per battle, `below` keeps it for when the user's HP is at that share or less
 (`0.5` is half), and `hp` makes it cost HP: it can't be used with that much HP or less.
 
-A class learns it with `class` and `level`. Without `class`, only the enemies that list it in their `skills` know it; heroes and
+Classes learn it with `classes`: each class id with the hero level at which it does, so several classes can share one
+(`{ "warrior": 1, "hunter": 3 }`). Without `classes`, only the enemies that list it in their `skills` know it; heroes and
 enemies use the same table (see [Skills of enemies](#skills-of-enemies)).
 
 A skill the player uses is only refused if all it does would be wasted (healing at full HP, hiding when already hidden…).
@@ -49,7 +50,7 @@ Extra damage lands in this order: `marked`, `advantage`, `wounded`. Of the `once
 lands each turn. `moreDieEvery: 2` adds a die at levels 3, 5, 7…
 
 ```json
-"hunters_mark": { "class": "hunter", "level": 1, "target": "enemy", "cost": "bonus",
+"hunters_mark": { "classes": { "hunter": 1 }, "target": "enemy", "cost": "bonus",
   "effects": [{ "do": "markEnemy" }, { "do": "extraDamage", "dice": "1d6", "when": "marked" }] },
 ```
 
@@ -64,14 +65,14 @@ Plain fields: `roll` (`attack`, `none`, or a save: an id of `stats`, or `dex`/`c
 | `status` | Enemies that fail the save get it instead of damage. `asleep`: lose turns until they wake; `sleepless` enemies are immune | `{ "roll": "wis", "status": "asleep" }` |
 | `shield` | With `reaction: true`: raised by itself when it turns a hit into a miss | `{ "roll": "none", "reaction": true, "shield": { "ac": 5 } }` |
 
-A spell can have no `class` (and then no `level`): only the enemies that list it, in their `spells` or in a
-[mechanic](#mechanics), know it, like a skill without a class. `summon` is the other field only they can use:
+Spells learn the same way, with `classes`, and a class with a spell has MP. A spell can have no `classes`: only the enemies that list it, in their `spells` or in a
+[mechanic](#mechanics), know it, like a skill without classes. `summon` is the other field only they can use:
 
 ```json
 "raise_the_dead": { "target": "self", "cost": 0, "roll": "none", "summon": ["skeleton", "skeleton", "skeleton", "skeleton"] }
 ```
 
-These enemies join the battle and act from the next round. It needs `target: "self"` and no `class` (the checker says so). An enemy
+These enemies join the battle and act from the next round. It needs `target: "self"` and no `classes` (the checker says so). An enemy
 casts it only from a mechanic, not from its `spells`. Its texts have `used` besides `name` and `description`: the line players read,
 with `{enemy}` and `{enemies}`.
 

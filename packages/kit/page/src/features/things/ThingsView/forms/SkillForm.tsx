@@ -1,10 +1,11 @@
 import { FieldGroup, NumberField, SelectField } from "@/shared/components";
 import { WORDS } from "@/lang";
-import { dataEdit, enemiesWith, idsOf, listOf, percentOf, shareOf, SKILL_COSTS, tableOf, thingAt } from "@/shared/lib";
+import { enemiesWith, listOf, percentOf, shareOf, SKILL_COSTS, tableOf, thingAt } from "@/shared/lib";
 import { NumberIn } from "@/features/things/ThingsView/fields";
 import type { PartProps } from "@/features/things/ThingsView/types";
 import { optionsOf, partShown } from "@/features/things/ThingsView/utils";
 import { SkillEffects } from "./SkillEffects";
+import { LearnedBy } from "./LearnedBy";
 import { ThingLinks } from "./UsedBy";
 
 const TARGETS = ["self", "enemy"] as const;
@@ -15,27 +16,15 @@ export function SkillForm({ part, ...props }: PartProps) {
   const shows = partShown(part);
   const { data } = project.editing;
   const words = WORDS.things.skill;
-  const { cost = "", below, class: user, target, effects } = thingAt(data, "skills", id);
+  const { cost = "", below, target, effects } = thingAt(data, "skills", id);
   const blocks = listOf(effects).map((effect) => tableOf(effect));
-  const classOf = (one: string) => actions.nameOf(one, "classes");
   const users = enemiesWith(data, id);
-  const learn = (cls: string) => void actions.run(id, [dataEdit(data, "skills", [id, "class"], cls || null), ...(cls ? [] : [dataEdit(data, "skills", [id, "level"], null)])], words.learns);
   const needsEnemy = blocks.some(({ do: kind }) => kind === "markEnemy") || target === "enemy";
   return (
     <>
       {shows("overview") && (
         <>
-          <div className="numbers">
-            <SelectField
-              label={words.learns}
-              hint={user === undefined ? words.learnsHint : undefined}
-              data-key="class"
-              value={typeof user === "string" ? user : ""}
-              options={[{ value: "", label: words.nobodyLearns }, ...optionsOf(idsOf(data.classes), user, classOf)]}
-              onChange={learn}
-            />
-            {user !== undefined && <NumberIn {...props} path={["level"]} label={words.level} min={1} max={99} isOptional />}
-          </div>
+          <LearnedBy {...props} table="skills" />
           <SelectField
             label={words.cost}
             hint={words.costHint}

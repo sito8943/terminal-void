@@ -10,7 +10,7 @@ const data: GameTables = {
   items: { club: { type: "weapon", damage: "1d4" }, sword: { type: "weapon", class: "guard", damage: "1d8" }, relic: { type: "weapon", class: "guard", damage: "2d8" }, tonic: { type: "potion", effect: { hp: "2d4+2" } }, rum: { type: "potion", effect: { hp: "1d6", mp: "1d4" } } },
   classes: { guard: { hitDie: 10 }, monk: { hitDie: 8 } },
   races: { human: {}, dwarf: { hpPerLevel: 1 } },
-  spells: { spark: { class: "monk" } },
+  spells: { spark: { classes: { monk: 1 } } },
   features: { chest: { rewards: [{ do: "loot", item: "rum" }] } },
   areas: { sewer: { levels: [1, 2], groups: [{ enemies: ["rat"], weight: 2 }, { enemies: ["rat", "bat"] }] }, tower: { groups: [{ enemies: ["bat"] }] } },
   rooms: { throne: { boss: "king" } },
@@ -98,10 +98,11 @@ it("skills and spells: a new one starts valid, and spells keep their texts", () 
   const skill = after(addThing(data, texts, { table: "skills", id: "rest", names: {}, like: undefined })).skills.rest;
   expect(skill).toEqual({ cost: "bonus", effects: [{ do: "heal", dice: "1d6" }] });
   const spell = after(addThing(data, texts, { table: "spells", id: "zap", names: {}, like: undefined })).spells.zap;
-  expect(spell).toEqual({ class: "guard", level: 1, target: "enemy", cost: 2, roll: "attack", power: "1d8" });
+  expect(spell).toEqual({ classes: { guard: 1 }, target: "enemy", cost: 2, roll: "attack", power: "1d8" });
   const copy = addThing(data, texts, { table: "spells", id: "spark_2", names: { en: "Spark 2" }, like: "spark" });
-  expect([after(copy).spells.spark_2, copy.filter(({ file }) => file.startsWith("texts")).map(({ value }) => value)]).toEqual([{ class: "monk" }, [{ name: "Spark 2" }]]);
-  expect(blockersOf(data, "classes", "monk")).toEqual([{ why: "spells", ids: ["spark"] }]);
+  expect([after(copy).spells.spark_2, copy.filter(({ file }) => file.startsWith("texts")).map(({ value }) => value)]).toEqual([{ classes: { monk: 1 } }, [{ name: "Spark 2" }]]);
+  expect(blockersOf(data, "classes", "monk")).toEqual([]);
+  expect(after(removeThing(data, texts, langs, "classes", "monk")).spells.spark).toEqual({});
   const gone = removeThing(data, texts, langs, "spells", "spark");
   expect(after(gone).spells).toEqual({});
   expect(undone(gone).editing.data).toEqual(data);
@@ -141,7 +142,8 @@ it("says what still needs a thing", () => {
   expect(blockersOf(data, "items", "relic")).toEqual([]);
   expect(blockersOf(data, "items", "tonic")).toEqual([{ why: "carried", ids: ["tonic"] }]);
   expect(blockersOf(data, "items", "rum")).toEqual([{ why: "found", ids: ["chest"] }]);
-  expect(blockersOf(data, "classes", "monk")).toEqual([{ why: "spells", ids: ["spark"] }]);
+  expect(blockersOf(data, "classes", "monk")).toEqual([]);
+  expect(after(removeThing(data, texts, langs, "classes", "monk")).spells.spark).toEqual({});
   expect(blockersOf({ classes: { monk: {} } }, "classes", "monk")).toEqual([{ why: "last", ids: ["monk"] }]);
 });
 
@@ -335,7 +337,7 @@ it("mechanics: each field is written only when it says something", () => {
 it("spells that call others: the first enemy makes it a spell on itself, and a fallen enemy leaves it", () => {
   expect(summonedBy(mech, "raise")).toEqual(["rat"]);
   expect(spellCallersOf(mech, "rat")).toEqual(["raise"]);
-  expect(afterMech(setSummon(data, "spark", ["rat"])).spells.spark).toEqual({ class: "monk", summon: ["rat"], target: "self" });
+  expect(afterMech(setSummon(data, "spark", ["rat"])).spells.spark).toEqual({ classes: { monk: 1 }, summon: ["rat"], target: "self" });
   expect(afterMech(setSummon(mech, "raise", [])).spells.raise.summon).toBeUndefined();
   expect(afterMech(removeThing(mech, texts, langs, "enemies", "rat")).spells.raise.summon).toBeUndefined();
 });

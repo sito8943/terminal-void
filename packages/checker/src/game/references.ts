@@ -7,15 +7,14 @@ import type { Problem } from "../types";
 import { DEFENSES, TABLES } from "./constants";
 import type { OptionalTable, Reference } from "./types";
 import { attacksOf } from "./attacks";
-import { blocksOf, dropsOf, mechanicsOf, rewardsOf } from "./utils";
+import { blocksOf, dropsOf, learnersOf, mechanicsOf, rewardsOf } from "./utils";
 
 /** Places that name a row of the `to` table. */
 const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) => Reference[] }[] = [
   {
     to: "classes",
     find: (g) => [
-      ...rowsOf(g.spells).filter(([, s]) => s.class !== undefined).map(([k, s]) => ({ where: `spells.${k}.class`, id: s.class })),
-      ...rowsOf(g.skills).filter(([, s]) => s.class !== undefined).map(([k, s]) => ({ where: `skills.${k}.class`, id: s.class })),
+      ...(["spells", "skills"] as const).flatMap((table) => rowsOf(g[table]).flatMap(([k, s]) => learnersOf(s).map(([id]) => ({ where: `${table}.${k}.classes.${id}`, id })))),
       ...idsOf(g.starterWeapons).map((id) => ({ where: `starterWeapons.${id}`, id })),
       ...rowsOf(g.items).flatMap(([k, i]) => (i.class === undefined ? [] : [{ where: `items.${k}.class`, id: i.class }])),
       ...rowsOf(g.checks).map(([k, c]) => ({ where: `checks.${k}.expert`, id: c.expert })),

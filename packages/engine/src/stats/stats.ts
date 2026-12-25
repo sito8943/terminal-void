@@ -1,7 +1,7 @@
 // Numbers that depend on class, level and weapon. Formulas from the D&D SRD 5.2.1.
 
 import { casterLevel } from "../challenge";
-import type { GameData, StatRole } from "../game-data";
+import { learnLevel, type GameData, type StatRole } from "../game-data";
 import type { Character, ClassStats, Enemy, SaveKey } from "../types";
 
 /** Value of the last [from this level, value] the level reaches. */
@@ -20,7 +20,7 @@ export const maxHp = (game: GameData, s: ClassStats, level: number): number =>
 
 /** Only for classes that have spells: nothing else uses MP. */
 export const maxMp = ({ rules, spells }: GameData, s: ClassStats, level: number): number =>
-  Object.values(spells).some((spell) => spell.class === s.id) ? (rules.mpTable[Math.min(level, rules.maxLevel) - 1] ?? 0) + level * (s.mpPerLevel ?? 0) : 0;
+  Object.values(spells).some((spell) => learnLevel(spell, s.id) !== undefined) ? (rules.mpTable[Math.min(level, rules.maxLevel) - 1] ?? 0) + level * (s.mpPerLevel ?? 0) : 0;
 
 /** A score with nothing written is the average one. */
 const AVERAGE_SCORE = 10;

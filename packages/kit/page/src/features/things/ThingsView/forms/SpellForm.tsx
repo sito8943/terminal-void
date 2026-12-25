@@ -1,10 +1,11 @@
 import { FieldGroup, NumberField, SelectField, Switch } from "@/shared/components";
 import { DiceField } from "@/features/things/components/DiceField";
 import { WORDS } from "@/lang";
-import { castersOf, dataEdit, idsOf, percentOf, savesIn, setSummon, shareOf, summonedBy, thingAt } from "@/shared/lib";
+import { castersOf, idsOf, learnersOf, percentOf, savesIn, setSummon, shareOf, summonedBy, thingAt } from "@/shared/lib";
 import { NumberIn, SwitchIn } from "@/features/things/ThingsView/fields";
 import type { PartProps } from "@/features/things/ThingsView/types";
 import { CalledEnemies } from "./CalledEnemies";
+import { LearnedBy } from "./LearnedBy";
 import { ThingLinks } from "./UsedBy";
 import { optionsOf, partShown, saveName } from "@/features/things/ThingsView/utils";
 
@@ -17,23 +18,19 @@ export function SpellForm({ part, ...props }: PartProps) {
   const { data } = project.editing;
   const words = WORDS.things.spell;
   const dmg = WORDS.things.damageType;
-  const { class: user, roll, target, power, drain, shield, status, damageType } = thingAt(data, "spells", id);
-  const classOf = (one: string) => actions.nameOf(one, "classes");
+  const { roll, target, power, drain, shield, status, damageType } = thingAt(data, "spells", id);
   const casters = castersOf(data, id);
   const called = summonedBy(data, id);
-  const learn = (cls: string) => void actions.run(id, [dataEdit(data, "spells", [id, "class"], cls || null), ...(cls ? [dataEdit(data, "spells", [id, "level"], thingAt(data, "spells", id).level ?? 1)] : [dataEdit(data, "spells", [id, "level"], null)])], words.learns);
   const aims = target !== "self";
   return (
     <>
       {shows("overview") && (
         <>
           <div className="numbers">
-            <SelectField label={words.learns} data-key="class" value={user ?? ""} options={[{ value: "", label: words.noClass }, ...optionsOf(idsOf(data.classes), user, classOf)]} onChange={learn} />
-            {user !== undefined && <NumberIn {...props} path={["level"]} label={words.level} min={1} max={99} />}
             <NumberIn {...props} path={["cost"]} label={words.cost} hint={words.costHint} min={0} max={99} />
             <NumberIn {...props} path={["hp"]} label={words.hp} hint={words.hpHint} min={1} max={999} isOptional />
           </div>
-          {user === undefined && <p className="hint">{words.nobody}</p>}
+          <LearnedBy {...props} table="spells" />
         </>
       )}
       {shows("effect") && (
@@ -77,7 +74,7 @@ export function SpellForm({ part, ...props }: PartProps) {
           </FieldGroup>
         </>
       )}
-      {shows("enemies") && user === undefined && (
+      {shows("enemies") && learnersOf(data, "spells", id).length === 0 && (
           <FieldGroup label={words.calls} info={words.callsHint}>
             <CalledEnemies called={called} dataKey="summon" project={project} actions={actions} onChange={(next) => void actions.run(id, setSummon(data, id, next), words.calls)} />
           </FieldGroup>

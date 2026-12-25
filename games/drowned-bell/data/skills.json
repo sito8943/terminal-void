@@ -1,19 +1,17 @@
 {
   "deep_breath": {
-    "class": "diver",
-    "level": 1,
+    "classes": { "diver": 1 },
     "target": "self",
     "cost": "bonus",
     "uses": 2,
     "effects": [{ "do": "heal", "dice": "1d6", "perLevel": 1 }, { "do": "aim" }]
   },
   "barbed_point": {
-    "class": "diver",
-    "level": 2,
+    "classes": { "diver": 2 },
     "target": "self",
     "cost": "passive",
     "effects": [{ "do": "critFrom", "roll": 19 }, { "do": "extraDamage", "dice": "1d4", "when": "wounded", "oncePerTurn": true }]
   },
-  "twin_thrust": { "class": "diver", "level": 4, "target": "self", "cost": "passive", "effects": [{ "do": "attacks", "count": 2 }] },
+  "twin_thrust": { "classes": { "diver": 4 }, "target": "self", "cost": "passive", "effects": [{ "do": "attacks", "count": 2 }] },
   "toll_the_bell": { "cost": "action", "uses": 1, "below": 0.5, "effects": [{ "do": "summon", "enemies": ["drowned_sailor", "drowned_sailor"] }] }
 }

@@ -202,10 +202,8 @@ export interface RaceData extends DefensesData {
 }
 export type SkillCost = "action" | "bonus" | "free" | "passive" | "reaction";
 export interface SkillData {
-  /** The class that learns it; none: only enemies that list it. */
-  class?: string;
-  /** Of its class. */
-  level?: number;
+  /** The classes that learn it, with the level each does; none: only enemies that list it. */
+  classes?: Readonly<Record<string, number>>;
   target?: "enemy" | "self";
   cost?: SkillCost;
   /** In one battle. */
@@ -220,8 +218,8 @@ export interface SkillData {
 /** "attack", "none", or the id of a save. */
 export type SpellRoll = string;
 export interface SpellData {
-  class?: string;
-  level?: number;
+  /** The classes that learn it, with the level each does; none: only enemies that cast it. */
+  classes?: Readonly<Record<string, number>>;
   target?: "enemy" | "enemies" | "self";
   /** MP. */
   cost?: number;

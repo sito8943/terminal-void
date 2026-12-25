@@ -1,6 +1,6 @@
 import type { Character } from "@terminal-void/engine";
 import { resolveName, type Locale } from "@/lang";
-import { classSpells, dataOf, maxMp, spellsOf } from "@/shared/lib/engine";
+import { classSpells, dataOf, learnLevel, maxMp, spellsOf } from "@/shared/lib/engine";
 import { SCREENS } from "@/shared/lib/screens";
 import type { ScreenView } from "@/shared/views/types";
 import { backOption, spellDetail } from "@/shared/views/utils";
@@ -18,8 +18,8 @@ export function spellsView(t: Locale, c: Character): ScreenView {
         return `${hp ? t.ui.sheet.hpCost(named, hp) : named}: ${spellDetail(t, c, id)}`;
       }),
       ...classSpells(c)
-        .filter((k) => (dataOf("spells", k).level ?? 1) > c.level)
-        .map((id) => t.ui.sheet.learnedAt(dataOf("spells", id).level ?? 1, resolveName(t, { ref: "spell", id }))),
+        .filter((k) => (learnLevel(dataOf("spells", k), c.stats.id) ?? 1) > c.level)
+        .map((id) => t.ui.sheet.learnedAt(learnLevel(dataOf("spells", id), c.stats.id) ?? 1, resolveName(t, { ref: "spell", id }))),
     ],
     options: [backOption(t, SCREENS.character)],
   };

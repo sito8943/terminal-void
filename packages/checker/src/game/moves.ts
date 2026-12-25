@@ -3,7 +3,7 @@ import { isObj, list, num, rowsOf, str, type Obj } from "../data";
 import { error, suggestion, warning } from "../report";
 import type { Problem } from "../types";
 import { SHOVE_CONDITIONS, ENEMY_BLOCKS, REWARDS, SKILL_BLOCKS, SKILL_COSTS, SPELL_ROLLS } from "./constants";
-import { blocksOf, maxLevelOf, mechanicsOf, rewardsOf, savesOf } from "./utils";
+import { blocksOf, learnersOf, maxLevelOf, mechanicsOf, rewardsOf, savesOf } from "./utils";
 
 const PASSIVE_BLOCKS: ReadonlySet<unknown> = PASSIVE;
 
@@ -42,20 +42,29 @@ function skill(game: Obj, key: string, s: Obj, enemyHas: boolean): Problem[] {
     if (saves.length === 0 || saves.some((save) => !savesOf(game).includes(str(save) ?? ""))) out.push(error(`${at}.saves`, `The saves the enemy picks the best of: ids like ["str", "dex"]. Use: ${savesOf(game).join(", ")}.`));
     if (str(b.stat) === undefined) out.push(error(`${at}.stat`, `The stat of the DC (8 + its modifier + proficiency): an id like "str".`));
   });
-  if (s.class !== undefined && num(s.level) === undefined) {
-    out.push(error(`${where}.level`, `A class learns it, so it needs a level. Add "level": 1 or more, or remove the "class" to make it an enemy's.`));
-  }
+  out.push(...learners(where, s));
   if (s.uses !== undefined && !(Number.isInteger(s.uses) && Number(s.uses) > 0)) out.push(error(`${where}.uses`, "It has to be a whole number, 1 or more. Without a limit, leave it out."));
   const calls = blocks.filter((b) => b.do === "summon");
   if (calls.some((b) => list(b.enemies).length === 0)) out.push(error(`${where}.effects`, `It calls nobody. Add enemy ids to "enemies".`));
   if (calls.length > 0 && s.uses === undefined) out.push(warning(`${where}.uses`, "It calls others on every turn, so the battle may never end. Say how many times it can."));
-  if (calls.length > 0 && s.class !== undefined) out.push(error(`${where}.effects`, `Only enemies can call others. Remove the "class", or the "summon" block.`));
+  if (calls.length > 0 && learnersOf(s).length > 0) out.push(error(`${where}.effects`, `Only enemies can call others. Remove the "classes", or the "summon" block.`));
   if (enemyHas) {
     out.push(...blocks.flatMap((b, i) => {
       const cant = enemyCant(b);
       return cant === null ? [] : [error(`${where}.effects[${i}]`, `An enemy lists it, but enemies can't use ${cant} yet. Take it off the enemy, or use another block.`)];
     }));
     if (s.cost === "reaction") out.push(error(`${where}.cost`, `An enemy lists it, but enemies have no reactions yet. Use another cost, or take it off the enemy.`));
+  }
+  return out;
+}
+
+/** "classes" maps class ids to the level each learns it at; the old "class" and "level" are gone. */
+function learners(where: string, s: Obj): Problem[] {
+  const out: Problem[] = [];
+  if (s.class !== undefined || s.level !== undefined) out.push(error(`${where}.class`, `"class" and "level" are now one field: "classes": { "<class id>": <level> }, one entry per class that learns it.`));
+  if (s.classes !== undefined && !isObj(s.classes)) out.push(error(`${where}.classes`, `Write it as { "<class id>": <level> }, like { "warrior": 1, "hunter": 3 }.`));
+  for (const [cls, level] of learnersOf(s)) {
+    if (!(Number.isInteger(level) && Number(level) >= 1)) out.push(error(`${where}.classes.${cls}`, `The hero level at which this class learns it: a whole number, 1 or more.`));
   }
   return out;
 }
@@ -72,12 +81,10 @@ function spell(key: string, s: Obj, saves: readonly string[]): Problem[] {
     const fix = s.reaction ? `A reaction spell only works with "shield".` : `Add "power" (damage) or "status".`;
     out.push(error(where, `This spell does nothing. ${fix}`));
   }
-  if (s.class !== undefined && num(s.level) === undefined) {
-    out.push(error(`${where}.level`, `A class learns it, so it needs a level. Add "level": 1 or more, or remove the "class" to make it an enemy's.`));
-  }
+  out.push(...learners(where, s));
   if (s.summon !== undefined) {
     if (list(s.summon).length === 0) out.push(error(`${where}.summon`, `It calls nobody. Add enemy ids to "summon".`));
-    if (s.class !== undefined) out.push(error(`${where}.summon`, `Only enemies can call others. Remove the "class", or the "summon".`));
+    if (learnersOf(s).length > 0) out.push(error(`${where}.summon`, `Only enemies can call others. Remove the "classes", or the "summon".`));
     if (s.target !== "self") out.push(error(`${where}.target`, `A spell that calls others is cast on its caster. Set target: "self".`));
   }
   return out;
@@ -164,9 +171,11 @@ export function moves(game: Obj): Problem[] {
   const enemyKnows = new Set(rowsOf(game.enemies).flatMap(([, e]) => [...list(e.skills), ...mechanicsOf(e).map(([, m]) => m.use)]));
   const late = (["spells", "skills"] as const).flatMap((table) =>
     rowsOf(game[table]).flatMap(([key, row]) =>
-      maxLevel !== undefined && row.class !== undefined && (num(row.level) ?? 0) > maxLevel
-        ? [warning(`${table}.${key}.level`, `Nobody learns it: its level is ${String(row.level)} and maxLevel is ${maxLevel}. Lower the level.`)]
-        : [],
+      learnersOf(row).flatMap(([cls, level]) =>
+        maxLevel !== undefined && (num(level) ?? 0) > maxLevel
+          ? [warning(`${table}.${key}.classes.${cls}`, `This class never learns it: the level is ${String(level)} and maxLevel is ${maxLevel}. Lower the level.`)]
+          : [],
+      ),
     ),
   );
   return [
