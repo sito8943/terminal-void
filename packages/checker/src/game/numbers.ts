@@ -4,6 +4,7 @@ import { isObj, num, obj, rowsOf, type Obj } from "../data";
 import { error, suggestion, warning } from "../report";
 import type { Problem } from "../types";
 import { DEFENSES, RACE_BONUSES } from "./constants";
+import { attacksOf } from "./attacks";
 import { blocksOf, dropsOf, mechanicsOf, rewardsOf } from "./utils";
 import type { Reference } from "./types";
 
@@ -13,7 +14,7 @@ const whole = (v: unknown, from: number): boolean => Number.isInteger(v) && (v a
 const diceOf = (game: Obj): { where: string; dice: unknown }[] => [
   ...rowsOf(game.items).filter(([, i]) => i.type === "weapon" || i.type === "throwable").map(([k, w]) => ({ where: `items.${k}.damage`, dice: w.damage })),
   ...rowsOf(game.items).flatMap(([k, i]) => Object.entries(obj(i.effect)).map(([what, dice]) => ({ where: `items.${k}.effect.${what}`, dice }))),
-  ...rowsOf(game.enemies).map(([k, e]) => ({ where: `enemies.${k}.attack.damage`, dice: obj(e.attack).damage })),
+  ...attacksOf(game).map(({ where, attack }) => ({ where: `${where}.damage`, dice: attack.damage })),
   ...rowsOf(game.spells).flatMap(([k, s]) => (s.power === undefined ? [] : [{ where: `spells.${k}.power`, dice: s.power }])),
   ...rowsOf(game.skills).flatMap(([k, s]) =>
     blocksOf(s).filter((b) => b.do === "heal" || b.do === "extraDamage").map((b) => ({ where: `skills.${k}.effects`, dice: b.dice })),

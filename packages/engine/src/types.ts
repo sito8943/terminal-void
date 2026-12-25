@@ -99,6 +99,27 @@ export interface Mechanic {
   pays?: boolean;
 }
 
+/** One of the attacks an enemy makes (a wolf's Bite, a goblin's Scimitar). `name`: a key of `content.attacks` in the texts. */
+export interface EnemyAttackOption {
+  name: string;
+  damage: Dice;
+  damageType?: string;
+  /** Its own bonus to hit (the attack's `bonus`, if missing). */
+  bonus?: number;
+}
+
+/** What an enemy hits with: `count` attacks a turn, each one with this attack or one of `or`, at random. */
+export interface EnemyAttack {
+  bonus: number;
+  damage: Dice;
+  count: number;
+  damageType?: string;
+  /** A key of `content.attacks` in the texts: the log says what it hits with. */
+  name?: string;
+  /** Other attacks it may make instead (a goblin's Shortbow besides its Scimitar). */
+  or?: readonly EnemyAttackOption[];
+}
+
 /** An enemy's fixed numbers. */
 export interface EnemyStats extends Defenses {
   /** An id of `enemyTypes`: its defenses and traits are added to the enemy's own. */
@@ -108,7 +129,7 @@ export interface EnemyStats extends Defenses {
   /** Added to its initiative roll. */
   initiative: number;
   /** `count`: how many it makes on each turn. */
-  attack: { bonus: number; damage: Dice; count: number; damageType?: string };
+  attack: EnemyAttack;
   /** Added to the d20 against the hero's spells. */
   saves: Record<SaveKey, number>;
   /** HP it recovers at the start of each of its turns. */

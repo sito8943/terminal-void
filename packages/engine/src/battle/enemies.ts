@@ -4,12 +4,12 @@ import { casterLevel } from "../challenge";
 import { critDice, d20, formatDice, rollDice } from "../dice";
 import { lookup, type GameData } from "../game-data";
 import { msg, nameOf, ref } from "../messages";
-import type { Rng } from "../rng";
+import { pick, type Rng } from "../rng";
 import type { EffectOf, KnownEffect, SkillEffectKind } from "../skills/types";
 import { effectDice, knownEffects } from "../skills/utils";
 import { spellsOf } from "../spells";
 import { armorClass, maxHp, spellDc } from "../stats";
-import type { Enemy, Mechanic, MechanicCondition, Skill, SkillEffect } from "../types";
+import type { Enemy, EnemyAttackOption, Mechanic, MechanicCondition, Skill, SkillEffect } from "../types";
 import { healingOf } from "../damage";
 import { healEnemy, hurtHero } from "./damage";
 import { summon } from "./summon";
@@ -28,12 +28,19 @@ function shieldFor(game: GameData, turn: Turn, total: number, ac: number): { key
   return shields.find((s) => total < ac + s.ac && c.mp >= s.cost) ?? null;
 }
 
-/** One attack on the hero. Returns whether it hit. */
-function enemyAttack(game: GameData, before: Turn, enemy: Enemy, advantage: Advantage, crit: number, rng: Rng): { turn: Turn; hit: boolean } {
+/** The attack it makes this time: its `attack`, or one of its `or` at random (the dice are only rolled when it has a choice). */
+function chooseAttack({ attack }: Enemy, rng: Rng): Omit<EnemyAttackOption, "name"> & { bonus: number; name?: string } {
+  const { or = [], count: _, ...first } = attack;
+  const chosen = or.length > 0 ? pick(rng, [first, ...or]) : first;
+  return { ...chosen, bonus: chosen.bonus ?? attack.bonus };
+}
+
+/** One attack on the hero. Returns whether it hit, and its damage type. */
+function enemyAttack(game: GameData, before: Turn, enemy: Enemy, advantage: Advantage, crit: number, rng: Rng): { turn: Turn; hit: boolean; damageType?: string } {
   let turn = before;
   const c = turn.character;
-  const names = { attacker: nameOf(enemy), target: c.name };
-  const { bonus, damage: power } = enemy.attack;
+  const { bonus, damage: power, damageType, name } = chooseAttack(enemy, rng);
+  const names = { attacker: nameOf(enemy), target: c.name, ...(name !== undefined && { weapon: ref("attack", name) }) };
   const ac = armorClass(c) + turn.effects.shield;
   const { check, result } = rollAttack(game, rng, bonus, ac, crit, advantage);
   const shield = result === "hit" ? shieldFor(game, turn, check.roll + bonus, ac) : null;
@@ -42,9 +49,9 @@ function enemyAttack(game: GameData, before: Turn, enemy: Enemy, advantage: Adva
     const { key, cost } = shield;
     turn = spend(withEffects({ ...turn, character: { ...c, mp: c.mp - cost } }, { shield: shield.ac }), { reaction: false });
     turn = say(turn, msg("battle.spell.shield", { hero: c.name, spell: ref("spell", key), ac: shield.ac, cost }, "good"));
-    return { turn: say(turn, msg("battle.miss", { ...names, ...check, ac: ac + shield.ac }, "warn")), hit: false };
+    return { turn: say(turn, msg("battle.miss", { ...names, ...check, ac: ac + shield.ac }, "warn")), hit: false, damageType };
   }
-  if (result === "miss") return { turn: say(turn, msg("battle.miss", { ...names, ...check }, "warn")), hit: false };
+  if (result === "miss") return { turn: say(turn, msg("battle.miss", { ...names, ...check }, "warn")), hit: false, damageType };
 
   const dice = result === "crit" ? critDice(power) : power;
   const total = rollDice(rng, dice);
@@ -56,7 +63,7 @@ function enemyAttack(game: GameData, before: Turn, enemy: Enemy, advantage: Adva
   const damage = soften ? Math.floor(total * soften.takes) : total;
   const params = { ...names, damage, plus: 0, ...check, dice: formatDice(dice), diceRoll: total };
   const message = result === "crit" ? msg("battle.crit", params, "warn") : msg("battle.hit", params);
-  return { turn: hurtHero(game, say(turn, message), damage, enemy.attack.damageType).turn, hit: true };
+  return { turn: hurtHero(game, say(turn, message), damage, damageType).turn, hit: true, damageType };
 }
 
 /** Enemies that regenerate recover HP before acting, unless a damage type in their `stoppedBy` hurt them since their last turn. */
@@ -144,7 +151,7 @@ function useEnemySkill(game: GameData, before: Turn, index: number, budget: Enem
 }
 
 /** Extra damage of its skills on a hit that landed, of the attack's damage type: only on a hero already wounded, for now. */
-function extraDamage(game: GameData, before: Turn, enemy: Enemy, wounded: boolean, budget: EnemyBudget, rng: Rng): { turn: Turn; budget: EnemyBudget } {
+function extraDamage(game: GameData, before: Turn, enemy: Enemy, wounded: boolean, budget: EnemyBudget, rng: Rng, damageType?: string): { turn: Turn; budget: EnemyBudget } {
   let turn = before;
   let left = budget;
   for (const { key, effect } of enemyEffects(game, enemy, "extraDamage")) {
@@ -154,7 +161,7 @@ function extraDamage(game: GameData, before: Turn, enemy: Enemy, wounded: boolea
     const damage = rollDice(rng, dice);
     if (effect.oncePerTurn) left = { ...left, extra: false };
     const params = { skill: ref("skill", key), target: turn.character.name, damage, dice: formatDice(dice), diceRoll: damage };
-    turn = hurtHero(game, say(turn, msg("battle.skill.extra", params, "bad")), damage, enemy.attack.damageType).turn;
+    turn = hurtHero(game, say(turn, msg("battle.skill.extra", params, "bad")), damage, damageType).turn;
   }
   return { turn, budget: left };
 }
@@ -173,7 +180,7 @@ function attackAction(game: GameData, before: Turn, enemy: Enemy, budget: EnemyB
     // A sleeping hero is easier to hit.
     const advantage = worse ? -1 : now.turn.effects.heroAsleep > 0 ? 1 : 0;
     const attack = enemyAttack(game, now.turn, enemy, advantage, crit, rng);
-    now = attack.hit ? extraDamage(game, attack.turn, enemy, wounded, now.budget, rng) : { ...now, turn: attack.turn };
+    now = attack.hit ? extraDamage(game, attack.turn, enemy, wounded, now.budget, rng, attack.damageType) : { ...now, turn: attack.turn };
     wasHit ||= attack.hit;
   }
   return now;

@@ -166,12 +166,14 @@ export interface DamageUsers {
   races: string[];
 }
 const KEYS: readonly (Defense | "stoppedBy")[] = [...DEFENSES, "stoppedBy"];
+/** The damage types of an enemy's attacks: its own and those of its `or`. */
+const typesOfAttack = ({ attack }: EnemyData): (string | undefined)[] => [attack?.damageType, ...(attack?.or ?? []).map((one) => one.damageType)];
 export function usersOfDamage(data: GameTables, type: string): DamageUsers {
   const lists = (row: DefensesData) => KEYS.some((key) => listAt(row, key).includes(type));
   return {
     weapons: rowsWith(data.items, (item) => item.damageType === type),
     spells: rowsWith(data.spells, (spell) => spell.damageType === type),
-    enemies: rowsWith(data.enemies, (enemy) => tableOf(enemy.attack).damageType === type || lists(enemy)),
+    enemies: rowsWith(data.enemies, (enemy) => typesOfAttack(enemy).includes(type) || lists(enemy)),
     enemyTypes: rowsWith(data.enemyTypes, lists),
     races: rowsWith(data.races, lists),
   };
@@ -189,6 +191,10 @@ export function withoutDamageType(data: GameTables, type: string): Edit[] {
     ...users.weapons.map((item) => dataEdit(data, "items", [item, "damageType"], null)),
     ...users.spells.map((spell) => dataEdit(data, "spells", [spell, "damageType"], null)),
     ...users.enemies.filter((enemy) => tableOf(thingAt(data, "enemies", enemy).attack).damageType === type).map((enemy) => dataEdit(data, "enemies", [enemy, "attack", "damageType"], null)),
+    ...users.enemies.flatMap((enemy) => {
+      const or = thingAt(data, "enemies", enemy).attack?.or ?? [];
+      return or.some((one) => one.damageType === type) ? [dataEdit(data, "enemies", [enemy, "attack", "or"], or.map(({ damageType, ...one }) => (damageType === type ? one : { ...one, damageType })))] : [];
+    }),
     ...lists("enemies", users.enemies),
     ...lists("enemyTypes", users.enemyTypes),
     ...lists("races", users.races),

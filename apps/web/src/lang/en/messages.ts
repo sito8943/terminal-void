@@ -2,6 +2,9 @@ import { lead, mark, plus, rolled } from "@/lang/format";
 import { dice } from "./dice";
 import type { GenericMessageTexts } from "@/lang/types";
 
+/** " with its Bite", when the enemy's attack has a name. */
+const using = (weapon?: string): string => (weapon ? ` with its ${weapon}` : "");
+
 export const messages: GenericMessageTexts = {
   "game.welcome": ({ hero, class: cls }) => `Welcome, ${hero} the ${cls}...`,
   "game.carry": ({ weapon, potions }) => `You carry a ${weapon} and ${potions} potions. Use them wisely.`,
@@ -78,9 +81,9 @@ export const messages: GenericMessageTexts = {
   "battle.initiative": (p, show) => (show.initiative ? mark(dice.initiative(p)) : ""),
   "battle.order": ({ names }) => `Turn order: ${names}.`,
   "battle.turn": ({ hero }) => `Your turn, ${hero}.`,
-  "battle.hit": (p, show) => `${lead(show.attack && dice.attack(p), show.damage && rolled(p.dice, p.diceRoll) + plus(p.plus))}${p.attacker} hits ${p.target} for ${p.damage} damage.`,
-  "battle.crit": (p, show) => `${lead(show.attack && dice.attack(p), show.damage && rolled(p.dice, p.diceRoll) + plus(p.plus))}Critical hit! ${p.attacker} hits ${p.target} for ${p.damage} damage.`,
-  "battle.miss": (p, show) => `${lead(show.attack && dice.attack(p))}${p.attacker} misses ${p.target}.`,
+  "battle.hit": (p, show) => `${lead(show.attack && dice.attack(p), show.damage && rolled(p.dice, p.diceRoll) + plus(p.plus))}${p.attacker} hits ${p.target}${using(p.weapon)} for ${p.damage} damage.`,
+  "battle.crit": (p, show) => `${lead(show.attack && dice.attack(p), show.damage && rolled(p.dice, p.diceRoll) + plus(p.plus))}Critical hit! ${p.attacker} hits ${p.target}${using(p.weapon)} for ${p.damage} damage.`,
+  "battle.miss": (p, show) => `${lead(show.attack && dice.attack(p))}${p.attacker} misses ${p.target}${using(p.weapon)}.`,
   "battle.potion": ({ hero, item, hp, dice: d, diceRoll }, show) =>
     `${lead(show.healing && rolled(d, diceRoll))}${hero} used ${item} and recovered ${hp} HP.`,
   "battle.potion.mp": ({ hero, item, mp, mpDice, mpRoll }, show) =>

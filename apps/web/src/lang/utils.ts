@@ -44,6 +44,8 @@ export function resolveName(t: Locale, name: Name): string {
       return lookup(t.content.damageTypes ?? {}, name.id);
     case "enemyType":
       return lookup(t.content.enemyTypes ?? {}, name.id);
+    case "attack":
+      return lookup(t.content.attacks ?? {}, name.id);
   }
 }
 

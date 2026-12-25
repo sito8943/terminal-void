@@ -30,6 +30,14 @@ describe("checkLook", () => {
     expect(check(changes)).toContainEqual({ level: "error", where, message: expect.any(String) });
   });
 
+  it("asks for the name of each attack of the enemies, and warns of names no attack uses", () => {
+    const named = { "enemies.rat.attack.name": "bite" };
+    expect(check({}, named)).toContainEqual({ level: "error", where: "texts.en.content.attacks.bite", message: expect.any(String) });
+    expect(check({ "texts.en.content.attacks": { bite: "Bite" } }, named)).toEqual([]);
+    expect(check({ "texts.en.content.attacks": { claw: "Claw" } })).toContainEqual({ level: "warning", where: "texts.en.content.attacks.claw", message: expect.any(String) });
+    expect(wantedTexts(game(named))).toContainEqual(["content", "attacks", "bite"]);
+  });
+
   it("asks for the line of a spell that calls others, as for a skill", () => {
     const howl = { id: "howl", target: "self", cost: 0, roll: "none", summon: ["rat"] };
     const data = { "spells.howl": howl, "enemies.queen.mechanics": [{ when: { alone: true }, cast: "howl" }] };
