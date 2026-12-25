@@ -13,8 +13,14 @@
   "root_altar": { "scenario": "null_cathedral", "exits": ["monster_crypt", "syscall_gate"] },
   "syscall_gate": { "scenario": "ring_zero", "exits": ["root_altar", "interrupt_hall"] },
   "interrupt_hall": { "scenario": "ring_zero", "exits": ["syscall_gate", "scheduler_wheel", "zombie_pens"] },
-  "scheduler_wheel": { "scenario": "ring_zero", "exits": ["interrupt_hall"], "feature": "chest" },
+  "scheduler_wheel": { "scenario": "ring_zero", "exits": ["interrupt_hall", "paged_gate"], "feature": "chest" },
   "zombie_pens": { "scenario": "panic_pits", "exits": ["interrupt_hall", "core_dump"] },
   "core_dump": { "scenario": "panic_pits", "exits": ["zombie_pens", "panic_throne"], "feature": "inscription" },
-  "panic_throne": { "scenario": "panic_pits", "exits": ["core_dump"], "boss": "wight" }
+  "panic_throne": { "scenario": "panic_pits", "exits": ["core_dump"], "boss": "wight" },
+  "paged_gate": { "scenario": "cold_pages", "exits": ["barrow_field", "scheduler_wheel"] },
+  "barrow_field": { "scenario": "cold_pages", "exits": ["paged_gate", "toll_bridge"], "feature": "chest" },
+  "toll_bridge": { "scenario": "troll_bridges", "exits": ["bone_kitchen", "barrow_field"] },
+  "bone_kitchen": { "scenario": "troll_bridges", "exits": ["toll_bridge", "sealed_door"] },
+  "sealed_door": { "scenario": "king_s_mound", "exits": ["swap_throne", "bone_kitchen"], "feature": "inscription" },
+  "swap_throne": { "scenario": "king_s_mound", "exits": ["sealed_door"] }
 }

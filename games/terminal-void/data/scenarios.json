@@ -4,5 +4,8 @@
   "dead_links": { "area": "deep_net" },
   "null_cathedral": { "area": "deep_net" },
   "ring_zero": { "area": "kernel_abyss" },
-  "panic_pits": { "area": "kernel_abyss" }
+  "panic_pits": { "area": "kernel_abyss" },
+  "cold_pages": { "area": "swap_barrows" },
+  "troll_bridges": { "area": "swap_barrows" },
+  "king_s_mound": { "area": "swap_barrows" }
 }

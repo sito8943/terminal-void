@@ -11,7 +11,8 @@
       "ghoul": "Necrófago",
       "ogre": "Ogro",
       "troll": "Trol",
-      "wight": "Tumulario"
+      "wight": "El Tumulario",
+      "wight_2": "Tumulario"
     },
     "spells": {
       "firebolt": { "name": "Descarga de fuego", "description": "ataque: {dice} de daño" },
@@ -69,14 +70,17 @@
       "venom_dagger": { "name": "Daga venenosa" },
       "magi_staff": { "name": "Bastón de los magos" }
     },
-    "areas": { "boot_sector": "Sector de Arranque", "deep_net": "Red Profunda", "kernel_abyss": "Abismo del Kernel" },
+    "areas": { "boot_sector": "Sector de Arranque", "deep_net": "Red Profunda", "kernel_abyss": "Abismo del Kernel", "swap_barrows": "Túmulos de Swap" },
     "scenarios": {
       "cold_start": "Arranque en Frío",
       "memory_banks": "Bancos de Memoria",
       "dead_links": "Enlaces Muertos",
       "null_cathedral": "Catedral Nula",
       "ring_zero": "Anillo Cero",
-      "panic_pits": "Fosas del Pánico"
+      "panic_pits": "Fosas del Pánico",
+      "cold_pages": "Páginas Frías",
+      "troll_bridges": "Puentes de los Trols",
+      "king_s_mound": "Túmulo del Rey"
     },
     "features": {
       "chest": {
@@ -120,7 +124,13 @@
       "scheduler_wheel": { "name": "Rueda del Planificador", "description": "Una rueda enorme reparte a cada uno su porción de tiempo. La tuya se acorta." },
       "zombie_pens": { "name": "Corrales de Zombis", "description": "Procesos terminados esperan tras las rejas a un padre que nunca llega." },
       "core_dump": { "name": "Volcado de Memoria", "description": "Todo lo que alguna vez falló acabó aquí. El montón aún está tibio." },
-      "panic_throne": { "name": "Trono del Pánico", "description": "Un trono vacío y una línea tallada encima: not syncing." }
+      "panic_throne": { "name": "Trono del Pánico", "description": "Un trono vacío y una línea tallada encima: not syncing." },
+      "paged_gate": { "name": "Puerta Paginada", "description": "Lo que no cabía en la memoria pasó por aquí. Nadie apuntó el camino de vuelta." },
+      "barrow_field": { "name": "Campo de túmulos", "description": "La escarcha cubre hileras de túmulos. Cada uno guarda una página que nadie volvió a pedir." },
+      "toll_bridge": { "name": "Puente del Peaje", "description": "Cruzar tiene un precio, tallado en la piedra. El último viajero pagó con un brazo." },
+      "bone_kitchen": { "name": "Cocina de Huesos", "description": "Una olla grande como un servidor hierve a fuego lento. La receta solo dice: quien cruce." },
+      "sealed_door": { "name": "Puerta Sellada", "description": "Una puerta redonda de piedra, con surcos de disco viejo. Algo gira detrás. Un héroe débil debería dejarla cerrada." },
+      "swap_throne": { "name": "Trono de Swap", "description": "Un trono de discos apilados, gastado por un peso enorme. Aquí el rey guarda todo lo olvidado." }
     },
     "titles": { "wight_slayer": "Cazatumularios" },
     "classes": { "warrior": "Guerrero", "hunter": "Cazador", "rogue": "Pícaro", "mage": "Mago" },
@@ -128,6 +138,7 @@
     "genders": { "female": "Femenino", "male": "Masculino" },
     "damageTypes": { "slashing": "Cortante", "piercing": "Perforante", "bludgeoning": "Contundente", "fire": "Fuego", "cold": "Frío", "force": "Fuerza", "dark": "Oscuro", "poison": "Veneno", "lightning": "Rayo", "holy": "Sagrado" },
     "enemyTypes": { "humanoid": "Humanoide", "beast": "Bestia", "ooze": "Cieno", "undead": "No muerto", "giant": "Gigante" },
+    "attacks": { "pseudopod": "Pseudópodo", "dagger": "Daga", "sling": "Honda", "scimitar": "Cimitarra", "shortbow": "Arco corto", "bite": "Mordisco", "shortsword": "Espada corta", "greataxe": "Gran hacha", "javelin": "Jabalina", "claws": "Zarpazo", "greatclub": "Gran garrote", "life_drain": "Drenaje de vida", "longsword": "Espada larga" },
     "byGender": {
       "female": {
         "classes": { "warrior": "Guerrera", "hunter": "Cazadora", "rogue": "Pícara", "mage": "Maga" },

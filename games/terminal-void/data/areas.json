@@ -47,5 +47,6 @@
       { "enemies": ["ogre", "ogre", "ogre"], "minLevel": 10 },
       { "enemies": ["troll"], "minLevel": 7 }
     ]
-  }
+  },
+  "swap_barrows": { "levels": [10, 13], "groups": [{ "enemies": ["ogre", "orc"], "weight": 2 }, { "enemies": ["ogre", "ogre"], "minLevel": 7, "weight": 2 }, { "enemies": ["ogre", "ogre", "ogre"], "minLevel": 9, "weight": 2 }, { "enemies": ["troll"], "minLevel": 7, "weight": 2 }, { "enemies": ["ogre", "orc", "orc"], "weight": 2, "minLevel": 7 }, { "enemies": ["troll", "orc"], "minLevel": 9 }, { "enemies": ["troll", "ogre"], "minLevel": 9 }] }
 }

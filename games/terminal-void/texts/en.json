@@ -11,7 +11,8 @@
       "ghoul": "Ghoul",
       "ogre": "Ogre",
       "troll": "Troll",
-      "wight": "Wight"
+      "wight": "The Wight",
+      "wight_2": "Wight"
     },
     "spells": {
       "firebolt": { "name": "Fire Bolt", "description": "attack: {dice} damage" },
@@ -69,14 +70,18 @@
     "genders": { "female": "Female", "male": "Male" },
     "damageTypes": { "slashing": "Slashing", "piercing": "Piercing", "bludgeoning": "Bludgeoning", "fire": "Fire", "cold": "Cold", "force": "Force", "dark": "Dark", "poison": "Poison", "lightning": "Lightning", "holy": "Holy" },
     "enemyTypes": { "humanoid": "Humanoid", "beast": "Beast", "ooze": "Ooze", "undead": "Undead", "giant": "Giant" },
-    "areas": { "boot_sector": "Boot Sector", "deep_net": "Deep Net", "kernel_abyss": "Kernel Abyss" },
+    "attacks": { "pseudopod": "Pseudopod", "dagger": "Dagger", "sling": "Sling", "scimitar": "Scimitar", "shortbow": "Shortbow", "bite": "Bite", "shortsword": "Shortsword", "greataxe": "Greataxe", "javelin": "Javelin", "claws": "Claws", "greatclub": "Greatclub", "life_drain": "Life Drain", "longsword": "Longsword" },
+    "areas": { "boot_sector": "Boot Sector", "deep_net": "Deep Net", "kernel_abyss": "Kernel Abyss", "swap_barrows": "Swap Barrows" },
     "scenarios": {
       "cold_start": "Cold Start",
       "memory_banks": "Memory Banks",
       "dead_links": "Dead Links",
       "null_cathedral": "Null Cathedral",
       "ring_zero": "Ring Zero",
-      "panic_pits": "Panic Pits"
+      "panic_pits": "Panic Pits",
+      "cold_pages": "Cold Pages",
+      "troll_bridges": "Troll Bridges",
+      "king_s_mound": "King's Mound"
     },
     "features": {
       "chest": {
@@ -120,7 +125,13 @@
       "scheduler_wheel": { "name": "Scheduler Wheel", "description": "A huge wheel grants everyone a slice of time. Yours is getting shorter." },
       "zombie_pens": { "name": "Zombie Pens", "description": "Finished processes wait behind bars for a parent that never comes." },
       "core_dump": { "name": "Core Dump", "description": "Everything that ever crashed was thrown here. The pile is still warm." },
-      "panic_throne": { "name": "Panic Throne", "description": "An empty throne, and one line carved above it: not syncing." }
+      "panic_throne": { "name": "Panic Throne", "description": "An empty throne, and one line carved above it: not syncing." },
+      "paged_gate": { "name": "Paged Gate", "description": "Whatever the memory had no room for was carried through here. Nobody wrote down the way back" },
+      "barrow_field": { "name": "Barrow Field", "description": "Frost covers row after of mounds. Each one holds a page nobody asked for again." },
+      "toll_bridge": { "name": "Toll Bridge", "description": "Every crossing has a price, carved in the stone. The last traveler paid with an arm." },
+      "bone_kitchen": { "name": "Bone Kitchen", "description": "A pot as big as a sever boils over a slow fire. The recipe only says: whoever crosses." },
+      "sealed_door": { "name": "Sealed Door", "description": "A round stone door, grooved like an old disk. Something turns behind it. A weak hero should leave it closed." },
+      "swap_throne": { "name": "Swap Throne", "description": "A throne of stacked drives, worn down by a huge weight. Here the king keeps all that was forgotten." }
     }
   },
   "story": {
