@@ -126,7 +126,7 @@ export const ui: GenericUiTexts = {
     pickSpell: "Which spell?",
     fightOrSneak: "They haven't seen you. What do you do?",
     fightTip: "Win XP and gold. They are surprised: disadvantage on their initiative",
-    sneakChance: (percent) => `${percent}% chance`,
+    sneakChance: (percent, foe) => `${percent}% chance${foe ? `, against the ${foe}` : ""}`,
     sneakTip: "No XP or gold; if you fail, you roll initiative with disadvantage",
     moreAbout: (option) => `More about ${option}`,
     usesLeft: (skill, left) => `${skill} (${left} left)`,

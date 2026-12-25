@@ -18,7 +18,10 @@ HP, AC, attack bonuses, damage dice and XP. What the SRD doesn't have, or we cha
 - AC is armor + DEX: the warrior's plate (17, 19) takes no DEX (`armorStatMax: 0`); hunter and rogue wear leather 11 (12 at level
   5) + DEX 16 → 20, which gives 14 → 17 like before; the mage's Mage Armor is 13 + DEX 14. Initiative is DEX: warrior +1, hunter
   and rogue +3 like before (and +4, +5 as DEX goes up), mage +2. HP add CON +2 each level, the old `conBonus`. The elf loses
-  its own +2 initiative: DEX +2 is +1 to it and to AC; the dwarf's CON +2 is +1 HP a level, on top of its +1. Heroes from before there were races are human: it
+  its own +2 initiative: DEX +2 is +1 to it and to AC; the dwarf's CON +2 is +1 HP a level, on top of its +1.
+- Checks: the check's stat + twice the proficiency for its expert (D&D's Expertise): the rogue sneaks at +7 at level 1 (was +6),
+  the others with only their stat (warrior +1). Sneak and spot go against 10 + the enemies' best bonus (their SRD Stealth or
+  Perception, or the stat): goblins hear badly (9) and hide well (16 to spot them); wolves and wights 13 both ways. Heroes from before there were races are human: it
   adds nothing, so they stay as they were.
 
 ## Spells and skills

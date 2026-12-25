@@ -9,7 +9,7 @@ import { TERMINAL_VOID, type ClassKey, type EnemyKey } from "./terminalVoid";
 // The engine tests play Terminal Void: its content, and the engine already bound to it.
 export * from "./terminalVoid";
 export const {
-  applyItem, ambushMax, areaOf, armorClass, attackBonus, bossNear, checkBonus, checkChance, createCharacter, createEnemy, createGame,
+  applyItem, ambushMax, areaOf, armorClass, attackBonus, bossNear, checkBonus, checkChance, checkFoe, checkTarget, createCharacter, createEnemy, createGame,
   createWeapon, damageBonus, deserialize, featureHere, gainXp, groupsIn, heal, heroInitiative, isCaster, maxHp, maxMp, newGame, pathTo, raceOf, rollCheck,
   rollEvent, sellPrice, shopOffers, skillDice, skillsOf, spellDc, spellDice, spellsOf, step, titlesOf, xpToNextLevel,
 } = createEngine(TERMINAL_VOID);

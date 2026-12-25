@@ -23,14 +23,14 @@ describe("menuView", () => {
     const view = menuView(LOCALES.en, at("heap_wastes"));
     expect(view.lines).toContain("There is a locked chest here.");
     expect(matchCommand(view, "force")).toMatchObject({
-      detail: "70% chance. Gold or a potion; each failure costs up to 4 HP",
+      detail: "75% chance. Gold or a potion; each failure costs up to 4 HP",
       effect: { kind: "action", action: { type: "tryFeature" } },
     });
   });
 
   it("the inscription promises MP to the mage and XP to the rest", () => {
-    expect(matchCommand(menuView(LOCALES.en, at("cache_shrine", "mage")), "decipher")?.detail).toBe("70% chance, one try. Gives MP");
-    expect(matchCommand(menuView(LOCALES.es, at("cache_shrine")), "descifrar")?.detail).toBe("45% de éxito, un solo intento. Da XP");
+    expect(matchCommand(menuView(LOCALES.en, at("cache_shrine", "mage")), "decipher")?.detail).toBe("75% chance, one try. Gives MP");
+    expect(matchCommand(menuView(LOCALES.es, at("cache_shrine")), "descifrar")?.detail).toBe("35% de éxito, un solo intento. Da XP");
   });
 
   it("warns about the boss behind the next door until it is defeated", () => {

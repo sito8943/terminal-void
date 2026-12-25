@@ -27,7 +27,7 @@ export function startBattle(game: GameData, state: GameState, c: Character, enem
 
 /** An ambush: the hero may spot it in time (skill check); if not, they are surprised. */
 export function ambush(game: GameData, state: GameState, c: Character, enemies: Enemy[], rng: Rng, intro: Message[]): StepResult {
-  const { success, ...check } = rollCheck(game, c, "spot", rng);
+  const { success, ...check } = rollCheck(game, c, "spot", rng, enemies);
   const spotted = success ? msg("check.spot.success", check, "good") : msg("check.spot.fail", check, "bad");
   return startBattle(game, state, c, enemies, rng, { ...(!success && { surprised: "hero" }), intro: [...intro, spotted] });
 }

@@ -259,6 +259,8 @@ export const WORDS = {
       removeAttack: (name: string) => `Remove ${name}`,
       scores: "Scores",
       scoresAverage: "10 is average; empty counts as 10. Its save against a spell adds the modifier.",
+      checks: "Checks",
+      checksHint: "Its bonus in each check, like a goblin's sneak +6. The hero's sneak goes against the best spot of the enemies there, and their ambush against the hero's spot: 10 + the bonus. Empty: the modifier of the check's stat.",
       saves: "Good saves",
       savesHint: "Against spells it also adds its proficiency, which comes from its challenge rating, to these.",
       saveNames: { dex: "Dexterity", con: "Constitution", wis: "Wisdom" },

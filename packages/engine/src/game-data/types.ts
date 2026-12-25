@@ -40,10 +40,15 @@ export interface RoomData {
   boss?: string;
 }
 
-/** A d20 check: succeeds at `target` or more. `expert`: the class that is best at it. */
+/**
+ * A d20 check: succeeds at `target` or more. `expert`: the class that is best at it. `stat`: the id of `stats` whose modifier goes
+ * on it. `opposedBy`: the check of the enemies that it goes against (sneak: their spot); then the target is 10 + their best bonus.
+ */
 export interface CheckData {
   expert: string;
   target: number;
+  stat?: string;
+  opposedBy?: string;
 }
 
 /** One building block of what a room feature gives (games/README.md shows each one). */
@@ -106,10 +111,11 @@ export interface GameRules {
   critRoll: number;
   /** Flee: d20 at this or more escapes. */
   fleeTarget: number;
-  checkExpertBonus: number;
-  checkBonus: number;
-  /** Everyone gets +1 to checks each time they gain this many levels. */
-  checkLevelsPerBonus: number;
+  /** For checks without a `stat`: what the expert class adds, and every other one. */
+  checkExpertBonus?: number;
+  checkBonus?: number;
+  /** For checks without a `stat`: everyone gets +1 to checks each time they gain this many levels. */
+  checkLevelsPerBonus?: number;
   /** Share of the gold lost when defeated (rounded down). */
   defeatGoldLoss: number;
   /** Watch roll: ambushed at or below this + turns already rested. */

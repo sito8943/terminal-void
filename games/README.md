@@ -120,6 +120,12 @@ name in the texts (`content.stats.str = { "name": "Strength", "short": "STR" }`)
   each level's HP (and resting) and on initiative. A class's `armorStatMax` caps what goes on AC (heavy armor: 0, medium: 2), and
   its `armor` is the armor before it (leather 11, Mage Armor 13). An enemy without `initiative` uses its DEX.
 - A game without `statFor.hp` gives every hero `rules.conBonus` instead.
+- A check's `stat` (`checks.json`: sneak `"dex"`, spot `"wis"`…) puts its modifier on the hero's roll, and the class that is its
+  `expert` adds twice its proficiency. A check without a stat uses `rules.checkBonus` and `checkExpertBonus` (+1 every
+  `checkLevelsPerBonus` levels).
+- A check's `opposedBy` (sneak: `"spot"`) makes it go against the enemies there: 10 + the best of their bonuses in that check,
+  their own `checks` (a goblin's `{ "sneak": 6 }`) or their score in its stat. Sneaking past, hiding in battle and spotting an
+  ambush work this way; with no enemies it is the check's `target`.
 
 ## Items
 

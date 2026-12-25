@@ -117,6 +117,8 @@ export interface EnemyData extends DefensesData {
   attack?: { bonus?: number; damage?: string; count?: number; damageType?: string; name?: string; or?: readonly OtherAttack[] };
   /** Scores by stat id, 1 to 30; 10 when missing. */
   stats?: Readonly<Record<string, number>>;
+  /** Its bonus in some checks, by id of data/checks.json (a goblin's sneak: 6). */
+  checks?: Readonly<Record<string, number>>;
   /** Saves it is good at: its challenge rating adds proficiency to them. */
   saves?: readonly string[];
   regenerates?: number;

@@ -165,7 +165,8 @@ export interface UiTexts {
     /** Encounter: what to do, and what each choice means. */
     fightOrSneak: string;
     fightTip: string;
-    sneakChance: (percent: number) => string;
+    /** `foe`: the enemy with the best ears, whom the hero has to get past. */
+    sneakChance: (percent: number, foe?: string) => string;
     sneakTip: string;
     /** Name of the info button next to an option. */
     moreAbout: (option: string) => string;

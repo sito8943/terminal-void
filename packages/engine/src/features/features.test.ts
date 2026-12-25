@@ -16,8 +16,8 @@ it("every area has one chest and one inscription", () => {
 
 describe("chest", () => {
   it("gold, once", () => {
-    // 12 + 1 opens it, 10 → gold, 5d6 all ones + 10
-    const r = step(at("heap_wastes"), TRY, seq(d(12), d(10), 0, 0, 0, 0, 0));
+    // The hunter's STR 10 adds nothing: 13 opens it; 10 → gold, 5d6 all ones + 10
+    const r = step(at("heap_wastes"), TRY, seq(d(13), d(10), 0, 0, 0, 0, 0));
     expect(keys(r)).toEqual(["feature.success", "feature.gold"]);
     expect(r.state.character?.gold).toBe(15);
     expect(featureHere(r.state)).toBeNull();
@@ -25,14 +25,14 @@ describe("chest", () => {
   });
 
   it("or a potion", () => {
-    const r = step(at("heap_wastes"), TRY, seq(d(12), d(11)));
+    const r = step(at("heap_wastes"), TRY, seq(d(13), d(11)));
     expect(keys(r)).toEqual(["feature.success", "feature.item"]);
     expect(r.state.character?.inventory).toHaveLength(3);
   });
 
   it("a failure hurts and can be tried again", () => {
     const r = step(at("heap_wastes"), TRY, seq(d(11), 0.99));
-    expect(r.messages[0]).toMatchObject({ key: "feature.hurt", params: { damage: 4, dice: "1d4", roll: 11, bonus: 1, target: 13 } });
+    expect(r.messages[0]).toMatchObject({ key: "feature.hurt", params: { damage: 4, dice: "1d4", roll: 11, bonus: 0, target: 13 } });
     expect(r.state.character?.hp).toBe(8);
     expect(featureHere(r.state)).toBe("chest");
   });
@@ -51,10 +51,10 @@ describe("chest", () => {
 describe("inscription", () => {
   it("gives XP to those without magic, and can level them up", () => {
     const xp = Math.floor(xpToNextLevel(1) / 3);
-    const r = step(at("cache_shrine"), TRY, seq(d(12)));
+    const r = step(at("cache_shrine"), TRY, seq(d(13)));
     expect(keys(r)).toEqual(["feature.success", "feature.xp"]);
     expect(r.state.character?.xp).toBe(xp);
-    const up = step(at("cache_shrine", { xp: xpToNextLevel(1) - 1 }), TRY, seq(d(12)));
+    const up = step(at("cache_shrine", { xp: xpToNextLevel(1) - 1 }), TRY, seq(d(13)));
     expect(keys(up).at(-1)).toBe("battle.levelUp");
     expect(up.state.character?.level).toBe(2);
   });

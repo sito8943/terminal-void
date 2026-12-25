@@ -72,7 +72,7 @@ export const fight = (game: GameData, state: GameState, c: Character, enemies: E
 
 /** Skill check to walk past them. Success: no battle and no rewards. Failure: the hero is surprised. */
 export function sneak(game: GameData, state: GameState, c: Character, enemies: Enemy[], rng: Rng): StepResult {
-  const { success, ...check } = rollCheck(game, c, "sneak", rng);
+  const { success, ...check } = rollCheck(game, c, "sneak", rng, enemies);
   if (success) return { state: { ...state, phase: { kind: "explore" } }, messages: [msg("check.sneak.success", check, "good")] };
   return startBattle(game, state, c, enemies, rng, { surprised: "hero", intro: [msg("check.sneak.fail", check, "bad")] });
 }

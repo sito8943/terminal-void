@@ -143,6 +143,8 @@ export interface EnemyStats extends Defenses {
   attack: EnemyAttack;
   /** Its scores, by id of `stats` (10 for one missing): their modifiers go on its saves. */
   stats?: Readonly<Record<string, number>>;
+  /** Its bonus in some checks, by id of `checks` (a goblin's sneak: +6); the others use the check's stat. */
+  checks?: Readonly<Record<string, number>>;
   /** Saves it is good at, as in D&D: proficiency from its challenge rating is added to them. */
   saves?: readonly SaveKey[];
   /** HP it recovers at the start of each of its turns. */
