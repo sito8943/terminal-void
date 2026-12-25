@@ -63,7 +63,8 @@ const TINY: GameData = {
   startRoom: "gate",
   potionItem: "tonic",
   starterPotions: 1,
-  rules: TERMINAL_VOID.rules,
+  // No stats here: the old ability bonus by level stands in for the main stat.
+  rules: { ...TERMINAL_VOID.rules, abilityBonus: [[1, 3], [4, 4], [8, 5]] },
 };
 
 describe("a made-up game", () => {

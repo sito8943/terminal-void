@@ -11,7 +11,10 @@ HP, AC, attack bonuses, damage dice and XP. What the SRD doesn't have, or we cha
 - `armor` is the AC from each level on. The warrior is a Fighter with the Defense style (+1), the hunter a Ranger with the Archery
   style, the mage a Wizard with Mage Armor on.
 - The dwarf's bonus is the SRD's Dwarven Toughness, and its poison resistance the SRD's Dwarven Resilience (only the damage: the game has
-  no poisoned condition); the elf's and the orc's are ours. Heroes from before there were races are human: it
+  no poisoned condition); the elf's and the orc's are ours.
+- Stats: each class's main stat is 16 (+3), as the old ability bonus was at level 1, and goes to 18 and 20 at levels 4 and 8 (+4,
+  +5), so attacks, damage and spells are what they were. CON is 14 (+2) like the old `conBonus`. Races add the SRD's +2 (dwarf
+  CON, elf DEX, orc STR); the orc's old +1 to hit is now its STR, which only helps the warrior. Heroes from before there were races are human: it
   adds nothing, so they stay as they were.
 
 ## Spells and skills

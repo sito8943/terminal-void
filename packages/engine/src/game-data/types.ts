@@ -73,8 +73,10 @@ export interface FeatureData {
 export interface GameRules {
   /** Constitution bonus of every hero, added to each level's HP. */
   conBonus: number;
-  /** [from this level, bonus]: the class's main stat, added to attacks and damage. */
-  abilityBonus: readonly (readonly [number, number])[];
+  /** In a game without `stats`: [from this level, bonus], added to attacks, damage and spells in place of the main stat's modifier. */
+  abilityBonus?: readonly (readonly [number, number])[];
+  /** Levels at which the class's main stat goes up by 2, up to 20 (D&D's ability score improvements). */
+  statIncreases?: readonly number[];
   /** [from this level, bonus]: added to attacks and spells. */
   proficiency: readonly (readonly [number, number])[];
   maxLevel: number;

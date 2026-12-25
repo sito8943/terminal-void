@@ -22,6 +22,8 @@ export interface ClassStats {
   mpPerLevel?: number;
   /** Saves it is good at, as in D&D: proficiency is added to them (none, if missing). */
   saves?: readonly SaveKey[];
+  /** The id of `stats` its weapon attacks, damage and spells use; it goes up at `rules.statIncreases`. */
+  mainStat?: string;
   /** Its scores, by id of `stats` (10 for one missing). On a hero, with what the race adds. */
   stats?: Readonly<Record<string, number>>;
 }
