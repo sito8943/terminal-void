@@ -1,7 +1,7 @@
-import { FieldGroup, Link } from "@/shared/components";
 import { WORDS } from "@/lang";
-import { addressOf, usersOfDamage } from "@/shared/lib";
+import { usersOfDamage } from "@/shared/lib";
 import type { FormProps } from "@/features/things/ThingsView/types";
+import { UsedBy } from "./UsedBy";
 
 /** A damage type is only its name: here, what uses it. */
 export function DamageTypeForm({ id, project, actions }: FormProps) {
@@ -14,20 +14,5 @@ export function DamageTypeForm({ id, project, actions }: FormProps) {
     { label: words.enemyTypes, table: "enemyTypes", ids: users.enemyTypes },
     { label: WORDS.views.races, table: "races", ids: users.races },
   ] as const;
-  const used = groups.filter(({ ids }) => ids.length > 0);
-  return (
-    <FieldGroup label={words.usedBy}>
-      {used.length === 0 && <p className="hint">{words.noUsers}</p>}
-      {used.map(({ label, table, ids }) => (
-        <div key={table}>
-          <p className="hint">{label}</p>
-          {ids.map((one) => (
-            <Link key={one} className="link" href={addressOf(table, one)}>
-              {actions.nameOf(one, table)}
-            </Link>
-          ))}
-        </div>
-      ))}
-    </FieldGroup>
-  );
+  return <UsedBy groups={groups} project={project} actions={actions} />;
 }
