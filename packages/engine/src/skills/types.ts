@@ -5,10 +5,8 @@ import type { SaveKey } from "../stats/types";
 /** What a class learns at a level: a spell or a skill. */
 export interface Learnable {
   id: string;
-  /** Class that learns it; without one, only the enemies that list it (or a mechanic of theirs) know it. */
-  class?: string;
-  /** Hero level at which its class learns it (1 if missing). */
-  level?: number;
+  /** Classes that learn it, by id, with the hero level at which each one does; without any, only the enemies that list it (or a mechanic of theirs) know it. */
+  classes?: Readonly<Record<string, number>>;
   /** HP it costs; it can't be used with that much HP or less. */
   hp?: number;
 }

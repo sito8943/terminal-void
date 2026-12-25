@@ -9,5 +9,7 @@ export const {
   shopOffers, skillError, skillsOf, skillUsesLeft, spellDice, spellError, spellsOf, step, titlesOf, xpToNextLevel,
 } = createEngine(GAME);
 
+export { learnLevel } from "@terminal-void/engine";
+
 /** The game's data for an id the engine gave out. */
 export const dataOf = <K extends TableName>(table: K, id: string): Tables[K] => lookup(GAME, table, id);

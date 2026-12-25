@@ -17,8 +17,8 @@ export function classes(game: Obj): Problem[] {
       const name = str(save) ?? "";
       if (!savesOf(game).includes(name)) out.push(error(`classes.${key}.saves[${i}]`, `There is no save "${name}". ${suggestion(name, savesOf(game))}`));
     });
-    const own = spells.filter((s) => s.class === key);
-    if (own.length > 0 && !own.some((s) => s.level === 1 && s.power !== undefined && !s.reaction)) {
+    const own = spells.filter((s) => obj(s.classes)[key] !== undefined);
+    if (own.length > 0 && !own.some((s) => obj(s.classes)[key] === 1 && s.power !== undefined && !s.reaction)) {
       out.push(warning(`classes.${key}`, `"${key}" has spells, but none that does damage at level 1. Give it one with "power", like a cantrip.`));
     }
     return out;

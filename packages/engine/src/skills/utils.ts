@@ -1,4 +1,4 @@
-import { lookup, type GameData } from "../game-data";
+import { learnLevel, lookup, type GameData } from "../game-data";
 import { line, msg, ref } from "../messages";
 import { maxHp, weaponCrit } from "../stats";
 import type { BattlePhase, Character, Dice, Message, SkillEffect } from "../types";
@@ -7,11 +7,11 @@ import type { EffectOf, KnownEffect, SkillEffectKind } from "./types";
 
 /** Every skill of the hero's class, learned or not. */
 export const classSkills = (game: GameData, c: Character): string[] =>
-  Object.keys(game.skills).filter((k) => lookup(game, "skills", k).class === c.stats.id);
+  Object.keys(game.skills).filter((k) => learnLevel(lookup(game, "skills", k), c.stats.id) !== undefined);
 
 /** Skills the hero knows at their level. */
 export const skillsOf = (game: GameData, c: Character): string[] =>
-  classSkills(game, c).filter((k) => (lookup(game, "skills", k).level ?? 1) <= c.level);
+  classSkills(game, c).filter((k) => (learnLevel(lookup(game, "skills", k), c.stats.id) ?? 1) <= c.level);
 
 /** The blocks of this kind in the skills the hero knows, in the order of the game's table. */
 export function knownEffects<K extends SkillEffectKind>(game: GameData, c: Character, kind: K): KnownEffect<K>[] {

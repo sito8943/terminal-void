@@ -292,7 +292,7 @@ const PLAIN = {
   scenarios: {},
   enemies: { hp: 8, ac: 12, initiative: 0, attack: { bonus: 3, damage: "1d6", count: 1 }, xpReward: 25, goldReward: 3 },
   skills: { cost: "bonus", effects: [{ do: "heal", dice: "1d6" }] },
-  spells: { level: 1, target: "enemy", cost: 2, roll: "attack", power: "1d8" },
+  spells: { target: "enemy", cost: 2, roll: "attack", power: "1d8" },
   weapon: { type: "weapon", damage: "1d6" },
   potion: { type: "potion", effect: { hp: "2d4+2" } },
   throwable: { type: "throwable", damage: "2d6" },
@@ -326,7 +326,8 @@ export const TEXT_PARTS: Partial<Record<ThingTable, readonly string[]>> = { item
 
 export function addThing(data: GameTables, texts: readonly TextRow[], { table, id, names, like, type = "weapon", area, shorts = {} }: NewThing): Edit[] {
   // One of each is special; a copy isn't.
-  const plain = table === "spells" ? { ...PLAIN.spells, class: idsOf(data.classes)[0] } : PLAIN[table === "items" ? type : table];
+  const first = idsOf(data.classes)[0];
+  const plain = table === "spells" ? { ...(first !== undefined && { classes: { [first]: 1 } }), ...PLAIN.spells } : PLAIN[table === "items" ? type : table];
   const { boss: _, drops: __, ...numbers } = { ...(like === undefined ? plain : thingAt(data, table, like)) } as EnemyData;
   const row = table === "scenarios" ? { ...numbers, area } : numbers;
   // What it says besides its name.
@@ -347,14 +348,32 @@ export function addThing(data: GameTables, texts: readonly TextRow[], { table, i
 
 /** What needs it, so it can't go yet. */
 export interface Blocker {
-  why: "starts" | "default" | "carried" | "found" | "last" | "spells" | "skills" | "checks" | "scenarios" | "rooms";
+  why: "starts" | "default" | "carried" | "found" | "last" | "checks" | "scenarios" | "rooms";
   ids: readonly string[];
 }
 
 const rowsWith = (table: unknown, isIt: (row: Readonly<Record<string, unknown>>) => boolean): string[] => idsOf(table).filter((id) => isIt(tableOf(tableOf(table)[id])));
 
+/** The classes that learn a skill or spell, each with the level it does, in the order written. */
+export const learnersOf = (data: GameTables, table: "skills" | "spells", id: string): [string, number][] =>
+  Object.entries(tableOf(tableOf(tableOf(data[table])[id]).classes)).flatMap(([cls, level]) => (typeof level === "number" ? [[cls, level] as [string, number]] : []));
+
+/** The skills or spells a class learns, from its first level on. */
+export function learnedBy(data: GameTables, table: "skills" | "spells", cls: string): string[] {
+  const levelOf = (id: string) => learnersOf(data, table, id).find(([one]) => one === cls)?.[1];
+  return idsOf(data[table]).filter((id) => levelOf(id) !== undefined).toSorted((a, b) => (levelOf(a) ?? 0) - (levelOf(b) ?? 0));
+}
+
+/** A class learns a skill or spell from this level on; 0 takes it out (no classes left: only enemies know it). */
+export function setLearner(data: GameTables, table: "skills" | "spells", id: string, cls: string, level: number): Edit {
+  const rows = learnersOf(data, table, id);
+  const next = rows.some(([one]) => one === cls) ? rows.map(([one, at]): [string, number] => [one, one === cls ? level : at]) : [...rows, [cls, level] as [string, number]];
+  const kept = next.filter(([, at]) => at > 0);
+  return dataEdit(data, table, [id, "classes"], kept.length > 0 ? Object.fromEntries(kept) : null);
+}
+
 /** A class has magic if some spell is for it. */
-export const hasSpells = (data: GameTables, id: string): boolean => rowsWith(data.spells, (spell) => spell.class === id).length > 0;
+export const hasSpells = (data: GameTables, id: string): boolean => learnedBy(data, "spells", id).length > 0;
 
 export function blockersOf(data: GameTables, table: ThingTable, id: string): Blocker[] {
   const found: Record<ThingTable, () => Blocker[]> = {
@@ -374,8 +393,6 @@ export function blockersOf(data: GameTables, table: ThingTable, id: string): Blo
     races: () => [{ why: "default", ids: inGame(data, "defaultRace") === id ? [id] : [] }],
     classes: () => [
       { why: "last", ids: idsOf(data.classes).length === 1 ? [id] : [] },
-      { why: "spells", ids: rowsWith(data.spells, (spell) => spell.class === id) },
-      { why: "skills", ids: rowsWith(data.skills, (skill) => skill.class === id) },
       { why: "checks", ids: rowsWith(data.checks, (check) => check.expert === id) },
     ],
   };
@@ -419,6 +436,8 @@ export function removeThing(data: GameTables, texts: readonly TextRow[], langs: 
       ...about("starterWeapons", [id]),
       // Its weapons are then for everyone.
       ...rowsWith(data.items, (item) => item.class === id).map((item) => dataEdit(data, "items", [item, "class"], null)),
+      // Its skills and spells stay for the other classes and the enemies.
+      ...(["skills", "spells"] as const).flatMap((moves) => learnedBy(data, moves, id).map((move) => setLearner(data, moves, move, id, 0))),
     ],
   };
   // The names a language says another way for each gender.

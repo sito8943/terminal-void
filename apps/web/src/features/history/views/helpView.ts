@@ -19,14 +19,14 @@ function helpNumbers(): HelpNumbers {
     maxRisk: restAmbushCap * WATCH_DIE_PERCENT,
     perfect: restPerfectRoll,
     maxLevel,
-    sureSpells: spells.some((s) => s.class !== undefined && s.roll === "none" && s.target !== "self"),
+    sureSpells: spells.some((s) => Object.keys(s.classes ?? {}).length > 0 && s.roll === "none" && s.target !== "self"),
     shieldSpells: spells.some((s) => s.shield),
   };
 }
 
 /** Games where no class has spells have nothing to say about magic. */
 const topics = (): HelpTopic[] => {
-  const magic = Object.values(GAME.spells).some((s) => s.class !== undefined && s.class in GAME.classes);
+  const magic = Object.values(GAME.spells).some((s) => Object.keys(s.classes ?? {}).some((cls) => cls in GAME.classes));
   return HELP_TOPICS.filter((topic) => topic !== "magic" || magic);
 };
 

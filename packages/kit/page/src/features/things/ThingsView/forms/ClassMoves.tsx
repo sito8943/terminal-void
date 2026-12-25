@@ -1,41 +1,35 @@
-import { FieldGroup, SelectField } from "@/shared/components";
+import { FieldGroup } from "@/shared/components";
 import { WORDS } from "@/lang";
-import { dataEdit, idsOf, thingAt } from "@/shared/lib";
+import { idsOf, learnedBy, learnersOf, maxLevelOf, setLearner } from "@/shared/lib";
 import { NumberIn } from "@/features/things/ThingsView/fields";
 import type { FormProps } from "@/features/things/ThingsView/types";
-import { ThingLinks } from "./UsedBy";
+import { NumberedLinks } from "./NumberedLinks";
 
 type MovesProps = FormProps & { table: "skills" | "spells" };
 
-const levelOf = (row: { level?: unknown }): number => (typeof row.level === "number" ? row.level : 1);
-
-/** The skills or the spells a class learns, as cards with the level of each, and a way to give it one that no class has yet. */
-export function ClassMoves(props: MovesProps) {
-  const { id, table, project, actions } = props;
+/** The skills or the spells a class learns, each with its level, and a menu to give it any other (other classes keep theirs). */
+export function ClassMoves({ id, table, project, actions }: MovesProps) {
   const { data } = project.editing;
   const words = WORDS.things.class;
-  const one = (move: string) => thingAt(data, table, move);
-  const learned = idsOf(data[table])
-    .filter((move) => one(move).class === id)
-    .toSorted((a, b) => levelOf(one(a)) - levelOf(one(b)));
-  const free = idsOf(data[table]).filter((move) => one(move).class === undefined);
+  const learned = learnedBy(data, table, id);
+  const levelOf = (move: string) => learnersOf(data, table, move).find(([cls]) => cls === id)?.[1] ?? 1;
   const isSpells = table === "spells";
-  const add = (move: string) =>
-    move && void actions.run(move, [dataEdit(data, table, [move, "class"], id), dataEdit(data, table, [move, "level"], levelOf(one(move)))], isSpells ? words.addSpell : words.addSkill);
+  const label = isSpells ? words.spells : words.skills;
   return (
-    <FieldGroup label={isSpells ? words.spells : words.skills} info={isSpells ? words.spellsInfo : words.skillsInfo}>
+    <FieldGroup label={label} info={isSpells ? words.spellsInfo : words.skillsInfo}>
       {learned.length === 0 && <p className="hint">{isSpells ? words.noSpells : words.noSkills}</p>}
-      <ThingLinks groups={[{ label: "", table, ids: learned, detailOf: (move) => words.learnsAt(levelOf(one(move))) }]} project={project} actions={actions} />
-      {free.length > 0 && (
-        <SelectField
-          label={isSpells ? words.addSpell : words.addSkill}
-          isLabelHidden
-          data-key={`${table}.add`}
-          value=""
-          options={[{ value: "", label: isSpells ? words.addSpell : words.addSkill }, ...free.map((move) => ({ value: move, label: actions.nameOf(move, table) }))]}
-          onChange={add}
-        />
-      )}
+      <NumberedLinks
+        table={table}
+        rows={learned.map((move) => [move, levelOf(move)] as const)}
+        addable={idsOf(data[table]).filter((move) => !learned.includes(move))}
+        min={1}
+        max={maxLevelOf(data)}
+        dataKey={table}
+        words={{ add: isSpells ? words.addSpell : words.addSkill, numberOf: WORDS.things.learned.levelOf, remove: WORDS.things.learned.remove }}
+        project={project}
+        actions={actions}
+        onSet={(move, level) => void actions.run(move, [setLearner(data, table, move, id, level)], label)}
+      />
       {isSpells && learned.length > 0 && <NumberIn id={id} project={project} actions={actions} path={["mpPerLevel"]} label={words.mpPerLevel} isOptional />}
     </FieldGroup>
   );

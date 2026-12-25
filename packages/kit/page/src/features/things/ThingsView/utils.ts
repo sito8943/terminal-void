@@ -1,5 +1,5 @@
 import { WORDS } from "@/lang";
-import { blockersOf, challengeOf, enemyGroupsOf, roomsIn, scenariosIn, calledBy, castersOf, dropsOf, enemiesOfType, enemiesWith, hasSpells, inGame, savesOf, spellsOf, usersOfDamage, itemsOf, ITEM_TYPES, idsOf, problemsAt, scoresOf, partIn, shortIn, signed, tableOf, thingAt, type GameTables, type Problem, type Project, type SkillData, type ThingTable } from "@/shared/lib";
+import { blockersOf, challengeOf, enemyGroupsOf, roomsIn, scenariosIn, calledBy, castersOf, dropsOf, enemiesOfType, enemiesWith, hasSpells, inGame, savesOf, spellsOf, usersOfDamage, itemsOf, ITEM_TYPES, idsOf, learnersOf, problemsAt, scoresOf, partIn, shortIn, signed, tableOf, thingAt, type GameTables, type Problem, type Project, type SkillData, type ThingTable } from "@/shared/lib";
 import type { Portrait, ThingShape } from "./types";
 
 type NameOf = (id: string, table?: string) => string;
@@ -52,13 +52,15 @@ export function factsOf({ editing: { data, texts, lang } }: Project, table: Thin
       return [cr && words.challenge(cr), type && nameOf(type, "enemyTypes"), words.enemy(hp, ac), attack?.damage && words.damage(attack.damage, attack.count ?? 1), drops && words.drops(drops), spells > 0 && words.spells(spells)];
     },
     skills: () => {
-      const { cost, class: user, level } = thingAt(data, "skills", id);
+      const { cost } = thingAt(data, "skills", id);
+      const learners = learnersOf(data, "skills", id);
       const called = countedNames(calledBy(data, id), (enemy) => nameOf(enemy, "enemies"));
-      return [cost && WORDS.things.skill.costs[cost], user ? words.learnedBy(nameOf(user, "classes"), level) : words.enemiesWith(enemiesWith(data, id).length), called && words.calls(called)];
+      return [cost && WORDS.things.skill.costs[cost], learners.length > 0 ? learners.map(([cls, level]) => words.atLevel(nameOf(cls, "classes"), level)).join(", ") : words.enemiesWith(enemiesWith(data, id).length), called && words.calls(called)];
     },
     spells: () => {
-      const { class: user, level, cost, damageType } = thingAt(data, "spells", id);
-      return [user ? words.learnedBy(nameOf(user, "classes"), level) : words.enemiesWith(castersOf(data, id).length), typeof cost === "number" && words.mp(cost), damageType && nameOf(damageType, "damageTypes")];
+      const { cost, damageType } = thingAt(data, "spells", id);
+      const learners = learnersOf(data, "spells", id);
+      return [learners.length > 0 ? learners.map(([cls, level]) => words.atLevel(nameOf(cls, "classes"), level)).join(", ") : words.enemiesWith(castersOf(data, id).length), typeof cost === "number" && words.mp(cost), damageType && nameOf(damageType, "damageTypes")];
     },
     items: () => {
       const { damage, bonus, damageType, class: user, effect: { hp, mp } = {} } = thingAt(data, "items", id);

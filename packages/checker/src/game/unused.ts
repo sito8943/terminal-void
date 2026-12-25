@@ -3,7 +3,7 @@
 import { idsOf, list, num, obj, rowsOf, type Obj } from "../data";
 import { warning } from "../report";
 import type { Problem } from "../types";
-import { blocksOf, dropsOf, mechanicsOf, rewardsOf } from "./utils";
+import { blocksOf, dropsOf, learnersOf, mechanicsOf, rewardsOf } from "./utils";
 
 /** Rows of `table` whose id is in none of `used`. */
 const left = (game: Obj, table: string, used: unknown[], message: string): Problem[] => {
@@ -33,11 +33,11 @@ export function unused(game: Obj): Problem[] {
   return [
     ...left(game, "enemies", enemies, "Nobody can meet it. Add it to a group of an area, to a boss room or to a skill or spell that calls others."),
     ...rowsOf(game.skills)
-      .filter(([id, s]) => s.class === undefined && !known.has(id))
-      .map(([id]) => warning(`skills.${id}`, "Nobody knows it: no class learns it and no enemy has it. Give it a \"class\" or add it to the \"skills\" or the \"mechanics\" of an enemy.")),
+      .filter(([id, s]) => learnersOf(s).length === 0 && !known.has(id))
+      .map(([id]) => warning(`skills.${id}`, "Nobody knows it: no class learns it and no enemy has it. Give it \"classes\" or add it to the \"skills\" or the \"mechanics\" of an enemy.")),
     ...rowsOf(game.spells)
-      .filter(([id, s]) => s.class === undefined && !cast.has(id))
-      .map(([id]) => warning(`spells.${id}`, "Nobody knows it: no class learns it and no enemy casts it. Give it a \"class\" or add it to the \"spells\" or the \"mechanics\" of an enemy.")),
+      .filter(([id, s]) => learnersOf(s).length === 0 && !cast.has(id))
+      .map(([id]) => warning(`spells.${id}`, "Nobody knows it: no class learns it and no enemy casts it. Give it \"classes\" or add it to the \"spells\" or the \"mechanics\" of an enemy.")),
     ...left(game, "items", items, "Nobody can get it. Sell it in \"shopItems\", add it to the \"drops\" of an enemy or put it in a room feature's loot."),
     ...left(game, "features", rooms.map((r) => r.feature), "No room has it. Add feature: \"<its id>\" to a room."),
     ...left(game, "scenarios", scenarios, "It has no rooms. Put a room in it, or remove it."),
