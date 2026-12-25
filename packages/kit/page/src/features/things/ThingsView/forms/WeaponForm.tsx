@@ -2,7 +2,7 @@ import { SelectField } from "@/shared/components";
 import { DiceField } from "@/features/things/components/DiceField";
 import { WORDS } from "@/lang";
 import { idsOf, keysWith, thingAt } from "@/shared/lib";
-import { NumberIn } from "@/features/things/ThingsView/fields";
+import { NumberIn, SwitchIn } from "@/features/things/ThingsView/fields";
 import type { FormProps } from "@/features/things/ThingsView/types";
 import { optionsOf } from "@/features/things/ThingsView/utils";
 
@@ -33,6 +33,7 @@ export function WeaponForm(props: FormProps) {
         options={[{ value: "", label: words.everyone }, ...optionsOf(idsOf(data.classes), user, classOf)]}
         onChange={(cls) => void actions.set(id, ["class"], cls || null, words.users)}
       />
+      <SwitchIn {...props} path={["ranged"]} label={words.ranged} hint={words.rangedHint} />
       {starters && <p className="hint">{words.starters(starters)}</p>}
     </>
   );

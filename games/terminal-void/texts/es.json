@@ -44,6 +44,7 @@
         "description": "por sí sola: un enemigo que te golpea tiene desventaja en sus otros ataques de ese turno"
       },
       "sneak_attack": { "name": "Ataque furtivo", "description": "por sí solo, una vez por turno: daño extra cuando atacas con ventaja" },
+      "shove": { "name": "Empujón", "description": "acción adicional: el enemigo salva (FUE o DES) o cae derribado hasta su turno; tus ataques contra él tienen ventaja" },
       "hide": { "name": "Esconderse", "description": "acción adicional, con tirada: te atacan con desventaja y tu próximo ataque tiene ventaja" },
       "steady_aim": { "name": "Puntería firme", "description": "acción adicional: ventaja en tu próximo ataque de este turno" },
       "uncanny_dodge": { "name": "Esquiva asombrosa", "description": "reacción: mitad de daño del primer golpe, por sí sola" },

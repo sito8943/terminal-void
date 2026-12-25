@@ -10,6 +10,7 @@ import { enemyInitiative, heroInitiative, heroSave } from "../stats";
 import type { BattlePhase, Combatant, GameState } from "../types";
 import type { StepResult } from "../step/types";
 import { FULL_BUDGET, MAX_SLEEP, SLEEP_SAVE } from "./constants";
+import { heroStandsUp } from "./conditions";
 import { enemyTurn } from "./enemies";
 import { resolve } from "./outcome";
 import type { Advantage, BattleIntro, Turn } from "./types";
@@ -48,7 +49,7 @@ function heroTurn(game: GameData, turn: Turn, rng: Rng): Turn {
   // Still asleep after the save: the turn is lost; awake, the hero acts.
   const woken = ready.effects.heroAsleep > 0 ? sleepThrough(game, ready, rng) : ready;
   if (woken.effects.heroAsleep > 0) return passTurn(game, woken, rng);
-  return show(woken, msg("battle.turn", { hero: turn.character.name }));
+  return show(heroStandsUp(woken), msg("battle.turn", { hero: turn.character.name }));
 }
 
 /** First round: whoever rolled more than the hero acts. */

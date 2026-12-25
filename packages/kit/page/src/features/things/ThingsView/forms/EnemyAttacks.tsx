@@ -9,6 +9,7 @@ import { attackIds, dataEdit, idsOf, nameAttack, nameIn, thingAt, type OtherAtta
 import { NumberIn } from "@/features/things/ThingsView/fields";
 import type { FormProps } from "@/features/things/ThingsView/types";
 import { optionsOf } from "@/features/things/ThingsView/utils";
+import { AttackRiders } from "./AttackRiders";
 
 const NAMES_LIST = "attack-names";
 
@@ -71,6 +72,13 @@ export function EnemyAttacks(props: FormProps) {
             {(types.length > 0 || attack.damageType !== undefined) && (
               <SelectField label={words.attackType} data-key="attack.damageType" value={attack.damageType ?? ""} options={typeOptions(attack.damageType)} onChange={(next) => void actions.set(id, ["attack", "damageType"], next || null, words.attackType)} />
             )}
+            <AttackRiders
+              data={data}
+              nameOf={actions.nameOf}
+              attack={attack}
+              dataKey="attack"
+              onChange={(change) => actions.run(id, Object.entries(change).map(([key, value]) => dataEdit(data, "enemies", [id, "attack", key], value ?? null)), words.attack)}
+            />
           </div>
         </li>
         {others.map((one, index) => {
@@ -109,6 +117,13 @@ export function EnemyAttacks(props: FormProps) {
                     onChange={(next) => void setOthers(others.map((other, i) => (i === index ? withoutUndefined({ ...other, damageType: next || undefined }) : other)), words.attackType)}
                   />
                 )}
+                <AttackRiders
+                  data={data}
+                  nameOf={actions.nameOf}
+                  attack={one}
+                  dataKey={`attack.or.${index}`}
+                  onChange={(change) => setOthers(others.map((other, i) => (i === index ? withoutUndefined({ ...other, ...change }) : other)), words.attack)}
+                />
               </div>
             </li>
           );

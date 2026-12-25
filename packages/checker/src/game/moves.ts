@@ -2,7 +2,7 @@ import { PASSIVE } from "@terminal-void/engine";
 import { isObj, list, num, rowsOf, str, type Obj } from "../data";
 import { error, suggestion, warning } from "../report";
 import type { Problem } from "../types";
-import { ENEMY_BLOCKS, REWARDS, SKILL_BLOCKS, SKILL_COSTS, SPELL_ROLLS } from "./constants";
+import { CONDITIONS as STATUS_CONDITIONS, ENEMY_BLOCKS, REWARDS, SKILL_BLOCKS, SKILL_COSTS, SPELL_ROLLS } from "./constants";
 import { blocksOf, maxLevelOf, mechanicsOf, rewardsOf, savesOf } from "./utils";
 
 const PASSIVE_BLOCKS: ReadonlySet<unknown> = PASSIVE;
@@ -18,7 +18,7 @@ const enemyCant = (b: Obj): string | null =>
     ? `"${str(b.do) ?? ""}"${b.do === "extraDamage" ? ` with when "${String(b.when)}"` : ""}`
     : null;
 
-function skill(key: string, s: Obj, enemyHas: boolean): Problem[] {
+function skill(game: Obj, key: string, s: Obj, enemyHas: boolean): Problem[] {
   const where = `skills.${key}`;
   const blocks = blocksOf(s);
   const out = unknown(`${where}.cost`, "cost", s.cost, SKILL_COSTS);
@@ -33,6 +33,15 @@ function skill(key: string, s: Obj, enemyHas: boolean): Problem[] {
   if (blocks.some((b) => b.do === "markEnemy") && s.target !== "enemy") {
     out.push(error(`${where}.target`, `"markEnemy" needs an enemy to mark. Set target: "enemy".`));
   }
+  blocks.forEach((b, i) => {
+    if (b.do !== "shove") return;
+    const at = `${where}.effects[${i}]`;
+    if (s.target !== "enemy") out.push(error(`${where}.target`, `"shove" needs an enemy to knock down. Set target: "enemy".`));
+    if (!STATUS_CONDITIONS.includes(str(b.condition) ?? "")) out.push(error(`${at}.condition`, `There is no condition "${String(b.condition)}". ${suggestion(str(b.condition) ?? "", STATUS_CONDITIONS)}`));
+    const saves = list(b.saves);
+    if (saves.length === 0 || saves.some((save) => !savesOf(game).includes(str(save) ?? ""))) out.push(error(`${at}.saves`, `The saves the enemy picks the best of: ids like ["str", "dex"]. Use: ${savesOf(game).join(", ")}.`));
+    if (str(b.stat) === undefined) out.push(error(`${at}.stat`, `The stat of the DC (8 + its modifier + proficiency): an id like "str".`));
+  });
   if (s.class !== undefined && num(s.level) === undefined) {
     out.push(error(`${where}.level`, `A class learns it, so it needs a level. Add "level": 1 or more, or remove the "class" to make it an enemy's.`));
   }
@@ -161,7 +170,7 @@ export function moves(game: Obj): Problem[] {
     ),
   );
   return [
-    ...rowsOf(game.skills).flatMap(([key, row]) => skill(key, row, enemyKnows.has(key))),
+    ...rowsOf(game.skills).flatMap(([key, row]) => skill(game, key, row, enemyKnows.has(key))),
     ...rowsOf(game.spells).flatMap(([key, row]) => spell(key, row, savesOf(game))),
     ...rowsOf(game.features).flatMap(([key, f]) => rewardsOf(f).flatMap((r, i) => unknown(`features.${key}.rewards[${i}].do`, "reward", r.do, REWARDS))),
     ...enemySpells(game),

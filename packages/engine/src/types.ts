@@ -110,6 +110,16 @@ export interface Mechanic {
   pays?: boolean;
 }
 
+/** A D&D condition in battle, on the hero or an enemy. `prone`: attacks with disadvantage; melee attacks against it have advantage, ranged ones disadvantage; it stands up at the start of its turn. */
+export type Condition = "prone";
+
+/** What a hit may leave on its target: the condition, unless it makes the save (`save`, an id of `stats`) against `dc`. */
+export interface ConditionHit {
+  condition: Condition;
+  save: SaveKey;
+  dc: number;
+}
+
 /** One of the attacks an enemy makes (a wolf's Bite, a goblin's Scimitar). `name`: a key of `content.attacks` in the texts. */
 export interface EnemyAttackOption {
   name: string;
@@ -117,6 +127,10 @@ export interface EnemyAttackOption {
   damageType?: string;
   /** Its own bonus to hit (the attack's `bonus`, if missing). */
   bonus?: number;
+  /** From afar (a shortbow): a prone target is harder to hit, not easier. */
+  ranged?: boolean;
+  /** A condition its hits may leave (the wolf's Bite: prone). */
+  onHit?: ConditionHit;
 }
 
 /** What an enemy hits with: `count` attacks a turn, each one with this attack or one of `or`, at random. */
@@ -129,6 +143,10 @@ export interface EnemyAttack {
   name?: string;
   /** Other attacks it may make instead (a goblin's Shortbow besides its Scimitar). */
   or?: readonly EnemyAttackOption[];
+  /** From afar: a prone target is harder to hit, not easier. */
+  ranged?: boolean;
+  /** A condition its hits may leave (the wolf's Bite: prone). */
+  onHit?: ConditionHit;
 }
 
 /** An enemy's fixed numbers. */
@@ -209,6 +227,8 @@ export interface Weapon extends ItemBase {
   bonus?: number;
   /** Lowest attack d20 that is a critical hit (default: CRIT_ROLL). */
   crit?: number;
+  /** From afar (a bow): a prone enemy is harder to hit with it, not easier. */
+  ranged?: boolean;
   /** Added to spell attacks and to the save against the hero's spells. */
   spellBonus?: number;
   /** An id of `damageTypes`; the extra damage of skills on its hits has it too. */
@@ -315,7 +335,9 @@ export type SkillEffect =
   /** Passive: a lower d20 counts as this in the checks the hero's class is best at. */
   | { do: "minimumRoll"; roll: number }
   /** Reaction, by itself: the hero takes this share of a hit. */
-  | { do: "softenHit"; takes: number };
+  | { do: "softenHit"; takes: number }
+  /** Knocks the enemy down (D&D 2024's Shove): it saves with the best of `saves` against 8 + the modifier of `stat` + proficiency. */
+  | { do: "shove"; condition: Condition; stat: string; saves: readonly SaveKey[] };
 
 /** What lasts beyond one move in the current battle. */
 export interface BattleEffects {
@@ -342,6 +364,10 @@ export interface BattleEffects {
   sleptTurns: number;
   /** The round the battle is in; the first is 1. A round ends with the last one in the order. */
   round: number;
+  /** The hero's conditions. */
+  heroConditions: readonly Condition[];
+  /** The enemies' conditions, by position. */
+  conditions: Readonly<Record<number, readonly Condition[]>>;
 }
 
 /** What the hero has left this turn. */

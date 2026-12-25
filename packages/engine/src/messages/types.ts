@@ -1,5 +1,5 @@
 import type { CheckRoll } from "../checks/types";
-import type { Tone } from "../types";
+import type { Condition, Tone } from "../types";
 
 /** Content that the UI translates by id. */
 export type RefKind = "enemy" | "spell" | "skill" | "item" | "class" | "race" | "gender" | "area" | "scenario" | "room" | "feature" | "damageType" | "enemyType" | "attack";
@@ -99,6 +99,7 @@ export interface MessageParams {
   "error.skillSpent": { skill: Name };
   "error.skillPassive": { skill: Name };
   "error.alreadyHidden": None;
+  "error.alreadyProne": None;
   "error.alreadyMarked": None;
   /** Aiming with no attack left to use it. */
   "error.nothingToAim": None;
@@ -196,6 +197,11 @@ export interface MessageParams {
   /** The enemy skips its turn. */
   "battle.asleep": { enemy: Name };
   "battle.wakes": { enemy: Name };
+  /** A condition stays (it failed its save) or not; `bonus` is its save, `dc` what it had to reach. */
+  "battle.condition.gain": { target: Name; condition: Condition; roll: number; bonus: number; dc: number };
+  "battle.condition.resist": { target: Name; condition: Condition; roll: number; bonus: number; dc: number };
+  /** It ends: a prone one stands up. */
+  "battle.condition.end": { target: Name; condition: Condition };
   "battle.regenerates": { enemy: Name; hp: number };
   /** A damage type in its `stoppedBy` kept it from regenerating this turn. */
   "battle.burned": { enemy: Name };

@@ -16,6 +16,7 @@ import { healEnemy, hurtHero } from "./damage";
 import { summon } from "./summon";
 import type { Advantage, Turn } from "./types";
 import { enemySpell, readySpell } from "./enemySpells";
+import { combine, conditionAdvantage, enemyHas, enemyStandsUp, heroHas, hitHero } from "./conditions";
 import { rollAttack, say, spend, withEffects } from "./utils";
 
 /** The first shield spell the hero can raise that turns this hit into a miss, or null. */
@@ -37,10 +38,11 @@ function chooseAttack({ attack }: Enemy, rng: Rng): Omit<EnemyAttackOption, "nam
 }
 
 /** One attack on the hero. Returns whether it hit, and its damage type. */
-function enemyAttack(game: GameData, before: Turn, enemy: Enemy, advantage: Advantage, crit: number, rng: Rng): { turn: Turn; hit: boolean; damageType?: string } {
+function enemyAttack(game: GameData, before: Turn, index: number, enemy: Enemy, base: Advantage, crit: number, rng: Rng): { turn: Turn; hit: boolean; damageType?: string } {
   let turn = before;
   const c = turn.character;
-  const { bonus, damage: power, damageType, name } = chooseAttack(enemy, rng);
+  const { bonus, damage: power, damageType, name, ranged, onHit } = chooseAttack(enemy, rng);
+  const advantage = combine(base, conditionAdvantage(enemyHas(turn, index, "prone"), heroHas(turn, "prone"), ranged === true));
   const names = { attacker: nameOf(enemy), target: c.name, ...(name !== undefined && { weapon: ref("attack", name) }) };
   const ac = armorClass(game, c) + turn.effects.shield;
   const { check, result } = rollAttack(game, rng, bonus, ac, crit, advantage);
@@ -64,7 +66,8 @@ function enemyAttack(game: GameData, before: Turn, enemy: Enemy, advantage: Adva
   const damage = soften ? Math.floor(total * soften.takes) : total;
   const params = { ...names, damage, plus: 0, ...check, dice: formatDice(dice), diceRoll: total };
   const message = result === "crit" ? msg("battle.crit", params, "warn") : msg("battle.hit", params);
-  return { turn: hurtHero(game, say(turn, message), damage, damageType).turn, hit: true, damageType };
+  const hurt = hurtHero(game, say(turn, message), damage, damageType).turn;
+  return { turn: onHit ? hitHero(game, hurt, onHit, rng) : hurt, hit: true, damageType };
 }
 
 /** Enemies that regenerate recover HP before acting, unless a damage type in their `stoppedBy` hurt them since their last turn. */
@@ -168,7 +171,7 @@ function extraDamage(game: GameData, before: Turn, enemy: Enemy, wounded: boolea
 }
 
 /** One action of attacks: as many as its attack or its skills give. */
-function attackAction(game: GameData, before: Turn, enemy: Enemy, budget: EnemyBudget, rng: Rng): { turn: Turn; budget: EnemyBudget } {
+function attackAction(game: GameData, before: Turn, index: number, enemy: Enemy, budget: EnemyBudget, rng: Rng): { turn: Turn; budget: EnemyBudget } {
   const count = Math.max(enemy.attack.count, ...enemyEffects(game, enemy, "attacks").map(({ effect }) => effect.count));
   const crit = Math.min(game.rules.critRoll, ...enemyEffects(game, enemy, "critFrom").map(({ effect }) => effect.roll));
   const wary = knownEffects(game, before.character, "guardAfterHit").length > 0;
@@ -180,7 +183,7 @@ function attackAction(game: GameData, before: Turn, enemy: Enemy, budget: EnemyB
     const worse = now.turn.effects.hidden || (wary && wasHit);
     // A sleeping hero is easier to hit.
     const advantage = worse ? -1 : now.turn.effects.heroAsleep > 0 ? 1 : 0;
-    const attack = enemyAttack(game, now.turn, enemy, advantage, crit, rng);
+    const attack = enemyAttack(game, now.turn, index, enemy, advantage, crit, rng);
     now = attack.hit ? extraDamage(game, attack.turn, enemy, wounded, now.budget, rng, attack.damageType) : { ...now, turn: attack.turn };
     wasHit ||= attack.hit;
   }
@@ -234,7 +237,7 @@ export function enemyTurn(game: GameData, before: Turn, index: number, rng: Rng)
   const turn = regenerate(before, index, enemy);
   if (turn.effects.asleep[index]) return sleepOn(game, turn, index, enemy, rng);
 
-  let now = useMechanics(game, { turn, budget: { actions: 1, bonus: true, extra: true } }, index, rng);
+  let now = useMechanics(game, { turn: enemyStandsUp(turn, index), budget: { actions: 1, bonus: true, extra: true } }, index, rng);
   for (const skill of enemySkills(game, enemy)) {
     const self = now.turn.enemies[index] ?? enemy;
     if (skill.cost !== "passive" && skill.cost !== "reaction" && isReady(game, now.turn, index, self, now.budget, skill)) now = useEnemySkill(game, now.turn, index, now.budget, skill, rng);
@@ -244,7 +247,7 @@ export function enemyTurn(game: GameData, before: Turn, index: number, rng: Rng)
     const self = now.turn.enemies[index] ?? enemy;
     const spell = readySpell(game, now.turn, self);
     const budget = { ...now.budget, actions: now.budget.actions - 1 };
-    now = spell ? { turn: enemySpell(game, now.turn, index, spell, rng), budget } : attackAction(game, now.turn, self, budget, rng);
+    now = spell ? { turn: enemySpell(game, now.turn, index, spell, rng), budget } : attackAction(game, now.turn, index, self, budget, rng);
   }
   return now.turn;
 }

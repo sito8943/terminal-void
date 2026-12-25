@@ -30,7 +30,7 @@ describe("skills on screen", () => {
   it("only the ones that can be used now; passive ones and reactions never", () => {
     expect(labels("rogue", 7)).toEqual(["Hide", "Steady Aim", "Back"]);
     expect(labels("rogue", 7, battle({ budget: { ...FULL_BUDGET, actions: 0 } }))).toEqual(["Hide", "Back"]);
-    expect(labels("warrior", 5)).toEqual(["Second Wind (2 left)", "Action Surge (1 left)", "Back"]);
+    expect(labels("warrior", 5)).toEqual(["Second Wind (2 left)", "Shove", "Action Surge (1 left)", "Back"]);
     const spent = battle({ effects: { ...NO_EFFECTS, used: { action_surge: 1 } }, budget: { ...FULL_BUDGET, bonus: false } });
     expect(battleView(LOCALES.en, { ...createCharacter("Ada", "warrior"), level: 5 }, spent).options.map((o) => o.label)).not.toContain("Skills");
   });

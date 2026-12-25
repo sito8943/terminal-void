@@ -9,7 +9,21 @@ export interface Problem {
 
 /** A text of the game with what each language says there: `null` if nothing yet. */
 /** One more attack an enemy may make instead of its own (a goblin's Shortbow): `name` is a key of `content.attacks`. */
-export interface OtherAttack {
+/** What a hit may leave on the hero: a condition, unless they save against `dc`. */
+export interface OnHitData {
+  condition?: string;
+  /** An id of data/stats.json. */
+  save?: string;
+  dc?: number;
+}
+
+/** From afar (a shortbow: a prone hero is harder to hit), and what its hits may leave. */
+export interface AttackRiders {
+  ranged?: boolean;
+  onHit?: OnHitData;
+}
+
+export interface OtherAttack extends AttackRiders {
   name?: string;
   damage?: string;
   damageType?: string;
@@ -114,7 +128,7 @@ export interface EnemyData extends DefensesData {
   hp?: number;
   ac?: number;
   initiative?: number;
-  attack?: { bonus?: number; damage?: string; count?: number; damageType?: string; name?: string; or?: readonly OtherAttack[] };
+  attack?: AttackRiders & { bonus?: number; damage?: string; count?: number; damageType?: string; name?: string; or?: readonly OtherAttack[] };
   /** Scores by stat id, 1 to 30; 10 when missing. */
   stats?: Readonly<Record<string, number>>;
   /** Its bonus in some checks, by id of data/checks.json (a goblin's sneak: 6). */
@@ -151,6 +165,8 @@ export interface ItemData {
   damage?: string;
   bonus?: number;
   crit?: number;
+  /** From afar (a bow). */
+  ranged?: boolean;
   spellBonus?: number;
   damageType?: string;
 }
@@ -197,7 +213,7 @@ export interface SkillData {
   /** From 0 to 1: only at this share of its HP or less. */
   below?: number;
   /** The blocks: `summon` has `enemies`, `heal` has `dice`… Others are only read. */
-  effects?: readonly { do?: string; enemies?: readonly string[]; dice?: string; perLevel?: number; count?: number; check?: string; roll?: number; when?: string; takes?: number }[];
+  effects?: readonly { do?: string; enemies?: readonly string[]; dice?: string; perLevel?: number; count?: number; check?: string; roll?: number; when?: string; takes?: number; condition?: string; stat?: string; saves?: readonly string[] }[];
 }
 /** "attack", "none", or the id of a save. */
 export type SpellRoll = string;
