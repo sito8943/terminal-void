@@ -3,14 +3,26 @@ import type { Enemy } from "../enemies/types";
 import type { Message } from "../messages/types";
 import type { SaveKey } from "../stats/types";
 
-/** A D&D condition in battle, on the hero or an enemy. `prone`: attacks with disadvantage; melee attacks against it have advantage, ranged ones disadvantage; it stands up at the start of its turn. */
-export type Condition = "prone";
+/**
+ * A D&D condition in battle. `prone`: attacks with disadvantage; melee attacks against it have advantage, ranged ones disadvantage;
+ * it stands up at the start of its turn. `paralyzed` (only on the hero for now): loses its turns and reactions, fails STR and DEX
+ * saves; attacks against it have advantage and melee hits are critical; it saves again at the end of each of its turns.
+ */
+export type Condition = "prone" | "paralyzed";
 
-/** What a hit may leave on its target: the condition, unless it makes the save (`save`, an id of `stats`) against `dc`. */
+/** What a hit may leave on its target: the condition, unless it makes the save (`save`, an id of `stats`) against `dc`. Not on heroes of the races in `spares` (the ghoul's Claws: elves). */
 export interface ConditionHit {
   condition: Condition;
   save: SaveKey;
   dc: number;
+  spares?: readonly string[];
+}
+
+/** The save that ends a condition at the end of each turn, and the turns it has lasted. */
+export interface ConditionSave {
+  save: SaveKey;
+  dc: number;
+  turns: number;
 }
 
 /** What lasts beyond one move in the current battle. */
@@ -40,6 +52,8 @@ export interface BattleEffects {
   round: number;
   /** The hero's conditions. */
   heroConditions: readonly Condition[];
+  /** The saves that end the hero's conditions that last (paralyzed). */
+  heroSaves: Readonly<Partial<Record<Condition, ConditionSave>>>;
   /** The enemies' conditions, by position. */
   conditions: Readonly<Record<number, readonly Condition[]>>;
 }

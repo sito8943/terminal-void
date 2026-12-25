@@ -12,7 +12,10 @@ const END = { type: "endTurn" } as const;
 describe("prone", () => {
   it("advantage and disadvantage cancel; a prone target is easy up close and hard from afar; a prone attacker attacks worse", () => {
     expect([combine(1, -1), combine(1, 0, 1), combine(0, -1), combine()]).toEqual([0, 1, -1, 0]);
-    expect([conditionAdvantage(false, true, false), conditionAdvantage(false, true, true), conditionAdvantage(true, false, false), conditionAdvantage(true, true, false)]).toEqual([1, -1, -1, 0]);
+    const P = ["prone"] as const;
+    expect([conditionAdvantage([], P, false), conditionAdvantage([], P, true), conditionAdvantage(P, [], false), conditionAdvantage(P, P, false)]).toEqual([1, -1, -1, 0]);
+    // Paralyzed: easier to hit, even from afar.
+    expect([conditionAdvantage([], ["paralyzed"], true), conditionAdvantage([], ["paralyzed", "prone"], true)]).toEqual([1, 0]);
   });
 
   it("the warrior's Shove: the enemy saves with its best of STR and DEX against 8 + STR + proficiency, or falls", () => {
@@ -45,5 +48,34 @@ describe("prone", () => {
     expect(battle(r.state).effects.heroConditions).toEqual([]);
     // Saving keeps them on their feet.
     expect(keysOf(step(s0, END, seq(d(15), 0, d(8), d(1), d(1))))[1]).toBe("battle.condition.resist");
+  });
+});
+
+describe("paralyzed", () => {
+  const ghoul = inBattle("ghoul", heroOf("warrior", 1, { hp: 99 }));
+
+  it("the ghoul's Claws: a CON save (DC 10) or paralyzed; then its claws hit with advantage, and every hit is critical", () => {
+    // Claws hit (15); the warrior's CON save +4 (14, proficient): 5 + 4 < 10. The second claw rolls twice (13 and 2) and its hit is critical.
+    const r = step(ghoul, END, seq(d(15), 0, 0, d(5), d(13), d(2), 0, 0));
+    expect(keysOf(r).slice(0, 3)).toEqual(["battle.hit", "battle.condition.gain", "battle.crit"]);
+    expect(r.messages[1]).toMatchObject({ params: { condition: "paralyzed", roll: 5, bonus: 4, dc: 10 } });
+    expect(r.messages[2]).toMatchObject({ params: { roll: 13, other: 2, advantage: 1 } });
+  });
+
+  it("not on elves", () => {
+    const elf = inBattle("ghoul", { ...heroOf("warrior", 1, { hp: 99 }), race: "elf" });
+    expect(keysOf(step(elf, END, seq(d(15), 0, 0, d(1), d(1))))).not.toContain("battle.condition.gain");
+  });
+
+  it("a paralyzed hero loses their turn and saves at its end; a STR or DEX save fails by itself", () => {
+    const held = { ...NO_EFFECTS, heroConditions: ["paralyzed"] as const, heroSaves: { paralyzed: { save: "con", dc: 10, turns: 0 } } };
+    const s0 = inBattle("ghoul", heroOf("warrior", 1, { hp: 99 }), { effects: held });
+    // The ghoul misses twice (1s); the warrior's save: 9 + 4 = 13 frees them.
+    const freed = step(s0, END, seq(d(1), d(1), d(9)));
+    expect(keysOf(freed)).toContain("battle.condition.end");
+    expect(battle(freed.state).effects).toMatchObject({ heroConditions: [], heroSaves: {} });
+    const wolf = inBattle("wolf", heroOf("warrior", 1, { hp: 99 }), { effects: held });
+    // Paralyzed, the wolf's Bite (STR) knocks them down, whatever the roll.
+    expect(keysOf(step(wolf, END, seq(d(15), 0, d(20))))).toContain("battle.condition.gain");
   });
 });

@@ -22,6 +22,9 @@ describe("checkGame", () => {
     expectOne({ "enemies.rat.attack.ranged": "yes" }, "error", "enemies.rat.attack.ranged", "from afar");
     expectOne({ "skills.grit.effects": shove }, "error", "skills.grit.target", "needs an enemy");
     expectOne({ "skills.taunt.effects": [{ ...shove[0], saves: [] }] }, "error", "skills.taunt.effects[0].saves", "best of");
+    expectOne({ "skills.taunt.effects": [{ ...shove[0], condition: "paralyzed" }] }, "error", "skills.taunt.effects[0].condition", "A shove leaves: prone");
+    expect(found({ races: { dwarf: { id: "dwarf" } }, defaultRace: "dwarf", "enemies.rat.attack.onHit": { ...bite, condition: "paralyzed", spares: ["dwarf"] } })).toEqual([]);
+    expectOne({ races: { dwarf: { id: "dwarf" } }, defaultRace: "dwarf", "enemies.rat.attack.onHit": { ...bite, spares: ["gnome"] } }, "error", "enemies.rat.attack.onHit.spares[0]", 'There is no race "gnome"');
   });
 
   it("knows the stat scores of classes and what races add", () => {
