@@ -200,8 +200,10 @@ export interface MessageParams {
   /** A condition stays (it failed its save) or not; `bonus` is its save, `dc` what it had to reach. */
   "battle.condition.gain": { target: Name; condition: Condition; roll: number; bonus: number; dc: number };
   "battle.condition.resist": { target: Name; condition: Condition; roll: number; bonus: number; dc: number };
-  /** It ends: a prone one stands up. */
-  "battle.condition.end": { target: Name; condition: Condition };
+  /** It ends: a prone one stands up; a paralyzed one makes its save (`roll`, `bonus`, `dc`) or it ran out. */
+  "battle.condition.end": { target: Name; condition: Condition; roll?: number; bonus?: number; dc?: number };
+  /** A paralyzed one fails the save at the end of its turn. */
+  "battle.condition.stays": { target: Name; condition: Condition; roll: number; bonus: number; dc: number };
   "battle.regenerates": { enemy: Name; hp: number };
   /** A damage type in its `stoppedBy` kept it from regenerating this turn. */
   "battle.burned": { enemy: Name };

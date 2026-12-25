@@ -5,7 +5,8 @@ import type { Rng } from "../rng";
 import type { EffectOf } from "../skills/types";
 import { enemySave, heroSave, proficiency, statModifier, statScore } from "../stats";
 import type { Condition, ConditionHit } from "../types";
-import type { Advantage, Turn } from "./types";
+import { CONDITION_TURNS, HELD_FAILS } from "./constants";
+import type { Advantage, ConditionSave, Turn } from "./types";
 import { say, withEffects } from "./utils";
 
 /** D&D's base of a DC worked out from a stat: 8 + its modifier + proficiency. */
@@ -23,15 +24,25 @@ export const heroHas = (turn: Turn, condition: Condition): boolean => turn.effec
 
 export const enemyHas = (turn: Turn, index: number, condition: Condition): boolean => (turn.effects.conditions[index] ?? []).includes(condition);
 
-/** What conditions do to one attack: a prone attacker attacks worse; a prone target is easier to hit up close, harder from afar. */
-export const conditionAdvantage = (attackerProne: boolean, targetProne: boolean, ranged: boolean): Advantage => {
-  const target: Advantage = ranged ? -1 : 1;
-  return combine(attackerProne ? -1 : 0, targetProne ? target : 0);
+/**
+ * What conditions do to one attack: a prone attacker attacks worse; a prone target is easier to hit up close, harder from afar;
+ * a paralyzed one is easier to hit.
+ */
+export const conditionAdvantage = (attacker: readonly Condition[], target: readonly Condition[], ranged: boolean): Advantage => {
+  const prone: Advantage = ranged ? -1 : 1;
+  return combine(attacker.includes("prone") ? -1 : 0, target.includes("prone") ? prone : 0, target.includes("paralyzed") ? 1 : 0);
 };
 
-const withHero = (turn: Turn, condition: Condition, on: boolean): Turn => {
+/** Up close, a hit on a paralyzed one is critical. */
+export const isHeldUpClose = (target: readonly Condition[], ranged: boolean): boolean => target.includes("paralyzed") && !ranged;
+
+/** A paralyzed hero takes no reactions. */
+export const canReact = (turn: Turn): boolean => turn.effects.reactions && turn.budget.reaction && !heroHas(turn, "paralyzed");
+
+const withHero = (turn: Turn, condition: Condition, on: boolean, ends?: ConditionSave): Turn => {
   const rest = turn.effects.heroConditions.filter((c) => c !== condition);
-  return withEffects(turn, { heroConditions: on ? [...rest, condition] : rest });
+  const { [condition]: _, ...saves } = turn.effects.heroSaves;
+  return withEffects(turn, { heroConditions: on ? [...rest, condition] : rest, heroSaves: on && ends ? { ...saves, [condition]: ends } : saves });
 };
 
 const withEnemy = (turn: Turn, index: number, condition: Condition, on: boolean): Turn => {
@@ -53,14 +64,29 @@ export function enemyStandsUp(turn: Turn, index: number): Turn {
 }
 
 /** A hit that may leave a condition on the hero (the wolf's Bite): they save against it. */
-export function hitHero(game: GameData, turn: Turn, { condition, save, dc }: ConditionHit, rng: Rng): Turn {
+export function hitHero(game: GameData, turn: Turn, { condition, save, dc, spares = [] }: ConditionHit, rng: Rng): Turn {
   const c = turn.character;
-  if (c.hp <= 0 || heroHas(turn, condition)) return turn;
+  if (c.hp <= 0 || heroHas(turn, condition) || (c.race !== undefined && spares.includes(c.race))) return turn;
   const bonus = heroSave(game, c, save);
   const roll = d20(rng);
   const params = { target: c.name, condition, roll, bonus, dc };
-  if (roll + bonus >= dc) return say(turn, msg("battle.condition.resist", params, "good"));
-  return say(withHero(turn, condition, true), msg("battle.condition.gain", params, "bad"));
+  // A paralyzed hero fails STR and DEX saves.
+  const fails = heroHas(turn, "paralyzed") && HELD_FAILS.includes(save);
+  if (!fails && roll + bonus >= dc) return say(turn, msg("battle.condition.resist", params, "good"));
+  return say(withHero(turn, condition, true, { save, dc, turns: 0 }), msg("battle.condition.gain", params, "bad"));
+}
+
+/** A paralyzed hero's turn: nothing but the save at its end, which frees them; after CONDITION_TURNS it ends anyway. */
+export function heldTurn(game: GameData, turn: Turn, rng: Rng): Turn {
+  const c = turn.character;
+  const ends = turn.effects.heroSaves.paralyzed;
+  if (!ends) return withHero(turn, "paralyzed", false);
+  const bonus = heroSave(game, c, ends.save);
+  const roll = d20(rng);
+  const turns = ends.turns + 1;
+  const params = { target: c.name, condition: "paralyzed" as const, roll, bonus, dc: ends.dc };
+  if (roll + bonus >= ends.dc || turns >= CONDITION_TURNS) return say(withHero(turn, "paralyzed", false), msg("battle.condition.end", params, "good"));
+  return say(withHero(turn, "paralyzed", true, { ...ends, turns }), msg("battle.condition.stays", params, "bad"));
 }
 
 /** The hero shoves the enemy at `index` (D&D 2024): it saves with its best of `saves` against 8 + the stat's modifier + proficiency. */

@@ -16,13 +16,13 @@ import { healEnemy, hurtHero } from "./damage";
 import { summon } from "./summon";
 import type { Advantage, Turn } from "./types";
 import { enemySpell, readySpell } from "./enemySpells";
-import { combine, conditionAdvantage, enemyHas, enemyStandsUp, heroHas, hitHero } from "./conditions";
+import { canReact, combine, conditionAdvantage, enemyStandsUp, hitHero, isHeldUpClose } from "./conditions";
 import { rollAttack, say, spend, withEffects } from "./utils";
 
 /** The first shield spell the hero can raise that turns this hit into a miss, or null. */
 function shieldFor(game: GameData, turn: Turn, total: number, ac: number): { key: string; ac: number; cost: number } | null {
-  const { character: c, budget, effects } = turn;
-  if (!effects.reactions || !budget.reaction) return null;
+  const c = turn.character;
+  if (!canReact(turn)) return null;
   const shields = spellsOf(game, c).flatMap((key) => {
     const { shield, cost } = lookup(game, "spells", key);
     return shield ? [{ key, ac: shield.ac, cost }] : [];
@@ -42,10 +42,14 @@ function enemyAttack(game: GameData, before: Turn, index: number, enemy: Enemy, 
   let turn = before;
   const c = turn.character;
   const { bonus, damage: power, damageType, name, ranged, onHit } = chooseAttack(enemy, rng);
-  const advantage = combine(base, conditionAdvantage(enemyHas(turn, index, "prone"), heroHas(turn, "prone"), ranged === true));
+  const { heroConditions, conditions } = turn.effects;
+  const advantage = combine(base, conditionAdvantage(conditions[index] ?? [], heroConditions, ranged === true));
   const names = { attacker: nameOf(enemy), target: c.name, ...(name !== undefined && { weapon: ref("attack", name) }) };
   const ac = armorClass(game, c) + turn.effects.shield;
-  const { check, result } = rollAttack(game, rng, bonus, ac, crit, advantage);
+  const rolled = rollAttack(game, rng, bonus, ac, crit, advantage);
+  const { check } = rolled;
+  // Up close, any hit on a paralyzed hero is critical.
+  const result = rolled.result === "hit" && isHeldUpClose(heroConditions, ranged === true) ? "crit" : rolled.result;
   const shield = result === "hit" ? shieldFor(game, turn, check.roll + bonus, ac) : null;
 
   if (shield) {
@@ -58,7 +62,7 @@ function enemyAttack(game: GameData, before: Turn, index: number, enemy: Enemy, 
 
   const dice = result === "crit" ? critDice(power) : power;
   const total = rollDice(rng, dice);
-  const soften = turn.effects.reactions && turn.budget.reaction ? knownEffects(game, c, "softenHit")[0]?.effect : undefined;
+  const soften = canReact(turn) ? knownEffects(game, c, "softenHit")[0]?.effect : undefined;
   if (soften) {
     const params = { hero: c.name, attacker: nameOf(enemy), share: soften.takes };
     turn = say(spend(turn, { reaction: false }), msg("battle.skill.dodge", params, "good"));

@@ -51,6 +51,7 @@ export function EnemyAttacks(props: FormProps) {
   return (
     <FieldGroup label={words.attackList}>
       <p className="hint">{words.attackListHint}</p>
+      <p className="hint">{words.conditionsHint}</p>
       <div className="numbers">
         <NumberIn {...props} path={["attack", "count"]} label={words.attacks} min={1} max={10} />
         <NumberIn {...props} path={["regenerates"]} label={words.regenerates} hint={words.regeneratesHint} min={0} isOptional />
@@ -72,14 +73,14 @@ export function EnemyAttacks(props: FormProps) {
             {(types.length > 0 || attack.damageType !== undefined) && (
               <SelectField label={words.attackType} data-key="attack.damageType" value={attack.damageType ?? ""} options={typeOptions(attack.damageType)} onChange={(next) => void actions.set(id, ["attack", "damageType"], next || null, words.attackType)} />
             )}
-            <AttackRiders
-              data={data}
-              nameOf={actions.nameOf}
-              attack={attack}
-              dataKey="attack"
-              onChange={(change) => actions.run(id, Object.entries(change).map(([key, value]) => dataEdit(data, "enemies", [id, "attack", key], value ?? null)), words.attack)}
-            />
           </div>
+          <AttackRiders
+            data={data}
+            nameOf={actions.nameOf}
+            attack={attack}
+            dataKey="attack"
+            onChange={(change) => actions.run(id, Object.entries(change).map(([key, value]) => dataEdit(data, "enemies", [id, "attack", key], value ?? null)), words.attack)}
+          />
         </li>
         {others.map((one, index) => {
           const name = shown(one.name) || words.unnamed;
@@ -117,14 +118,14 @@ export function EnemyAttacks(props: FormProps) {
                     onChange={(next) => void setOthers(others.map((other, i) => (i === index ? withoutUndefined({ ...other, damageType: next || undefined }) : other)), words.attackType)}
                   />
                 )}
-                <AttackRiders
-                  data={data}
-                  nameOf={actions.nameOf}
-                  attack={one}
-                  dataKey={`attack.or.${index}`}
-                  onChange={(change) => setOthers(others.map((other, i) => (i === index ? withoutUndefined({ ...other, ...change }) : other)), words.attack)}
-                />
               </div>
+              <AttackRiders
+                data={data}
+                nameOf={actions.nameOf}
+                attack={one}
+                dataKey={`attack.or.${index}`}
+                onChange={(change) => setOthers(others.map((other, i) => (i === index ? withoutUndefined({ ...other, ...change }) : other)), words.attack)}
+              />
             </li>
           );
         })}

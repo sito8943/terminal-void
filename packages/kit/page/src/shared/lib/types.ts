@@ -15,6 +15,8 @@ export interface OnHitData {
   /** An id of data/stats.json. */
   save?: string;
   dc?: number;
+  /** Ids of data/races.json it doesn't work on (the ghoul's Claws: elves). */
+  spares?: readonly string[];
 }
 
 /** From afar (a shortbow: a prone hero is harder to hit), and what its hits may leave. */
