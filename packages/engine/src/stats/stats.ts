@@ -1,8 +1,8 @@
 // Numbers that depend on class, level and weapon. Formulas from the D&D SRD 5.2.1.
 
-import { casterLevel } from "./challenge";
-import type { GameData, StatRole } from "./game-data";
-import type { Character, ClassStats, Enemy, SaveKey } from "./types";
+import { casterLevel } from "../challenge";
+import type { GameData, StatRole } from "../game-data";
+import type { Character, ClassStats, Enemy, SaveKey } from "../types";
 
 /** Value of the last [from this level, value] the level reaches. */
 const atLevel = (table: readonly (readonly [number, number])[], level: number): number =>

@@ -1,5 +1,5 @@
 import type { CheckRoll } from "../checks/types";
-import type { Condition, Tone } from "../types";
+import type { Condition } from "../battle/types";
 
 /** Content that the UI translates by id. */
 export type RefKind = "enemy" | "spell" | "skill" | "item" | "class" | "race" | "gender" | "area" | "scenario" | "room" | "feature" | "damageType" | "enemyType" | "attack";
@@ -277,6 +277,8 @@ export interface MessageParams {
   "shop.bought": { item: Name; price: number };
   "shop.sold": { item: Name; price: number };
 }
+
+export type Tone = "info" | "story" | "good" | "bad" | "warn" | "error";
 
 export type MessageKey = keyof MessageParams;
 
