@@ -266,7 +266,6 @@ export const WORDS = {
       ranged: "From afar",
       onHit: "Its hits leave",
       onHitHint: "Unless the hero makes the save.",
-      spares: "Not on heroes of these races:",
       conditionsHint: "What hits may leave. Prone: attacks against them have advantage up close and disadvantage from afar, theirs have disadvantage, until their turn. Paralyzed: they lose their turns until they make the save at the end of one; attacks against them have advantage, and hits up close are critical.",
       noCondition: "Nothing",
       conditions: { prone: "Prone", paralyzed: "Paralyzed" } as Record<string, string>,
@@ -503,6 +502,7 @@ export const WORDS = {
       carry: "Give them this one instead",
     },
     race: {
+      immuneTo: "Never gets",
       hpPerLevel: "Extra HP per level",
       mpPerLevel: "Extra MP per level",
       mpPerLevelHint: "Only for classes with spells.",

@@ -1,3 +1,4 @@
+import type { Condition } from "../battle/types";
 import type { Defenses } from "../damage/types";
 import type { BagItem, Weapon } from "../inventory/types";
 import type { Scores } from "../stats/types";
@@ -45,6 +46,8 @@ export interface RaceStats extends Defenses {
   attackBonus?: number;
   /** How much of any healing the hero gets, above 0: 0.5 is half (1 if missing). */
   healing?: number;
+  /** Conditions its heroes never get (elves: paralyzed, as against a ghoul's Claws in the SRD). */
+  conditionImmunities?: readonly Condition[];
 }
 
 export interface Character {

@@ -8,4 +8,5 @@ const DEFENSES = ["weak", "resists", "immune", "absorbs"] as const;
 export const raceDefenses = (t: Locale, race: RaceStats): string[] => [
   ...DEFENSES.flatMap((key) => (race[key]?.length ? [t.ui.sheet.raceDefense[key](race[key].map((id) => damageTypeName(t, id) ?? id).join(", "))] : [])),
   ...(race.healing !== undefined && race.healing !== 1 ? [t.ui.sheet.raceHealing(Math.round(race.healing * 100))] : []),
+  ...(race.conditionImmunities?.length ? [t.ui.sheet.raceNever(race.conditionImmunities.map((condition) => t.ui.sheet.conditions[condition]).join(", "))] : []),
 ];

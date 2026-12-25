@@ -22,6 +22,6 @@ D&D gives the monsters we have.
    and es, the checker, the data (wolf's Bite; bows, slings, shortbows, javelins ranged). Studio: ranged and on-hit fields.
 2. **Paralyzed.** Done. On the hero only (no hero power paralyzes yet): lost turns, a save at the end of each (10 at most),
    no reactions, STR and DEX saves fail; attacks against them have advantage and melee hits are critical. The ghoul's Claws
-   (DC 10 CON), with `spares: ["elf"]` as in the SRD. The studio: on-hit races. `asleep` stays apart for now.
+   (DC 10 CON); elves never get paralyzed (the race's `conditionImmunities`, moved there from the attack at the maker's word). The studio: on-hit races. `asleep` stays apart for now.
 3. **The rest.** Done: the battle's hero and foe lines say "prone" or "paralyzed" (es: "derribado", "paralizado"); Drowned
    Bell's kelp strangler pulls the hero down (prone, DC 11 STR); README ("Conditions") and GUIDE.

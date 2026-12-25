@@ -10,12 +10,11 @@ import type { SaveKey } from "../stats/types";
  */
 export type Condition = "prone" | "paralyzed";
 
-/** What a hit may leave on its target: the condition, unless it makes the save (`save`, an id of `stats`) against `dc`. Not on heroes of the races in `spares` (the ghoul's Claws: elves). */
+/** What a hit may leave on its target: the condition, unless it makes the save (`save`, an id of `stats`) against `dc`. */
 export interface ConditionHit {
   condition: Condition;
   save: SaveKey;
   dc: number;
-  spares?: readonly string[];
 }
 
 /** The save that ends a condition at the end of each turn, and the turns it has lasted. */

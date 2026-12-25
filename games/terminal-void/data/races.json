@@ -1,6 +1,6 @@
 {
   "human": {},
   "dwarf": { "stats": { "con": 2 }, "hpPerLevel": 1, "resists": ["poison"] },
-  "elf": { "stats": { "dex": 2 } },
+  "elf": { "stats": { "dex": 2 }, "conditionImmunities": ["paralyzed"] },
   "orc": { "stats": { "str": 2 } }
 }

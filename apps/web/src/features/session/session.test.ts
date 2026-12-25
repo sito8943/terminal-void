@@ -36,7 +36,7 @@ describe("session", () => {
     expect(sessionView(ctx, race).options.map((o) => [o.label, o.detail])).toEqual([
       ["Human", "No bonus"],
       ["Dwarf", "+2 CON, +1 HP per level, resists poison"],
-      ["Elf", "+2 DEX"],
+      ["Elf", "+2 DEX, never paralyzed"],
       ["Orc", "+2 STR"],
       ["Back", undefined],
     ]);

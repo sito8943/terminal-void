@@ -1,3 +1,4 @@
+import { raceOf } from "../character";
 import { d20 } from "../dice";
 import type { GameData } from "../game-data";
 import { msg, nameOf } from "../messages";
@@ -64,9 +65,10 @@ export function enemyStandsUp(turn: Turn, index: number): Turn {
 }
 
 /** A hit that may leave a condition on the hero (the wolf's Bite): they save against it. */
-export function hitHero(game: GameData, turn: Turn, { condition, save, dc, spares = [] }: ConditionHit, rng: Rng): Turn {
+export function hitHero(game: GameData, turn: Turn, { condition, save, dc }: ConditionHit, rng: Rng): Turn {
   const c = turn.character;
-  if (c.hp <= 0 || heroHas(turn, condition) || (c.race !== undefined && spares.includes(c.race))) return turn;
+  const immune = raceOf(game, c.race)?.conditionImmunities ?? [];
+  if (c.hp <= 0 || heroHas(turn, condition) || immune.includes(condition)) return turn;
   const bonus = heroSave(game, c, save);
   const roll = d20(rng);
   const params = { target: c.name, condition, roll, bonus, dc };

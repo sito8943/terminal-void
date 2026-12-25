@@ -1,9 +1,9 @@
 // Dice and shares that make sense.
 
-import { isObj, num, obj, rowsOf, type Obj } from "../data";
+import { isObj, num, obj, rowsOf, str, type Obj } from "../data";
 import { error, suggestion, warning } from "../report";
 import type { Problem } from "../types";
-import { DEFENSES, RACE_BONUSES } from "./constants";
+import { CONDITIONS, DEFENSES, RACE_BONUSES } from "./constants";
 import { attacksOf } from "./attacks";
 import { blocksOf, dropsOf, mechanicsOf, rewardsOf } from "./utils";
 import type { Reference } from "./types";
@@ -66,7 +66,11 @@ export function numbers(game: Obj): Problem[] {
       const where = `races.${k}.${name}`;
       // Nothing else heals a hero, so a race that healing never helps couldn't be played.
       if (name === "healing") return (num(value) ?? 0) > 0 ? [] : [error(where, `This has to be a number above 0: 0.5 is half the healing. It is ${String(value)}.`)];
-      if (!RACE_BONUSES.includes(name)) return [error(where, `A race can't change "${name}". ${suggestion(name, [...RACE_BONUSES, ...DEFENSES, "healing"])}`)];
+      if (name === "conditionImmunities") {
+        const known = Array.isArray(value) && value.every((one) => CONDITIONS.includes(str(one) ?? ""));
+        return known ? [] : [error(where, `The conditions its heroes never get: a list of ${CONDITIONS.join(", ")}.`)];
+      }
+      if (!RACE_BONUSES.includes(name)) return [error(where, `A race can't change "${name}". ${suggestion(name, [...RACE_BONUSES, ...DEFENSES, "healing", "conditionImmunities"])}`)];
       return Number.isInteger(value) ? [] : [error(where, "This bonus must be a whole number.")];
     }),
   );

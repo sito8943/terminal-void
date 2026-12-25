@@ -205,6 +205,8 @@ export interface UiTexts {
     raceDefense: Record<"weak" | "resists" | "immune" | "absorbs", (types: string) => string>;
     /** How much of any healing a race gets, as a percentage. */
     raceHealing: (percent: number) => string;
+    /** "never paralyzed": the conditions a race never gets. */
+    raceNever: (conditions: string) => string;
     defenses: (list: string) => string;
     titles: (list: string) => string;
     hp: (hp: number, max: number) => string;
