@@ -952,3 +952,18 @@
   max-width: none;
   text-align: center;
 }
+
+/* A card that can be taken out: the ✕ sits at its right. */
+.user-removable {
+  position: relative;
+  display: grid;
+}
+.user-removable .user {
+  padding-right: 2.5rem;
+}
+.user-removable__remove {
+  position: absolute;
+  top: 50%;
+  right: var(--sito-ui-space-1);
+  transform: translateY(-50%);
+}

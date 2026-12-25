@@ -1,10 +1,11 @@
-import { FieldGroup, Link, RemovableList, SelectField } from "@/shared/components";
+import { FieldGroup, SelectField } from "@/shared/components";
 import { WORDS } from "@/lang";
-import { addressOf, idsOf, setSpells, spellsOf } from "@/shared/lib";
+import { idsOf, setSpells, spellsOf, thingAt } from "@/shared/lib";
 import { NumberIn } from "@/features/things/ThingsView/fields";
 import type { FormProps } from "@/features/things/ThingsView/types";
+import { ThingLinks } from "./UsedBy";
 
-/** The spells an enemy casts, and what it pays them with. */
+/** The spells an enemy casts, as cards in its order, and what it pays them with. */
 export function EnemySpells(props: FormProps) {
   const { id, project, actions } = props;
   const { data } = project.editing;
@@ -12,24 +13,18 @@ export function EnemySpells(props: FormProps) {
   const spells = spellsOf(data, id);
   const nameOf = (spell: string) => actions.nameOf(spell, "spells");
   const change = (next: readonly string[]) => void actions.run(id, setSpells(data, id, next), words.spells);
-  const items = spells.map((spell) => ({
-    id: spell,
-    name: nameOf(spell),
-    field: (
-      <Link className="link" href={addressOf("spells", spell)} aria-label={words.changeWhat(nameOf(spell))}>
-        {words.change}
-      </Link>
-    ),
-  }));
   const others = idsOf(data.spells).filter((spell) => !spells.includes(spell));
+  const costOf = (spell: string) => {
+    const { cost } = thingAt(data, "spells", spell);
+    return typeof cost === "number" ? WORDS.things.facts.mp(cost) : undefined;
+  };
   return (
-    <FieldGroup label={words.spells}>
-      <p className="hint">{words.spellsHint}</p>
+    <FieldGroup label={words.spells} info={words.spellsHint}>
       <div className="numbers">
         <NumberIn {...props} path={["mp"]} label={words.mp} min={0} isOptional />
         <NumberIn {...props} path={["spellDc"]} label={words.spellDc} hint={words.spellDcHint} min={0} isOptional />
       </div>
-      <RemovableList items={items} removeLabel={words.uncast} onRemove={(spell) => change(spells.filter((one) => one !== spell))} />
+      <ThingLinks groups={[{ label: "", table: "spells", ids: spells, detailOf: costOf }]} project={project} actions={actions} removeLabel={words.uncast} onRemove={(spell) => change(spells.filter((one) => one !== spell))} />
       {others.length > 0 && (
         <SelectField
           label={words.cast}

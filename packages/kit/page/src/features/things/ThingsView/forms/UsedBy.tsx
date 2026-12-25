@@ -1,3 +1,6 @@
+import { faXmark } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { IconButton } from "@sito/ui";
 import { FieldGroup, Link } from "@/shared/components";
 import { WORDS } from "@/lang";
 import { addressOf, type ThingTable } from "@/shared/lib";
@@ -12,7 +15,12 @@ export interface UsersGroup {
   detailOf?: (id: string) => string | undefined;
 }
 
-type CardsProps = Pick<FormProps, "project" | "actions"> & { groups: readonly UsersGroup[] };
+type CardsProps = Pick<FormProps, "project" | "actions"> & {
+  groups: readonly UsersGroup[];
+  /** With it, each card has a ✕ that takes it out. */
+  onRemove?: (id: string) => void;
+  removeLabel?: (name: string) => string;
+};
 
 /** What uses a thing, as small cards with the picture of each (its first letter until there is one), by table. */
 export function UsedBy(props: CardsProps) {
@@ -26,7 +34,7 @@ export function UsedBy(props: CardsProps) {
 }
 
 /** The groups that have something, each with its label and its cards. */
-export function ThingLinks({ groups, project, actions }: CardsProps) {
+export function ThingLinks({ groups, project, actions, onRemove, removeLabel }: CardsProps) {
   return (
     <>
       {groups.filter(({ ids }) => ids.length > 0).map(({ label, table, ids, detailOf }) => (
@@ -36,7 +44,7 @@ export function ThingLinks({ groups, project, actions }: CardsProps) {
             {ids.map((one) => {
               const name = actions.nameOf(one, table);
               const picture = portraitsOf(project, table, one, actions.nameOf).find((portrait) => portrait.picture)?.picture;
-              return (
+              const card = (
                 <Link key={one} className="user" href={addressOf(table, one)}>
                   <span className="user__picture" aria-hidden="true">
                     {picture ? <img src={picture} alt="" loading="lazy" /> : name.charAt(0).toUpperCase()}
@@ -46,6 +54,16 @@ export function ThingLinks({ groups, project, actions }: CardsProps) {
                     {detailOf?.(one) && <span className="user__detail">{detailOf(one)}</span>}
                   </span>
                 </Link>
+              );
+              if (!onRemove) return card;
+              const removeText = removeLabel?.(name) ?? name;
+              return (
+                <div key={one} className="user-removable">
+                  {card}
+                  <span className="user-removable__remove">
+                    <IconButton size="sm" aria-label={removeText} title={removeText} icon={<FontAwesomeIcon icon={faXmark} />} onClick={() => onRemove(one)} />
+                  </span>
+                </div>
               );
             })}
           </div>
