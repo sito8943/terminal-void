@@ -138,11 +138,23 @@
       "core_dump": { "name": "Core Dump", "description": "Everything that ever crashed was thrown here. The pile is still warm." },
       "panic_throne": { "name": "Panic Throne", "description": "An empty throne, and one line carved above it: not syncing." },
       "paged_gate": { "name": "Paged Gate", "description": "Whatever the memory had no room for was carried through here. Nobody wrote down the way back" },
-      "barrow_field": { "name": "Barrow Field", "description": "Frost covers row after of mounds. Each one holds a page nobody asked for again." },
+      "barrow_field": { "name": "Barrow Field", "description": "Frost covers row after row of mounds. Each one holds a page nobody asked for again." },
       "toll_bridge": { "name": "Toll Bridge", "description": "Every crossing has a price, carved in the stone. The last traveler paid with an arm." },
       "bone_kitchen": { "name": "Bone Kitchen", "description": "A pot as big as a sever boils over a slow fire. The recipe only says: whoever crosses." },
       "sealed_door": { "name": "Sealed Door", "description": "A round stone door, grooved like an old disk. Something turns behind it. A weak hero should leave it closed." },
-      "swap_throne": { "name": "Swap Throne", "description": "A throne of stacked drives, worn down by a huge weight. Here the king keeps all that was forgotten." }
+      "swap_throne": { "name": "Swap Throne", "description": "A throne of stacked drives, worn down by a huge weight. Here the king keeps all that was forgotten." },
+      "splash_screen": { "name": "Splash Screen", "description": "A faded logo flickers on a wall-sized screen. Something moves behind the pixels." },
+      "free_list": { "name": "Free List", "description": "Empty cells stand in a long line, waiting for someone to claim them. Some are already taken." },
+      "dangling_pointer": { "name": "Dangling Pointer", "description": "A path ends in thin air, still pointing at a place that was deleted long ago." },
+      "void_choir": { "name": "Void Choir", "description": "Rows of empty pews face an altar of static. Now and then, a hymn of white noise rises." },
+      "privilege_vault": { "name": "Privilege Vault", "description": "Locked doors marked ROOT line the walls. Whatever guards them never sleeps." },
+      "stack_trace": { "name": "Stack Trace", "description": "The last words of a thousand crashes are scratched into the floor, one under another." },
+      "page_fault": { "name": "Page Fault", "description": "The ground gives way to a pit of missing pages. Cold hands reach up from below." },
+      "dirty_pages": { "name": "Dirty Pages", "description": "Torn pages rot in heaps, never written back. The smell of old graves hangs in the air." },
+      "rope_bridge": { "name": "Rope Bridge", "description": "Frayed ropes sway over a black chasm. Bones hang from the railings like warnings." },
+      "under_bridge": { "name": "Under the Bridge", "description": "Water drips in the dark beneath the stones. Something gnawed every bone down here clean." },
+      "grave_goods": { "name": "Grave Goods", "description": "Tarnished treasures lie around an empty coffin. Its owner did not stay in it." },
+      "crown_crypt": { "name": "Crown Crypt", "description": "Small crowns rest on rows of skulls, the old court of a king who never left." }
     }
   },
   "story": {
