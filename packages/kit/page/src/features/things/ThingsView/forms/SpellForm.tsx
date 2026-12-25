@@ -30,9 +30,9 @@ export function SpellForm({ part, ...props }: PartProps) {
             <NumberIn {...props} path={["cost"]} label={words.cost} hint={words.costHint} min={0} max={99} />
             <NumberIn {...props} path={["hp"]} label={words.hp} hint={words.hpHint} min={1} max={999} isOptional />
           </div>
-          <LearnedBy {...props} table="spells" />
         </>
       )}
+      {shows("classes") && <LearnedBy {...props} table="spells" />}
       {shows("effect") && (
         <>
           <div className="numbers">
