@@ -10,13 +10,13 @@ const metIn = (room: RoomKey, to: RoomKey, level: number, pick: number) => {
   return state.phase.kind === "encounter" ? state.phase.enemies.map((e) => e.id) : [];
 };
 
-const walked = (over: Partial<Character> = {}) => step(withHero(over), WALK, seq(d(5), 0)).state;
+const walked = (over: Partial<Character> = {}) => step(withHero(over), WALK, seq(d(5), 0.7)).state;
 
 const at = (room: RoomKey): GameState => ({ ...withHero(), room });
 
 const keys = (r: { messages: { key: string }[] }) => r.messages.map((m) => m.key);
 
-const SLIME = { ref: "enemy", id: "slime" };
+const KOBOLD = { ref: "enemy", id: "kobold" };
 /** Walks and fights whoever is there, with the same rng. */
 const walkAndFight = (s: GameState, rng: Rng, walk: Action = WALK) => {
   const met = step(s, walk, rng);
@@ -40,23 +40,23 @@ describe("explore", () => {
   });
 
   it("battle: spawns a group and everyone rolls initiative; enemies that hadn't seen the hero are surprised", () => {
-    const { state, messages } = walkAndFight(withHero(), seq(d(5), 0, d(15), d(9), d(18)));
-    expect(state.phase).toMatchObject({ kind: "battle", enemies: [{ id: "slime" }], order: ["hero", 0] });
+    const { state, messages } = walkAndFight(withHero(), seq(d(5), 0.7, d(15), d(9), d(18)));
+    expect(state.phase).toMatchObject({ kind: "battle", enemies: [{ id: "kobold" }], order: ["hero", 0] });
     expect(messages[0]).toEqual({ key: "move.room", params: { room: { ref: "room", id: "prompt_plaza" } }, tone: "story" });
     expect(messages[1]).toEqual({ key: "explore.roll", params: { roll: 5, surpriseMax: 1, battleMax: 13, nothingMax: 18 }, tone: "info" });
     expect(messages.slice(-4)).toEqual([
       { key: "battle.initiative", params: { name: "Sito", bonus: 3, roll: 15, other: 0, advantage: 0 }, tone: "info" },
-      { key: "battle.initiative", params: { name: SLIME, bonus: -2, roll: 9, other: 18, advantage: -1 }, tone: "info" },
-      { key: "battle.order", params: { names: ["Sito", SLIME] }, tone: "info" },
+      { key: "battle.initiative", params: { name: KOBOLD, bonus: 2, roll: 9, other: 18, advantage: -1 }, tone: "info" },
+      { key: "battle.order", params: { names: ["Sito", KOBOLD] }, tone: "info" },
       { key: "battle.turn", params: { hero: "Sito" }, tone: "info" },
     ]);
   });
 
   it("whoever rolls more than the hero acts before the menu opens; ties go to the hero", () => {
-    const fast = walkAndFight(withHero(), seq(d(5), 0, d(3), d(12), d(12), d(2)));
+    const fast = walkAndFight(withHero(), seq(d(5), 0.7, d(3), d(12), d(12), d(2)));
     expect(fast.state.phase).toMatchObject({ order: [0, "hero"] });
     expect(fast.messages.slice(-2).map((m) => m.key)).toEqual(["battle.miss", "battle.turn"]);
-    const tie = walkAndFight(withHero(), seq(d(5), 0, d(7), d(12), d(12))).state;
+    const tie = walkAndFight(withHero(), seq(d(5), 0.7, d(7), d(12), d(8))).state;
     expect(tie.phase).toMatchObject({ order: ["hero", 0] });
   });
 
@@ -95,11 +95,12 @@ describe("explore", () => {
   });
 
   it("enemies come from the area the hero walks into, by level", () => {
-    expect(metIn("edge_of_void", "prompt_plaza", 1, 0.99)).toEqual(["goblin"]);
-    expect(metIn("edge_of_void", "prompt_plaza", 3, 0.99)).toEqual(["goblin", "goblin", "goblin"]);
+    expect(metIn("edge_of_void", "prompt_plaza", 1, 0.99)).toEqual(["kobold"]);
+    expect(metIn("edge_of_void", "prompt_plaza", 1, 0)).toEqual(["goblin"]);
+    expect(metIn("edge_of_void", "prompt_plaza", 3, 0.99)).toEqual(["worg", "goblin"]);
     expect(metIn("cache_shrine", "broken_bridge", 3, 0)).toEqual(["wolf"]);
     expect(metIn("cache_shrine", "broken_bridge", 6, 0)).toEqual(["wolf", "wolf"]);
-    expect(metIn("root_altar", "syscall_gate", 7, 0.99)).toEqual(["troll"]);
+    expect(metIn("root_altar", "syscall_gate", 8, 0.7)).toEqual(["troll"]);
   });
 
   it("needs a character", () => {
@@ -112,7 +113,7 @@ describe("encounter", () => {
 
   it("enemies that haven't seen the hero wait for a decision", () => {
     const s0 = walked();
-    expect(s0.phase).toMatchObject({ kind: "encounter", enemies: [{ id: "slime" }] });
+    expect(s0.phase).toMatchObject({ kind: "encounter", enemies: [{ id: "kobold" }] });
     for (const action of [WALK, { type: "attack" }, { type: "makeCamp" }] as const) {
       const r = step(s0, action, never);
       expect(r.state).toBe(s0);
@@ -146,7 +147,7 @@ describe("encounter", () => {
   });
 
   it("spotting an ambush avoids the surprise", () => {
-    const r = step(withHero(), WALK, seq(d(1), 0, d(7), d(12), d(4)));
+    const r = step(withHero(), WALK, seq(d(1), 0.7, d(7), d(12), d(4)));
     expect(r.messages[4]?.key).toBe("check.spot.success");
     expect(r.messages[5]?.params).toMatchObject({ roll: 12, advantage: 0 });
   });

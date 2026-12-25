@@ -1,6 +1,6 @@
 # Area themes
 
-Status: step 1 done; next: step 2.
+Status: steps 1-2 done; next: step 3.
 
 Each area gets one kind of enemy, and the Wight guards the way to the undead, whose last boss is the Wraith.
 
@@ -21,6 +21,6 @@ Decisions (2026-12-25):
 
 1. Done: Wight renamed, `wight_2` removed, Wraith (last boss, `swap_throne`) and Specter (Create Specter at half HP); engine
    `final` and enemy `conditionImmunities`. Pictures of the Wraith and the Specter are missing (the user's).
-2. Worg; the groups of each area by the table above.
+2. Done: Worg (Huargo, a monstrosity); the groups of each area by the table above, groups of up to 5 undead. Not done: an escort for the Wraith (a boss room brings only its boss).
 3. More rooms: about 4 per scenario, with names and descriptions in en and es.
 4. The gate: Swap Barrows opens from the Wight's room, not from `scheduler_wheel`; a generic wight that comes alone.

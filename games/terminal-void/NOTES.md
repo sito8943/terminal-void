@@ -34,6 +34,8 @@ HP, AC, attack bonuses, damage dice and XP. What the SRD doesn't have, or we cha
   Search but without spending their action. With no cover in battles, Hide had no risk and was better than Steady Aim every time.
 - One goblin, the SRD's Goblin Minion (7 HP, AC 12), called Goblin; the SRD's Goblin (10 HP, AC 15) is gone. It keeps its Nimble
   Escape, against 15 like the hero's Hide, and the hero looks for it before attacking it.
+- One theme per area (plans/area-themes.md): goblins, kobolds and worgs; orcs and wolves; ogres and trolls; then the undead and
+  slimes, after the Wight. Monsters keep their SRD numbers, so the late undead come 3 to 5 at a time.
 - Good saves (`saves`) are the SRD's saving throw proficiencies of each class, among the three saves the game has: the Fighter's
   Constitution, the Ranger's and the Rogue's Dexterity, the Wizard's Wisdom.
 - Enemies use the same skills and spells as heroes. Raise the Dead is a spell with no class (`raise_the_dead`, `summon`), and only the

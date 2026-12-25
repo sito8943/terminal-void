@@ -3,5 +3,6 @@
   "beast": {},
   "ooze": { "weak": ["fire"], "resists": ["slashing", "piercing"], "immune": ["poison"] },
   "undead": { "weak": ["holy"], "resists": ["dark"], "immune": ["poison"], "sleepless": true },
-  "giant": {}
+  "giant": {},
+  "monstrosity": {}
 }

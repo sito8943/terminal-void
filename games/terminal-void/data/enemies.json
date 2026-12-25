@@ -44,6 +44,16 @@
     "xpReward": 50,
     "goldReward": 4
   },
+  "worg": {
+    "type": "monstrosity",
+    "hp": 26,
+    "ac": 13,
+    "initiative": 1,
+    "attack": { "bonus": 5, "damage": "2d6+3", "count": 1, "damageType": "piercing", "name": "bite", "onHit": { "condition": "prone", "save": "str", "dc": 13 } },
+    "stats": { "str": 16, "dex": 13, "con": 13, "int": 7, "wis": 11, "cha": 8 }, "checks": { "spot": 4 },
+    "xpReward": 100,
+    "goldReward": 5
+  },
   "skeleton": {
     "type": "undead",
     "weak": ["bludgeoning"],
