@@ -17,7 +17,7 @@ interface GameTextFieldProps {
 export function GameTextField({ row, label: what, lang, mainLang, problems }: GameTextFieldProps) {
   const { text, isList, conflict, write, store, saveMine, keepFile } = useTextField(row, lang);
   const { id, label } = placeOf(row.path);
-  const wrong = problemsOfText(problems, lang, row, WORDS.texts.missing);
+  const wrong = problemsOfText(problems, lang, row, WORDS.texts.missing, text);
   const said = (level: Problem["level"]) => wrong.filter((problem) => problem.level === level).map(({ message }) => message);
   // What players read in the main language, to translate it.
   const original = mainLang === lang ? "" : toField(row.values[mainLang ?? ""]);
