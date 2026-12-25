@@ -12,19 +12,19 @@ import { Link } from "@/shared/components/Link";
 const ICONS: Record<ViewId, IconDefinition> = { map: faMap, areas: faMountainSun, scenarios: faLandmark, enemies: faGhost, skills: faBurst, spells: faWandMagicSparkles, items: faKhanda, classes: faHatWizard, races: faPerson, damageTypes: faFire, enemyTypes: faSkull, texts: faFont, menus: faBars, data: faTable, checker: faCircleCheck, settings: faGear };
 /** The views by what they are about; the studio's own settings sit apart, at the bottom. */
 const GROUPS: readonly { id: keyof typeof WORDS.groups; views: readonly ViewId[] }[] = [
-  { id: "world", views: ["map", "areas", "scenarios", "enemies", "enemyTypes", "damageTypes"] },
+  { id: "world", views: ["map", "areas", "enemies", "enemyTypes", "damageTypes"] },
   { id: "player", views: ["races", "classes", "items"] },
   { id: "abilities", views: ["skills", "spells"] },
   { id: "game", views: ["texts", "menus", "data", "checker"] },
 ];
-/** Views shown inside another one in the sidebar: scenarios belong to areas. */
-const PARENTS: Partial<Record<ViewId, ViewId>> = { scenarios: "areas" };
+/** Views without a link of their own: their pages are reached from another one's (a scenario from its area). */
+const UNDER: Partial<Record<ViewId, ViewId>> = { scenarios: "areas" };
 
 export function Sidebar() {
   const { project, leave } = useStudio();
   const { view } = usePlace();
   const linkTo = (id: ViewId) => (
-    <Link key={id} className={PARENTS[id] ? "sidebar__link sidebar__link--child" : "sidebar__link"} href={addressOf(id)} aria-current={id === view ? "page" : undefined}>
+    <Link key={id} className="sidebar__link" href={addressOf(id)} aria-current={id === view || id === UNDER[view] ? "page" : undefined}>
       <FontAwesomeIcon icon={ICONS[id]} fixedWidth />
       {WORDS.views[id]}
       {id === "checker" && <Count of={project?.problems.length ?? 0} />}
