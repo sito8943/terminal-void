@@ -21,9 +21,14 @@ export function ArmorLevels(props: FormProps) {
   const change = (index: number, row: readonly [number, number]) => save(armor.map((own, i) => (i === index ? row : own)));
 
   return (
-    <FieldGroup label={words.armor}>
-      <p className="hint">{words.armorHint}</p>
+    <FieldGroup label={words.armor} info={words.armorHint}>
       <NumberIn {...props} path={["armorStatMax"]} label={words.armorStatMax} hint={words.armorStatMaxHint} min={0} isOptional />
+      {armor.length > 0 && (
+        <div className="levels" aria-hidden="true">
+          <span className="field__label levels__head">{words.fromLevel}</span>
+          <span className="field__label levels__head">{words.ac}</span>
+        </div>
+      )}
       {armor.map(([level, ac], index) => {
         const min = (armor[index - 1]?.[0] ?? 0) + 1;
         const max = index === 0 ? 1 : (armor[index + 1]?.[0] ?? maxLevel + 1) - 1;
@@ -31,6 +36,7 @@ export function ArmorLevels(props: FormProps) {
           <div key={level} className="levels">
             <NumberField
               label={words.fromLevel}
+              isLabelHidden
               data-key={`level-${index}`}
               value={level}
               min={min}
@@ -40,7 +46,7 @@ export function ArmorLevels(props: FormProps) {
               invalidText={WORDS.number(min, max)}
               onCommit={(next) => next !== null && change(index, [next, ac])}
             />
-            <NumberField label={words.ac} data-key={`ac-${index}`} value={ac} min={0} isRequired invalidText={WORDS.number(0, undefined)} onCommit={(next) => next !== null && change(index, [level, next])} />
+            <NumberField label={words.ac} isLabelHidden data-key={`ac-${index}`} value={ac} min={0} isRequired invalidText={WORDS.number(0, undefined)} onCommit={(next) => next !== null && change(index, [level, next])} />
             {index > 0 && <IconButton size="sm" aria-label={words.removeLevel(level)} icon={<FontAwesomeIcon icon={faXmark} />} onClick={() => void save(armor.filter((_, i) => i !== index))} />}
           </div>
         );
