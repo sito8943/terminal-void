@@ -1,0 +1,172 @@
+import { faPlus, faTrash } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { Button, IconButton } from "@sito/ui";
+import type { ReactNode } from "react";
+import { FieldGroup, NumberField, RemovableList, SelectField, Switch } from "@/shared/components";
+import { DiceField } from "@/features/things/components/DiceField";
+import { WORDS } from "@/lang";
+import { dataEdit, idsOf, listOf, percentOf, savesIn, shareOf, tableOf, textsOf } from "@/shared/lib";
+import type { FormProps } from "@/features/things/ThingsView/types";
+import { describeBlock, saveName } from "@/features/things/ThingsView/utils";
+
+type Block = Readonly<Record<string, unknown>>;
+
+/** Every kind of block the engine knows, in the order the menu shows them. */
+const KINDS = ["heal", "extraActions", "markEnemy", "conceal", "aim", "shove", "critFrom", "attacks", "extraDamage", "guardAfterHit", "minimumRoll", "softenHit", "summon"] as const;
+const WHEN = ["advantage", "marked", "wounded"] as const;
+const CONDITIONS = ["prone"] as const;
+
+/** What a new block of each kind starts with, so it works at once. */
+function firstOf(kind: string, checks: readonly string[], stats: readonly string[]): Block {
+  const first: Record<string, Block> = {
+    heal: { dice: "1d8" },
+    extraActions: { count: 1 },
+    conceal: { check: checks[0] ?? "sneak" },
+    shove: { condition: "prone", stat: stats[0] ?? "str", saves: stats.slice(0, 2) },
+    critFrom: { roll: 19 },
+    attacks: { count: 2 },
+    extraDamage: { dice: "1d6", when: "advantage" },
+    minimumRoll: { roll: 10 },
+    softenHit: { takes: 0.5 },
+    summon: { enemies: [] },
+  };
+  return { do: kind, ...first[kind] };
+}
+
+const num = (value: unknown) => (typeof value === "number" ? value : null);
+
+/** A field left empty is taken out of the block. */
+const withField = (block: Block, key: string, value: unknown): Block => {
+  const { [key]: _, ...rest } = block;
+  return value === null || value === undefined || value === false ? rest : { ...rest, [key]: value };
+};
+
+/** What a skill does: its blocks, as cards whose kind and numbers can be changed, and one more to add. */
+export function SkillEffects({ id, project, actions }: FormProps) {
+  const { data } = project.editing;
+  const words = WORDS.things.skill;
+  const kinds = words.kinds;
+  const blocks: Block[] = listOf(tableOf(tableOf(data.skills)[id]).effects).map((one) => tableOf(one));
+  const checks = idsOf(data.checks);
+  const stats = savesIn(data);
+  const enemyName = (enemy: string) => actions.nameOf(enemy, "enemies");
+  const save = (next: readonly Block[]) => actions.run(id, [dataEdit(data, "skills", [id, "effects"], next.length > 0 ? next : null)], words.blocks);
+  const change = (index: number, next: Block) => save(blocks.map((one, i) => (i === index ? next : one)));
+
+  const fieldsOf = (block: Block, index: number) => {
+    const key = (name: string) => `effects.${index}.${name}`;
+    const set = (name: string) => (value: unknown) => void change(index, withField(block, name, value));
+    const count = (name: string, label: string, min: number, max: number, isRequired = true) => (
+      <NumberField key={name} label={label} data-key={key(name)} value={num(block[name])} min={min} max={max} isRequired={isRequired} invalidText={WORDS.number(min, max)} onCommit={set(name)} />
+    );
+    const dice = (name: string, label: string) => <DiceField key={name} label={label} data-key={key(name)} isRequired value={typeof block[name] === "string" ? block[name] : ""} onCommit={(next) => next !== null && set(name)(next)} />;
+    const select = (name: string, label: string, options: readonly { value: string; label: string }[]) => (
+      <SelectField key={name} label={label} data-key={key(name)} value={typeof block[name] === "string" ? block[name] : ""} options={options} onChange={set(name)} />
+    );
+    const statOptions = stats.map((stat) => ({ value: stat, label: saveName(data, stat, actions.nameOf) }));
+    const fields: Record<string, () => ReactNode> = {
+      heal: () => [dice("dice", words.fields.dice), count("perLevel", words.fields.perLevel, 0, 10, false)],
+      extraActions: () => count("count", words.fields.actions, 1, 5),
+      conceal: () => select("check", words.fields.check, checks.map((check) => ({ value: check, label: actions.nameOf(check, "checks") }))),
+      critFrom: () => count("roll", words.fields.critFrom, 2, 20),
+      attacks: () => count("count", words.fields.attacks, 2, 5),
+      minimumRoll: () => count("roll", words.fields.minimumRoll, 2, 20),
+      softenHit: () => (
+        <NumberField
+          key="takes"
+          label={words.fields.takes}
+          data-key={key("takes")}
+          value={typeof block.takes === "number" ? percentOf(block.takes) : null}
+          min={0}
+          max={100}
+          isRequired
+          invalidText={WORDS.number(0, 100)}
+          onCommit={(percent) => percent !== null && set("takes")(shareOf(percent))}
+        />
+      ),
+      extraDamage: () => [
+        dice("dice", words.fields.dice),
+        select("when", words.fields.when, WHEN.map((one) => ({ value: one, label: words.when[one] }))),
+        count("moreDieEvery", words.fields.moreDieEvery, 1, 20, false),
+        <div key="oncePerTurn" className="effect__switch">
+          <Switch label={words.fields.oncePerTurn} data-key={key("oncePerTurn")} isOn={block.oncePerTurn === true} onChange={set("oncePerTurn")} />
+        </div>,
+      ],
+      shove: () => [
+        select("condition", words.fields.condition, CONDITIONS.map((one) => ({ value: one, label: WORDS.things.enemy.conditions[one] ?? one }))),
+        select("stat", words.fields.stat, statOptions),
+        <div key="saves" className="effect__saves">
+          <span className="field__label">{words.fields.saves}</span>
+          <div className="switches">
+            {stats.map((stat) => {
+              const saves = textsOf(block.saves);
+              return (
+                <Switch
+                  key={stat}
+                  label={saveName(data, stat, actions.nameOf)}
+                  data-key={key(`saves.${stat}`)}
+                  isOn={saves.includes(stat)}
+                  onChange={(next) => set("saves")(next ? [...saves, stat] : saves.filter((one) => one !== stat))}
+                />
+              );
+            })}
+          </div>
+        </div>,
+      ],
+      summon: () => {
+        const enemies = textsOf(block.enemies);
+        return (
+          <div key="enemies" className="effect__saves">
+            <RemovableList items={enemies.map((enemy) => ({ id: enemy, name: enemyName(enemy) }))} removeLabel={words.uncall} onRemove={(_, at) => set("enemies")(enemies.filter((__, i) => i !== at))} />
+            <SelectField
+              label={words.call}
+              isLabelHidden
+              data-key={key("call")}
+              value=""
+              options={[{ value: "", label: words.call }, ...idsOf(data.enemies).map((enemy) => ({ value: enemy, label: enemyName(enemy) }))]}
+              onChange={(enemy) => enemy && set("enemies")([...enemies, enemy])}
+            />
+          </div>
+        );
+      },
+    };
+    return fields[String(block.do)]?.() ?? null;
+  };
+
+  return (
+    <FieldGroup label={words.blocks} info={words.blocksInfo}>
+      {blocks.length === 0 && <p className="hint">{words.noBlocks}</p>}
+      <ol className="attacks">
+        {blocks.map((block, index) => {
+          const kind = String(block.do ?? "");
+          const summary = describeBlock(block, enemyName);
+          return (
+            <li key={index} className="attack">
+              <div className="attack__head">
+                <strong>{summary}</strong>
+                <IconButton size="sm" color="error" aria-label={words.removeBlock(summary)} title={words.removeBlock(summary)} icon={<FontAwesomeIcon icon={faTrash} />} onClick={() => void save(blocks.filter((_, i) => i !== index))} />
+              </div>
+              <div className="attack__fields effect__fields">
+                <SelectField
+                  label={words.kind}
+                  info={kinds[kind as keyof typeof kinds]?.info}
+                  data-key={`effects.${index}.do`}
+                  value={kind}
+                  options={[...(KINDS as readonly string[]).includes(kind) ? [] : [{ value: kind, label: kind }], ...KINDS.map((one) => ({ value: one, label: kinds[one].label }))]}
+                  onChange={(next) => void change(index, firstOf(next, checks, stats))}
+                />
+                {fieldsOf(block, index)}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+      <div>
+        <Button variant="outlined" size="sm" onClick={() => void save([...blocks, firstOf("heal", checks, stats)])}>
+          <FontAwesomeIcon icon={faPlus} />
+          {words.addBlock}
+        </Button>
+      </div>
+    </FieldGroup>
+  );
+}
