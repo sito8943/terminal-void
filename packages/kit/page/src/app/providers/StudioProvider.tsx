@@ -63,7 +63,7 @@ export function StudioProvider({ backend, children }: { backend: StudioBackend; 
     if (!last) return;
     setHistory((all) => all.filter((change) => change !== last));
     const result = await send({ edits: last.edits.map((edit) => ({ ...edit, value: edit.was, was: edit.value })).toReversed() });
-    if (!result.ok) toast({ color: "error", message: WORDS.undoFailed(result.error) });
+    toast(result.ok ? { color: "info", message: WORDS.undone(last.label) } : { color: "error", message: WORDS.undoFailed(result.error) });
   }, [last, send, toast]);
 
   const changeDraft = useCallback<Studio["changeDraft"]>((key, change) => {

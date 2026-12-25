@@ -89,6 +89,15 @@ export function placesOf(map: GameMap): Places {
   return Object.fromEntries(Object.keys(map.rooms).map((id) => [id, isPoint(saved[id]) ? saved[id] : (own[id] ?? [0, 0])]));
 }
 
+/** Where a new room goes: right of the room it comes from, or under all of them when it comes from none. */
+export function spotFor(map: GameMap, from: string | undefined): Point {
+  const places = placesOf(map);
+  const next = from === undefined ? undefined : places[from];
+  if (next) return [next[0] + COLUMN, next[1]];
+  const bottom = Math.max(0, ...Object.values(places).map(([, y]) => y));
+  return [0, bottom + ROW];
+}
+
 export const snap = ([x, y]: Point): Point => [Math.round(x / GRID) * GRID, Math.round(y / GRID) * GRID];
 
 /** All the places are written, so the rooms nobody moved don't jump when the map changes. */

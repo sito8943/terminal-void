@@ -9,7 +9,7 @@ interface Shortcuts {
 }
 
 /** Whether a key goes to what is being written. */
-const isWriting = (target: EventTarget | null): boolean => target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+export const isWriting = (target: EventTarget | null): boolean => target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
 
 /** Alt + ← → ↑ move through the places (not while writing: there they are the text's), and Cmd/Ctrl + P writes the address. */
 export function usePathShortcuts(shortcuts: Shortcuts): void {

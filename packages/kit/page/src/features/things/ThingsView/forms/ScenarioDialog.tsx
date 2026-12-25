@@ -3,7 +3,7 @@ import { useState } from "react";
 import { CLOSE_ICON, FieldGroup, FormActions, GameText, SelectField, TextField } from "@/shared/components";
 import type { ThingActions } from "@/features/things/hooks/useThings";
 import { WORDS } from "@/lang";
-import { addRoom, COLUMN, idFrom, mapOf, placesOf, ROW, roomsIn, rowAt, setInRoom, type GameMap, type Point, type Project } from "@/shared/lib";
+import { addRoom, idFrom, mapOf, roomsIn, rowAt, setInRoom, spotFor, type Project } from "@/shared/lib";
 
 interface ScenarioDialogProps {
   scenario: string;
@@ -12,15 +12,6 @@ interface ScenarioDialogProps {
   project: Project;
   actions: ThingActions;
   onClose: () => void;
-}
-
-/** Where a new room of the scenario goes in the map: right of its last room, or under all of them when it has none. */
-function spotFor(map: GameMap, last: string | undefined): Point {
-  const places = placesOf(map);
-  const from = last === undefined ? undefined : places[last];
-  if (from) return [from[0] + COLUMN, from[1]];
-  const bottom = Math.max(0, ...Object.values(places).map(([, y]) => y));
-  return [0, bottom + ROW];
 }
 
 /** One scenario of an area, without leaving the area: its name, which changes at once, and its rooms, a new one or one of another scenario. */
