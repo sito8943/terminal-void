@@ -16,8 +16,8 @@
     "skills": {
       "deep_breath": { "name": "Deep Breath", "description": "bonus action: recover {dice} + your level HP, and your next attack this turn has advantage (2d20, keep the higher)" },
       "barbed_point": { "name": "Barbed Point", "description": "by itself: critical hits on {roll} or more, and once per turn +{dice} damage to an enemy already hurt" },
-      "twin_thrust": { "name": "Twin Thrust", "description": "by itself: two attacks with each attack action" },
-      "toll_the_bell": { "name": "Toll the Bell", "description": "action, once, at half HP or less: two drowned sailors join the battle", "used": "{enemy} rings for the drowned: {enemies}!" }
+      "twin_thrust": { "name": "Twin Thrust", "description": "by itself: {count} attacks with each attack action" },
+      "toll_the_bell": { "name": "Toll the Bell", "description": "action, once, at half HP or less: {summons} drowned sailors join the battle", "used": "{enemy} rings for the drowned: {enemies}!" }
     },
     "items": {
       "salt_tonic": { "name": "Salt Tonic", "description": "Restores {hp} HP." },
