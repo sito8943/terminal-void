@@ -12,6 +12,17 @@ describe("checkGame", () => {
     expect(found({})).toEqual([]);
   });
 
+  it("knows the named attacks of enemies, and what each one needs", () => {
+    const bow = { name: "shortbow", damage: { count: 1, sides: 6, bonus: 2 }, damageType: "fire" };
+    expect(found({ "enemies.rat.attack.name": "bite", "enemies.rat.attack.or": [bow] })).toEqual([]);
+    expectOne({ "enemies.rat.attack.or": [bow] }, "warning", "enemies.rat.attack.name", "no name");
+    expectOne({ "enemies.rat.attack.name": "Bite" }, "error", "enemies.rat.attack.name", "lowercase");
+    expectOne({ "enemies.rat.attack.name": "bite", "enemies.rat.attack.or": [{ ...bow, name: undefined }] }, "error", "enemies.rat.attack.or[0].name", "needs a name");
+    expectOne({ "enemies.rat.attack.name": "bite", "enemies.rat.attack.or": [{ ...bow, damageType: "fyre" }] }, "error", "enemies.rat.attack.or[0].damageType", 'Did you mean "fire"');
+    expectOne({ "enemies.rat.attack.name": "bite", "enemies.rat.attack.or": [{ ...bow, bonus: "x" }] }, "error", "enemies.rat.attack.or[0].bonus", "number");
+    expectOne({ "enemies.rat.attack.or": "bow" }, "error", "enemies.rat.attack.or", "list");
+  });
+
   it.each<[string, Record<string, unknown>, string, RegExp | string]>([
     ["an id that isn't the key", { "items.club.id": "clab" }, "items.club.id", /key is "club"/],
     ["a typo in an exit", { "rooms.gate.exits": ["hal"] }, "rooms.gate.exits", 'There is no room "hal". Did you mean "hall"?'],

@@ -1,6 +1,7 @@
 import { idsOf, isObj, list, obj, rowsOf, str, type Obj } from "../data";
 import { error, suggestion, warning } from "../report";
 import type { Problem } from "../types";
+import { attackNames } from "../game/attacks";
 import { BY_GENDER, CONTENT, REWARD_WORDS, WEAPON_WORDS } from "./constants";
 import type { Field, Subject } from "./types";
 
@@ -70,9 +71,14 @@ function language(game: Obj, lang: string, words: Obj): Problem[] {
       ...extra(where, entries, ids, `row of "${table}"`),
     ];
   });
+  const named = attackNames(game);
+  const attacks = obj(content.attacks);
+  const where = `texts.${lang}.content.attacks`;
   return [
     ...parts,
     ...tables,
+    ...named.flatMap((name) => fields(`${where}.${name}`, attacks[name], "text")),
+    ...extra(where, attacks, named, "enemy's attack"),
     ...byGender(game, `texts.${lang}.content.byGender`, obj(content.byGender)),
   ];
 }
@@ -85,6 +91,7 @@ export function wantedTexts(data: unknown): string[][] {
   const game = obj(data);
   return [
     ...Object.entries(CONTENT).flatMap(([table, wanted]) => idsOf(game[table]).flatMap((id) => places(["content", table, id], wordsOf(game, table, id, wanted)))),
+    ...attackNames(game).map((name) => ["content", "attacks", name]),
     ...callers(game, "skills").map((id) => ["content", "skills", id, "used"]),
     ...callers(game, "spells").map((id) => ["content", "spells", id, "used"]),
     ...rowsOf(game.features).flatMap(([id, feature]) =>

@@ -61,6 +61,8 @@ export interface ContentTexts {
   damageTypes?: Record<string, string>;
   /** Only in games with enemy types. */
   enemyTypes?: Record<string, string>;
+  /** The names of enemies' attacks (Bite, Scimitar): the keys their `attack.name` and `attack.or` use. */
+  attacks?: Record<string, string>;
   /** By gender, the names that a language says another way: "Maga", "Enana". Without one, the usual name is shown. */
   byGender?: Record<string, { classes?: Record<string, string>; races?: Record<string, string>; titles?: Record<string, string> }>;
   titles: Record<string, string>;

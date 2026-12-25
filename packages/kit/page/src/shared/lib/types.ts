@@ -8,6 +8,15 @@ export interface Problem {
 }
 
 /** A text of the game with what each language says there: `null` if nothing yet. */
+/** One more attack an enemy may make instead of its own (a goblin's Shortbow): `name` is a key of `content.attacks`. */
+export interface OtherAttack {
+  name?: string;
+  damage?: string;
+  damageType?: string;
+  /** The attack's own bonus, if missing. */
+  bonus?: number;
+}
+
 export interface TextRow {
   path: Path;
   blanks: readonly string[];
@@ -103,7 +112,7 @@ export interface EnemyData extends DefensesData {
   hp?: number;
   ac?: number;
   initiative?: number;
-  attack?: { bonus?: number; damage?: string; count?: number; damageType?: string };
+  attack?: { bonus?: number; damage?: string; count?: number; damageType?: string; name?: string; or?: readonly OtherAttack[] };
   saves?: { dex?: number; con?: number; wis?: number };
   regenerates?: number;
   sleepless?: boolean;

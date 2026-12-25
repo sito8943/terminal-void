@@ -1,3 +1,4 @@
+import { attacks } from "./attacks";
 import type { TableName } from "@terminal-void/engine";
 import type { Obj } from "../data";
 import type { Rule } from "../report";
@@ -19,6 +20,7 @@ export const GAME_RULES: readonly Rule<Obj>[] = [
   { topic: "items", find: items },
   { topic: "classes", find: classes },
   { topic: "damage types", find: damage },
+  { topic: "attacks", find: attacks },
   { topic: "skills and spells", find: moves },
   { topic: "map", find: map },
   { topic: "level tables", find: levels },

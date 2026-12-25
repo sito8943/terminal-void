@@ -2,7 +2,7 @@ import type { CheckRoll } from "../checks/types";
 import type { Tone } from "../types";
 
 /** Content that the UI translates by id. */
-export type RefKind = "enemy" | "spell" | "skill" | "item" | "class" | "race" | "gender" | "area" | "scenario" | "room" | "feature" | "damageType" | "enemyType";
+export type RefKind = "enemy" | "spell" | "skill" | "item" | "class" | "race" | "gender" | "area" | "scenario" | "room" | "feature" | "damageType" | "enemyType" | "attack";
 
 export interface Ref {
   ref: RefKind;
@@ -166,9 +166,10 @@ export interface MessageParams {
   /** The enemies are done and the menu opens again. */
   "battle.turn": { hero: string };
   /** `dice`/`diceRoll`: weapon damage roll; `plus`: the attacker's fixed damage on top of it. */
-  "battle.hit": { attacker: Name; target: Name; damage: number; plus: number } & AttackRoll & DiceRoll;
-  "battle.crit": { attacker: Name; target: Name; damage: number; plus: number } & AttackRoll & DiceRoll;
-  "battle.miss": { attacker: Name; target: Name } & AttackRoll;
+  /** `weapon`: the named attack an enemy hits with (its Bite, its Scimitar). */
+  "battle.hit": { attacker: Name; target: Name; damage: number; plus: number; weapon?: Name } & AttackRoll & DiceRoll;
+  "battle.crit": { attacker: Name; target: Name; damage: number; plus: number; weapon?: Name } & AttackRoll & DiceRoll;
+  "battle.miss": { attacker: Name; target: Name; weapon?: Name } & AttackRoll;
   /** `hp`: actually healed (capped at max HP), `diceRoll`: what the potion rolled. */
   "battle.potion": { hero: string; item: Name; hp: number } & DiceRoll;
   "battle.potion.mp": { hero: string; item: Name } & ManaRestored;

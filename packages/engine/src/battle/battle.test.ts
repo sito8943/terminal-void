@@ -108,6 +108,21 @@ describe("enemies' turns", () => {
     expect(r.state.character?.hp).toBe(8);
   });
 
+  it("a named attack is said, and each attack picks one of its attacks: its own dice, bonus and damage type", () => {
+    const s0 = inBattle("orc");
+    const phase = battle(s0);
+    const orc = phase.enemies[0]!;
+    const attack = { ...orc.attack, name: "greataxe", or: [{ name: "javelin", damage: dice(1, 6, 3), damageType: "piercing", bonus: 9 }] };
+    const armed: GameState = { ...s0, phase: { ...phase, enemies: [{ ...orc, attack }] } };
+    // The first draw picks the attack: low → the greataxe (+5), high → the javelin (+9).
+    const axe = step(armed, END, seq(0, d(9), 0));
+    expect(axe.messages[0]).toMatchObject({ key: "battle.hit", params: { weapon: { ref: "attack", id: "greataxe" }, bonus: 5, dice: "1d12+3" } });
+    const javelin = step(armed, END, seq(0.99, d(5), 0));
+    expect(javelin.messages[0]).toMatchObject({ key: "battle.hit", params: { weapon: { ref: "attack", id: "javelin" }, bonus: 9, dice: "1d6+3", damage: 4 } });
+    // Unnamed, with no other attacks: no pick, no weapon.
+    expect(step(s0, END, seq(d(9), 0)).messages[0]?.params).not.toHaveProperty("weapon");
+  });
+
   it("some attack several times", () => {
     expect(keysOf(step(inBattle("troll"), END, seq(d(2))))).toEqual(["battle.miss", "battle.miss", "battle.miss", "battle.turn"]);
   });
