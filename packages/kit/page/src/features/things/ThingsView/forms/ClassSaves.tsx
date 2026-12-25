@@ -16,15 +16,17 @@ export function ClassSaves({ id, project, actions, table = "classes" }: SavesPro
   return (
     <FieldGroup label={words.saves}>
       <p className="hint">{words.savesHint}</p>
-      {savesIn(data).map((save) => (
-        <Switch
-          key={save}
-          label={saveName(data, save, actions.nameOf)}
-          data-key={`saves.${save}`}
-          isOn={saves.includes(save)}
-          onChange={(next) => void actions.run(id, setSaves(data, table, id, next ? [...saves, save] : saves.filter((one) => one !== save)), words.saves)}
-        />
-      ))}
+      <div className="switches">
+        {savesIn(data).map((save) => (
+          <Switch
+            key={save}
+            label={saveName(data, save, actions.nameOf)}
+            data-key={`saves.${save}`}
+            isOn={saves.includes(save)}
+            onChange={(next) => void actions.run(id, setSaves(data, table, id, next ? [...saves, save] : saves.filter((one) => one !== save)), words.saves)}
+          />
+        ))}
+      </div>
     </FieldGroup>
   );
 }
