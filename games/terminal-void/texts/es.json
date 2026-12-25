@@ -22,25 +22,25 @@
       "sleep": { "name": "Dormir", "description": "un enemigo que falle su salvación se duerme; el daño lo despierta" },
       "burning_hands": {
         "name": "Manos ardientes",
-        "description": "{dice} de daño a los dos primeros enemigos, la mitad si se salvan"
+        "description": "{dice} de daño a los {targets} primeros enemigos, la mitad si se salvan"
       },
       "scorching_ray": { "name": "Rayo abrasador", "description": "{hits} ataques de {dice} de daño" },
       "vampiric_touch": { "name": "Toque vampírico", "description": "ataque: {dice} de daño, y recuperas la mitad" },
       "fireball": { "name": "Bola de fuego", "description": "{dice} de daño a todos los enemigos, la mitad si se salvan" },
       "lightning_bolt": { "name": "Relámpago", "description": "{dice} de daño a todos los enemigos, la mitad si se salvan" },
       "blight": { "name": "Marchitar", "description": "{dice} de daño a un enemigo, la mitad si se salva" },
-      "create_specter": { "name": "Crear espectro", "description": "dos espectros se unen a la batalla", "used": "{enemy} arranca las almas de los muertos: ¡{enemies}!" },
-      "raise_the_dead": { "name": "Levantar a los muertos", "description": "cuatro esqueletos se unen a la batalla", "used": "{enemy} levanta a los muertos: ¡{enemies}!" },
+      "create_specter": { "name": "Crear espectro", "description": "{summons} espectros se unen a la batalla", "used": "{enemy} arranca las almas de los muertos: ¡{enemies}!" },
+      "raise_the_dead": { "name": "Levantar a los muertos", "description": "{summons} esqueletos se unen a la batalla", "used": "{enemy} levanta a los muertos: ¡{enemies}!" },
       "cone_of_cold": { "name": "Cono de frío", "description": "{dice} de daño a todos los enemigos, la mitad si se salvan" }
     },
     "skills": {
       "second_wind": { "name": "Segundo aliento", "description": "acción adicional: recuperas {dice} + tu nivel de PV" },
       "action_surge": { "name": "Oleada de acción", "description": "una acción más este turno" },
       "improved_critical": { "name": "Crítico mejorado", "description": "por sí solo: golpes críticos con {roll} o más" },
-      "extra_attack": { "name": "Ataque adicional", "description": "por sí solo: dos ataques con cada acción de atacar" },
+      "extra_attack": { "name": "Ataque adicional", "description": "por sí solo: {count} ataques con cada acción de atacar" },
       "hunters_mark": { "name": "Marca del cazador", "description": "acción adicional: +{dice} de daño con cada golpe a ese enemigo, hasta que caiga" },
       "colossus_slayer": { "name": "Matacolosos", "description": "por sí solo, una vez por turno: +{dice} de daño a un enemigo ya herido" },
-      "extra_shot": { "name": "Ataque adicional", "description": "por sí solo: dos ataques con cada acción de atacar" },
+      "extra_shot": { "name": "Ataque adicional", "description": "por sí solo: {count} ataques con cada acción de atacar" },
       "multiattack_defense": {
         "name": "Defensa contra ataques múltiples",
         "description": "por sí sola: un enemigo que te golpea tiene desventaja (2d20, el menor) en sus otros ataques de ese turno"

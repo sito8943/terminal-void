@@ -59,14 +59,14 @@ describe("the texts", () => {
 
 describe("the numbers of the data in the texts", () => {
   const data = {
-    spells: { darts: { hits: 3, cost: 2, power: "1d4+1" }, ward: { reaction: true, cost: 4, shield: { ac: 5 } } },
-    skills: { barb: { effects: [{ do: "critFrom", roll: 19 }, { do: "extraDamage", dice: "1d4" }, { do: "heal", dice: "1d8" }] } },
+    spells: { darts: { hits: 3, cost: 2, power: "1d4+1" }, ward: { reaction: true, cost: 4, shield: { ac: 5 } }, wave: { maxTargets: 2, summon: ["crab", "crab", "eel"] } },
+    skills: { flurry: { effects: [{ do: "attacks", count: 2 }, { do: "summon", enemies: ["crab", "eel"] }] }, barb: { effects: [{ do: "critFrom", roll: 19 }, { do: "extraDamage", dice: "1d4" }, { do: "heal", dice: "1d8" }] } },
     items: { rum: { effect: { hp: "1d6+2", mp: "1d6" } }, flask: { damage: "2d8" } },
   };
   const written = {
     content: {
-      spells: { darts: { description: "{hits} darts of {dice}" }, ward: { description: "+{ac} armor" } },
-      skills: { barb: { description: "{roll} or more, +{dice}" } },
+      spells: { darts: { description: "{hits} darts of {dice}" }, ward: { description: "+{ac} armor" }, wave: { description: "{targets} hit, {summons} join" } },
+      skills: { flurry: { description: "{count} attacks, {summons} join" }, barb: { description: "{roll} or more, +{dice}" } },
       items: { rum: { description: "{hp} HP, {mp} MP" }, flask: { description: "{damage}, {hp}" }, lost: { description: "{hp}" } },
     },
     words: { ui: { lines: { reactionsDetail: "for {cost} MP" } } },
@@ -74,8 +74,8 @@ describe("the numbers of the data in the texts", () => {
 
   interface Filled {
     content: {
-      spells: Record<"darts" | "ward", { description: (dice: string) => string }>;
-      skills: Record<"barb", { description: string }>;
+      spells: Record<"darts" | "ward" | "wave", { description: (dice: string) => string }>;
+      skills: Record<"barb" | "flurry", { description: string }>;
       items: Record<string, { description: string }>;
     };
     words: { ui: { lines: { reactionsDetail: string } } };
@@ -84,7 +84,9 @@ describe("the numbers of the data in the texts", () => {
   it("fills them when the game loads, and leaves those its thing doesn't have", () => {
     const { content, words } = textsFrom(written, data) as Filled;
     expect([content.spells.darts.description("1d4+1"), content.spells.ward.description("")]).toEqual(["3 darts of 1d4+1", "+5 armor"]);
+    expect(content.spells.wave.description("")).toBe("2 hit, 3 join");
     expect(content.skills.barb.description).toBe("19 or more, +1d4");
+    expect(content.skills.flurry.description).toBe("2 attacks, 2 join");
     expect(Object.values(content.items)).toEqual([{ description: "1d6+2 HP, 1d6 MP" }, { description: "2d8, {hp}" }, { description: "{hp}" }]);
     expect(words.ui.lines.reactionsDetail).toBe("for 4 MP");
   });
@@ -123,7 +125,7 @@ it("never throws, whatever the files hold", () => {
 
 it("says which blanks a place has", () => {
   expect(blanksAt(["story", "boss.appears"])).toEqual(["enemy"]);
-  expect(blanksAt(["content", "spells", "any", "description"])).toEqual(["dice", "hits", "cost", "ac"]);
+  expect(blanksAt(["content", "spells", "any", "description"])).toEqual(["dice", "hits", "targets", "cost", "ac", "summons"]);
   expect(blanksAt(["content", "spells", "ward", "description"], { spells: { ward: { cost: 2, shield: { ac: 5 } } } })).toEqual(["dice", "cost", "ac"]);
   expect(blanksAt(["words", "ui", "update", "steps"])).toEqual(["hero"]);
   expect(blanksAt(["content", "rooms", "any", "name"])).toEqual([]);
