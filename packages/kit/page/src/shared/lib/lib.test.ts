@@ -42,11 +42,6 @@ it("marks every empty text of something nobody wrote about", () => {
   expect(problemsOfText(problems, "es", description, "Missing")).toEqual([{ ...problems[0], message: "Missing" }]);
   expect(problemsOfText(problems, "es", name, "Missing")).toEqual([]);
   expect(problemsOfText(problems, "en", name, "Missing")).toEqual([]);
-  // Written in the field, not saved yet: the checker's old word doesn't count.
-  expect(problemsOfText(problems, "es", description, "Missing", "Fría.")).toEqual([]);
-  const own = [{ level: "error" as const, where: "texts.es.content.rooms.hall.description", message: "Missing" }];
-  expect(problemsOfText(own, "es", description, "Missing", "Fría.")).toEqual([]);
-  expect(problemsOfText(own, "es", description, "Missing", " ")).toEqual(own);
 });
 
 it("writes a list as lines", () => {

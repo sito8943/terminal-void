@@ -10,6 +10,8 @@ export interface Studio {
   reload: () => void;
   /** Writes a change in the game's files. */
   save: (change: Change) => Promise<Result>;
+  /** Under a page that keeps its changes until its Save: the studio that writes them in the files at once. */
+  files?: Studio;
   /** The change `undo` takes back. */
   last: Change | undefined;
   undo: () => Promise<void>;

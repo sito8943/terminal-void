@@ -20,7 +20,7 @@ export function useStaging(project: Project, name: string) {
     setKept((all) => [...all, ...edits]);
     return { ok: true };
   }, []);
-  const studio = useMemo<Studio>(() => ({ ...outer, project: shown, save: keep }), [outer, shown, keep]);
+  const studio = useMemo<Studio>(() => ({ ...outer, project: shown, save: keep, files: outer.files ?? outer }), [outer, shown, keep]);
 
   const save = async () => {
     if (kept.length === 0 || isSaving) return;

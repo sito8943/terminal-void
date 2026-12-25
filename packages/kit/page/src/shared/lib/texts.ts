@@ -16,12 +16,10 @@ export const problemsAt = (problems: readonly Problem[], where: string): Problem
   problems.filter((problem) => problem.where === where || problem.where.startsWith(`${where}.`) || problem.where.startsWith(`${where}[`));
 
 /** Those of a text. When nothing of its thing is written, the checker says it once, for all of them: each empty one is told. */
-export function problemsOfText(problems: readonly Problem[], lang: string, { path, values }: TextRow, missing: string, written?: string): Problem[] {
-  // What is in the field counts, saved or not: the checker only read the files.
-  const isWritten = written === undefined ? values[lang] != null : written.trim() !== "";
-  const own = problemsAt(problems, `texts.${lang}.${path.join(".")}`).filter(({ message }) => !(isWritten && message === missing));
+export function problemsOfText(problems: readonly Problem[], lang: string, { path, values }: TextRow, missing: string): Problem[] {
+  const own = problemsAt(problems, `texts.${lang}.${path.join(".")}`);
   const parent = problems.find(({ where }) => path[0] === "content" && where === `texts.${lang}.${path.slice(0, -1).join(".")}`);
-  return parent && own.length === 0 && !isWritten ? [{ ...parent, message: missing }] : own;
+  return parent && own.length === 0 && values[lang] == null ? [{ ...parent, message: missing }] : own;
 }
 
 export const isInside = (path: Path, place: Path): boolean => place.every((key, i) => path[i] === key);
