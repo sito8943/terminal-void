@@ -25,7 +25,7 @@
         "description": "{dice} de daño a los {targets} primeros enemigos, la mitad si se salvan"
       },
       "scorching_ray": { "name": "Rayo abrasador", "description": "{hits} ataques de {dice} de daño" },
-      "vampiric_touch": { "name": "Toque vampírico", "description": "ataque: {dice} de daño, y recuperas la mitad" },
+      "vampiric_touch": { "name": "Toque vampírico", "description": "ataque: {dice} de daño, y recuperas el {drain}%" },
       "fireball": { "name": "Bola de fuego", "description": "{dice} de daño a todos los enemigos, la mitad si se salvan" },
       "lightning_bolt": { "name": "Relámpago", "description": "{dice} de daño a todos los enemigos, la mitad si se salvan" },
       "blight": { "name": "Marchitar", "description": "{dice} de daño a un enemigo, la mitad si se salva" },
@@ -35,7 +35,7 @@
     },
     "skills": {
       "second_wind": { "name": "Segundo aliento", "description": "acción adicional: recuperas {dice} + tu nivel de PV" },
-      "action_surge": { "name": "Oleada de acción", "description": "una acción más este turno" },
+      "action_surge": { "name": "Oleada de acción", "description": "acciones extra este turno: {count}" },
       "improved_critical": { "name": "Crítico mejorado", "description": "por sí solo: golpes críticos con {roll} o más" },
       "extra_attack": { "name": "Ataque adicional", "description": "por sí solo: {count} ataques con cada acción de atacar" },
       "hunters_mark": { "name": "Marca del cazador", "description": "acción adicional: +{dice} de daño con cada golpe a ese enemigo, hasta que caiga" },
@@ -49,7 +49,7 @@
       "shove": { "name": "Empujón", "description": "acción adicional: el enemigo salva (FUE o DES) o cae derribado hasta su turno; tus ataques contra él tienen ventaja (2d20, el mayor)" },
       "hide": { "name": "Esconderse", "description": "acción adicional, tirada de sigilo (DES) contra {target}: te atacan con desventaja (2d20, el menor) y tu próximo ataque tiene ventaja (2d20, el mayor); cada enemigo te busca antes de atacar" },
       "steady_aim": { "name": "Puntería firme", "description": "acción adicional: tu próximo ataque de este turno tiene ventaja (2d20, el mayor)" },
-      "uncanny_dodge": { "name": "Esquiva asombrosa", "description": "reacción: mitad de daño del primer golpe, por sí sola" },
+      "uncanny_dodge": { "name": "Esquiva asombrosa", "description": "reacción: solo recibes el {takes}% del daño del primer golpe, por sí sola" },
       "reliable_talent": { "name": "Talento fiable", "description": "por sí solo: nunca sacas menos de {roll} al escabullirte o esconderte" },
       "pack_tactics": { "name": "Tácticas de manada", "description": "por sí solo: ataca con ventaja (2d20, el mayor) mientras otro de su manada siga en pie" },
       "nimble_escape": { "name": "Huida ágil", "description": "acción adicional, tras atacar: se esconde (sigilo contra {target}) y lo buscas antes de atacarlo; lo atacas con desventaja (2d20, el menor) y su siguiente ataque tiene ventaja (2d20, el mayor)" }
@@ -57,7 +57,7 @@
     "items": {
       "potion": { "name": "Poción", "description": "Restaura {hp} PV." },
       "greater_potion": { "name": "Poción mayor", "description": "Restaura {hp} PV." },
-      "holy_water": { "name": "Agua bendita", "description": "lánzala a un enemigo en combate: {damage} de daño sagrado, el doble contra los no muertos" },
+      "holy_water": { "name": "Agua bendita", "description": "lánzala a un enemigo en combate: {damage} de daño sagrado, ×{weak} contra los no muertos" },
       "dagger": { "name": "Daga" },
       "sword": { "name": "Espada" },
       "bow": { "name": "Arco" },

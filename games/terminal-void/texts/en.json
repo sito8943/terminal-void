@@ -22,7 +22,7 @@
       "sleep": { "name": "Sleep", "description": "an enemy that fails its save sleeps; damage wakes it up" },
       "burning_hands": { "name": "Burning Hands", "description": "{dice} damage to the first {targets} enemies, half if they save" },
       "scorching_ray": { "name": "Scorching Ray", "description": "{hits} attacks of {dice} damage" },
-      "vampiric_touch": { "name": "Vampiric Touch", "description": "attack: {dice} damage, and you recover half of it" },
+      "vampiric_touch": { "name": "Vampiric Touch", "description": "attack: {dice} damage, and you recover {drain}% of it" },
       "fireball": { "name": "Fireball", "description": "{dice} damage to every enemy, half if they save" },
       "lightning_bolt": { "name": "Lightning Bolt", "description": "{dice} damage to every enemy, half if they save" },
       "blight": { "name": "Blight", "description": "{dice} damage to one enemy, half if it saves" },
@@ -32,7 +32,7 @@
     },
     "skills": {
       "second_wind": { "name": "Second Wind", "description": "bonus action: recover {dice} + your level HP" },
-      "action_surge": { "name": "Action Surge", "description": "one more action this turn" },
+      "action_surge": { "name": "Action Surge", "description": "extra actions this turn: {count}" },
       "improved_critical": { "name": "Improved Critical", "description": "by itself: critical hits on {roll} or more" },
       "extra_attack": { "name": "Extra Attack", "description": "by itself: {count} attacks with each attack action" },
       "hunters_mark": { "name": "Hunter's Mark", "description": "bonus action: +{dice} damage with every hit on that enemy, until it falls" },
@@ -43,7 +43,7 @@
       "shove": { "name": "Shove", "description": "bonus action: the enemy saves (STR or DEX) or falls prone until its turn; your attacks against it have advantage (2d20, keep the higher)" },
       "hide": { "name": "Hide", "description": "bonus action, a sneak check (DEX) against {target}: enemies attack you with disadvantage (2d20, keep the lower), and your next attack has advantage (2d20, keep the higher); each enemy looks for you before attacking" },
       "steady_aim": { "name": "Steady Aim", "description": "bonus action: your next attack this turn has advantage (2d20, keep the higher)" },
-      "uncanny_dodge": { "name": "Uncanny Dodge", "description": "reaction: half damage from the first hit, by itself" },
+      "uncanny_dodge": { "name": "Uncanny Dodge", "description": "reaction: you take only {takes}% of the first hit's damage, by itself" },
       "reliable_talent": { "name": "Reliable Talent", "description": "by itself: you never roll under {roll} when sneaking or hiding" },
       "pack_tactics": { "name": "Pack Tactics", "description": "by itself: it attacks with advantage (2d20, keep the higher) while another of its pack still stands" },
       "nimble_escape": { "name": "Nimble Escape", "description": "bonus action, after attacking: it hides (sneak against {target}), and you look for it before attacking it; you attack it with disadvantage (2d20, keep the lower) and its next attack has advantage (2d20, keep the higher)" }
@@ -51,7 +51,7 @@
     "items": {
       "potion": { "name": "Potion", "description": "Restores {hp} HP." },
       "greater_potion": { "name": "Greater Potion", "description": "Restores {hp} HP." },
-      "holy_water": { "name": "Holy Water", "description": "throw it at one enemy in battle: {damage} holy damage, twice against the undead" },
+      "holy_water": { "name": "Holy Water", "description": "throw it at one enemy in battle: {damage} holy damage, ×{weak} against the undead" },
       "dagger": { "name": "Dagger" },
       "sword": { "name": "Sword" },
       "bow": { "name": "Bow" },
