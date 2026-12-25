@@ -1,12 +1,11 @@
 import { FieldGroup, Link, NumberField, RemovableList, SelectField, Switch } from "@/shared/components";
 import { DiceField } from "@/features/things/components/DiceField";
 import { WORDS } from "@/lang";
-import { addressOf, castersOf, dataEdit, idsOf, percentOf, setSummon, shareOf, summonedBy, thingAt } from "@/shared/lib";
+import { addressOf, castersOf, dataEdit, idsOf, percentOf, savesIn, setSummon, shareOf, summonedBy, thingAt } from "@/shared/lib";
 import { NumberIn, SwitchIn } from "@/features/things/ThingsView/fields";
 import type { PartProps } from "@/features/things/ThingsView/types";
-import { optionsOf, partShown } from "@/features/things/ThingsView/utils";
+import { optionsOf, partShown, saveName } from "@/features/things/ThingsView/utils";
 
-const ROLLS = ["attack", "none", "dex", "con", "wis"] as const;
 const TARGETS = ["enemy", "enemies", "self"] as const;
 
 /** A spell: who learns it, what it costs and how it hits. */
@@ -40,7 +39,7 @@ export function SpellForm({ part, ...props }: PartProps) {
         <>
           <div className="numbers">
             <SelectField label={words.target} data-key="target" value={target ?? ""} options={optionsOf(TARGETS, target, (one) => words.targets[one as keyof typeof words.targets] ?? one)} onChange={(next) => void actions.set(id, ["target"], next, words.target)} />
-            <SelectField label={words.roll} data-key="roll" value={roll ?? ""} options={optionsOf(ROLLS, roll, (one) => words.rolls[one as keyof typeof words.rolls] ?? one)} onChange={(next) => void actions.set(id, ["roll"], next, words.roll)} />
+            <SelectField label={words.roll} data-key="roll" value={roll ?? ""} options={optionsOf(["attack", "none", ...savesIn(data)], roll, (one) => words.rolls[one] ?? words.saveRoll(saveName(data, one, actions.nameOf)))} onChange={(next) => void actions.set(id, ["roll"], next, words.roll)} />
           </div>
           <div className="numbers">
             <DiceField label={words.power} data-key="power" value={power ?? ""} onCommit={(dice) => actions.set(id, ["power"], dice || null, words.power)} />

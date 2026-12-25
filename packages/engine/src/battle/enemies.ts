@@ -8,7 +8,8 @@ import { pick, type Rng } from "../rng";
 import type { EffectOf, KnownEffect, SkillEffectKind } from "../skills/types";
 import { effectDice, knownEffects } from "../skills/utils";
 import { spellsOf } from "../spells";
-import { armorClass, maxHp, spellDc } from "../stats";
+import { armorClass, enemySave, maxHp, spellDc } from "../stats";
+import { SLEEP_SAVE } from "./constants";
 import type { Enemy, EnemyAttackOption, Mechanic, MechanicCondition, Skill, SkillEffect } from "../types";
 import { healingOf } from "../damage";
 import { healEnemy, hurtHero } from "./damage";
@@ -82,7 +83,7 @@ function regenerate(turn: Turn, index: number, enemy: Enemy): Turn {
 /** A sleeping enemy loses its turn, then saves again to wake up. */
 function sleepOn(game: GameData, turn: Turn, index: number, enemy: Enemy, rng: Rng): Turn {
   const next = say(turn, msg("battle.asleep", { enemy: nameOf(enemy) }));
-  if (d20(rng) + enemy.saves.wis < spellDc(game, turn.character)) return next;
+  if (d20(rng) + enemySave(game, enemy, SLEEP_SAVE) < spellDc(game, turn.character)) return next;
   return say(withEffects(next, { asleep: { ...next.effects.asleep, [index]: false } }), msg("battle.wakes", { enemy: nameOf(enemy) }));
 }
 

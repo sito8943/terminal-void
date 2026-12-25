@@ -4,7 +4,7 @@
     "ac": 12,
     "initiative": 0,
     "attack": { "bonus": 3, "damage": "1d4+1", "count": 1, "damageType": "crush" },
-    "saves": { "dex": 0, "con": 2, "wis": -1 },
+    "abilities": { "str": 10, "dex": 10, "con": 14, "int": 10, "wis": 8, "cha": 10 },
     "xpReward": 25,
     "goldReward": 3
   },
@@ -13,7 +13,7 @@
     "ac": 12,
     "initiative": 3,
     "attack": { "bonus": 3, "damage": "1d4", "count": 1, "damageType": "stab" },
-    "saves": { "dex": 2, "con": -1, "wis": -2 },
+    "abilities": { "str": 10, "dex": 14, "con": 8, "int": 10, "wis": 6, "cha": 10 },
     "xpReward": 20,
     "goldReward": 2
   },
@@ -22,7 +22,7 @@
     "ac": 12,
     "initiative": 0,
     "attack": { "bonus": 4, "damage": "1d6+2", "count": 1, "damageType": "cut" },
-    "saves": { "dex": 0, "con": 2, "wis": 0 },
+    "abilities": { "str": 10, "dex": 10, "con": 14, "int": 10, "wis": 10, "cha": 10 },
     "sleepless": true,
     "xpReward": 60,
     "goldReward": 9
@@ -32,7 +32,7 @@
     "ac": 12,
     "initiative": 1,
     "attack": { "bonus": 4, "damage": "1d6+1", "count": 2, "damageType": "crush" },
-    "saves": { "dex": 1, "con": 2, "wis": -1 },
+    "abilities": { "str": 10, "dex": 12, "con": 14, "int": 10, "wis": 8, "cha": 10 },
     "xpReward": 120,
     "goldReward": 18
   },
@@ -41,7 +41,7 @@
     "ac": 13,
     "initiative": 1,
     "attack": { "bonus": 5, "damage": "1d8+1", "count": 2, "damageType": "crush" },
-    "saves": { "dex": 1, "con": 3, "wis": 2 },
+    "abilities": { "str": 10, "dex": 12, "con": 16, "int": 10, "wis": 14, "cha": 10 },
     "sleepless": true,
     "boss": true,
     "skills": ["toll_the_bell"],

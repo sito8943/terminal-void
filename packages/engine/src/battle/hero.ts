@@ -10,7 +10,7 @@ import type { Rng } from "../rng";
 import type { EffectOf, KnownEffect } from "../skills/types";
 import { attacksPerAction, critRoll, effectDice, knownEffects, wasted } from "../skills/utils";
 import { spellDice } from "../spells/utils";
-import { attackBonus, damageBonus, spellAttack, spellDc } from "../stats";
+import { attackBonus, damageBonus, enemySave, spellAttack, spellDc } from "../stats";
 import type { DamageCondition, Message, SkillEffect, Status } from "../types";
 import { DAMAGE_PRIORITY } from "./constants";
 import { hurtEnemy } from "./damage";
@@ -194,7 +194,8 @@ export function heroSpell(game: GameData, before: Turn, key: string, targets: Ta
   }
 
   const save = (i: number) => {
-    const bonus = turn.enemies[i]?.saves[roll] ?? 0;
+    const enemy = turn.enemies[i];
+    const bonus = enemy ? enemySave(game, enemy, roll) : 0;
     const check = { roll: d20(rng), bonus, dc: spellDc(game, c) };
     return { check, saved: check.roll + bonus >= check.dc };
   };

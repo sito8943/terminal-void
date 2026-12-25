@@ -14,7 +14,7 @@ export function characterView(t: Locale, c: Character): ScreenView {
   const defenses = race ? raceDefenses(t, race) : [];
   const skills = skillsOf(c).map((id) => resolveName(t, { ref: "skill", id }));
   const spells = spellsOf(c).map((id) => resolveName(t, { ref: "spell", id }));
-  const saves = (c.stats.saves ?? []).map((key) => `${t.ui.sheet.saveNames[key]} ${signed(heroSave(c, key))}`);
+  const saves = (c.stats.saves ?? []).map((key) => `${t.content.abilities?.[key]?.name ?? t.ui.sheet.saveNames[key] ?? key} ${signed(heroSave(c, key))}`);
   const abilities = abilityScores(c).map(({ ability, score, modifier }) => `${t.content.abilities?.[ability]?.short ?? ability} ${score} (${signed(modifier)})`);
   const titles = titlesOf(c).map((k) => titleName(t, k, gender));
   return {

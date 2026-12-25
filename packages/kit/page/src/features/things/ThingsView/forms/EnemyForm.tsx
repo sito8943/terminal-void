@@ -3,6 +3,8 @@ import { WORDS } from "@/lang";
 import { NumberIn, SwitchIn } from "@/features/things/ThingsView/fields";
 import type { PartProps } from "@/features/things/ThingsView/types";
 import { partShown } from "@/features/things/ThingsView/utils";
+import { AbilityScores } from "./AbilityScores";
+import { ClassSaves } from "./ClassSaves";
 import { EnemyAttacks } from "./EnemyAttacks";
 import { EnemyDefenses } from "./EnemyDefenses";
 import { EnemyDrops } from "./EnemyDrops";
@@ -35,14 +37,8 @@ export function EnemyForm({ part, ...props }: PartProps) {
       {shows("combat") && (
         <>
           <EnemyAttacks {...props} />
-          <FieldGroup label={words.saves}>
-            <p className="hint">{words.savesHint}</p>
-            <div className="numbers">
-              {(["dex", "con", "wis"] as const).map((save) => (
-                <NumberIn key={save} {...props} path={["saves", save]} label={words.saveNames[save]} />
-              ))}
-            </div>
-          </FieldGroup>
+          <AbilityScores {...props} table="enemies" />
+          <ClassSaves {...props} table="enemies" />
           <FieldGroup label={words.special}>
             <div className="numbers">
               <SwitchIn {...props} path={["boss"]} label={words.boss} hint={words.bossHint} />

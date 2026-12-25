@@ -64,11 +64,10 @@ export const SKILL_COSTS = ["action", "bonus", "free", "passive", "reaction"];
 /** The blocks an enemy can use for now; `extraDamage` only with `when: "wounded"`. The rest are for heroes until the engine learns them. */
 export const ENEMY_BLOCKS = ["summon", "heal", "extraActions", "attacks", "critFrom", "extraDamage"];
 export const REWARDS = ["loot", "mana", "xp"];
-export const SPELL_ROLLS = ["attack", "none", "dex", "con", "wis"];
-export const SAVE_ROLLS = ["dex", "con", "wis"];
+/** What a spell rolls besides a save. */
+export const SPELL_ROLLS = ["attack", "none"];
 export const EVENTS = ["surprise", "battle", "nothing", "treasure"];
 /** The checks the rules themselves ask for. */
 export const REQUIRED_CHECKS = ["sneak", "spot"];
 
-/** The saves a class can be good at. */
-export const SAVES: readonly string[] = ["dex", "con", "wis"];
+

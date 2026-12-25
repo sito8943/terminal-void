@@ -50,8 +50,8 @@ export interface RaceStats extends Defenses {
   healing?: number;
 }
 
-/** Abilities enemies roll saves with. */
-export type SaveKey = "dex" | "con" | "wis";
+/** What a save is rolled with: an id of `abilities`. */
+export type SaveKey = string;
 
 /** Ids of `damageTypes` that hurt more, less, nothing, or heal. Weak and resists on the same type cancel out. */
 export interface Defenses {
@@ -137,8 +137,10 @@ export interface EnemyStats extends Defenses {
   initiative: number;
   /** `count`: how many it makes on each turn. */
   attack: EnemyAttack;
-  /** Added to the d20 against the hero's spells. */
-  saves: Record<SaveKey, number>;
+  /** Its scores, by id of `abilities` (10 for one missing): their modifiers go on its saves. */
+  abilities?: Readonly<Record<string, number>>;
+  /** Saves it is good at, as in D&D: proficiency from its challenge rating is added to them. */
+  saves?: readonly SaveKey[];
   /** HP it recovers at the start of each of its turns. */
   regenerates?: number;
   /** Damage types that keep it from regenerating on its next turn. */

@@ -126,13 +126,22 @@ export const newMechanic = (data: GameTables): MechanicData => {
 };
 export const setSpells = (data: GameTables, enemy: string, spells: readonly string[]): Edit[] => [dataEdit(data, "enemies", [enemy, "spells"], spells.length > 0 ? spells : null)];
 
-/** The saves a class is good at. */
-export const SAVES = ["dex", "con", "wis"] as const;
-export const savesOf = (data: GameTables, cls: string): readonly string[] => textsOf(thingAt(data, "classes", cls).saves).filter((save) => SAVES.some((one) => one === save));
-/** Written in the order dex, con, wis; none: gone from the file. */
-export const setSaves = (data: GameTables, cls: string, saves: readonly string[]): Edit[] => {
-  const kept = SAVES.filter((save) => saves.includes(save));
-  return [dataEdit(data, "classes", [cls, "saves"], kept.length > 0 ? kept : null)];
+/** Without a table of abilities, the saves are these three. */
+export const PLAIN_SAVES = ["dex", "con", "wis"] as const;
+/** The saves of the game: its abilities, in the order of their table, or the plain three. */
+export const savesIn = (data: GameTables): readonly string[] => {
+  const abilities = idsOf(data.abilities);
+  return abilities.length > 0 ? abilities : PLAIN_SAVES;
+};
+/** The saves a class or an enemy is good at. */
+export const savesOf = (data: GameTables, table: "classes" | "enemies", id: string): readonly string[] => {
+  const all = savesIn(data);
+  return textsOf(thingAt(data, table, id).saves).filter((save) => all.includes(save));
+};
+/** Written in the order of the game's saves; none: gone from the file. */
+export const setSaves = (data: GameTables, table: "classes" | "enemies", id: string, saves: readonly string[]): Edit[] => {
+  const kept = savesIn(data).filter((save) => saves.includes(save));
+  return [dataEdit(data, table, [id, "saves"], kept.length > 0 ? kept : null)];
 };
 /** The scenarios an enemy comes to; none means every scenario of its areas. */
 export const scenariosOfEnemy = (data: GameTables, enemy: string): readonly string[] => textsOf(thingAt(data, "enemies", enemy).scenarios);
@@ -204,8 +213,11 @@ export function withoutDamageType(data: GameTables, type: string): Edit[] {
 
 // Ability scores
 
-/** The scores of a class, or the bonuses of a race, by ability. */
-export const scoresOf = (data: GameTables, table: "classes" | "races", id: string): Readonly<Record<string, number>> => {
+/** The tables that have scores: classes and enemies their own, races bonuses. */
+export type ScoreTable = "classes" | "races" | "enemies";
+
+/** The scores of a class or an enemy, or the bonuses of a race, by ability. */
+export const scoresOf = (data: GameTables, table: ScoreTable, id: string): Readonly<Record<string, number>> => {
   const scores = tableOf(thingAt(data, table, id).abilities);
   return Object.fromEntries(Object.entries(scores).filter((entry): entry is [string, number] => typeof entry[1] === "number"));
 };
@@ -216,15 +228,20 @@ export const modifierOf = (score: number): number => Math.floor((score - 10) / 2
 export const signed = (n: number): string => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "0");
 
 /** One ability of a class or a race; with `null` it is gone from the file, and the last one takes `abilities` with it. */
-export function setScore(data: GameTables, table: "classes" | "races", id: string, ability: string, value: number | null): Edit[] {
+export function setScore(data: GameTables, table: ScoreTable, id: string, ability: string, value: number | null): Edit[] {
   const { [ability]: _, ...others } = scoresOf(data, table, id);
   const left = value === null ? others : { ...others, [ability]: value };
   return [dataEdit(data, table, [id, "abilities"], Object.keys(left).length > 0 ? left : null)];
 }
 
-/** Takes an ability out of the scores and the bonuses that name it. */
+/** Takes an ability out of the scores, the bonuses and the good saves that name it. Spells that roll it stay: the checker flags them. */
 export function withoutAbility(data: GameTables, ability: string): Edit[] {
-  return (["classes", "races"] as const).flatMap((table) => idsOf(data[table]).filter((id) => ability in scoresOf(data, table, id)).flatMap((id) => setScore(data, table, id, ability, null)));
+  const scores = (["classes", "races", "enemies"] as const).flatMap((table) => idsOf(data[table]).filter((id) => ability in scoresOf(data, table, id)).flatMap((id) => setScore(data, table, id, ability, null)));
+  const saves = (["classes", "enemies"] as const).flatMap((table) => idsOf(data[table]).filter((id) => textsOf(thingAt(data, table, id).saves).includes(ability)).flatMap((id) => {
+    const left = textsOf(thingAt(data, table, id).saves).filter((save) => save !== ability);
+    return [dataEdit(data, table, [id, "saves"], left.length > 0 ? left : null)];
+  }));
+  return [...scores, ...saves];
 }
 
 // Where they appear
@@ -273,7 +290,7 @@ export function setEffect(data: GameTables, texts: readonly TextRow[], id: strin
 const PLAIN = {
   areas: { levels: [1, 3], groups: [] },
   scenarios: {},
-  enemies: { hp: 8, ac: 12, initiative: 0, attack: { bonus: 3, damage: "1d6", count: 1 }, saves: { dex: 0, con: 0, wis: 0 }, xpReward: 25, goldReward: 3 },
+  enemies: { hp: 8, ac: 12, initiative: 0, attack: { bonus: 3, damage: "1d6", count: 1 }, xpReward: 25, goldReward: 3 },
   skills: { cost: "bonus", effects: [{ do: "heal", dice: "1d6" }] },
   spells: { level: 1, target: "enemy", cost: 2, roll: "attack", power: "1d8" },
   weapon: { type: "weapon", damage: "1d6" },
