@@ -138,8 +138,9 @@ D&D's conditions in battle. The engine knows two:
 
 Advantage and disadvantage together cancel. Where they come from:
 
-- An enemy attack's `onHit`: `{ "condition": "prone", "save": "str", "dc": 11 }` (the wolf's Bite), and `"spares": ["elf"]` for
-  races it doesn't work on (the ghoul's Claws). It works on its `or` attacks too.
+- An enemy attack's `onHit`: `{ "condition": "prone", "save": "str", "dc": 11 }` (the wolf's Bite). It works on its `or` attacks
+  too.
+- A race's `"conditionImmunities": ["paralyzed"]`: its heroes never get them, from anything (Terminal Void's elves).
 - `"ranged": true` on a weapon or an enemy attack (bows, slings, javelins): from afar, for prone.
 - The skill block `{ "do": "shove", "condition": "prone", "stat": "str", "saves": ["str", "dex"] }` (target `"enemy"`): the enemy
   saves with the best of `saves` against 8 + the modifier of `stat` + proficiency (D&D 2024's Shove).

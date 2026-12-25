@@ -15,8 +15,6 @@ export interface OnHitData {
   /** An id of data/stats.json. */
   save?: string;
   dc?: number;
-  /** Ids of data/races.json it doesn't work on (the ghoul's Claws: elves). */
-  spares?: readonly string[];
 }
 
 /** From afar (a shortbow: a prone hero is harder to hit), and what its hits may leave. */
@@ -199,6 +197,8 @@ export interface RaceData extends DefensesData {
   attackBonus?: number;
   /** How much of any healing the hero gets, above 0; 1 if missing. */
   healing?: number;
+  /** Conditions its heroes never get ("prone", "paralyzed"). */
+  conditionImmunities?: readonly string[];
 }
 export type SkillCost = "action" | "bonus" | "free" | "passive" | "reaction";
 export interface SkillData {

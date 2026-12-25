@@ -7,6 +7,9 @@ const found = (changes: Record<string, unknown>): string[] => checkGame(game(cha
 const expectOne = (changes: Record<string, unknown>, level: Problem["level"], where: string, message: RegExp | string) =>
   expect(checkGame(game(changes))).toContainEqual({ level, where, message: expect.stringMatching(message) });
 
+/** A game whose one race never gets these conditions. */
+const dwarf = (conditionImmunities: unknown) => ({ races: { dwarf: { id: "dwarf", conditionImmunities } }, defaultRace: "dwarf" });
+
 describe("checkGame", () => {
   it("finds nothing in a valid game", () => {
     expect(found({})).toEqual([]);
@@ -23,8 +26,8 @@ describe("checkGame", () => {
     expectOne({ "skills.grit.effects": shove }, "error", "skills.grit.target", "needs an enemy");
     expectOne({ "skills.taunt.effects": [{ ...shove[0], saves: [] }] }, "error", "skills.taunt.effects[0].saves", "best of");
     expectOne({ "skills.taunt.effects": [{ ...shove[0], condition: "paralyzed" }] }, "error", "skills.taunt.effects[0].condition", "A shove leaves: prone");
-    expect(found({ races: { dwarf: { id: "dwarf" } }, defaultRace: "dwarf", "enemies.rat.attack.onHit": { ...bite, condition: "paralyzed", spares: ["dwarf"] } })).toEqual([]);
-    expectOne({ races: { dwarf: { id: "dwarf" } }, defaultRace: "dwarf", "enemies.rat.attack.onHit": { ...bite, spares: ["gnome"] } }, "error", "enemies.rat.attack.onHit.spares[0]", 'There is no race "gnome"');
+    expect(found({ ...dwarf(["paralyzed"]), "enemies.rat.attack.onHit": { ...bite, condition: "paralyzed" } })).toEqual([]);
+    expectOne(dwarf(["stoned"]), "error", "races.dwarf.conditionImmunities", "a list of prone, paralyzed");
   });
 
   it("knows the stat scores of classes and what races add", () => {

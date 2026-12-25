@@ -821,12 +821,6 @@
   grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
   gap: var(--sito-ui-space-3);
 }
-.attack__spares {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sito-ui-space-2) var(--sito-ui-space-4);
-}
 .attack__fields input {
   max-width: none;
 }
