@@ -18,6 +18,7 @@ describe("checkLook", () => {
     ["a missing enemy type name", { "texts.en.content.enemyTypes.vermin": undefined }, "texts.en.content.enemyTypes.vermin"],
     ["a missing description", { "texts.en.content.rooms.gate.description": undefined }, "texts.en.content.rooms.gate.description"],
     ["a text where a line goes", { "texts.en.content.spells.spark.description": "x" }, "texts.en.content.spells.spark.description"],
+    ["the option of another check", { "texts.en.content.features.well.options": undefined }, "texts.en.content.features.well.options.spot"],
     ["missing words of a reward", { "texts.en.content.features.well.xp": undefined }, "texts.en.content.features.well.xp"],
     ["a skill that calls others without its line", { "texts.en.content.skills.swarm.used": undefined }, "texts.en.content.skills.swarm.used"],
     ["a part of a language", { "texts.en.story": undefined }, "texts.en.story"],

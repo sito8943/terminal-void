@@ -47,7 +47,7 @@ const GAME: GameData = {
     throne: { scenario: "damp", exits: ["hall"], boss: "queen" },
   },
   features: {
-    well: { check: "pray", hurt: { sides: 2 }, rewards: [{ do: "loot", item: "tonic", itemFrom: 11, gold: dice(2, 6) }, { do: "xp", share: 0.5 }] },
+    well: { check: "pray", orChecks: ["spot"], hurt: { sides: 2 }, rewards: [{ do: "loot", item: "tonic", itemFrom: 11, gold: dice(2, 6) }, { do: "xp", share: 0.5 }] },
   },
   checks: { sneak: check, spot: check, pray: { expert: "witch", target: 10 } },
   startRoom: "gate",
@@ -97,7 +97,7 @@ const content = {
   rooms: named(["gate", "hall", "throne"]),
   features: {
     well: {
-      name: "Well", here: "A well.", option: "Pray", detail: () => "", success: "Yes.", fail: () => "No.",
+      name: "Well", here: "A well.", option: "Pray", options: { spot: "Look in" }, detail: () => "", success: "Yes.", fail: () => "No.",
       loot: { gold: () => "", item: () => "" }, xp: { gained: () => "" },
     },
   },

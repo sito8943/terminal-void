@@ -10,7 +10,7 @@ import { TERMINAL_VOID, type ClassKey, type EnemyKey } from "./terminalVoid";
 export * from "./terminalVoid";
 export const {
   applyItem, ambushMax, areaOf, armorClass, attackBonus, bossNear, checkBonus, checkChance, checkFoe, checkTarget, createCharacter, createEnemy, createGame,
-  createWeapon, damageBonus, deserialize, featureHere, gainXp, groupsIn, heal, heroInitiative, isCaster, maxHp, maxMp, newGame, pathTo, raceOf, rollCheck,
+  createWeapon, damageBonus, deserialize, featureChecks, featureHere, gainXp, groupsIn, heal, heroInitiative, isCaster, maxHp, maxMp, newGame, pathTo, raceOf, rollCheck,
   rollEvent, sellPrice, shopOffers, skillDice, skillsOf, spellDc, spellDice, spellsOf, step, titlesOf, xpToNextLevel,
 } = createEngine(TERMINAL_VOID);
 export const { createGroup, spawnGroup } = bindGame(TERMINAL_VOID, { createGroup: createGroupOf, spawnGroup: spawnGroupOf });

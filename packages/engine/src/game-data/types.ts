@@ -67,6 +67,8 @@ export type FeatureReward = (
 /** Something to try in a room: a check, what a failure costs and what success gives. */
 export interface FeatureData {
   check: string;
+  /** Other checks that try it too, each its own option: the hero picks one (force a chest or pick its lock). */
+  orChecks?: readonly string[];
   /** Can be tried again after failing (default: one try only). */
   retry?: boolean;
   /** A failure costs HP: this die once every two levels, and only a hero who can survive it may try. */

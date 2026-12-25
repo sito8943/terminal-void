@@ -25,7 +25,7 @@ export function menuView(t: Locale, game: GameState, campOnly: readonly CampOpti
   const feature = featureText(t, game);
   const options: Option[] = [
     ...walk,
-    ...(feature ? [feature.option] : []),
+    ...(feature?.options ?? []),
     { label: t.ui.options.makeCamp, icon: "camp", effect: { kind: "action", action: { type: "makeCamp" } } },
     { label: t.ui.options.map, icon: "map", effect: { kind: "go", screen: SCREENS.map } },
     { label: t.ui.options.character, icon: "character", effect: { kind: "go", screen: SCREENS.character } },

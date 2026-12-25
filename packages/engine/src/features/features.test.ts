@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { serialize } from "../save";
-import { AREA_KEYS, ROOMS, ROOM_KEYS, type RoomKey, areaOf, createCharacter, createGame, d, deserialize, featureHere, never, newGame, seq, step, withHero, xpToNextLevel } from "../test/helpers";
+import { AREA_KEYS, ROOMS, ROOM_KEYS, type RoomKey, areaOf, createCharacter, createGame, d, deserialize, featureChecks, featureHere, never, newGame, seq, step, withHero, xpToNextLevel } from "../test/helpers";
 import type { Character, GameState } from "../types";
 
 const TRY = { type: "tryFeature" } as const;
@@ -42,9 +42,27 @@ describe("chest", () => {
     expect(step(at("heap_wastes", { hp: 5 }), TRY, seq(d(1), 0.99)).state.character?.hp).toBe(1);
   });
 
-  it("the warrior is best at it", () => {
+  it("the warrior is best at forcing it", () => {
     const warrior = createCharacter("Ada", "warrior");
     expect(keys(step(at("heap_wastes", warrior), TRY, seq(d(7), d(11))))[0]).toBe("feature.success");
+  });
+
+  it("or its lock is picked, with DEX: the rogue is best at it", () => {
+    expect(featureChecks("chest")).toEqual(["force", "pick"]);
+    const rogue = createCharacter("Ada", "rogue");
+    const PICK = { type: "tryFeature", check: "pick" } as const;
+    // DEX 16 (+3) and twice the proficiency (+4): 6 opens it
+    const r = step(at("heap_wastes", rogue), PICK, seq(d(6), d(11)));
+    expect(r.messages[0]).toMatchObject({ key: "feature.success", params: { roll: 6, bonus: 7, target: 13 } });
+    // Forcing it, the rogue only has STR
+    expect(keys(step(at("heap_wastes", rogue), TRY, seq(d(6), 0.99)))[0]).toBe("feature.hurt");
+  });
+
+  it("only with its own checks", () => {
+    const start = at("heap_wastes");
+    const r = step(start, { type: "tryFeature", check: "spot" }, never);
+    expect(keys(r)).toEqual(["error.noFeature"]);
+    expect(r.state).toBe(start);
   });
 });
 

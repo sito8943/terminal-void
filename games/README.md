@@ -249,7 +249,8 @@ never have it. `check-game` says so. To meet it again somewhere else, add a new 
 ## Room features
 
 A row of `features`, placed in a room with `feature`. `check` is an id of `checks` (the rules also need `sneak` and `spot`).
-`retry` allows another try after failing. `hurt` makes a failure cost that die once every two levels, never killing.
+`orChecks` lists other checks that try it too: each is its own option, and the hero picks one (force a chest with STR, or pick its lock
+with DEX). Their option words go in `options` of the feature's texts, by check id. `retry` allows another try after failing. `hurt` makes a failure cost that die once every two levels, never killing.
 
 | Reward | What it gives | Example |
 |---|---|---|
@@ -260,7 +261,7 @@ A row of `features`, placed in a room with `feature`. `check` is an id of `check
 `only` gives a reward just to `"casters"` (the classes with spells) or to the `"others"`.
 
 ```json
-"chest": { "check": "force", "retry": true, "hurt": { "sides": 4 }, "rewards": [{ "do": "loot", "item": "potion", "itemFrom": 11, "gold": "5d6+10" }] },
+"chest": { "check": "force", "orChecks": ["pick"], "retry": true, "hurt": { "sides": 4 }, "rewards": [{ "do": "loot", "item": "potion", "itemFrom": 11, "gold": "5d6+10" }] },
 ```
 
 The game's texts need the words of every feature (`content.features`): `check-game` says which ones are missing.

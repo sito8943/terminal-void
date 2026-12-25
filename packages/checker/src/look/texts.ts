@@ -28,6 +28,13 @@ function rewardWords(where: string, entry: unknown, feature: Obj): Problem[] {
   });
 }
 
+/** Each of a feature's `orChecks` has its own option. */
+function checkWords(where: string, entry: unknown, feature: Obj): Problem[] {
+  if (!isObj(entry)) return [];
+  const options = obj(entry.options);
+  return list(feature.orChecks).flatMap((check) => (typeof check === "string" ? fields(`${where}.options.${check}`, options[check], "text") : []));
+}
+
 /** Skills and spells that call others say what happens when an enemy uses them: that line is needed besides the name and the description. */
 const callers = (game: Obj, table: "skills" | "spells"): string[] =>
   rowsOf(game[table])
@@ -67,7 +74,7 @@ function language(game: Obj, lang: string, words: Obj): Problem[] {
     return [
       ...ids.flatMap((id) => fields(`${where}.${id}`, entries[id], wordsOf(game, table, id, wanted))),
       ...(table === "skills" || table === "spells" ? callers(game, table).flatMap((id) => fields(`${where}.${id}.used`, obj(entries[id]).used, "line")) : []),
-      ...(table === "features" ? found.flatMap(([id, feature]) => rewardWords(`${where}.${id}`, entries[id], feature)) : []),
+      ...(table === "features" ? found.flatMap(([id, feature]) => [...rewardWords(`${where}.${id}`, entries[id], feature), ...checkWords(`${where}.${id}`, entries[id], feature)]) : []),
       ...extra(where, entries, ids, `row of "${table}"`),
     ];
   });
@@ -101,6 +108,7 @@ export function wantedTexts(data: unknown): string[][] {
         return wanted ? places(["content", "features", id, kind], wanted) : [];
       }),
     ),
+    ...rowsOf(game.features).flatMap(([id, feature]) => list(feature.orChecks).flatMap((check) => (typeof check === "string" ? [["content", "features", id, "options", check]] : []))),
   ];
 }
 

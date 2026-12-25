@@ -106,6 +106,7 @@ describe("checkGame", () => {
     ["an unknown scenario", { "rooms.gate.scenario": "dam" }, "rooms.gate.scenario", 'Did you mean "damp"'],
     ["an unknown feature", { "rooms.hall.feature": "wall" }, "rooms.hall.feature", 'Did you mean "well"'],
     ["an unknown check", { "features.well.check": "prey" }, "features.well.check", 'Did you mean "pray"'],
+    ["an unknown other check", { "features.well.orChecks": ["prey"] }, "features.well.orChecks", 'Did you mean "pray"'],
     ["a class without a starter weapon", { "starterWeapons.knight": undefined }, "starterWeapons.knight", "no starter weapon"],
     ["a missing required check", { "checks.spot": undefined }, "checks.spot", 'need a check called "spot"'],
     ["a one-way exit", { "rooms.gate.exits": [] }, "rooms.hall.exits", "no way back"],

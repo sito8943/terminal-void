@@ -8,13 +8,15 @@ import type { StepResult } from "../step/types";
 import type { Character, GameState } from "../types";
 import { giveReward } from "./rewards";
 import type { Rewarded } from "./types";
-import { featureHere, featureHurtDice, featureHurtMax, isWasted, rewardsFor, useUp } from "./utils";
+import { featureChecks, featureHere, featureHurtDice, featureHurtMax, isWasted, rewardsFor, useUp } from "./utils";
 
-/** Tries what there is in the room (see FeatureData): a check, then its rewards or what a failure costs. */
-export function tryFeature(game: GameData, state: GameState, c: Character, rng: Rng): StepResult {
+/** Tries what there is in the room (see FeatureData) with one of its checks (default: its `check`), then its rewards or what a failure costs. */
+export function tryFeature(game: GameData, state: GameState, c: Character, rng: Rng, chosen?: string): StepResult {
   const key = featureHere(game, state);
   if (key === null) return fail(state, line("error.noFeature", "error"));
-  const { check: checkKey, retry, hurt } = lookup(game, "features", key);
+  const { check: main, retry, hurt } = lookup(game, "features", key);
+  const checkKey = chosen ?? main;
+  if (!featureChecks(game, key).includes(checkKey)) return fail(state, line("error.noFeature", "error"));
   const feature = ref("feature", key);
   const hurtMax = featureHurtMax(game, c, key);
   if (hurt && c.hp <= hurtMax) return fail(state, msg("error.tooHurt", { hp: hurtMax }, "warn"));

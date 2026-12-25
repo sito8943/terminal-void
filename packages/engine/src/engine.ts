@@ -6,7 +6,7 @@ import {
 } from "./character";
 import { checkBonus, checkChance, checkFoe, checkTarget, enemyCheck, rollCheck } from "./checks";
 import { explore, exploreThresholds, fight, move, rollEvent, sneak } from "./explore";
-import { featureHere, featureHurtDice, featureHurtMax, tryFeature } from "./features";
+import { featureChecks, featureHere, featureHurtDice, featureHurtMax, tryFeature } from "./features";
 import { createGame, newGame } from "./game";
 import { bindGame, type GameData } from "./game-data";
 import { deserialize } from "./save";
@@ -21,7 +21,7 @@ import { areaOf, arrival, bossIn, bossNear, groupsIn, guessVisited, isRoomKey, p
 const FUNCTIONS = {
   abilityBonus, armorClass, enemyInitiative, heroInitiative, hpBonus, mainBonus, statScore, statScores, ambushMax, applyItem, enemySave, enemySpellDc, heroSave, areaOf, arrival, attackBonus, attacksPerAction, bossIn, bossNear, buy, canUseItem, checkBonus,
   checkChance, checkFoe, checkTarget, enemyCheck, classSkills, classSpells, createCharacter, createEnemy, createGame, createItem,
-  createPotion, createWeapon, critRoll, damageBonus, deserialize, explore, exploreThresholds, featureHere, featureHurtDice, featureHurtMax, fight, gainXp,
+  createPotion, createWeapon, critRoll, damageBonus, deserialize, explore, exploreThresholds, featureChecks, featureHere, featureHurtDice, featureHurtMax, fight, gainXp,
   genderOf, groupsIn, guessVisited, heal, isCaster, isRoomKey, maxHp, maxMp, move, newGame, pathTo, proficiency, raceOf, rest, restoreMp, rollCheck, rollEvent, sell,
   sellPrice, shopOffers, skillDice, skillError, skillsOf, skillUsesLeft, sneak, spellAttack, spellDc, spellDice, spellError,
   spellsOf, step, tryFeature, titlesOf, weaponCrit, xpToNextLevel,
