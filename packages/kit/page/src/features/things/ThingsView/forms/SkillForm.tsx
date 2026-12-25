@@ -24,7 +24,6 @@ export function SkillForm({ part, ...props }: PartProps) {
     <>
       {shows("overview") && (
         <>
-          <LearnedBy {...props} table="skills" />
           <SelectField
             label={words.cost}
             hint={words.costHint}
@@ -59,6 +58,7 @@ export function SkillForm({ part, ...props }: PartProps) {
       </div>
         </>
       )}
+      {shows("classes") && <LearnedBy {...props} table="skills" />}
       {shows("effects") && <SkillEffects {...props} />}
       {shows("enemies") && (
         <FieldGroup label={words.users}>
