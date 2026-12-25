@@ -29,7 +29,7 @@ export function AttackRiders({ data, nameOf, attack, dataKey, onChange }: Attack
         <Switch label={words.ranged} data-key={`${dataKey}.ranged`} isOn={attack.ranged === true} onChange={(next) => void onChange({ ranged: next || undefined })} />
         <SelectField
           label={words.onHit}
-          hint={words.onHitHint}
+          info={words.onHitInfo}
           data-key={`${dataKey}.onHit.condition`}
           value={onHit?.condition ?? ""}
           options={[{ value: "", label: words.noCondition }, ...CONDITIONS.map((one) => ({ value: one, label: words.conditions[one] ?? one }))]}
@@ -40,6 +40,7 @@ export function AttackRiders({ data, nameOf, attack, dataKey, onChange }: Attack
             <SelectField label={words.onHitSave} data-key={`${dataKey}.onHit.save`} value={onHit.save ?? ""} options={saves.map((save) => ({ value: save, label: saveName(data, save, nameOf) }))} onChange={(save) => void setHit({ save })} />
             <NumberField
               label={words.onHitDc}
+              info={words.onHitDcInfo}
               data-key={`${dataKey}.onHit.dc`}
               value={onHit.dc ?? null}
               min={1}

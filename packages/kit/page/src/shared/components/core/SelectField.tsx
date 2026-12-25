@@ -13,9 +13,9 @@ interface SelectFieldProps extends FieldProps, Omit<ComponentPropsWithRef<"selec
 const One = ({ value, label }: Option) => <option value={value}>{label}</option>;
 
 /** The browser's own select: phones open their own list, and the keyboard works as everywhere. */
-export function SelectField({ label, isLabelHidden, hint, error, warning, options, onChange, ...select }: SelectFieldProps) {
+export function SelectField({ label, isLabelHidden, hint, info, error, warning, options, onChange, ...select }: SelectFieldProps) {
   return (
-    <Field {...{ label, isLabelHidden, hint, error, warning }}>
+    <Field {...{ label, isLabelHidden, hint, info, error, warning }}>
       {(control) => (
         <span className="select">
           <select {...select} {...control} className="control select__control" onChange={(event) => onChange(event.target.value)}>
