@@ -49,7 +49,7 @@ function spellHit(game: GameData, before: Turn, index: number, key: string, rng:
     return spellDamage(game, say(before, msg("battle.spell.hit", { ...names, damage, dice: formatDice(power), diceRoll: damage }, "bad")), index, key, damage);
   }
   const advantage = before.effects.heroAsleep > 0 ? 1 : 0;
-  const { check, result } = rollAttack(game, rng, enemy.attack.bonus, armorClass(c) + before.effects.shield, undefined, advantage);
+  const { check, result } = rollAttack(game, rng, enemy.attack.bonus, armorClass(game, c) + before.effects.shield, undefined, advantage);
   if (result === "miss") return say(before, msg("battle.spell.miss", { ...names, ...check }, "good"));
   const dice = result === "crit" ? critDice(power) : power;
   const damage = rollDice(rng, dice);

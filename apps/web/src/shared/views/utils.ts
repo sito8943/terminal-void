@@ -1,10 +1,10 @@
 import {
-  armorClass, diceAverage, entryOf, formatDice, nameOf,
+  diceAverage, entryOf, formatDice, nameOf,
   type Action, type BattlePhase, type Character, type Dice, type Enemy, type GameState, type Message, type ShopOffer, type Weapon,
 } from "@terminal-void/engine";
 import { featureTexts, resolveName, type Locale } from "@/lang";
 import { range } from "@/lang/format";
-import { canUseItem, checkChance, dataOf, featureHere, featureHurtMax, genderOf, isCaster, maxHp, maxMp, raceOf, spellDice } from "@/shared/lib/engine";
+import { armorClass, canUseItem, checkChance, dataOf, featureHere, featureHurtMax, genderOf, isCaster, maxHp, maxMp, raceOf, spellDice } from "@/shared/lib/engine";
 import { GAME, LOOK } from "@/shared/lib/game";
 import { SCREENS, type Screen } from "@/shared/lib/screens";
 import type { Foe, Option, ScreenView } from "./types";

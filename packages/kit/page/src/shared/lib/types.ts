@@ -158,6 +158,8 @@ export interface ClassData {
   /** [from this level, AC] */
   armor?: readonly (readonly [number, number])[];
   attackBonus?: number;
+  /** The most the armor stat (DEX) adds to AC. */
+  armorStatMax?: number;
   /** An id of data/stats.json: weapon attacks, damage and spells. */
   mainStat?: string;
   hpPerLevel?: number;

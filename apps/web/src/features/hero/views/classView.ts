@@ -1,6 +1,5 @@
-import { armorClass } from "@terminal-void/engine";
 import { resolveName, type Locale } from "@/lang";
-import { createCharacter, isCaster } from "@/shared/lib/engine";
+import { armorClass, createCharacter, isCaster } from "@/shared/lib/engine";
 import { GAME } from "@/shared/lib/game";
 import { SCREENS } from "@/shared/lib/screens";
 import { stepBefore } from "@/shared/lib/session/steps";

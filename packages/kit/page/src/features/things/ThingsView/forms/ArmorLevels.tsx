@@ -2,6 +2,7 @@ import { faPlus, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Button, IconButton } from "@sito/ui";
 import { FieldGroup, NumberField } from "@/shared/components";
+import { NumberIn } from "@/features/things/ThingsView/fields";
 import { WORDS } from "@/lang";
 import { maxLevelOf, thingAt } from "@/shared/lib";
 import type { FormProps } from "@/features/things/ThingsView/types";
@@ -9,7 +10,8 @@ import type { FormProps } from "@/features/things/ThingsView/types";
 const FIRST_ARMOR = 12;
 
 /** The armor of a class, that gets better at some levels. The first one is always from level 1, and they stay in order. */
-export function ArmorLevels({ id, project, actions }: FormProps) {
+export function ArmorLevels(props: FormProps) {
+  const { id, project, actions } = props;
   const { data } = project.editing;
   const words = WORDS.things.class;
   const armor = thingAt(data, "classes", id).armor ?? [];
@@ -21,6 +23,7 @@ export function ArmorLevels({ id, project, actions }: FormProps) {
   return (
     <FieldGroup label={words.armor}>
       <p className="hint">{words.armorHint}</p>
+      <NumberIn {...props} path={["armorStatMax"]} label={words.armorStatMax} hint={words.armorStatMaxHint} min={0} isOptional />
       {armor.map(([level, ac], index) => {
         const min = (armor[index - 1]?.[0] ?? 0) + 1;
         const max = index === 0 ? 1 : (armor[index + 1]?.[0] ?? maxLevel + 1) - 1;

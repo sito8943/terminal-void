@@ -296,7 +296,7 @@ const PLAIN = {
   weapon: { type: "weapon", damage: "1d6" },
   potion: { type: "potion", effect: { hp: "2d4+2" } },
   throwable: { type: "throwable", damage: "2d6" },
-  classes: { hitDie: 8, initiative: 1, armor: [[1, 14]] },
+  classes: { hitDie: 8, armor: [[1, 12]] },
   races: {},
   stats: {},
   damageTypes: {},

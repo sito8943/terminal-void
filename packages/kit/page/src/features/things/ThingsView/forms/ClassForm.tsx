@@ -35,7 +35,7 @@ export function ClassForm({ part, ...props }: PartProps) {
           )}
           <SelectField label={words.hitDie} hint={words.hitDieHint} data-key="hitDie" value={faces} options={optionsOf(HIT_DICE, faces, (die) => `d${die}`)} onChange={(die) => void actions.set(id, ["hitDie"], Number(die), words.hitDie)} />
           <div className="numbers">
-            <NumberIn {...props} path={["initiative"]} label={words.initiative} hint={words.initiativeHint} />
+            <NumberIn {...props} path={["initiative"]} label={words.initiative} hint={words.initiativeHint} isOptional />
             <NumberIn {...props} path={["attackBonus"]} label={words.attackBonus} hint={words.attackBonusHint} isOptional />
             <NumberIn {...props} path={["hpPerLevel"]} label={words.hpPerLevel} isOptional />
             {hasSpells(data, id) && <NumberIn {...props} path={["mpPerLevel"]} label={words.mpPerLevel} isOptional />}

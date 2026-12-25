@@ -6,7 +6,7 @@ import { d20 } from "../dice";
 import { msg, nameOf } from "../messages";
 import type { Rng } from "../rng";
 import { skillError } from "../skills";
-import { heroSave } from "../stats";
+import { enemyInitiative, heroInitiative, heroSave } from "../stats";
 import type { BattlePhase, Combatant, GameState } from "../types";
 import type { StepResult } from "../step/types";
 import { FULL_BUDGET, MAX_SLEEP, SLEEP_SAVE } from "./constants";
@@ -16,12 +16,12 @@ import type { Advantage, BattleIntro, Turn } from "./types";
 import { firstAlive, goesOn, rollD20, say, show, withEffects } from "./utils";
 
 /** Everyone rolls d20 + initiative and acts from high to low; on ties the hero goes first. Surprised ones roll with disadvantage. */
-export function rollInitiative(turn: Turn, surprised: BattleIntro["surprised"], rng: Rng): Turn {
+export function rollInitiative(game: GameData, turn: Turn, surprised: BattleIntro["surprised"], rng: Rng): Turn {
   const { character: c, enemies } = turn;
   const roll = (who: Combatant, name: ReturnType<typeof nameOf>, bonus: number, advantage: Advantage) => ({ who, params: { name, bonus, ...rollD20(rng, advantage) } });
   const rolls = [
-    roll("hero", c.name, c.stats.initiative, surprised === "hero" ? -1 : 0),
-    ...enemies.map((e, i) => roll(i, nameOf(e), e.initiative, surprised === "enemies" ? -1 : 0)),
+    roll("hero", c.name, heroInitiative(game, c), surprised === "hero" ? -1 : 0),
+    ...enemies.map((e, i) => roll(i, nameOf(e), enemyInitiative(game, e), surprised === "enemies" ? -1 : 0)),
   ].toSorted((a, b) => b.params.roll + b.params.bonus - (a.params.roll + a.params.bonus));
   const rolled = rolls.reduce((t, { params }) => say(t, msg("battle.initiative", params)), turn);
   return { ...show(rolled, msg("battle.order", { names: rolls.map((r) => r.params.name) })), order: rolls.map((r) => r.who) };

@@ -26,7 +26,7 @@ const backFrom = (...typed: string[]) => sessionView(ctx, type(createSession(cre
 describe("session", () => {
   it("creates a hero from typed text and asks to save", () => {
     const turn = type(createSession(createGame()), "new", "dwarf", "female", "warrior", "Ada");
-    expect(turn.session).toMatchObject({ screen: "menu", game: { character: { name: "Ada", race: "dwarf", hp: 13, stats: { id: "warrior" } } } });
+    expect(turn.session).toMatchObject({ screen: "menu", game: { character: { name: "Ada", race: "dwarf", hp: 14, stats: { id: "warrior" } } } });
     expect(turn.save).toEqual([1]);
     expect(turn.entries[0]).toMatchObject({ type: "echo" });
   });
@@ -36,13 +36,13 @@ describe("session", () => {
     expect(sessionView(ctx, race).options.map((o) => [o.label, o.detail])).toEqual([
       ["Human", "No bonus"],
       ["Dwarf", "+2 CON, +1 HP per level, resists poison"],
-      ["Elf", "+2 DEX, +2 to initiative"],
+      ["Elf", "+2 DEX"],
       ["Orc", "+2 STR"],
       ["Back", undefined],
     ]);
     const labelsOf = (name: string) => sessionView(ctx, type(race, name, "female").session).options.map((o) => o.label);
     expect(labelsOf("human")[0]).toMatch(/Warrior +HP 12 /);
-    expect(labelsOf("dwarf")[0]).toMatch(/Warrior +HP 13 /);
+    expect(labelsOf("dwarf")[0]).toMatch(/Warrior +HP 14 /);
   });
 
   it("each step goes back to the one before, and the first to the title", () => {

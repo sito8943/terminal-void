@@ -66,6 +66,7 @@ const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) =>
         : [
             ...(["classes", "races", "enemies"] as const).flatMap((table) => rowsOf(g[table]).flatMap(([k, row]) => Object.keys(obj(row.stats)).map((id) => ({ where: `${table}.${k}.stats.${id}`, id })))),
             ...rowsOf(g.classes).flatMap(([k, c]) => (c.mainStat === undefined ? [] : [{ where: `classes.${k}.mainStat`, id: c.mainStat }])),
+            ...Object.entries(obj(obj(g.rules).statFor)).map(([role, id]) => ({ where: `rules.statFor.${role}`, id })),
           ],
   },
   { to: "enemyTypes", find: (g) => rowsOf(g.enemies).flatMap(([k, e]) => (e.type === undefined ? [] : [{ where: `enemies.${k}.type`, id: e.type }])) },

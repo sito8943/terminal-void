@@ -22,7 +22,7 @@ import { alive, firstAlive, isStanding, openTurn, record, say, show, spend, with
 export function startBattle(game: GameData, state: GameState, c: Character, enemies: Enemy[], rng: Rng, { surprised, intro }: BattleIntro): StepResult {
   const opened = show(openTurn(c, { enemies, order: ["hero"], budget: FULL_BUDGET, effects: NO_EFFECTS }), ...intro);
   const started = record(opened, msg("log.started", { hero: c.name, enemy: namesOf(enemies) }));
-  return resolve(game, state, openRound(game, rollInitiative(started, surprised, rng), rng));
+  return resolve(game, state, openRound(game, rollInitiative(game, started, surprised, rng), rng));
 }
 
 /** An ambush: the hero may spot it in time (skill check); if not, they are surprised. */

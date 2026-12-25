@@ -1,6 +1,6 @@
 {
-  "warrior": { "hitDie": 10, "initiative": 1, "armor": [[1, 17], [5, 19]], "saves": ["con"], "mainStat": "str", "stats": { "str": 16, "dex": 12, "con": 14, "int": 8, "wis": 10, "cha": 10 } },
-  "hunter": { "hitDie": 10, "initiative": 3, "armor": [[1, 14], [5, 16]], "attackBonus": 2, "saves": ["dex"], "mainStat": "dex", "stats": { "str": 10, "dex": 16, "con": 14, "int": 10, "wis": 13, "cha": 8 } },
-  "rogue": { "hitDie": 8, "initiative": 3, "armor": [[1, 14], [4, 15], [5, 16], [8, 17]], "saves": ["dex"], "mainStat": "dex", "stats": { "str": 8, "dex": 16, "con": 14, "int": 12, "wis": 10, "cha": 13 } },
-  "mage": { "hitDie": 6, "initiative": 2, "armor": [[1, 15]], "saves": ["wis"], "mainStat": "int", "stats": { "str": 8, "dex": 14, "con": 14, "int": 16, "wis": 12, "cha": 10 } }
+  "warrior": { "hitDie": 10, "armor": [[1, 17], [5, 19]], "armorStatMax": 0, "saves": ["con"], "mainStat": "str", "stats": { "str": 16, "dex": 12, "con": 14, "int": 8, "wis": 10, "cha": 10 } },
+  "hunter": { "hitDie": 10, "armor": [[1, 11], [5, 12]], "attackBonus": 2, "saves": ["dex"], "mainStat": "dex", "stats": { "str": 10, "dex": 16, "con": 14, "int": 10, "wis": 13, "cha": 8 } },
+  "rogue": { "hitDie": 8, "armor": [[1, 11], [5, 12]], "saves": ["dex"], "mainStat": "dex", "stats": { "str": 8, "dex": 16, "con": 14, "int": 12, "wis": 10, "cha": 13 } },
+  "mage": { "hitDie": 6, "armor": [[1, 13]], "saves": ["wis"], "mainStat": "int", "stats": { "str": 8, "dex": 14, "con": 14, "int": 16, "wis": 12, "cha": 10 } }
 }

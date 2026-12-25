@@ -4,7 +4,7 @@ import { createEngine, lookup, type TableName, type Tables } from "@terminal-voi
 import { GAME } from "@/shared/lib/game";
 
 export const {
-  statScores, ambushMax, areaOf, attackBonus, attacksPerAction, bossIn, bossNear, canUseItem, checkChance, classSkills, classSpells,
+  armorClass, statScores, ambushMax, areaOf, attackBonus, attacksPerAction, bossIn, bossNear, canUseItem, checkChance, classSkills, classSpells,
   createCharacter, createEnemy, createGame, createWeapon, deserialize, featureHere, featureHurtMax, genderOf, guessVisited, heroSave, isCaster, maxHp, maxMp, pathTo, raceOf, sellPrice,
   shopOffers, skillError, skillsOf, skillUsesLeft, spellDice, spellError, spellsOf, step, titlesOf, xpToNextLevel,
 } = createEngine(GAME);

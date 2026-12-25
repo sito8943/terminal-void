@@ -1,7 +1,7 @@
 // Numbers that depend on class, level and weapon. Formulas from the D&D SRD 5.2.1.
 
 import { casterLevel } from "./challenge";
-import type { GameData } from "./game-data";
+import type { GameData, StatRole } from "./game-data";
 import type { Character, ClassStats, Enemy, SaveKey } from "./types";
 
 /** Value of the last [from this level, value] the level reaches. */
@@ -15,8 +15,8 @@ export function xpToNextLevel({ rules }: GameData, level: number): number {
 }
 
 /** The whole hit die at level 1, its average (rounded up) on each later level, plus the Constitution bonus and `hpPerLevel` every time. */
-export const maxHp = ({ rules }: GameData, s: ClassStats, level: number): number =>
-  s.hitDie + rules.conBonus + (level - 1) * (s.hitDie / 2 + 1 + rules.conBonus) + level * (s.hpPerLevel ?? 0);
+export const maxHp = (game: GameData, s: ClassStats, level: number): number =>
+  s.hitDie + hpBonus(game, s, level) + (level - 1) * (s.hitDie / 2 + 1 + hpBonus(game, s, level)) + level * (s.hpPerLevel ?? 0);
 
 /** Only for classes that have spells: nothing else uses MP. */
 export const maxMp = ({ rules, spells }: GameData, s: ClassStats, level: number): number =>
@@ -33,12 +33,34 @@ const MAX_INCREASED_SCORE = 20;
 /** What each increase adds to the main stat. */
 const INCREASE = 2;
 
-/** The hero's score in a stat: the class's, the race's bonus and, for the main stat, the increases of the levels reached. */
-export function statScore({ rules }: GameData, c: Character, stat: string): number {
-  const score = c.stats.stats?.[stat] ?? AVERAGE_SCORE;
-  if (stat !== c.stats.mainStat) return score;
-  const increases = (rules.statIncreases ?? []).filter((level) => c.level >= level).length;
+/** A score of class stats (with the race) at a level: the main stat has the increases of the levels reached. */
+function scoreAt({ rules }: GameData, s: ClassStats, level: number, stat: string): number {
+  const score = s.stats?.[stat] ?? AVERAGE_SCORE;
+  if (stat !== s.mainStat) return score;
+  const increases = (rules.statIncreases ?? []).filter((at) => level >= at).length;
   return Math.max(score, Math.min(score + increases * INCREASE, MAX_INCREASED_SCORE));
+}
+
+/** The hero's score in a stat: the class's, the race's bonus and, for the main stat, the increases of the levels reached. */
+export const statScore = (game: GameData, c: Character, stat: string): number => scoreAt(game, c.stats, c.level, stat);
+
+/** The modifier of the stat the rules give a role (`statFor`), or undefined in a game without one for it. */
+function roleModifier(game: GameData, s: ClassStats, level: number, role: StatRole): number | undefined {
+  const stat = game.stats && game.rules.statFor?.[role];
+  return stat === undefined ? undefined : statModifier(scoreAt(game, s, level, stat));
+}
+
+/** Added to each level's HP: the modifier of `statFor.hp` (CON), or `rules.conBonus` in a game without it. */
+export const hpBonus = (game: GameData, s: ClassStats, level: number): number => roleModifier(game, s, level, "hp") ?? game.rules.conBonus ?? 0;
+
+/** The hero's d20 bonus for who goes first: the modifier of `statFor.initiative` (DEX), plus what the class and race add. */
+export const heroInitiative = (game: GameData, c: Character): number => (roleModifier(game, c.stats, c.level, "initiative") ?? 0) + (c.stats.initiative ?? 0);
+
+/** An enemy's: its own `initiative`, or the modifier of its `statFor.initiative` score. */
+export function enemyInitiative(game: GameData, enemy: Enemy): number {
+  if (enemy.initiative !== undefined) return enemy.initiative;
+  const stat = game.stats && game.rules.statFor?.initiative;
+  return stat === undefined ? 0 : statModifier(enemy.stats?.[stat] ?? AVERAGE_SCORE);
 }
 
 /** The hero's scores in every stat of the game, in its order. */
@@ -64,7 +86,11 @@ export const attackBonus = (game: GameData, c: Character): number =>
 /** Added to the weapon's damage dice. */
 export const damageBonus = (game: GameData, c: Character): number => mainBonus(game, c) + (c.weapon.bonus ?? 0);
 
-export const armorClass = (c: Character): number => atLevel(c.stats.armor, c.level);
+/** The class's armor at the level, plus the modifier of `statFor.armor` (DEX) up to the class's `armorStatMax` (heavy armor: 0). */
+export function armorClass(game: GameData, c: Character): number {
+  const bonus = roleModifier(game, c.stats, c.level, "armor") ?? 0;
+  return atLevel(c.stats.armor, c.level) + Math.min(bonus, c.stats.armorStatMax ?? Infinity);
+}
 
 /** Added to the d20 of spell attacks. */
 export const spellAttack = (game: GameData, c: Character): number => proficiency(game, c.level) + mainBonus(game, c) + (c.weapon.spellBonus ?? 0);

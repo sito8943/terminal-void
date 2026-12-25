@@ -1,6 +1,6 @@
 # Stat scores (STR, DEX, CON, INT, WIS, CHA)
 
-Status: in progress (steps 1–3 done)
+Status: in progress (steps 1–4 done)
 
 Heroes and enemies get D&D stat scores. The six are a table of the game (`data/stats.json`), not engine code: a game may have
 other ones or fewer. Decided with the maker (2026-12-25): scores come from the class plus the race; they drive the whole of the rules
@@ -32,7 +32,9 @@ Each one on its own branch, tests, checker and studio included, merged when gree
 3. **Attacks and spells.** Done: `mainStat` replaces `abilityBonus` for weapon attacks, damage and spells; `statIncreases`. Kept: the
    class's `attackBonus` (a fighting style, like the hunter's Archery). Not needed yet: a separate casting stat and a weapon `stat`
    (each class has one kind of weapon); the orc's `attackBonus` became STR +2.
-4. **AC, HP, initiative.** From `abilityFor`; `armorDex`; gone: `conBonus`, class and race `initiative`, race `armor`.
+4. **AC, HP, initiative.** Done: `rules.statFor` (armor, hp, initiative) and the class's `armorStatMax`. `conBonus` and the class's
+   `initiative` are optional (games without stats, and class extras); race `initiative` and `armor` stay as plain bonuses, unused
+   by Terminal Void now.
 5. **Checks.** `stat` per check, enemy `checks`, opposed sneak and spot; the web's chances say against whom.
 6. **The rest.** Drowned Bell, the new-game template, GUIDE.md, NOTES.md, the studio's summaries. Save version bump (scores are worked out again on load).
 

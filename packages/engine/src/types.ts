@@ -10,10 +10,12 @@ export interface ClassStats {
   id: string;
   /** Faces of the die that gives HP on each level. */
   hitDie: number;
-  /** Added to the initiative roll. */
-  initiative: number;
-  /** AC by level: [from this level, AC]. */
+  /** Added to the initiative roll, on top of the modifier of `rules.statFor.initiative`. */
+  initiative?: number;
+  /** AC by level: [from this level, AC], before the modifier of `rules.statFor.armor`. */
   armor: readonly (readonly [number, number])[];
+  /** The most the modifier of `rules.statFor.armor` adds to AC (heavy armor: 0; all of it, if missing). */
+  armorStatMax?: number;
   /** Added to weapon attack rolls (not to damage). */
   attackBonus?: number;
   /** Added to max HP for every level. */
@@ -135,8 +137,8 @@ export interface EnemyStats extends Defenses {
   type?: string;
   hp: number;
   ac: number;
-  /** Added to its initiative roll. */
-  initiative: number;
+  /** Added to its initiative roll (the modifier of its `rules.statFor.initiative` score, if missing). */
+  initiative?: number;
   /** `count`: how many it makes on each turn. */
   attack: EnemyAttack;
   /** Its scores, by id of `stats` (10 for one missing): their modifiers go on its saves. */
