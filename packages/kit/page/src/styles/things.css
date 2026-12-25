@@ -893,9 +893,23 @@
   grid-column: 1 / -1;
   gap: var(--sito-ui-space-2);
 }
-.effect__fields {
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+.detail .tab-set__panel:has(.effect__fields) {
+  max-width: none;
 }
-.effect__switch {
-  grid-column: 1 / -1;
+.effect__fields {
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+}
+/* One line each: what doesn't fit is cut, and its info tip says the rest. */
+.effect__fields .field__label,
+.effect__switch .switch {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.effect__fields .control--number {
+  max-width: none;
+}
+/* The switch sits where the inputs are, under its label. */
+.effect__switch .switch {
+  min-height: 2.625rem;
 }
