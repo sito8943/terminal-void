@@ -276,11 +276,26 @@ h2 {
   cursor: help;
 }
 /* Each problem on a line of its own. */
+/* On a page, under the name and as wide as its column at most: centered on the badge, it ran out of a narrow column. */
+.detail__heading {
+  position: relative;
+}
+.detail__heading .sito-ui-tooltip:has(> .count--button) {
+  position: static;
+}
 .sito-ui-tooltip:has(> .count--button) .sito-ui-tooltip__content {
   width: max-content;
   max-width: min(24rem, 80vw);
   white-space: pre-line;
   text-align: start;
+}
+.detail__heading .sito-ui-tooltip:has(> .count--button) .sito-ui-tooltip__content {
+  top: calc(100% + var(--sito-ui-space-1));
+  right: auto;
+  left: 0;
+  transform: none;
+  translate: none;
+  max-width: 100%;
 }
 
 .text-row {
