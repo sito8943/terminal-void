@@ -11,13 +11,12 @@ interface NumberInProps extends ThingFieldProps {
   isOptional?: boolean;
 }
 
-export function NumberIn({ id, project, actions, path, label, hint, info, min = -99, max, isOptional = false }: NumberInProps) {
+export function NumberIn({ id, project, actions, path, label, hint, min = -99, max, isOptional = false }: NumberInProps) {
   const value = valueAt(rowOf(project, actions.table, id), path);
   return (
     <NumberField
       label={label}
       hint={hint}
-      info={info}
       data-key={path.join(".")}
       value={typeof value === "number" ? value : null}
       min={min}

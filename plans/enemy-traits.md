@@ -4,8 +4,8 @@ Status: open (steps 1-2 done; next: step 3)
 
 ## Goal
 
-What a D&D stat block lists under "Traits" can be written for our enemies, and the studio shows it in one place: the enemy's
-Traits tab. Only SRD 5.2.1 traits, and only the ones our monsters (or the maker's) use.
+What a D&D stat block lists under "Traits" can be written for our enemies. Traits that act in battle are enemy skills (passive
+blocks), so the studio shows them in the enemy's "Skills and spells" tab. Only SRD 5.2.1 traits, and only the ones our monsters (or the maker's) use.
 
 ## What we already have
 
@@ -16,8 +16,7 @@ Traits tab. Only SRD 5.2.1 traits, and only the ones our monsters (or the maker'
 
 ## Steps
 
-1. **Traits tab** (done): sleep, regeneration and what stops it, and its passive skills as cards, moved out of Combat and
-   Type and defenses.
+1. **Traits tab** (dropped): the maker prefers traits as skills, and sleep and regeneration where they were.
 2. **Pack Tactics** (done) (Wolf, Kobold): advantage on its attacks while another enemy of the battle still stands. Our battles have no
    distances, so "an ally within 5 feet" becomes "an ally alive". A new passive block `packTactics` that enemies can use; the
    engine, the checker, the skill effects editor, and the wolf and kobold get it.

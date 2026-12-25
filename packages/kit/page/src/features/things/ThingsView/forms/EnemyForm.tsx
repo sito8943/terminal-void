@@ -8,7 +8,6 @@ import { ClassSaves } from "./ClassSaves";
 import { EnemyAttacks } from "./EnemyAttacks";
 import { EnemyChecks } from "./EnemyChecks";
 import { EnemyDefenses } from "./EnemyDefenses";
-import { EnemyTraits } from "./EnemyTraits";
 import { EnemyDrops } from "./EnemyDrops";
 import { EnemyMechanics } from "./EnemyMechanics";
 import { EnemyPlaces } from "./EnemyPlaces";
@@ -45,11 +44,11 @@ export function EnemyForm({ part, ...props }: PartProps) {
           <FieldGroup label={words.special}>
             <div className="numbers">
               <SwitchIn {...props} path={["boss"]} label={words.boss} hint={words.bossHint} />
+              <SwitchIn {...props} path={["sleepless"]} label={words.sleepless} hint={words.sleeplessHint} />
             </div>
           </FieldGroup>
         </>
       )}
-      {shows("traits") && <EnemyTraits {...props} />}
       {shows("defenses") && <EnemyDefenses {...props} />}
       {shows("powers") && (
         <>
