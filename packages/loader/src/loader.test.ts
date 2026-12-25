@@ -67,6 +67,7 @@ it("joins each picture with what the look says about it", () => {
     items: { club: { src: "/club.svg" } },
     skills: {},
     spells: { spark: { src: "/spark.svg" } },
+    damageTypes: {},
   });
 });
 

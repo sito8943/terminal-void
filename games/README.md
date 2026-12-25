@@ -422,6 +422,7 @@ Some lines have blanks the game fills: `"The {enemy} rises!"`. Each one can use 
 | Class | `pictures/classes/mage.webp`, or `mage_female.webp` in a game with genders | The same. Shown while picking the class and, without portraits of races, on the character sheet |
 | Item | `pictures/items/potion.webp`, `pictures/items/sword.webp` | The same. Shown in the shop and in the bag. Each one is optional |
 | Skill, spell | `pictures/skills/second_wind.webp`, `pictures/spells/fireball.webp` | The same. Shown beside it in the battle menu. Each one is optional |
+| Damage type | `pictures/damageTypes/fire.webp` | The same. Only the studio shows it for now. Optional |
 | Element | `"damageElements": { "fire": "fire", "slashing": "force" }` | By damage type: `fire`, `cold`, `force`, `dark`, `lightning` or `holy`. The sound and color of the spells that deal it. A spell with no damage type (or a type with no element) is `force` |
 | Sound | `"sounds": { "hit": [{ "frequency": 190, "durationMs": 25, "gain": 0.12, "waveform": "square", "delayMs": 0, "releaseMs": 60 }] }` | Optional. Replaces a standard sound, on the same volume |
 | Credits | `"credits": ["…"]` | Same text in every language |

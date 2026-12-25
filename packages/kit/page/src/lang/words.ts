@@ -101,6 +101,7 @@ export const WORDS = {
       items: { overview: "Overview", shop: "Shop", drops: "Dropped by" },
       skills: { overview: "Overview", effects: "Effects", enemies: "Enemies" },
       spells: { overview: "Overview", effect: "Effect", enemies: "Enemies" },
+      damageTypes: { overview: "Overview", used: "Used by" },
     } satisfies Partial<Record<ThingTable, Record<string, string>>>,
     partsOf: (one: string) => `Parts of the ${one}`,
     one: { areas: "area", scenarios: "scenario", enemies: "enemy", skills: "skill", spells: "spell", items: "item", classes: "class", races: "race", stats: "stat", damageTypes: "damage type", enemyTypes: "enemy type" } satisfies Record<ThingTable, string>,
