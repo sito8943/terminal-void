@@ -31,12 +31,13 @@ describe("menuView", () => {
   it("or its lock is picked: the rogue is best at it", () => {
     const view = menuView(LOCALES.en, at("heap_wastes", "rogue"));
     expect(matchCommand(view, "pick")).toMatchObject({
-      label: "Pick the lock",
+      label: "Pick the lock (DEX)",
       detail: "75% chance. Gold or a potion; each failure costs up to 4 HP",
       effect: { kind: "action", action: { type: "tryFeature", check: "pick" } },
     });
     expect(matchCommand(view, "force")?.detail).toMatch(/^35% chance/);
-    expect(matchCommand(menuView(LOCALES.es, at("heap_wastes", "rogue")), "abrir")?.label).toBe("Abrir la cerradura con ganzúa");
+    expect(matchCommand(menuView(LOCALES.es, at("heap_wastes", "rogue")), "abrir")?.label).toBe("Abrir la cerradura con ganzúa (DES)");
+    expect(matchCommand(view, "force")?.label).toBe("Force the chest (STR)");
   });
 
   it("the inscription promises MP to the mage and XP to the rest", () => {
