@@ -4,6 +4,7 @@ import { WORDS } from "@/lang";
 import { scenariosIn } from "@/shared/lib";
 import type { FormProps } from "@/features/things/ThingsView/types";
 import { NewThingCard } from "@/features/things/ThingsView/NewThingCard";
+import { SavesNow } from "@/features/things/ThingsView/SavesNow";
 import { ThingCard } from "@/features/things/ThingsView/ThingCard";
 import { cardOf, problemsOfThing, shapeOf } from "@/features/things/ThingsView/utils";
 import { AddScenarioDialog } from "./AddScenarioDialog";
@@ -36,8 +37,9 @@ export function AreaScenarios({ id, project, actions }: FormProps) {
         ))}
         <NewThingCard label={words.addScenario} shape={shape} onClick={() => setIsAdding(true)} />
       </div>
-      {editing !== undefined && <ScenarioDialog scenario={editing} area={id} project={project} actions={actions} onClose={() => setEditing(undefined)} />}
-      {isAdding && <AddScenarioDialog area={id} project={project} actions={actions} onClose={() => setIsAdding(false)} />}
+      {/* The dialogs save for real: only the area's own fields wait for its Save. */}
+      {editing !== undefined && <SavesNow table="areas">{(files, now) => <ScenarioDialog scenario={editing} area={id} project={files} actions={now} onClose={() => setEditing(undefined)} />}</SavesNow>}
+      {isAdding && <SavesNow table="areas">{(files, now) => <AddScenarioDialog area={id} project={files} actions={now} onClose={() => setIsAdding(false)} />}</SavesNow>}
     </FieldGroup>
   );
 }
