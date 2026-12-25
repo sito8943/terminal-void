@@ -1,5 +1,5 @@
 import type { Blocker } from "@/shared/lib/things";
-import type { ItemType, MechanicCost, MechanicWhen, Problem, Show, SkillCost, SpellRoll, ThingTable, ViewId } from "@/shared/lib/types";
+import type { ItemType, MechanicCost, MechanicWhen, Problem, Show, SkillCost, ThingTable, ViewId } from "@/shared/lib/types";
 
 const signed = (n: number): string => (n < 0 ? `−${-n}` : `+${n}`);
 const count = (n: number, one: string): string => `${n} ${one}${n === 1 ? "" : "s"}`;
@@ -257,8 +257,10 @@ export const WORDS = {
       sameToHit: (bonus: number) => `Empty: the first one's (${signed(bonus)}).`,
       addAttack: "Add another attack",
       removeAttack: (name: string) => `Remove ${name}`,
-      saves: "Against spells",
-      savesHint: "Added to its d20 when it resists a spell.",
+      scores: "Scores",
+      scoresAverage: "10 is average; empty counts as 10. Its save against a spell adds the modifier.",
+      saves: "Good saves",
+      savesHint: "Against spells it also adds its proficiency, which comes from its challenge rating, to these.",
       saveNames: { dex: "Dexterity", con: "Constitution", wis: "Wisdom" },
       rewards: "What it gives",
       xp: "XP",
@@ -419,7 +421,8 @@ export const WORDS = {
       hp: "Cost, in HP",
       hpHint: "Empty: none. It can't be cast with that much HP or less.",
       roll: "How it hits",
-      rolls: { attack: "Attack roll against armor", none: "Always works", dex: "Enemy saves with dexterity", con: "Enemy saves with constitution", wis: "Enemy saves with wisdom" } satisfies Record<SpellRoll, string>,
+      rolls: { attack: "Attack roll against armor", none: "Always works" } as Readonly<Record<string, string>>,
+      saveRoll: (ability: string) => `Enemy saves with ${ability.toLowerCase()}`,
       target: "Who it is for",
       targets: { enemy: "One enemy", enemies: "Several enemies", self: "Itself" },
       power: "Damage",

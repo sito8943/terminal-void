@@ -2,8 +2,8 @@ import { PASSIVE } from "@terminal-void/engine";
 import { isObj, list, num, rowsOf, str, type Obj } from "../data";
 import { error, suggestion, warning } from "../report";
 import type { Problem } from "../types";
-import { ENEMY_BLOCKS, REWARDS, SAVE_ROLLS, SKILL_BLOCKS, SKILL_COSTS, SPELL_ROLLS } from "./constants";
-import { blocksOf, maxLevelOf, mechanicsOf, rewardsOf } from "./utils";
+import { ENEMY_BLOCKS, REWARDS, SKILL_BLOCKS, SKILL_COSTS, SPELL_ROLLS } from "./constants";
+import { blocksOf, maxLevelOf, mechanicsOf, rewardsOf, savesOf } from "./utils";
 
 const PASSIVE_BLOCKS: ReadonlySet<unknown> = PASSIVE;
 
@@ -51,11 +51,11 @@ function skill(key: string, s: Obj, enemyHas: boolean): Problem[] {
   return out;
 }
 
-function spell(key: string, s: Obj): Problem[] {
+function spell(key: string, s: Obj, saves: readonly string[]): Problem[] {
   const where = `spells.${key}`;
-  const out = unknown(`${where}.roll`, "roll", s.roll, SPELL_ROLLS);
-  if (s.status !== undefined && !SAVE_ROLLS.includes(str(s.roll) ?? "")) {
-    out.push(error(`${where}.roll`, `A spell with "status" needs a save. Set roll to "dex", "con" or "wis".`));
+  const out = unknown(`${where}.roll`, "roll", s.roll, [...SPELL_ROLLS, ...saves]);
+  if (s.status !== undefined && !saves.includes(str(s.roll) ?? "")) {
+    out.push(error(`${where}.roll`, `A spell with "status" needs a save. Set roll to one of: ${saves.join(", ")}.`));
   }
   if (s.shield !== undefined && !s.reaction) out.push(error(`${where}.reaction`, `A "shield" spell is raised by itself. Add reaction: true.`));
   const useful = s.reaction ? s.shield !== undefined : s.power !== undefined || s.status !== undefined || s.summon !== undefined;
@@ -162,7 +162,7 @@ export function moves(game: Obj): Problem[] {
   );
   return [
     ...rowsOf(game.skills).flatMap(([key, row]) => skill(key, row, enemyKnows.has(key))),
-    ...rowsOf(game.spells).flatMap(([key, row]) => spell(key, row)),
+    ...rowsOf(game.spells).flatMap(([key, row]) => spell(key, row, savesOf(game))),
     ...rowsOf(game.features).flatMap(([key, f]) => rewardsOf(f).flatMap((r, i) => unknown(`features.${key}.rewards[${i}].do`, "reward", r.do, REWARDS))),
     ...enemySpells(game),
     ...mechanics(game),

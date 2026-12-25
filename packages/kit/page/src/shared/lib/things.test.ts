@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { changedData } from "./data";
 import { withEdit } from "./project";
-import { addThing, modifierOf, scoresOf, setScore, signed, challengeOf, roomsWith, roomsWithoutBoss, setBossOf, scenariosOfEnemy, setScenariosOf, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setCalled, setEffect, setSaves, setSpells, castersOf, defensesOf, enemiesOfType, setDefenses, usersOfDamage, shareOf, takenIds, enemiesWith, mechanicsOf, newMechanic, setMechanics, setSummon, spellCallersOf, summonedBy, withCondition, withCost, withPays, withTrigger, withUses, triggerOf } from "./things";
+import { addThing, modifierOf, savesIn, savesOf, scoresOf, setScore, signed, challengeOf, roomsWith, roomsWithoutBoss, setBossOf, scenariosOfEnemy, setScenariosOf, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setCalled, setEffect, setSaves, setSpells, castersOf, defensesOf, enemiesOfType, setDefenses, usersOfDamage, shareOf, takenIds, enemiesWith, mechanicsOf, newMechanic, setMechanics, setSummon, spellCallersOf, summonedBy, withCondition, withCost, withPays, withTrigger, withUses, triggerOf } from "./things";
 import type { Edit, GameTables, Project, TextRow } from "./types";
 
 const data: GameTables = {
@@ -190,11 +190,11 @@ it("spells: enemies cast them, and deleting one takes it off them", () => {
 });
 
 it("saves: written in order, and gone when none", () => {
-  const next = after(setSaves(data, "guard", ["wis", "con"]));
+  const next = after(setSaves(data, "classes", "guard", ["wis", "con"]));
   expect(next.classes.guard.saves).toEqual(["con", "wis"]);
   const saved = { ...data, classes: { guard: { saves: ["con"] } } };
-  expect(setSaves(saved, "guard", []).reduce(changedData, saved)).toMatchObject({ classes: { guard: {} } });
-  expect((setSaves(saved, "guard", []).reduce(changedData, saved) as Deep).classes.guard.saves).toBeUndefined();
+  expect(setSaves(saved, "classes", "guard", []).reduce(changedData, saved)).toMatchObject({ classes: { guard: {} } });
+  expect((setSaves(saved, "classes", "guard", []).reduce(changedData, saved) as Deep).classes.guard.saves).toBeUndefined();
 });
 
 it("damage types: deleting one takes it off everything that uses it", () => {
@@ -245,6 +245,36 @@ it("abilities: scores and bonuses are set, emptied and cleaned", () => {
   const back = gone.map((edit): Edit => ({ ...edit, value: edit.was })).toReversed().reduce(changedData, left);
   expect(back).toEqual(scored);
   expect(blockersOf(scored, "abilities", "str")).toEqual([]);
+});
+
+it("saves: the abilities of the game, or the plain three", () => {
+  expect(savesIn({})).toEqual(["dex", "con", "wis"]);
+  const six: GameTables = { abilities: { str: {}, dex: {}, int: {} }, enemies: { ogre: { saves: ["int", "xyz", "str"], abilities: { str: 19 } }, rat: {} } };
+  expect(savesIn(six)).toEqual(["str", "dex", "int"]);
+  expect(savesOf(six, "enemies", "ogre")).toEqual(["int", "str"]);
+  expect((setSaves(six, "enemies", "ogre", ["int", "dex"]).reduce(changedData, six) as Deep).enemies.ogre.saves).toEqual(["dex", "int"]);
+  expect((setSaves(six, "enemies", "ogre", []).reduce(changedData, six) as Deep).enemies.ogre.saves).toBeUndefined();
+});
+
+it("enemy scores are edited like a class's, and deleting an ability cleans scores and saves, with undo", () => {
+  const six: GameTables = {
+    abilities: { str: {}, dex: {} },
+    classes: { guard: { saves: ["str", "dex"] }, monk: { saves: ["str"] } },
+    enemies: { ogre: { saves: ["str"], abilities: { str: 19, dex: 8 } }, rat: { hp: 2 } },
+    spells: { slam: { roll: "str" } },
+  };
+  const edited = (edits: readonly Edit[]) => edits.reduce(changedData, six) as Deep;
+  expect(scoresOf(six, "enemies", "ogre")).toEqual({ str: 19, dex: 8 });
+  expect(edited(setScore(six, "enemies", "rat", "con", 14)).enemies.rat).toEqual({ hp: 2, abilities: { con: 14 } });
+  expect(edited(setScore(six, "enemies", "ogre", "dex", null)).enemies.ogre.abilities).toEqual({ str: 19 });
+  const gone = removeThing(six, [], langs, "abilities", "str");
+  const left = edited(gone);
+  expect(left.enemies.ogre).toEqual({ abilities: { dex: 8 } });
+  expect(left.classes).toEqual({ guard: { saves: ["dex"] }, monk: {} });
+  expect(left.spells.slam).toEqual({ roll: "str" });
+  expect(gone.every(({ was }) => was !== undefined)).toBe(true);
+  const back = gone.map((edit): Edit => ({ ...edit, value: edit.was })).toReversed().reduce(changedData, left);
+  expect(back).toEqual(six);
 });
 
 it("abilities: a new one has its name and short name", () => {

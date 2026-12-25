@@ -115,7 +115,10 @@ export interface EnemyData extends DefensesData {
   ac?: number;
   initiative?: number;
   attack?: { bonus?: number; damage?: string; count?: number; damageType?: string; name?: string; or?: readonly OtherAttack[] };
-  saves?: { dex?: number; con?: number; wis?: number };
+  /** Scores by ability id, 1 to 30; 10 when missing. */
+  abilities?: Readonly<Record<string, number>>;
+  /** Saves it is good at: its challenge rating adds proficiency to them. */
+  saves?: readonly string[];
   regenerates?: number;
   sleepless?: boolean;
   boss?: boolean;
@@ -190,7 +193,8 @@ export interface SkillData {
   /** The blocks: `summon` has `enemies`, `heal` has `dice`… Others are only read. */
   effects?: readonly { do?: string; enemies?: readonly string[]; dice?: string; perLevel?: number; count?: number; check?: string; roll?: number; when?: string; takes?: number }[];
 }
-export type SpellRoll = "attack" | "none" | "dex" | "con" | "wis";
+/** "attack", "none", or the id of a save. */
+export type SpellRoll = string;
 export interface SpellData {
   class?: string;
   level?: number;

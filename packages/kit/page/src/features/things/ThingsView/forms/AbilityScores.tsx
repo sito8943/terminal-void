@@ -1,46 +1,48 @@
 import { FieldGroup, NumberField } from "@/shared/components";
 import { WORDS } from "@/lang";
-import { idsOf, modifierOf, scoresOf, setScore, signed } from "@/shared/lib";
+import { modifierOf, savesIn, scoresOf, setScore, signed, type ScoreTable } from "@/shared/lib";
 import type { FormProps } from "@/features/things/ThingsView/types";
+import { saveName } from "@/features/things/ThingsView/utils";
 
 interface AbilityScoresProps extends FormProps {
-  /** A class has scores, 1 to 30, 10 when empty; a race adds whole numbers, -10 to 10, none when empty. */
-  table: "classes" | "races";
+  /** A class or an enemy has scores, 1 to 30, 10 when empty; a race adds whole numbers, -10 to 10, none when empty. */
+  table: ScoreTable;
 }
 
-/** One number per ability of the game, in the order of its table. Empty is saved as nothing. */
+/** One number per ability of the game, in the order of its table (an enemy without the table: dexterity, constitution, wisdom). Empty is saved as nothing. */
 export function AbilityScores({ id, project, actions, table }: AbilityScoresProps) {
   const { data } = project.editing;
-  const abilities = idsOf(data.abilities);
-  if (abilities.length === 0) return null;
+  const abilities = savesIn(data);
+  if (table !== "enemies" && data.abilities === undefined) return null;
   const words = WORDS.things.ability;
-  const isClass = table === "classes";
-  const [min, max] = isClass ? [1, 30] : [-10, 10];
-  const label = isClass ? words.scores : WORDS.things.race.scores;
+  const isRace = table === "races";
+  const [min, max] = isRace ? [-10, 10] : [1, 30];
+  const label = isRace ? WORDS.things.race.scores : table === "enemies" ? WORDS.things.enemy.scores : words.scores;
+  const hint = isRace ? WORDS.things.race.scoresHint : table === "enemies" ? WORDS.things.enemy.scoresAverage : words.average;
   const scores = scoresOf(data, table, id);
   return (
     <FieldGroup label={label}>
       <div className="numbers">
         {abilities.map((ability) => {
           const score = scores[ability];
-          const name = actions.nameOf(ability, "abilities");
+          const name = saveName(data, ability, actions.nameOf);
           return (
             <NumberField
               key={ability}
               label={name}
-              hint={isClass ? words.modifier(signed(modifierOf(score ?? 10))) : undefined}
+              hint={isRace ? undefined : words.modifier(signed(modifierOf(score ?? 10)))}
               data-key={`abilities.${ability}`}
               value={score ?? null}
               min={min}
               max={max}
               isRequired={false}
               invalidText={WORDS.number(min, max)}
-              onCommit={(next) => actions.run(id, setScore(data, table, id, ability, next === null || (!isClass && next === 0) ? null : next), name)}
+              onCommit={(next) => actions.run(id, setScore(data, table, id, ability, next === null || (isRace && next === 0) ? null : next), name)}
             />
           );
         })}
       </div>
-      <p className="hint">{isClass ? words.average : WORDS.things.race.scoresHint}</p>
+      <p className="hint">{hint}</p>
     </FieldGroup>
   );
 }

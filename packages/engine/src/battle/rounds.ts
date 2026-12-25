@@ -9,7 +9,7 @@ import { skillError } from "../skills";
 import { heroSave } from "../stats";
 import type { BattlePhase, Combatant, GameState } from "../types";
 import type { StepResult } from "../step/types";
-import { FULL_BUDGET, MAX_SLEEP } from "./constants";
+import { FULL_BUDGET, MAX_SLEEP, SLEEP_SAVE } from "./constants";
 import { enemyTurn } from "./enemies";
 import { resolve } from "./outcome";
 import type { Advantage, BattleIntro, Turn } from "./types";
@@ -30,11 +30,11 @@ export function rollInitiative(turn: Turn, surprised: BattleIntro["surprised"], 
 const enemyTurns = (game: GameData, turn: Turn, who: readonly Combatant[], rng: Rng): Turn =>
   who.reduce((t, w) => (w !== "hero" && goesOn(t) ? enemyTurn(game, t, w, rng) : t), turn);
 
-/** At the start of the turn a sleeping hero saves (wisdom) to wake up; after MAX_SLEEP lost turns they wake anyway. */
+/** At the start of the turn a sleeping hero saves (SLEEP_SAVE) to wake up; after MAX_SLEEP lost turns they wake anyway. */
 function sleepThrough(game: GameData, turn: Turn, rng: Rng): Turn {
   const c = turn.character;
   const asleep = say(turn, msg("battle.asleep", { enemy: c.name }, "bad"));
-  const bonus = heroSave(game, c, "wis");
+  const bonus = heroSave(game, c, SLEEP_SAVE);
   const roll = d20(rng);
   const slept = turn.effects.sleptTurns + 1;
   if (roll + bonus < turn.effects.heroAsleep && slept < MAX_SLEEP) return withEffects(asleep, { sleptTurns: slept });

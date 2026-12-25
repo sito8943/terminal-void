@@ -1,5 +1,6 @@
 // Numbers that depend on class, level and weapon. Formulas from the D&D SRD 5.2.1.
 
+import { casterLevel } from "./challenge";
 import type { GameData } from "./game-data";
 import type { Character, ClassStats, Enemy, SaveKey } from "./types";
 
@@ -59,9 +60,16 @@ export const weaponCrit = (game: GameData, c: Character): number => c.weapon.cri
 /** How many dice grow "every two levels": 1 at levels 1–2, 2 at 3–4… */
 export const halfLevel = (level: number): number => Math.ceil(level / 2);
 
-/** The hero's bonus to a save against an enemy's spell: the ability bonus, plus proficiency in the saves the class is good at (D&D). */
+/**
+ * The hero's bonus to a save against an enemy's spell: the modifier of that ability, plus proficiency in the saves the class is good at
+ * (D&D). In a game without abilities, the class's ability bonus stands in for the modifier.
+ */
 export const heroSave = (game: GameData, c: Character, key: SaveKey): number =>
-  abilityBonus(game, c.level) + (c.stats.saves?.includes(key) ? proficiency(game, c.level) : 0);
+  (game.abilities ? abilityModifier(c.stats.abilities?.[key] ?? AVERAGE_SCORE) : abilityBonus(game, c.level)) + (c.stats.saves?.includes(key) ? proficiency(game, c.level) : 0);
+
+/** An enemy's bonus to a save: the modifier of that ability, plus the proficiency of its challenge rating in the saves it is good at. */
+export const enemySave = (game: GameData, enemy: Enemy, key: SaveKey): number =>
+  abilityModifier(enemy.abilities?.[key] ?? AVERAGE_SCORE) + (enemy.saves?.includes(key) ? proficiency(game, casterLevel(enemy)) : 0);
 
 /** What the hero's save has to reach against this enemy's spells. */
 export const enemySpellDc = (game: GameData, enemy: Enemy): number => enemy.spellDc ?? game.rules.spellDcBase + enemy.attack.bonus;

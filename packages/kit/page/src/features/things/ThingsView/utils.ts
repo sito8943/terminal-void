@@ -1,5 +1,5 @@
 import { WORDS } from "@/lang";
-import { blockersOf, challengeOf, enemyGroupsOf, roomsIn, scenariosIn, calledBy, castersOf, dropsOf, enemiesOfType, enemiesWith, hasSpells, inGame, savesOf, spellsOf, usersOfDamage, itemsOf, ITEM_TYPES, idsOf, problemsAt, scoresOf, shortIn, signed, tableOf, thingAt, type Problem, type Project, type SkillData, type ThingTable } from "@/shared/lib";
+import { blockersOf, challengeOf, enemyGroupsOf, roomsIn, scenariosIn, calledBy, castersOf, dropsOf, enemiesOfType, enemiesWith, hasSpells, inGame, savesOf, spellsOf, usersOfDamage, itemsOf, ITEM_TYPES, idsOf, problemsAt, scoresOf, shortIn, signed, tableOf, thingAt, type GameTables, type Problem, type Project, type SkillData, type ThingTable } from "@/shared/lib";
 import type { Portrait, ThingShape } from "./types";
 
 type NameOf = (id: string, table?: string) => string;
@@ -67,7 +67,7 @@ export function factsOf({ editing: { data, texts, lang } }: Project, table: Thin
     classes: () => {
       const { hitDie } = thingAt(data, "classes", id);
       const weapon = inGame(data, "starterWeapons", id);
-      const saves = savesOf(data, id).map((save) => WORDS.things.class.saveNames[save as keyof typeof WORDS.things.class.saveNames]).join(", ");
+      const saves = savesOf(data, "classes", id).map((save) => saveName(data, save, nameOf)).join(", ");
       return [hitDie !== undefined && words.hitDie(hitDie), isText(weapon) && nameOf(weapon, "items"), saves && words.saves(saves)];
     },
     races: () => {
@@ -118,6 +118,10 @@ export const whyNotDelete = ({ editing: { data } }: Project, table: ThingTable, 
   blockersOf(data, table, id).map(({ why, ids }) => WORDS.things.blocked[why](ids.map((one) => nameOf(one, BLOCKER_TABLES[why])).join(", ")));
 
 /** Something the file says and the game doesn't have stays in the list, or it would look like another one. */
+/** A save by name: its ability's, or the plain one when the game has no abilities. */
+export const saveName = (data: GameTables, id: string, nameOf: NameOf): string => (idsOf(data.abilities).length > 0 ? nameOf(id, "abilities") : (PLAIN_SAVE_NAMES[id] ?? id));
+const PLAIN_SAVE_NAMES: Readonly<Record<string, string>> = WORDS.things.class.saveNames;
+
 export const optionsOf = (ids: readonly string[], own: unknown, nameOf: (id: string) => string) =>
   (!isText(own) || ids.includes(own) ? ids : [own, ...ids]).map((value) => ({ value, label: nameOf(value) }));
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { CLASSES, attackBonus, damageBonus, heroOf, maxHp, maxMp, spellDc, xpToNextLevel } from "./test/helpers";
-import { armorClass, halfLevel } from "./stats";
+import { CLASSES, TERMINAL_VOID, attackBonus, createEnemy, damageBonus, heroOf, maxHp, maxMp, spellDc, xpToNextLevel } from "./test/helpers";
+import { armorClass, enemySave, halfLevel, heroSave } from "./stats";
 
 const hp = (cls: keyof typeof CLASSES) => [1, 8, 10].map((level) => maxHp(CLASSES[cls], level));
 
@@ -35,5 +35,23 @@ describe("stats", () => {
 
   it("dice that grow every two levels", () => {
     expect([1, 2, 3, 8].map(halfLevel)).toEqual([1, 1, 2, 4]);
+  });
+});
+
+describe("saves", () => {
+  it("a hero's: the modifier of the ability, plus proficiency in the class's good saves", () => {
+    const warrior = heroOf("warrior", 1);
+    // CON 14 (+2) + proficiency 2; WIS 10 (+0); STR 16 (+3).
+    expect([heroSave(TERMINAL_VOID, warrior, "con"), heroSave(TERMINAL_VOID, warrior, "wis"), heroSave(TERMINAL_VOID, warrior, "str")]).toEqual([4, 0, 3]);
+    expect(heroSave(TERMINAL_VOID, heroOf("warrior", 5), "con")).toBe(5);
+    // Without abilities, the class's ability bonus stands in.
+    expect(heroSave({ ...TERMINAL_VOID, abilities: undefined }, warrior, "wis")).toBe(3);
+  });
+
+  it("an enemy's: the modifier of its score, plus the proficiency of its CR in the saves it is good at", () => {
+    const troll = createEnemy("troll");
+    expect([enemySave(TERMINAL_VOID, troll, "con"), enemySave(TERMINAL_VOID, troll, "wis"), enemySave(TERMINAL_VOID, troll, "luck")]).toEqual([5, -1, 0]);
+    // A troll is CR 5: proficiency +3.
+    expect(enemySave(TERMINAL_VOID, { ...troll, saves: ["wis"] }, "wis")).toBe(2);
   });
 });
