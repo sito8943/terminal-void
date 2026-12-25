@@ -45,7 +45,7 @@
       },
       "sneak_attack": { "name": "Ataque furtivo", "description": "por sí solo, una vez por turno: daño extra cuando atacas con ventaja (2d20, el mayor)" },
       "shove": { "name": "Empujón", "description": "acción adicional: el enemigo salva (FUE o DES) o cae derribado hasta su turno; tus ataques contra él tienen ventaja (2d20, el mayor)" },
-      "hide": { "name": "Esconderse", "description": "acción adicional, tirada de sigilo (DES): te atacan con desventaja (2d20, el menor) y tu próximo ataque tiene ventaja (2d20, el mayor)" },
+      "hide": { "name": "Esconderse", "description": "acción adicional, tirada de sigilo (DES) contra 15: te atacan con desventaja (2d20, el menor) y tu próximo ataque tiene ventaja (2d20, el mayor); cada enemigo te busca antes de atacar" },
       "steady_aim": { "name": "Puntería firme", "description": "acción adicional: tu próximo ataque de este turno tiene ventaja (2d20, el mayor)" },
       "uncanny_dodge": { "name": "Esquiva asombrosa", "description": "reacción: mitad de daño del primer golpe, por sí sola" },
       "reliable_talent": { "name": "Talento fiable", "description": "por sí solo: nunca sacas menos de 10 al escabullirte o esconderte" },

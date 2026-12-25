@@ -38,8 +38,11 @@ export type SkillEffect =
   | { do: "extraActions"; count: number }
   /** Marks one enemy, for the extra damage with the `marked` condition. */
   | { do: "markEnemy" }
-  /** A check to hide: enemies attack with disadvantage and the hero's next attack has advantage. */
-  | { do: "conceal"; check: string }
+  /**
+   * A check to hide: enemies attack with disadvantage and the hero's next attack has advantage. `target`: a fixed difficulty in place
+   * of the check's (D&D's Hide: 15). Each enemy looks for a hidden hero before it attacks: its spot check against the hero's roll.
+   */
+  | { do: "conceal"; check: string; target?: number }
   /** Advantage on the next attack of this turn. */
   | { do: "aim" }
   /** Passive: attacks are critical hits from this d20 on. */

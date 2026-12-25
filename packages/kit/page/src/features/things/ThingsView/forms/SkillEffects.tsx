@@ -68,7 +68,10 @@ export function SkillEffects({ id, project, actions }: FormProps) {
     const fields: Record<string, () => ReactNode> = {
       heal: () => [dice("dice", words.fields.dice), count("perLevel", words.fields.perLevel, 0, 10, false, words.fields.perLevelInfo)],
       extraActions: () => count("count", words.fields.actions, 1, 5),
-      conceal: () => select("check", words.fields.check, checks.map((check) => ({ value: check, label: actions.nameOf(check, "checks") }))),
+      conceal: () => [
+        select("check", words.fields.check, checks.map((check) => ({ value: check, label: actions.nameOf(check, "checks") }))),
+        count("target", words.fields.hideTarget, 1, 30, false, words.fields.hideTargetInfo),
+      ],
       critFrom: () => count("roll", words.fields.critFrom, 2, 20),
       attacks: () => count("count", words.fields.attacks, 2, 5),
       minimumRoll: () => count("roll", words.fields.minimumRoll, 2, 20),

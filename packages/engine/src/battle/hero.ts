@@ -125,9 +125,9 @@ function healSkill(game: GameData, turn: Turn, key: string, effect: EffectOf<"he
 
 function conceal(game: GameData, turn: Turn, effect: EffectOf<"conceal">, rng: Rng): Turn {
   const hero = turn.character.name;
-  const { success, ...check } = rollCheck(game, turn.character, effect.check, rng, alive(turn.enemies));
+  const { success, ...check } = rollCheck(game, turn.character, effect.check, rng, alive(turn.enemies), effect.target);
   if (!success) return say(turn, msg("battle.skill.hideFail", { hero, ...check }, "warn"));
-  return say(withEffects(turn, { hidden: true }), msg("battle.skill.hide", { hero, ...check }, "good"));
+  return say(withEffects(turn, { hidden: true, hideTotal: check.roll + check.bonus }), msg("battle.skill.hide", { hero, ...check }, "good"));
 }
 
 /** Uses a feature the hero can use (see skillError): pays its cost and counts the use. */
