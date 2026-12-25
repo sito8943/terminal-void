@@ -1,6 +1,6 @@
 import { SelectField } from "@/shared/components";
 import { WORDS } from "@/lang";
-import { hasSpells, idsOf, thingAt } from "@/shared/lib";
+import { idsOf, thingAt } from "@/shared/lib";
 import { NumberIn } from "@/features/things/ThingsView/fields";
 import type { PartProps } from "@/features/things/ThingsView/types";
 import { optionsOf, partShown } from "@/features/things/ThingsView/utils";
@@ -8,6 +8,7 @@ import { StatScores } from "./StatScores";
 import { ArmorLevels } from "./ArmorLevels";
 import { ClassSaves } from "./ClassSaves";
 import { ClassWeapon } from "./ClassWeapon";
+import { ClassMoves } from "./ClassMoves";
 
 const HIT_DICE = ["4", "6", "8", "10", "12"];
 
@@ -38,15 +39,15 @@ export function ClassForm({ part, ...props }: PartProps) {
             <NumberIn {...props} path={["initiative"]} label={words.initiative} hint={words.initiativeHint} isOptional />
             <NumberIn {...props} path={["attackBonus"]} label={words.attackBonus} hint={words.attackBonusHint} isOptional />
             <NumberIn {...props} path={["hpPerLevel"]} label={words.hpPerLevel} isOptional />
-            {hasSpells(data, id) && <NumberIn {...props} path={["mpPerLevel"]} label={words.mpPerLevel} isOptional />}
           </div>
-          <p className="hint">{words.moves}</p>
           <StatScores {...props} table="classes" />
         </>
       )}
       {shows("weapon") && <ClassWeapon {...props} />}
       {shows("armor") && <ArmorLevels {...props} />}
       {shows("saves") && <ClassSaves {...props} />}
+      {shows("skills") && <ClassMoves {...props} table="skills" />}
+      {shows("spells") && <ClassMoves {...props} table="spells" />}
     </>
   );
 }
