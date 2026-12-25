@@ -155,7 +155,13 @@ export const usesOf = (key: string): number | null => dataOf("skills", key).uses
 /** Chance of a skill check, in whole percent: against these enemies if the check is opposed. */
 export const checkPercent = (c: Character, key: string, enemies: readonly Enemy[] = []): number => Math.round(checkChance(c, key, enemies) * 100);
 
-/** What there is to try in the room, if it is still there: a line for the description and one option per check that tries it. */
+/** The short name of the stat a check rolls with, in brackets: " (STR)"; nothing if it has none. */
+const statOfCheck = (t: Locale, check: string): string => {
+  const { stat } = dataOf("checks", check);
+  return GAME.stats && stat !== undefined ? ` (${t.content.stats?.[stat]?.short ?? stat})` : "";
+};
+
+/** What there is to try in the room, if it is still there: a line for the description and one option per check that tries it, with its stat. */
 export function featureText(t: Locale, game: GameState): { line: string; options: Option[] } | null {
   const c = game.character;
   const key = c && featureHere(game);
@@ -164,7 +170,7 @@ export function featureText(t: Locale, game: GameState): { line: string; options
   const [main] = featureChecks(key);
   const options = featureChecks(key).map(
     (check): Option => ({
-      label: check === main ? texts.option : (entryOf(texts.options ?? {}, check) ?? texts.option),
+      label: `${check === main ? texts.option : (entryOf(texts.options ?? {}, check) ?? texts.option)}${statOfCheck(t, check)}`,
       icon: "search",
       detail: texts.detail({ percent: checkPercent(c, check), hp: featureHurtMax(c, key), mana: isCaster(c) }),
       effect: { kind: "action", action: check === main ? { type: "tryFeature" } : { type: "tryFeature", check } },
