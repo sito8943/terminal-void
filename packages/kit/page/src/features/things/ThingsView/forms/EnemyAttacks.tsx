@@ -51,7 +51,6 @@ export function EnemyAttacks(props: FormProps) {
   return (
     <FieldGroup label={words.attackList}>
       <p className="hint">{words.attackListHint}</p>
-      <p className="hint">{words.conditionsHint}</p>
       <div className="numbers">
         <NumberIn {...props} path={["attack", "count"]} label={words.attacks} min={1} max={10} />
         <NumberIn {...props} path={["regenerates"]} label={words.regenerates} hint={words.regeneratesHint} min={0} isOptional />

@@ -264,13 +264,13 @@ export const WORDS = {
       scores: "Scores",
       scoresAverage: "10 is average; empty counts as 10. Its save against a spell adds the modifier.",
       ranged: "From afar",
-      onHit: "Its hits leave",
-      onHitHint: "Unless the hero makes the save.",
-      conditionsHint: "What hits may leave. Prone: attacks against them have advantage up close and disadvantage from afar, theirs have disadvantage, until their turn. Paralyzed: they lose their turns until they make the save at the end of one; attacks against them have advantage, and hits up close are critical.",
-      noCondition: "Nothing",
+      onHit: "Condition on a hit",
+      onHitInfo: "A condition each hit puts on the hero, unless they make the save. Prone: attacks against them have advantage up close and disadvantage from afar, theirs have disadvantage, until their turn. Paralyzed: they lose their turns until they make the save at the end of one; attacks against them have advantage, and hits up close are critical.",
+      noCondition: "None",
       conditions: { prone: "Prone", paralyzed: "Paralyzed" } as Record<string, string>,
       onHitSave: "Save",
-      onHitDc: "It has to reach",
+      onHitDc: "Save DC",
+      onHitDcInfo: "The hero rolls a d20 plus their bonus in that save, and has to reach this to shake off the condition.",
       checks: "Checks",
       /** "Its bonus to sneak. The hero's spot has to beat 10 + it. …": one check's tip. */
       checkInfo: (check: string, stat: string, opposedBy?: string) =>
