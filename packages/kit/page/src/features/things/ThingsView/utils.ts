@@ -1,5 +1,5 @@
 import { WORDS } from "@/lang";
-import { blockersOf, challengeOf, enemyGroupsOf, roomsIn, scenariosIn, calledBy, castersOf, dropsOf, enemiesOfType, enemiesWith, hasSpells, inGame, savesOf, spellsOf, usersOfDamage, itemsOf, ITEM_TYPES, idsOf, problemsAt, scoresOf, shortIn, signed, tableOf, thingAt, type GameTables, type Problem, type Project, type SkillData, type ThingTable } from "@/shared/lib";
+import { blockersOf, challengeOf, enemyGroupsOf, roomsIn, scenariosIn, calledBy, castersOf, dropsOf, enemiesOfType, enemiesWith, hasSpells, inGame, savesOf, spellsOf, usersOfDamage, itemsOf, ITEM_TYPES, idsOf, problemsAt, scoresOf, shortIn, signed, tableOf, thingAt, valueAt, type GameTables, type Problem, type Project, type SkillData, type ThingTable } from "@/shared/lib";
 import type { Portrait, ThingShape } from "./types";
 
 type NameOf = (id: string, table?: string) => string;
@@ -65,17 +65,21 @@ export function factsOf({ editing: { data, texts, lang } }: Project, table: Thin
       return [damage && words.damage(damage + plus(bonus), 1), damageType && nameOf(damageType, "damageTypes"), user && nameOf(user, "classes"), hp && words.heals(hp, "HP"), mp && words.heals(mp, "MP"), priced(inGame(data, "shopItems", id))];
     },
     classes: () => {
-      const { hitDie } = thingAt(data, "classes", id);
+      const { hitDie, mainStat } = thingAt(data, "classes", id);
       const weapon = inGame(data, "starterWeapons", id);
       const saves = savesOf(data, "classes", id).map((save) => saveName(data, save, nameOf)).join(", ");
-      return [hitDie !== undefined && words.hitDie(hitDie), isText(weapon) && nameOf(weapon, "items"), saves && words.saves(saves)];
+      return [hitDie !== undefined && words.hitDie(hitDie), isText(mainStat) && words.mainStat(shortIn(texts, lang, mainStat)), isText(weapon) && nameOf(weapon, "items"), saves && words.saves(saves)];
     },
     races: () => {
       const race = thingAt(data, "races", id);
       const bonuses = Object.entries(scoresOf(data, "races", id)).filter(([, bonus]) => bonus !== 0).map(([stat, bonus]) => `${signed(bonus)} ${shortIn(texts, lang, stat)}`);
       return [...RACE_STATS.map((stat) => typeof race[stat] === "number" && race[stat] !== 0 && words[stat](race[stat])), bonuses.length > 0 && bonuses.join(", ")];
     },
-    stats: () => [],
+    stats: () => {
+      const classes = idsOf(data.classes).filter((one) => thingAt(data, "classes", one).mainStat === id);
+      const roles = Object.entries(tableOf(valueAt(data.rules, ["statFor"]))).flatMap(([role, stat]) => (stat === id ? [words.roles[role] ?? role] : []));
+      return [classes.length > 0 && words.mainOf(names(classes, "classes")), roles.length > 0 && words.statDoes(roles.join(", "))];
+    },
     damageTypes: () => {
       const users = usersOfDamage(data, id);
       return [words.usedBy(Object.values(users).reduce((all, ids) => all + ids.length, 0))];

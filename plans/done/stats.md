@@ -1,6 +1,6 @@
 # Stat scores (STR, DEX, CON, INT, WIS, CHA)
 
-Status: in progress (steps 1–5 done)
+Status: done
 
 Heroes and enemies get D&D stat scores. The six are a table of the game (`data/stats.json`), not engine code: a game may have
 other ones or fewer. Decided with the maker (2026-12-25): scores come from the class plus the race; they drive the whole of the rules
@@ -38,11 +38,13 @@ Each one on its own branch, tests, checker and studio included, merged when gree
 5. **Checks.** Done: `stat` and `opposedBy` per check, the expert's double proficiency, enemy `checks` (SRD Stealth and
    Perception), opposed sneak, hide and spot (10 + the enemies' best); the sneak chance says against whom. The studio edits the
    enemies' checks; `checks.json` itself has no form yet.
-6. **The rest.** Drowned Bell, the new-game template, GUIDE.md, NOTES.md, the studio's summaries. Save version bump (scores are worked out again on load).
+6. **The rest.** Done: Drowned Bell and the new-game template have stats (same HP, AC and attacks as before), GUIDE.md, the
+   studio's summaries (a class's main stat; what a stat does). No save version bump: loading already takes the class and race
+   of now; it also caps the HP at what they give.
 
 Then statuses (prone, poisoned…) use these saves: Bite → STR save.
 
 ## Blocker
 
 Steps 1–6 change `games/terminal-void/data/*.json` and `texts/*.json`, which have the maker's unsaved Swap Barrows work. That work
-has to be committed (by the maker, or by Claude when asked) before step 1, or the two get mixed.
+has to be committed (by the maker, or by Claude when asked) before step 1, or the two get mixed. Resolved: committed in 21a1c4d.

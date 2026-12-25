@@ -30,11 +30,8 @@ export const idOf = (name: string): string =>
 const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
 
 const RULES = {
-  conBonus: 2,
-  abilityBonus: [
-    [1, 2],
-    [4, 3],
-  ],
+  statFor: { armor: "dex", hp: "con", initiative: "dex" },
+  statIncreases: [4],
   proficiency: [
     [1, 2],
     [5, 3],
@@ -56,9 +53,6 @@ const RULES = {
   fumbleRoll: 1,
   critRoll: 20,
   fleeTarget: 9,
-  checkExpertBonus: 5,
-  checkBonus: 1,
-  checkLevelsPerBonus: 2,
   defeatGoldLoss: 0.25,
   restAmbushBase: 2,
   restAmbushCap: 8,
@@ -66,6 +60,18 @@ const RULES = {
   restManaSides: 6,
   damage: { weak: 2, resists: 0.5 },
 };
+
+/** D&D's six, with their names and short names. */
+const STATS = {
+  str: ["Strength", "STR"],
+  dex: ["Dexterity", "DEX"],
+  con: ["Constitution", "CON"],
+  int: ["Intelligence", "INT"],
+  wis: ["Wisdom", "WIS"],
+  cha: ["Charisma", "CHA"],
+};
+const STAT_ROWS = Object.fromEntries(Object.keys(STATS).map((stat) => [stat, {}]));
+const STAT_TEXTS = Object.fromEntries(Object.entries(STATS).map(([stat, [full, short]]) => [stat, { name: full, short }]));
 
 const ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 16 16" shape-rendering="crispEdges">
 <rect width="16" height="16" fill="#101418"/>
@@ -121,19 +127,20 @@ export function newGameFiles({ id, name }: NewGame): Record<string, string> {
   const data = {
     game: { startRoom: "camp", potionItem: "potion", starterPotions: 2, starterWeapons: { adventurer: "short_sword" }, titles: {}, shopItems: { potion: 15 }, sellValues: { short_sword: 5 } },
     rules: RULES,
-    classes: { adventurer: { hitDie: 10, initiative: 1, armor: [[1, 14]], saves: ["con"] } },
+    stats: STAT_ROWS,
+    classes: { adventurer: { hitDie: 10, armor: [[1, 12]], armorStatMax: 2, saves: ["con"], mainStat: "str", stats: { str: 14, dex: 14, con: 14, int: 10, wis: 12, cha: 10 } } },
     spells: {},
     skills: {},
     items: { potion: { type: "potion", effect: { hp: "2d4+2" } }, short_sword: { type: "weapon", class: "adventurer", damage: "1d6", damageType: "piercing" } },
     damageTypes: { piercing: {}, slashing: {}, bludgeoning: {} },
     enemies: {
-      rat: { hp: 4, ac: 10, initiative: 2, attack: { bonus: 2, damage: "1d4", count: 1, damageType: "piercing" }, stats: { dex: 14 }, xpReward: 25, goldReward: 2 },
+      rat: { hp: 4, ac: 10, attack: { bonus: 2, damage: "1d4", count: 1, damageType: "piercing" }, stats: { str: 2, dex: 14, con: 9, int: 2, wis: 10, cha: 4 }, xpReward: 25, goldReward: 2 },
     },
     areas: { outskirts: { levels: [1, 5], groups: [{ enemies: ["rat"] }, { enemies: ["rat", "rat"], minLevel: 2 }] } },
     scenarios: { road: { area: "outskirts" } },
     rooms: { camp: { scenario: "road", exits: ["crossroads"] }, crossroads: { scenario: "road", exits: ["camp"] } },
     features: {},
-    checks: { sneak: { expert: "adventurer", target: 12 }, spot: { expert: "adventurer", target: 12 } },
+    checks: { sneak: { expert: "adventurer", target: 12, stat: "dex", opposedBy: "spot" }, spot: { expert: "adventurer", target: 12, stat: "wis", opposedBy: "sneak" } },
   };
   const texts = {
     content: {
@@ -143,6 +150,7 @@ export function newGameFiles({ id, name }: NewGame): Record<string, string> {
       items: { potion: { name: "Potion", description: "Restores 2d4+2 HP." }, short_sword: { name: "Short Sword" } },
       titles: {},
       classes: { adventurer: "Adventurer" },
+      stats: STAT_TEXTS,
       areas: { outskirts: "Outskirts" },
       scenarios: { road: "Road" },
       features: {},

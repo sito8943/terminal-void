@@ -23,9 +23,9 @@ it("finds a game's files where the studio does", () => {
   for (const name of ["LOOK_FILE", "DATA_FOLDER", "TEXTS_FOLDER", "PICTURES_FOLDER", "PICTURE_KINDS", "PICTURE_TYPES"] as const) expect(files[name], name).toEqual(project[name]);
 });
 
-it("the two games share no id but the checks the rules ask for", () => {
+it("the two games share no id but the checks the rules ask for and D&D's six stats", () => {
   const theirs = new Set(idsOf("terminal-void"));
-  expect(idsOf("drowned-bell").filter((id) => theirs.has(id))).toEqual(["sneak", "spot"]);
+  expect(idsOf("drowned-bell").filter((id) => theirs.has(id))).toEqual(["sneak", "spot", "str", "dex", "con", "int", "wis", "cha"]);
 });
 
 describe("a game with mistakes in its files", () => {

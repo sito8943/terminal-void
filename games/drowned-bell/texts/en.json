@@ -33,6 +33,14 @@
     },
     "titles": { "bell_silencer": "Silencer of the Bell" },
     "classes": { "diver": "Diver", "lampkeeper": "Lampkeeper" },
+    "stats": {
+      "str": { "name": "Strength", "short": "STR" },
+      "dex": { "name": "Dexterity", "short": "DEX" },
+      "con": { "name": "Constitution", "short": "CON" },
+      "int": { "name": "Intelligence", "short": "INT" },
+      "wis": { "name": "Wisdom", "short": "WIS" },
+      "cha": { "name": "Charisma", "short": "CHA" }
+    },
     "areas": { "flooded_village": "Flooded Village", "bell_trench": "Bell Trench" },
     "scenarios": { "low_street": "Low Street", "sunken_stair": "Sunken Stair" },
     "features": {
