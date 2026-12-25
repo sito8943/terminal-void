@@ -57,6 +57,37 @@ describe("the texts", () => {
   });
 });
 
+describe("the shares and limits of the data in the texts", () => {
+  const texts = {
+    content: {
+      spells: { bite: { description: "{drain}%" } },
+      skills: { dodge: { description: "{takes}%" }, toll: { description: "{uses} per battle, at {below}% HP" }, plain: { description: "{uses} {below} {takes}" } },
+      items: { flask: { description: "{damage}, ×{weak}" }, rum: { description: "{weak}" } },
+    },
+  };
+  const data = {
+    spells: { bite: { drain: 0.5 } },
+    skills: { dodge: { effects: [{ do: "softenHit", takes: 0.07 }] }, toll: { uses: 1, below: 0.125, effects: [] }, plain: { effects: [] } },
+    items: { flask: { damage: "2d8" }, rum: { effect: { hp: "1d6" } } },
+  };
+  interface Said {
+    content: { spells: { bite: { description: (dice: string) => string } }; skills: unknown; items: unknown };
+  }
+
+  const itemsWith = (rules?: unknown): unknown => (textsFrom(texts, { ...data, rules }) as Said).content.items;
+
+  it("says shares as percents, and leaves those its thing doesn't have", () => {
+    const { content } = textsFrom(texts, data) as Said;
+    expect(content.spells.bite.description("")).toBe("50%");
+    expect(content.skills).toEqual({ dodge: { description: "7%" }, toll: { description: "1 per battle, at 12.5% HP" }, plain: { description: "{uses} {below} {takes}" } });
+  });
+
+  it("says how much more hurts what is weak: the rules' number, or the engine's", () => {
+    expect(itemsWith()).toEqual({ flask: { description: "2d8, ×2" }, rum: { description: "{weak}" } });
+    expect(itemsWith({ damage: { weak: 1.5, resists: 0.5 } })).toEqual({ flask: { description: "2d8, ×1.5" }, rum: { description: "{weak}" } });
+  });
+});
+
 describe("the numbers of the data in the texts", () => {
   const data = {
     spells: { darts: { hits: 3, cost: 2, power: "1d4+1" }, ward: { reaction: true, cost: 4, shield: { ac: 5 } }, wave: { maxTargets: 2, summon: ["crab", "crab", "eel"] } },
@@ -93,7 +124,7 @@ describe("the numbers of the data in the texts", () => {
 
   it("finds those its thing doesn't have, unless the data can't be read", () => {
     expect(wrongBlanks(written, data).map(({ where, known }) => [where, known])).toEqual([
-      ["content.items.flask.description", ["damage"]],
+      ["content.items.flask.description", ["damage", "weak"]],
       ["content.items.lost.description", []],
     ]);
     expect(wrongBlanks(written)).toEqual([]);
@@ -125,7 +156,7 @@ it("never throws, whatever the files hold", () => {
 
 it("says which blanks a place has", () => {
   expect(blanksAt(["story", "boss.appears"])).toEqual(["enemy"]);
-  expect(blanksAt(["content", "spells", "any", "description"])).toEqual(["dice", "hits", "targets", "cost", "ac", "summons"]);
+  expect(blanksAt(["content", "spells", "any", "description"])).toEqual(["dice", "hits", "targets", "cost", "ac", "summons", "drain"]);
   expect(blanksAt(["content", "spells", "ward", "description"], { spells: { ward: { cost: 2, shield: { ac: 5 } } } })).toEqual(["dice", "cost", "ac"]);
   expect(blanksAt(["words", "ui", "update", "steps"])).toEqual(["hero"]);
   expect(blanksAt(["content", "rooms", "any", "name"])).toEqual([]);
