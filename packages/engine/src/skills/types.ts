@@ -55,7 +55,9 @@ export type SkillEffect =
   /** Reaction, by itself: the hero takes this share of a hit. */
   | { do: "softenHit"; takes: number }
   /** Knocks the enemy down (D&D 2024's Shove): it saves with the best of `saves` against 8 + the modifier of `stat` + proficiency. */
-  | { do: "shove"; condition: Condition; stat: string; saves: readonly SaveKey[] };
+  | { do: "shove"; condition: Condition; stat: string; saves: readonly SaveKey[] }
+  /** Enemies only (Pack Tactics): advantage on its attacks while another enemy of the battle stands and can act. */
+  | { do: "packTactics" };
 
 export type SkillEffectKind = SkillEffect["do"];
 

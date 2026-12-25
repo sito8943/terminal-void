@@ -41,13 +41,14 @@ describe("prone", () => {
 
   it("the wolf's Bite knocks the hero down unless they save (STR, DC 11); others hit them more easily; they stand up on their turn", () => {
     const s0 = inBattle(["wolf", "wolf"], heroOf("warrior", 1, { hp: 99 }));
-    // The first wolf hits (15) and the warrior's STR save (+3) makes 7 + 3 < 11: down. The second wolf rolls twice (advantage).
-    const r = step(s0, END, seq(d(15), 0, d(7), d(4), d(16), 0, d(20)));
+    // Both wolves roll twice: Pack Tactics, with the other one standing. The first hits (15 of 15 and 1) and the warrior's STR save
+    // (+3) makes 7 + 3 < 11: down. The second one has advantage anyway.
+    const r = step(s0, END, seq(d(15), d(1), 0, d(7), d(4), d(16), 0, d(20)));
     expect(keysOf(r).slice(0, 4)).toEqual(["battle.hit", "battle.condition.gain", "battle.hit", "battle.condition.end"]);
-    expect(r.messages[2]).toMatchObject({ params: { roll: 16, other: 4, advantage: 1 } });
+    expect([r.messages[0], r.messages[2]]).toMatchObject([{ params: { roll: 15, other: 1, advantage: 1 } }, { params: { roll: 16, other: 4, advantage: 1 } }]);
     expect(battle(r.state).effects.heroConditions).toEqual([]);
     // Saving keeps them on their feet.
-    expect(keysOf(step(s0, END, seq(d(15), 0, d(8), d(1), d(1))))[1]).toBe("battle.condition.resist");
+    expect(keysOf(step(s0, END, seq(d(15), d(1), 0, d(8), d(1), d(1))))[1]).toBe("battle.condition.resist");
   });
 });
 

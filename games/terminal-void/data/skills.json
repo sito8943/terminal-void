@@ -32,5 +32,6 @@
   "hide": { "classes": { "rogue": 1 }, "target": "self", "cost": "bonus", "effects": [{ "do": "conceal", "check": "sneak" }] },
   "steady_aim": { "classes": { "rogue": 3 }, "target": "self", "cost": "bonus", "effects": [{ "do": "aim" }] },
   "uncanny_dodge": { "classes": { "rogue": 5 }, "target": "self", "cost": "reaction", "effects": [{ "do": "softenHit", "takes": 0.5 }] },
-  "reliable_talent": { "classes": { "rogue": 7 }, "target": "self", "cost": "passive", "effects": [{ "do": "minimumRoll", "roll": 10 }] }
+  "reliable_talent": { "classes": { "rogue": 7 }, "target": "self", "cost": "passive", "effects": [{ "do": "minimumRoll", "roll": 10 }] },
+  "pack_tactics": { "target": "self", "cost": "passive", "effects": [{ "do": "packTactics" }] }
 }

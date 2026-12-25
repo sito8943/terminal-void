@@ -43,6 +43,7 @@ A skill the player uses is only refused if all it does would be wasted (healing 
 | `attacks` | Passive: attacks in one attack action | `{ "do": "attacks", "count": 2 }` |
 | `extraDamage` | Passive: extra damage on a weapon hit, `when` is `"marked"`, `"advantage"` or `"wounded"` | `{ "do": "extraDamage", "dice": "1d6", "when": "advantage", "oncePerTurn": true, "moreDieEvery": 2 }` |
 | `guardAfterHit` | Passive: an enemy that hits you has disadvantage on its other attacks that turn | `{ "do": "guardAfterHit" }` |
+| `packTactics` | Passive, enemies only: advantage while another enemy stands and can act | `{ "do": "packTactics" }` |
 | `minimumRoll` | Passive: never roll under this in the checks your class is best at | `{ "do": "minimumRoll", "roll": 10 }` |
 | `softenHit` | Reaction: you take only this share of a hit | `{ "do": "softenHit", "takes": 0.5 }` |
 
@@ -278,8 +279,9 @@ like heroes. Then it attacks with the actions left.
 Skills and spells can also be triggered by a condition, with no need of their cost: see [Mechanics](#mechanics).
 
 What enemies can use for now: `summon` (only enemies: these enemies join the battle and act from the next round), `extraActions`,
-`heal` (`perLevel` counts its `level`, 1 if missing) and, as passives on its attacks, `attacks`, `critFrom` and `extraDamage` with
-`wounded`. The checker says which blocks an enemy can't use yet.
+`heal` (`perLevel` counts its `level`, 1 if missing) and, as passives on its attacks, `attacks`, `critFrom`, `extraDamage` with
+`wounded` and `packTactics` (only enemies, like the SRD's Pack Tactics: advantage on its attacks while another enemy of the battle
+stands and can act; asleep or paralyzed ones don't count, prone ones do). The checker says which blocks an enemy can't use yet.
 
 ```json
 "toll_the_bell": { "cost": "action", "uses": 1, "below": 0.5, "effects": [{ "do": "summon", "enemies": ["drowned", "drowned"] }] }

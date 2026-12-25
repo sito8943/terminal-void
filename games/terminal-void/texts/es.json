@@ -48,7 +48,8 @@
       "hide": { "name": "Esconderse", "description": "acción adicional, con tirada: te atacan con desventaja y tu próximo ataque tiene ventaja" },
       "steady_aim": { "name": "Puntería firme", "description": "acción adicional: ventaja en tu próximo ataque de este turno" },
       "uncanny_dodge": { "name": "Esquiva asombrosa", "description": "reacción: mitad de daño del primer golpe, por sí sola" },
-      "reliable_talent": { "name": "Talento fiable", "description": "por sí solo: nunca sacas menos de 10 al escabullirte o esconderte" }
+      "reliable_talent": { "name": "Talento fiable", "description": "por sí solo: nunca sacas menos de 10 al escabullirte o esconderte" },
+      "pack_tactics": { "name": "Tácticas de manada", "description": "por sí solo: ataca con ventaja mientras otro de su manada siga en pie" }
     },
     "items": {
       "potion": { "name": "Poción", "description": "Restaura 2d4+2 PV." },
