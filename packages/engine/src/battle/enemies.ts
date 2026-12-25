@@ -42,7 +42,7 @@ function enemyAttack(game: GameData, before: Turn, enemy: Enemy, advantage: Adva
   const c = turn.character;
   const { bonus, damage: power, damageType, name } = chooseAttack(enemy, rng);
   const names = { attacker: nameOf(enemy), target: c.name, ...(name !== undefined && { weapon: ref("attack", name) }) };
-  const ac = armorClass(c) + turn.effects.shield;
+  const ac = armorClass(game, c) + turn.effects.shield;
   const { check, result } = rollAttack(game, rng, bonus, ac, crit, advantage);
   const shield = result === "hit" ? shieldFor(game, turn, check.roll + bonus, ac) : null;
 

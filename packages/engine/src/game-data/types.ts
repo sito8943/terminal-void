@@ -69,10 +69,15 @@ export interface FeatureData {
   rewards: readonly FeatureReward[];
 }
 
+/** What a stat does besides being a save: armor (AC), HP (each level) and initiative. */
+export type StatRole = "armor" | "hp" | "initiative";
+
 /** Every tunable number and table of the rules. */
 export interface GameRules {
-  /** Constitution bonus of every hero, added to each level's HP. */
-  conBonus: number;
+  /** In a game without `statFor.hp`: the Constitution bonus of every hero, added to each level's HP and to resting. */
+  conBonus?: number;
+  /** By role, the id of `stats` whose modifier does it (D&D: DEX for armor and initiative, CON for HP). */
+  statFor?: Readonly<Partial<Record<StatRole, string>>>;
   /** In a game without `stats`: [from this level, bonus], added to attacks, damage and spells in place of the main stat's modifier. */
   abilityBonus?: readonly (readonly [number, number])[];
   /** Levels at which the class's main stat goes up by 2, up to 20 (D&D's ability score improvements). */

@@ -63,8 +63,8 @@ const TINY: GameData = {
   startRoom: "gate",
   potionItem: "tonic",
   starterPotions: 1,
-  // No stats here: the old ability bonus by level stands in for the main stat.
-  rules: { ...TERMINAL_VOID.rules, abilityBonus: [[1, 3], [4, 4], [8, 5]] },
+  // No stats here: the old ability bonus by level stands in for the main stat, and conBonus for CON.
+  rules: { ...TERMINAL_VOID.rules, abilityBonus: [[1, 3], [4, 4], [8, 5]], conBonus: 2 },
 };
 
 describe("a made-up game", () => {
@@ -530,7 +530,7 @@ describe("a made-up game's own building blocks", () => {
 
 /** Public functions that need no content, or take the game in another way. */
 const PLAIN = ["canReceive", "receive", 
-  "statModifier", "addDefeated", "appendLog", "armorClass", "bindGame", "breakCamp", "createEngine", "createRng", "critDice", "d20", "dice",
+  "statModifier", "addDefeated", "appendLog", "bindGame", "breakCamp", "createEngine", "createRng", "critDice", "d20", "dice",
   "diceAverage", "entryOf", "flat", "formatDice", "halfLevel", "lookup", "makeCamp", "nameOf", "pick", "randInt", "rollDice",
   "rollDie", "serialize", "takeDamage", "useUp", "validateName",
 ];

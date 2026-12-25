@@ -24,7 +24,7 @@ export function EnemyForm({ part, ...props }: PartProps) {
           <div className="numbers">
             <NumberIn {...props} path={["hp"]} label={words.hp} min={1} />
             <NumberIn {...props} path={["ac"]} label={words.ac} hint={words.acHint} min={0} />
-            <NumberIn {...props} path={["initiative"]} label={words.initiative} hint={words.initiativeHint} />
+            <NumberIn {...props} path={["initiative"]} label={words.initiative} hint={words.initiativeHint} isOptional />
           </div>
           <FieldGroup label={words.rewards}>
             <div className="numbers">

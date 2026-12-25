@@ -116,6 +116,10 @@ name in the texts (`content.stats.str = { "name": "Strength", "short": "STR" }`)
 - A class's `mainStat` (like `"str"`) puts its modifier on weapon attacks, their damage and spells. It goes up by 2 at each level of
   `rules.statIncreases` (`[4, 8]`), up to 20. A class's `attackBonus` still adds to weapon attacks on top (a fighting style).
 - A game without stats uses `rules.abilityBonus` instead: `[from this level, bonus]` pairs, for every class.
+- `rules.statFor` says which stat does what: `{ "armor": "dex", "hp": "con", "initiative": "dex" }`. Its modifier goes on AC, on
+  each level's HP (and resting) and on initiative. A class's `armorStatMax` caps what goes on AC (heavy armor: 0, medium: 2), and
+  its `armor` is the armor before it (leather 11, Mage Armor 13). An enemy without `initiative` uses its DEX.
+- A game without `statFor.hp` gives every hero `rules.conBonus` instead.
 
 ## Items
 

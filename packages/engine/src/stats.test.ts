@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { CLASSES, TERMINAL_VOID, attackBonus, createEnemy, damageBonus, heroOf, maxHp, maxMp, spellDc, xpToNextLevel } from "./test/helpers";
-import { armorClass, enemySave, halfLevel, heroSave, mainBonus, statScore } from "./stats";
+import { CLASSES, TERMINAL_VOID, armorClass, attackBonus, createEnemy, damageBonus, heroInitiative, heroOf, maxHp, maxMp, spellDc, xpToNextLevel } from "./test/helpers";
+import { enemyInitiative, enemySave, halfLevel, heroSave, hpBonus, mainBonus, statScore } from "./stats";
 
 const hp = (cls: keyof typeof CLASSES) => [1, 8, 10].map((level) => maxHp(CLASSES[cls], level));
 
@@ -28,8 +28,11 @@ describe("stats", () => {
     expect([attackBonus(armed), damageBonus(armed)]).toEqual([7, 5]);
   });
 
-  it("AC and spell save", () => {
+  it("AC: the class's armor plus DEX, up to its armorStatMax; and spell save", () => {
+    // Rogue: armor 11 → 12 at level 5, DEX 16 → 18 → 20 (+3, +4, +5).
     expect([1, 4, 5, 8].map((level) => armorClass(heroOf("rogue", level)))).toEqual([14, 15, 16, 17]);
+    // The warrior's heavy armor takes no DEX; the mage's Mage Armor is 13 + DEX 14 (+2).
+    expect([armorClass(heroOf("warrior", 1)), armorClass(heroOf("warrior", 5)), armorClass(heroOf("mage", 1))]).toEqual([17, 19, 15]);
     expect([1, 8].map((level) => spellDc(heroOf("mage", level)))).toEqual([13, 16]);
   });
 
@@ -68,5 +71,20 @@ describe("the main stat", () => {
     // A score above 20 stays as it is.
     const strong = { ...heroOf("warrior", 8), stats: { ...heroOf("warrior", 8).stats, stats: { str: 22 } } };
     expect(statScore(TERMINAL_VOID, strong, "str")).toBe(22);
+  });
+});
+
+describe("HP and initiative", () => {
+  it("HP add the CON modifier each level (statFor.hp); without it, rules.conBonus", () => {
+    expect(hpBonus(TERMINAL_VOID, CLASSES.warrior, 1)).toBe(2);
+    const plain = { ...TERMINAL_VOID, stats: undefined, rules: { ...TERMINAL_VOID.rules, conBonus: 1 } };
+    expect(hpBonus(plain, CLASSES.warrior, 1)).toBe(1);
+  });
+
+  it("initiative is the DEX modifier plus what the class adds; an enemy's is its own, or its DEX", () => {
+    expect([heroInitiative(heroOf("warrior", 1)), heroInitiative(heroOf("rogue", 1)), heroInitiative(heroOf("rogue", 8))]).toEqual([1, 3, 5]);
+    const troll = createEnemy("troll");
+    expect(enemyInitiative(TERMINAL_VOID, troll)).toBe(troll.initiative);
+    expect(enemyInitiative(TERMINAL_VOID, { ...troll, initiative: undefined })).toBe(1);
   });
 });

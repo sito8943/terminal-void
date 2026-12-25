@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createEngine } from "../engine";
-import { statModifier, statScores, armorClass } from "../stats";
-import { attackBonus, createCharacter, createGame, deserialize, gainXp, maxHp, never, step, TERMINAL_VOID } from "../test/helpers";
+import { statModifier, statScores } from "../stats";
+import { armorClass, attackBonus, createCharacter, createGame, deserialize, gainXp, heroInitiative, maxHp, never, step, TERMINAL_VOID } from "../test/helpers";
 import { serialize } from "../save";
 
 /** Each stat of the hero: [score, modifier]. */
@@ -13,10 +13,14 @@ describe("races", () => {
   it("add their bonuses to the class", () => {
     const human = createCharacter("Ada", "warrior", "human");
     const dwarf = createCharacter("Ada", "warrior", "dwarf");
-    expect(dwarf).toMatchObject({ race: "dwarf", hp: human.hp + 1, stats: { id: "warrior" } });
-    expect(maxHp(dwarf.stats, 5)).toBe(maxHp(human.stats, 5) + 5);
+    // CON 16 (+3) instead of 14 (+2), and Dwarven Toughness: 2 more HP each level.
+    expect(dwarf).toMatchObject({ race: "dwarf", hp: human.hp + 2, stats: { id: "warrior" } });
+    expect(maxHp(dwarf.stats, 5)).toBe(maxHp(human.stats, 5) + 10);
     expect(gainXp(dwarf, 1_000_000).hp).toBe(maxHp(dwarf.stats, TERMINAL_VOID.rules.maxLevel));
-    expect(createCharacter("Ada", "warrior", "elf").stats.initiative).toBe(human.stats.initiative + 2);
+    // DEX 14 instead of 12: +1 to initiative and, without heavy armor, to AC.
+    expect(heroInitiative(createCharacter("Ada", "warrior", "elf"))).toBe(heroInitiative(human) + 1);
+    expect(armorClass(createCharacter("Ada", "rogue", "elf"))).toBe(armorClass(createCharacter("Ada", "rogue")) + 1);
+    expect(armorClass(createCharacter("Ada", "warrior", "elf"))).toBe(armorClass(human));
     // The orc's STR +2 (16 → 18) helps a warrior's attacks, not a hunter's: theirs go with DEX.
     expect(attackBonus(createCharacter("Ada", "warrior", "orc"))).toBe(attackBonus(createCharacter("Ada", "warrior")) + 1);
     expect(attackBonus(createCharacter("Ada", "hunter", "orc"))).toBe(attackBonus(createCharacter("Ada", "hunter")));

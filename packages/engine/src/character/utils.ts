@@ -13,7 +13,7 @@ export function withRace(cls: ClassStats, race: RaceStats | undefined): ClassSta
   return {
     ...cls,
     ...(stats && { stats: withBonuses(cls.stats ?? {}, stats) }),
-    initiative: cls.initiative + initiative,
+    ...((cls.initiative !== undefined || initiative) && { initiative: (cls.initiative ?? 0) + initiative }),
     ...(armor && { armor: cls.armor.map(([from, ac]) => [from, ac + armor] as const) }),
     ...(attackBonus && { attackBonus: (cls.attackBonus ?? 0) + attackBonus }),
     ...(hpPerLevel && { hpPerLevel: (cls.hpPerLevel ?? 0) + hpPerLevel }),

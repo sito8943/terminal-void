@@ -5,7 +5,7 @@ import type { GameData } from "../game-data";
 import { line, msg, namesOf } from "../messages";
 import type { Rng } from "../rng";
 import { isCaster } from "../spells";
-import { halfLevel, maxHp, maxMp } from "../stats";
+import { halfLevel, hpBonus, maxHp, maxMp } from "../stats";
 import type { StepResult } from "../step/types";
 import type { Character, GameState } from "../types";
 import { ambushMax } from "./utils";
@@ -30,7 +30,7 @@ export function breakCamp(state: GameState, turns: number): StepResult {
  * 20 full HP · otherwise heal half of the hit dice. Casters also recover MP: full on 20, else some dice. Every turn makes the next ambush more likely.
  */
 export function rest(game: GameData, state: GameState, c: Character, turns: number, rng: Rng): StepResult {
-  const { conBonus, restManaSides, restPerfectRoll } = game.rules;
+  const { restManaSides, restPerfectRoll } = game.rules;
   const max = maxHp(game, c.stats, c.level);
   const maxMana = maxMp(game, c.stats, c.level);
   const needsMana = isCaster(game, c) && c.mp < maxMana;
@@ -61,7 +61,7 @@ export function rest(game: GameData, state: GameState, c: Character, turns: numb
   let character = c;
   const messages = [...intro];
   if (c.hp < max) {
-    const healDice = dice(halfLevel(c.level), c.stats.hitDie, halfLevel(c.level) * conBonus);
+    const healDice = dice(halfLevel(c.level), c.stats.hitDie, halfLevel(c.level) * hpBonus(game, c.stats, c.level));
     const diceRoll = rollDice(rng, healDice);
     character = heal(game, character, diceRoll);
     messages.push(msg("rest.heal", { hp: character.hp - c.hp, dice: formatDice(healDice), diceRoll }, "good"));

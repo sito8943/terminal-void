@@ -24,6 +24,12 @@ describe("checkGame", () => {
     // With stats, the old ability bonus is not needed.
     expect(found({ stats, ...main, "rules.abilityBonus": undefined })).toEqual([]);
     expectOne({ "rules.abilityBonus": undefined }, "error", "rules.abilityBonus", "level 1");
+    expect(found({ stats, ...main, "rules.statFor": { armor: "dex", hp: "str" }, "rules.conBonus": undefined, "classes.knight.armorStatMax": 0 })).toEqual([]);
+    expectOne({ stats, ...main, "rules.statFor": { armour: "dex" } }, "error", "rules.statFor.armour", 'Did you mean "armor"');
+    expectOne({ stats, ...main, "rules.statFor": { hp: "con" } }, "error", "rules.statFor.hp", 'There is no stat "con"');
+    expectOne({ stats, ...main, "rules.conBonus": undefined }, "error", "rules.statFor.hp", "which stat adds to HP");
+    expectOne({ "rules.conBonus": undefined }, "error", "rules.conBonus", "CON bonus");
+    expectOne({ "classes.knight.armorStatMax": -1 }, "error", "classes.knight.armorStatMax", "0 or more");
     expectOne({ stats, ...races, "classes.knight.stats": { stre: 15 } }, "error", "classes.knight.stats.stre", 'Did you mean "str"');
     expectOne({ stats, ...races, "classes.knight.stats": { str: 31 } }, "error", "classes.knight.stats.str", "1 to 30");
     expectOne({ stats, ...races, "classes.knight.stats": { str: 12.5 } }, "error", "classes.knight.stats.str", "whole");

@@ -14,7 +14,11 @@ HP, AC, attack bonuses, damage dice and XP. What the SRD doesn't have, or we cha
   no poisoned condition); the elf's and the orc's are ours.
 - Stats: each class's main stat is 16 (+3), as the old ability bonus was at level 1, and goes to 18 and 20 at levels 4 and 8 (+4,
   +5), so attacks, damage and spells are what they were. CON is 14 (+2) like the old `conBonus`. Races add the SRD's +2 (dwarf
-  CON, elf DEX, orc STR); the orc's old +1 to hit is now its STR, which only helps the warrior. Heroes from before there were races are human: it
+  CON, elf DEX, orc STR); the orc's old +1 to hit is now its STR, which only helps the warrior.
+- AC is armor + DEX: the warrior's plate (17, 19) takes no DEX (`armorStatMax: 0`); hunter and rogue wear leather 11 (12 at level
+  5) + DEX 16 → 20, which gives 14 → 17 like before; the mage's Mage Armor is 13 + DEX 14. Initiative is DEX: warrior +1, hunter
+  and rogue +3 like before (and +4, +5 as DEX goes up), mage +2. HP add CON +2 each level, the old `conBonus`. The elf loses
+  its own +2 initiative: DEX +2 is +1 to it and to AC; the dwarf's CON +2 is +1 HP a level, on top of its +1. Heroes from before there were races are human: it
   adds nothing, so they stay as they were.
 
 ## Spells and skills

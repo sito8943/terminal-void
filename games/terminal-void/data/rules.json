@@ -1,5 +1,5 @@
 {
-  "conBonus": 2,
+  "statFor": { "armor": "dex", "hp": "con", "initiative": "dex" },
   "statIncreases": [4, 8],
   "proficiency": [[1, 2], [5, 3], [9, 4], [13, 5], [17, 6]],
   "maxLevel": 20,

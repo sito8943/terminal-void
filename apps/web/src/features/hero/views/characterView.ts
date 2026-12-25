@@ -1,6 +1,6 @@
-import { armorClass, type Character } from "@terminal-void/engine";
+import type { Character } from "@terminal-void/engine";
 import { resolveName, titleName, type Locale } from "@/lang";
-import { statScores, attackBonus, attacksPerAction, genderOf, heroSave, isCaster, maxHp, maxMp, raceOf, skillsOf, spellsOf, titlesOf, xpToNextLevel } from "@/shared/lib/engine";
+import { armorClass, statScores, attackBonus, attacksPerAction, genderOf, heroSave, isCaster, maxHp, maxMp, raceOf, skillsOf, spellsOf, titlesOf, xpToNextLevel } from "@/shared/lib/engine";
 import { SCREENS } from "@/shared/lib/screens";
 import { backOption, heroPortrait, weaponStats } from "@/shared/views/utils";
 import type { ScreenView } from "@/shared/views/types";
