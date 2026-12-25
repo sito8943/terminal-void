@@ -15,10 +15,25 @@ import { say, show, withEffects } from "./utils";
 const ENEMY_TONE: Record<Defended, Tone> = { weak: "good", resists: "warn", immune: "warn", absorbs: "bad" };
 const HERO_TONE: Record<Defended, Tone> = { weak: "bad", resists: "good", immune: "good", absorbs: "good" };
 
-/** Says how `target` took a hit of this damage type, when it wasn't plain damage. */
-function sayDefended(turn: Turn, target: Name, { damage, defended }: ReturnType<typeof defend>, tones: Record<Defended, Tone>, damageType?: string): Turn {
+/** The hit line a defense belongs to: the last one, if it dealt this damage. */
+const hitLine = (turn: Turn, rolled: number): Message | undefined => {
+  const last = turn.messages.at(-1);
+  return last && "damage" in last.params && last.params.damage === rolled ? last : undefined;
+};
+
+/**
+ * Says how `target` took a hit of this damage type, when it wasn't plain damage: on the hit line itself, with the damage it really
+ * took (so the text and the HP agree), or on a line of its own if there is no such line.
+ */
+function sayDefended(turn: Turn, target: Name, rolled: number, { damage, defended }: ReturnType<typeof defend>, tones: Record<Defended, Tone>, damageType?: string): Turn {
   if (!defended || !damageType) return turn;
-  return say(turn, msg(`battle.${defended}`, { enemy: target, damageType: ref("damageType", damageType), damage: Math.abs(damage) }, tones[defended]));
+  const hit = hitLine(turn, rolled);
+  const type = ref("damageType", damageType);
+  if (!hit) return say(turn, msg(`battle.${defended}`, { enemy: target, damageType: type, damage: Math.abs(damage) }, tones[defended]));
+  const defense = { defense: defended, damageType: type, damage: Math.max(damage, 0), ...(damage < 0 && { healed: -damage }) };
+  const amended = { ...hit, params: { ...hit.params, ...defense } } as Message;
+  const swap = (lines: readonly Message[]) => [...lines.slice(0, -1), amended];
+  return { ...turn, messages: swap(turn.messages), log: turn.log.at(-1) === hit ? swap(turn.log) : turn.log };
 }
 
 /**
@@ -30,7 +45,7 @@ export function hurtEnemy(game: GameData, before: Turn, index: number, rolled: n
   if (!enemy || enemy.hp <= 0 || rolled <= 0) return before;
   const taken = defend(game, enemy, rolled, damageType);
   const { damage } = taken;
-  let turn = sayDefended(before, nameOf(enemy), taken, ENEMY_TONE, damageType);
+  let turn = sayDefended(before, nameOf(enemy), rolled, taken, ENEMY_TONE, damageType);
   if (damageType && enemy.regenerates && enemy.stoppedBy?.includes(damageType)) turn = withEffects(turn, { burned: { ...turn.effects.burned, [index]: true } });
   if (damage < 0) return { ...turn, enemies: turn.enemies.map((e, i) => (i === index ? { ...e, hp: Math.min(e.hp - damage, e.maxHp) } : e)) };
   if (damage === 0) return turn;
@@ -50,7 +65,7 @@ export function hurtHero(game: GameData, before: Turn, rolled: number, damageTyp
   if (rolled <= 0) return { turn: before, lost: 0 };
   const taken = defend(game, c, rolled, damageType);
   const { damage } = taken;
-  const turn = sayDefended(before, c.name, taken, HERO_TONE, damageType);
+  const turn = sayDefended(before, c.name, rolled, taken, HERO_TONE, damageType);
   if (damage < 0) return { turn: { ...turn, character: { ...c, hp: Math.min(c.hp - damage, maxHp(game, c.stats, c.level)) } }, lost: 0 };
   const character = takeDamage(c, damage);
   const hurt = { ...turn, character };

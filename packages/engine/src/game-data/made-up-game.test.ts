@@ -472,20 +472,23 @@ describe("a made-up game's own building blocks", () => {
     const golem = { weak: ["shock"], healing: 0.5, sleepless: true };
     const withTypes = (enemy: Partial<EnemyStats>, rules = TINY.rules) =>
       createEngine({ ...TINY, rules, spells, damageTypes: { shock: {} }, enemyTypes: { golem }, enemies: { ...TINY.enemies, target: { ...tank, ...enemy } } });
-    /** The witch zaps the target at 100 HP: what the line after the hit says, and the HP it has left. */
+    /** The witch zaps the target at 100 HP: what the hit line says, and the HP it has left. */
     const zap = (enemy: Partial<EnemyStats>, rules = TINY.rules) => {
       const own = withTypes(enemy, rules);
       const r = own.step(facing(hero("witch", { hp: 100 }), "tank", { enemies: [{ ...own.createEnemy("target"), hp: 100 }], effects: calm }), { type: "cast", spell: "zap" }, seq(d(2)));
-      return { said: r.messages[1], hp: battle(r.state).enemies[0]?.hp, keys: keysOf(r) };
+      return { said: r.messages[0], hp: battle(r.state).enemies[0]?.hp, keys: keysOf(r) };
     };
 
     it("weak, resists, immune and absorbs, from the enemy or from its type", () => {
       expect(zap({}).hp).toBe(90);
-      expect(zap({ weak: ["shock"] })).toMatchObject({ hp: 80, said: { key: "battle.weak", params: { damageType: { ref: "damageType", id: "shock" }, damage: 20 } } });
-      expect(zap({ resists: ["shock"] })).toMatchObject({ hp: 95, said: { key: "battle.resists", params: { damage: 5 } } });
-      expect(zap({ immune: ["shock"] })).toMatchObject({ hp: 100, said: { key: "battle.immune" } });
-      expect(zap({ absorbs: ["shock"], immune: ["shock"] })).toMatchObject({ hp: 110, said: { key: "battle.absorbs", params: { damage: 10 } } });
-      expect(zap({ type: "golem" })).toMatchObject({ hp: 80, said: { key: "battle.weak" } });
+      // Said on the hit itself, with the damage it really took; the dice keep what was rolled
+      expect(zap({})).toMatchObject({ hp: 90, said: { key: "battle.spell.hit", params: { damage: 10 } } });
+      expect(zap({ weak: ["shock"] })).toMatchObject({ hp: 80, said: { key: "battle.spell.hit", params: { defense: "weak", damageType: { ref: "damageType", id: "shock" }, damage: 20, diceRoll: 10 } } });
+      expect(zap({ resists: ["shock"] })).toMatchObject({ hp: 95, said: { params: { defense: "resists", damage: 5 } } });
+      expect(zap({ immune: ["shock"] })).toMatchObject({ hp: 100, said: { params: { defense: "immune", damage: 0 } } });
+      expect(zap({ absorbs: ["shock"], immune: ["shock"] })).toMatchObject({ hp: 110, said: { params: { defense: "absorbs", damage: 0, healed: 10 } } });
+      expect(zap({ type: "golem" })).toMatchObject({ hp: 80, said: { params: { defense: "weak" } } });
+      expect(zap({ resists: ["shock"] }).keys).not.toContain("battle.resists");
       // Weak by its type, resisting by itself: they cancel out.
       expect(zap({ type: "golem", resists: ["shock"] }).hp).toBe(90);
       expect(zap({ weak: ["fire"] }).hp).toBe(90);
@@ -507,7 +510,7 @@ describe("a made-up game's own building blocks", () => {
       const vial = own.createItem("vial") as Throwable;
       const knight = hero("knight", { hp: 100, inventory: [vial] });
       const r = own.step(facing(knight, "tank", { enemies: [{ ...own.createEnemy("target"), hp: 100 }], effects: calm }), { type: "throwItem", id: "vial" }, seq(d(2)));
-      expect(keysOf(r).slice(0, 2)).toEqual(["battle.throw", "battle.weak"]);
+      expect(r.messages[0]).toMatchObject({ key: "battle.throw", params: { defense: "weak", damage: 12 } });
       expect(battle(r.state).enemies[0]?.hp).toBe(88);
       expect(r.state.character?.inventory).toEqual([]);
       expect(keysOf(own.step(at(knight), { type: "useItem", index: 0 }, never))).toEqual(["inventory.onlyInBattle"]);
@@ -536,15 +539,15 @@ describe("a made-up game's own building blocks", () => {
         const own = withRace(race, enemy);
         const state = facing({ ...own.createCharacter("Ada", "witch"), hp: 50 }, "tank", { enemies: [{ ...own.createEnemy("target"), hp: 100 }], effects });
         const r = own.step(state, { type: "endTurn" }, seq(d(15)));
-        return { hp: r.state.character?.hp, enemy: battle(r.state).enemies[0]?.hp, said: r.messages[1], keys: keysOf(r), effects: battle(r.state).effects };
+        return { hp: r.state.character?.hp, enemy: battle(r.state).enemies[0]?.hp, said: r.messages[0], keys: keysOf(r), effects: battle(r.state).effects };
       };
 
       it("weak, resists, immune and absorbs count for an enemy's attack", () => {
         expect(hit({})).toMatchObject({ hp: 42, keys: ["battle.hit", "battle.turn"] });
-        expect(hit({ weak: ["shock"] })).toMatchObject({ hp: 34, said: { key: "battle.weak", tone: "bad", params: { enemy: "Ada", damageType: { ref: "damageType", id: "shock" }, damage: 16 } } });
-        expect(hit({ resists: ["shock"] })).toMatchObject({ hp: 46, said: { key: "battle.resists", tone: "good", params: { damage: 4 } } });
-        expect(hit({ immune: ["shock"] })).toMatchObject({ hp: 50, said: { key: "battle.immune", tone: "good" } });
-        expect(hit({ absorbs: ["shock"] })).toMatchObject({ hp: 58, said: { key: "battle.absorbs", tone: "good", params: { damage: 8 } } });
+        expect(hit({ weak: ["shock"] })).toMatchObject({ hp: 34, said: { key: "battle.hit", params: { target: "Ada", defense: "weak", damageType: { ref: "damageType", id: "shock" }, damage: 16 } } });
+        expect(hit({ resists: ["shock"] })).toMatchObject({ hp: 46, said: { params: { defense: "resists", damage: 4 } } });
+        expect(hit({ immune: ["shock"] })).toMatchObject({ hp: 50, said: { params: { defense: "immune", damage: 0 } } });
+        expect(hit({ absorbs: ["shock"] })).toMatchObject({ hp: 58, said: { params: { defense: "absorbs", damage: 0, healed: 8 } } });
         expect(hit({ weak: ["shock"], resists: ["shock"] }).hp).toBe(42);
         // Other types, and hits with none, do their plain damage.
         expect(hit({ resists: ["fire"] }).hp).toBe(42);
@@ -560,7 +563,8 @@ describe("a made-up game's own building blocks", () => {
         });
         const state = facing({ ...own.createCharacter("Ada", "witch"), hp: 50 }, "tank", { enemies: [own.createEnemy("target")], effects: calm });
         const r = game.step(state, { type: "endTurn" }, seq(d(15)));
-        expect(keysOf(r)).toEqual(["battle.hit", "battle.resists", "battle.skill.extra", "battle.resists", "battle.turn"]);
+        expect(keysOf(r)).toEqual(["battle.hit", "battle.skill.extra", "battle.turn"]);
+        expect(r.messages.map((m) => ("defense" in m.params ? m.params.defense : undefined))).toEqual(["resists", "resists", undefined]);
         expect(r.state.character?.hp).toBe(50 - 4 - 3);
       });
 
@@ -576,7 +580,7 @@ describe("a made-up game's own building blocks", () => {
         const asleep = { ...calm, heroAsleep: 30 };
         expect(hit({}, {}, asleep).keys.slice(0, 2)).toEqual(["battle.hit", "battle.wakes"]);
         // Still asleep after the hit: the next line is the hero's lost turn.
-        expect(hit({ immune: ["shock"] }, {}, asleep).keys.slice(0, 3)).toEqual(["battle.hit", "battle.immune", "battle.asleep"]);
+        expect(hit({ immune: ["shock"] }, {}, asleep).keys.slice(0, 2)).toEqual(["battle.hit", "battle.asleep"]);
       });
 
       it("absorbing never goes over the max HP", () => {
