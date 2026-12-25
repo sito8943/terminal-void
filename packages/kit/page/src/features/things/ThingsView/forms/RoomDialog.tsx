@@ -11,6 +11,8 @@ interface RoomDialogProps {
   room: string;
   /** The scenario whose page it opened from: its changes are said to be in it. */
   scenario: string;
+  /** The thing whose page it is on, which the change is said to be of: the scenario unless said. */
+  owner?: string;
   project: Project;
   map: GameMap;
   actions: ThingActions;
@@ -19,11 +21,11 @@ interface RoomDialogProps {
 }
 
 /** One room, as the map's panel has it, over a scenario's page. */
-export function RoomDialog({ room, scenario, project, map, actions, onClose, onDelete }: RoomDialogProps) {
+export function RoomDialog({ room, scenario, owner = scenario, project, map, actions, onClose, onDelete }: RoomDialogProps) {
   const { texts, lang } = project.editing;
   const words = WORDS.map;
   const isStart = map.startRoom === room;
-  const run = (edits: Parameters<ThingActions["run"]>[1]) => void actions.run(scenario, edits, WORDS.things.scenario.rooms);
+  const run = (edits: Parameters<ThingActions["run"]>[1]) => void actions.run(owner, edits, WORDS.things.scenario.rooms);
   return (
     <Dialog open title={nameIn(texts, lang, "rooms", room)} closeLabel={WORDS.close} closeIcon={CLOSE_ICON} onClose={onClose}>
       <div className="form">

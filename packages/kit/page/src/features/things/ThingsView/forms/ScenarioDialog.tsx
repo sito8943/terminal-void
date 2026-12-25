@@ -1,9 +1,14 @@
-import { Dialog } from "@sito/ui";
+import { faPlus } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { Button, Dialog } from "@sito/ui";
 import { useState } from "react";
-import { CLOSE_ICON, FieldGroup, FormActions, GameText, SelectField, TextField } from "@/shared/components";
+import { CLOSE_ICON, ConfirmDialog, FieldGroup, GameText } from "@/shared/components";
 import type { ThingActions } from "@/features/things/hooks/useThings";
 import { WORDS } from "@/lang";
-import { addRoom, idFrom, mapOf, roomsIn, rowAt, setInRoom, spotFor, type Project } from "@/shared/lib";
+import { mapOf, nameIn, removeRoom, roomsIn, rowAt, type Project } from "@/shared/lib";
+import { AddRoomDialog } from "./AddRoomDialog";
+import { RoomDialog } from "./RoomDialog";
+import { RoomRows } from "./RoomRows";
 
 interface ScenarioDialogProps {
   scenario: string;
@@ -14,68 +19,65 @@ interface ScenarioDialogProps {
   onClose: () => void;
 }
 
-/** One scenario of an area, without leaving the area: its name, which changes at once, and its rooms, a new one or one of another scenario. */
+/** What shows in place of the scenario: one dialog at a time, and back to the scenario after. */
+type View = { kind: "scenario" } | { kind: "room"; room: string } | { kind: "add" } | { kind: "delete"; room: string };
+
+/** One scenario of an area, without leaving the area: its name, which changes at once, and its rooms, each one open in turn. */
 export function ScenarioDialog({ scenario, area, project, actions, onClose }: ScenarioDialogProps) {
-  const { data, texts, lang } = project.editing;
+  const { data, texts, langs, lang } = project.editing;
   const words = WORDS.things.scenario;
   const map = mapOf(project.editing);
   const rooms = roomsIn(data, scenario);
-  const others = map ? Object.keys(map.rooms).filter((room) => !rooms.includes(room)) : [];
-  const roomName = (room: string) => actions.nameOf(room, "rooms");
-  const [written, setWritten] = useState("");
-  const [saving, setSaving] = useState(false);
-  const name = written.trim();
+  const [view, setView] = useState<View>({ kind: "scenario" });
+  const back = () => setView({ kind: "scenario" });
+  const roomName = (room: string) => nameIn(texts, lang, "rooms", room);
 
-  const bring = (room: string) => map && void actions.run(area, setInRoom(map, room, "scenario", scenario), words.rooms);
-
-  const create = async () => {
-    if (saving || !map || lang === null || !name) return;
-    setSaving(true);
-    // The new room goes on from its last one, so players can reach it.
-    const last = rooms.at(-1);
-    const id = idFrom(name, Object.keys(map.rooms), "room");
-    const isAdded = await actions.run(area, addRoom(map, { id, scenario, names: { [lang]: name }, from: last, at: spotFor(map, last) }), words.rooms);
-    setSaving(false);
-    if (isAdded) setWritten("");
-  };
+  if (map && view.kind === "room" && map.rooms[view.room]) {
+    return <RoomDialog room={view.room} scenario={scenario} owner={area} project={project} map={map} actions={actions} onClose={back} onDelete={() => setView({ kind: "delete", room: view.room })} />;
+  }
+  if (map && view.kind === "add") {
+    return <AddRoomDialog scenario={scenario} owner={area} project={project} map={map} actions={actions} onClose={back} onAdded={(room) => setView({ kind: "room", room })} />;
+  }
+  if (map && view.kind === "delete") {
+    const remove = async () => {
+      if (await actions.run(area, removeRoom(map, texts, langs, view.room), words.rooms)) back();
+    };
+    return (
+      <ConfirmDialog
+        title={WORDS.deleteTitle(roomName(view.room))}
+        confirmText={WORDS.map.delete}
+        cancelText={WORDS.cancel}
+        closeLabel={WORDS.close}
+        onConfirm={() => void remove()}
+        onCancel={() => setView({ kind: "room", room: view.room })}
+      >
+        {WORDS.map.deleteText}
+      </ConfirmDialog>
+    );
+  }
 
   return (
-    <Dialog
-      open
-      title={actions.nameOf(scenario, "scenarios")}
-      closeLabel={WORDS.close}
-      closeIcon={CLOSE_ICON}
-      onClose={onClose}
-      onSubmit={(event) => {
-        event.preventDefault();
-        return create();
-      }}
-    >
+    <Dialog open title={actions.nameOf(scenario, "scenarios")} closeLabel={WORDS.close} closeIcon={CLOSE_ICON} onClose={onClose}>
       <div className="form">
         <GameText row={rowAt(texts, ["content", "scenarios", scenario])} label={WORDS.map.fields.name} />
         <FieldGroup label={words.rooms}>
-          {rooms.length === 0 ? <p className="hint">{words.noRoomsYet}</p> : <p>{rooms.map(roomName).join(", ")}</p>}
-          {others.length > 0 && (
-            <SelectField
-              label={words.bringRoom}
-              isLabelHidden
-              hint={words.bringRoomHint}
-              data-key="bring-room"
-              value=""
-              options={[
-                { value: "", label: words.bringRoom },
-                ...others.map((room) => {
-                  const from = map?.rooms[room]?.scenario;
-                  return { value: room, label: from ? words.roomFrom(roomName(room), actions.nameOf(from, "scenarios")) : roomName(room) };
-                }),
-              ]}
-              onChange={(room) => room && bring(room)}
-            />
+          {rooms.length === 0 && <p className="hint">{words.noRoomsYet}</p>}
+          {map && rooms.length > 0 && <RoomRows rooms={rooms} project={project} map={map} onOpen={(room) => setView({ kind: "room", room })} />}
+          {map && (
+            <div>
+              <Button variant="outlined" size="sm" onClick={() => setView({ kind: "add" })}>
+                <FontAwesomeIcon icon={faPlus} />
+                {words.addRoomTitle}
+              </Button>
+            </div>
           )}
-          <TextField label={words.newRoom} hint={rooms.length > 0 ? words.newRoomHint(roomName(rooms.at(-1) ?? "")) : words.newRoomAlone} data-key="new-room" value={written} onChange={(event) => setWritten(event.target.value)} />
         </FieldGroup>
       </div>
-      <FormActions submitText={words.addRoom} cancelText={words.done} onCancel={onClose} isLoading={saving} canSubmit={name !== "" && map !== undefined} />
+      <div className="sito-ui-dialog-actions sito-ui-dialog-actions--end">
+        <Button color="primary" variant="submit" onClick={onClose}>
+          {words.done}
+        </Button>
+      </div>
     </Dialog>
   );
 }
