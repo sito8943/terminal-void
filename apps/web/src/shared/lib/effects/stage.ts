@@ -34,8 +34,9 @@ export function playScenes(screen: HTMLElement, column: HTMLElement, scenes: rea
         glow(column, `var(--color-${scene.color})`, 900);
         break;
       case "blackout":
-        screen.animate([{ filter: "none" }, { filter: "brightness(0.05)", offset: 0.25 }, { filter: "brightness(0.05)", offset: 0.6 }, { filter: "none" }], {
-          duration: 2200,
+        // The lights dim for a moment, never to black: the screen stays readable.
+        screen.animate([{ filter: "none" }, { filter: "brightness(0.4)", offset: 0.3 }, { filter: "brightness(0.4)", offset: 0.6 }, { filter: "none" }], {
+          duration: 1000,
         });
         break;
       case "powerOff":
