@@ -121,7 +121,7 @@ function healSkill(game: GameData, turn: Turn, key: string, effect: EffectOf<"he
 
 function conceal(game: GameData, turn: Turn, effect: EffectOf<"conceal">, rng: Rng): Turn {
   const hero = turn.character.name;
-  const { success, ...check } = rollCheck(game, turn.character, effect.check, rng);
+  const { success, ...check } = rollCheck(game, turn.character, effect.check, rng, alive(turn.enemies));
   if (!success) return say(turn, msg("battle.skill.hideFail", { hero, ...check }, "warn"));
   return say(withEffects(turn, { hidden: true }), msg("battle.skill.hide", { hero, ...check }, "good"));
 }

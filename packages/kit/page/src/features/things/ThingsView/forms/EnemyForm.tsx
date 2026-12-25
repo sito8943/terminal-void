@@ -6,6 +6,7 @@ import { partShown } from "@/features/things/ThingsView/utils";
 import { StatScores } from "./StatScores";
 import { ClassSaves } from "./ClassSaves";
 import { EnemyAttacks } from "./EnemyAttacks";
+import { EnemyChecks } from "./EnemyChecks";
 import { EnemyDefenses } from "./EnemyDefenses";
 import { EnemyDrops } from "./EnemyDrops";
 import { EnemyMechanics } from "./EnemyMechanics";
@@ -39,6 +40,7 @@ export function EnemyForm({ part, ...props }: PartProps) {
           <EnemyAttacks {...props} />
           <StatScores {...props} table="enemies" />
           <ClassSaves {...props} table="enemies" />
+          <EnemyChecks {...props} />
           <FieldGroup label={words.special}>
             <div className="numbers">
               <SwitchIn {...props} path={["boss"]} label={words.boss} hint={words.bossHint} />

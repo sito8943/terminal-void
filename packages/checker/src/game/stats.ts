@@ -43,6 +43,15 @@ export function stats(game: Record<string, unknown>): Problem[] {
     ...(idsOf(game.stats).length > 0 && statFor.hp === undefined && obj(game.rules).conBonus === undefined ? [error("rules.statFor.hp", `Say which stat adds to HP each level: "statFor": { "hp": "con" }, or give "conBonus".`)] : []),
     ...rowsOf(game.classes).flatMap(([k, c]) => (c.armorStatMax === undefined || (whole(c.armorStatMax) && c.armorStatMax >= 0) ? [] : [error(`classes.${k}.armorStatMax`, `This is the most the armor stat adds to AC: a whole number, 0 or more (heavy armor: 0). It is ${JSON.stringify(c.armorStatMax)}.`)])),
   ];
+  const hasStats = idsOf(game.stats).length > 0;
+  const plainChecks = rowsOf(game.checks).filter(([, c]) => !hasStats || c.stat === undefined);
+  const rules = obj(game.rules);
+  const checks = [
+    ...(plainChecks.length > 0 && (rules.checkBonus === undefined || rules.checkExpertBonus === undefined)
+      ? [error("rules.checkBonus", `The check "${plainChecks[0]?.[0]}" has no stat: give "checkBonus" and "checkExpertBonus" (like 1 and 6), or give it a "stat".`)]
+      : []),
+    ...rowsOf(game.enemies).flatMap(([k, e]) => Object.entries(obj(e.checks)).flatMap(([id, bonus]) => (whole(bonus) ? [] : [error(`enemies.${k}.checks.${id}`, `This is its bonus in the check: a whole number, like 6. It is ${JSON.stringify(bonus)}.`)]))),
+  ];
   const main = idsOf(game.stats).length === 0 ? [] : rowsOf(game.classes).filter(([, c]) => c.mainStat === undefined).map(([k]) => error(`classes.${k}.mainStat`, `Its weapon attacks, damage and spells need a main stat. Add "mainStat", like "str".`));
-  return [...roles, ...main, ...shape("classes"), ...shape("races"), ...shape("enemies"), ...scores, ...bonuses, ...enemies];
+  return [...roles, ...checks, ...main, ...shape("classes"), ...shape("races"), ...shape("enemies"), ...scores, ...bonuses, ...enemies];
 }

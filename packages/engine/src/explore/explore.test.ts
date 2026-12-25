@@ -126,22 +126,23 @@ describe("encounter", () => {
 
   it("sneaking past: no battle, no rewards", () => {
     const s0 = walked();
-    // hunter: 12 + 1 reaches 13
-    const r = step(s0, { type: "sneak" }, seq(d(12)));
+    // The hunter's DEX (+3): 5 + 3 reaches 10 + the slime's WIS (−2).
+    const r = step(s0, { type: "sneak" }, seq(d(5)));
     expect(r.state).toEqual({ ...s0, phase: { kind: "explore" } });
-    expect(r.messages).toEqual([{ key: "check.sneak.success", params: { roll: 12, bonus: 1, target: 13 }, tone: "good" }]);
+    expect(r.messages).toEqual([{ key: "check.sneak.success", params: { roll: 5, bonus: 3, target: 8 }, tone: "good" }]);
   });
 
   it("caught: the hero is surprised", () => {
-    const r = step(walked(), { type: "sneak" }, seq(d(11), d(19), d(12), d(4)));
+    const r = step(walked(), { type: "sneak" }, seq(d(4), d(19), d(12), d(4)));
     expect(r.messages[0]?.key).toBe("check.sneak.fail");
     expect(r.messages[1]?.params).toMatchObject({ roll: 12, other: 19, advantage: -1 });
     expect(r.state.phase.kind).toBe("battle");
   });
 
   it("the rogue sneaks best", () => {
-    expect(step(walked(rogue), { type: "sneak" }, seq(d(7))).state.phase.kind).toBe("explore");
-    expect(step(walked(rogue), { type: "sneak" }, seq(d(6), d(20), d(20), d(1))).state.phase.kind).toBe("battle");
+    // Rogue: +7 against the slime's 8, so even a 1 gets past; the hunter (+3) needs a 5.
+    expect(step(walked(rogue), { type: "sneak" }, seq(d(1))).state.phase.kind).toBe("explore");
+    expect(step(walked(), { type: "sneak" }, seq(d(4), d(20), d(20), d(1))).state.phase.kind).toBe("battle");
   });
 
   it("spotting an ambush avoids the surprise", () => {

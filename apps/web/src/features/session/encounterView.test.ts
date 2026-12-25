@@ -34,8 +34,10 @@ describe("encounterView", () => {
   });
 
   it("shows this hero's chance to sneak", () => {
-    expect(view("en", "warrior").options[1]?.detail).toContain("45%");
-    expect(view("en", "rogue").options[1]?.detail).toBe("70% chance");
+    // Against the orc's WIS 11 (10): the warrior's DEX +1, the rogue's +7.
+    expect(view("en", "warrior").options[1]?.detail).toBe("60% chance, against the Orc");
+    expect(view("en", "rogue").options[1]?.detail).toBe("90% chance, against the Orc");
+    expect(view("es", "rogue").options[1]?.detail).toBe("90% de éxito, contra Orco");
   });
 
   it("keeps the rest behind each option's tip", () => {

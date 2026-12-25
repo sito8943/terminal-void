@@ -97,11 +97,12 @@ describe("rogue", () => {
   });
 
   it("Hide: a check; then advantage and Sneak Attack, which give the rogue away", () => {
-    const s0 = fighting(heroOf("rogue", 1));
-    const failed = step(s0, use("hide"), seq(d(6)));
+    // Against the best spot, the wolf's (+3: 13), the rogue's +7 needs a 6.
+    const s0 = fighting(heroOf("rogue", 1), ["wolf", "ogre"]);
+    const failed = step(s0, use("hide"), seq(d(5)));
     expect(keysOf(failed)).toEqual(["battle.skill.hideFail"]);
     expect(battle(failed.state)).toMatchObject({ effects: { hidden: false }, budget: { actions: 1, bonus: false } });
-    const hidden = step(s0, use("hide"), seq(d(7))).state;
+    const hidden = step(s0, use("hide"), seq(d(6))).state;
     // 3 and 12: the best counts
     const r = step(hidden, ATTACK, seq(d(3), d(12), 0.99, d(2)));
     expect(r.messages[0]).toMatchObject({ key: "battle.hit", params: { roll: 12, other: 3, advantage: 1 } });

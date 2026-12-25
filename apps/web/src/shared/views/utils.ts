@@ -152,8 +152,8 @@ export function throwableIds(c: Character, { budget }: BattlePhase): string[] {
 /** Times a skill can be used per battle; null if there is no limit. */
 export const usesOf = (key: string): number | null => dataOf("skills", key).uses ?? null;
 
-/** Chance of a skill check, in whole percent. */
-export const checkPercent = (c: Character, key: string): number => Math.round(checkChance(c, key) * 100);
+/** Chance of a skill check, in whole percent: against these enemies if the check is opposed. */
+export const checkPercent = (c: Character, key: string, enemies: readonly Enemy[] = []): number => Math.round(checkChance(c, key, enemies) * 100);
 
 /** What there is to try in the room, if it is still there: a line for the description and its option. */
 export function featureText(t: Locale, game: GameState): { line: string; option: Option } | null {

@@ -30,6 +30,13 @@ describe("checkGame", () => {
     expectOne({ stats, ...main, "rules.conBonus": undefined }, "error", "rules.statFor.hp", "which stat adds to HP");
     expectOne({ "rules.conBonus": undefined }, "error", "rules.conBonus", "CON bonus");
     expectOne({ "classes.knight.armorStatMax": -1 }, "error", "classes.knight.armorStatMax", "0 or more");
+    const checks = { "checks.sneak.stat": "dex", "checks.sneak.opposedBy": "spot", "enemies.rat.checks": { sneak: 2 } };
+    expect(found({ stats, ...main, ...checks })).toEqual([]);
+    expectOne({ stats, ...main, ...checks, "checks.sneak.stat": "luck" }, "error", "checks.sneak.stat", 'There is no stat "luck"');
+    expectOne({ ...checks, "checks.sneak.opposedBy": "smell" }, "error", "checks.sneak.opposedBy", 'There is no check "smell"');
+    expectOne({ ...checks, "enemies.rat.checks": { hide: 2 } }, "error", "enemies.rat.checks.hide", 'There is no check "hide"');
+    expectOne({ ...checks, "enemies.rat.checks": { sneak: 1.5 } }, "error", "enemies.rat.checks.sneak", "whole number");
+    expectOne({ "rules.checkBonus": undefined }, "error", "rules.checkBonus", "has no stat");
     expectOne({ stats, ...races, "classes.knight.stats": { stre: 15 } }, "error", "classes.knight.stats.stre", 'Did you mean "str"');
     expectOne({ stats, ...races, "classes.knight.stats": { str: 31 } }, "error", "classes.knight.stats.str", "1 to 30");
     expectOne({ stats, ...races, "classes.knight.stats": { str: 12.5 } }, "error", "classes.knight.stats.str", "whole");

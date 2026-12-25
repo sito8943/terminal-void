@@ -1,11 +1,13 @@
-import type { Character, Enemy } from "@terminal-void/engine";
-import type { Locale } from "@/lang";
+import { nameOf, type Character, type Enemy } from "@terminal-void/engine";
+import { resolveName, type Locale } from "@/lang";
+import { checkFoe } from "@/shared/lib/engine";
 import type { ScreenView } from "@/shared/views/types";
 import { checkPercent, heroLine, toFoe } from "@/shared/views/utils";
 
 /** Enemies that haven't seen the hero: fight them or try to sneak past. */
 export function encounterView(t: Locale, c: Character, enemies: Enemy[]): ScreenView {
   const { options, lines } = t.ui;
+  const foe = enemies[checkFoe("sneak", enemies) ?? -1];
   return {
     title: t.ui.titles.encounter,
     tone: "warn",
@@ -17,7 +19,7 @@ export function encounterView(t: Locale, c: Character, enemies: Enemy[]): Screen
       {
         label: options.sneak,
         icon: "sneak",
-        detail: lines.sneakChance(checkPercent(c, "sneak")),
+        detail: lines.sneakChance(checkPercent(c, "sneak", enemies), foe && resolveName(t, nameOf(foe))),
         tip: lines.sneakTip,
         effect: { kind: "action", action: { type: "sneak" } },
       },

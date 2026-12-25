@@ -2,26 +2,67 @@ import { lookup, type GameData } from "../game-data";
 import { d20 } from "../dice";
 import { knownEffects } from "../skills/utils";
 import type { Rng } from "../rng";
-import type { Character } from "../types";
+import { proficiency, statModifier, statScore } from "../stats";
+import type { Character, Enemy } from "../types";
 import type { CheckRoll } from "./types";
 
-/** What the hero adds to the d20: more if their class is the expert, and +1 every few levels. */
-export const checkBonus = (game: GameData, c: Character, key: string): number =>
-  (lookup(game, "checks", key).expert === c.stats.id ? game.rules.checkExpertBonus : game.rules.checkBonus) + Math.floor(c.level / game.rules.checkLevelsPerBonus);
+/** The expert class adds its proficiency twice, like D&D's Expertise. */
+const EXPERTISE = 2;
+/** An opposed check's target: this + the best bonus of the enemies, like D&D's passive scores. */
+const PASSIVE_BASE = 10;
+
+/**
+ * What the hero adds to the d20. With a `stat`: its modifier, plus twice the proficiency in the class's best check. Without one:
+ * `rules.checkExpertBonus` or `checkBonus`, and +1 every few levels.
+ */
+export function checkBonus(game: GameData, c: Character, key: string): number {
+  const { expert, stat } = lookup(game, "checks", key);
+  const isExpert = expert === c.stats.id;
+  if (game.stats && stat !== undefined) return statModifier(statScore(game, c, stat)) + (isExpert ? EXPERTISE * proficiency(game, c.level) : 0);
+  const { checkExpertBonus = 0, checkBonus: plain = 0, checkLevelsPerBonus } = game.rules;
+  return (isExpert ? checkExpertBonus : plain) + (checkLevelsPerBonus ? Math.floor(c.level / checkLevelsPerBonus) : 0);
+}
+
+/** An enemy's bonus in a check: its own, or the modifier of the check's stat; undefined if the game has neither. */
+export function enemyCheck(game: GameData, e: Enemy, key: string): number | undefined {
+  const own = e.checks?.[key];
+  if (own !== undefined) return own;
+  const { stat } = lookup(game, "checks", key);
+  return game.stats && stat !== undefined ? statModifier(e.stats?.[stat] ?? PASSIVE_BASE) : undefined;
+}
+
+/** Which of the enemies the check goes against: the one with the best bonus in its `opposedBy`, or undefined (the plain target). */
+export function checkFoe(game: GameData, key: string, enemies: readonly Enemy[] = []): number | undefined {
+  const { opposedBy } = lookup(game, "checks", key);
+  if (opposedBy === undefined) return undefined;
+  return enemies.reduce<number | undefined>((best, e, i) => {
+    const bonus = enemyCheck(game, e, opposedBy);
+    if (bonus === undefined) return best;
+    return best === undefined || bonus > (enemyCheck(game, enemies[best] as Enemy, opposedBy) ?? -Infinity) ? i : best;
+  }, undefined);
+}
+
+/** What the d20 plus the bonus has to reach: 10 + the best enemy's bonus in an opposed check, or the check's `target`. */
+export function checkTarget(game: GameData, key: string, enemies: readonly Enemy[] = []): number {
+  const check = lookup(game, "checks", key);
+  const foe = checkFoe(game, key, enemies);
+  const bonus = foe === undefined || check.opposedBy === undefined ? undefined : enemyCheck(game, enemies[foe] as Enemy, check.opposedBy);
+  return bonus === undefined ? check.target : PASSIVE_BASE + bonus;
+}
 
 /** Lowest d20 that counts: some skills never roll low in the class's best check. */
 const lowestRoll = (game: GameData, c: Character, key: string): number =>
   lookup(game, "checks", key).expert === c.stats.id ? Math.max(1, ...knownEffects(game, c, "minimumRoll").map(({ effect }) => effect.roll)) : 1;
 
-/** Chance of success, 0–1. */
-export function checkChance(game: GameData, c: Character, key: string): number {
-  const needed = lookup(game, "checks", key).target - checkBonus(game, c, key);
+/** Chance of success, 0–1, against these enemies if the check is opposed. */
+export function checkChance(game: GameData, c: Character, key: string, enemies: readonly Enemy[] = []): number {
+  const needed = checkTarget(game, key, enemies) - checkBonus(game, c, key);
   return needed <= lowestRoll(game, c, key) ? 1 : Math.max(0, 21 - needed) / 20;
 }
 
-export function rollCheck(game: GameData, c: Character, key: string, rng: Rng): CheckRoll & { success: boolean } {
+export function rollCheck(game: GameData, c: Character, key: string, rng: Rng, enemies: readonly Enemy[] = []): CheckRoll & { success: boolean } {
   const roll = Math.max(d20(rng), lowestRoll(game, c, key));
   const bonus = checkBonus(game, c, key);
-  const { target } = lookup(game, "checks", key);
+  const target = checkTarget(game, key, enemies);
   return { roll, bonus, target, success: roll + bonus >= target };
 }
