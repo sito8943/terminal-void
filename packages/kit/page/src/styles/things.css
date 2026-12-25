@@ -233,14 +233,27 @@
 .numbers input {
   max-width: none;
 }
+/* A class's armor by level: a small table, the labels once on top, the ✕ by its row. */
 .levels {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 2rem;
-  align-items: end;
-  gap: var(--sito-ui-space-3);
+  grid-template-columns: 7rem 7rem 2rem;
+  justify-content: start;
+  align-items: center;
+  gap: var(--sito-ui-space-2);
+}
+.levels + .levels {
+  margin-top: calc(var(--sito-ui-space-2) * -1);
 }
 .levels > .field {
   align-self: start;
+}
+.levels .control--number {
+  max-width: none;
+}
+.levels__head {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--sito-ui-text-muted, inherit);
 }
 
 /* The groups of enemies: one line each, with the same columns. On a phone each line is a card. */
