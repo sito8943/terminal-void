@@ -886,3 +886,16 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* A skill's effect: the saves and the enemies it calls take the whole row; a switch sits low, by the fields. */
+.effect__saves {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: var(--sito-ui-space-2);
+}
+.effect__fields {
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+}
+.effect__switch {
+  grid-column: 1 / -1;
+}
