@@ -12,7 +12,7 @@ import { alive } from "./utils";
 /** Ends the step: escape, victory, defeat, or the battle goes on. Rewards were already given as each enemy fell (damage.ts). */
 export function resolve(game: GameData, state: GameState, t: Turn): StepResult {
   const log = appendLog(state.log, ...t.log);
-  const beaten = t.enemies.some((e) => e.boss && e.hp <= 0);
+  const beaten = t.enemies.some((e) => e.final && e.hp <= 0);
   if (t.escaped) {
     // Nobody stays in the boss's room without defeating it: the hero runs back out.
     const room = alive(t.enemies).some((e) => e.boss) ? (lookup(game, "rooms", state.room).exits[0] ?? state.room) : state.room;

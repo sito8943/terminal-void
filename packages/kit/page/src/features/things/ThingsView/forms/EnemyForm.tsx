@@ -44,6 +44,7 @@ export function EnemyForm({ part, ...props }: PartProps) {
           <FieldGroup label={words.special}>
             <div className="numbers">
               <SwitchIn {...props} path={["boss"]} label={words.boss} hint={words.bossHint} />
+              <SwitchIn {...props} path={["final"]} label={words.final} hint={words.finalHint} />
               <SwitchIn {...props} path={["sleepless"]} label={words.sleepless} hint={words.sleeplessHint} />
             </div>
           </FieldGroup>

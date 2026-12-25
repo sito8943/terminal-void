@@ -4,6 +4,7 @@ import { idsOf, setStoppedBy, stoppedByOf, thingAt } from "@/shared/lib";
 import type { FormProps } from "@/features/things/ThingsView/types";
 import { optionsOf } from "@/features/things/ThingsView/utils";
 import { DefenseLists } from "./DefenseLists";
+import { ConditionImmunities } from "./ConditionImmunities";
 
 /** An enemy's type, its own defenses on top of its type's, and the damage types that stop its regeneration. */
 export function EnemyDefenses(props: FormProps) {
@@ -26,6 +27,7 @@ export function EnemyDefenses(props: FormProps) {
         <p className="hint">{words.defensesHint}</p>
         <DefenseLists {...props} table="enemies" />
       </FieldGroup>
+      <ConditionImmunities {...props} table="enemies" />
       {(regenerates !== undefined || stopped.length > 0) && types.length > 0 && (
         <FieldGroup label={words.stoppedBy}>
           <p className="hint">{words.stoppedByHint}</p>

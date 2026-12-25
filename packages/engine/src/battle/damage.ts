@@ -102,6 +102,6 @@ function reward(game: GameData, turn: Turn, enemy: Enemy, rng: Rng): Turn {
     msg("battle.rewards", { xp, gold }, "good"),
     ...levelUpMessages(game, before, winner),
     ...items.map((item) => dropMessage(enemy, item)),
-    ...(enemy.boss ? [line("boss.title", "good")] : []),
+    ...(enemy.final ? [line("boss.title", "good")] : []),
   );
 }

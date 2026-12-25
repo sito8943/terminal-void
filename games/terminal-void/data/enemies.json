@@ -127,5 +127,34 @@
       { "item": "magi_staff", "chance": 1 }
     ]
   },
-  "wight_2": { "type": "undead", "hp": 82, "ac": 14, "initiative": 2, "attack": { "bonus": 4, "damage": "2d8+2", "count": 2, "damageType": "dark", "name": "life_drain", "or": [{ "name": "longsword", "damage": "1d8+2", "damageType": "slashing" }] }, "stats": { "str": 15, "dex": 14, "con": 16, "int": 10, "wis": 13, "cha": 15 }, "checks": { "sneak": 4, "spot": 3 }, "mechanics": [{ "when": { "hpBelow": 0.5 }, "cast": "raise_the_dead", "cost": "action" }], "xpReward": 700, "goldReward": 200 }
+  "specter": {
+    "type": "undead",
+    "hp": 22,
+    "ac": 12,
+    "initiative": 2,
+    "attack": { "bonus": 4, "damage": "3d6", "count": 1, "damageType": "dark", "name": "life_drain" },
+    "stats": { "str": 1, "dex": 14, "con": 11, "int": 10, "wis": 10, "cha": 11 },
+    "resists": ["cold", "fire", "lightning"],
+    "immune": ["dark", "poison"],
+    "conditionImmunities": ["prone", "paralyzed"],
+    "xpReward": 200,
+    "goldReward": 0
+  },
+  "wraith": {
+    "type": "undead",
+    "hp": 67,
+    "ac": 13,
+    "initiative": 3,
+    "attack": { "bonus": 6, "damage": "4d8+3", "count": 1, "damageType": "dark", "name": "life_drain" },
+    "stats": { "str": 6, "dex": 16, "con": 16, "int": 12, "wis": 14, "cha": 15 },
+    "resists": ["cold", "fire", "lightning"],
+    "immune": ["dark", "poison"],
+    "conditionImmunities": ["prone", "paralyzed"],
+    "boss": true,
+    "final": true,
+    "mechanics": [{ "when": { "hpBelow": 0.5 }, "cast": "create_specter", "cost": "action" }],
+    "xpReward": 1800,
+    "goldReward": 300,
+    "drops": [{ "item": "greater_potion", "chance": 1 }]
+  }
 }

@@ -61,6 +61,7 @@ export function wasted(game: GameData, c: Character, { budget, effects, enemies 
     case "conceal":
       return effects.hidden ? line("error.alreadyHidden", "warn") : null;
     case "shove":
+      if (enemies[target]?.conditionImmunities?.includes(effect.condition)) return line("error.conditionImmune", "warn");
       return (effects.conditions[target] ?? []).includes(effect.condition) ? line("error.alreadyProne", "warn") : null;
     case "aim":
       if (effects.hidden) return line("error.alreadyHidden", "warn");

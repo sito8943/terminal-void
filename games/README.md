@@ -142,7 +142,8 @@ Advantage and disadvantage together cancel. Where they come from:
 
 - An enemy attack's `onHit`: `{ "condition": "prone", "save": "str", "dc": 11 }` (the wolf's Bite). It works on its `or` attacks
   too.
-- A race's `"conditionImmunities": ["paralyzed"]`: its heroes never get them, from anything (Terminal Void's elves).
+- A race's `"conditionImmunities": ["paralyzed"]`: its heroes never get them, from anything (Terminal Void's elves). An enemy's
+  too: a wraith is never knocked prone, so Shove is refused.
 - `"ranged": true` on a weapon or an enemy attack (bows, slings, javelins): from afar, for prone.
 - The skill block `{ "do": "shove", "condition": "prone", "stat": "str", "saves": ["str", "dex"] }` (target `"enemy"`): the enemy
   saves with the best of `saves` against 8 + the modifier of `stat` + proficiency (D&D 2024's Shove).
@@ -245,6 +246,9 @@ a scenario outside the enemy's areas, and about a group that no scenario takes. 
 A boss waits in one room only (`"boss"` of that room in `rooms.json`): beaten once, it is gone for that hero, so a second room would
 never have it. `check-game` says so. To meet it again somewhere else, add a new enemy with the same numbers (or weaker ones), without
 `boss`, and put it in groups like any other.
+
+A boss always fights and nobody gets past its room without beating it, so a boss room on the way is a gate. Only the last boss
+(`"final": true`, a boss too, one per game) ends the story: the `boss.intro` and `boss.ending` texts and the title are for it.
 
 ## Room features
 

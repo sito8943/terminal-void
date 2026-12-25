@@ -10,8 +10,9 @@
       "ghoul": "Ghoul",
       "ogre": "Ogre",
       "troll": "Troll",
-      "wight": "The Wight",
-      "wight_2": "Wight"
+      "wight": "Wight",
+      "specter": "Specter",
+      "wraith": "Wraith"
     },
     "spells": {
       "firebolt": { "name": "Fire Bolt", "description": "attack: {dice} damage" },
@@ -24,6 +25,7 @@
       "fireball": { "name": "Fireball", "description": "{dice} damage to every enemy, half if they save" },
       "lightning_bolt": { "name": "Lightning Bolt", "description": "{dice} damage to every enemy, half if they save" },
       "blight": { "name": "Blight", "description": "{dice} damage to one enemy, half if it saves" },
+      "create_specter": { "name": "Create Specter", "description": "two specters join the battle", "used": "{enemy} tears the souls from the dead: {enemies}!" },
       "raise_the_dead": { "name": "Raise the Dead", "description": "four skeletons join the battle", "used": "{enemy} raises the dead: {enemies}!" },
       "cone_of_cold": { "name": "Cone of Cold", "description": "{dice} damage to every enemy, half if they save" }
     },
@@ -66,7 +68,7 @@
       "venom_dagger": { "name": "Dagger of Venom" },
       "magi_staff": { "name": "Staff of the Magi" }
     },
-    "titles": { "wight_slayer": "Wight slayer" },
+    "titles": { "wight_slayer": "Wight slayer", "wraith_slayer": "Wraith slayer" },
     "classes": { "warrior": "Warrior", "hunter": "Hunter", "rogue": "Rogue", "mage": "Mage" },
     "races": { "human": "Human", "dwarf": "Dwarf", "elf": "Elf", "orc": "Orc" },
     "genders": { "female": "Female", "male": "Male" },
@@ -148,14 +150,14 @@
     "explore.nothing.1": "You walk into the terminal void...",
     "explore.nothing.2": "The air smells like burnt circuits.",
     "explore.nothing.3": "Nothing happens. For now.",
-    "boss.intro.1": "The last door closes behind you. On the throne, a crowned corpse opens its eyes.",
+    "boss.intro.1": "The last door closes behind you. Above the empty throne, a shadow with burning eyes takes shape.",
     "boss.intro.2": "\"Every process ends here. Yours too.\"",
     "boss.appears": "The {enemy} rises!",
     "boss.loot": "Something shines on the empty throne: {weapon}! It's in your bag; equip it from the inventory.",
-    "boss.ending.1": "The crown falls and rolls down the steps. For the first time, the Kernel Abyss is silent.",
+    "boss.ending.1": "The shadow tears apart with a scream. For the first time, the Swap Barrows are silent.",
     "boss.ending.2": "One by one, the trapped processes let go. Lights turn on, room after room, all the way back to the edge of the void.",
-    "boss.ending.3": "On an old terminal, a single line appears: \"process wight terminated by {hero}\".",
-    "boss.title": "From now on you are known as Wight slayer.",
+    "boss.ending.3": "On an old terminal, a single line appears: \"process wraith terminated by {hero}\".",
+    "boss.title": "From now on you are known as Wraith slayer.",
     "boss.after": "The cursor keeps blinking. The void is still out there, and you can keep exploring it.",
     "camp.made": "You set up camp. The fire crackles in the void."
   },

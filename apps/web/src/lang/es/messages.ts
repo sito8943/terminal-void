@@ -41,6 +41,7 @@ export const messages: GenericMessageTexts = {
   "error.skillSpent": ({ skill }) => `Ya no te quedan usos de ${skill} en este combate.`,
   "error.alreadyHidden": () => "Ya te has escondido.",
   "error.alreadyProne": () => "Ya está en el suelo.",
+  "error.conditionImmune": () => "Es inmune a eso.",
   "error.alreadyMarked": () => "Tu marca está en otro enemigo que sigue en pie.",
   "error.nothingToAim": () => "No te queda ningún ataque que apuntar este turno.",
   "error.skillPassive": ({ skill }) => `${skill} actúa por sí sola cuando la necesitas.`,

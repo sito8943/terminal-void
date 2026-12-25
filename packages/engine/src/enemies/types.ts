@@ -1,4 +1,4 @@
-import type { ConditionHit } from "../battle/types";
+import type { Condition, ConditionHit } from "../battle/types";
 import type { AttackSource, Defenses } from "../damage/types";
 import type { Scores } from "../stats/types";
 
@@ -80,8 +80,12 @@ export interface EnemyStats extends EnemyTraits, Scores {
   regenerates?: number;
   /** Damage types that keep it from regenerating on its next turn. */
   stoppedBy?: readonly string[];
-  /** Its death ends the story and gives a title, and nobody stays in its room without beating it. */
+  /** It waits in a room (`boss` of the room): it always fights, nobody stays in its room without beating it, and its weapons are its loot. */
   boss?: boolean;
+  /** The last boss: its death ends the story (the `boss.intro` and `boss.ending` texts) and gives the title. */
+  final?: boolean;
+  /** Conditions it never gets (a wraith is never knocked prone). */
+  conditionImmunities?: readonly Condition[];
   /** Ids of `skills` it knows, the first ones first: it uses each one as soon as it can. */
   skills?: readonly string[];
   /** Ids of `scenarios` where its areas' groups bring it; without it, every scenario of those areas. A group comes only where all of its enemies may. */

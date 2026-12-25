@@ -94,7 +94,7 @@ export function heldTurn(game: GameData, turn: Turn, rng: Rng): Turn {
 /** The hero shoves the enemy at `index` (D&D 2024): it saves with its best of `saves` against 8 + the stat's modifier + proficiency. */
 export function shove(game: GameData, turn: Turn, { condition, stat, saves }: EffectOf<"shove">, index: number, rng: Rng): Turn {
   const enemy = turn.enemies[index];
-  if (!enemy || enemy.hp <= 0) return turn;
+  if (!enemy || enemy.hp <= 0 || enemy.conditionImmunities?.includes(condition)) return turn;
   const c = turn.character;
   const dc = DC_BASE + statModifier(statScore(game, c, stat)) + proficiency(game, c.level);
   const bonus = Math.max(...saves.map((key) => enemySave(game, enemy, key)));

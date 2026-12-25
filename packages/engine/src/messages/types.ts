@@ -111,6 +111,7 @@ export interface MessageParams {
   "error.skillPassive": { skill: Name };
   "error.alreadyHidden": None;
   "error.alreadyProne": None;
+  "error.conditionImmune": None;
   "error.alreadyMarked": None;
   /** Aiming with no attack left to use it. */
   "error.nothingToAim": None;

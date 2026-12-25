@@ -138,6 +138,10 @@ export interface EnemyData extends DefensesData {
   regenerates?: number;
   sleepless?: boolean;
   boss?: boolean;
+  /** The last boss: beating it ends the story. */
+  final?: boolean;
+  /** Conditions it never gets. */
+  conditionImmunities?: readonly string[];
   /** Ids of data/skills.json. */
   skills?: readonly string[];
   /** Ids of data/scenarios.json: its areas' groups bring it only there. Without them, everywhere in its areas. */
