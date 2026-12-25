@@ -6,6 +6,8 @@ export interface FieldProps {
   /** The label is only for screen readers: something else on the page already says it. */
   isLabelHidden?: boolean;
   hint?: ReactNode;
+  /** Said by an info icon next to the label, on hover or focus: for what would be a long hint. */
+  info?: string;
   error?: ReactNode;
   warning?: ReactNode;
 }

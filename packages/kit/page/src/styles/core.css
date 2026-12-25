@@ -4,6 +4,24 @@
   gap: var(--sito-ui-space-1);
   min-width: 0;
 }
+.field__head {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sito-ui-space-2);
+}
+.field__info {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sito-ui-text-muted, currentColor);
+  font-size: 0.8125rem;
+  cursor: help;
+}
+.field__info:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 50%;
+}
 .field__label,
 .field-group__label {
   margin: 0;

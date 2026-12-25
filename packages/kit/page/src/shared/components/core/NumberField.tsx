@@ -16,10 +16,10 @@ interface NumberFieldProps extends FieldProps, Omit<ComponentPropsWithRef<"input
 }
 
 /** Not type="number": there the mouse wheel changes the value, and a typo reads as empty. */
-export function NumberField({ label, isLabelHidden, hint, error, warning, value, min, max, isDecimal, isRequired, invalidText, onCommit, ...rest }: NumberFieldProps) {
+export function NumberField({ label, isLabelHidden, hint, info, error, warning, value, min, max, isDecimal, isRequired, invalidText, onCommit, ...rest }: NumberFieldProps) {
   const { input, isWrong } = useDraft({ text: value === null ? "" : String(value), read: (text) => readNumber(text, { min, max, isDecimal, isRequired }), onCommit });
   return (
-    <Field {...{ label, isLabelHidden, hint, warning }} error={isWrong ? invalidText : error}>
+    <Field {...{ label, isLabelHidden, hint, info, warning }} error={isWrong ? invalidText : error}>
       {(control) => <input {...rest} {...input} {...control} className="control control--number" inputMode={min !== undefined && min >= 0 ? (isDecimal ? "decimal" : "numeric") : "text"} autoComplete="off" aria-required={isRequired} />}
     </Field>
   );
