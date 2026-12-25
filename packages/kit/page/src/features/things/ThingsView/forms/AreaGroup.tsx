@@ -1,11 +1,9 @@
-import { faChevronDown, faTrash } from "@fortawesome/free-solid-svg-icons";
+import { faMinus, faPlus, faTrash } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { Button } from "@sito/ui";
-import { useId } from "react";
-import { NumberField, RemovableList, SelectField, type Option } from "@/shared/components";
+import { IconButton } from "@sito/ui";
+import { NumberField, SelectField, type Option } from "@/shared/components";
 import { WORDS } from "@/lang";
 import { groupWith, type GroupData } from "@/shared/lib";
-import { countedNames } from "@/features/things/ThingsView/utils";
 
 interface AreaGroupProps {
   group: GroupData;
@@ -17,46 +15,61 @@ interface AreaGroupProps {
   /** The enemies that can join. */
   enemies: readonly Option[];
   nameOf: (enemy: string) => string;
-  isOpen: boolean;
-  onToggle: () => void;
   onChange: (group: GroupData) => Promise<boolean>;
   onRemove: () => void;
 }
 
-/** One group in a line: who and how likely. Open, everything about it can be changed. */
-export function AreaGroup({ group, number, chance, maxLevel, enemies, nameOf, isOpen, onToggle, onChange, onRemove }: AreaGroupProps) {
+/** One group in a line, with everything about it in sight: who, at which levels, how often, how likely. */
+export function AreaGroup({ group, number, chance, maxLevel, enemies, nameOf, onChange, onRemove }: AreaGroupProps) {
   const words = WORDS.things.area;
-  const bodyId = useId();
   const { enemies: members = [], minLevel, maxLevel: lastLevel, weight } = group;
   const top = lastLevel ?? maxLevel;
   const bottom = minLevel ?? 1;
-  // Without anybody it is no group.
-  const leave = (index: number) => (members.length > 1 ? void onChange({ ...group, enemies: members.filter((_, i) => i !== index) }) : onRemove());
+  const counted = [...Map.groupBy(members, (enemy) => enemy)].map(([enemy, all]) => ({ enemy, count: all.length }));
+  const withMembers = (next: readonly string[]) => (next.length > 0 ? void onChange({ ...group, enemies: next }) : onRemove());
+  // One more goes next to the others like it, so the file reads the same.
+  const more = (enemy: string) => {
+    const at = members.lastIndexOf(enemy);
+    withMembers(at < 0 ? [...members, enemy] : [...members.slice(0, at + 1), enemy, ...members.slice(at + 1)]);
+  };
+  const fewer = (enemy: string) => {
+    const at = members.lastIndexOf(enemy);
+    withMembers(members.filter((_, i) => i !== at));
+  };
+  const percent = chance === null ? 0 : Math.round(chance * 100);
 
   return (
-    <div className="group" role="group" aria-label={words.group(number)}>
-      <button type="button" className="group__summary" aria-expanded={isOpen} aria-controls={bodyId} onClick={onToggle}>
-        <span className="group__names">{countedNames(members, nameOf) || words.emptyGroup}</span>
-        <span className="group__chance">{chance === null ? words.absent : `${Math.round(chance * 100)}%`}</span>
-        <FontAwesomeIcon className="group__chevron" icon={faChevronDown} />
-      </button>
-      {isOpen && (
-        <div id={bodyId} className="group__body">
-          <RemovableList items={members.map((enemy) => ({ id: enemy, name: nameOf(enemy) }))} removeLabel={words.leave} onRemove={(_, index) => leave(index)} />
-          <SelectField label={words.join} isLabelHidden data-key="join" value="" options={[{ value: "", label: words.join }, ...enemies]} onChange={(enemy) => enemy && void onChange({ ...group, enemies: [...members, enemy] })} />
-          <div className="numbers">
-            <NumberField label={words.from} hint={words.fromHint} data-key="min" value={minLevel ?? null} min={1} max={top} invalidText={WORDS.number(1, top)} onCommit={(next) => onChange(groupWith(group, "minLevel", next))} />
-            <NumberField label={words.to} hint={words.toHint} data-key="max" value={lastLevel ?? null} min={bottom} max={maxLevel} invalidText={WORDS.number(bottom, maxLevel)} onCommit={(next) => onChange(groupWith(group, "maxLevel", next))} />
-            <NumberField label={words.weight} hint={words.weightHint} data-key="weight" value={weight ?? null} min={1} max={99} invalidText={WORDS.number(1, 99)} onCommit={(next) => onChange(groupWith(group, "weight", next))} />
-          </div>
-          <div>
-            <Button variant="outlined" color="error" size="sm" onClick={onRemove}>
-              <FontAwesomeIcon icon={faTrash} />
-              {words.removeGroup}
-            </Button>
-          </div>
-        </div>
-      )}
+    <div className={chance === null ? "group group--absent" : "group"} role="group" aria-label={words.group(number)}>
+      <div className="group__enemies">
+        {counted.map(({ enemy, count }) => (
+          <span key={enemy} className="group__enemy">
+            <span className="group__enemy-name">{nameOf(enemy)}</span>
+            <IconButton size="sm" aria-label={words.fewer(nameOf(enemy))} icon={<FontAwesomeIcon icon={faMinus} />} onClick={() => fewer(enemy)} />
+            <span className="group__count" aria-label={words.howMany(count)}>
+              {count}
+            </span>
+            <IconButton size="sm" aria-label={words.more(nameOf(enemy))} icon={<FontAwesomeIcon icon={faPlus} />} onClick={() => more(enemy)} />
+          </span>
+        ))}
+        <span className="group__join">
+          <SelectField label={words.join} isLabelHidden data-key="join" value="" options={[{ value: "", label: words.join }, ...enemies]} onChange={(enemy) => enemy && more(enemy)} />
+        </span>
+      </div>
+      <div className="group__levels">
+        <NumberField label={words.from} isLabelHidden placeholder="1" data-key="min" value={minLevel ?? null} min={1} max={top} invalidText={WORDS.number(1, top)} onCommit={(next) => onChange(groupWith(group, "minLevel", next))} />
+        <span aria-hidden="true">–</span>
+        <NumberField label={words.to} isLabelHidden placeholder={String(maxLevel)} data-key="max" value={lastLevel ?? null} min={bottom} max={maxLevel} invalidText={WORDS.number(bottom, maxLevel)} onCommit={(next) => onChange(groupWith(group, "maxLevel", next))} />
+      </div>
+      <div className="group__weight">
+        <NumberField label={words.weight} isLabelHidden placeholder="1" data-key="weight" value={weight ?? null} min={1} max={99} invalidText={WORDS.number(1, 99)} onCommit={(next) => onChange(groupWith(group, "weight", next))} />
+      </div>
+      <div className="group__chance">
+        <span className="group__bar" aria-hidden="true">
+          <span style={{ width: `${percent}%` }} />
+        </span>
+        <span className="group__percent">{chance === null ? words.absent : `${percent}%`}</span>
+      </div>
+      <IconButton size="sm" color="error" aria-label={words.removeGroup} title={words.removeGroup} icon={<FontAwesomeIcon icon={faTrash} />} onClick={onRemove} />
     </div>
   );
 }
