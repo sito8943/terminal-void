@@ -145,7 +145,7 @@
     "attack": { "bonus": 4, "damage": "3d6", "count": 1, "damageType": "dark", "name": "life_drain" },
     "stats": { "str": 1, "dex": 14, "con": 11, "int": 10, "wis": 10, "cha": 11 },
     "resists": ["cold", "fire", "lightning"],
-    "immune": ["dark", "poison"],
+    "immune": ["dark"],
     "conditionImmunities": ["prone", "paralyzed"],
     "xpReward": 200,
     "goldReward": 0
@@ -158,7 +158,7 @@
     "attack": { "bonus": 6, "damage": "4d8+3", "count": 1, "damageType": "dark", "name": "life_drain" },
     "stats": { "str": 6, "dex": 16, "con": 16, "int": 12, "wis": 14, "cha": 15 },
     "resists": ["cold", "fire", "lightning"],
-    "immune": ["dark", "poison"],
+    "immune": ["dark"],
     "conditionImmunities": ["prone", "paralyzed"],
     "boss": true,
     "final": true,

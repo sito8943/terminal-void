@@ -10,8 +10,9 @@ const worthOf = (game: GameData, { id }: Weapon): number | undefined => entryOf(
 const averageDamage = (w: Weapon): number => diceAverage(w.damage) + (w.bonus ?? 0);
 const isAsGood = (a: Weapon, b: Weapon): boolean => averageDamage(a) >= averageDamage(b) && (a.spellBonus ?? 0) >= (b.spellBonus ?? 0);
 
-/** One is worse than another by its price or, if the shop has none for it, by what it does. */
+/** One is worse than another by its price or, if the shop has none for it, by what it does; never if it deals another damage type (holy against the undead). */
 function isWorse(game: GameData, price: number, weapon: Weapon, owned: Weapon): boolean {
+  if (weapon.damageType !== owned.damageType) return false;
   const worth = worthOf(game, owned);
   if (worth !== undefined) return price < worth;
   // Unknown ones, from old saves, have numbers of another scale.

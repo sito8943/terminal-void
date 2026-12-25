@@ -8,11 +8,19 @@ const bag = (gold = 0) => withHero({ gold, spareWeapons: [createWeapon("sword"),
 
 describe("shop", () => {
   it("only offers pricier weapons than the best one owned, for the hero's class", () => {
-    expect(keys(createCharacter("Sito", "hunter"))).toEqual(["potion", "greater_potion", "holy_water", "longbow", "crossbow"]);
-    expect(keys(createCharacter("Sito", "rogue"))).toEqual(["potion", "greater_potion", "holy_water", "twin_daggers", "shadow_blade"]);
-    expect(keys(createCharacter("Sito", "warrior"))).toEqual(["potion", "greater_potion", "holy_water", "axe", "war_hammer"]);
+    expect(keys(createCharacter("Sito", "hunter"))).toEqual(["potion", "greater_potion", "holy_water", "longbow", "crossbow", "dawn_bow"]);
+    expect(keys(createCharacter("Sito", "rogue"))).toEqual(["potion", "greater_potion", "holy_water", "twin_daggers", "shadow_blade", "sun_blade"]);
+    expect(keys(createCharacter("Sito", "warrior"))).toEqual(["potion", "greater_potion", "holy_water", "axe", "war_hammer", "disruption_mace"]);
     // The best one counts even if it is in the bag.
-    expect(keys({ ...createCharacter("Sito", "warrior"), spareWeapons: [createWeapon("axe")] })).toEqual(["potion", "greater_potion", "holy_water", "war_hammer"]);
+    expect(keys({ ...createCharacter("Sito", "warrior"), spareWeapons: [createWeapon("axe")] })).toEqual(["potion", "greater_potion", "holy_water", "war_hammer", "disruption_mace"]);
+  });
+
+  it("a weapon of another damage type is never worse: holy ones against the undead", () => {
+    // The holy sun blade costs more, but the piercing and dark ones stay on offer
+    const rogue = { ...createCharacter("Sito", "rogue"), spareWeapons: [createWeapon("sun_blade")] };
+    expect(keys(rogue)).toEqual(["potion", "greater_potion", "holy_water", "twin_daggers", "shadow_blade"]);
+    const warrior = { ...createCharacter("Sito", "warrior"), spareWeapons: [createWeapon("war_hammer")] };
+    expect(keys(warrior)).toEqual(["potion", "greater_potion", "holy_water", "axe", "disruption_mace"]);
   });
 
   it("buying a weapon pays and puts it in the bag, without equipping it", () => {

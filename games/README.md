@@ -174,7 +174,8 @@ name and a description in the texts, like a potion, and it is sold, dropped or f
 | `damageType` | An id of `data/damageTypes.json`: what kind of damage it does (skills' extra damage on its hits too) |
 
 In `data/game.json`, `shopItems` has the price of each item on sale, and `sellValues` what a weapon that is never on sale is worth.
-A weapon in neither can't be sold. The shop never offers a weapon worse than one the hero has. In the texts, a weapon only needs its `name`.
+A weapon in neither can't be sold. The shop never offers a weapon worse than one the hero has, unless it deals another damage type (a holy one against the
+undead). In the texts, a weapon only needs its `name`.
 
 ## Damage types
 
