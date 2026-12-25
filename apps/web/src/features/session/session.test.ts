@@ -115,14 +115,14 @@ describe("session", () => {
 
   it("saves when a fight ends, only if the player asked for it", () => {
     const hero = type(createSession(createGame()), "new", "human", "female", "warrior", "Ada").session;
-    const minion = { ...createEnemy("minion"), hp: 1 };
+    const goblin = { ...createEnemy("goblin"), hp: 1 };
     const start = (autoSave: boolean) => {
       const preferences: Preferences = { ...DEFAULT_SETTINGS, autoSave, lang: "en", sound: true, volume: { sfx: 100, ui: 100 }, reducedMotion: false };
       const fighting = { ...ctx, rng: createRng(1), preferences };
       const saves: { over: boolean; save: number[] }[] = [];
-      let session: Session = { ...hero, game: { ...hero.game, phase: { kind: "encounter", enemies: [minion] } } };
+      let session: Session = { ...hero, game: { ...hero.game, phase: { kind: "encounter", enemies: [goblin] } } };
       for (let i = 0; i < 20 && (i === 0 || session.game.phase.kind === "battle"); i++) {
-        const turn = submitText(fighting, session, i === 0 ? "fight" : i % 2 ? "attack minion" : "end turn");
+        const turn = submitText(fighting, session, i === 0 ? "fight" : i % 2 ? "attack goblin" : "end turn");
         session = turn.session;
         saves.push({ over: session.game.phase.kind === "explore", save: turn.save });
       }
@@ -136,7 +136,7 @@ describe("session", () => {
   });
 
   it("a fight lost before the first turn also ends; sneaking past one is not a fight", () => {
-    const met = { ...createGame(), phase: { kind: "encounter" as const, enemies: [createEnemy("minion")] } };
+    const met = { ...createGame(), phase: { kind: "encounter" as const, enemies: [createEnemy("goblin")] } };
     expect(fightEnded(met, createGame(), [{ key: "battle.defeat.2", params: { room: { ref: "room", id: "edge_of_void" } }, tone: "bad" }])).toBe(true);
     expect(fightEnded(met, createGame(), [])).toBe(false);
   });

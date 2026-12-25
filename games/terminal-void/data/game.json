@@ -21,6 +21,6 @@
     "void_staff": 150
   },
   "sellValues": { "bow": 40, "dagger": 40, "staff": 40 },
-  "renamedEnemies": { "lich": "wight", "goblin_minion": "minion", "goblin": "minion" },
+  "renamedEnemies": { "lich": "wight", "goblin_minion": "goblin" },
   "renamedRooms": { "daemon_crypt": "monster_crypt" }
 }

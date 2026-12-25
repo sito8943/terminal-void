@@ -2,7 +2,7 @@
   "content": {
     "enemies": {
       "slime": "Slime",
-      "minion": "Minion",
+      "goblin": "Goblin",
       "kobold": "Kobold",
       "wolf": "Wolf",
       "orc": "Orc",

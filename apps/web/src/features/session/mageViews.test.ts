@@ -14,20 +14,20 @@ const battle = (enemies: Enemy[], over: Partial<BattlePhase> = {}): BattlePhase 
 
 describe("mage screens", () => {
   it("Spells → Fire Bolt → enemy; Shield isn't there because it works by itself", () => {
-    const group = battle([{ ...createEnemy("wolf"), hp: 0 }, createEnemy("orc"), createEnemy("minion")]);
+    const group = battle([{ ...createEnemy("wolf"), hp: 0 }, createEnemy("orc"), createEnemy("goblin")]);
     const root = battleView(LOCALES.en, mage, group);
     expect(root.lines[0]).toContain("MP:\u00a04/4");
     expect(root.options.map((o) => o.label)).toEqual(["Spells", "Attack", "Flee", "Turn reactions off", "End turn"]);
     expect(matchCommand(root, "1")?.effect).toEqual({ kind: "battleMenu", menu: { kind: "spells" } });
-    expect(matchCommand(root, "attack minion")?.effect).toEqual({ kind: "action", action: { type: "attack", target: 2 } });
+    expect(matchCommand(root, "attack goblin")?.effect).toEqual({ kind: "action", action: { type: "attack", target: 2 } });
 
     const spells = battleView(LOCALES.en, mage, group, { kind: "spells" });
     expect(spells.options.map((o) => o.label)).toEqual(["Fire Bolt", "Magic Missile (2 MP)", "Back"]);
     expect(spells.options[0]).toMatchObject({ detail: "attack: 1d10 damage (fire)", effect: { menu: { kind: "spell", spell: "firebolt" } } });
 
     const targets = battleView(LOCALES.en, mage, group, { kind: "spell", spell: "firebolt" });
-    expect(targets.options.map((o) => o.echo ?? o.label)).toEqual(["Fire Bolt Orc", "Fire Bolt Minion", "Back"]);
-    expect(matchCommand(root, "fire bolt minion")?.effect).toEqual({ kind: "action", action: { type: "cast", spell: "firebolt", target: 2 } });
+    expect(targets.options.map((o) => o.echo ?? o.label)).toEqual(["Fire Bolt Orc", "Fire Bolt Goblin", "Back"]);
+    expect(matchCommand(root, "fire bolt goblin")?.effect).toEqual({ kind: "action", action: { type: "cast", spell: "firebolt", target: 2 } });
   });
 
   it("no spells once the action is spent, and reactions can be turned back on", () => {
@@ -44,27 +44,27 @@ describe("mage screens", () => {
   });
 
   it("Magic Missile asks once per dart, and only the last pick casts it", () => {
-    const group = battle([{ ...createEnemy("wolf"), hp: 0 }, createEnemy("orc"), createEnemy("minion")]);
+    const group = battle([{ ...createEnemy("wolf"), hp: 0 }, createEnemy("orc"), createEnemy("goblin")]);
     const at = (aimed?: number[], t = LOCALES.en) => battleView(t, mage, group, { kind: "spell", spell: "magic_missile", ...(aimed && { aimed }) });
     const names = (v: ReturnType<typeof at>) => v.options.map((o) => o.label.split("  ")[0]);
 
     expect(at().question).toBe("Magic Missile, 1 of 3: which enemy?");
-    expect(names(at())).toEqual(["Orc", "Minion", "Back"]);
+    expect(names(at())).toEqual(["Orc", "Goblin", "Back"]);
     expect(at().options[1]?.effect).toEqual({ kind: "battleMenu", menu: { kind: "spell", spell: "magic_missile", aimed: [2] } });
     expect(at().options.at(-1)?.effect).toEqual({ kind: "battleMenu", menu: { kind: "spells" } });
 
-    expect(names(at([2]))).toEqual(["The rest at Minion", "Orc", "Minion", "Back"]);
-    expect(at([2]).options[0]).toMatchObject({ echo: "Magic Missile Minion ×3", effect: { action: { type: "cast", spell: "magic_missile", target: [2, 2, 2] } } });
+    expect(names(at([2]))).toEqual(["The rest at Goblin", "Orc", "Goblin", "Back"]);
+    expect(at([2]).options[0]).toMatchObject({ echo: "Magic Missile Goblin ×3", effect: { action: { type: "cast", spell: "magic_missile", target: [2, 2, 2] } } });
 
-    expect(at([2, 2], LOCALES.es).question).toBe("Proyectil mágico, 3 de 3 (ya: Esbirro ×2): ¿a qué enemigo?");
-    expect(names(at([2, 2]))).toEqual(["Orc", "Minion", "Back"]);
-    expect(at([2, 2]).options[0]).toMatchObject({ echo: "Magic Missile Minion ×2, Orc", effect: { action: { target: [2, 2, 1] } } });
+    expect(at([2, 2], LOCALES.es).question).toBe("Proyectil mágico, 3 de 3 (ya: Goblin ×2): ¿a qué enemigo?");
+    expect(names(at([2, 2]))).toEqual(["Orc", "Goblin", "Back"]);
+    expect(at([2, 2]).options[0]).toMatchObject({ echo: "Magic Missile Goblin ×2, Orc", effect: { action: { target: [2, 2, 1] } } });
     expect(at([2, 1]).options.at(-1)?.effect).toMatchObject({ menu: { aimed: [2] } });
   });
 
   it("typed with one enemy, every dart goes there", () => {
-    const view = battleView(LOCALES.en, mage, battle([createEnemy("orc"), createEnemy("minion")]));
-    expect(matchCommand(view, "magic missile minion")?.effect).toEqual({ kind: "action", action: { type: "cast", spell: "magic_missile", target: 1 } });
+    const view = battleView(LOCALES.en, mage, battle([createEnemy("orc"), createEnemy("goblin")]));
+    expect(matchCommand(view, "magic missile goblin")?.effect).toEqual({ kind: "action", action: { type: "cast", spell: "magic_missile", target: 1 } });
   });
 
   it("Sleep only lists enemies that can sleep", () => {
