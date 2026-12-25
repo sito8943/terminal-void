@@ -36,6 +36,8 @@ HP, AC, attack bonuses, damage dice and XP. What the SRD doesn't have, or we cha
   Escape, against 15 like the hero's Hide, and the hero looks for it before attacking it.
 - One theme per area (plans/area-themes.md): goblins, kobolds and worgs; orcs and wolves; ogres and trolls; then the undead and
   slimes, after the Wight. Monsters keep their SRD numbers, so the late undead come 3 to 5 at a time.
+- Holy weapons, 300 gold each, for the undead: they resist piercing (skeletons) and dark, and are immune to poison, so the rogue's
+  daggers, Shadow Blade and the Wight's Dagger of Venom did little. Each stays below its class's boss weapon.
 - Good saves (`saves`) are the SRD's saving throw proficiencies of each class, among the three saves the game has: the Fighter's
   Constitution, the Ranger's and the Rogue's Dexterity, the Wizard's Wisdom.
 - Enemies use the same skills and spells as heroes. Raise the Dead is a spell with no class (`raise_the_dead`, `summon`), and only the

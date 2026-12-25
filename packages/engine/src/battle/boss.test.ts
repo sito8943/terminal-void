@@ -100,7 +100,8 @@ describe("boss reward", () => {
       expect(prize.spellBonus ?? 0, item.id).toBeGreaterThanOrEqual(item.spellBonus ?? 0);
     }
     expect(sellPrice(prize)).toBeNull();
-    expect(shopOffers(c).every(({ item }) => item.type !== "weapon")).toBe(true);
+    // Only weapons of another damage type, for foes that shrug the prize off (holy against the undead)
+    expect(shopOffers(c).every(({ item }) => item.type !== "weapon" || item.damageType !== prize.damageType)).toBe(true);
   });
 
   it("the Wight: its weapon and its title, but the story goes on", () => {

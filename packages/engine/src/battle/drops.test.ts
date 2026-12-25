@@ -47,6 +47,6 @@ describe("drops", () => {
     const items = { ...TERMINAL_VOID.items, rusty_axe: { id: "rusty_axe", type: "weapon", class: "warrior", damage: { count: 1, sides: 4, bonus: 0 } } } as const;
     const engine = withDrops([{ item: "rusty_axe", chance: 1 }], { items });
     const hero = beat(engine, engine.createCharacter("Ada", "warrior")).state.character!;
-    expect(engine.shopOffers(hero).map(({ item }) => item.id)).toEqual(["potion", "greater_potion", "holy_water", "axe", "war_hammer"]);
+    expect(engine.shopOffers(hero).map(({ item }) => item.id)).toEqual(["potion", "greater_potion", "holy_water", "axe", "war_hammer", "disruption_mace"]);
   });
 });

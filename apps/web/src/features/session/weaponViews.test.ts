@@ -32,13 +32,15 @@ describe("weapon bag", () => {
     ]);
   });
 
-  it("the boss's reward: title on the sheet, weapon in the bag but not in the shop", () => {
+  it("the boss's reward: title on the sheet, weapon in the bag but not in the shop, which keeps other damage types", () => {
     const winner = { ...hero, defeatedEnemies: ["wight"], spareWeapons: [createWeapon("vorpal_sword")] };
     expect(characterView(LOCALES.en, winner).lines).toContain("Title: Wight slayer");
     expect(characterView(LOCALES.es, winner).lines).toContain("Título: Cazatumularios");
     expect(characterView(LOCALES.en, hero).lines.join()).not.toContain("Title");
     expect(matchCommand(inventoryView(LOCALES.en, winner), "equip vorpal")?.label).toBe("Equip Vorpal Sword · 1d10 (1–10) slashing, +3 magic, crit 18+");
-    expect(shopView(LOCALES.en, winner).options.map((o) => o.label).join()).not.toMatch(/Sell|Axe|Hammer/);
+    const shop = shopView(LOCALES.en, winner).options.map((o) => o.label).join();
+    expect(shop).not.toMatch(/Sell|Axe/);
+    expect(shop).toMatch(/War Hammer.*Mace of Disruption/);
   });
 
   it("potions don't ask", () => {

@@ -18,7 +18,11 @@
     "twin_daggers": 80,
     "shadow_blade": 150,
     "ember_staff": 80,
-    "void_staff": 150
+    "void_staff": 150,
+    "disruption_mace": 300,
+    "dawn_bow": 300,
+    "sun_blade": 300,
+    "sun_staff": 300
   },
   "sellValues": { "bow": 40, "dagger": 40, "staff": 40 },
   "renamedEnemies": { "lich": "wight", "goblin_minion": "goblin" },
