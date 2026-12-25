@@ -29,8 +29,8 @@
     "cost": "passive",
     "effects": [{ "do": "extraDamage", "dice": "1d6", "when": "advantage", "oncePerTurn": true, "moreDieEvery": 2 }]
   },
-  "hide": { "classes": { "rogue": 1 }, "target": "self", "cost": "bonus", "effects": [{ "do": "conceal", "check": "sneak", "target": 15 }] },
-  "steady_aim": { "classes": { "rogue": 3 }, "target": "self", "cost": "bonus", "effects": [{ "do": "aim" }] },
+  "hide": { "classes": { "rogue": 2 }, "target": "self", "cost": "bonus", "effects": [{ "do": "conceal", "check": "sneak", "target": 15 }] },
+  "steady_aim": { "classes": { "rogue": 1 }, "target": "self", "cost": "bonus", "effects": [{ "do": "aim" }] },
   "uncanny_dodge": { "classes": { "rogue": 5 }, "target": "self", "cost": "reaction", "effects": [{ "do": "softenHit", "takes": 0.5 }] },
   "reliable_talent": { "classes": { "rogue": 7 }, "target": "self", "cost": "passive", "effects": [{ "do": "minimumRoll", "roll": 10 }] },
   "pack_tactics": { "target": "self", "cost": "passive", "effects": [{ "do": "packTactics" }] },

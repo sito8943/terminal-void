@@ -99,8 +99,9 @@ describe("rogue", () => {
   });
 
   it("Hide: a check against 15; then advantage and Sneak Attack, which give the rogue away", () => {
-    // Like D&D's Hide, 15 whatever the enemies' spot: the rogue's +7 needs an 8.
-    const s0 = fighting(heroOf("rogue", 1), ["wolf", "ogre"]);
+    // From level 2, like D&D's Cunning Action. 15 whatever the enemies' spot: the rogue's +7 needs an 8.
+    expect(keysOf(step(fighting(heroOf("rogue", 1)), use("hide"), never))).toEqual(["error.unknownSkill"]);
+    const s0 = fighting(heroOf("rogue", 2), ["wolf", "ogre"]);
     const failed = step(s0, use("hide"), seq(d(7)));
     expect(keysOf(failed)).toEqual(["battle.skill.hideFail"]);
     expect(failed.messages[0]).toMatchObject({ params: { target: 15 } });
@@ -115,7 +116,9 @@ describe("rogue", () => {
   });
 
   it("no advantage, no Sneak Attack; a critical hit doubles its dice", () => {
-    expect(keysOf(step(fighting(heroOf("rogue", 1)), ATTACK, seq(d(12))))).toEqual(["battle.hit"]);
+    const plain = step(fighting(heroOf("rogue", 1)), ATTACK, seq(d(12)));
+    expect(keysOf(plain)[0]).toBe("battle.hit");
+    expect(keysOf(plain)).not.toContain("battle.skill.extra");
     const crit = step(fighting(heroOf("rogue", 3), "ogre", { hidden: true }), ATTACK, seq(d(20)));
     expect(crit.messages[1]).toMatchObject({ params: { dice: "4d6" } });
   });
