@@ -29,14 +29,14 @@ describe("skill checks", () => {
   });
 
   it("sneak and spot go against the best of the enemies: 10 + their bonus, their own or their stat's", () => {
-    const goblin = createEnemy("goblin");
+    const minion = createEnemy("minion");
     const wolf = createEnemy("wolf");
-    // Goblins don't see well (WIS 8: 9); wolves do (+3: 13).
-    expect([checkTarget("sneak", [goblin]), checkTarget("sneak", [goblin, wolf])]).toEqual([9, 13]);
-    expect(checkFoe("sneak", [goblin, wolf])).toBe(1);
-    // A goblin hides well (+6: spotting its ambush needs 16).
-    expect(checkTarget("spot", [goblin])).toBe(16);
-    expect(rollCheck(warrior, "sneak", seq(d(8)), [goblin])).toEqual({ roll: 8, bonus: 1, target: 9, success: true });
+    // Minions don't see well (WIS 8: 9); wolves do (+3: 13).
+    expect([checkTarget("sneak", [minion]), checkTarget("sneak", [minion, wolf])]).toEqual([9, 13]);
+    expect(checkFoe("sneak", [minion, wolf])).toBe(1);
+    // A minion hides well (+6: spotting its ambush needs 16).
+    expect(checkTarget("spot", [minion])).toBe(16);
+    expect(rollCheck(warrior, "sneak", seq(d(8)), [minion])).toEqual({ roll: 8, bonus: 1, target: 9, success: true });
     expect(checkChance(warrior, "sneak", [wolf])).toBe(0.45);
     // No enemies, or a check nobody opposes: its own target.
     expect([checkTarget("sneak"), checkTarget("force", [wolf]), checkFoe("force", [wolf])]).toEqual([13, 13, undefined]);

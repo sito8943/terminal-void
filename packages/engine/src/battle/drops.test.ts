@@ -3,15 +3,15 @@ import { createEngine } from "../engine";
 import { d, heroOf, inBattle, keysOf, seq, TERMINAL_VOID } from "../test/helpers";
 import type { BattlePhase, Character, Drop, Weapon } from "../types";
 
-/** Terminal Void with a goblin that leaves these. */
+/** Terminal Void with an orc that leaves these. */
 const withDrops = (drops: readonly Drop[], over: Partial<typeof TERMINAL_VOID> = {}) =>
-  createEngine({ ...TERMINAL_VOID, ...over, enemies: { ...TERMINAL_VOID.enemies, goblin: { ...TERMINAL_VOID.enemies.goblin!, drops } } });
+  createEngine({ ...TERMINAL_VOID, ...over, enemies: { ...TERMINAL_VOID.enemies, orc: { ...TERMINAL_VOID.enemies.orc!, drops } } });
 
 /** Beats it with one blow. After the attack's two rolls (d20 and nothing: the weapon is flat), `rolls` are for the drops. */
 function beat(engine: ReturnType<typeof withDrops>, hero: Character, ...rolls: number[]) {
-  const state = inBattle("goblin", hero);
+  const state = inBattle("orc", hero);
   const phase = state.phase as BattlePhase;
-  return engine.step({ ...state, phase: { ...phase, enemies: [{ ...engine.createEnemy("goblin"), hp: 1 }] } }, { type: "attack" }, seq(d(15), ...rolls));
+  return engine.step({ ...state, phase: { ...phase, enemies: [{ ...engine.createEnemy("orc"), hp: 1 }] } }, { type: "attack" }, seq(d(15), ...rolls));
 }
 
 describe("drops", () => {
@@ -22,8 +22,8 @@ describe("drops", () => {
     const both = beat(engine, warrior, 0.24, 0.49);
     expect(both.state.character).toMatchObject({ inventory: [{ id: "potion" }], spareWeapons: [{ id: "axe" }] });
     expect(both.messages.filter(({ key }) => key === "battle.drop").map(({ params }) => params)).toEqual([
-      { enemy: { ref: "enemy", id: "goblin" }, item: { ref: "item", id: "potion" } },
-      { enemy: { ref: "enemy", id: "goblin" }, item: { ref: "item", id: "axe" } },
+      { enemy: { ref: "enemy", id: "orc" }, item: { ref: "item", id: "potion" } },
+      { enemy: { ref: "enemy", id: "orc" }, item: { ref: "item", id: "axe" } },
     ]);
     const second = beat(engine, warrior, 0.25, 0.49);
     expect(second.state.character).toMatchObject({ inventory: [], spareWeapons: [{ id: "axe" }] });

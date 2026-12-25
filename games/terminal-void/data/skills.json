@@ -34,5 +34,5 @@
   "uncanny_dodge": { "classes": { "rogue": 5 }, "target": "self", "cost": "reaction", "effects": [{ "do": "softenHit", "takes": 0.5 }] },
   "reliable_talent": { "classes": { "rogue": 7 }, "target": "self", "cost": "passive", "effects": [{ "do": "minimumRoll", "roll": 10 }] },
   "pack_tactics": { "target": "self", "cost": "passive", "effects": [{ "do": "packTactics" }] },
-  "nimble_escape": { "target": "self", "cost": "bonus", "effects": [{ "do": "conceal", "check": "sneak" }] }
+  "nimble_escape": { "target": "self", "cost": "bonus", "effects": [{ "do": "conceal", "check": "sneak", "target": 15 }] }
 }

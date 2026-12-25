@@ -39,8 +39,8 @@ describe("createCharacter", () => {
 
 describe("createEnemy", () => {
   it("has the fixed stats of its kind", () => {
-    expect(createEnemy("goblin")).toMatchObject({ id: "goblin", hp: 10, maxHp: 10, ac: 15, xpReward: 50 });
-    expect(createEnemy("goblin")).not.toHaveProperty("level");
+    expect(createEnemy("minion")).toMatchObject({ id: "minion", hp: 7, maxHp: 7, ac: 12, xpReward: 25 });
+    expect(createEnemy("minion")).not.toHaveProperty("level");
   });
 });
 

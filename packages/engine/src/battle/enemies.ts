@@ -139,14 +139,15 @@ function enemyHeal(game: GameData, turn: Turn, index: number, skill: string, eff
   return say(healed, msg("battle.skill.heal", { hero: nameOf(enemy), skill: ref("skill", skill), hp, dice: formatDice(power), diceRoll }, "bad"));
 }
 
-/** Nimble Escape: its check (sneak) against 10 + the hero's opposing one (spot), like D&D's passive Perception. */
+/** Nimble Escape: its check (sneak) against the effect's `target` (D&D's Hide: 15), or else 10 + the hero's opposing one (spot). */
 function enemyConceal(game: GameData, turn: Turn, index: number, effect: EffectOf<"conceal">, rng: Rng): Turn {
   const enemy = turn.enemies[index];
   if (!enemy) return turn;
   const { opposedBy, target: plain } = lookup(game, "checks", effect.check);
-  const check = { roll: d20(rng), bonus: enemyCheck(game, enemy, effect.check) ?? 0, target: opposedBy === undefined ? plain : PASSIVE_BASE + checkBonus(game, turn.character, opposedBy) };
+  const against = opposedBy === undefined ? plain : PASSIVE_BASE + checkBonus(game, turn.character, opposedBy);
+  const check = { roll: d20(rng), bonus: enemyCheck(game, enemy, effect.check) ?? 0, target: effect.target ?? against };
   if (check.roll + check.bonus < check.target) return say(turn, msg("battle.skill.hideFail", { hero: nameOf(enemy), ...check }, "good"));
-  return say(withEffects(turn, { enemyHidden: { ...turn.effects.enemyHidden, [index]: true } }), msg("battle.skill.hide", { hero: nameOf(enemy), ...check }, "bad"));
+  return say(withEffects(turn, { enemyHidden: { ...turn.effects.enemyHidden, [index]: check.roll + check.bonus } }), msg("battle.skill.hide", { hero: nameOf(enemy), ...check }, "bad"));
 }
 
 /** The enemy at `index` uses a skill: pays it, counts the use, and does every block of it, in order. */
@@ -219,10 +220,10 @@ function attackAction(game: GameData, seeking: Turn, index: number, enemy: Enemy
     const wounded = c.hp < maxHp(game, c.stats, c.level);
     const worse = now.turn.effects.hidden || (wary && wasHit);
     // A sleeping hero is easier to hit, and so is one an enemy's pack stands around, or that it attacks from hiding.
-    const hiding = now.turn.effects.enemyHidden[index] === true;
+    const hiding = (now.turn.effects.enemyHidden[index] ?? 0) > 0;
     const advantage = combine(worse ? -1 : 0, now.turn.effects.heroAsleep > 0 || hiding || (pack && hasAlly(now.turn, index)) ? 1 : 0);
     // Its attack gives it away.
-    const shown = hiding ? withEffects(now.turn, { enemyHidden: { ...now.turn.effects.enemyHidden, [index]: false } }) : now.turn;
+    const shown = hiding ? withEffects(now.turn, { enemyHidden: { ...now.turn.effects.enemyHidden, [index]: 0 } }) : now.turn;
     const attack = enemyAttack(game, shown, index, enemy, advantage, crit, rng);
     now = attack.hit ? extraDamage(game, attack.turn, enemy, wounded, now.budget, rng, attack.damageType) : { ...now, turn: attack.turn };
     wasHit ||= attack.hit;

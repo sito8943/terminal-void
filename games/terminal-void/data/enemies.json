@@ -9,13 +9,14 @@
     "xpReward": 25,
     "goldReward": 2
   },
-  "goblin_minion": {
+  "minion": {
     "type": "humanoid",
     "hp": 7,
     "ac": 12,
     "initiative": 2,
     "attack": { "bonus": 4, "damage": "1d4+2", "count": 1, "damageType": "piercing", "name": "dagger" },
     "stats": { "str": 8, "dex": 15, "con": 10, "int": 10, "wis": 8, "cha": 8 }, "checks": { "sneak": 6 },
+    "skills": ["nimble_escape"],
     "xpReward": 25,
     "goldReward": 3,
     "drops": [{ "item": "potion", "chance": 0.1 }]
@@ -30,18 +31,6 @@
     "skills": ["pack_tactics"],
     "xpReward": 25,
     "goldReward": 3,
-    "drops": [{ "item": "potion", "chance": 0.1 }]
-  },
-  "goblin": {
-    "type": "humanoid",
-    "hp": 10,
-    "ac": 15,
-    "initiative": 2,
-    "attack": { "bonus": 4, "damage": "1d6+2", "count": 1, "damageType": "slashing", "name": "scimitar", "or": [{ "name": "shortbow", "ranged": true, "damage": "1d6+2", "damageType": "piercing" }] },
-    "stats": { "str": 8, "dex": 14, "con": 10, "int": 10, "wis": 8, "cha": 8 }, "checks": { "sneak": 6 },
-    "skills": ["nimble_escape"],
-    "xpReward": 50,
-    "goldReward": 6,
     "drops": [{ "item": "potion", "chance": 0.1 }]
   },
   "wolf": {

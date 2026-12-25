@@ -220,6 +220,8 @@ export interface MessageParams {
   "battle.skill.surge": { hero: Name };
   "battle.skill.hide": { hero: Name } & CheckRoll;
   "battle.skill.hideFail": { hero: Name } & CheckRoll;
+  /** The hero finds a hidden enemy. */
+  "battle.foundEnemy": { enemy: Name } & CheckRoll;
   /** An enemy (`hero`) finds the hidden hero. */
   "battle.found": { hero: Name } & CheckRoll;
   "battle.skill.aim": { hero: string };

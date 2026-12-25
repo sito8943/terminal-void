@@ -86,16 +86,16 @@ describe("the hero's turn", () => {
 
 describe("turn order", () => {
   it("those after the hero act, then those before, already in the next round", () => {
-    const s0 = inBattle(["goblin", "wolf", "orc"], { hp: 12 }, { order: [2, "hero", 0, 1] });
+    const s0 = inBattle(["minion", "wolf", "orc"], { hp: 12 }, { order: [2, "hero", 0, 1] });
     const r = step(s0, END, seq(d(2)));
-    // The goblin also tries to hide after its attack (Nimble Escape).
+    // The minion also tries to hide after its attack (Nimble Escape).
     const attacks = r.messages.filter(({ key }) => key === "battle.hit" || key === "battle.miss");
-    expect(attacks.slice(0, 3).map((m) => (m.params as { attacker: { id: string } }).attacker.id)).toEqual(["goblin", "wolf", "orc"]);
+    expect(attacks.slice(0, 3).map((m) => (m.params as { attacker: { id: string } }).attacker.id)).toEqual(["minion", "wolf", "orc"]);
     expect(keysOf(r).at(-1)).toBe("battle.turn");
   });
 
   it("the fallen lose their turn", () => {
-    const s0 = inBattle(["goblin", "wolf"]);
+    const s0 = inBattle(["minion", "wolf"]);
     const phase = battle(s0);
     const down = { ...s0, phase: { ...phase, enemies: phase.enemies.map((e, i) => (i === 0 ? { ...e, hp: 0 } : e)) } };
     expect(keysOf(step(down, END, seq(d(2))))).toEqual(["battle.miss", "battle.turn"]);
@@ -146,34 +146,34 @@ describe("enemies' turns", () => {
 
 describe("the end of a battle", () => {
   it("each enemy gives its XP and gold as it falls; victory doesn't heal", () => {
-    const s0 = inBattle(["goblin_minion", "goblin_minion"], { hp: 3, xp: 0 });
+    const s0 = inBattle(["minion", "minion"], { hp: 3, xp: 0 });
     const first = step(s0, ATTACK, seq(d(12)));
     expect(keysOf(first).slice(0, 3)).toEqual(["battle.hit", "battle.victory", "battle.rewards"]);
     const one = first.state;
-    expect(one).toMatchObject({ phase: { kind: "battle" }, character: { xp: 25, gold: 3, defeatedEnemies: ["goblin_minion"] } });
+    expect(one).toMatchObject({ phase: { kind: "battle" }, character: { xp: 25, gold: 3, defeatedEnemies: ["minion"] } });
     const again = step(one, END, seq(d(2))).state;
     const r = step(again, ATTACK, seq(d(12)));
     expect(keysOf(r)).toEqual(["battle.hit", "battle.victory", "battle.rewards"]);
-    expect(r.state).toMatchObject({ phase: { kind: "explore" }, character: { hp: 3, xp: 50, gold: 6, defeatedEnemies: ["goblin_minion"] } });
+    expect(r.state).toMatchObject({ phase: { kind: "explore" }, character: { hp: 3, xp: 50, gold: 6, defeatedEnemies: ["minion"] } });
     expect(r.state.log.at(-1)?.key).toBe("log.victory");
   });
 
   it("what was earned stays after losing or fleeing", () => {
-    const s0 = inBattle(["goblin_minion", "ogre"], { hp: 1, xp: 0, gold: 0 });
+    const s0 = inBattle(["minion", "ogre"], { hp: 1, xp: 0, gold: 0 });
     const one = step(s0, { ...ATTACK, target: 0 }, seq(d(12))).state;
     const lost = step(one, END, seq(d(19), 0, 0)).state;
-    expect(lost).toMatchObject({ phase: { kind: "explore" }, character: { xp: 25, gold: 2, defeatedEnemies: ["goblin_minion"] } });
+    expect(lost).toMatchObject({ phase: { kind: "explore" }, character: { xp: 25, gold: 2, defeatedEnemies: ["minion"] } });
     const next = { ...one, phase: { ...battle(one), budget: FULL_BUDGET } };
     expect(step(next, { type: "flee" }, seq(d(11))).state).toMatchObject({ phase: { kind: "explore" }, character: { xp: 25, gold: 3 } });
   });
 
   it("levelling up in the middle of a battle adds the new HP at once", () => {
-    const r = step(inBattle(["goblin_minion", "ogre"], { xp: 90 }), { ...ATTACK, target: 0 }, seq(d(12)));
+    const r = step(inBattle(["minion", "ogre"], { xp: 90 }), { ...ATTACK, target: 0 }, seq(d(12)));
     expect(r.state).toMatchObject({ phase: { kind: "battle" }, character: { level: 2, xp: 15, hp: 20 } });
   });
 
   it("levelling up", () => {
-    const r = step(inBattle("goblin_minion", { xp: 90 }), ATTACK, seq(d(12)));
+    const r = step(inBattle("minion", { xp: 90 }), ATTACK, seq(d(12)));
     expect(r.state.character).toMatchObject({ level: 2, xp: 15, hp: 20 });
     expect(keysOf(r)).toContain("battle.levelUp");
   });

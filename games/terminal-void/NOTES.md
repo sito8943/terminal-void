@@ -21,7 +21,7 @@ HP, AC, attack bonuses, damage dice and XP. What the SRD doesn't have, or we cha
   its own +2 initiative: DEX +2 is +1 to it and to AC; the dwarf's CON +2 is +1 HP a level, on top of its +1.
 - Checks: the check's stat + twice the proficiency for its expert (D&D's Expertise): the rogue sneaks at +7 at level 1 (was +6),
   the others with only their stat (warrior +1). Sneak and spot go against 10 + the enemies' best bonus (their SRD Stealth or
-  Perception, or the stat): goblins hear badly (9) and hide well (16 to spot them); wolves and wights 13 both ways. Heroes from before there were races are human: it
+  Perception, or the stat): minions hear badly (9) and hide well (16 to spot them); wolves and wights 13 both ways. Heroes from before there were races are human: it
   adds nothing, so they stay as they were.
 
 ## Spells and skills
@@ -32,6 +32,8 @@ HP, AC, attack bonuses, damage dice and XP. What the SRD doesn't have, or we cha
   spending spell slots, and the rogue hides as a bonus action from level 1 (level 2 in the SRD).
 - Hide is against 15 like the SRD's, and enemies look for the rogue before each attack (spot against the hide roll), like the SRD's
   Search but without spending their action. With no cover in battles, Hide had no risk and was better than Steady Aim every time.
+- No goblin: the minion (the SRD's Goblin Minion, called Minion) keeps its Nimble Escape, against 15 like the hero's Hide, and the
+  hero looks for it before attacking it. Where goblins were, minions or kobolds.
 - Good saves (`saves`) are the SRD's saving throw proficiencies of each class, among the three saves the game has: the Fighter's
   Constitution, the Ranger's and the Rogue's Dexterity, the Wizard's Wisdom.
 - Enemies use the same skills and spells as heroes. Raise the Dead is a spell with no class (`raise_the_dead`, `summon`), and only the
@@ -39,7 +41,7 @@ HP, AC, attack bonuses, damage dice and XP. What the SRD doesn't have, or we cha
 
 ## Enemies
 
-- Fixed stats, no level: a goblin is always a goblin. HP, AC, attacks, saves and XP from the SRD; the gold is ours.
+- Fixed stats, no level: a minion is always a minion. HP, AC, attacks, saves and XP from the SRD; the gold is ours.
 - Not included: special rules like the wolf's Pack Tactics or the ghoul's paralysis. Damage of two types is added in one roll.
 - Ours: `slime` (the closest one, the Gray Ooze, is too much for a level 1 hero alone) and `orc` (the SRD 5.2.1 has none).
 - `wight`, the boss: through a mechanic (`hpBelow: 0.5`, `cost: "action"`), below half its HP it casts Raise the Dead, once: four
