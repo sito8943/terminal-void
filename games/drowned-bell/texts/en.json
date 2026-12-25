@@ -14,7 +14,7 @@
       "beacon_burst": { "name": "Beacon Burst", "description": "{dice} damage to every enemy, half if they save" }
     },
     "skills": {
-      "deep_breath": { "name": "Deep Breath", "description": "bonus action: recover 1d6 + your level HP, and advantage on your next attack this turn" },
+      "deep_breath": { "name": "Deep Breath", "description": "bonus action: recover 1d6 + your level HP, and your next attack this turn has advantage (2d20, keep the higher)" },
       "barbed_point": { "name": "Barbed Point", "description": "by itself: critical hits on 19 and 20, and once per turn +1d4 damage to an enemy already hurt" },
       "twin_thrust": { "name": "Twin Thrust", "description": "by itself: two attacks with each attack action" },
       "toll_the_bell": { "name": "Toll the Bell", "description": "action, once, at half HP or less: two drowned sailors join the battle", "used": "{enemy} rings for the drowned: {enemies}!" }
