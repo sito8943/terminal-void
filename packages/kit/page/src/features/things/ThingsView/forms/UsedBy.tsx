@@ -10,14 +10,24 @@ export interface UsersGroup {
   ids: readonly string[];
 }
 
+type CardsProps = Pick<FormProps, "project" | "actions"> & { groups: readonly UsersGroup[] };
+
 /** What uses a thing, as small cards with the picture of each (its first letter until there is one), by table. */
-export function UsedBy({ groups, project, actions }: Pick<FormProps, "project" | "actions"> & { groups: readonly UsersGroup[] }) {
+export function UsedBy(props: CardsProps) {
   const words = WORDS.things.damageType;
-  const used = groups.filter(({ ids }) => ids.length > 0);
   return (
     <FieldGroup label={words.usedBy}>
-      {used.length === 0 && <p className="hint">{words.noUsers}</p>}
-      {used.map(({ label, table, ids }) => (
+      {props.groups.every(({ ids }) => ids.length === 0) && <p className="hint">{words.noUsers}</p>}
+      <ThingLinks {...props} />
+    </FieldGroup>
+  );
+}
+
+/** The groups that have something, each with its label and its cards. */
+export function ThingLinks({ groups, project, actions }: CardsProps) {
+  return (
+    <>
+      {groups.filter(({ ids }) => ids.length > 0).map(({ label, table, ids }) => (
         <div key={table} className="users">
           <p className="hint">{label}</p>
           <div className="users__cards">
@@ -36,6 +46,6 @@ export function UsedBy({ groups, project, actions }: Pick<FormProps, "project" |
           </div>
         </div>
       ))}
-    </FieldGroup>
+    </>
   );
 }
