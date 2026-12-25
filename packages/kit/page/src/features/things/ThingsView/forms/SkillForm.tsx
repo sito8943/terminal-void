@@ -58,8 +58,8 @@ export function SkillForm({ part, ...props }: PartProps) {
       </div>
         </>
       )}
-      {shows("classes") && <LearnedBy {...props} table="skills" />}
       {shows("effects") && <SkillEffects {...props} />}
+      {shows("classes") && <LearnedBy {...props} table="skills" />}
       {shows("enemies") && (
         <FieldGroup label={words.users}>
           {users.length === 0 && <p className="hint">{words.nobody}</p>}
