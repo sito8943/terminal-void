@@ -21,7 +21,7 @@ function lookCode(dir: string): string {
   return [
     `import { lookFrom } from "@terminal-void/loader";`,
     ...imports,
-    `export const LOOK = lookFrom(${JSON.stringify(readLook(dir))}, ${JSON.stringify(readTexts(dir))}, { ${pictures.join(", ")} });`,
+    `export const LOOK = lookFrom(${JSON.stringify(readLook(dir))}, ${JSON.stringify(readTexts(dir))}, { ${pictures.join(", ")} }, ${JSON.stringify(readData(dir))});`,
     "",
   ].join("\n");
 }

@@ -412,7 +412,10 @@ Some lines have blanks the game fills: `"The {enemy} rises!"`. Each one can use 
 
 | Line | Blanks |
 |---|---|
-| `spells.*.description` | `{dice}` |
+| `spells.*.description` | `{dice}`, and from its row: `{hits}`, `{cost}`, `{ac}` (of its `shield`) |
+| `skills.*.description` | From its effects: `{dice}`, `{roll}`, `{target}`. If two effects have one, the first |
+| `items.*.description` | From its row: `{hp}`, `{mp}` (of its `effect`), `{damage}` |
+| `words.ui.lines.reactionsDetail` | `{cost}`: the MP of the first reaction spell |
 | `features.*.detail` | `{percent}`, `{hp}` (what a failure can cost), `{mana}` (the hero uses magic) |
 | `features.*.fail` | `{damage}` |
 | `features.*.loot` | `gold`: `{gold}`, `{total}`. `item`: `{item}` |
@@ -423,6 +426,7 @@ Some lines have blanks the game fills: `"The {enemy} rises!"`. Each one can use 
 | `update.steps` | `{hero}`: that step is left out while there is no hero |
 
 `{mana ? MP : XP}` writes the first word if it is so, else the second. `check-game` says which blanks nothing fills.
+Write these blanks, not the numbers: when `data/` changes, the text does too.
 
 ### Pictures, elements, sounds and credits
 
