@@ -32,7 +32,6 @@ export function SpellForm({ part, ...props }: PartProps) {
           </div>
         </>
       )}
-      {shows("classes") && <LearnedBy {...props} table="spells" />}
       {shows("effect") && (
         <>
           <div className="numbers">
@@ -74,6 +73,7 @@ export function SpellForm({ part, ...props }: PartProps) {
           </FieldGroup>
         </>
       )}
+      {shows("classes") && <LearnedBy {...props} table="spells" />}
       {shows("enemies") && learnersOf(data, "spells", id).length === 0 && (
           <FieldGroup label={words.calls} info={words.callsHint}>
             <CalledEnemies called={called} dataKey="summon" project={project} actions={actions} onChange={(next) => void actions.run(id, setSummon(data, id, next), words.calls)} />
