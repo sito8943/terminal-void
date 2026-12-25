@@ -4,7 +4,7 @@ import {
 } from "@terminal-void/engine";
 import { featureTexts, resolveName, type Locale } from "@/lang";
 import { range } from "@/lang/format";
-import { armorClass, canUseItem, checkChance, dataOf, featureHere, featureHurtMax, genderOf, isCaster, maxHp, maxMp, raceOf, spellDice } from "@/shared/lib/engine";
+import { armorClass, canUseItem, checkChance, dataOf, featureChecks, featureHere, featureHurtMax, genderOf, isCaster, maxHp, maxMp, raceOf, spellDice } from "@/shared/lib/engine";
 import { GAME, LOOK } from "@/shared/lib/game";
 import { SCREENS, type Screen } from "@/shared/lib/screens";
 import type { Foe, Option, ScreenView } from "./types";
@@ -155,14 +155,22 @@ export const usesOf = (key: string): number | null => dataOf("skills", key).uses
 /** Chance of a skill check, in whole percent: against these enemies if the check is opposed. */
 export const checkPercent = (c: Character, key: string, enemies: readonly Enemy[] = []): number => Math.round(checkChance(c, key, enemies) * 100);
 
-/** What there is to try in the room, if it is still there: a line for the description and its option. */
-export function featureText(t: Locale, game: GameState): { line: string; option: Option } | null {
+/** What there is to try in the room, if it is still there: a line for the description and one option per check that tries it. */
+export function featureText(t: Locale, game: GameState): { line: string; options: Option[] } | null {
   const c = game.character;
   const key = c && featureHere(game);
   const texts = key ? featureTexts(t.content.features, { ref: "feature", id: key }) : undefined;
   if (!c || !key || !texts) return null;
-  const detail = texts.detail({ percent: checkPercent(c, dataOf("features", key).check), hp: featureHurtMax(c, key), mana: isCaster(c) });
-  return { line: texts.here, option: { label: texts.option, icon: "search", detail, effect: { kind: "action", action: { type: "tryFeature" } } } };
+  const [main] = featureChecks(key);
+  const options = featureChecks(key).map(
+    (check): Option => ({
+      label: check === main ? texts.option : (entryOf(texts.options ?? {}, check) ?? texts.option),
+      icon: "search",
+      detail: texts.detail({ percent: checkPercent(c, check), hp: featureHurtMax(c, key), mana: isCaster(c) }),
+      effect: { kind: "action", action: check === main ? { type: "tryFeature" } : { type: "tryFeature", check } },
+    }),
+  );
+  return { line: texts.here, options };
 }
 
 /** A spell's effect in words, with this hero's dice. */

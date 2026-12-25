@@ -10,8 +10,8 @@ export type Action =
   | { type: "move"; to: string }
   | { type: "fight" }
   | { type: "sneak" }
-  /** Tries what there is in the room. */
-  | { type: "tryFeature" }
+  /** Tries what there is in the room with `check`: its `check` or one of its `orChecks` (default: `check`). */
+  | { type: "tryFeature"; check?: string }
   | { type: "makeCamp" }
   | { type: "rest" }
   | { type: "breakCamp" }

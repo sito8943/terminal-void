@@ -2,5 +2,6 @@
   "sneak": { "expert": "rogue", "target": 13, "stat": "dex", "opposedBy": "spot" },
   "spot": { "expert": "hunter", "target": 13, "stat": "wis", "opposedBy": "sneak" },
   "force": { "expert": "warrior", "target": 13, "stat": "str" },
+  "pick": { "expert": "rogue", "target": 13, "stat": "dex" },
   "decipher": { "expert": "mage", "target": 13, "stat": "int" }
 }

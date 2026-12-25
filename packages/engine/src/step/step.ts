@@ -76,7 +76,7 @@ export function step(game: GameData, state: GameState, action: Action, rng: Rng)
     case "move":
       return move(game, state, c, action.to, rng);
     case "tryFeature":
-      return tryFeature(game, state, c, rng);
+      return tryFeature(game, state, c, rng, action.check);
     case "makeCamp":
       return makeCamp(state);
     case "useItem":

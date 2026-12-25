@@ -102,6 +102,7 @@ const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) =>
     to: "checks",
     find: (g) => [
       ...rowsOf(g.features).map(([k, f]) => ({ where: `features.${k}.check`, id: f.check })),
+      ...rowsOf(g.features).flatMap(([k, f]) => textsOf(f.orChecks, `features.${k}.orChecks`)),
       ...rowsOf(g.skills).flatMap(([k, s]) => blocksOf(s).filter((b) => b.do === "conceal").map((b) => ({ where: `skills.${k}.effects`, id: b.check }))),
       ...rowsOf(g.checks).flatMap(([k, c]) => (c.opposedBy === undefined ? [] : [{ where: `checks.${k}.opposedBy`, id: c.opposedBy }])),
       ...rowsOf(g.enemies).flatMap(([k, e]) => Object.keys(obj(e.checks)).map((id) => ({ where: `enemies.${k}.checks.${id}`, id }))),

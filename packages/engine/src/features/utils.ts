@@ -8,6 +8,12 @@ import type { Character, Dice, GameState } from "../types";
 export const featureHere = (game: GameData, state: GameState): string | null =>
   state.searched.includes(state.room) ? null : (lookup(game, "rooms", state.room).feature ?? null);
 
+/** The checks that try a feature: its `check`, then its `orChecks`. */
+export function featureChecks(game: GameData, key: string): readonly string[] {
+  const { check, orChecks = [] } = lookup(game, "features", key);
+  return [check, ...orChecks];
+}
+
 /** Marks the current room's feature as used up. */
 export const useUp = (state: GameState): GameState => ({ ...state, searched: [...state.searched, state.room] });
 

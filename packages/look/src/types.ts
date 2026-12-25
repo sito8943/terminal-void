@@ -17,6 +17,8 @@ export interface BaseFeatureTexts {
   here: string;
   /** Option that tries it, and what it means: the chance, what a failure can cost and whether the hero uses magic. */
   option: string;
+  /** The options of its `orChecks`, by check id (pick the lock). */
+  options?: Readonly<Record<string, string>>;
   detail: (p: { percent: number; hp: number; mana: boolean }) => string;
   success: string;
   fail: (damage: number) => string;

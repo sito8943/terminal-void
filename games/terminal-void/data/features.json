@@ -1,5 +1,5 @@
 {
-  "chest": { "check": "force", "retry": true, "hurt": { "sides": 4 }, "rewards": [{ "do": "loot", "item": "potion", "itemFrom": 11, "gold": "5d6+10" }] },
+  "chest": { "check": "force", "orChecks": ["pick"], "retry": true, "hurt": { "sides": 4 }, "rewards": [{ "do": "loot", "item": "potion", "itemFrom": 11, "gold": "5d6+10" }] },
   "inscription": {
     "check": "decipher",
     "rewards": [{ "do": "mana", "sides": 8, "only": "casters" }, { "do": "xp", "share": 0.3333333333333333, "only": "others" }]
