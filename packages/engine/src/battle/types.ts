@@ -58,7 +58,7 @@ export interface BattleEffects {
   /** The enemies' conditions, by position. */
   conditions: Readonly<Record<number, readonly Condition[]>>;
   /**
-   * Enemies hidden, by position, with their hide roll (0 or missing: not hidden; a minion's Nimble Escape): the hero attacks them with
+   * Enemies hidden, by position, with their hide roll (0 or missing: not hidden; a goblin's Nimble Escape): the hero attacks them with
    * disadvantage, and their next attack has advantage. Before attacking one, the hero looks for it: their spot against that roll.
    */
   enemyHidden: Readonly<Record<number, number>>;

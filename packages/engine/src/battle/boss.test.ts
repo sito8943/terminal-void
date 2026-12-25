@@ -123,6 +123,6 @@ describe("boss reward", () => {
   });
 
   it("other fights have no ending", () => {
-    expect(keysOf(step(inBattle("minion"), ATTACK, seq(d(12)))).filter((k) => k.startsWith("boss."))).toEqual([]);
+    expect(keysOf(step(inBattle("goblin"), ATTACK, seq(d(12)))).filter((k) => k.startsWith("boss."))).toEqual([]);
   });
 });

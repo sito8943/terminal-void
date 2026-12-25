@@ -10,7 +10,7 @@ const labelsFor = (orders: Parameters<typeof battleView>[4]) =>
 
 const hero = createCharacter("Ada", "warrior");
 const hurt = { ...hero, hp: 3 };
-const minion = (number: number, hp = 10) => ({ ...createEnemy("minion"), number, hp });
+const goblin = (number: number, hp = 10) => ({ ...createEnemy("goblin"), number, hp });
 const battle = (enemies: Enemy[], over: Partial<BattlePhase> = {}): BattlePhase => ({
   kind: "battle", enemies, order: ["hero", ...enemies.keys()], budget: FULL_BUDGET, effects: NO_EFFECTS, ...over,
 });
@@ -54,10 +54,10 @@ describe("battleView", () => {
   });
 
   it("enemies of the same kind in a row are named once in the turn order", () => {
-    const four = [minion(1), minion(2), minion(3), createEnemy("wolf"), minion(4)];
+    const four = [goblin(1), goblin(2), goblin(3), createEnemy("wolf"), goblin(4)];
     const turns = (order: BattlePhase["order"], group = four) => battleView(LOCALES.en, hero, battle(group, { order })).lines[1];
-    expect(turns([1, 0, "hero", 2, 3, 4])).toBe("Turns: Minion 2 → 1 → Ada → Minion 3 → Wolf → Minion 4");
-    expect(turns([0, 1, 2, "hero"], [minion(1), minion(2, 0), minion(3)])).toBe("Turns: Minion 1 → 3 → Ada");
+    expect(turns([1, 0, "hero", 2, 3, 4])).toBe("Turns: Goblin 2 → 1 → Ada → Goblin 3 → Wolf → Goblin 4");
+    expect(turns([0, 1, 2, "hero"], [goblin(1), goblin(2, 0), goblin(3)])).toBe("Turns: Goblin 1 → 3 → Ada");
   });
 
   it("one option per kind of potion", () => {
@@ -71,35 +71,35 @@ describe("battleView", () => {
     const holy = { ...hero, inventory: [{ id: "holy_water", type: "throwable" as const, damage: { count: 2, sides: 8, bonus: 0 }, damageType: "holy" }] };
     const one = battleView(LOCALES.en, holy, battle([createEnemy("orc")]));
     expect(matchCommand(one, "throw holy")?.effect).toEqual({ kind: "action", action: { type: "throwItem", id: "holy_water" } });
-    const many = battleView(LOCALES.en, holy, battle([minion(1), minion(2)]));
+    const many = battleView(LOCALES.en, holy, battle([goblin(1), goblin(2)]));
     expect(matchCommand(many, "throw holy water")?.effect).toEqual({ kind: "battleMenu", menu: { kind: "throw", item: "holy_water" } });
-    const aimed = battleView(LOCALES.en, holy, battle([minion(1), minion(2)]), { kind: "throw", item: "holy_water" });
+    const aimed = battleView(LOCALES.en, holy, battle([goblin(1), goblin(2)]), { kind: "throw", item: "holy_water" });
     expect(aimed.options[1]?.effect).toEqual({ kind: "action", action: { type: "throwItem", id: "holy_water", target: 1 } });
-    expect(matchCommand(many, "throw holy water minion 2")?.effect).toEqual(aimed.options[1]?.effect);
+    expect(matchCommand(many, "throw holy water goblin 2")?.effect).toEqual(aimed.options[1]?.effect);
     const spent = battle([createEnemy("orc")], { budget: { ...FULL_BUDGET, actions: 0 } });
     expect(battleView(LOCALES.en, holy, spent).options.some((o) => o.label.startsWith("Throw"))).toBe(false);
   });
 
   it("a group: Attack, then the enemy, with a way back", () => {
-    const group = battle([minion(1, 0), createEnemy("wolf"), minion(2, 4)], { order: [0, 2, "hero", 1] });
+    const group = battle([goblin(1, 0), createEnemy("wolf"), goblin(2, 4)], { order: [0, 2, "hero", 1] });
     const root = battleView(LOCALES.en, hero, group);
     expect(root.options[0]?.effect).toEqual({ kind: "battleMenu", menu: { kind: "attack" } });
-    expect(root.lines).toContain("Turns: Minion 2 → Ada → Wolf"); // the fallen have no turn
+    expect(root.lines).toContain("Turns: Goblin 2 → Ada → Wolf"); // the fallen have no turn
     expect(root.foes?.map((f) => f.enemy.hp)).toEqual([0, 11, 4]); // but they keep their place
 
     const view = battleView(LOCALES.en, hero, group, { kind: "attack" });
     expect(view.lines).toEqual(root.lines); // same text, so the panel isn't typed again
     expect(view.question).toBe("Attack which enemy?");
-    expect(view.options.map((o) => o.label)).toEqual(["Wolf  HP 11/11   Armor 12", "Minion 2  HP 4/7   Armor 12", "Back"]);
-    expect(matchOption(view.options, "2")).toMatchObject({ echo: "Attack Minion 2", effect: { action: { type: "attack", target: 2 } } });
+    expect(view.options.map((o) => o.label)).toEqual(["Wolf  HP 11/11   Armor 12", "Goblin 2  HP 4/7   Armor 12", "Back"]);
+    expect(matchOption(view.options, "2")).toMatchObject({ echo: "Attack Goblin 2", effect: { action: { type: "attack", target: 2 } } });
     expect(view.options.at(-1)?.effect).toEqual({ kind: "battleMenu", menu: { kind: "root" } });
   });
 
   it("whole commands work typed from any menu; numbers only pick what is listed", () => {
     const hunter = createCharacter("Ada", "hunter");
-    const view = battleView(LOCALES.en, hunter, battle([createEnemy("wolf"), minion(2)]));
+    const view = battleView(LOCALES.en, hunter, battle([createEnemy("wolf"), goblin(2)]));
     expect(matchCommand(view, "attack")?.effect).toEqual({ kind: "battleMenu", menu: { kind: "attack" } });
-    expect(matchCommand(view, "attack minion 2")?.effect).toEqual({ kind: "action", action: { type: "attack", target: 1 } });
+    expect(matchCommand(view, "attack goblin 2")?.effect).toEqual({ kind: "action", action: { type: "attack", target: 1 } });
     expect(matchCommand(view, "hunter's mark wolf")?.effect).toEqual({ kind: "action", action: { type: "skill", skill: "hunters_mark", target: 0 } });
     expect(matchCommand(view, "end")?.effect).toEqual({ kind: "action", action: { type: "endTurn" } });
     expect(matchCommand(view, "9")).toBeUndefined();
@@ -108,9 +108,9 @@ describe("battleView", () => {
 
   it("Spanish commands work without accents and without the \"a\"", () => {
     const rogue = { ...createCharacter("Ada", "rogue"), level: 3 };
-    const view = battleView(LOCALES.es, rogue, battle([createEnemy("wolf"), minion(2)]));
+    const view = battleView(LOCALES.es, rogue, battle([createEnemy("wolf"), goblin(2)]));
     const attack = { kind: "action", action: { type: "attack", target: 1 } };
-    for (const text of ["atacar a esbirro 2", "atacar esbirro 2", "Atacar a Esbirro"]) expect(matchCommand(view, text)?.effect).toEqual(attack);
+    for (const text of ["atacar a goblin 2", "atacar goblin 2", "Atacar a Goblin"]) expect(matchCommand(view, text)?.effect).toEqual(attack);
     expect(matchCommand(view, "punteria")?.effect).toEqual({ kind: "action", action: { type: "skill", skill: "steady_aim" } });
   });
 

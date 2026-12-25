@@ -87,9 +87,9 @@ describe("rest turn", () => {
 
   it("ambushers come from the area's groups", () => {
     const camping = { ...inCamp({ hp: 5 }), room: "broken_bridge" as const };
-    // The hunter spots the minions (11 + 5 reaches 10 + their +6) and goes first.
+    // The hunter spots the goblins (11 + 5 reaches 10 + their +6) and goes first.
     const { state } = step(camping, { type: "rest" }, seq(d(3), 0.99, d(11), d(20), d(1), d(1), d(1)));
-    expect(state.phase).toMatchObject({ kind: "battle", enemies: [{ id: "orc" }, { id: "minion" }, { id: "minion" }] });
+    expect(state.phase).toMatchObject({ kind: "battle", enemies: [{ id: "orc" }, { id: "goblin" }, { id: "goblin" }] });
   });
 
   it("ambush: battle, camp lost, no healing, the hero is surprised", () => {

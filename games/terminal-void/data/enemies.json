@@ -9,7 +9,7 @@
     "xpReward": 25,
     "goldReward": 2
   },
-  "minion": {
+  "goblin": {
     "type": "humanoid",
     "hp": 7,
     "ac": 12,
