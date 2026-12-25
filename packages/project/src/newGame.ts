@@ -147,7 +147,7 @@ export function newGameFiles({ id, name }: NewGame): Record<string, string> {
       enemies: { rat: "Rat" },
       spells: {},
       skills: {},
-      items: { potion: { name: "Potion", description: "Restores 2d4+2 HP." }, short_sword: { name: "Short Sword" } },
+      items: { potion: { name: "Potion", description: "Restores {hp} HP." }, short_sword: { name: "Short Sword" } },
       titles: {},
       classes: { adventurer: "Adventurer" },
       stats: STAT_TEXTS,

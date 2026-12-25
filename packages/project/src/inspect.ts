@@ -34,8 +34,8 @@ const isData = ({ file }: BrokenFile) => file.startsWith(`${DATA_FOLDER}/`);
 export function inspectGame(files: GameFiles, game: WhichGame): Inspection {
   const { broken } = files;
   const data = broken.some(isData) ? {} : made("data", () => gameFrom(files.data));
-  // The look needs the texts and look.json, not the data.
-  const look = broken.every(isData) ? made("look.json", () => lookFrom(files.look, files.texts, files.pictures as Parameters<typeof lookFrom>[2])) : {};
+  // The look needs the texts and look.json. Data that can't be read only leaves its numbers out of the texts.
+  const look = broken.every(isData) ? made("look.json", () => lookFrom(files.look, files.texts, files.pictures as Parameters<typeof lookFrom>[2], files.data)) : {};
   const problems: Problem[] = [
     ...broken.map(({ file, message }): Problem => ({ level: "error", where: file, message })),
     ...[data.problem, look.problem].filter((problem) => problem !== undefined),
@@ -47,7 +47,7 @@ export function inspectGame(files: GameFiles, game: WhichGame): Inspection {
     const isTold = ({ where }: Problem) => problems.some((told) => where === told.where || where.startsWith(`${told.where}.`));
     problems.push(...untranslated(data.value, files.texts).filter((problem) => !isTold(problem)));
     for (const [lang, texts] of Object.entries(files.texts)) {
-      for (const { where, blank, known } of wrongBlanks(texts)) {
+      for (const { where, blank, known } of wrongBlanks(texts, broken.some(isData) ? undefined : files.data)) {
         const here = known.length > 0 ? `Here you can use ${known.map((name) => `{${name}}`).join(", ")}.` : "This text has none.";
         problems.push({ level: "warning", where: `texts.${lang}.${where}`, message: `Nothing fills {${blank}}, so players would read it as it is. ${here}` });
       }

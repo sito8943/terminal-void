@@ -9,19 +9,19 @@
     },
     "spells": {
       "wick_flame": { "name": "Wick Flame", "description": "attack: {dice} damage" },
-      "lantern_ward": { "name": "Lantern Ward", "description": "reaction: +4 armor until your next turn, by itself when it stops a hit" },
+      "lantern_ward": { "name": "Lantern Ward", "description": "reaction: +{ac} armor until your next turn, by itself when it stops a hit" },
       "tide_lullaby": { "name": "Tide Lullaby", "description": "an enemy that fails its save sleeps; damage wakes it up" },
       "beacon_burst": { "name": "Beacon Burst", "description": "{dice} damage to every enemy, half if they save" }
     },
     "skills": {
-      "deep_breath": { "name": "Deep Breath", "description": "bonus action: recover 1d6 + your level HP, and your next attack this turn has advantage (2d20, keep the higher)" },
-      "barbed_point": { "name": "Barbed Point", "description": "by itself: critical hits on 19 and 20, and once per turn +1d4 damage to an enemy already hurt" },
+      "deep_breath": { "name": "Deep Breath", "description": "bonus action: recover {dice} + your level HP, and your next attack this turn has advantage (2d20, keep the higher)" },
+      "barbed_point": { "name": "Barbed Point", "description": "by itself: critical hits on {roll} or more, and once per turn +{dice} damage to an enemy already hurt" },
       "twin_thrust": { "name": "Twin Thrust", "description": "by itself: two attacks with each attack action" },
       "toll_the_bell": { "name": "Toll the Bell", "description": "action, once, at half HP or less: two drowned sailors join the battle", "used": "{enemy} rings for the drowned: {enemies}!" }
     },
     "items": {
-      "salt_tonic": { "name": "Salt Tonic", "description": "Restores 1d8+4 HP." },
-      "ember_rum": { "name": "Ember Rum", "description": "Restores 1d6+2 HP and 1d6+3 MP." },
+      "salt_tonic": { "name": "Salt Tonic", "description": "Restores {hp} HP." },
+      "ember_rum": { "name": "Ember Rum", "description": "Restores {hp} HP and {mp} MP." },
       "gaff_harpoon": { "name": "Gaff Harpoon" },
       "barbed_harpoon": { "name": "Barbed Harpoon" },
       "whaling_iron": { "name": "Whaling Iron" },
@@ -111,7 +111,7 @@
         "nameStory": ["Someone must go down to the bell...", "What is your name?"],
         "classStory": ["Two kinds of people dare the water...", "Choose who you are"],
         "bossNear": "The bell is very close: the steps tremble with each stroke. Get ready before you go down.",
-        "reactionsDetail": "Lantern Ward goes up by itself when it stops a hit, for 2 MP"
+        "reactionsDetail": "Lantern Ward goes up by itself when it stops a hit, for {cost} MP"
       }
     },
     "feedback": { "updated": "The tide has turned. You are on the new version." }

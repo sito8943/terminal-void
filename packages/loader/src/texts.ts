@@ -42,6 +42,44 @@ const LINES: readonly { at: readonly string[]; blanks: readonly string[]; byName
   ...Object.entries(STORY_BLANKS).map(([key, blanks]) => ({ at: ["story", key], blanks, byName: true as const })),
 ];
 
+/** The numbers of a spell that its description can say. Its dice depend on the hero, so the app fills `{dice}`. */
+const spellNumbers = (spell: Obj): Obj => ({ hits: spell.hits, cost: spell.cost, ac: obj(spell.shield).ac });
+
+/** The numbers of a skill's effects. The first effect that has each one gives it. */
+function skillNumbers({ effects }: Obj): Obj {
+  const first = (key: string) => (Array.isArray(effects) ? effects : []).map((effect) => obj(effect)[key]).find(isNumber);
+  return { dice: first("dice"), roll: first("roll"), target: first("target") };
+}
+
+const itemNumbers = (item: Obj): Obj => ({ hp: obj(item.effect).hp, mp: obj(item.effect).mp, damage: item.damage });
+
+/** The game has one line for its reactions: it says the cost of the first reaction spell. */
+const reactionNumbers = (data: Obj): Obj => ({ cost: Object.values(obj(data.spells)).map(obj).find(({ reaction }) => reaction === true)?.cost });
+
+/** Lines that say numbers of `data/`, by place: they are filled when the game loads, so they can't disagree with the rules. */
+const NUMBERS: readonly { at: readonly string[]; blanks: readonly string[]; from: (data: Obj, id: string) => Obj }[] = [
+  { at: ["content", "spells", "*", "description"], blanks: ["hits", "cost", "ac"], from: (data, id) => spellNumbers(rowOf(data, "spells", id)) },
+  { at: ["content", "skills", "*", "description"], blanks: ["dice", "roll", "target"], from: (data, id) => skillNumbers(rowOf(data, "skills", id)) },
+  { at: ["content", "items", "*", "description"], blanks: ["hp", "mp", "damage"], from: (data, id) => itemNumbers(rowOf(data, "items", id)) },
+  { at: ["words", "ui", "lines", "reactionsDetail"], blanks: ["cost"], from: reactionNumbers },
+];
+
+/** Written in the files as a number or as dice ("2d4+2"). */
+const isNumber = (value: unknown): value is number | string => typeof value === "number" || typeof value === "string";
+
+function rowOf(data: Obj, table: string, id: string): Obj {
+  const rows = obj(data[table]);
+  return Object.hasOwn(rows, id) ? obj(rows[id]) : {};
+}
+
+const isAt = (path: readonly string[], at: readonly string[]): boolean => at.length === path.length && at.every((key, i) => key === "*" || key === path[i]);
+
+/** The numbers this line can say, without those its thing doesn't have. */
+function numbersAt(path: readonly string[], data: Obj): Obj {
+  const line = NUMBERS.find(({ at }) => isAt(path, at));
+  return line ? Object.fromEntries(Object.entries(line.from(data, path[2] ?? "")).filter(([, value]) => isNumber(value))) : {};
+}
+
 /** The reboot sequence of a new version. A step that names the hero is left out while there is none. */
 const STEPS = ["words", "ui", "update", "steps"] as const;
 
@@ -56,22 +94,23 @@ const fill = (text: string, values: Obj): string =>
 const names = (text: string): string[] => [...text.matchAll(BLANK)].map((found) => found[1] ?? "");
 
 /** The object with the value at this place changed; places that aren't there stay so. */
-function changeAt(value: unknown, [key, ...rest]: readonly string[], change: (inner: unknown) => unknown): unknown {
-  if (key === undefined) return change(value);
+function changeAt(value: unknown, [key, ...rest]: readonly string[], change: (inner: unknown, path: readonly string[]) => unknown, path: readonly string[] = []): unknown {
+  if (key === undefined) return change(value, path);
   if (!isObj(value)) return value;
-  if (key === "*") return mapValues(value, (inner) => changeAt(inner, rest, change));
-  return Object.hasOwn(value, key) ? { ...value, [key]: changeAt(value[key], rest, change) } : value;
+  if (key === "*") return mapValues(value, (inner, id) => changeAt(inner, rest, change, [...path, id]));
+  return Object.hasOwn(value, key) ? { ...value, [key]: changeAt(value[key], rest, change, [...path, key]) } : value;
 }
 
-/** The texts of one language, with each line that has blanks as the function the app calls. */
-export function textsFrom(texts: unknown): unknown {
+/** The texts of one language, with the numbers of `data` (what each file of `data/` holds) and each line that has other blanks as the function the app calls. */
+export function textsFrom(texts: unknown, data: Obj): unknown {
+  const said = NUMBERS.reduce((all, { at }) => changeAt(all, at, (text, path) => (typeof text === "string" ? fill(text, numbersAt(path, data)) : text)), texts);
   const lines = LINES.reduce(
     (all, { at, blanks, byName }) =>
       changeAt(all, at, (text) => {
         if (typeof text !== "string") return text;
         return byName ? (values: Obj) => fill(text, obj(values)) : (...values: unknown[]) => fill(text, Object.fromEntries(blanks.map((name, i) => [name, values[i]])));
       }),
-    texts,
+    said,
   );
   return changeAt(lines, STEPS, (steps) => {
     if (!Array.isArray(steps)) return steps;
@@ -79,10 +118,11 @@ export function textsFrom(texts: unknown): unknown {
   });
 }
 
-/** What the game can fill in at this place of the texts. */
-export function blanksAt(path: readonly string[]): readonly string[] {
+/** What the game can fill in at this place of the texts. Without `data`, also the numbers that its thing may not have. */
+export function blanksAt(path: readonly string[], data?: Obj): readonly string[] {
   if (STEPS.every((key, i) => path[i] === key)) return ["hero"];
-  return LINES.find(({ at }) => at.length === path.length && at.every((key, i) => key === "*" || key === path[i]))?.blanks ?? [];
+  const numbers = data ? Object.keys(numbersAt(path, data)) : (NUMBERS.find(({ at }) => isAt(path, at))?.blanks ?? []);
+  return [...(LINES.find(({ at }) => isAt(path, at))?.blanks ?? []), ...numbers];
 }
 
 export interface WrongBlank {
@@ -92,12 +132,12 @@ export interface WrongBlank {
   known: readonly string[];
 }
 
-/** Blanks that nothing fills, so players would read them as they are written. */
-export function wrongBlanks(texts: unknown): WrongBlank[] {
+/** Blanks that nothing fills, so players would read them as they are written. Without `data` (it can't be read), any number is right. */
+export function wrongBlanks(texts: unknown, data?: Obj): WrongBlank[] {
   const found: WrongBlank[] = [];
   const look = (value: unknown, path: readonly string[]): void => {
     if (typeof value === "string") {
-      const known = blanksAt(path);
+      const known = blanksAt(path, data);
       for (const blank of names(value)) if (!known.includes(blank)) found.push({ where: path.join("."), blank, known });
     } else if (typeof value === "object" && value !== null) {
       for (const [key, inner] of Object.entries(value)) look(inner, [...path, key]);

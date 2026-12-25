@@ -27,7 +27,7 @@ describe("the texts", () => {
     },
     story: { "boss.appears": "The {enemy}!" },
     words: { ui: { update: { steps: ["Saving {hero}", "Done"] } } },
-  }) as never as { [K: string]: any }; // eslint-disable-line @typescript-eslint/no-explicit-any
+  }, {}) as never as { [K: string]: any }; // eslint-disable-line @typescript-eslint/no-explicit-any
 
   it("fills the blanks, and leaves the unknown ones to be seen", () => {
     expect(texts.content.spells.fire.description("3d6")).toBe("3d6 damage, {what}");
@@ -57,8 +57,49 @@ describe("the texts", () => {
   });
 });
 
+describe("the numbers of the data in the texts", () => {
+  const data = {
+    spells: { darts: { hits: 3, cost: 2, power: "1d4+1" }, ward: { reaction: true, cost: 4, shield: { ac: 5 } } },
+    skills: { barb: { effects: [{ do: "critFrom", roll: 19 }, { do: "extraDamage", dice: "1d4" }, { do: "heal", dice: "1d8" }] } },
+    items: { rum: { effect: { hp: "1d6+2", mp: "1d6" } }, flask: { damage: "2d8" } },
+  };
+  const written = {
+    content: {
+      spells: { darts: { description: "{hits} darts of {dice}" }, ward: { description: "+{ac} armor" } },
+      skills: { barb: { description: "{roll} or more, +{dice}" } },
+      items: { rum: { description: "{hp} HP, {mp} MP" }, flask: { description: "{damage}, {hp}" }, lost: { description: "{hp}" } },
+    },
+    words: { ui: { lines: { reactionsDetail: "for {cost} MP" } } },
+  };
+
+  interface Filled {
+    content: {
+      spells: Record<"darts" | "ward", { description: (dice: string) => string }>;
+      skills: Record<"barb", { description: string }>;
+      items: Record<string, { description: string }>;
+    };
+    words: { ui: { lines: { reactionsDetail: string } } };
+  }
+
+  it("fills them when the game loads, and leaves those its thing doesn't have", () => {
+    const { content, words } = textsFrom(written, data) as Filled;
+    expect([content.spells.darts.description("1d4+1"), content.spells.ward.description("")]).toEqual(["3 darts of 1d4+1", "+5 armor"]);
+    expect(content.skills.barb.description).toBe("19 or more, +1d4");
+    expect(Object.values(content.items)).toEqual([{ description: "1d6+2 HP, 1d6 MP" }, { description: "2d8, {hp}" }, { description: "{hp}" }]);
+    expect(words.ui.lines.reactionsDetail).toBe("for 4 MP");
+  });
+
+  it("finds those its thing doesn't have, unless the data can't be read", () => {
+    expect(wrongBlanks(written, data).map(({ where, known }) => [where, known])).toEqual([
+      ["content.items.flask.description", ["damage"]],
+      ["content.items.lost.description", []],
+    ]);
+    expect(wrongBlanks(written)).toEqual([]);
+  });
+});
+
 it("joins each picture with what the look says about it", () => {
-  const look = lookFrom({ id: "x", pictures: { enemies: { crab: { height: 0.5 }, ghost: {} } } }, {}, { areas: { bay: "/bay.svg" }, enemies: { crab: "/crab.svg", eel: "/eel.svg" }, races: {}, classes: {}, items: { club: "/club.svg" }, spells: { spark: "/spark.svg" } });
+  const look = lookFrom({ id: "x", pictures: { enemies: { crab: { height: 0.5 }, ghost: {} } } }, {}, { areas: { bay: "/bay.svg" }, enemies: { crab: "/crab.svg", eel: "/eel.svg" }, races: {}, classes: {}, items: { club: "/club.svg" }, spells: { spark: "/spark.svg" } }, {});
   expect(look.pictures).toEqual({
     areas: { bay: { src: "/bay.svg", focus: "50% 50%" } },
     enemies: { crab: { src: "/crab.svg", height: 0.5 }, ghost: { src: undefined, height: 1 }, eel: { src: "/eel.svg", height: 1 } },
@@ -75,14 +116,15 @@ it("joins each picture with what the look says about it", () => {
 it("never throws, whatever the files hold", () => {
   for (const value of [undefined, null, 7, "x", [], [null], { spells: null }, { content: { spells: [1], features: { a: null } }, story: 3, words: { ui: { update: { steps: [1, null] } } } }]) {
     expect(() => gameFrom({ game: value, items: value })).not.toThrow();
-    expect(() => lookFrom(value, { en: value }, { areas: {}, enemies: {}, races: {}, classes: {}, items: {} })).not.toThrow();
-    expect(() => wrongBlanks(value)).not.toThrow();
+    expect(() => lookFrom(value, { en: value }, { areas: {}, enemies: {}, races: {}, classes: {}, items: {} }, { spells: value, skills: value, items: value })).not.toThrow();
+    expect(() => wrongBlanks(value, { spells: value, skills: value, items: value })).not.toThrow();
   }
 });
 
 it("says which blanks a place has", () => {
   expect(blanksAt(["story", "boss.appears"])).toEqual(["enemy"]);
-  expect(blanksAt(["content", "spells", "any", "description"])).toEqual(["dice"]);
+  expect(blanksAt(["content", "spells", "any", "description"])).toEqual(["dice", "hits", "cost", "ac"]);
+  expect(blanksAt(["content", "spells", "ward", "description"], { spells: { ward: { cost: 2, shield: { ac: 5 } } } })).toEqual(["dice", "cost", "ac"]);
   expect(blanksAt(["words", "ui", "update", "steps"])).toEqual(["hero"]);
   expect(blanksAt(["content", "rooms", "any", "name"])).toEqual([]);
 });

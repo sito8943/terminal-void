@@ -8,8 +8,8 @@ export type PictureFiles = Readonly<Record<"areas" | "enemies" | "races" | "clas
 /** For the pictures `look.json` says nothing about. */
 const DEFAULTS = { areas: { focus: "50% 50%" }, enemies: { height: 1 }, races: {}, classes: {}, items: {}, skills: {}, spells: {}, damageTypes: {}, enemyTypes: {} } as const;
 
-/** `look`: what look.json holds. `texts`: each file of `texts/`, by language. */
-export function lookFrom(look: unknown, texts: Obj, files: PictureFiles): GameLook {
+/** `look`: what look.json holds. `texts`: each file of `texts/`, by language. `data`: each file of `data/`, by name, for the numbers the texts say. */
+export function lookFrom(look: unknown, texts: Obj, files: PictureFiles, data: Obj): GameLook {
   const { pictures, ...rest } = obj(look);
   const table = (kind: keyof PictureFiles) => {
     const said = obj(obj(pictures)[kind]);
@@ -21,7 +21,7 @@ export function lookFrom(look: unknown, texts: Obj, files: PictureFiles): GameLo
   // The checker says what is wrong in it.
   return {
     ...rest,
-    texts: mapValues(texts, textsFrom),
+    texts: mapValues(texts, (words) => textsFrom(words, data)),
     pictures: { areas: table("areas"), enemies: table("enemies"), races: table("races"), classes: table("classes"), items: table("items"), skills: table("skills"), spells: table("spells"), damageTypes: table("damageTypes"), enemyTypes: table("enemyTypes") },
   } as unknown as GameLook;
 }

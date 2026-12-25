@@ -25,7 +25,7 @@ export async function readProject(folder: GameFolder, { id, external, icons, pla
     data: files.data,
     pictures: files.pictures,
     wanted: [...(found.data ? wantedTexts(found.data) : []), ...STORY_KEYS.map((key) => ["story", key])],
-    blanksAt,
+    blanksAt: (path: readonly string[]) => blanksAt(path, files.data),
     icons,
     /** The options whose text players need to read, because it changes. */
     keepText: Object.keys(OPTION_ICONS).filter((option) => OPTION_ICONS[option as keyof typeof OPTION_ICONS]),

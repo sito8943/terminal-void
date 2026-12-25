@@ -17,14 +17,14 @@
     },
     "spells": {
       "firebolt": { "name": "Descarga de fuego", "description": "ataque: {dice} de daño" },
-      "magic_missile": { "name": "Proyectil mágico", "description": "3 dardos de {dice} de daño; nunca fallan" },
-      "shield": { "name": "Escudo", "description": "reacción: +5 de armadura hasta tu próximo turno, por sí solo cuando evita un golpe" },
+      "magic_missile": { "name": "Proyectil mágico", "description": "{hits} dardos de {dice} de daño; nunca fallan" },
+      "shield": { "name": "Escudo", "description": "reacción: +{ac} de armadura hasta tu próximo turno, por sí solo cuando evita un golpe" },
       "sleep": { "name": "Dormir", "description": "un enemigo que falle su salvación se duerme; el daño lo despierta" },
       "burning_hands": {
         "name": "Manos ardientes",
         "description": "{dice} de daño a los dos primeros enemigos, la mitad si se salvan"
       },
-      "scorching_ray": { "name": "Rayo abrasador", "description": "3 ataques de {dice} de daño" },
+      "scorching_ray": { "name": "Rayo abrasador", "description": "{hits} ataques de {dice} de daño" },
       "vampiric_touch": { "name": "Toque vampírico", "description": "ataque: {dice} de daño, y recuperas la mitad" },
       "fireball": { "name": "Bola de fuego", "description": "{dice} de daño a todos los enemigos, la mitad si se salvan" },
       "lightning_bolt": { "name": "Relámpago", "description": "{dice} de daño a todos los enemigos, la mitad si se salvan" },
@@ -34,12 +34,12 @@
       "cone_of_cold": { "name": "Cono de frío", "description": "{dice} de daño a todos los enemigos, la mitad si se salvan" }
     },
     "skills": {
-      "second_wind": { "name": "Segundo aliento", "description": "acción adicional: recuperas 1d10 + tu nivel de PV" },
+      "second_wind": { "name": "Segundo aliento", "description": "acción adicional: recuperas {dice} + tu nivel de PV" },
       "action_surge": { "name": "Oleada de acción", "description": "una acción más este turno" },
-      "improved_critical": { "name": "Crítico mejorado", "description": "por sí solo: golpes críticos con 19 y 20" },
+      "improved_critical": { "name": "Crítico mejorado", "description": "por sí solo: golpes críticos con {roll} o más" },
       "extra_attack": { "name": "Ataque adicional", "description": "por sí solo: dos ataques con cada acción de atacar" },
-      "hunters_mark": { "name": "Marca del cazador", "description": "acción adicional: +1d6 de daño con cada golpe a ese enemigo, hasta que caiga" },
-      "colossus_slayer": { "name": "Matacolosos", "description": "por sí solo, una vez por turno: +1d8 de daño a un enemigo ya herido" },
+      "hunters_mark": { "name": "Marca del cazador", "description": "acción adicional: +{dice} de daño con cada golpe a ese enemigo, hasta que caiga" },
+      "colossus_slayer": { "name": "Matacolosos", "description": "por sí solo, una vez por turno: +{dice} de daño a un enemigo ya herido" },
       "extra_shot": { "name": "Ataque adicional", "description": "por sí solo: dos ataques con cada acción de atacar" },
       "multiattack_defense": {
         "name": "Defensa contra ataques múltiples",
@@ -47,17 +47,17 @@
       },
       "sneak_attack": { "name": "Ataque furtivo", "description": "por sí solo, una vez por turno: daño extra cuando atacas con ventaja (2d20, el mayor)" },
       "shove": { "name": "Empujón", "description": "acción adicional: el enemigo salva (FUE o DES) o cae derribado hasta su turno; tus ataques contra él tienen ventaja (2d20, el mayor)" },
-      "hide": { "name": "Esconderse", "description": "acción adicional, tirada de sigilo (DES) contra 15: te atacan con desventaja (2d20, el menor) y tu próximo ataque tiene ventaja (2d20, el mayor); cada enemigo te busca antes de atacar" },
+      "hide": { "name": "Esconderse", "description": "acción adicional, tirada de sigilo (DES) contra {target}: te atacan con desventaja (2d20, el menor) y tu próximo ataque tiene ventaja (2d20, el mayor); cada enemigo te busca antes de atacar" },
       "steady_aim": { "name": "Puntería firme", "description": "acción adicional: tu próximo ataque de este turno tiene ventaja (2d20, el mayor)" },
       "uncanny_dodge": { "name": "Esquiva asombrosa", "description": "reacción: mitad de daño del primer golpe, por sí sola" },
-      "reliable_talent": { "name": "Talento fiable", "description": "por sí solo: nunca sacas menos de 10 al escabullirte o esconderte" },
+      "reliable_talent": { "name": "Talento fiable", "description": "por sí solo: nunca sacas menos de {roll} al escabullirte o esconderte" },
       "pack_tactics": { "name": "Tácticas de manada", "description": "por sí solo: ataca con ventaja (2d20, el mayor) mientras otro de su manada siga en pie" },
-      "nimble_escape": { "name": "Huida ágil", "description": "acción adicional, tras atacar: se esconde (sigilo contra 15) y lo buscas antes de atacarlo; lo atacas con desventaja (2d20, el menor) y su siguiente ataque tiene ventaja (2d20, el mayor)" }
+      "nimble_escape": { "name": "Huida ágil", "description": "acción adicional, tras atacar: se esconde (sigilo contra {target}) y lo buscas antes de atacarlo; lo atacas con desventaja (2d20, el menor) y su siguiente ataque tiene ventaja (2d20, el mayor)" }
     },
     "items": {
-      "potion": { "name": "Poción", "description": "Restaura 2d4+2 PV." },
-      "greater_potion": { "name": "Poción mayor", "description": "Restaura 4d4+4 PV." },
-      "holy_water": { "name": "Agua bendita", "description": "lánzala a un enemigo en combate: 2d8 de daño sagrado, el doble contra los no muertos" },
+      "potion": { "name": "Poción", "description": "Restaura {hp} PV." },
+      "greater_potion": { "name": "Poción mayor", "description": "Restaura {hp} PV." },
+      "holy_water": { "name": "Agua bendita", "description": "lánzala a un enemigo en combate: {damage} de daño sagrado, el doble contra los no muertos" },
       "dagger": { "name": "Daga" },
       "sword": { "name": "Espada" },
       "bow": { "name": "Arco" },
@@ -208,7 +208,7 @@
         "genderStory": ["El vacío no tiene rostro propio...", "Elige el que va a recordar."],
         "classStory": ["Cada héroe recorre un camino distinto...", "Elige bien: tu clase define cómo creces."],
         "bossNear": "Una voz fría susurra tras la próxima puerta. Algo poderoso espera ahí: prepárate antes de entrar.",
-        "reactionsDetail": "El Escudo aparece solo cuando evita un golpe, por 2 PM"
+        "reactionsDetail": "El Escudo aparece solo cuando evita un golpe, por {cost} PM"
       }
     },
     "feedback": { "updated": "El vacío ha sido reconstruido. Estás en la versión nueva." }
