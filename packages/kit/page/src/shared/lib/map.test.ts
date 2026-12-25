@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { changedData } from "./data";
 import { idFrom } from "./ids";
-import { addRoom, areConnected, connect, disconnect, mapOf, moveRooms, placesOf, removeRoom, setInRoom, startIn, STUDIO_FILE } from "./map";
+import { addRoom, areConnected, beforeAt, connect, disconnect, mapOf, moveRoom, moveRooms, placesOf, removeRoom, setInRoom, startIn, STUDIO_FILE } from "./map";
 import type { Edit, Editing, GameMap, Places, TextRow } from "./types";
 
 const data = {
@@ -91,4 +91,23 @@ it("makes ids from names", () => {
   expect(idFrom("Cave", ["cave", "cave_2"], "room")).toBe("cave_3");
   expect(idFrom("404", [], "room")).toBe("room_404");
   expect(idFrom("洞窟", [], "room")).toBe("room");
+});
+
+/** The rooms in the order of the file, after the edits. */
+const order = (edits: readonly Edit[]) => Object.keys(after(edits).rooms);
+
+it("sorts the rooms of a scenario in the file, and undoing puts them back", () => {
+  const yard = ["gate", "hall", "pit"];
+  // Pit first in its scenario: before gate.
+  expect(order(moveRoom(map, "pit", beforeAt(map, yard, "pit", 0)))).toEqual(["pit", "gate", "hall", "stair", "end", "lost"]);
+  // Gate last in its scenario: right after pit, so still before the next scenario.
+  expect(order(moveRoom(map, "gate", beforeAt(map, yard, "gate", 2)))).toEqual(["hall", "pit", "gate", "stair", "end", "lost"]);
+  // The very last room of the file goes up and comes back to the end.
+  const moved = moveRoom(map, "lost", beforeAt(map, ["stair", "end", "lost"], "lost", 0));
+  expect(order(moved)).toEqual(["gate", "hall", "pit", "lost", "stair", "end"]);
+  expect(Object.keys(undone(moved).rooms)).toEqual(Object.keys(map.rooms));
+  expect(undone(moveRoom(map, "gate", "stair")).rooms).toEqual(map.rooms);
+  expect(Object.keys(undone(moveRoom(map, "gate", "stair")).rooms)).toEqual(Object.keys(map.rooms));
+  // Where it already is: nothing.
+  expect(moveRoom(map, "hall", beforeAt(map, yard, "hall", 1))).toEqual([]);
 });

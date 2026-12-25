@@ -145,6 +145,28 @@ export function addRoom(map: GameMap, { id, scenario, names, from, at }: NewRoom
   ];
 }
 
+/** The room taken out and put back before `before` (at the end without it): the order of rooms.json. Undone, it goes back where it was. */
+export function moveRoom(map: GameMap, id: string, before: string | undefined): Edit[] {
+  const room = map.rooms[id];
+  const keys = Object.keys(map.rooms);
+  const after = keys[keys.indexOf(id) + 1];
+  if (!room || before === id || before === after) return [];
+  return [
+    { file: ROOMS_FILE, path: [id], value: null, was: room, ...(after === undefined ? {} : { next: after }) },
+    { file: ROOMS_FILE, path: [id], value: room, was: null, ...(before === undefined ? {} : { next: before }) },
+  ];
+}
+
+/** Where a room goes to be at `index` among `rooms` (it being one of them): the room it goes before in the whole file. */
+export function beforeAt(map: GameMap, rooms: readonly string[], id: string, index: number): string | undefined {
+  const others = rooms.filter((room) => room !== id);
+  if (index < others.length) return others[index];
+  // Last of them: right after the last one, wherever that is in the file.
+  const keys = Object.keys(map.rooms).filter((room) => room !== id);
+  const last = others.at(-1);
+  return last === undefined ? undefined : keys[keys.indexOf(last) + 1];
+}
+
 /** Without the room, the ways to it, its texts and its place. */
 export function removeRoom(map: GameMap, texts: readonly TextRow[], langs: readonly string[], id: string): Edit[] {
   const { [id]: _, ...places } = placesOf(map);

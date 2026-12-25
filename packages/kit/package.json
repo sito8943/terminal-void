@@ -20,7 +20,8 @@
   },
   "dependencies": {
     "@terminal-void/project": "workspace:*",
-    "@terminal-void/web": "workspace:*"
+    "@terminal-void/web": "workspace:*",
+    "@use-gesture/react": "10.3.1"
   },
   "devDependencies": {
     "@fortawesome/fontawesome-svg-core": "7.3.1",
