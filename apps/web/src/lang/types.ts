@@ -1,4 +1,4 @@
-import type { MessageKey, MessageParams } from "@terminal-void/engine";
+import type { Condition, MessageKey, MessageParams } from "@terminal-void/engine";
 import type { AnyFeatureTexts, ContentTexts, SkillTexts, GameWords, LangCode, Resolved, StoryKey } from "@terminal-void/look";
 import type { BattleLog, DiceCategory, DiceVisibility, TextSpeed } from "@/shared/lib/settings";
 import type { TipId } from "@/shared/lib/tips";
@@ -220,6 +220,8 @@ export interface UiTexts {
     hidden: string;
     marked: string;
     asleep: string;
+    /** A battle condition, by its id. */
+    conditions: Record<Condition, string>;
     aiming: string;
     noReactions: string;
     /** A spell the hero will learn: "Level 3: Sleep". */

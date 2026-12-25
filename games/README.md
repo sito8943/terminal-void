@@ -127,6 +127,23 @@ name in the texts (`content.stats.str = { "name": "Strength", "short": "STR" }`)
   their own `checks` (a goblin's `{ "sneak": 6 }`) or their score in its stat. Sneaking past, hiding in battle and spotting an
   ambush work this way; with no enemies it is the check's `target`.
 
+## Conditions
+
+D&D's conditions in battle. The engine knows two:
+
+- `prone`: its attacks have disadvantage; attacks against it have advantage up close and disadvantage from afar. It stands up at the
+  start of its turn.
+- `paralyzed` (only on the hero for now): they lose their turns and save again at the end of each (10 turns at most); no reactions;
+  STR and DEX saves fail. Attacks against them have advantage, and hits up close are critical.
+
+Advantage and disadvantage together cancel. Where they come from:
+
+- An enemy attack's `onHit`: `{ "condition": "prone", "save": "str", "dc": 11 }` (the wolf's Bite), and `"spares": ["elf"]` for
+  races it doesn't work on (the ghoul's Claws). It works on its `or` attacks too.
+- `"ranged": true` on a weapon or an enemy attack (bows, slings, javelins): from afar, for prone.
+- The skill block `{ "do": "shove", "condition": "prone", "stat": "str", "saves": ["str", "dex"] }` (target `"enemy"`): the enemy
+  saves with the best of `saves` against 8 + the modifier of `stat` + proficiency (D&D 2024's Shove).
+
 ## Items
 
 Everything a hero can find, buy or start with is in `data/items.json`. `type` says what it is, and what else it has.

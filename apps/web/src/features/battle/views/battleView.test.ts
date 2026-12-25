@@ -17,6 +17,14 @@ const battle = (enemies: Enemy[], over: Partial<BattlePhase> = {}): BattlePhase 
 const labels = (c: typeof hero, b: BattlePhase) => battleView(LOCALES.en, c, b).options.map((o) => o.label);
 
 describe("battleView", () => {
+  it("says who is prone or paralyzed, in each language", () => {
+    const effects = { ...NO_EFFECTS, heroConditions: ["paralyzed"] as const, conditions: { 0: ["prone"] as const } };
+    const view = battleView(LOCALES.en, hero, battle([createEnemy("orc")], { effects }));
+    expect(view.lines[0]).toBe("Ada  HP 12/12   Armor 17   (paralyzed)");
+    expect(view.foes?.[0]?.notes).toEqual(["prone"]);
+    expect(battleView(LOCALES.es, hero, battle([createEnemy("orc")], { effects })).foes?.[0]?.notes).toEqual(["derribado"]);
+  });
+
   it("a single enemy keeps the plain Attack option", () => {
     const view = battleView(LOCALES.en, hero, battle([createEnemy("orc")], { order: [0, "hero"] }));
     expect(view.options.map((o) => o.label)).toEqual(["Attack", "Skills", "Flee", "End turn"]);

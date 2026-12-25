@@ -31,7 +31,7 @@
     "hp": 30,
     "ac": 12,
     "initiative": 1,
-    "attack": { "bonus": 4, "damage": "1d6+1", "count": 2, "damageType": "crush" },
+    "attack": { "bonus": 4, "damage": "1d6+1", "count": 2, "damageType": "crush", "onHit": { "condition": "prone", "save": "str", "dc": 11 } },
     "stats": { "str": 10, "dex": 12, "con": 14, "int": 10, "wis": 8, "cha": 10 },
     "xpReward": 120,
     "goldReward": 18

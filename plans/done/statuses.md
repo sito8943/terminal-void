@@ -1,6 +1,6 @@
 # Statuses (conditions)
 
-Status: in progress (steps 1–2 done)
+Status: done
 
 D&D's conditions in battle, on the hero and on enemies, starting with those our monsters' SRD stat blocks give. Decided with the
 maker (2026-12-25): enemies can have them too (the hero can knock them prone); the rules are D&D's; first the conditions that
@@ -23,4 +23,5 @@ D&D gives the monsters we have.
 2. **Paralyzed.** Done. On the hero only (no hero power paralyzes yet): lost turns, a save at the end of each (10 at most),
    no reactions, STR and DEX saves fail; attacks against them have advantage and melee hits are critical. The ghoul's Claws
    (DC 10 CON), with `spares: ["elf"]` as in the SRD. The studio: on-hit races. `asleep` stays apart for now.
-3. **The rest.** Foe and hero lines show their conditions; Drowned Bell; README and GUIDE; then done.
+3. **The rest.** Done: the battle's hero and foe lines say "prone" or "paralyzed" (es: "derribado", "paralizado"); Drowned
+   Bell's kelp strangler pulls the hero down (prone, DC 11 STR); README ("Conditions") and GUIDE.

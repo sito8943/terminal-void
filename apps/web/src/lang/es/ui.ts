@@ -175,6 +175,7 @@ export const ui: GenericUiTexts = {
     hidden: "en las sombras",
     marked: "marcado",
     asleep: "dormido",
+    conditions: { prone: "derribado", paralyzed: "paralizado" },
     aiming: "apuntando",
     noReactions: "sin reacciones",
     learnedAt: (level, name) => `Nivel ${level}: ${name}`,
