@@ -65,6 +65,7 @@
       "goblin": { "height": 0.6 },
       "kobold": { "height": 0.6 },
       "wolf": { "height": 0.62 },
+      "worg": { "height": 0.8 },
       "orc": { "height": 0.9 },
       "skeleton": { "height": 0.85 },
       "ghoul": { "height": 0.85 },

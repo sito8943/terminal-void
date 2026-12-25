@@ -58,8 +58,8 @@ describe("ambush risk", () => {
     expect(calm.state.phase).toEqual({ kind: "camp", turns: 1 });
     expect(calm.messages[1]).toMatchObject({ key: "rest.watch", params: { roll: 4, ambushMax: 3 } });
 
-    const ambush = step(inCamp({ hp: 5 }, 1), { type: "rest" }, seq(d(4), 0, d(1), d(12), d(12), d(3)));
-    expect(ambush.state.phase).toMatchObject({ kind: "battle", enemies: [{ id: "slime" }] });
+    const ambush = step(inCamp({ hp: 5 }, 1), { type: "rest" }, seq(d(4), 0.7, d(1), d(12), d(12), d(3)));
+    expect(ambush.state.phase).toMatchObject({ kind: "battle", enemies: [{ id: "kobold" }] });
   });
 });
 
@@ -87,14 +87,14 @@ describe("rest turn", () => {
 
   it("ambushers come from the area's groups", () => {
     const camping = { ...inCamp({ hp: 5 }), room: "broken_bridge" as const };
-    // The hunter spots the goblins (11 + 5 reaches 10 + their +6) and goes first.
+    // The hunter spots the wolf (11 + 5 reaches 10 + its +3) and goes first.
     const { state } = step(camping, { type: "rest" }, seq(d(3), 0.99, d(11), d(20), d(1), d(1), d(1)));
-    expect(state.phase).toMatchObject({ kind: "battle", enemies: [{ id: "orc" }, { id: "goblin" }, { id: "goblin" }] });
+    expect(state.phase).toMatchObject({ kind: "battle", enemies: [{ id: "orc" }, { id: "wolf" }] });
   });
 
   it("ambush: battle, camp lost, no healing, the hero is surprised", () => {
-    const { state, messages } = step(inCamp({ hp: 5 }), { type: "rest" }, seq(d(3), 0, d(1), d(18), d(4), d(3)));
-    expect(state.phase).toMatchObject({ kind: "battle", enemies: [createEnemy("slime")], order: ["hero", 0] });
+    const { state, messages } = step(inCamp({ hp: 5 }), { type: "rest" }, seq(d(3), 0.7, d(1), d(18), d(4), d(3)));
+    expect(state.phase).toMatchObject({ kind: "battle", enemies: [createEnemy("kobold")], order: ["hero", 0] });
     expect(state.character?.hp).toBe(5);
     expect(messages.map((m) => m.key)).toEqual([
       "rest.start",
@@ -111,7 +111,7 @@ describe("rest turn", () => {
   });
 
   it("spotting the ambush in time avoids the surprise", () => {
-    const { state, messages } = step(inCamp({ hp: 5 }), { type: "rest" }, seq(d(3), 0, d(7), d(12), d(3)));
+    const { state, messages } = step(inCamp({ hp: 5 }), { type: "rest" }, seq(d(3), 0.7, d(7), d(12), d(3)));
     expect(messages[4]?.key).toBe("check.spot.success");
     expect(messages[5]?.params).toMatchObject({ roll: 12, advantage: 0 });
     expect(state.character?.hp).toBe(5);
