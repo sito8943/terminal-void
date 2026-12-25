@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CLASSES, TERMINAL_VOID, armorClass, attackBonus, createEnemy, damageBonus, heroInitiative, heroOf, maxHp, maxMp, spellDc, xpToNextLevel } from "./test/helpers";
+import { CLASSES, TERMINAL_VOID, armorClass, attackBonus, createEnemy, damageBonus, heroInitiative, heroOf, maxHp, maxMp, spellDc, xpToNextLevel } from "../test/helpers";
 import { enemyInitiative, enemySave, halfLevel, heroSave, hpBonus, mainBonus, statScore } from "./stats";
 
 const hp = (cls: keyof typeof CLASSES) => [1, 8, 10].map((level) => maxHp(CLASSES[cls], level));

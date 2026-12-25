@@ -37,8 +37,9 @@ Two layers, two rule sets:
 
 ## 2) Models and domain design
 
-- Typed models for every domain entity, centralized in `packages/engine/src/types.ts`
-  (or a domain's own `types.ts`). No ad-hoc object shapes in UI code — import engine types.
+- Typed models for every domain entity, each in its domain's `types.ts`. `packages/engine/src/types.ts` only re-exports the shared
+  ones: never declare a type there. Properties that two models share, with the same meaning, go in a base interface
+  (`Defenses`, `AttackSource`, `Scores`, `Learnable`, `BattleState`) they extend. No ad-hoc object shapes in UI code — import engine types.
 - Game balance/content lives in the game's package (`games/terminal-void/src`, constants only), never in the engine.
 - No rule may look for a content id. What content does is data, built from the blocks in `games/README.md`; add a block when
   none fits. Only the save migrations (`save/`) name content.
@@ -53,10 +54,10 @@ One folder per domain once it grows past a single small file:
 
 ```txt
 packages/engine/src/
-  types.ts           # shared models
+  types.ts           # re-exports the shared models of every domain, declares none
   game-data/         # GameData type, lookup, bindGame
   engine.ts          # createEngine
-  rng.ts  stats.ts   # shared utils
+  rng.ts             # shared utils
   battle/            # one folder per domain
     battle.ts        # logic
     constants.ts     # constants only
