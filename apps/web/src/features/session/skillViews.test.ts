@@ -44,14 +44,14 @@ describe("skills on screen", () => {
   it("the character sheet names the skills; their own screen explains them, and what is still to learn", () => {
     const rogue = createCharacter("Ada", "rogue");
     const sheet = characterView(LOCALES.en, rogue);
-    expect(sheet.lines.at(-1)).toBe("Skills: Sneak Attack, Hide");
+    expect(sheet.lines.at(-1)).toBe("Skills: Sneak Attack, Steady Aim");
     expect(sheet.lines).toEqual(expect.arrayContaining(["Attack: +5", "Armor 14", "XP: 0/100"]));
     expect(sheet.lines).toContain("Stats: STR 8 (−1) · DEX 16 (+3) · CON 14 (+2) · INT 12 (+1) · WIS 10 (+0) · CHA 13 (+1)");
     expect(characterView(LOCALES.es, rogue).lines).toContain("Estadísticas: FUE 8 (−1) · DES 16 (+3) · CON 14 (+2) · INT 12 (+1) · SAB 10 (+0) · CAR 13 (+1)");
     expect(characterView(LOCALES.en, { ...createCharacter("Ada", "warrior"), level: 20 }).lines).toEqual(expect.arrayContaining(["Attack: +11, 2 attacks per turn", "XP: last level"]));
     const skills = buildView(LOCALES.en, { ...createGame(), character: rogue }, SCREENS.skills, DEFAULT_SETTINGS.dice);
     expect(skills.lines[0]).toMatch(/^Sneak Attack: by itself/);
-    expect(skills.lines.slice(2)).toEqual(["Level 3: Steady Aim", "Level 5: Uncanny Dodge", "Level 7: Reliable Talent"]);
+    expect(skills.lines.slice(2)).toEqual(["Level 2: Hide", "Level 5: Uncanny Dodge", "Level 7: Reliable Talent"]);
     expect(matchCommand(skills, "back")?.effect).toEqual({ kind: "go", screen: "character" });
   });
 
