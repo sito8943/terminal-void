@@ -56,8 +56,8 @@ export function SkillEffects({ id, project, actions }: FormProps) {
   const fieldsOf = (block: Block, index: number) => {
     const key = (name: string) => `effects.${index}.${name}`;
     const set = (name: string) => (value: unknown) => void change(index, withField(block, name, value));
-    const count = (name: string, label: string, min: number, max: number, isRequired = true) => (
-      <NumberField key={name} label={label} data-key={key(name)} value={num(block[name])} min={min} max={max} isRequired={isRequired} invalidText={WORDS.number(min, max)} onCommit={set(name)} />
+    const count = (name: string, label: string, min: number, max: number, isRequired = true, info?: string) => (
+      <NumberField key={name} label={label} info={info} data-key={key(name)} value={num(block[name])} min={min} max={max} isRequired={isRequired} invalidText={WORDS.number(min, max)} onCommit={set(name)} />
     );
     const dice = (name: string, label: string) => <DiceField key={name} label={label} data-key={key(name)} isRequired value={typeof block[name] === "string" ? block[name] : ""} onCommit={(next) => next !== null && set(name)(next)} />;
     const select = (name: string, label: string, options: readonly { value: string; label: string }[]) => (
@@ -65,7 +65,7 @@ export function SkillEffects({ id, project, actions }: FormProps) {
     );
     const statOptions = stats.map((stat) => ({ value: stat, label: saveName(data, stat, actions.nameOf) }));
     const fields: Record<string, () => ReactNode> = {
-      heal: () => [dice("dice", words.fields.dice), count("perLevel", words.fields.perLevel, 0, 10, false)],
+      heal: () => [dice("dice", words.fields.dice), count("perLevel", words.fields.perLevel, 0, 10, false, words.fields.perLevelInfo)],
       extraActions: () => count("count", words.fields.actions, 1, 5),
       conceal: () => select("check", words.fields.check, checks.map((check) => ({ value: check, label: actions.nameOf(check, "checks") }))),
       critFrom: () => count("roll", words.fields.critFrom, 2, 20),
@@ -87,8 +87,11 @@ export function SkillEffects({ id, project, actions }: FormProps) {
       extraDamage: () => [
         dice("dice", words.fields.dice),
         select("when", words.fields.when, WHEN.map((one) => ({ value: one, label: words.when[one] }))),
-        count("moreDieEvery", words.fields.moreDieEvery, 1, 20, false),
-        <div key="oncePerTurn" className="effect__switch">
+        count("moreDieEvery", words.fields.moreDieEvery, 1, 20, false, words.fields.moreDieEveryInfo),
+        <div key="oncePerTurn" className="field effect__switch">
+          <span className="field__head">
+            <span className="field__label">{words.fields.limit}</span>
+          </span>
           <Switch label={words.fields.oncePerTurn} data-key={key("oncePerTurn")} isOn={block.oncePerTurn === true} onChange={set("oncePerTurn")} />
         </div>,
       ],
