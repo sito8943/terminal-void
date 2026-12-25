@@ -61,13 +61,13 @@ describe("the shares and limits of the data in the texts", () => {
   const texts = {
     content: {
       spells: { bite: { description: "{drain}%" } },
-      skills: { dodge: { description: "{takes}%" }, toll: { description: "{uses} per battle, at {below}% HP" }, plain: { description: "{uses} {below} {takes}" } },
+      skills: { dodge: { description: "{takes}%" }, stab: { description: "+{dice}, one more die every {every} levels" }, toll: { description: "{uses} per battle, at {below}% HP" }, plain: { description: "{uses} {below} {takes}" } },
       items: { flask: { description: "{damage}, ×{weak}" }, rum: { description: "{weak}" } },
     },
   };
   const data = {
     spells: { bite: { drain: 0.5 } },
-    skills: { dodge: { effects: [{ do: "softenHit", takes: 0.07 }] }, toll: { uses: 1, below: 0.125, effects: [] }, plain: { effects: [] } },
+    skills: { dodge: { effects: [{ do: "softenHit", takes: 0.07 }] }, stab: { effects: [{ do: "extraDamage", dice: "1d6", moreDieEvery: 2 }] }, toll: { uses: 1, below: 0.125, effects: [] }, plain: { effects: [] } },
     items: { flask: { damage: "2d8" }, rum: { effect: { hp: "1d6" } } },
   };
   interface Said {
@@ -79,7 +79,7 @@ describe("the shares and limits of the data in the texts", () => {
   it("says shares as percents, and leaves those its thing doesn't have", () => {
     const { content } = textsFrom(texts, data) as Said;
     expect(content.spells.bite.description("")).toBe("50%");
-    expect(content.skills).toEqual({ dodge: { description: "7%" }, toll: { description: "1 per battle, at 12.5% HP" }, plain: { description: "{uses} {below} {takes}" } });
+    expect(content.skills).toEqual({ dodge: { description: "7%" }, stab: { description: "+1d6, one more die every 2 levels" }, toll: { description: "1 per battle, at 12.5% HP" }, plain: { description: "{uses} {below} {takes}" } });
   });
 
   it("says how much more hurts what is weak: the rules' number, or the engine's", () => {
