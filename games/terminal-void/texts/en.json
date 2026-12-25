@@ -36,15 +36,15 @@
       "hunters_mark": { "name": "Hunter's Mark", "description": "bonus action: +1d6 damage with every hit on that enemy, until it falls" },
       "colossus_slayer": { "name": "Colossus Slayer", "description": "by itself, once per turn: +1d8 damage to an enemy already hurt" },
       "extra_shot": { "name": "Extra Attack", "description": "by itself: two attacks with each attack action" },
-      "multiattack_defense": { "name": "Multiattack Defense", "description": "by itself: an enemy that hits you has disadvantage on its other attacks that turn" },
-      "sneak_attack": { "name": "Sneak Attack", "description": "by itself, once per turn: extra damage when you attack with advantage" },
-      "shove": { "name": "Shove", "description": "bonus action: the enemy saves (STR or DEX) or falls prone until its turn; your attacks against it have advantage" },
-      "hide": { "name": "Hide", "description": "bonus action, a check: enemies attack you with disadvantage, and your next attack has advantage" },
-      "steady_aim": { "name": "Steady Aim", "description": "bonus action: advantage on your next attack this turn" },
+      "multiattack_defense": { "name": "Multiattack Defense", "description": "by itself: an enemy that hits you has disadvantage (2d20, keep the lower) on its other attacks that turn" },
+      "sneak_attack": { "name": "Sneak Attack", "description": "by itself, once per turn: extra damage when you attack with advantage (2d20, keep the higher)" },
+      "shove": { "name": "Shove", "description": "bonus action: the enemy saves (STR or DEX) or falls prone until its turn; your attacks against it have advantage (2d20, keep the higher)" },
+      "hide": { "name": "Hide", "description": "bonus action, a sneak check (DEX): enemies attack you with disadvantage (2d20, keep the lower), and your next attack has advantage (2d20, keep the higher)" },
+      "steady_aim": { "name": "Steady Aim", "description": "bonus action: your next attack this turn has advantage (2d20, keep the higher)" },
       "uncanny_dodge": { "name": "Uncanny Dodge", "description": "reaction: half damage from the first hit, by itself" },
       "reliable_talent": { "name": "Reliable Talent", "description": "by itself: you never roll under 10 when sneaking or hiding" },
-      "pack_tactics": { "name": "Pack Tactics", "description": "by itself: it attacks with advantage while another of its pack still stands" },
-      "nimble_escape": { "name": "Nimble Escape", "description": "bonus action, after attacking: it hides; you attack it with disadvantage and its next attack has advantage" }
+      "pack_tactics": { "name": "Pack Tactics", "description": "by itself: it attacks with advantage (2d20, keep the higher) while another of its pack still stands" },
+      "nimble_escape": { "name": "Nimble Escape", "description": "bonus action, after attacking: it hides; you attack it with disadvantage (2d20, keep the lower) and its next attack has advantage (2d20, keep the higher)" }
     },
     "items": {
       "potion": { "name": "Potion", "description": "Restores 2d4+2 HP." },

@@ -41,16 +41,16 @@
       "extra_shot": { "name": "Ataque adicional", "description": "por sí solo: dos ataques con cada acción de atacar" },
       "multiattack_defense": {
         "name": "Defensa contra ataques múltiples",
-        "description": "por sí sola: un enemigo que te golpea tiene desventaja en sus otros ataques de ese turno"
+        "description": "por sí sola: un enemigo que te golpea tiene desventaja (2d20, el menor) en sus otros ataques de ese turno"
       },
-      "sneak_attack": { "name": "Ataque furtivo", "description": "por sí solo, una vez por turno: daño extra cuando atacas con ventaja" },
-      "shove": { "name": "Empujón", "description": "acción adicional: el enemigo salva (FUE o DES) o cae derribado hasta su turno; tus ataques contra él tienen ventaja" },
-      "hide": { "name": "Esconderse", "description": "acción adicional, con tirada: te atacan con desventaja y tu próximo ataque tiene ventaja" },
-      "steady_aim": { "name": "Puntería firme", "description": "acción adicional: ventaja en tu próximo ataque de este turno" },
+      "sneak_attack": { "name": "Ataque furtivo", "description": "por sí solo, una vez por turno: daño extra cuando atacas con ventaja (2d20, el mayor)" },
+      "shove": { "name": "Empujón", "description": "acción adicional: el enemigo salva (FUE o DES) o cae derribado hasta su turno; tus ataques contra él tienen ventaja (2d20, el mayor)" },
+      "hide": { "name": "Esconderse", "description": "acción adicional, tirada de sigilo (DES): te atacan con desventaja (2d20, el menor) y tu próximo ataque tiene ventaja (2d20, el mayor)" },
+      "steady_aim": { "name": "Puntería firme", "description": "acción adicional: tu próximo ataque de este turno tiene ventaja (2d20, el mayor)" },
       "uncanny_dodge": { "name": "Esquiva asombrosa", "description": "reacción: mitad de daño del primer golpe, por sí sola" },
       "reliable_talent": { "name": "Talento fiable", "description": "por sí solo: nunca sacas menos de 10 al escabullirte o esconderte" },
-      "pack_tactics": { "name": "Tácticas de manada", "description": "por sí solo: ataca con ventaja mientras otro de su manada siga en pie" },
-      "nimble_escape": { "name": "Huida ágil", "description": "acción adicional, tras atacar: se esconde; lo atacas con desventaja y su siguiente ataque tiene ventaja" }
+      "pack_tactics": { "name": "Tácticas de manada", "description": "por sí solo: ataca con ventaja (2d20, el mayor) mientras otro de su manada siga en pie" },
+      "nimble_escape": { "name": "Huida ágil", "description": "acción adicional, tras atacar: se esconde; lo atacas con desventaja (2d20, el menor) y su siguiente ataque tiene ventaja (2d20, el mayor)" }
     },
     "items": {
       "potion": { "name": "Poción", "description": "Restaura 2d4+2 PV." },
