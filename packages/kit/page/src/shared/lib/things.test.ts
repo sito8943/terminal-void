@@ -220,56 +220,56 @@ it("damage types: deleting one takes it off everything that uses it", () => {
   expect(blockersOf(typed, "damageTypes", "fire")).toEqual([]);
 });
 
-it("abilities: scores and bonuses are set, emptied and cleaned", () => {
+it("stats: scores and bonuses are set, emptied and cleaned", () => {
   const scored: GameTables = {
-    abilities: { str: {}, dex: {} },
-    classes: { guard: { abilities: { str: 16, dex: 12 } }, monk: { hitDie: 8 } },
-    races: { dwarf: { abilities: { str: 2 } }, human: {} },
+    stats: { str: {}, dex: {} },
+    classes: { guard: { stats: { str: 16, dex: 12 } }, monk: { hitDie: 8 } },
+    races: { dwarf: { stats: { str: 2 } }, human: {} },
   };
   const edited = (edits: readonly Edit[]) => edits.reduce(changedData, scored) as Deep;
   expect(scoresOf(scored, "classes", "guard")).toEqual({ str: 16, dex: 12 });
   expect(modifierOf(16)).toBe(3);
   expect(modifierOf(9)).toBe(-1);
   expect([signed(3), signed(0), signed(-1)]).toEqual(["+3", "0", "−1"]);
-  expect(edited(setScore(scored, "classes", "monk", "con", 14)).classes.monk).toEqual({ hitDie: 8, abilities: { con: 14 } });
-  expect(edited(setScore(scored, "classes", "guard", "dex", null)).classes.guard).toEqual({ abilities: { str: 16 } });
+  expect(edited(setScore(scored, "classes", "monk", "con", 14)).classes.monk).toEqual({ hitDie: 8, stats: { con: 14 } });
+  expect(edited(setScore(scored, "classes", "guard", "dex", null)).classes.guard).toEqual({ stats: { str: 16 } });
   // The last one takes the empty table with it.
   expect(edited(setScore(scored, "races", "dwarf", "str", null)).races.dwarf).toEqual({});
-  const gone = removeThing(scored, [], langs, "abilities", "str");
+  const gone = removeThing(scored, [], langs, "stats", "str");
   const left = edited(gone);
-  expect(left.abilities).toEqual({ dex: {} });
-  expect(left.classes.guard).toEqual({ abilities: { dex: 12 } });
+  expect(left.stats).toEqual({ dex: {} });
+  expect(left.classes.guard).toEqual({ stats: { dex: 12 } });
   expect(left.races).toEqual({ dwarf: {}, human: {} });
   expect(gone.every(({ was }) => was !== undefined)).toBe(true);
   // Undo: the edits backwards, each with what it was.
   const back = gone.map((edit): Edit => ({ ...edit, value: edit.was })).toReversed().reduce(changedData, left);
   expect(back).toEqual(scored);
-  expect(blockersOf(scored, "abilities", "str")).toEqual([]);
+  expect(blockersOf(scored, "stats", "str")).toEqual([]);
 });
 
-it("saves: the abilities of the game, or the plain three", () => {
+it("saves: the stats of the game, or the plain three", () => {
   expect(savesIn({})).toEqual(["dex", "con", "wis"]);
-  const six: GameTables = { abilities: { str: {}, dex: {}, int: {} }, enemies: { ogre: { saves: ["int", "xyz", "str"], abilities: { str: 19 } }, rat: {} } };
+  const six: GameTables = { stats: { str: {}, dex: {}, int: {} }, enemies: { ogre: { saves: ["int", "xyz", "str"], stats: { str: 19 } }, rat: {} } };
   expect(savesIn(six)).toEqual(["str", "dex", "int"]);
   expect(savesOf(six, "enemies", "ogre")).toEqual(["int", "str"]);
   expect((setSaves(six, "enemies", "ogre", ["int", "dex"]).reduce(changedData, six) as Deep).enemies.ogre.saves).toEqual(["dex", "int"]);
   expect((setSaves(six, "enemies", "ogre", []).reduce(changedData, six) as Deep).enemies.ogre.saves).toBeUndefined();
 });
 
-it("enemy scores are edited like a class's, and deleting an ability cleans scores and saves, with undo", () => {
+it("enemy scores are edited like a class's, and deleting an stat cleans scores and saves, with undo", () => {
   const six: GameTables = {
-    abilities: { str: {}, dex: {} },
+    stats: { str: {}, dex: {} },
     classes: { guard: { saves: ["str", "dex"] }, monk: { saves: ["str"] } },
-    enemies: { ogre: { saves: ["str"], abilities: { str: 19, dex: 8 } }, rat: { hp: 2 } },
+    enemies: { ogre: { saves: ["str"], stats: { str: 19, dex: 8 } }, rat: { hp: 2 } },
     spells: { slam: { roll: "str" } },
   };
   const edited = (edits: readonly Edit[]) => edits.reduce(changedData, six) as Deep;
   expect(scoresOf(six, "enemies", "ogre")).toEqual({ str: 19, dex: 8 });
-  expect(edited(setScore(six, "enemies", "rat", "con", 14)).enemies.rat).toEqual({ hp: 2, abilities: { con: 14 } });
-  expect(edited(setScore(six, "enemies", "ogre", "dex", null)).enemies.ogre.abilities).toEqual({ str: 19 });
-  const gone = removeThing(six, [], langs, "abilities", "str");
+  expect(edited(setScore(six, "enemies", "rat", "con", 14)).enemies.rat).toEqual({ hp: 2, stats: { con: 14 } });
+  expect(edited(setScore(six, "enemies", "ogre", "dex", null)).enemies.ogre.stats).toEqual({ str: 19 });
+  const gone = removeThing(six, [], langs, "stats", "str");
   const left = edited(gone);
-  expect(left.enemies.ogre).toEqual({ abilities: { dex: 8 } });
+  expect(left.enemies.ogre).toEqual({ stats: { dex: 8 } });
   expect(left.classes).toEqual({ guard: { saves: ["dex"] }, monk: {} });
   expect(left.spells.slam).toEqual({ roll: "str" });
   expect(gone.every(({ was }) => was !== undefined)).toBe(true);
@@ -277,8 +277,8 @@ it("enemy scores are edited like a class's, and deleting an ability cleans score
   expect(back).toEqual(six);
 });
 
-it("abilities: a new one has its name and short name", () => {
-  const made = addThing({}, [], { table: "abilities", id: "luck", names: { en: "Luck" }, shorts: { en: " LCK " }, like: undefined });
+it("stats: a new one has its name and short name", () => {
+  const made = addThing({}, [], { table: "stats", id: "luck", names: { en: "Luck" }, shorts: { en: " LCK " }, like: undefined });
   expect(made.find(({ file }) => file.includes("en"))?.value).toEqual({ name: "Luck", short: "LCK" });
 });
 

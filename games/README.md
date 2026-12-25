@@ -55,7 +55,7 @@ lands each turn. `moreDieEvery: 2` adds a die at levels 3, 5, 7…
 
 ## Spells
 
-Plain fields: `roll` (`attack`, `none`, or a save: an id of `abilities`, or `dex`/`con`/`wis` in a game without them), `power`, `hits`, `maxTargets`, `cantrip`, `drain`,
+Plain fields: `roll` (`attack`, `none`, or a save: an id of `stats`, or `dex`/`con`/`wis` in a game without them), `power`, `hits`, `maxTargets`, `cantrip`, `drain`,
 `cost` (MP), `hp` (HP it costs too: it can't be cast with that much HP or less), and `damageType` (see
 [Damage types](#damage-types)). Two more change what a spell does:
 
@@ -96,21 +96,21 @@ three turns at most.
 
 ### Good saves of a class
 
-As in D&D, a hero's save is the modifier of that ability, plus proficiency in the saves their class is good at. A class says which
-with `saves` (ids of `abilities`; none if missing). In a game without abilities the saves are `"dex"`, `"con"` and `"wis"`, and the
+As in D&D, a hero's save is the modifier of that stat, plus proficiency in the saves their class is good at. A class says which
+with `saves` (ids of `stats`; none if missing). In a game without stats the saves are `"dex"`, `"con"` and `"wis"`, and the
 class's ability bonus stands in for the modifier:
 
 ```json
 "knight": { …, "saves": ["con"] },
 ```
 
-## Abilities
+## Stats
 
-`data/abilities.json` lists the abilities heroes and enemies have scores in, in the order they are shown, with a `name` and a `short`
-name in the texts (`content.abilities.str = { "name": "Strength", "short": "STR" }`). A game may leave the file out.
+`data/stats.json` lists the stats heroes and enemies have scores in, in the order they are shown, with a `name` and a `short`
+name in the texts (`content.stats.str = { "name": "Strength", "short": "STR" }`). A game may leave the file out.
 
-- A class gives the scores: `"abilities": { "str": 16, "dex": 12, … }` (1–30, 10 if missing). A race adds to them: `{ "con": 2 }`.
-- An enemy has its own scores and the saves it is good at: `"abilities": { "dex": 15, "con": 12 }, "saves": ["dex"]`. Its save is
+- A class gives the scores: `"stats": { "str": 16, "dex": 12, … }` (1–30, 10 if missing). A race adds to them: `{ "con": 2 }`.
+- An enemy has its own scores and the saves it is good at: `"stats": { "dex": 15, "con": 12 }, "saves": ["dex"]`. Its save is
   the modifier, plus the proficiency of its challenge rating in its good saves.
 - The modifier is D&D's: 10 and 11 add nothing, each 2 more add 1.
 

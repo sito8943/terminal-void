@@ -3,8 +3,8 @@ import { WORDS } from "@/lang";
 import { addressOf, idsOf, scoresOf } from "@/shared/lib";
 import type { FormProps } from "@/features/things/ThingsView/types";
 
-/** An ability is only its names: here, the classes and races that have a score or a bonus in it. */
-export function AbilityForm({ id, project, actions }: FormProps) {
+/** An stat is only its names: here, the classes and races that have a score or a bonus in it. */
+export function StatForm({ id, project, actions }: FormProps) {
   const { data } = project.editing;
   const groups = (["classes", "races"] as const).map((table) => ({ table, ids: idsOf(data[table]).filter((one) => id in scoresOf(data, table, one)) })).filter(({ ids }) => ids.length > 0);
   return (

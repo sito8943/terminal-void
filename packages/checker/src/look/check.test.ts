@@ -30,11 +30,11 @@ describe("checkLook", () => {
     expect(check(changes)).toContainEqual({ level: "error", where, message: expect.any(String) });
   });
 
-  it("asks for the name and the short name of each ability", () => {
-    const data = { abilities: { str: {} } };
-    expect(check({}, data)).toContainEqual({ level: "error", where: "texts.en.content.abilities.str", message: expect.any(String) });
-    expect(check({ "texts.en.content.abilities": { str: { name: "Strength" } } }, data)).toContainEqual({ level: "error", where: "texts.en.content.abilities.str.short", message: expect.any(String) });
-    expect(check({ "texts.en.content.abilities": { str: { name: "Strength", short: "STR" } } }, data)).toEqual([]);
+  it("asks for the name and the short name of each stat", () => {
+    const data = { stats: { str: {} } };
+    expect(check({}, data)).toContainEqual({ level: "error", where: "texts.en.content.stats.str", message: expect.any(String) });
+    expect(check({ "texts.en.content.stats": { str: { name: "Strength" } } }, data)).toContainEqual({ level: "error", where: "texts.en.content.stats.str.short", message: expect.any(String) });
+    expect(check({ "texts.en.content.stats": { str: { name: "Strength", short: "STR" } } }, data)).toEqual([]);
   });
 
   it("asks for the name of each attack of the enemies, and warns of names no attack uses", () => {

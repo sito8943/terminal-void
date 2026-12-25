@@ -4,17 +4,17 @@ import { modifierOf, savesIn, scoresOf, setScore, signed, type ScoreTable } from
 import type { FormProps } from "@/features/things/ThingsView/types";
 import { saveName } from "@/features/things/ThingsView/utils";
 
-interface AbilityScoresProps extends FormProps {
+interface StatScoresProps extends FormProps {
   /** A class or an enemy has scores, 1 to 30, 10 when empty; a race adds whole numbers, -10 to 10, none when empty. */
   table: ScoreTable;
 }
 
-/** One number per ability of the game, in the order of its table (an enemy without the table: dexterity, constitution, wisdom). Empty is saved as nothing. */
-export function AbilityScores({ id, project, actions, table }: AbilityScoresProps) {
+/** One number per stat of the game, in the order of its table (an enemy without the table: dexterity, constitution, wisdom). Empty is saved as nothing. */
+export function StatScores({ id, project, actions, table }: StatScoresProps) {
   const { data } = project.editing;
-  const abilities = savesIn(data);
-  if (table !== "enemies" && data.abilities === undefined) return null;
-  const words = WORDS.things.ability;
+  const stats = savesIn(data);
+  if (table !== "enemies" && data.stats === undefined) return null;
+  const words = WORDS.things.stat;
   const isRace = table === "races";
   const [min, max] = isRace ? [-10, 10] : [1, 30];
   const label = isRace ? WORDS.things.race.scores : table === "enemies" ? WORDS.things.enemy.scores : words.scores;
@@ -23,21 +23,21 @@ export function AbilityScores({ id, project, actions, table }: AbilityScoresProp
   return (
     <FieldGroup label={label}>
       <div className="numbers">
-        {abilities.map((ability) => {
-          const score = scores[ability];
-          const name = saveName(data, ability, actions.nameOf);
+        {stats.map((stat) => {
+          const score = scores[stat];
+          const name = saveName(data, stat, actions.nameOf);
           return (
             <NumberField
-              key={ability}
+              key={stat}
               label={name}
               hint={isRace ? undefined : words.modifier(signed(modifierOf(score ?? 10)))}
-              data-key={`abilities.${ability}`}
+              data-key={`stats.${stat}`}
               value={score ?? null}
               min={min}
               max={max}
               isRequired={false}
               invalidText={WORDS.number(min, max)}
-              onCommit={(next) => actions.run(id, setScore(data, table, id, ability, next === null || (isRace && next === 0) ? null : next), name)}
+              onCommit={(next) => actions.run(id, setScore(data, table, id, stat, next === null || (isRace && next === 0) ? null : next), name)}
             />
           );
         })}

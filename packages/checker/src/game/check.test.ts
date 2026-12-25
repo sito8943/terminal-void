@@ -12,25 +12,25 @@ describe("checkGame", () => {
     expect(found({})).toEqual([]);
   });
 
-  it("knows the ability scores of classes and what races add", () => {
-    const abilities = { str: {}, dex: {}, wis: {} };
+  it("knows the stat scores of classes and what races add", () => {
+    const stats = { str: {}, dex: {}, wis: {} };
     const races = { races: { dwarf: { id: "dwarf" } }, defaultRace: "dwarf" };
-    expect(found({ abilities, ...races, "classes.knight.abilities": { str: 15, dex: 12 }, "races.dwarf.abilities": { str: 2 } })).toEqual([]);
-    expectOne({ abilities, ...races, "classes.knight.abilities": { stre: 15 } }, "error", "classes.knight.abilities.stre", 'Did you mean "str"');
-    expectOne({ abilities, ...races, "classes.knight.abilities": { str: 31 } }, "error", "classes.knight.abilities.str", "1 to 30");
-    expectOne({ abilities, ...races, "classes.knight.abilities": { str: 12.5 } }, "error", "classes.knight.abilities.str", "whole");
-    expectOne({ abilities, ...races, "races.dwarf.abilities": { str: 1.5 } }, "error", "races.dwarf.abilities.str", "whole");
-    expectOne({ abilities, ...races, "classes.knight.abilities": [15] }, "error", "classes.knight.abilities", "table of scores");
-    expectOne({ abilities, "classes.knight.saves": ["con"] }, "error", "classes.knight.saves[0]", 'There is no save "con"');
-    expectOne({ abilities, "spells.lullaby.roll": "cha" }, "error", "spells.lullaby.roll", "Set roll to one of: str, dex, wis");
+    expect(found({ stats, ...races, "classes.knight.stats": { str: 15, dex: 12 }, "races.dwarf.stats": { str: 2 } })).toEqual([]);
+    expectOne({ stats, ...races, "classes.knight.stats": { stre: 15 } }, "error", "classes.knight.stats.stre", 'Did you mean "str"');
+    expectOne({ stats, ...races, "classes.knight.stats": { str: 31 } }, "error", "classes.knight.stats.str", "1 to 30");
+    expectOne({ stats, ...races, "classes.knight.stats": { str: 12.5 } }, "error", "classes.knight.stats.str", "whole");
+    expectOne({ stats, ...races, "races.dwarf.stats": { str: 1.5 } }, "error", "races.dwarf.stats.str", "whole");
+    expectOne({ stats, ...races, "classes.knight.stats": [15] }, "error", "classes.knight.stats", "table of scores");
+    expectOne({ stats, "classes.knight.saves": ["con"] }, "error", "classes.knight.saves[0]", 'There is no save "con"');
+    expectOne({ stats, "spells.lullaby.roll": "cha" }, "error", "spells.lullaby.roll", "Set roll to one of: str, dex, wis");
   });
 
   it("knows enemies' scores and the saves they are good at", () => {
-    expect(found({ "enemies.rat.abilities": { dex: 14 }, "enemies.rat.saves": ["dex"] })).toEqual([]);
+    expect(found({ "enemies.rat.stats": { dex: 14 }, "enemies.rat.saves": ["dex"] })).toEqual([]);
     expectOne({ "enemies.rat.saves": { dex: 2 } }, "error", "enemies.rat.saves", "a score of 14");
     expectOne({ "enemies.rat.saves": ["luck"] }, "error", "enemies.rat.saves[0]", 'There is no save "luck"');
-    expectOne({ "enemies.rat.abilities": { dex: 0 } }, "error", "enemies.rat.abilities.dex", "1 to 30");
-    expectOne({ abilities: { str: {} }, "enemies.rat.abilities": { stre: 12 } }, "error", "enemies.rat.abilities.stre", 'Did you mean "str"');
+    expectOne({ "enemies.rat.stats": { dex: 0 } }, "error", "enemies.rat.stats.dex", "1 to 30");
+    expectOne({ stats: { str: {} }, "enemies.rat.stats": { stre: 12 } }, "error", "enemies.rat.stats.stre", 'Did you mean "str"');
   });
 
   it("knows the named attacks of enemies, and what each one needs", () => {

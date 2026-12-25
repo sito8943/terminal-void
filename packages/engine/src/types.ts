@@ -22,8 +22,8 @@ export interface ClassStats {
   mpPerLevel?: number;
   /** Saves it is good at, as in D&D: proficiency is added to them (none, if missing). */
   saves?: readonly SaveKey[];
-  /** Its scores, by id of `abilities` (10 for one missing). On a hero, with what the race adds. */
-  abilities?: Readonly<Record<string, number>>;
+  /** Its scores, by id of `stats` (10 for one missing). On a hero, with what the race adds. */
+  stats?: Readonly<Record<string, number>>;
 }
 
 /** Whether the hero is a man, a woman or what the game has. It changes names and portraits, no numbers. */
@@ -34,8 +34,8 @@ export interface GenderData {
 /** What a race adds to the class of the hero, and what damage types do to it. `id` names it. A game may have no races. */
 export interface RaceStats extends Defenses {
   id: string;
-  /** Added to the class's scores, by id of `abilities`. */
-  abilities?: Readonly<Record<string, number>>;
+  /** Added to the class's scores, by id of `stats`. */
+  stats?: Readonly<Record<string, number>>;
   /** Max HP for every level. */
   hpPerLevel?: number;
   /** Max MP for every level, only for classes with spells. */
@@ -50,7 +50,7 @@ export interface RaceStats extends Defenses {
   healing?: number;
 }
 
-/** What a save is rolled with: an id of `abilities`. */
+/** What a save is rolled with: an id of `stats`. */
 export type SaveKey = string;
 
 /** Ids of `damageTypes` that hurt more, less, nothing, or heal. Weak and resists on the same type cancel out. */
@@ -65,8 +65,8 @@ export interface Defenses {
   absorbs?: readonly string[];
 }
 
-/** A row of `abilities` (Strength, Dexterity…): only its id and its texts for now. */
-export type AbilityData = Readonly<Record<string, never>>;
+/** A row of `stats` (Strength, Dexterity…): only its id and its texts for now. */
+export type StatData = Readonly<Record<string, never>>;
 
 /** A row of `damageTypes`: only its id and its texts for now. */
 export type DamageTypeData = Readonly<Record<string, never>>;
@@ -137,8 +137,8 @@ export interface EnemyStats extends Defenses {
   initiative: number;
   /** `count`: how many it makes on each turn. */
   attack: EnemyAttack;
-  /** Its scores, by id of `abilities` (10 for one missing): their modifiers go on its saves. */
-  abilities?: Readonly<Record<string, number>>;
+  /** Its scores, by id of `stats` (10 for one missing): their modifiers go on its saves. */
+  stats?: Readonly<Record<string, number>>;
   /** Saves it is good at, as in D&D: proficiency from its challenge rating is added to them. */
   saves?: readonly SaveKey[];
   /** HP it recovers at the start of each of its turns. */
@@ -233,7 +233,7 @@ export interface Spell {
   cost: number;
   /** HP it costs too; it can't be cast with that much HP or less. */
   hp?: number;
-  /** `attack`: d20 + bonus against AC. An ability: the enemy saves, for half of the damage. `none`: always works. */
+  /** `attack`: d20 + bonus against AC. An stat: the enemy saves, for half of the damage. `none`: always works. */
   roll: "attack" | "none" | SaveKey;
   /** Used by itself on an enemy's turn; the rest take the hero's action. */
   reaction?: boolean;

@@ -13,7 +13,7 @@ const GROUPS: Record<string, string> = {
   items: "Items",
   classes: "Classes",
   races: "Races",
-  abilities: "Abilities",
+  stats: "Stats",
   damageTypes: "Damage types",
   enemyTypes: "Enemy types",
   genders: "Genders",

@@ -28,7 +28,7 @@ export function NewThingDialog({ project: { editing }, actions, like: open, onCl
   const [written, setWritten] = useState("");
   const [like, setLike] = useState(open !== undefined && ids.includes(open) ? open : ids[0]);
   const [short, setShort] = useState("");
-  const isAbility = table === "abilities";
+  const isAbility = table === "stats";
   const [saving, setSaving] = useState(false);
   const name = written.trim();
   const isReady = name !== "" && (!isAbility || short.trim() !== "") && !(isScenario && area === undefined);
@@ -76,7 +76,7 @@ export function NewThingDialog({ project: { editing }, actions, like: open, onCl
           value={written}
           onChange={(event) => setWritten(event.target.value)}
         />
-        {isAbility && <TextField label={WORDS.map.fields.short} hint={words.ability.shortHint} lang={lang ?? undefined} required value={short} onChange={(event) => setShort(event.target.value)} />}
+        {isAbility && <TextField label={WORDS.map.fields.short} hint={words.stat.shortHint} lang={lang ?? undefined} required value={short} onChange={(event) => setShort(event.target.value)} />}
         {isScenario && area !== undefined && <SelectField label={words.scenario.area} hint={words.scenario.areaHint} data-key="area" value={area} options={areas.map((value) => ({ value, label: actions.nameOf(value, "areas") }))} onChange={setArea} />}
         {isScenario && area === undefined && <Note tone="error">{words.scenario.noArea}</Note>}
         {like !== undefined && <SelectField label={words.like} hint={words.likeHint} data-key="like" value={like} options={ids.map((value) => ({ value, label: actions.nameOf(value) }))} onChange={setLike} />}

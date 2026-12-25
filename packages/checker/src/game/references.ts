@@ -58,9 +58,9 @@ const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) =>
     ],
   },
   {
-    to: "abilities",
+    to: "stats",
     // Without the table, enemies' scores are only numbers for their saves.
-    find: (g) => (idsOf(g.abilities).length === 0 ? [] : (["classes", "races", "enemies"] as const)).flatMap((table) => rowsOf(g[table]).flatMap(([k, row]) => Object.keys(obj(row.abilities)).map((id) => ({ where: `${table}.${k}.abilities.${id}`, id })))),
+    find: (g) => (idsOf(g.stats).length === 0 ? [] : (["classes", "races", "enemies"] as const)).flatMap((table) => rowsOf(g[table]).flatMap(([k, row]) => Object.keys(obj(row.stats)).map((id) => ({ where: `${table}.${k}.stats.${id}`, id })))),
   },
   { to: "enemyTypes", find: (g) => rowsOf(g.enemies).flatMap(([k, e]) => (e.type === undefined ? [] : [{ where: `enemies.${k}.type`, id: e.type }])) },
   {

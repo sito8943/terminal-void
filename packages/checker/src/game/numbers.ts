@@ -61,8 +61,8 @@ export function numbers(game: Obj): Problem[] {
     return share !== undefined && share >= 0 && share <= 1 ? [] : [error(where, `This is a share, from 0 to 1 (0.5 is half). It is ${String(id)}.`)];
   });
   const races = rowsOf(game.races).flatMap(([k, race]) =>
-    // Its `abilities` are checked with the abilities.
-    Object.entries(race).filter(([name]) => name !== "id" && name !== "abilities" && !DEFENSES.includes(name)).flatMap(([name, value]) => {
+    // Its `stats` are checked with the stats.
+    Object.entries(race).filter(([name]) => name !== "id" && name !== "stats" && !DEFENSES.includes(name)).flatMap(([name, value]) => {
       const where = `races.${k}.${name}`;
       // Nothing else heals a hero, so a race that healing never helps couldn't be played.
       if (name === "healing") return (num(value) ?? 0) > 0 ? [] : [error(where, `This has to be a number above 0: 0.5 is half the healing. It is ${String(value)}.`)];

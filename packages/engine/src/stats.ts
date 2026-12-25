@@ -26,13 +26,13 @@ export const maxMp = ({ rules, spells }: GameData, s: ClassStats, level: number)
 const AVERAGE_SCORE = 10;
 
 /** What a score adds to rolls, as in D&D: 10–11 add nothing, each 2 more add 1, each 2 less take 1. */
-export const abilityModifier = (score: number): number => Math.floor((score - AVERAGE_SCORE) / 2);
+export const statModifier = (score: number): number => Math.floor((score - AVERAGE_SCORE) / 2);
 
-/** The hero's scores in every ability of the game, in its order. */
-export const abilityScores = (game: GameData, c: Character): { ability: string; score: number; modifier: number }[] =>
-  Object.keys(game.abilities ?? {}).map((ability) => {
-    const score = c.stats.abilities?.[ability] ?? AVERAGE_SCORE;
-    return { ability, score, modifier: abilityModifier(score) };
+/** The hero's scores in every stat of the game, in its order. */
+export const statScores = (game: GameData, c: Character): { stat: string; score: number; modifier: number }[] =>
+  Object.keys(game.stats ?? {}).map((stat) => {
+    const score = c.stats.stats?.[stat] ?? AVERAGE_SCORE;
+    return { stat, score, modifier: statModifier(score) };
   });
 
 export const abilityBonus = (game: GameData, level: number): number => atLevel(game.rules.abilityBonus, level);
@@ -61,15 +61,15 @@ export const weaponCrit = (game: GameData, c: Character): number => c.weapon.cri
 export const halfLevel = (level: number): number => Math.ceil(level / 2);
 
 /**
- * The hero's bonus to a save against an enemy's spell: the modifier of that ability, plus proficiency in the saves the class is good at
- * (D&D). In a game without abilities, the class's ability bonus stands in for the modifier.
+ * The hero's bonus to a save against an enemy's spell: the modifier of that stat, plus proficiency in the saves the class is good at
+ * (D&D). In a game without stats, the class's ability bonus stands in for the modifier.
  */
 export const heroSave = (game: GameData, c: Character, key: SaveKey): number =>
-  (game.abilities ? abilityModifier(c.stats.abilities?.[key] ?? AVERAGE_SCORE) : abilityBonus(game, c.level)) + (c.stats.saves?.includes(key) ? proficiency(game, c.level) : 0);
+  (game.stats ? statModifier(c.stats.stats?.[key] ?? AVERAGE_SCORE) : abilityBonus(game, c.level)) + (c.stats.saves?.includes(key) ? proficiency(game, c.level) : 0);
 
-/** An enemy's bonus to a save: the modifier of that ability, plus the proficiency of its challenge rating in the saves it is good at. */
+/** An enemy's bonus to a save: the modifier of that stat, plus the proficiency of its challenge rating in the saves it is good at. */
 export const enemySave = (game: GameData, enemy: Enemy, key: SaveKey): number =>
-  abilityModifier(enemy.abilities?.[key] ?? AVERAGE_SCORE) + (enemy.saves?.includes(key) ? proficiency(game, casterLevel(enemy)) : 0);
+  statModifier(enemy.stats?.[key] ?? AVERAGE_SCORE) + (enemy.saves?.includes(key) ? proficiency(game, casterLevel(enemy)) : 0);
 
 /** What the hero's save has to reach against this enemy's spells. */
 export const enemySpellDc = (game: GameData, enemy: Enemy): number => enemy.spellDc ?? game.rules.spellDcBase + enemy.attack.bonus;

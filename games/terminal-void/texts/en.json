@@ -68,7 +68,7 @@
     "classes": { "warrior": "Warrior", "hunter": "Hunter", "rogue": "Rogue", "mage": "Mage" },
     "races": { "human": "Human", "dwarf": "Dwarf", "elf": "Elf", "orc": "Orc" },
     "genders": { "female": "Female", "male": "Male" },
-    "abilities": { "str": { "name": "Strength", "short": "STR" }, "dex": { "name": "Dexterity", "short": "DEX" }, "con": { "name": "Constitution", "short": "CON" }, "int": { "name": "Intelligence", "short": "INT" }, "wis": { "name": "Wisdom", "short": "WIS" }, "cha": { "name": "Charisma", "short": "CHA" } },
+    "stats": { "str": { "name": "Strength", "short": "STR" }, "dex": { "name": "Dexterity", "short": "DEX" }, "con": { "name": "Constitution", "short": "CON" }, "int": { "name": "Intelligence", "short": "INT" }, "wis": { "name": "Wisdom", "short": "WIS" }, "cha": { "name": "Charisma", "short": "CHA" } },
     "damageTypes": { "slashing": "Slashing", "piercing": "Piercing", "bludgeoning": "Bludgeoning", "fire": "Fire", "cold": "Cold", "force": "Force", "dark": "Dark", "poison": "Poison", "lightning": "Lightning", "holy": "Holy" },
     "enemyTypes": { "humanoid": "Humanoid", "beast": "Beast", "ooze": "Ooze", "undead": "Undead", "giant": "Giant" },
     "attacks": { "pseudopod": "Pseudopod", "dagger": "Dagger", "sling": "Sling", "scimitar": "Scimitar", "shortbow": "Shortbow", "bite": "Bite", "shortsword": "Shortsword", "greataxe": "Greataxe", "javelin": "Javelin", "claws": "Claws", "greatclub": "Greatclub", "life_drain": "Life Drain", "longsword": "Longsword" },

@@ -17,7 +17,7 @@ import { ThingsView } from "@/features/things";
 
 /** They fill the screen, and each of their parts scrolls by itself. */
 const WHOLE: readonly ViewId[] = ["map", ...THING_TABLES];
-const VIEWS: Record<ViewId, ComponentType<ViewProps>> = { map: MapView, areas: ThingsView, scenarios: ThingsView, enemies: ThingsView, skills: ThingsView, spells: ThingsView, items: ThingsView, classes: ThingsView, races: ThingsView, abilities: ThingsView, damageTypes: ThingsView, enemyTypes: ThingsView, texts: TextsView, menus: MenusView, data: DataView, checker: CheckerView, settings: SettingsView };
+const VIEWS: Record<ViewId, ComponentType<ViewProps>> = { map: MapView, areas: ThingsView, scenarios: ThingsView, enemies: ThingsView, skills: ThingsView, spells: ThingsView, items: ThingsView, classes: ThingsView, races: ThingsView, stats: ThingsView, damageTypes: ThingsView, enemyTypes: ThingsView, texts: TextsView, menus: MenusView, data: DataView, checker: CheckerView, settings: SettingsView };
 
 export function App() {
   const { project, loadError, reload } = useStudio();

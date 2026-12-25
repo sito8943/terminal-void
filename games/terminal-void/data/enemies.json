@@ -5,7 +5,7 @@
     "ac": 8,
     "initiative": -2,
     "attack": { "bonus": 3, "damage": "1d6+1", "count": 1, "damageType": "poison", "name": "pseudopod" },
-    "abilities": { "str": 12, "dex": 6, "con": 12, "int": 1, "wis": 6, "cha": 2 },
+    "stats": { "str": 12, "dex": 6, "con": 12, "int": 1, "wis": 6, "cha": 2 },
     "xpReward": 25,
     "goldReward": 2
   },
@@ -15,7 +15,7 @@
     "ac": 12,
     "initiative": 2,
     "attack": { "bonus": 4, "damage": "1d4+2", "count": 1, "damageType": "piercing", "name": "dagger" },
-    "abilities": { "str": 8, "dex": 15, "con": 10, "int": 10, "wis": 8, "cha": 8 },
+    "stats": { "str": 8, "dex": 15, "con": 10, "int": 10, "wis": 8, "cha": 8 },
     "xpReward": 25,
     "goldReward": 3,
     "drops": [{ "item": "potion", "chance": 0.1 }]
@@ -26,7 +26,7 @@
     "ac": 14,
     "initiative": 2,
     "attack": { "bonus": 4, "damage": "1d4+2", "count": 1, "damageType": "piercing", "name": "dagger", "or": [{ "name": "sling", "damage": "1d4+2", "damageType": "bludgeoning" }] },
-    "abilities": { "str": 7, "dex": 15, "con": 9, "int": 8, "wis": 7, "cha": 8 },
+    "stats": { "str": 7, "dex": 15, "con": 9, "int": 8, "wis": 7, "cha": 8 },
     "xpReward": 25,
     "goldReward": 3,
     "drops": [{ "item": "potion", "chance": 0.1 }]
@@ -37,7 +37,7 @@
     "ac": 15,
     "initiative": 2,
     "attack": { "bonus": 4, "damage": "1d6+2", "count": 1, "damageType": "slashing", "name": "scimitar", "or": [{ "name": "shortbow", "damage": "1d6+2", "damageType": "piercing" }] },
-    "abilities": { "str": 8, "dex": 14, "con": 10, "int": 10, "wis": 8, "cha": 8 },
+    "stats": { "str": 8, "dex": 14, "con": 10, "int": 10, "wis": 8, "cha": 8 },
     "xpReward": 50,
     "goldReward": 6,
     "drops": [{ "item": "potion", "chance": 0.1 }]
@@ -48,7 +48,7 @@
     "ac": 12,
     "initiative": 2,
     "attack": { "bonus": 4, "damage": "1d6+2", "count": 1, "damageType": "piercing", "name": "bite" },
-    "abilities": { "str": 12, "dex": 15, "con": 12, "int": 3, "wis": 12, "cha": 6 },
+    "stats": { "str": 12, "dex": 15, "con": 12, "int": 3, "wis": 12, "cha": 6 },
     "xpReward": 50,
     "goldReward": 4
   },
@@ -60,7 +60,7 @@
     "ac": 14,
     "initiative": 3,
     "attack": { "bonus": 5, "damage": "1d6+3", "count": 1, "damageType": "piercing", "name": "shortsword", "or": [{ "name": "shortbow", "damage": "1d6+3", "damageType": "piercing" }] },
-    "abilities": { "str": 10, "dex": 16, "con": 15, "int": 6, "wis": 8, "cha": 5 },
+    "stats": { "str": 10, "dex": 16, "con": 15, "int": 6, "wis": 8, "cha": 5 },
     "xpReward": 50,
     "goldReward": 8,
     "drops": [{ "item": "potion", "chance": 0.15 }]
@@ -71,7 +71,7 @@
     "ac": 13,
     "initiative": 1,
     "attack": { "bonus": 5, "damage": "1d12+3", "count": 1, "damageType": "slashing", "name": "greataxe", "or": [{ "name": "javelin", "damage": "1d6+3", "damageType": "piercing" }] },
-    "abilities": { "str": 16, "dex": 12, "con": 16, "int": 7, "wis": 11, "cha": 10 },
+    "stats": { "str": 16, "dex": 12, "con": 16, "int": 7, "wis": 11, "cha": 10 },
     "xpReward": 100,
     "goldReward": 12,
     "drops": [{ "item": "potion", "chance": 0.15 }, { "item": "axe", "chance": 0.05 }]
@@ -82,7 +82,7 @@
     "ac": 12,
     "initiative": 2,
     "attack": { "bonus": 4, "damage": "2d6+2", "count": 2, "damageType": "slashing", "name": "claws", "or": [{ "name": "bite", "damage": "2d6+2", "damageType": "piercing" }] },
-    "abilities": { "str": 13, "dex": 15, "con": 10, "int": 7, "wis": 10, "cha": 6 },
+    "stats": { "str": 13, "dex": 15, "con": 10, "int": 7, "wis": 10, "cha": 6 },
     "xpReward": 200,
     "goldReward": 15,
     "drops": [{ "item": "greater_potion", "chance": 0.1 }]
@@ -93,7 +93,7 @@
     "ac": 11,
     "initiative": -1,
     "attack": { "bonus": 6, "damage": "2d8+4", "count": 1, "damageType": "bludgeoning", "name": "greatclub", "or": [{ "name": "javelin", "damage": "2d6+4", "damageType": "piercing" }] },
-    "abilities": { "str": 19, "dex": 8, "con": 16, "int": 5, "wis": 7, "cha": 7 },
+    "stats": { "str": 19, "dex": 8, "con": 16, "int": 5, "wis": 7, "cha": 7 },
     "xpReward": 450,
     "goldReward": 30,
     "drops": [{ "item": "greater_potion", "chance": 0.25 }]
@@ -106,7 +106,7 @@
     "ac": 15,
     "initiative": 1,
     "attack": { "bonus": 7, "damage": "2d6+4", "count": 3, "damageType": "slashing", "name": "claws", "or": [{ "name": "bite", "damage": "1d6+4", "damageType": "piercing" }] },
-    "abilities": { "str": 18, "dex": 13, "con": 20, "int": 7, "wis": 9, "cha": 7 },
+    "stats": { "str": 18, "dex": 13, "con": 20, "int": 7, "wis": 9, "cha": 7 },
     "regenerates": 15,
     "xpReward": 1800,
     "goldReward": 100,
@@ -123,7 +123,7 @@
     "ac": 14,
     "initiative": 2,
     "attack": { "bonus": 4, "damage": "2d8+2", "count": 2, "damageType": "dark", "name": "life_drain", "or": [{ "name": "longsword", "damage": "1d8+2", "damageType": "slashing" }] },
-    "abilities": { "str": 15, "dex": 14, "con": 16, "int": 10, "wis": 13, "cha": 15 },
+    "stats": { "str": 15, "dex": 14, "con": 16, "int": 10, "wis": 13, "cha": 15 },
     "boss": true,
     "mechanics": [{ "when": { "hpBelow": 0.5 }, "cast": "raise_the_dead", "cost": "action" }],
     "xpReward": 700,
@@ -135,5 +135,5 @@
       { "item": "magi_staff", "chance": 1 }
     ]
   },
-  "wight_2": { "type": "undead", "hp": 82, "ac": 14, "initiative": 2, "attack": { "bonus": 4, "damage": "2d8+2", "count": 2, "damageType": "dark", "name": "life_drain", "or": [{ "name": "longsword", "damage": "1d8+2", "damageType": "slashing" }] }, "abilities": { "str": 15, "dex": 14, "con": 16, "int": 10, "wis": 13, "cha": 15 }, "mechanics": [{ "when": { "hpBelow": 0.5 }, "cast": "raise_the_dead", "cost": "action" }], "xpReward": 700, "goldReward": 200 }
+  "wight_2": { "type": "undead", "hp": 82, "ac": 14, "initiative": 2, "attack": { "bonus": 4, "damage": "2d8+2", "count": 2, "damageType": "dark", "name": "life_drain", "or": [{ "name": "longsword", "damage": "1d8+2", "damageType": "slashing" }] }, "stats": { "str": 15, "dex": 14, "con": 16, "int": 10, "wis": 13, "cha": 15 }, "mechanics": [{ "when": { "hpBelow": 0.5 }, "cast": "raise_the_dead", "cost": "action" }], "xpReward": 700, "goldReward": 200 }
 }

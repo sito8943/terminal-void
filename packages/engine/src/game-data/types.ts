@@ -1,7 +1,7 @@
 // What a game is: plain data the engine receives. The rules live in the engine; the content lives in the game's package.
 
 import type { RulesCheck } from "../checks/types";
-import type { AbilityData, ClassStats, DamageTypeData, Dice, EnemyStats, EnemyType, GenderData, Item, RaceStats, Skill, Spell } from "../types";
+import type { StatData, ClassStats, DamageTypeData, Dice, EnemyStats, EnemyType, GenderData, Item, RaceStats, Skill, Spell } from "../types";
 
 export type EventKind = "surprise" | "battle" | "nothing" | "treasure";
 
@@ -73,7 +73,7 @@ export interface FeatureData {
 export interface GameRules {
   /** Constitution bonus of every hero, added to each level's HP. */
   conBonus: number;
-  /** [from this level, bonus]: the class's main ability, added to attacks and damage. */
+  /** [from this level, bonus]: the class's main stat, added to attacks and damage. */
   abilityBonus: readonly (readonly [number, number])[];
   /** [from this level, bonus]: added to attacks and spells. */
   proficiency: readonly (readonly [number, number])[];
@@ -86,7 +86,7 @@ export interface GameRules {
   mpTable: readonly number[];
   /** Levels at which a cantrip rolls one more die. */
   cantripLevels: readonly number[];
-  /** A spell's save: d20 + the enemy's bonus against this + the hero's proficiency and ability bonuses. */
+  /** A spell's save: d20 + the enemy's bonus against this + the hero's proficiency and stat bonuses. */
   spellDcBase: number;
   /** The shop buys weapons back for this share of their price (rounded down). */
   sellShare: number;
@@ -148,8 +148,8 @@ export type ContentTables = { readonly [K in TableName]: Readonly<Record<string,
 export interface GameData extends ContentTables {
   /** A game may name any check, but has to define the ones the rules ask for. */
   readonly checks: Readonly<Record<string, CheckData> & Record<RulesCheck, CheckData>>;
-  /** The abilities heroes and enemies have scores in (Strength, Dexterity…), in the order they are shown. */
-  readonly abilities?: Readonly<Record<string, AbilityData>>;
+  /** The stats heroes and enemies have scores in (Strength, Dexterity…), in the order they are shown. */
+  readonly stats?: Readonly<Record<string, StatData>>;
   /** Kinds of damage (fire, slashing…). Without them, nothing is weak to anything. */
   readonly damageTypes?: Readonly<Record<string, DamageTypeData>>;
   /** Kinds of enemies (undead, beast…). */
