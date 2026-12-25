@@ -30,6 +30,8 @@ HP, AC, attack bonuses, damage dice and XP. What the SRD doesn't have, or we cha
   distances, so an area reaches every enemy or the first `maxTargets`.
 - Fighter, Ranger and Rogue features of the SRD. Ours: uses come back after each battle (not each rest), the hunter marks without
   spending spell slots, and the rogue hides as a bonus action from level 1 (level 2 in the SRD).
+- Hide is against 15 like the SRD's, and enemies look for the rogue before each attack (spot against the hide roll), like the SRD's
+  Search but without spending their action. With no cover in battles, Hide had no risk and was better than Steady Aim every time.
 - Good saves (`saves`) are the SRD's saving throw proficiencies of each class, among the three saves the game has: the Fighter's
   Constitution, the Ranger's and the Rogue's Dexterity, the Wizard's Wisdom.
 - Enemies use the same skills and spells as heroes. Raise the Dead is a spell with no class (`raise_the_dead`, `summon`), and only the

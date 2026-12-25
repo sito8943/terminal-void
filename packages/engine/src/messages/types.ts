@@ -220,6 +220,8 @@ export interface MessageParams {
   "battle.skill.surge": { hero: Name };
   "battle.skill.hide": { hero: Name } & CheckRoll;
   "battle.skill.hideFail": { hero: Name } & CheckRoll;
+  /** An enemy (`hero`) finds the hidden hero. */
+  "battle.found": { hero: Name } & CheckRoll;
   "battle.skill.aim": { hero: string };
   "battle.skill.mark": { hero: string; target: Name };
   /** A reaction skill, by itself: the hero takes only this `share` of the hit that follows. */

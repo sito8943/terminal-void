@@ -29,6 +29,8 @@ export interface BattleEffects {
   used: Partial<Record<string, number>>;
   /** Until the hero attacks: enemies attack with disadvantage, and the hero's next attack has advantage. */
   hidden: boolean;
+  /** The hero's hide roll with its bonus: an enemy finds them, before it attacks, if its spot check reaches it. */
+  hideTotal: number;
   /** Aimed: the hero's next attack this turn has advantage. */
   aiming: boolean;
   /** Position of the marked enemy. */

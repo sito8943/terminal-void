@@ -39,7 +39,7 @@
       "multiattack_defense": { "name": "Multiattack Defense", "description": "by itself: an enemy that hits you has disadvantage (2d20, keep the lower) on its other attacks that turn" },
       "sneak_attack": { "name": "Sneak Attack", "description": "by itself, once per turn: extra damage when you attack with advantage (2d20, keep the higher)" },
       "shove": { "name": "Shove", "description": "bonus action: the enemy saves (STR or DEX) or falls prone until its turn; your attacks against it have advantage (2d20, keep the higher)" },
-      "hide": { "name": "Hide", "description": "bonus action, a sneak check (DEX): enemies attack you with disadvantage (2d20, keep the lower), and your next attack has advantage (2d20, keep the higher)" },
+      "hide": { "name": "Hide", "description": "bonus action, a sneak check (DEX) against 15: enemies attack you with disadvantage (2d20, keep the lower), and your next attack has advantage (2d20, keep the higher); each enemy looks for you before attacking" },
       "steady_aim": { "name": "Steady Aim", "description": "bonus action: your next attack this turn has advantage (2d20, keep the higher)" },
       "uncanny_dodge": { "name": "Uncanny Dodge", "description": "reaction: half damage from the first hit, by itself" },
       "reliable_talent": { "name": "Reliable Talent", "description": "by itself: you never roll under 10 when sneaking or hiding" },

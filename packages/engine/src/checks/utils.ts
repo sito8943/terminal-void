@@ -59,9 +59,10 @@ export function checkChance(game: GameData, c: Character, key: string, enemies: 
   return needed <= lowestRoll(game, c, key) ? 1 : Math.max(0, 21 - needed) / 20;
 }
 
-export function rollCheck(game: GameData, c: Character, key: string, rng: Rng, enemies: readonly Enemy[] = []): CheckRoll & { success: boolean } {
+/** A check against its target, or against `fixed` if given. */
+export function rollCheck(game: GameData, c: Character, key: string, rng: Rng, enemies: readonly Enemy[] = [], fixed?: number): CheckRoll & { success: boolean } {
   const roll = Math.max(d20(rng), lowestRoll(game, c, key));
   const bonus = checkBonus(game, c, key);
-  const target = checkTarget(game, key, enemies);
+  const target = fixed ?? checkTarget(game, key, enemies);
   return { roll, bonus, target, success: roll + bonus >= target };
 }

@@ -195,8 +195,19 @@ function extraDamage(game: GameData, before: Turn, enemy: Enemy, wounded: boolea
   return { turn, budget: left };
 }
 
+/** Before it attacks, an enemy looks for a hidden hero: its spot check against the hero's hide roll. Finding them ends the hiding. */
+function search(game: GameData, turn: Turn, enemy: Enemy, rng: Rng): Turn {
+  if (!turn.effects.hidden) return turn;
+  const roll = d20(rng);
+  const bonus = enemyCheck(game, enemy, "spot") ?? 0;
+  const target = turn.effects.hideTotal;
+  if (roll + bonus < target) return turn;
+  return say(withEffects(turn, { hidden: false, hideTotal: 0 }), msg("battle.found", { hero: nameOf(enemy), roll, bonus, target }, "bad"));
+}
+
 /** One action of attacks: as many as its attack or its skills give. */
-function attackAction(game: GameData, before: Turn, index: number, enemy: Enemy, budget: EnemyBudget, rng: Rng): { turn: Turn; budget: EnemyBudget } {
+function attackAction(game: GameData, seeking: Turn, index: number, enemy: Enemy, budget: EnemyBudget, rng: Rng): { turn: Turn; budget: EnemyBudget } {
+  const before = search(game, seeking, enemy, rng);
   const count = Math.max(enemy.attack.count, ...enemyEffects(game, enemy, "attacks").map(({ effect }) => effect.count));
   const crit = Math.min(game.rules.critRoll, ...enemyEffects(game, enemy, "critFrom").map(({ effect }) => effect.roll));
   const wary = knownEffects(game, before.character, "guardAfterHit").length > 0;

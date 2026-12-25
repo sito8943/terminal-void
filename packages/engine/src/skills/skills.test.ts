@@ -98,13 +98,15 @@ describe("rogue", () => {
     expect([1, 2, 3, 8, 10].map((level) => skillDice(heroOf("rogue", level), "sneak_attack")?.count)).toEqual([1, 1, 2, 4, 5]);
   });
 
-  it("Hide: a check; then advantage and Sneak Attack, which give the rogue away", () => {
-    // Against the best spot, the wolf's (+3: 13), the rogue's +7 needs a 6.
+  it("Hide: a check against 15; then advantage and Sneak Attack, which give the rogue away", () => {
+    // Like D&D's Hide, 15 whatever the enemies' spot: the rogue's +7 needs an 8.
     const s0 = fighting(heroOf("rogue", 1), ["wolf", "ogre"]);
-    const failed = step(s0, use("hide"), seq(d(5)));
+    const failed = step(s0, use("hide"), seq(d(7)));
     expect(keysOf(failed)).toEqual(["battle.skill.hideFail"]);
+    expect(failed.messages[0]).toMatchObject({ params: { target: 15 } });
     expect(battle(failed.state)).toMatchObject({ effects: { hidden: false }, budget: { actions: 1, bonus: false } });
-    const hidden = step(s0, use("hide"), seq(d(6))).state;
+    const hidden = step(s0, use("hide"), seq(d(8))).state;
+    expect(battle(hidden).effects).toMatchObject({ hidden: true, hideTotal: 15 });
     // 3 and 12: the best counts
     const r = step(hidden, ATTACK, seq(d(3), d(12), 0.99, d(2)));
     expect(r.messages[0]).toMatchObject({ key: "battle.hit", params: { roll: 12, other: 3, advantage: 1 } });
@@ -118,10 +120,16 @@ describe("rogue", () => {
     expect(crit.messages[1]).toMatchObject({ params: { dice: "4d6" } });
   });
 
-  it("enemies attack a hidden rogue with disadvantage", () => {
-    const r = step(fighting(heroOf("rogue", 1), "ogre", { hidden: true }), END, seq(d(15), d(2)));
+  it("enemies look for a hidden rogue first, and attack with disadvantage if they don't find them", () => {
+    const hidden = fighting(heroOf("rogue", 1), "ogre", { hidden: true, hideTotal: 15 });
+    const r = step(hidden, END, seq(d(2), d(15), d(2)));
     expect(r.messages[0]).toMatchObject({ key: "battle.miss", params: { roll: 2, other: 15, advantage: -1 } });
     expect(battle(r.state).effects.hidden).toBe(true);
+    // Its spot reaches the rogue's 15: found, it attacks as usual
+    const found = step(hidden, END, seq(d(20), d(15), 0, 0));
+    expect(found.messages[0]).toMatchObject({ key: "battle.found", params: { hero: { id: "ogre" }, roll: 20, target: 15 } });
+    expect(found.messages[1]).toMatchObject({ params: { roll: 15, advantage: 0 } });
+    expect(battle(found.state).effects).toMatchObject({ hidden: false, hideTotal: 0 });
   });
 
   it("Steady Aim: sure advantage, only this turn and with an attack left", () => {
