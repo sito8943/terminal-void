@@ -12,6 +12,7 @@ import { attacksPerAction, critRoll, effectDice, knownEffects, wasted } from "..
 import { spellDice } from "../spells/utils";
 import { attackBonus, damageBonus, enemySave, spellAttack, spellDc } from "../stats";
 import type { DamageCondition, Message, SkillEffect, Status } from "../types";
+import { combine, conditionAdvantage, enemyHas, heroHas, shove } from "./conditions";
 import { DAMAGE_PRIORITY } from "./constants";
 import { hurtEnemy } from "./damage";
 import type { Advantage, Strike, Targets, Turn } from "./types";
@@ -65,7 +66,8 @@ export function heroAttack(game: GameData, before: Turn, index: number, rng: Rng
   const enemy = before.enemies[index];
   if (!enemy) return before;
   const paid = budget.attacks > 0 ? { attacks: budget.attacks - 1 } : { actions: budget.actions - 1, attacks: attacksPerAction(game, c) - 1 };
-  const advantage = heroAdvantage(before, index);
+  const prone = conditionAdvantage(heroHas(before, "prone"), enemyHas(before, index, "prone"), c.weapon.ranged === true);
+  const advantage = combine(heroAdvantage(before, index), prone);
   const { check, result } = rollAttack(game, rng, attackBonus(game, c), enemy.ac, critRoll(game, c), advantage);
   const names = { attacker: c.name, target: nameOf(enemy) };
   let turn = revealed(spend(before, paid));
@@ -102,6 +104,8 @@ function useEffect(game: GameData, turn: Turn, key: string, effect: SkillEffect,
     }
     case "conceal":
       return conceal(game, turn, effect, rng);
+    case "shove":
+      return shove(game, turn, effect, index, rng);
     case "aim":
       return say(withEffects(turn, { aiming: true }), msg("battle.skill.aim", { hero }, "good"));
     default:
@@ -133,7 +137,7 @@ export function heroSkill(game: GameData, before: Turn, key: string, index: numb
   const costs = { bonus: { bonus: false }, action: { actions: before.budget.actions - 1 } };
   const paid = payHp(spend(withEffects(before, { used }), cost === "bonus" || cost === "action" ? costs[cost] : {}), hp);
   // A block that would do nothing now (healing at full HP) stays out; skillError refuses the skill if they all would.
-  const useful = effects.filter((effect) => !wasted(game, before.character, before, effect));
+  const useful = effects.filter((effect) => !wasted(game, before.character, before, effect, index));
   return useful.reduce((turn, effect) => useEffect(game, turn, key, effect, index, rng), paid);
 }
 

@@ -52,7 +52,7 @@ export function skillUsesLeft(game: GameData, battle: BattlePhase, key: string):
 }
 
 /** Why this block would do nothing now, or null. */
-export function wasted(game: GameData, c: Character, { budget, effects, enemies }: Pick<BattlePhase, "budget" | "effects" | "enemies">, effect: SkillEffect): Message | null {
+export function wasted(game: GameData, c: Character, { budget, effects, enemies }: Pick<BattlePhase, "budget" | "effects" | "enemies">, effect: SkillEffect, target = -1): Message | null {
   switch (effect.do) {
     case "heal":
       return c.hp >= maxHp(game, c.stats, c.level) ? line("inventory.hpFull", "warn") : null;
@@ -60,6 +60,8 @@ export function wasted(game: GameData, c: Character, { budget, effects, enemies 
       return effects.marked !== null && (enemies[effects.marked]?.hp ?? 0) > 0 ? line("error.alreadyMarked", "warn") : null;
     case "conceal":
       return effects.hidden ? line("error.alreadyHidden", "warn") : null;
+    case "shove":
+      return (effects.conditions[target] ?? []).includes(effect.condition) ? line("error.alreadyProne", "warn") : null;
     case "aim":
       if (effects.hidden) return line("error.alreadyHidden", "warn");
       return budget.actions + budget.attacks <= 0 ? line("error.nothingToAim", "warn") : null;
@@ -79,6 +81,6 @@ export function skillError(game: GameData, c: Character, battle: BattlePhase, ke
   if (hp && c.hp <= hp) return msg("error.notEnoughHp", { cost: hp }, "error");
   if (aim === "enemy" && !((battle.enemies[target]?.hp ?? 0) > 0)) return line("error.noTarget", "error");
   // Refused only if nothing it does would work.
-  const errors = effects.filter((e) => !PASSIVE.has(e.do)).map((e) => wasted(game, c, battle, e));
+  const errors = effects.filter((e) => !PASSIVE.has(e.do)).map((e) => wasted(game, c, battle, e, target));
   return errors.every((e) => e !== null) ? (errors[0] ?? null) : null;
 }

@@ -12,6 +12,18 @@ describe("checkGame", () => {
     expect(found({})).toEqual([]);
   });
 
+  it("knows conditions: an attack's onHit, ranged attacks and the shove block", () => {
+    const bite = { condition: "prone", save: "con", dc: 11 };
+    const shove = [{ do: "shove", condition: "prone", stat: "str", saves: ["con", "dex"] }];
+    expect(found({ "enemies.rat.attack.onHit": bite, "enemies.rat.attack.ranged": true, "skills.taunt.effects": shove })).toEqual([]);
+    expectOne({ "enemies.rat.attack.onHit": { ...bite, condition: "prome" } }, "error", "enemies.rat.attack.onHit.condition", 'Did you mean "prone"');
+    expectOne({ "enemies.rat.attack.onHit": { ...bite, save: "luck" } }, "error", "enemies.rat.attack.onHit.save", 'There is no save "luck"');
+    expectOne({ "enemies.rat.attack.onHit": { ...bite, dc: 0 } }, "error", "enemies.rat.attack.onHit.dc", "whole number");
+    expectOne({ "enemies.rat.attack.ranged": "yes" }, "error", "enemies.rat.attack.ranged", "from afar");
+    expectOne({ "skills.grit.effects": shove }, "error", "skills.grit.target", "needs an enemy");
+    expectOne({ "skills.taunt.effects": [{ ...shove[0], saves: [] }] }, "error", "skills.taunt.effects[0].saves", "best of");
+  });
+
   it("knows the stat scores of classes and what races add", () => {
     const stats = { str: {}, dex: {}, wis: {} };
     const races = { races: { dwarf: { id: "dwarf" } }, defaultRace: "dwarf" };

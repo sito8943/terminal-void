@@ -17,8 +17,8 @@ const fighting = (hero: Character, enemies: EnemyKey | EnemyKey[] = "ogre", effe
 
 describe("learning", () => {
   it("each class gets its own, by level", () => {
-    expect(skillsOf(heroOf("warrior", 1))).toEqual(["second_wind"]);
-    expect(skillsOf(heroOf("warrior", 5))).toEqual(["second_wind", "action_surge", "improved_critical", "extra_attack"]);
+    expect(skillsOf(heroOf("warrior", 1))).toEqual(["second_wind", "shove"]);
+    expect(skillsOf(heroOf("warrior", 5))).toEqual(["second_wind", "shove", "action_surge", "improved_critical", "extra_attack"]);
     expect(skillsOf(heroOf("rogue", 3))).toEqual(["sneak_attack", "hide", "steady_aim"]);
     expect(skillsOf(heroOf("mage", 20))).toEqual([]);
     for (const k of SKILL_KEYS) if (SKILLS[k].class !== undefined) expect(CLASS_KEYS, k).toContain(SKILLS[k].class);

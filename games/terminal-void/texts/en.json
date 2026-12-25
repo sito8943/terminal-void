@@ -38,6 +38,7 @@
       "extra_shot": { "name": "Extra Attack", "description": "by itself: two attacks with each attack action" },
       "multiattack_defense": { "name": "Multiattack Defense", "description": "by itself: an enemy that hits you has disadvantage on its other attacks that turn" },
       "sneak_attack": { "name": "Sneak Attack", "description": "by itself, once per turn: extra damage when you attack with advantage" },
+      "shove": { "name": "Shove", "description": "bonus action: the enemy saves (STR or DEX) or falls prone until its turn; your attacks against it have advantage" },
       "hide": { "name": "Hide", "description": "bonus action, a check: enemies attack you with disadvantage, and your next attack has advantage" },
       "steady_aim": { "name": "Steady Aim", "description": "bonus action: advantage on your next attack this turn" },
       "uncanny_dodge": { "name": "Uncanny Dodge", "description": "reaction: half damage from the first hit, by itself" },

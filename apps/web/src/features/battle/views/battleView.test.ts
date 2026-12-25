@@ -19,7 +19,7 @@ const labels = (c: typeof hero, b: BattlePhase) => battleView(LOCALES.en, c, b).
 describe("battleView", () => {
   it("a single enemy keeps the plain Attack option", () => {
     const view = battleView(LOCALES.en, hero, battle([createEnemy("orc")], { order: [0, "hero"] }));
-    expect(view.options.map((o) => o.label)).toEqual(["Attack", "Flee", "End turn"]);
+    expect(view.options.map((o) => o.label)).toEqual(["Attack", "Skills", "Flee", "End turn"]);
     expect(view.options[0]?.effect).toEqual({ kind: "action", action: { type: "attack" } });
     expect(view.lines).toEqual(["Ada  HP 12/12   Armor 17", "Turns: Orc → Ada", "Left this turn: action, bonus action"]);
   });

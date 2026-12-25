@@ -1,5 +1,12 @@
 {
   "second_wind": { "class": "warrior", "level": 1, "target": "self", "cost": "bonus", "uses": 2, "effects": [{ "do": "heal", "dice": "1d10", "perLevel": 1 }] },
+  "shove": {
+    "class": "warrior",
+    "level": 1,
+    "target": "enemy",
+    "cost": "bonus",
+    "effects": [{ "do": "shove", "condition": "prone", "stat": "str", "saves": ["str", "dex"] }]
+  },
   "action_surge": { "class": "warrior", "level": 2, "target": "self", "cost": "free", "uses": 1, "effects": [{ "do": "extraActions", "count": 1 }] },
   "improved_critical": { "class": "warrior", "level": 3, "target": "self", "cost": "passive", "effects": [{ "do": "critFrom", "roll": 19 }] },
   "extra_attack": { "class": "warrior", "level": 5, "target": "self", "cost": "passive", "effects": [{ "do": "attacks", "count": 2 }] },
