@@ -234,7 +234,8 @@ export const WORDS = {
       noPath: "No path yet",
       otherRooms: "Other rooms",
       paths: (n: number) => (n === 0 ? "No paths" : n === 1 ? "1 path" : `${n} paths`),
-      seeInMap: "See it in the map",
+      moveRoom: (room: string) => `Move ${room}: drag it, or use ↑ and ↓`,
+      deleteRoom: (room: string) => `Delete ${room}`,
     },
     enemy: {
       hp: "Health (HP)",

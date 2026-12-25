@@ -5,7 +5,7 @@ import { useState } from "react";
 import { CLOSE_ICON, ConfirmDialog, FieldGroup, GameText } from "@/shared/components";
 import type { ThingActions } from "@/features/things/hooks/useThings";
 import { WORDS } from "@/lang";
-import { mapOf, nameIn, removeRoom, roomsIn, rowAt, type Project } from "@/shared/lib";
+import { beforeAt, mapOf, moveRoom, nameIn, removeRoom, roomsIn, rowAt, type Project } from "@/shared/lib";
 import { AddRoomDialog } from "./AddRoomDialog";
 import { RoomDialog } from "./RoomDialog";
 import { RoomRows } from "./RoomRows";
@@ -33,7 +33,7 @@ export function ScenarioDialog({ scenario, area, project, actions, onClose }: Sc
   const roomName = (room: string) => nameIn(texts, lang, "rooms", room);
 
   if (map && view.kind === "room" && map.rooms[view.room]) {
-    return <RoomDialog room={view.room} scenario={scenario} owner={area} project={project} map={map} actions={actions} onClose={back} onDelete={() => setView({ kind: "delete", room: view.room })} />;
+    return <RoomDialog room={view.room} scenario={scenario} owner={area} project={project} map={map} actions={actions} onClose={back} />;
   }
   if (map && view.kind === "add") {
     return <AddRoomDialog scenario={scenario} owner={area} project={project} map={map} actions={actions} onClose={back} onAdded={(room) => setView({ kind: "room", room })} />;
@@ -49,7 +49,7 @@ export function ScenarioDialog({ scenario, area, project, actions, onClose }: Sc
         cancelText={WORDS.cancel}
         closeLabel={WORDS.close}
         onConfirm={() => void remove()}
-        onCancel={() => setView({ kind: "room", room: view.room })}
+        onCancel={back}
       >
         {WORDS.map.deleteText}
       </ConfirmDialog>
@@ -62,7 +62,16 @@ export function ScenarioDialog({ scenario, area, project, actions, onClose }: Sc
         <GameText row={rowAt(texts, ["content", "scenarios", scenario])} label={WORDS.map.fields.name} />
         <FieldGroup label={words.rooms}>
           {rooms.length === 0 && <p className="hint">{words.noRoomsYet}</p>}
-          {map && rooms.length > 0 && <RoomRows rooms={rooms} project={project} map={map} onOpen={(room) => setView({ kind: "room", room })} />}
+          {map && rooms.length > 0 && (
+            <RoomRows
+              rooms={rooms}
+              project={project}
+              map={map}
+              onOpen={(room) => setView({ kind: "room", room })}
+              onMove={(room, index) => void actions.run(area, moveRoom(map, room, beforeAt(map, rooms, room, index)), words.rooms)}
+              onDelete={(room) => setView({ kind: "delete", room })}
+            />
+          )}
           {map && (
             <div>
               <Button variant="outlined" size="sm" onClick={() => setView({ kind: "add" })}>

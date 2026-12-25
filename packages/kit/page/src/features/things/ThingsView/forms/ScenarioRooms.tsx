@@ -5,7 +5,7 @@ import { useState } from "react";
 import { ConfirmDialog, FieldGroup } from "@/shared/components";
 import type { ThingActions } from "@/features/things/hooks/useThings";
 import { WORDS } from "@/lang";
-import { mapOf, nameIn, removeRoom, roomsIn, type Project } from "@/shared/lib";
+import { beforeAt, mapOf, moveRoom, nameIn, removeRoom, roomsIn, type Project } from "@/shared/lib";
 import { AddRoomDialog } from "./AddRoomDialog";
 import { RoomDialog } from "./RoomDialog";
 import { RoomRows } from "./RoomRows";
@@ -36,7 +36,7 @@ export function ScenarioRooms({ scenario, project, actions }: ScenarioRoomsProps
     <FieldGroup label={words.rooms}>
       {rooms.length === 0 && <p className="hint">{words.noRoomsYet}</p>}
       {map && rooms.length > 0 && (
-        <RoomRows rooms={rooms} project={project} map={map} onOpen={setOpen} />
+        <RoomRows rooms={rooms} project={project} map={map} onOpen={setOpen} onMove={(room, index) => void actions.run(scenario, moveRoom(map, room, beforeAt(map, rooms, room, index)), words.rooms)} onDelete={setDeleting} />
       )}
       {map && (
         <div>
@@ -54,10 +54,6 @@ export function ScenarioRooms({ scenario, project, actions }: ScenarioRoomsProps
           map={map}
           actions={actions}
           onClose={() => setOpen(undefined)}
-          onDelete={() => {
-            setOpen(undefined);
-            setDeleting(open);
-          }}
         />
       )}
       {map && isAdding && <AddRoomDialog scenario={scenario} project={project} map={map} actions={actions} onClose={() => setIsAdding(false)} onAdded={setOpen} />}

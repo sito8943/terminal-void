@@ -1,11 +1,12 @@
-import { faTrash } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { Button, Dialog } from "@sito/ui";
+import { Dialog } from "@sito/ui";
+import { useMemo, useRef, useState } from "react";
 import { RoomFields } from "@/features/map";
-import { CLOSE_ICON, Link } from "@/shared/components";
+import { CLOSE_ICON, FormActions } from "@/shared/components";
 import type { ThingActions } from "@/features/things/hooks/useThings";
+import { useStudio } from "@/shared/hooks";
 import { WORDS } from "@/lang";
-import { addressOf, connect, disconnect, nameIn, setInRoom, startIn, type GameMap, type Project } from "@/shared/lib";
+import { connect, disconnect, mapOf, nameIn, setInRoom, withEdit, type Edit, type GameMap, type Project, type Result } from "@/shared/lib";
+import { StudioContext, type Studio } from "@/shared/providers/StudioContext";
 
 interface RoomDialogProps {
   room: string;
@@ -17,48 +18,69 @@ interface RoomDialogProps {
   map: GameMap;
   actions: ThingActions;
   onClose: () => void;
-  onDelete: () => void;
 }
 
-/** One room, as the map's panel has it, over a scenario's page. */
-export function RoomDialog({ room, scenario, owner = scenario, project, map, actions, onClose, onDelete }: RoomDialogProps) {
-  const { texts, lang } = project.editing;
-  const words = WORDS.map;
-  const isStart = map.startRoom === room;
-  const run = (edits: Parameters<ThingActions["run"]>[1]) => void actions.run(owner, edits, WORDS.things.scenario.rooms);
+/** One room, as the map's panel has it, over a scenario's page. What is changed waits in it until Save; Cancel forgets it. */
+export function RoomDialog({ room, scenario, owner = scenario, project, map, actions, onClose }: RoomDialogProps) {
+  const outer = useStudio();
+  const [kept, setKept] = useState<readonly Edit[]>([]);
+  // Also read on Save, right after a text field gives its text on leaving it.
+  const latest = useRef<readonly Edit[]>([]);
+  const [saving, setSaving] = useState(false);
+  const keep = (edits: readonly Edit[]) => {
+    latest.current = [...latest.current, ...edits];
+    setKept(latest.current);
+  };
+  const shown = useMemo(() => kept.reduce(withEdit, project), [kept, project]);
+  const shownMap = mapOf(shown.editing) ?? map;
+  // The texts in it write here too.
+  const studio = useMemo<Studio>(
+    () => ({
+      ...outer,
+      project: shown,
+      save: async ({ edits }): Promise<Result> => {
+        keep(edits);
+        return { ok: true };
+      },
+    }),
+    [outer, shown],
+  );
+
+  const save = async () => {
+    if (saving) return;
+    if (latest.current.length === 0) return onClose();
+    setSaving(true);
+    const isSaved = await actions.run(owner, latest.current, WORDS.things.scenario.rooms);
+    setSaving(false);
+    if (isSaved) onClose();
+  };
+
   return (
-    <Dialog open title={nameIn(texts, lang, "rooms", room)} closeLabel={WORDS.close} closeIcon={CLOSE_ICON} onClose={onClose}>
-      <div className="form">
-        <code className="hint">{room}</code>
-        <RoomFields
-          id={room}
-          project={project}
-          map={map}
-          onSet={(key, value) => run(setInRoom(map, room, key, value))}
-          onConnect={(to) => run(connect(map, room, to))}
-          onDisconnect={(to) => run(disconnect(map, room, to))}
-        />
-      </div>
-      <div className="sito-ui-dialog-actions room-dialog__actions">
-        {/* The game needs a room to start in: that one can't go. */}
-        {!isStart && (
-          <>
-            <Button variant="outlined" color="error" onClick={onDelete}>
-              <FontAwesomeIcon icon={faTrash} />
-              {words.delete}
-            </Button>
-            <Button variant="outlined" onClick={() => run(startIn(map, room))}>
-              {words.makeStart}
-            </Button>
-          </>
-        )}
-        <Link className="link room-dialog__map" href={addressOf("map", room)}>
-          {WORDS.things.scenario.seeInMap}
-        </Link>
-        <Button color="primary" variant="submit" onClick={onClose}>
-          {WORDS.things.scenario.done}
-        </Button>
-      </div>
+    <Dialog
+      open
+      title={nameIn(shown.editing.texts, shown.editing.lang, "rooms", room)}
+      closeLabel={WORDS.close}
+      closeIcon={CLOSE_ICON}
+      onClose={onClose}
+      onSubmit={(event) => {
+        event.preventDefault();
+        return save();
+      }}
+    >
+      <StudioContext value={studio}>
+        <div className="form">
+          <code className="hint">{room}</code>
+          <RoomFields
+            id={room}
+            project={shown}
+            map={shownMap}
+            onSet={(key, value) => keep(setInRoom(shownMap, room, key, value))}
+            onConnect={(to) => keep(connect(shownMap, room, to))}
+            onDisconnect={(to) => keep(disconnect(shownMap, room, to))}
+          />
+        </div>
+      </StudioContext>
+      <FormActions submitText={WORDS.things.save} cancelText={WORDS.cancel} onCancel={onClose} isLoading={saving} />
     </Dialog>
   );
 }
