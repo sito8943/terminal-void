@@ -548,6 +548,7 @@ export const WORDS = {
     },
     called: {
       add: "Add an enemy it calls…",
+      head: "How many",
       howMany: (enemy: string) => `How many ${enemy}`,
       remove: (enemy: string) => `Don't call ${enemy}`,
     },
@@ -558,6 +559,7 @@ export const WORDS = {
       noneHave: "No class: only the enemies that have it.",
       noneCast: "No class: only the enemies that cast it.",
       add: "Add a class…",
+      head: "From level",
       levelOf: (name: string) => `From which level ${name} learns it`,
       remove: (name: string) => `${name} doesn't learn it`,
     },

@@ -25,7 +25,7 @@ export function ClassMoves({ id, table, project, actions }: MovesProps) {
         min={1}
         max={maxLevelOf(data)}
         dataKey={table}
-        words={{ add: isSpells ? words.addSpell : words.addSkill, numberOf: WORDS.things.learned.levelOf, remove: WORDS.things.learned.remove }}
+        words={{ add: isSpells ? words.addSpell : words.addSkill, head: WORDS.things.learned.head, numberOf: WORDS.things.learned.levelOf, remove: WORDS.things.learned.remove }}
         project={project}
         actions={actions}
         onSet={(move, level) => void actions.run(move, [setLearner(data, table, move, id, level)], label)}

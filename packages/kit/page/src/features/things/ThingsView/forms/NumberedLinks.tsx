@@ -9,6 +9,8 @@ import { portraitsOf } from "@/features/things/ThingsView/utils";
 
 export interface NumberedWords {
   add: string;
+  /** Over the column of numbers, once. */
+  head: string;
   /** The hidden label of the number of one row. */
   numberOf: (name: string) => string;
   remove: (name: string) => string;
@@ -35,6 +37,11 @@ export function NumberedLinks({ table, rows, addable, min, max, dataKey, words, 
     <div className="called">
       {rows.length > 0 && (
         <ul className="called__list">
+          <li className="called__row called__head" aria-hidden="true">
+            <span />
+            <span className="levels__head">{words.head}</span>
+            <span />
+          </li>
           {rows.map(([one, value]) => {
             const picture = portraitsOf(project, table, one, actions.nameOf).find((portrait) => portrait.picture)?.picture;
             return (
