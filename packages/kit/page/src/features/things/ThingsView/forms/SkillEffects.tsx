@@ -2,12 +2,13 @@ import { faPlus, faTrash } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Button, IconButton } from "@sito/ui";
 import type { ReactNode } from "react";
-import { FieldGroup, NumberField, RemovableList, SelectField, Switch } from "@/shared/components";
+import { FieldGroup, NumberField, SelectField, Switch } from "@/shared/components";
 import { DiceField } from "@/features/things/components/DiceField";
 import { WORDS } from "@/lang";
 import { dataEdit, idsOf, listOf, percentOf, savesIn, shareOf, tableOf, textsOf } from "@/shared/lib";
 import type { FormProps } from "@/features/things/ThingsView/types";
 import { describeBlock, saveName } from "@/features/things/ThingsView/utils";
+import { CalledEnemies } from "./CalledEnemies";
 
 type Block = Readonly<Record<string, unknown>>;
 
@@ -116,22 +117,11 @@ export function SkillEffects({ id, project, actions }: FormProps) {
           </div>
         </div>,
       ],
-      summon: () => {
-        const enemies = textsOf(block.enemies);
-        return (
-          <div key="enemies" className="effect__saves">
-            <RemovableList items={enemies.map((enemy) => ({ id: enemy, name: enemyName(enemy) }))} removeLabel={words.uncall} onRemove={(_, at) => set("enemies")(enemies.filter((__, i) => i !== at))} />
-            <SelectField
-              label={words.call}
-              isLabelHidden
-              data-key={key("call")}
-              value=""
-              options={[{ value: "", label: words.call }, ...idsOf(data.enemies).map((enemy) => ({ value: enemy, label: enemyName(enemy) }))]}
-              onChange={(enemy) => enemy && set("enemies")([...enemies, enemy])}
-            />
-          </div>
-        );
-      },
+      summon: () => (
+        <div key="enemies" className="effect__saves">
+          <CalledEnemies called={textsOf(block.enemies)} dataKey={key("enemies")} project={project} actions={actions} onChange={set("enemies")} />
+        </div>
+      ),
     };
     return fields[String(block.do)]?.() ?? null;
   };
