@@ -29,7 +29,7 @@ export function CalledEnemies({ called, dataKey, project, actions, onChange }: C
       min={1}
       max={10}
       dataKey={dataKey}
-      words={{ add: words.add, numberOf: words.howMany, remove: words.remove }}
+      words={{ add: words.add, head: words.head, numberOf: words.howMany, remove: words.remove }}
       project={project}
       actions={actions}
       onSet={set}

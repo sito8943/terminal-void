@@ -944,6 +944,10 @@
   align-items: center;
   gap: var(--sito-ui-space-2);
 }
+.called__head {
+  margin-bottom: calc(-1 * var(--sito-ui-space-1));
+  text-align: center;
+}
 .called__row .control--number {
   max-width: none;
   text-align: center;

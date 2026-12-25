@@ -21,7 +21,7 @@ export function LearnedBy({ id, table, project, actions }: LearnedProps) {
         min={1}
         max={maxLevelOf(data)}
         dataKey="classes"
-        words={{ add: words.add, numberOf: words.levelOf, remove: words.remove }}
+        words={{ add: words.add, head: words.head, numberOf: words.levelOf, remove: words.remove }}
         project={project}
         actions={actions}
         onSet={(cls, level) => void actions.run(id, [setLearner(data, table, id, cls, level)], words.label)}
