@@ -10,8 +10,9 @@
       "ghoul": "Necrófago",
       "ogre": "Ogro",
       "troll": "Trol",
-      "wight": "El Tumulario",
-      "wight_2": "Tumulario"
+      "wight": "Tumulario",
+      "specter": "Espectro",
+      "wraith": "Aparición"
     },
     "spells": {
       "firebolt": { "name": "Descarga de fuego", "description": "ataque: {dice} de daño" },
@@ -27,6 +28,7 @@
       "fireball": { "name": "Bola de fuego", "description": "{dice} de daño a todos los enemigos, la mitad si se salvan" },
       "lightning_bolt": { "name": "Relámpago", "description": "{dice} de daño a todos los enemigos, la mitad si se salvan" },
       "blight": { "name": "Marchitar", "description": "{dice} de daño a un enemigo, la mitad si se salva" },
+      "create_specter": { "name": "Crear espectro", "description": "dos espectros se unen a la batalla", "used": "{enemy} arranca las almas de los muertos: ¡{enemies}!" },
       "raise_the_dead": { "name": "Levantar a los muertos", "description": "cuatro esqueletos se unen a la batalla", "used": "{enemy} levanta a los muertos: ¡{enemies}!" },
       "cone_of_cold": { "name": "Cono de frío", "description": "{dice} de daño a todos los enemigos, la mitad si se salvan" }
     },
@@ -135,7 +137,7 @@
       "sealed_door": { "name": "Puerta Sellada", "description": "Una puerta redonda de piedra, con surcos de disco viejo. Algo gira detrás. Un héroe débil debería dejarla cerrada." },
       "swap_throne": { "name": "Trono de Swap", "description": "Un trono de discos apilados, gastado por un peso enorme. Aquí el rey guarda todo lo olvidado." }
     },
-    "titles": { "wight_slayer": "Cazatumularios" },
+    "titles": { "wight_slayer": "Cazatumularios", "wraith_slayer": "Cazaapariciones" },
     "classes": { "warrior": "Guerrero", "hunter": "Cazador", "rogue": "Pícaro", "mage": "Mago" },
     "races": { "human": "Humano", "dwarf": "Enano", "elf": "Elfo", "orc": "Orco" },
     "genders": { "female": "Femenino", "male": "Masculino" },
@@ -160,14 +162,14 @@
     "explore.nothing.1": "Caminas hacia el vacío de la terminal...",
     "explore.nothing.2": "El aire huele a circuitos quemados.",
     "explore.nothing.3": "No pasa nada. Por ahora.",
-    "boss.intro.1": "La última puerta se cierra detrás de ti. En el trono, un cadáver coronado abre los ojos.",
+    "boss.intro.1": "La última puerta se cierra detrás de ti. Sobre el trono vacío, una sombra de ojos ardientes toma forma.",
     "boss.intro.2": "«Todo proceso termina aquí. El tuyo también.»",
     "boss.appears": "¡{enemy} se levanta!",
     "boss.loot": "Algo brilla en el trono vacío: ¡{weapon}! Está en tu bolsa: equipa el arma desde el inventario.",
-    "boss.ending.1": "La corona cae y rueda por los escalones. Por primera vez, el Abismo del Kernel guarda silencio.",
+    "boss.ending.1": "La sombra se deshace con un alarido. Por primera vez, las Tumbas de Swap guardan silencio.",
     "boss.ending.2": "Uno a uno, los procesos atrapados se liberan. Las luces se encienden, sala tras sala, hasta el borde del vacío.",
-    "boss.ending.3": "En una vieja terminal aparece una sola línea: «proceso tumulario terminado por {hero}».",
-    "boss.title": "Desde hoy te conocen como Cazatumularios.",
+    "boss.ending.3": "En una vieja terminal aparece una sola línea: «proceso aparición terminado por {hero}».",
+    "boss.title": "Desde hoy te conocen como Cazaapariciones.",
     "boss.after": "El cursor sigue parpadeando. El vacío sigue ahí fuera, y puedes seguir explorándolo.",
     "camp.made": "Montas el campamento. El fuego crepita en el vacío."
   },

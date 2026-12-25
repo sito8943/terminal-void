@@ -22,7 +22,9 @@ export function explore(game: GameData, state: GameState, c: Character, rng: Rng
   const boss = bossIn(game, state.room, c);
   if (boss) {
     const enemy = createEnemy(game, boss);
-    const intro = [line("boss.intro.1", "story"), line("boss.intro.2", "bad"), msg("boss.appears", { enemy: nameOf(enemy) }, "bad")];
+    // The last boss has its story; the others only rise.
+    const story = enemy.final ? [line("boss.intro.1", "story"), line("boss.intro.2", "bad")] : [];
+    const intro = [...story, msg("boss.appears", { enemy: nameOf(enemy) }, "bad")];
     return startBattle(game, state, c, [enemy], rng, { intro });
   }
 

@@ -70,7 +70,9 @@
       "ghoul": { "height": 0.85 },
       "ogre": { "height": 1 },
       "troll": { "height": 1 },
-      "wight": { "height": 1 }
+      "wight": { "height": 1 },
+      "specter": { "height": 0.9 },
+      "wraith": { "height": 1 }
     }
   }
 }

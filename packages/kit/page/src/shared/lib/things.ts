@@ -128,6 +128,9 @@ export const setSpells = (data: GameTables, enemy: string, spells: readonly stri
 
 /** Without a table of stats, the saves are these three. */
 export const PLAIN_SAVES = ["dex", "con", "wis"] as const;
+
+/** The D&D conditions the engine knows. */
+export const CONDITIONS = ["prone", "paralyzed"] as const;
 /** The saves of the game: its stats, in the order of their table, or the plain three. */
 export const savesIn = (data: GameTables): readonly string[] => {
   const stats = idsOf(data.stats);

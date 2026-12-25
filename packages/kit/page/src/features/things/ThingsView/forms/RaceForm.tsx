@@ -1,4 +1,4 @@
-import { FieldGroup, NumberField, Switch } from "@/shared/components";
+import { FieldGroup, NumberField } from "@/shared/components";
 import { WORDS } from "@/lang";
 import { idsOf, thingAt } from "@/shared/lib";
 import { NumberIn } from "@/features/things/ThingsView/fields";
@@ -6,9 +6,7 @@ import type { PartProps } from "@/features/things/ThingsView/types";
 import { partShown } from "@/features/things/ThingsView/utils";
 import { StatScores } from "./StatScores";
 import { DefenseLists } from "./DefenseLists";
-
-/** The D&D conditions the engine knows. */
-const CONDITIONS = ["prone", "paralyzed"];
+import { ConditionImmunities } from "./ConditionImmunities";
 
 /** What a race adds, what damage types do to it (only in games that have them) and how well healing works on it. */
 
@@ -17,11 +15,7 @@ export function RaceForm({ part, ...props }: PartProps) {
   if (!partShown(part)("bonuses")) return null;
   const { id, project, actions } = props;
   const { data } = project.editing;
-  const { healing, conditionImmunities: immune = [] } = thingAt(data, "races", id);
-  const setImmune = (condition: string, next: boolean) => {
-    const all = [...immune.filter((one) => one !== condition), ...(next ? [condition] : [])];
-    return actions.set(id, ["conditionImmunities"], all.length > 0 ? all : null, words.immuneTo);
-  };
+  const { healing } = thingAt(data, "races", id);
   return (
     <>
       <div className="numbers">
@@ -44,13 +38,7 @@ export function RaceForm({ part, ...props }: PartProps) {
       </div>
       <p className="hint">{words.empty}</p>
       <StatScores {...props} table="races" />
-      <FieldGroup label={words.immuneTo}>
-        <div className="switches">
-          {CONDITIONS.map((condition) => (
-            <Switch key={condition} label={WORDS.things.enemy.conditions[condition] ?? condition} data-key={`conditionImmunities.${condition}`} isOn={immune.includes(condition)} onChange={(next) => void setImmune(condition, next)} />
-          ))}
-        </div>
-      </FieldGroup>
+      <ConditionImmunities {...props} table="races" />
       {idsOf(data.damageTypes).length > 0 && (
         <FieldGroup label={WORDS.things.enemy.defenses}>
           <DefenseLists {...props} table="races" />

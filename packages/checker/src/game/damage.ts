@@ -3,6 +3,7 @@
 import { idsOf, num, obj, rowsOf, type Obj } from "../data";
 import { error, warning } from "../report";
 import type { Problem } from "../types";
+import { CONDITIONS } from "./constants";
 
 export function damage(game: Obj): Problem[] {
   const out: Problem[] = [];
@@ -17,6 +18,10 @@ export function damage(game: Obj): Problem[] {
   for (const [key, e] of rowsOf(game.enemies)) {
     if (e.stoppedBy !== undefined && e.regenerates === undefined) {
       out.push(warning(`enemies.${key}.stoppedBy`, `It never regenerates, so there is nothing to stop. Add "regenerates", or remove "stoppedBy".`));
+    }
+    const immune = e.conditionImmunities;
+    if (immune !== undefined && !(Array.isArray(immune) && immune.every((one) => CONDITIONS.includes(String(one))))) {
+      out.push(error(`enemies.${key}.conditionImmunities`, `The conditions it never gets: a list of ${CONDITIONS.join(", ")}.`));
     }
   }
   for (const [key, t] of rowsOf(game.enemyTypes)) {

@@ -5,7 +5,7 @@
   "potionItem": "potion",
   "starterPotions": 2,
   "starterWeapons": { "warrior": "sword", "hunter": "bow", "rogue": "dagger", "mage": "staff" },
-  "titles": { "wight_slayer": "wight" },
+  "titles": { "wight_slayer": "wight", "wraith_slayer": "wraith" },
   "shopItems": {
     "potion": 15,
     "greater_potion": 40,

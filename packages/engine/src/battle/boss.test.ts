@@ -8,11 +8,12 @@ const door = (over: Partial<Character> = {}): GameState => ({ ...withHero(over),
 
 const win = (cls: ClassKey, over: Partial<Character> = {}) => step(facing(cls, 1, over, true), ATTACK, seq(d(12)));
 
-const withDead = (hp: number) => {
-  const s = facing("rogue", 1, { hp, gold: 0 }, true);
+/** The boss falls to the rogue's attack while one of the dead it called still stands. */
+const withDead = (hp: number, boss: "wight" | "wraith" = "wight") => {
+  const s = boss === "wight" ? facing("rogue", 1, { hp, gold: 0 }, true) : facingWraith("rogue", 1, { hp, gold: 0 });
   const phase = s.phase as BattlePhase;
-  const skeleton = (inBattle("skeleton").phase as BattlePhase).enemies[0]!;
-  return step({ ...s, phase: { ...phase, enemies: [...phase.enemies, skeleton], order: ["hero", 0, 1] } }, { ...ATTACK, target: 0 }, seq(d(12)));
+  const dead = (inBattle(boss === "wight" ? "skeleton" : "specter").phase as BattlePhase).enemies[0]!;
+  return step({ ...s, phase: { ...phase, enemies: [...phase.enemies, dead], order: ["hero", 0, 1] } }, { ...ATTACK, target: 0 }, seq(d(12)));
 };
 
 const ATTACK = { type: "attack" } as const;
@@ -25,14 +26,24 @@ function facing(cls: ClassKey, hp = 82, over: Partial<Character> = {}, raised = 
   return { ...s, room: "panic_throne", phase: { ...phase, enemies: [{ ...phase.enemies[0]!, hp }] } };
 }
 
+/** In the last boss's room, against the Wraith, with this HP left (it already called its specters). */
+function facingWraith(cls: ClassKey, hp = 67, over: Partial<Character> = {}): GameState {
+  const s = inBattle("wraith", heroOf(cls, 12, over), { effects: { ...NO_EFFECTS, enemyUsed: { 0: { "mechanic:0": 1 } } } });
+  const phase = s.phase as BattlePhase;
+  return { ...s, room: "swap_throne", phase: { ...phase, enemies: [{ ...phase.enemies[0]!, hp }] } };
+}
+
 describe("boss room", () => {
   const ENTER = { type: "move", to: "panic_throne" } as const;
 
-  it("always fights: no explore roll, no sneaking, no surprise", () => {
+  it("always fights: no explore roll, no sneaking, no surprise; only the last boss has its story", () => {
     const r = step(door(), ENTER, seq(d(15), d(9)));
-    expect(keysOf(r).slice(0, 5)).toEqual(["move.room", "boss.intro.1", "boss.intro.2", "boss.appears", "battle.initiative"]);
-    expect(r.messages[4]?.params).toMatchObject({ advantage: 0 });
+    expect(keysOf(r).slice(0, 3)).toEqual(["move.room", "boss.appears", "battle.initiative"]);
+    expect(r.messages[2]?.params).toMatchObject({ advantage: 0 });
     expect(r.state.phase).toMatchObject({ kind: "battle", enemies: [{ id: "wight", hp: 82, boss: true }] });
+    const last = step({ ...withHero(), room: "sealed_door" }, { type: "move", to: "swap_throne" }, seq(d(15), d(9)));
+    expect(keysOf(last).slice(0, 4)).toEqual(["move.room", "boss.intro.1", "boss.intro.2", "boss.appears"]);
+    expect(last.state.phase).toMatchObject({ kind: "battle", enemies: [{ id: "wraith", hp: 67, boss: true, final: true }] });
   });
 
   it("is a normal room once the boss was defeated", () => {
@@ -67,6 +78,11 @@ describe("boss fight", () => {
     expect(keysOf(step(r.state, END, seq(d(2))))).toEqual([...Array(6).fill("battle.miss"), "battle.turn"]);
   });
 
+  it("the Wraith can't be knocked prone: shoving it is refused", () => {
+    const s = facingWraith("warrior");
+    expect(step(s, { type: "skill", skill: "shove", target: 0 }, never)).toMatchObject({ state: s, messages: [{ key: "error.conditionImmune" }] });
+  });
+
   it("never sleeps", () => {
     const mage = facing("mage");
     expect(step(mage, { type: "cast", spell: "sleep" }, never)).toMatchObject({ state: mage, messages: [{ key: "error.unshakable" }] });
@@ -87,31 +103,53 @@ describe("boss reward", () => {
     expect(shopOffers(c).every(({ item }) => item.type !== "weapon")).toBe(true);
   });
 
-  it("the ending, the title, and the game goes on", () => {
+  it("the Wight: its weapon and its title, but the story goes on", () => {
     const r = win("warrior");
-    expect(keysOf(r).slice(-6)).toEqual(["boss.loot", "boss.title", "boss.ending.1", "boss.ending.2", "boss.ending.3", "boss.after"]);
+    expect(keysOf(r).at(-1)).toBe("boss.loot");
+    expect(keysOf(r).filter((k) => k.startsWith("boss.ending") || k === "boss.title")).toEqual([]);
     expect(titlesOf(r.state.character!)).toEqual(["wight_slayer"]);
     expect(titlesOf(heroOf("warrior", 1))).toEqual([]);
     expect(r.state).toMatchObject({ room: "panic_throne", phase: { kind: "explore" }, character: { defeatedEnemies: ["wight"] } });
   });
 
-  describe("when its skeletons are still standing", () => {
-    it("the weapon and the title come at once, the ending waits", () => {
+  it("the Wraith, the last boss: the ending, the title, and the game goes on", () => {
+    const r = step(facingWraith("warrior", 1), ATTACK, seq(d(15)));
+    expect(keysOf(r).slice(-5)).toEqual(["boss.title", "boss.ending.1", "boss.ending.2", "boss.ending.3", "boss.after"]);
+    expect(titlesOf(r.state.character!)).toEqual(["wraith_slayer"]);
+    expect(r.state).toMatchObject({ room: "swap_throne", phase: { kind: "explore" } });
+  });
+
+  it("the Wraith calls two specters at half HP", () => {
+    const s = inBattle("wraith", heroOf("warrior", 12));
+    const phase = s.phase as BattlePhase;
+    const r = step({ ...s, phase: { ...phase, enemies: [{ ...phase.enemies[0]!, hp: 33 }] } }, END, never);
+    expect(keysOf(r)[0]).toBe("boss.raises");
+    expect((r.state.phase as BattlePhase).enemies.map((e) => e.id)).toEqual(["wraith", "specter", "specter"]);
+  });
+
+  describe("when the dead it called are still standing", () => {
+    it("the Wight's weapon comes at once", () => {
       const r = withDead(50);
       expect(r.state).toMatchObject({ phase: { kind: "battle" }, character: { defeatedEnemies: ["wight"], spareWeapons: [{ id: "venom_dagger" }] } });
-      expect(keysOf(r)).toEqual(expect.arrayContaining(["battle.rewards", "boss.loot", "boss.title"]));
+      expect(keysOf(r)).toEqual(expect.arrayContaining(["battle.rewards", "boss.loot"]));
+    });
+
+    it("the Wraith's title comes at once, the ending waits", () => {
+      const r = withDead(50, "wraith");
+      expect(r.state).toMatchObject({ phase: { kind: "battle" }, character: { defeatedEnemies: ["wraith"] } });
+      expect(keysOf(r)).toContain("boss.title");
       expect(keysOf(r)).not.toContain("boss.ending.1");
     });
 
     it("losing to them or fleeing still counts as beating the boss", () => {
-      const on = withDead(1).state;
+      const on = withDead(1, "wraith").state;
       const lost = step(on, END, seq(d(19), 0));
-      expect(lost.state).toMatchObject({ phase: { kind: "explore" }, room: on.respawn, character: { defeatedEnemies: ["wight"] } });
+      expect(lost.state).toMatchObject({ phase: { kind: "explore" }, room: on.respawn, character: { defeatedEnemies: ["wraith"] } });
       expect(keysOf(lost)).toContain("battle.defeat.2");
       expect(keysOf(lost).at(-1)).toBe("boss.after");
       const ready = { ...on, phase: { ...(on.phase as BattlePhase), budget: FULL_BUDGET } };
       const fled = step(ready, { type: "flee" }, seq(d(11)));
-      expect(fled.state).toMatchObject({ room: "panic_throne", phase: { kind: "explore" } });
+      expect(fled.state).toMatchObject({ room: "swap_throne", phase: { kind: "explore" } });
       expect(keysOf(fled).at(-1)).toBe("boss.after");
     });
   });

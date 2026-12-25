@@ -1,0 +1,26 @@
+# Area themes
+
+Status: step 1 done; next: step 2.
+
+Each area gets one kind of enemy, and the Wight guards the way to the undead, whose last boss is the Wraith.
+
+| Area | Levels | Enemies | Boss |
+|---|---|---|---|
+| Boot Sector | 1–3 | Goblins, kobolds, worgs (from level 2) | — |
+| Deep Net | 3–6 | Orcs, wolves | — |
+| Kernel Abyss | 6–9 | Ogres, orcs; trolls from level 8 | Wight (a gate: its room leads on) |
+| Swap Barrows | 9–12 | Undead + slimes: skeleton packs, ghouls, a wight alone, slimes | Wraith (the last boss) |
+
+Decisions (2026-12-25):
+- Plan A for levels: monsters keep their SRD numbers; late undead come in bigger groups, and the Wraith calls specters.
+- The Wight is no longer the last boss: `final` marks the one that ends the story (the Wraith).
+- Worg and Wraith from the 2014 SRD stat blocks. Left out: the Wraith's max-HP drain, its resistance to non-magical weapons
+  (ours are never magical), flying, sunlight.
+
+## Steps
+
+1. Done: Wight renamed, `wight_2` removed, Wraith (last boss, `swap_throne`) and Specter (Create Specter at half HP); engine
+   `final` and enemy `conditionImmunities`. Pictures of the Wraith and the Specter are missing (the user's).
+2. Worg; the groups of each area by the table above.
+3. More rooms: about 4 per scenario, with names and descriptions in en and es.
+4. The gate: Swap Barrows opens from the Wight's room, not from `scheduler_wheel`; a generic wight that comes alone.

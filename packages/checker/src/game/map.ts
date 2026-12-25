@@ -74,7 +74,10 @@ function groupPlaces(game: Obj): Problem[] {
   );
 }
 
-/** An enemy waiting in a room ends the story, so it is marked as a boss; and it waits in that room only (beaten once, it is gone from all). */
+/**
+ * An enemy waiting in a room is marked as a boss, and it waits in that room only (beaten once, it is gone from all). The last boss
+ * (`final`) is a boss too, and there is one: the story has one ending.
+ */
 function bosses(game: Obj): Problem[] {
   const firstRoom = new Map<string, string>();
   return rowsOf(game.rooms).flatMap(([key, room]): Problem[] => {
@@ -87,6 +90,17 @@ function bosses(game: Obj): Problem[] {
     if (enemy === undefined || obj(enemy).boss === true) return [];
     return [error(`rooms.${key}.boss`, `"${boss}" is not a boss. Add boss: true to enemies.${boss}.`)];
   });
+}
+
+/** The last boss waits in a room like any boss, and only one ends the story. */
+function finalBoss(game: Obj): Problem[] {
+  const finals = rowsOf(game.enemies).filter(([, e]) => e.final === true);
+  const waiting = new Set(rowsOf(game.rooms).map(([, r]) => str(r.boss)));
+  return [
+    ...finals.filter(([, e]) => e.boss !== true).map(([k]) => error(`enemies.${k}.final`, `The last boss is a boss too. Add boss: true to enemies.${k}.`)),
+    ...finals.filter(([k]) => !waiting.has(k)).map(([k]) => warning(`enemies.${k}.final`, `It waits in no room, so the story never ends. Give a room "boss": "${k}".`)),
+    ...finals.slice(1).map(([k]) => error(`enemies.${k}.final`, `"${finals[0]?.[0]}" is the last boss already: the story has one ending. Remove final from one of them.`)),
+  ];
 }
 
 /** The scenarios an enemy lists are in its areas, and every group of an area has a scenario that all of its enemies come to. */
@@ -120,5 +134,5 @@ function scenariosOfEnemies(game: Obj): Problem[] {
 
 export function map(game: Obj): Problem[] {
   const rooms = obj(game.rooms);
-  return [...exits(rooms), ...unreachable(game, rooms), ...empty(game), ...groupPlaces(game), ...bosses(game), ...scenariosOfEnemies(game)];
+  return [...exits(rooms), ...unreachable(game, rooms), ...empty(game), ...groupPlaces(game), ...bosses(game), ...finalBoss(game), ...scenariosOfEnemies(game)];
 }

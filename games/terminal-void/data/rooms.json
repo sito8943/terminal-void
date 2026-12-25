@@ -22,5 +22,5 @@
   "toll_bridge": { "scenario": "troll_bridges", "exits": ["bone_kitchen", "barrow_field"] },
   "bone_kitchen": { "scenario": "troll_bridges", "exits": ["toll_bridge", "sealed_door"] },
   "sealed_door": { "scenario": "king_s_mound", "exits": ["swap_throne", "bone_kitchen"], "feature": "inscription" },
-  "swap_throne": { "scenario": "king_s_mound", "exits": ["sealed_door"] }
+  "swap_throne": { "scenario": "king_s_mound", "exits": ["sealed_door"], "boss": "wraith" }
 }
