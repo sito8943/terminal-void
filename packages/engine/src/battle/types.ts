@@ -55,6 +55,8 @@ export interface BattleEffects {
   heroSaves: Readonly<Partial<Record<Condition, ConditionSave>>>;
   /** The enemies' conditions, by position. */
   conditions: Readonly<Record<number, readonly Condition[]>>;
+  /** Enemies hidden, by position (a goblin's Nimble Escape): the hero attacks them with disadvantage, and their next attack has advantage. */
+  enemyHidden: Readonly<Record<number, boolean>>;
 }
 
 /** What the hero has left this turn. */

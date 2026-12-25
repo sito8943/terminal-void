@@ -66,7 +66,7 @@ export const CONDITIONS = ["prone", "paralyzed"];
 export const SHOVE_CONDITIONS = ["prone"];
 export const SKILL_COSTS = ["action", "bonus", "free", "passive", "reaction"];
 /** The blocks an enemy can use for now; `extraDamage` only with `when: "wounded"`. The rest are for heroes until the engine learns them. */
-export const ENEMY_BLOCKS = ["summon", "heal", "extraActions", "attacks", "critFrom", "extraDamage", "packTactics"];
+export const ENEMY_BLOCKS = ["summon", "heal", "extraActions", "attacks", "critFrom", "extraDamage", "packTactics", "conceal"];
 export const REWARDS = ["loot", "mana", "xp"];
 /** What a spell rolls besides a save. */
 export const SPELL_ROLLS = ["attack", "none"];

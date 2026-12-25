@@ -18,9 +18,9 @@ import { hurtEnemy } from "./damage";
 import type { Advantage, Strike, Targets, Turn } from "./types";
 import { alive, firstAlive, isStanding, rollAttack, say, spend, withEffects } from "./utils";
 
-/** The hero attacks better a sleeping enemy, from hiding, or after aiming. */
+/** The hero attacks better a sleeping enemy, from hiding, or after aiming; worse one that hides. */
 const heroAdvantage = ({ effects }: Turn, index: number): Advantage =>
-  effects.hidden || effects.aiming || effects.asleep[index] ? 1 : 0;
+  combine(effects.hidden || effects.aiming || effects.asleep[index] ? 1 : 0, effects.enemyHidden[index] ? -1 : 0);
 
 /** An attack roll gives away a hidden hero and uses up the aim. */
 const revealed = (turn: Turn): Turn => withEffects(turn, { hidden: false, aiming: false });

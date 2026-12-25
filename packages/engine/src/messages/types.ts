@@ -218,8 +218,8 @@ export interface MessageParams {
   "battle.throw": { hero: Name; item: Name; target: Name; damage: number } & DiceRoll;
   "battle.skill.heal": { hero: Name; skill: Name; hp: number } & DiceRoll;
   "battle.skill.surge": { hero: Name };
-  "battle.skill.hide": { hero: string } & CheckRoll;
-  "battle.skill.hideFail": { hero: string } & CheckRoll;
+  "battle.skill.hide": { hero: Name } & CheckRoll;
+  "battle.skill.hideFail": { hero: Name } & CheckRoll;
   "battle.skill.aim": { hero: string };
   "battle.skill.mark": { hero: string; target: Name };
   /** A reaction skill, by itself: the hero takes only this `share` of the hit that follows. */

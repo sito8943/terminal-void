@@ -1,7 +1,7 @@
 import type { BattleEffects, DamageCondition, TurnBudget } from "../types";
 
 export const NO_EFFECTS: BattleEffects = {
-  used: {}, hidden: false, aiming: false, marked: null, shield: 0, asleep: {}, burned: {}, enemyUsed: {}, reactions: true, heroAsleep: 0, sleptTurns: 0, heroConditions: [], heroSaves: {}, conditions: {}, round: 1,
+  used: {}, hidden: false, aiming: false, marked: null, shield: 0, asleep: {}, burned: {}, enemyUsed: {}, reactions: true, heroAsleep: 0, sleptTurns: 0, heroConditions: [], heroSaves: {}, conditions: {}, enemyHidden: {}, round: 1,
 };
 
 /** Sleep is shaken off with this save, as D&D's Sleep (Wisdom). Without that stat the save gets no modifier. */
