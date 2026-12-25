@@ -9,10 +9,11 @@ import { raceDefenses } from "./utils";
 
 const BONUSES = ["hpPerLevel", "mpPerLevel", "initiative", "armor", "attackBonus"] as const;
 
-/** "+1 HP per level, +2 to initiative, resists poison". */
+/** "+2 CON, +1 HP per level, resists poison". */
 const bonusText = (t: Locale, race: RaceStats): string => {
   const { raceBonus } = t.ui.sheet;
-  return [...BONUSES.flatMap((key) => (race[key] ? [raceBonus[key](signed(race[key]))] : [])), ...raceDefenses(t, race)].join(", ") || raceBonus.none;
+  const stats = Object.entries(race.stats ?? {}).flatMap(([stat, bonus]) => (bonus ? [`${signed(bonus)} ${t.content.stats?.[stat]?.short ?? stat}`] : []));
+  return [...stats, ...BONUSES.flatMap((key) => (race[key] ? [raceBonus[key](signed(race[key]))] : [])), ...raceDefenses(t, race)].join(", ") || raceBonus.none;
 };
 
 export function raceView(t: Locale): ScreenView {

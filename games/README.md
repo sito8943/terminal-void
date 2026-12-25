@@ -113,6 +113,9 @@ name in the texts (`content.stats.str = { "name": "Strength", "short": "STR" }`)
 - An enemy has its own scores and the saves it is good at: `"stats": { "dex": 15, "con": 12 }, "saves": ["dex"]`. Its save is
   the modifier, plus the proficiency of its challenge rating in its good saves.
 - The modifier is D&D's: 10 and 11 add nothing, each 2 more add 1.
+- A class's `mainStat` (like `"str"`) puts its modifier on weapon attacks, their damage and spells. It goes up by 2 at each level of
+  `rules.statIncreases` (`[4, 8]`), up to 20. A class's `attackBonus` still adds to weapon attacks on top (a fighting style).
+- A game without stats uses `rules.abilityBonus` instead: `[from this level, bonus]` pairs, for every class.
 
 ## Items
 

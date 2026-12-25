@@ -15,7 +15,15 @@ describe("checkGame", () => {
   it("knows the stat scores of classes and what races add", () => {
     const stats = { str: {}, dex: {}, wis: {} };
     const races = { races: { dwarf: { id: "dwarf" } }, defaultRace: "dwarf" };
-    expect(found({ stats, ...races, "classes.knight.stats": { str: 15, dex: 12 }, "races.dwarf.stats": { str: 2 } })).toEqual([]);
+    const main = { "classes.knight.mainStat": "str", "classes.witch.mainStat": "wis" };
+    expect(found({ stats, ...races, ...main, "classes.knight.stats": { str: 15, dex: 12 }, "races.dwarf.stats": { str: 2 }, "rules.statIncreases": [2, 3] })).toEqual([]);
+    expectOne({ stats }, "error", "classes.knight.mainStat", "need a main stat");
+    expectOne({ stats, ...main, "classes.knight.mainStat": "luck" }, "error", "classes.knight.mainStat", 'There is no stat "luck"');
+    expectOne({ "rules.statIncreases": [8, 4] }, "error", "rules.statIncreases", "go up");
+    expectOne({ "rules.statIncreases": [1] }, "error", "rules.statIncreases", "from 2");
+    // With stats, the old ability bonus is not needed.
+    expect(found({ stats, ...main, "rules.abilityBonus": undefined })).toEqual([]);
+    expectOne({ "rules.abilityBonus": undefined }, "error", "rules.abilityBonus", "level 1");
     expectOne({ stats, ...races, "classes.knight.stats": { stre: 15 } }, "error", "classes.knight.stats.stre", 'Did you mean "str"');
     expectOne({ stats, ...races, "classes.knight.stats": { str: 31 } }, "error", "classes.knight.stats.str", "1 to 30");
     expectOne({ stats, ...races, "classes.knight.stats": { str: 12.5 } }, "error", "classes.knight.stats.str", "whole");

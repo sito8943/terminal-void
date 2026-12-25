@@ -158,9 +158,11 @@ export interface ClassData {
   /** [from this level, AC] */
   armor?: readonly (readonly [number, number])[];
   attackBonus?: number;
+  /** An id of data/stats.json: weapon attacks, damage and spells. */
+  mainStat?: string;
   hpPerLevel?: number;
   mpPerLevel?: number;
-  /** "dex", "con" or "wis". */
+  /** Ids of data/stats.json ("dex", "con" or "wis" in a game without it). */
   saves?: readonly string[];
   /** Scores 1 to 30 by stat; 10 if missing. */
   stats?: Readonly<Record<string, number>>;

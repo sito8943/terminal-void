@@ -2,5 +2,5 @@
   "human": {},
   "dwarf": { "stats": { "con": 2 }, "hpPerLevel": 1, "resists": ["poison"] },
   "elf": { "stats": { "dex": 2 }, "initiative": 2 },
-  "orc": { "stats": { "str": 2 }, "attackBonus": 1 }
+  "orc": { "stats": { "str": 2 } }
 }

@@ -1,6 +1,6 @@
 // Tables by level: long enough for the last level, and in order.
 
-import { list, num, obj, rowsOf, str, type Obj } from "../data";
+import { idsOf, list, num, obj, rowsOf, str, type Obj } from "../data";
 import { error, suggestion } from "../report";
 import type { Problem } from "../types";
 import { EVENTS } from "./constants";
@@ -28,6 +28,14 @@ function steps(where: string, table: unknown): Problem[] {
   return ascending(from) ? [] : [error(where, "The levels of the pairs must go up: [1, …], [3, …], [5, …].")];
 }
 
+/** The levels at which the main stat goes up: whole, going up, from 2 to the last level. */
+function increases(rules: Obj, maxLevel: number | undefined): Problem[] {
+  if (rules.statIncreases === undefined) return [];
+  const at = list(rules.statIncreases).map(num);
+  const fits = at.every((level) => level !== undefined && Number.isInteger(level) && level >= 2 && level <= (maxLevel ?? Infinity));
+  return Array.isArray(rules.statIncreases) && fits && ascending(at) ? [] : [error("rules.statIncreases", `These are the levels at which the main stat goes up by 2: whole numbers that go up, from 2 to ${maxLevel ?? "the last level"}, like [4, 8].`)];
+}
+
 /** The d20 of exploring: each event up to its number, the last one 20. */
 function explore(rules: Obj): Problem[] {
   const rows = list(rules.exploreTable).map(list);
@@ -49,7 +57,9 @@ export function levels(game: Obj): Problem[] {
   const cantrips = list(rules.cantripLevels).map(num);
   return [
     ...(top ? [error("rules.maxLevel", "It must be a whole number, 1 or more.")] : perLevel(rules, maxLevel)),
-    ...steps("rules.abilityBonus", rules.abilityBonus),
+    // With stats, the main stat's modifier does its work.
+    ...(idsOf(game.stats).length === 0 ? steps("rules.abilityBonus", rules.abilityBonus) : []),
+    ...increases(rules, maxLevel),
     ...steps("rules.proficiency", rules.proficiency),
     ...rowsOf(game.classes).flatMap(([key, c]) => steps(`classes.${key}.armor`, c.armor)),
     ...(ascending(cantrips) ? [] : [error("rules.cantripLevels", "The levels must go up.")]),

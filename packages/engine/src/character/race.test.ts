@@ -17,7 +17,9 @@ describe("races", () => {
     expect(maxHp(dwarf.stats, 5)).toBe(maxHp(human.stats, 5) + 5);
     expect(gainXp(dwarf, 1_000_000).hp).toBe(maxHp(dwarf.stats, TERMINAL_VOID.rules.maxLevel));
     expect(createCharacter("Ada", "warrior", "elf").stats.initiative).toBe(human.stats.initiative + 2);
-    expect(attackBonus(createCharacter("Ada", "hunter", "orc"))).toBe(attackBonus(createCharacter("Ada", "hunter")) + 1);
+    // The orc's STR +2 (16 → 18) helps a warrior's attacks, not a hunter's: theirs go with DEX.
+    expect(attackBonus(createCharacter("Ada", "warrior", "orc"))).toBe(attackBonus(createCharacter("Ada", "warrior")) + 1);
+    expect(attackBonus(createCharacter("Ada", "hunter", "orc"))).toBe(attackBonus(createCharacter("Ada", "hunter")));
   });
 
   it("add to the class's scores, and a hero has a score in every stat of the game, 10 if nobody gave one", () => {

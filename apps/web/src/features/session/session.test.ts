@@ -35,9 +35,9 @@ describe("session", () => {
     const race = type(createSession(createGame()), "new").session;
     expect(sessionView(ctx, race).options.map((o) => [o.label, o.detail])).toEqual([
       ["Human", "No bonus"],
-      ["Dwarf", "+1 HP per level, resists poison"],
-      ["Elf", "+2 to initiative"],
-      ["Orc", "+1 to weapon attack rolls"],
+      ["Dwarf", "+2 CON, +1 HP per level, resists poison"],
+      ["Elf", "+2 DEX, +2 to initiative"],
+      ["Orc", "+2 STR"],
       ["Back", undefined],
     ]);
     const labelsOf = (name: string) => sessionView(ctx, type(race, name, "female").session).options.map((o) => o.label);
