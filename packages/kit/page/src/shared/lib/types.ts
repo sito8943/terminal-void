@@ -205,6 +205,9 @@ export interface GroupData {
   maxLevel?: number;
   /** How often, next to the rest: 1 if missing. */
   weight?: number;
+  /** Scenarios and rooms of its area where it shows up (either): with neither, all of its area. */
+  scenarios?: readonly string[];
+  rooms?: readonly string[];
 }
 export interface AreaData {
   /** The recommended ones, first and last. */

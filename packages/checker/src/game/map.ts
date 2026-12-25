@@ -30,17 +30,48 @@ function unreachable(game: Obj, rooms: Obj): Problem[] {
     .map(([key]) => error(`rooms.${key}`, `No way leads here from "${start}". Add an exit to it from a room the hero can reach.`));
 }
 
-/** At every level of the hero somebody can show up in each area. */
+/** The places a group names: ids of scenarios and rooms. */
+const placesOf = (group: Obj) => ({ scenarios: list(group.scenarios).filter((s): s is string => typeof s === "string"), rooms: list(group.rooms).filter((r): r is string => typeof r === "string") });
+const isPlaced = (group: Obj) => placesOf(group).scenarios.length > 0 || placesOf(group).rooms.length > 0;
+/** Whether a group shows up in a room of its area: it names no place, or the room or its scenario. */
+const showsIn = (group: Obj, room: string, scenario: unknown) => !isPlaced(group) || placesOf(group).scenarios.includes(String(scenario)) || placesOf(group).rooms.includes(room);
+
+/** At every level of the hero somebody can show up in each area; where groups name places, a room nobody comes to at some levels is said too. */
 function empty(game: Obj): Problem[] {
   const maxLevel = maxLevelOf(game);
   if (maxLevel === undefined || maxLevel > 1000) return [];
   const levels = Array.from({ length: maxLevel }, (_, i) => i + 1);
+  const fits = (g: Obj, level: number) => level >= (num(g.minLevel) ?? 1) && level <= (num(g.maxLevel) ?? maxLevel);
   return rowsOf(game.areas).flatMap(([key, area]) => {
     const groups = list(area.groups).map(obj).filter((g) => list(g.enemies).length > 0);
-    const alone = levels.filter((level) => !groups.some((g) => level >= (num(g.minLevel) ?? 1) && level <= (num(g.maxLevel) ?? maxLevel)));
-    if (alone.length === 0) return [];
-    return [error(`areas.${key}.groups`, `Nobody can show up for a hero of level ${alone.join(", ")}. Add a group for it, or widen "minLevel" and "maxLevel".`)];
+    const alone = levels.filter((level) => !groups.some((g) => fits(g, level)));
+    if (alone.length > 0) return [error(`areas.${key}.groups`, `Nobody can show up for a hero of level ${alone.join(", ")}. Add a group for it, or widen "minLevel" and "maxLevel".`)];
+    if (!groups.some(isPlaced)) return [];
+    const scenarios = new Set(rowsOf(game.scenarios).filter(([, s]) => s.area === key).map(([k]) => k));
+    return rowsOf(game.rooms)
+      .filter(([, room]) => scenarios.has(String(room.scenario)))
+      .flatMap(([room, { scenario }]) => {
+        const calm = levels.filter((level) => !groups.some((g) => fits(g, level) && showsIn(g, room, scenario)));
+        return calm.length === 0 ? [] : [warning(`areas.${key}.groups`, `In "${room}", nobody shows up for a hero of level ${calm.join(", ")}: walking there is always calm. Add a group for it, or name that room or its scenario in one.`)];
+      });
   });
+}
+
+const scenarioOf = (game: Obj, room: string) => obj(obj(game.rooms)[room]).scenario;
+const areaOf = (game: Obj, scenario: unknown) => obj(obj(game.scenarios)[String(scenario)]).area;
+
+/** The scenarios and rooms a group names are of its area. */
+function groupPlaces(game: Obj): Problem[] {
+  return rowsOf(game.areas).flatMap(([key, area]) =>
+    list(area.groups).flatMap((g, i) => {
+      const { scenarios, rooms } = placesOf(obj(g));
+      const where = `areas.${key}.groups[${i}]`;
+      return [
+        ...scenarios.filter((s) => obj(game.scenarios)[s] !== undefined && areaOf(game, s) !== key).map((s) => error(`${where}.scenarios`, `"${s}" is not a scenario of this area, so the group never shows up there. Remove it, or name one of this area's.`)),
+        ...rooms.filter((r) => obj(game.rooms)[r] !== undefined && areaOf(game, scenarioOf(game, r)) !== key).map((r) => error(`${where}.rooms`, `"${r}" is not a room of this area, so the group never shows up there. Remove it, or name one of this area's.`)),
+      ];
+    }),
+  );
 }
 
 /** An enemy waiting in a room ends the story, so it is marked as a boss; and it waits in that room only (beaten once, it is gone from all). */
@@ -63,18 +94,24 @@ function scenariosOfEnemies(game: Obj): Problem[] {
   const scenariosOf = (area: string) => rowsOf(game.scenarios).filter(([, s]) => s.area === area).map(([k]) => k);
   const only = (enemy: unknown) => list(obj(obj(game.enemies)[String(enemy)]).scenarios).filter((s): s is string => typeof s === "string");
   const comes = (enemy: unknown, scenario: string) => only(enemy).length === 0 || only(enemy).includes(scenario);
-  const areas = rowsOf(game.areas).map(([k, a]) => ({ key: k, groups: list(a.groups).map((g) => list(obj(g).enemies)) }));
+  const areas = rowsOf(game.areas).map(([k, a]) => ({ key: k, groups: list(a.groups).map((g) => list(obj(g).enemies)), rows: list(a.groups).map(obj) }));
+  // The scenarios a group may come to: those it names and those of the rooms it names, or all of its area.
+  const reachOf = (key: string, group: Obj | undefined) => {
+    if (!group || !isPlaced(group)) return scenariosOf(key);
+    const { scenarios, rooms } = placesOf(group);
+    return [...new Set([...scenarios, ...rooms.map((r) => String(obj(obj(game.rooms)[r]).scenario))])].filter((s) => scenariosOf(key).includes(s));
+  };
   const outside = rowsOf(game.enemies).flatMap(([k]) => {
     const own = new Set(areas.filter(({ groups }) => groups.some((g) => g.includes(k))).flatMap(({ key }) => scenariosOf(key)));
     return only(k)
       .filter((s) => obj(game.scenarios)[s] !== undefined && !own.has(s))
       .map((s) => warning(`enemies.${k}.scenarios`, `"${s}" is not in an area where it shows up, so it never comes there. Add it to a group of that scenario's area, or remove "${s}".`));
   });
-  const never = areas.flatMap(({ key, groups }) =>
+  const never = areas.flatMap(({ key, groups, rows }) =>
     groups.flatMap((enemies, i) =>
-      // An area with no scenario has its own warning.
-      enemies.length > 0 && scenariosOf(key).length > 0 && !scenariosOf(key).some((s) => enemies.every((e) => comes(e, s)))
-        ? [warning(`areas.${key}.groups[${i}]`, `No scenario of this area takes all of its enemies (their "scenarios"), so the group never shows up.`)]
+      // An area with no scenario has its own warning; a place of another area, its error.
+      enemies.length > 0 && reachOf(key, rows[i]).length > 0 && !reachOf(key, rows[i]).some((s) => enemies.every((e) => comes(e, s)))
+        ? [warning(`areas.${key}.groups[${i}]`, `No scenario ${rows[i] && isPlaced(rows[i]) ? "it is placed in" : "of this area"} takes all of its enemies (their "scenarios"), so the group never shows up.`)]
         : [],
     ),
   );
@@ -83,5 +120,5 @@ function scenariosOfEnemies(game: Obj): Problem[] {
 
 export function map(game: Obj): Problem[] {
   const rooms = obj(game.rooms);
-  return [...exits(rooms), ...unreachable(game, rooms), ...empty(game), ...bosses(game), ...scenariosOfEnemies(game)];
+  return [...exits(rooms), ...unreachable(game, rooms), ...empty(game), ...groupPlaces(game), ...bosses(game), ...scenariosOfEnemies(game)];
 }

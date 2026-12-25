@@ -2,7 +2,7 @@ import { Tooltip } from "@sito/ui";
 import { useState } from "react";
 import { FieldGroup, SelectField } from "@/shared/components";
 import { WORDS } from "@/lang";
-import { chancesAt, enemyGroupsOf, idsOf, maxLevelOf, setGroups, thingAt, type GroupData } from "@/shared/lib";
+import { chancesAt, enemyGroupsOf, idsOf, maxLevelOf, roomsIn, scenariosIn, setGroups, thingAt, type GroupData } from "@/shared/lib";
 import type { FormProps } from "@/features/things/ThingsView/types";
 import { AreaGroup } from "./AreaGroup";
 
@@ -27,6 +27,8 @@ export function AreaGroups({ id, project, actions }: FormProps) {
   const enemyName = (enemy: string) => actions.nameOf(enemy, "enemies");
   // Bosses wait in a room.
   const enemies = idsOf(data.enemies).filter((enemy) => thingAt(data, "enemies", enemy).boss !== true).map((value) => ({ value, label: enemyName(value) }));
+  const places = scenariosIn(data, id).map((scenario) => ({ scenario, rooms: roomsIn(data, scenario) }));
+  const placeName = (one: string, from: "scenarios" | "rooms") => actions.nameOf(one, from);
   const save = (next: readonly GroupData[]) => actions.run(id, setGroups(data, id, next), words.groups);
   const add = (enemy: string) => void save([...groups, { enemies: [enemy] }]);
   const remove = (index: number) => void save(groups.filter((_, i) => i !== index));
@@ -38,6 +40,7 @@ export function AreaGroups({ id, project, actions }: FormProps) {
         <div className="groups">
           <div className="groups__head">
             {head(words.enemiesHead)}
+            {head(words.where, words.whereHead)}
             {head(words.levelsHead, words.levelsHeadHint)}
             {head(words.weight, words.weightHint)}
             <span className="groups__level">
@@ -61,6 +64,8 @@ export function AreaGroups({ id, project, actions }: FormProps) {
               maxLevel={maxLevel}
               enemies={enemies}
               nameOf={enemyName}
+              places={places}
+              placeName={placeName}
               onChange={(next) => save(groups.map((own, i) => (i === index ? next : own)))}
               onRemove={() => remove(index)}
             />

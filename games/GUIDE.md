@@ -50,6 +50,7 @@ what they are.
 Things to know:
 
 - Keep the checks `sneak` and `spot`: the rules ask for them.
+- A group of an area shows up in all of the area. To keep it to some places, give it `scenarios` and/or `rooms` (ids of that area's): `{ "enemies": ["troll"], "rooms": ["toll_bridge"] }`.
 - Keep the SRD attribution in the `credits` of `look.json`: the rules come from the SRD, and its license asks for it, word for word.
 - Terminal Void has its texts in English and Spanish. For only one, delete the other file in `texts/`.
 - JSON is strict: names between double quotes, and no comma after the last thing of a list. The checker says which file is broken.
@@ -106,6 +107,7 @@ To try the tools of this repo on a game folder somewhere else (it needs its own 
 | `rooms.eel_street.exits: The way to "wreck_yard" has no way back.` | Add `eel_street` to the exits of `wreck_yard` |
 | `rooms.cellar: No way leads here from "old_quay".` | Add an exit to it, and one back |
 | `areas.bell_trench.groups: Nobody can show up for a hero of level 5.` | Add a group, or widen `minLevel` / `maxLevel` |
+| `areas.bell_trench.groups: In "wreck_yard", nobody shows up for a hero of level 5: walking there is always calm.` | Fine if you want it calm; otherwise name that room or its scenario in a group |
 | `starterWeapons.diver: The class "diver" has no starter weapon.` | Add it to `starterWeapons` |
 | `defaultRace: This needs the id of a race.` | Say which race older heroes get, or remove `races` |
 | `skills.x.effects: The player uses it, but it has no block to use.` | Add a block, or set `cost: "passive"` |

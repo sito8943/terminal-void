@@ -14,6 +14,10 @@ export interface GroupData {
   maxLevel?: number;
   /** How often, compared with the rest (default: 1). */
   weight?: number;
+  /** Ids of `scenarios` of its area where it shows up. With `rooms`, it shows up in either; without both, in all of its area. */
+  scenarios?: readonly string[];
+  /** Ids of `rooms` of its area where it shows up. */
+  rooms?: readonly string[];
 }
 
 export interface AreaData {

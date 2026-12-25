@@ -1,9 +1,11 @@
-import { faMinus, faPlus, faTrash } from "@fortawesome/free-solid-svg-icons";
+import { faLocationDot, faMinus, faPlus, faTrash } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { IconButton } from "@sito/ui";
+import { useState } from "react";
 import { NumberField, SelectField, type Option } from "@/shared/components";
 import { WORDS } from "@/lang";
-import { groupWith, type GroupData } from "@/shared/lib";
+import { groupIn, groupWith, type GroupData } from "@/shared/lib";
+import { GroupPlacesDialog, type GroupPlace } from "./GroupPlacesDialog";
 
 interface AreaGroupProps {
   group: GroupData;
@@ -15,12 +17,16 @@ interface AreaGroupProps {
   /** The enemies that can join. */
   enemies: readonly Option[];
   nameOf: (enemy: string) => string;
+  /** The scenarios of its area, with their rooms. */
+  places: readonly GroupPlace[];
+  placeName: (id: string, from: "scenarios" | "rooms") => string;
   onChange: (group: GroupData) => Promise<boolean>;
   onRemove: () => void;
 }
 
 /** One group in a line, with everything about it in sight: who, at which levels, how often, how likely. */
-export function AreaGroup({ group, number, chance, maxLevel, enemies, nameOf, onChange, onRemove }: AreaGroupProps) {
+export function AreaGroup({ group, number, chance, maxLevel, enemies, nameOf, places, placeName, onChange, onRemove }: AreaGroupProps) {
+  const [isPlacing, setIsPlacing] = useState(false);
   const words = WORDS.things.area;
   const { enemies: members = [], minLevel, maxLevel: lastLevel, weight } = group;
   const top = lastLevel ?? maxLevel;
@@ -37,6 +43,7 @@ export function AreaGroup({ group, number, chance, maxLevel, enemies, nameOf, on
     withMembers(members.filter((_, i) => i !== at));
   };
   const percent = chance === null ? 0 : Math.round(chance * 100);
+  const where = [...(group.scenarios ?? []).map((one) => placeName(one, "scenarios")), ...(group.rooms ?? []).map((one) => placeName(one, "rooms"))].join(", ");
 
   return (
     <div className={chance === null ? "group group--absent" : "group"} role="group" aria-label={words.group(number)}>
@@ -55,6 +62,10 @@ export function AreaGroup({ group, number, chance, maxLevel, enemies, nameOf, on
           <SelectField label={words.join} isLabelHidden data-key="join" value="" options={[{ value: "", label: words.join }, ...enemies]} onChange={(enemy) => enemy && more(enemy)} />
         </span>
       </div>
+      <button type="button" className={where ? "group__where" : "group__where group__where--whole"} title={where || words.wholeArea} aria-label={`${words.where}: ${where || words.wholeArea}`} onClick={() => setIsPlacing(true)}>
+        <FontAwesomeIcon icon={faLocationDot} />
+        <span>{where || words.wholeArea}</span>
+      </button>
       <div className="group__levels">
         <NumberField label={words.from} isLabelHidden placeholder="1" data-key="min" value={minLevel ?? null} min={1} max={top} invalidText={WORDS.number(1, top)} onCommit={(next) => onChange(groupWith(group, "minLevel", next))} />
         <span aria-hidden="true">–</span>
@@ -69,6 +80,7 @@ export function AreaGroup({ group, number, chance, maxLevel, enemies, nameOf, on
         </span>
         <span className="group__percent">{chance === null ? words.absent : `${percent}%`}</span>
       </div>
+      {isPlacing && <GroupPlacesDialog group={group} places={places} nameOf={placeName} onSave={(scenarios, rooms) => void onChange(groupIn(group, scenarios, rooms))} onClose={() => setIsPlacing(false)} />}
       <IconButton size="sm" color="error" aria-label={words.removeGroup} title={words.removeGroup} icon={<FontAwesomeIcon icon={faTrash} />} onClick={onRemove} />
     </div>
   );
