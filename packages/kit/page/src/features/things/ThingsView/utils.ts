@@ -1,5 +1,5 @@
 import { WORDS } from "@/lang";
-import { blockersOf, challengeOf, enemyGroupsOf, roomsIn, scenariosIn, calledBy, castersOf, dropsOf, enemiesOfType, enemiesWith, hasSpells, inGame, savesOf, spellsOf, usersOfDamage, itemsOf, ITEM_TYPES, idsOf, problemsAt, tableOf, thingAt, type Problem, type Project, type SkillData, type ThingTable } from "@/shared/lib";
+import { blockersOf, challengeOf, enemyGroupsOf, roomsIn, scenariosIn, calledBy, castersOf, dropsOf, enemiesOfType, enemiesWith, hasSpells, inGame, savesOf, spellsOf, usersOfDamage, itemsOf, ITEM_TYPES, idsOf, problemsAt, scoresOf, shortIn, signed, tableOf, thingAt, type Problem, type Project, type SkillData, type ThingTable } from "@/shared/lib";
 import type { Portrait, ThingShape } from "./types";
 
 type NameOf = (id: string, table?: string) => string;
@@ -17,6 +17,7 @@ export function problemsOfThing({ problems }: Project, table: ThingTable, id: st
     items: [`pictures.items.${id}`, `shopItems.${id}`, `sellValues.${id}`],
     classes: [`pictures.classes.${id}`, `starterWeapons.${id}`],
     races: [`pictures.races.${id}`],
+    abilities: [],
     damageTypes: [],
     enemyTypes: [],
   };
@@ -32,7 +33,7 @@ export const countedNames = (ids: readonly string[], nameOf: (id: string) => str
   [...Map.groupBy(ids, (id) => id)].map(([id, all]) => (all.length > 1 ? `${all.length} × ${nameOf(id)}` : nameOf(id))).join(", ");
 
 /** The first things to know of one, for its card. */
-export function factsOf({ editing: { data } }: Project, table: ThingTable, id: string, nameOf: NameOf): string[] {
+export function factsOf({ editing: { data, texts, lang } }: Project, table: ThingTable, id: string, nameOf: NameOf): string[] {
   const words = WORDS.things.facts;
   const priced = (price: unknown) => typeof price === "number" && words.price(price);
   const names = (ids: readonly string[], from: string) => ids.map((one) => nameOf(one, from)).join(", ");
@@ -71,8 +72,10 @@ export function factsOf({ editing: { data } }: Project, table: ThingTable, id: s
     },
     races: () => {
       const race = thingAt(data, "races", id);
-      return RACE_STATS.map((stat) => typeof race[stat] === "number" && race[stat] !== 0 && words[stat](race[stat]));
+      const bonuses = Object.entries(scoresOf(data, "races", id)).filter(([, bonus]) => bonus !== 0).map(([ability, bonus]) => `${signed(bonus)} ${shortIn(texts, lang, ability)}`);
+      return [...RACE_STATS.map((stat) => typeof race[stat] === "number" && race[stat] !== 0 && words[stat](race[stat])), bonuses.length > 0 && bonuses.join(", ")];
     },
+    abilities: () => [],
     damageTypes: () => {
       const users = usersOfDamage(data, id);
       return [words.usedBy(Object.values(users).reduce((all, ids) => all + ids.length, 0))];

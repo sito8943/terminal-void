@@ -80,6 +80,8 @@ export interface DefensesData {
 export type Defense = "weak" | "resists" | "immune" | "absorbs";
 /** Only its id and its texts for now. */
 export type DamageTypeData = Record<string, unknown>;
+/** An ability has no numbers: its name and short name are in the texts. */
+export type AbilityData = Record<string, unknown>;
 export interface EnemyTypeData extends DefensesData {
   /** How much of any healing they get; 1 if missing. */
   healing?: number;
@@ -157,8 +159,12 @@ export interface ClassData {
   mpPerLevel?: number;
   /** "dex", "con" or "wis". */
   saves?: readonly string[];
+  /** Scores 1 to 30 by ability; 10 if missing. */
+  abilities?: Readonly<Record<string, number>>;
 }
 export interface RaceData extends DefensesData {
+  /** Whole numbers added to the scores of the class, by ability. */
+  abilities?: Readonly<Record<string, number>>;
   hpPerLevel?: number;
   mpPerLevel?: number;
   initiative?: number;
@@ -226,7 +232,7 @@ export interface AreaData {
 export interface ScenarioData {
   area?: string;
 }
-export type ThingTable = "areas" | "scenarios" | "enemies" | "skills" | "spells" | "items" | "classes" | "races" | "damageTypes" | "enemyTypes";
+export type ThingTable = "areas" | "scenarios" | "enemies" | "skills" | "spells" | "items" | "classes" | "races" | "abilities" | "damageTypes" | "enemyTypes";
 
 export interface DataTable {
   name: string;

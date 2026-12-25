@@ -4,7 +4,7 @@ import { isRecord, sameValue, setIn, valueAt } from "./json";
 import type { Edit, GameFolder, Path } from "./types";
 
 /** Tables a game may not have: its first row creates the file. */
-const OPTIONAL_FILES = ["data/damageTypes.json", "data/enemyTypes.json"];
+const OPTIONAL_FILES = ["data/abilities.json", "data/damageTypes.json", "data/enemyTypes.json"];
 const TEXTS_FILE = /^texts\/[a-z]{2,3}(-[A-Za-z]+)?\.json$/;
 
 /** A text, a list of lines, or a table of them. */
@@ -16,7 +16,7 @@ const GAME_PARTS = ["startRoom", "potionItem", "starterPotions", "starterWeapons
 /** By file, the places the studio can change. */
 const ALLOWED: Record<string, (path: Path) => boolean> = {
   "look.json": ([part = ""]) => ["options", "campOnly", "autoSave"].includes(part),
-  ...Object.fromEntries(["rooms", "areas", "scenarios", "enemies", "skills", "spells", "items", "classes", "races", "damageTypes", "enemyTypes"].map((table) => [`data/${table}.json`, () => true])),
+  ...Object.fromEntries(["rooms", "areas", "scenarios", "enemies", "skills", "spells", "items", "classes", "races", "abilities", "damageTypes", "enemyTypes"].map((table) => [`data/${table}.json`, () => true])),
   "data/game.json": ([part = ""]) => GAME_PARTS.includes(part),
   [STUDIO_FILE]: ([part]) => part === "map",
 };

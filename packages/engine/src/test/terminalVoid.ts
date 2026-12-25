@@ -1,5 +1,6 @@
 // Terminal Void's content for the tests, read from its files like the app does, with its ids as types.
 
+import abilities from "@terminal-void/game/data/abilities.json";
 import areas from "@terminal-void/game/data/areas.json";
 import checks from "@terminal-void/game/data/checks.json";
 import classes from "@terminal-void/game/data/classes.json";
@@ -26,7 +27,7 @@ import type { ClassStats, Skill, Spell } from "../types";
  */
 const oneAttack = Object.fromEntries(Object.entries(enemies).map(([id, enemy]) => [id, { ...enemy, attack: { ...enemy.attack, or: undefined } }]));
 
-export const TERMINAL_VOID: GameData = gameFrom({ game, areas, checks, classes, damageTypes, enemies: oneAttack, enemyTypes, features, genders, items, races, rooms, rules, scenarios, skills, spells });
+export const TERMINAL_VOID: GameData = gameFrom({ game, abilities, areas, checks, classes, damageTypes, enemies: oneAttack, enemyTypes, features, genders, items, races, rooms, rules, scenarios, skills, spells });
 
 export type AreaKey = keyof typeof areas;
 export type ClassKey = keyof typeof classes;

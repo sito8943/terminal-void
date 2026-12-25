@@ -1,7 +1,7 @@
 // What a game is: plain data the engine receives. The rules live in the engine; the content lives in the game's package.
 
 import type { RulesCheck } from "../checks/types";
-import type { ClassStats, DamageTypeData, Dice, EnemyStats, EnemyType, GenderData, Item, RaceStats, Skill, Spell } from "../types";
+import type { AbilityData, ClassStats, DamageTypeData, Dice, EnemyStats, EnemyType, GenderData, Item, RaceStats, Skill, Spell } from "../types";
 
 export type EventKind = "surprise" | "battle" | "nothing" | "treasure";
 
@@ -148,6 +148,8 @@ export type ContentTables = { readonly [K in TableName]: Readonly<Record<string,
 export interface GameData extends ContentTables {
   /** A game may name any check, but has to define the ones the rules ask for. */
   readonly checks: Readonly<Record<string, CheckData> & Record<RulesCheck, CheckData>>;
+  /** The abilities heroes and enemies have scores in (Strength, Dexterity…), in the order they are shown. */
+  readonly abilities?: Readonly<Record<string, AbilityData>>;
   /** Kinds of damage (fire, slashing…). Without them, nothing is weak to anything. */
   readonly damageTypes?: Readonly<Record<string, DamageTypeData>>;
   /** Kinds of enemies (undead, beast…). */

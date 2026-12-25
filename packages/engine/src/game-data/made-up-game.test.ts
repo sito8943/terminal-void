@@ -529,7 +529,7 @@ describe("a made-up game's own building blocks", () => {
 
 /** Public functions that need no content, or take the game in another way. */
 const PLAIN = ["canReceive", "receive", 
-  "addDefeated", "appendLog", "armorClass", "bindGame", "breakCamp", "createEngine", "createRng", "critDice", "d20", "dice",
+  "abilityModifier", "addDefeated", "appendLog", "armorClass", "bindGame", "breakCamp", "createEngine", "createRng", "critDice", "d20", "dice",
   "diceAverage", "entryOf", "flat", "formatDice", "halfLevel", "lookup", "makeCamp", "nameOf", "pick", "randInt", "rollDice",
   "rollDie", "serialize", "takeDamage", "useUp", "validateName",
 ];

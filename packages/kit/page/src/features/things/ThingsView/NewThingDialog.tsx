@@ -27,15 +27,17 @@ export function NewThingDialog({ project: { editing }, actions, like: open, onCl
   const ids = alike(type);
   const [written, setWritten] = useState("");
   const [like, setLike] = useState(open !== undefined && ids.includes(open) ? open : ids[0]);
+  const [short, setShort] = useState("");
+  const isAbility = table === "abilities";
   const [saving, setSaving] = useState(false);
   const name = written.trim();
-  const isReady = name !== "" && !(isScenario && area === undefined);
+  const isReady = name !== "" && (!isAbility || short.trim() !== "") && !(isScenario && area === undefined);
 
   const add = async () => {
     if (saving || lang === null || !isReady) return;
     setSaving(true);
     const id = idFrom(name, takenIds(data, table), words.one[table]);
-    const isAdded = await actions.add({ id, names: { [lang]: name }, like, type, area });
+    const isAdded = await actions.add({ id, names: { [lang]: name }, shorts: isAbility ? { [lang]: short } : undefined, like, type, area });
     setSaving(false);
     if (isAdded) onAdded(id);
   };
@@ -74,6 +76,7 @@ export function NewThingDialog({ project: { editing }, actions, like: open, onCl
           value={written}
           onChange={(event) => setWritten(event.target.value)}
         />
+        {isAbility && <TextField label={WORDS.map.fields.short} hint={words.ability.shortHint} lang={lang ?? undefined} required value={short} onChange={(event) => setShort(event.target.value)} />}
         {isScenario && area !== undefined && <SelectField label={words.scenario.area} hint={words.scenario.areaHint} data-key="area" value={area} options={areas.map((value) => ({ value, label: actions.nameOf(value, "areas") }))} onChange={setArea} />}
         {isScenario && area === undefined && <Note tone="error">{words.scenario.noArea}</Note>}
         {like !== undefined && <SelectField label={words.like} hint={words.likeHint} data-key="like" value={like} options={ids.map((value) => ({ value, label: actions.nameOf(value) }))} onChange={setLike} />}

@@ -4,6 +4,7 @@ import { idsOf, thingAt } from "@/shared/lib";
 import { NumberIn } from "@/features/things/ThingsView/fields";
 import type { PartProps } from "@/features/things/ThingsView/types";
 import { partShown } from "@/features/things/ThingsView/utils";
+import { AbilityScores } from "./AbilityScores";
 import { DefenseLists } from "./DefenseLists";
 
 /** What a race adds, what damage types do to it (only in games that have them) and how well healing works on it. */
@@ -35,6 +36,7 @@ export function RaceForm({ part, ...props }: PartProps) {
         />
       </div>
       <p className="hint">{words.empty}</p>
+      <AbilityScores {...props} table="races" />
       {idsOf(data.damageTypes).length > 0 && (
         <FieldGroup label={WORDS.things.enemy.defenses}>
           <DefenseLists {...props} table="races" />

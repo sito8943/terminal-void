@@ -21,6 +21,19 @@ export const maxHp = ({ rules }: GameData, s: ClassStats, level: number): number
 export const maxMp = ({ rules, spells }: GameData, s: ClassStats, level: number): number =>
   Object.values(spells).some((spell) => spell.class === s.id) ? (rules.mpTable[Math.min(level, rules.maxLevel) - 1] ?? 0) + level * (s.mpPerLevel ?? 0) : 0;
 
+/** A score with nothing written is the average one. */
+const AVERAGE_SCORE = 10;
+
+/** What a score adds to rolls, as in D&D: 10–11 add nothing, each 2 more add 1, each 2 less take 1. */
+export const abilityModifier = (score: number): number => Math.floor((score - AVERAGE_SCORE) / 2);
+
+/** The hero's scores in every ability of the game, in its order. */
+export const abilityScores = (game: GameData, c: Character): { ability: string; score: number; modifier: number }[] =>
+  Object.keys(game.abilities ?? {}).map((ability) => {
+    const score = c.stats.abilities?.[ability] ?? AVERAGE_SCORE;
+    return { ability, score, modifier: abilityModifier(score) };
+  });
+
 export const abilityBonus = (game: GameData, level: number): number => atLevel(game.rules.abilityBonus, level);
 
 export const proficiency = (game: GameData, level: number): number => atLevel(game.rules.proficiency, level);

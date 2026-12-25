@@ -229,6 +229,8 @@ export interface UiTexts {
     ac: (ac: number) => string;
     /** The saves the class is good at: "Constitution +4, Wisdom +4". */
     saves: (list: string) => string;
+    /** Each score with its modifier: "STR 16 (+3) · DEX 12 (+1)". */
+    abilities: (list: string) => string;
     saveNames: Readonly<Record<"dex" | "con" | "wis", string>>;
     xp: (xp: number, next: number) => string;
     gold: (gold: number) => string;

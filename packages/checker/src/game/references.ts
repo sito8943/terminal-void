@@ -57,6 +57,10 @@ const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) =>
       ...rowsOf(g.enemyTypes).flatMap(([k, t]) => DEFENSES.flatMap((name) => textsOf(t[name], `enemyTypes.${k}.${name}`))),
     ],
   },
+  {
+    to: "abilities",
+    find: (g) => (["classes", "races"] as const).flatMap((table) => rowsOf(g[table]).flatMap(([k, row]) => Object.keys(obj(row.abilities)).map((id) => ({ where: `${table}.${k}.abilities.${id}`, id })))),
+  },
   { to: "enemyTypes", find: (g) => rowsOf(g.enemies).flatMap(([k, e]) => (e.type === undefined ? [] : [{ where: `enemies.${k}.type`, id: e.type }])) },
   {
     to: "skills",

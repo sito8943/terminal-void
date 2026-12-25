@@ -12,6 +12,17 @@ describe("checkGame", () => {
     expect(found({})).toEqual([]);
   });
 
+  it("knows the ability scores of classes and what races add", () => {
+    const abilities = { str: {}, dex: {} };
+    const races = { races: { dwarf: { id: "dwarf" } }, defaultRace: "dwarf" };
+    expect(found({ abilities, ...races, "classes.knight.abilities": { str: 15, dex: 12 }, "races.dwarf.abilities": { str: 2 } })).toEqual([]);
+    expectOne({ abilities, ...races, "classes.knight.abilities": { stre: 15 } }, "error", "classes.knight.abilities.stre", 'Did you mean "str"');
+    expectOne({ abilities, ...races, "classes.knight.abilities": { str: 31 } }, "error", "classes.knight.abilities.str", "1 to 30");
+    expectOne({ abilities, ...races, "classes.knight.abilities": { str: 12.5 } }, "error", "classes.knight.abilities.str", "whole");
+    expectOne({ abilities, ...races, "races.dwarf.abilities": { str: 1.5 } }, "error", "races.dwarf.abilities.str", "whole");
+    expectOne({ abilities, ...races, "classes.knight.abilities": [15] }, "error", "classes.knight.abilities", "table of scores");
+  });
+
   it("knows the named attacks of enemies, and what each one needs", () => {
     const bow = { name: "shortbow", damage: { count: 1, sides: 6, bonus: 2 }, damageType: "fire" };
     expect(found({ "enemies.rat.attack.name": "bite", "enemies.rat.attack.or": [bow] })).toEqual([]);
