@@ -243,52 +243,147 @@
   align-self: start;
 }
 
-/* A group of enemies: a line, and its fields under it when it is open. */
+/* The groups of enemies: one line each, with the same columns. On a phone each line is a card. */
+.groups {
+  --group-columns: minmax(0, 1fr) 9rem 5.5rem 11rem var(--sito-ui-size-button-sm, 2rem);
+  display: grid;
+  gap: var(--sito-ui-space-2);
+}
+.groups__head,
 .group {
+  display: grid;
+  grid-template-columns: var(--group-columns);
+  align-items: center;
+  gap: var(--sito-ui-space-3);
+}
+.groups__head {
+  padding-inline: var(--sito-ui-space-3);
+  color: var(--sito-ui-color-text-muted);
+  font-size: 0.8125rem;
+}
+.groups__hinted {
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+  cursor: help;
+}
+.groups__head .sito-ui-tooltip__content {
+  width: max-content;
+  max-width: min(18rem, 80vw);
+  white-space: normal;
+}
+.groups__level .control,
+.groups__add .control,
+.group .control {
+  min-height: var(--sito-ui-size-button-sm, 2rem);
+  padding-block: var(--sito-ui-space-1);
+  font-size: 0.875rem;
+}
+.groups__add {
+  max-width: 20rem;
+}
+.group {
+  padding: var(--sito-ui-space-2) var(--sito-ui-space-3);
   border: 1px solid var(--sito-ui-color-border);
   border-radius: 0.5rem;
 }
-.group__summary {
+.group .field {
+  gap: 0;
+}
+.group .control--number {
+  max-width: none;
+  text-align: center;
+}
+.group--absent .group__enemies,
+.group--absent .group__chance {
+  opacity: 0.55;
+}
+.group__enemies {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--sito-ui-space-3);
-  width: 100%;
-  min-height: var(--sito-ui-size-button-md);
-  padding: var(--sito-ui-space-2) var(--sito-ui-space-3);
-  border: 0;
-  border-radius: inherit;
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-size: 0.875rem;
-  text-align: start;
-  cursor: pointer;
-}
-.group__summary:hover {
-  background: var(--sito-ui-color-default-light);
-}
-.group__names {
-  flex: 1;
+  gap: var(--sito-ui-space-2);
   min-width: 0;
-  overflow-wrap: anywhere;
+}
+.group__enemy {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sito-ui-space-1);
+  padding-inline-start: var(--sito-ui-space-3);
+  border-radius: 999px;
+  background: var(--sito-ui-color-default-light);
+  font-size: 0.875rem;
+}
+.group__enemy-name {
+  margin-inline-end: var(--sito-ui-space-1);
+}
+.group__count {
+  min-width: 1.25ch;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.group__join {
+  width: 11rem;
+}
+.group__levels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sito-ui-space-1);
+  color: var(--sito-ui-color-text-muted);
 }
 .group__chance {
-  flex: none;
-  color: var(--sito-ui-color-text-muted);
+  display: flex;
+  align-items: center;
+  gap: var(--sito-ui-space-2);
+  font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
 }
-.group__chevron {
+.group__bar {
+  flex: 1;
+  height: 0.375rem;
+  border-radius: 999px;
+  background: var(--sito-ui-color-default-light);
+  overflow: hidden;
+}
+.group__bar > span {
+  display: block;
+  height: 100%;
+  background: var(--studio-accent);
+}
+.group__percent {
   flex: none;
-  font-size: 0.75rem;
-  transition: rotate var(--sito-ui-motion-duration-press) var(--sito-ui-motion-easing-standard);
+  min-width: 3ch;
+  color: var(--sito-ui-color-text-muted);
+  text-align: end;
 }
-.group__summary[aria-expanded="true"] .group__chevron {
-  rotate: 180deg;
-}
-.group__body {
-  display: grid;
-  gap: var(--sito-ui-space-3);
-  padding: var(--sito-ui-space-2) var(--sito-ui-space-3) var(--sito-ui-space-3);
+@media (max-width: 48rem) {
+  .groups__head {
+    display: block;
+    padding: 0;
+  }
+  .groups__head > :not(.groups__level) {
+    display: none;
+  }
+  .groups__level {
+    display: block;
+    max-width: 14rem;
+  }
+  .group {
+    grid-template-columns: 1fr 1fr auto;
+    grid-template-areas: "enemies enemies enemies" "levels weight remove" "chance chance chance";
+  }
+  .group__enemies {
+    grid-area: enemies;
+  }
+  .group__levels {
+    grid-area: levels;
+  }
+  .group__weight {
+    grid-area: weight;
+  }
+  .group__chance {
+    grid-area: chance;
+  }
 }
 .link {
   color: var(--studio-accent);
@@ -541,8 +636,7 @@
   .thing:hover {
     translate: none;
   }
-  .thing,
-  .group__chevron {
+  .thing {
     transition: none;
   }
 }
