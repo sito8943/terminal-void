@@ -4,10 +4,11 @@ import { IconButton, Tooltip } from "@sito/ui";
 import { Background, BackgroundVariant, ConnectionMode, MarkerType, MiniMap, ReactFlow, useNodesState, useReactFlow } from "@xyflow/react";
 import { useEffect, useMemo } from "react";
 import { motion, UndoTools, ZoomTools } from "@/features/map";
+import { useAwake } from "@/features/screens/hooks/useAwake";
 import { WORDS } from "@/lang";
 import { useChange } from "@/shared/hooks/useChange";
 import { addressOf, goTo, GRID, type Project } from "@/shared/lib";
-import { FIT } from "./constants";
+import { FIT, MINIMAP_IDLE_MS } from "./constants";
 import { ScreenNode } from "./ScreenNode";
 import type { CardLook, Found, ScreenCard, ScreenWay } from "./types";
 import { cardsOf, moveScreens, resetScreens, waysOf } from "./utils";
@@ -40,6 +41,8 @@ export function Canvas({ project, look, selected, found, onLook, onOpen, onWhole
   const words = WORDS.screens;
   const change = useChange();
   const saved = project.editing.screenPlaces;
+  // The minimap goes away when nothing moves for a while, and comes back with the next move.
+  const [isMapAwake, wakeMap] = useAwake(MINIMAP_IDLE_MS);
   const cards = useMemo(() => cardsOf(project, look, selected, found), [project, look, selected, found]);
   // React Flow measures each card before showing it: what it measured is kept, and a card being dragged stays in the hand.
   const [nodes, setNodes, onNodesChange] = useNodesState(cards);
@@ -81,6 +84,8 @@ export function Canvas({ project, look, selected, found, onLook, onOpen, onWhole
         }}
         onNodeDragStop={(_, __, moved) => void change([moveScreens(saved, look, moved)], words.moved)}
         onPaneClick={() => onOpen()}
+        onMove={wakeMap}
+        onNodeDrag={wakeMap}
         selectNodesOnDrag={false}
         nodeDragThreshold={4}
         snapToGrid
@@ -97,7 +102,7 @@ export function Canvas({ project, look, selected, found, onLook, onOpen, onWhole
         fitViewOptions={FIT}
       >
         <Background variant={BackgroundVariant.Dots} gap={GRID} size={1.5} />
-        <MiniMap className="screens__minimap" position="top-right" ariaLabel={words.minimap} pannable zoomable nodeClassName={({ className }) => className ?? ""} />
+        <MiniMap className={isMapAwake ? "screens__minimap" : "screens__minimap screens__minimap--asleep"} position="top-right" ariaLabel={words.minimap} pannable zoomable nodeClassName={({ className }) => className ?? ""} />
       </ReactFlow>
       <div className="toolbar" role="toolbar" aria-label={words.view}>
         {LOOKS.map(([one, icon]) => (

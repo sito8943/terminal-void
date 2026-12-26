@@ -312,6 +312,15 @@
   overflow: hidden;
   background: var(--sito-ui-color-surface);
 }
+.screens__minimap--asleep {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .screens__minimap {
+    transition: opacity 0.4s ease;
+  }
+}
 .screens__minimap .react-flow__minimap-node {
   fill: var(--tone);
 }
