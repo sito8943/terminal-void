@@ -360,6 +360,24 @@ describe("a made-up game's own building blocks", () => {
     expect(plain.state.character?.hp).toBe(90);
   });
 
+  it("a race saves better against spells: with advantage (Magic Resistance), and with a bonus", () => {
+    const blast = { id: "blast", classes: { witch: 1 }, target: "enemies", cost: 0, roll: "dex", power: flat(10) } as const;
+    // DC 12; the knight saves with +3 and no proficiency.
+    const brute = { ...tank, attack: { ...tank.attack, bonus: 4 }, spells: ["blast"] };
+    const against = (race: Partial<RaceStats>, rolls: number[]) => {
+      const own = createEngine({ ...TINY, spells: { ...TINY.spells, blast }, enemies: { ...TINY.enemies, brute }, defaultRace: "elf", races: { elf: { id: "elf", ...race } } });
+      const knight = { ...hero("knight", { hp: 100, stats: { ...(TINY.classes.knight as ClassStats), saves: [] } }), race: "elf" };
+      return own.step(facing(knight, "tank", { enemies: [own.createEnemy("brute")], effects: calm }), { type: "endTurn" }, seq(...rolls));
+    };
+    // A 7 and a 9: alone the 7 fails; with advantage the 9 counts and saves.
+    expect(keysOf(against({}, [d(7), d(9)]))).toContain("battle.spell.burst");
+    const resisted = against({ magicResistance: true }, [d(7), d(9)]);
+    expect(keysOf(resisted)).toContain("battle.spell.half");
+    expect(resisted.messages[1]?.params).toMatchObject({ roll: 9, other: 7, advantage: 1, bonus: 3, dc: 12 });
+    // +2 to saves against spells: the 7 saves.
+    expect(against({ spellSaves: 2 }, [d(7)]).messages[1]?.params).toMatchObject({ roll: 7, bonus: 5 });
+  });
+
   it("a sleeping hero loses the turn, and a hit wakes them", () => {
     const brute = { ...tank, attack: { ...tank.attack, damage: flat(1) }, mp: 5, spells: ["lullaby"] };
     const own = createEngine({ ...TINY, enemies: { ...TINY.enemies, brute } });

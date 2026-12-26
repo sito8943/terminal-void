@@ -60,6 +60,11 @@ interface SaveRoll {
   roll: number;
   bonus: number;
   dc: number;
+  /** With advantage (a race's Magic Resistance): the d20s that didn't count, as in AdvantageRoll. */
+  other?: number;
+  others?: string;
+  flat?: number;
+  advantage?: number;
 }
 /** A dice expression ("1d8+1") and what it rolled. */
 interface DiceRoll {

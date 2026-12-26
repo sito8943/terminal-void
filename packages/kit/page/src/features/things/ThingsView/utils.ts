@@ -25,7 +25,7 @@ export function problemsOfThing({ problems }: Project, table: ThingTable, id: st
   return [`${table}.${id}`, ...places[table]].flatMap((where) => problemsAt(problems, where));
 }
 
-const RACE_STATS = ["hpPerLevel", "mpPerLevel", "initiative", "armor", "attackBonus"] as const;
+const RACE_STATS = ["hpPerLevel", "mpPerLevel", "initiative", "armor", "attackBonus", "spellSaves"] as const;
 const isText = (value: unknown): value is string => typeof value === "string" && value !== "";
 const plus = (bonus: number | undefined): string => (bonus ? ` ${bonus > 0 ? "+" : "−"} ${Math.abs(bonus)}` : "");
 
@@ -76,7 +76,7 @@ export function factsOf({ editing: { data, texts, lang } }: Project, table: Thin
     races: () => {
       const race = thingAt(data, "races", id);
       const bonuses = Object.entries(scoresOf(data, "races", id)).filter(([, bonus]) => bonus !== 0).map(([stat, bonus]) => `${signed(bonus)} ${shortIn(texts, lang, stat)}`);
-      return [isDefault(data, "races", id) && words.isDefault, ...RACE_STATS.map((stat) => typeof race[stat] === "number" && race[stat] !== 0 && words[stat](race[stat])), bonuses.length > 0 && bonuses.join(", ")];
+      return [isDefault(data, "races", id) && words.isDefault, ...RACE_STATS.map((stat) => typeof race[stat] === "number" && race[stat] !== 0 && words[stat](race[stat])), race.magicResistance === true && words.magicResistance, bonuses.length > 0 && bonuses.join(", ")];
     },
     genders: () => [isDefault(data, "genders", id) && words.isDefault],
     stats: () => [partIn(texts, lang, ["content", "stats", id, "description"])],

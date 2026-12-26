@@ -69,7 +69,7 @@ export interface DiceTexts {
   explore: (p: { roll: number; surpriseMax: number; battleMax: number; nothingMax: number }) => string;
   initiative: (p: AdvantageRoll & { name: string }) => string;
   attack: (p: AdvantageRoll & { ac: number }) => string;
-  save: (p: { roll: number; bonus: number; dc: number }) => string;
+  save: (p: { roll: number; bonus: number; dc: number } & Partial<Omit<AdvantageRoll, "roll" | "bonus">>) => string;
   watch: (p: { roll: number; ambushMax: number; perfect: number }) => string;
   flee: (p: { roll: number; target: number }) => string;
   check: (p: { roll: number; bonus: number; target: number }) => string;

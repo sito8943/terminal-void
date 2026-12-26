@@ -1,7 +1,8 @@
 // The spells enemies cast at the hero, and the hero's saves against them.
 
 import { casterLevel } from "../challenge";
-import { critDice, d20, formatDice, rollDice } from "../dice";
+import { raceOf } from "../character";
+import { critDice, formatDice, rollDice } from "../dice";
 import { lookup, type GameData } from "../game-data";
 import { msg, nameOf, ref } from "../messages";
 import type { Rng } from "../rng";
@@ -10,7 +11,7 @@ import type { Dice, Enemy } from "../types";
 import { healEnemy, hurtHero } from "./damage";
 import { summon } from "./summon";
 import type { Turn } from "./types";
-import { rollAttack, say, withEffects } from "./utils";
+import { rollAttack, rollD20, say, withEffects } from "./utils";
 
 /** What each hit of an enemy's spell rolls: cantrips grow with its caster level (from its CR), as with heroes. */
 function enemySpellDice(game: GameData, enemy: Enemy, key: string): Dice | null {
@@ -76,7 +77,10 @@ export function enemySpell(game: GameData, before: Turn, index: number, key: str
   }
 
   const c = turn.character;
-  const check = { roll: d20(rng), bonus: heroSave(game, c, roll), dc: enemySpellDc(game, enemy) };
+  // The race may save better against magic: with advantage, and with a bonus of its own.
+  const race = raceOf(game, c.race);
+  const d = rollD20(game, rng, race?.magicResistance ? 1 : 0);
+  const check = { ...d, bonus: heroSave(game, c, roll) + (race?.spellSaves ?? 0) + (d.flat ?? 0), dc: enemySpellDc(game, enemy) };
   const saved = check.roll + check.bonus >= check.dc;
   if (status) {
     if (saved) return say(turn, msg("battle.spell.resist", { target: c.name, ...check }, "good"));

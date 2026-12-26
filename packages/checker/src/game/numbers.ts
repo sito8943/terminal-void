@@ -76,11 +76,12 @@ export function numbers(game: Obj): Problem[] {
       // Nothing else heals a hero, so a race that healing never helps couldn't be played.
       if (name === "healing") return (num(value) ?? 0) > 0 ? [] : [error(where, `This has to be a number above 0: 0.5 is half the healing. It is ${String(value)}.`)];
       if (name === "mpRegen") return (num(value) ?? -1) >= 0 ? [] : [error(where, `This has to be a number, 0 or more: 0.5 is half the MP got back, 0 none. It is ${String(value)}.`)];
+      if (name === "magicResistance") return typeof value === "boolean" ? [] : [error(where, `This is true or false: its heroes save against spells with advantage. It is ${String(value)}.`)];
       if (name === "conditionImmunities") {
         const known = Array.isArray(value) && value.every((one) => CONDITIONS.includes(str(one) ?? ""));
         return known ? [] : [error(where, `The conditions its heroes never get: a list of ${CONDITIONS.join(", ")}.`)];
       }
-      if (!RACE_BONUSES.includes(name)) return [error(where, `A race can't change "${name}". ${suggestion(name, [...RACE_BONUSES, ...DEFENSES, "healing", "mpRegen", "conditionImmunities"])}`)];
+      if (!RACE_BONUSES.includes(name)) return [error(where, `A race can't change "${name}". ${suggestion(name, [...RACE_BONUSES, ...DEFENSES, "healing", "mpRegen", "magicResistance", "conditionImmunities"])}`)];
       return Number.isInteger(value) ? [] : [error(where, "This bonus must be a whole number.")];
     }),
   );

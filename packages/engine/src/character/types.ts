@@ -48,6 +48,10 @@ export interface RaceStats extends Defenses {
   healing?: number;
   /** The same for MP got back (potions, rest, places that give it), 0 or more: 0 is none (1 if missing). */
   mpRegen?: number;
+  /** Its heroes save against spells with advantage (D&D's Magic Resistance). */
+  magicResistance?: boolean;
+  /** Added to its heroes' saves against spells. */
+  spellSaves?: number;
   /** Conditions its heroes never get (elves: paralyzed, as against a ghoul's Claws in the SRD). */
   conditionImmunities?: readonly Condition[];
 }

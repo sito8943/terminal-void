@@ -1,7 +1,7 @@
 import { FieldGroup, NumberField } from "@/shared/components";
 import { WORDS } from "@/lang";
 import { idsOf, thingAt } from "@/shared/lib";
-import { NumberIn } from "@/features/things/ThingsView/fields";
+import { NumberIn, SwitchIn } from "@/features/things/ThingsView/fields";
 import type { PartProps } from "@/features/things/ThingsView/types";
 import { partShown } from "@/features/things/ThingsView/utils";
 import { StatScores } from "./StatScores";
@@ -56,7 +56,9 @@ export function RaceForm({ part, ...props }: PartProps) {
         <NumberIn {...props} path={["initiative"]} label={words.initiative} hint={words.initiativeHint} isOptional />
         <NumberIn {...props} path={["armor"]} label={words.armor} hint={words.armorHint} isOptional />
         <NumberIn {...props} path={["attackBonus"]} label={words.attackBonus} hint={words.attackBonusHint} isOptional />
+        <NumberIn {...props} path={["spellSaves"]} label={words.spellSaves} hint={words.spellSavesHint} isOptional />
       </div>
+      <SwitchIn {...props} path={["magicResistance"]} label={words.magicResistance} hint={words.magicResistanceHint} />
       <p className="hint">{words.empty}</p>
       <StatScores {...props} table="races" />
       <ConditionImmunities {...props} table="races" />
