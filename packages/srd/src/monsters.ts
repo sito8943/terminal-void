@@ -64,6 +64,16 @@ export const crText = (cr: number): string => (cr > 0 && cr < 1 ? `1/${Math.roun
 const goldOf = (xp: number) => Math.max(1, Math.round(xp / 15));
 
 /** The enemy of a monster; none when it has no attack this engine can roll. */
+const TIMES = ["", "once", "twice", "three times", "four times"];
+
+/** What players read about it in battle: what it is and how it fights, in words; its numbers are on the screen. */
+function descriptionOf({ size, type }: Monster, attacks: readonly string[], count: number, regenerates: boolean): string {
+  const what = `${size ? `${size} ` : ""}${type}`;
+  const names = attacks.length > 1 ? `${attacks.slice(0, -1).join(", ")} or ${attacks.at(-1) ?? ""}` : (attacks[0] ?? "");
+  const often = count > 1 ? `, ${TIMES[count] ?? `${count} times`} a turn` : "";
+  return `${what.charAt(0).toUpperCase()}${what.slice(1)}. It fights with ${names}${often}.${regenerates ? " Its wounds close every turn." : ""}`;
+}
+
 export function enemyOf(monster: Monster): Entry | undefined {
   const cut: string[] = [];
   const actions = monster.actions ?? [];
@@ -155,7 +165,7 @@ export function enemyOf(monster: Monster): Entry | undefined {
   return {
     id: idOf(monster.index),
     row,
-    text: monster.name,
+    text: { name: monster.name, description: descriptionOf(monster, [first, ...others].map(({ label }) => label), row.attack.count, regenerates !== undefined) },
     brief,
     ...(monster.image ? { picture: `https://www.dnd5eapi.co${monster.image}` } : {}),
     attacks: Object.fromEntries(attacks.map(({ name, label }) => [name, label])),

@@ -1,6 +1,6 @@
 # Texts of what comes from D&D
 
-Status: open (step 1 done, step 2 next). Goes with `plans/srd-importer.md`: its steps 3-4 (spells, classes, races) follow the same rules.
+Status: open (steps 1-2 done, step 3 next). Goes with `plans/srd-importer.md`: its steps 3-4 (spells, classes, races) follow the same rules.
 
 ## Goal
 
@@ -35,7 +35,7 @@ lines, written from the SRD's data in this game's words, with blanks (`{dice}`, 
 
 1. **Places the game already has** (done): conditions' battle lines (`gain`, `resist`, `end`, `stays`; none of the SRD's hurts).
    Weapons get no description: the game and the studio show their numbers instead. The one skill (Pack Tactics) is passive: no `used`. Pack only, no engine change.
-2. **Enemy descriptions**: `content.enemies.<id>` takes a name or `{ name, description }` (loader, checker, studio field, web where
+2. **Enemy descriptions** (done; in battle, tapping an enemy's name shows it): `content.enemies.<id>` takes a name or `{ name, description }` (loader, checker, studio field, web where
    an enemy is shown). Pack fills it.
 3. **Attack battle lines**: `content.attacks.<name>` takes a label or `{ name, used }` with blanks `enemy`, `target`, `damage`; the
    web says it in place of its generic hit line. Pack writes one per attack from its damage type and name.

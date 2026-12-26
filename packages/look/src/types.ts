@@ -58,9 +58,16 @@ export interface ConditionTexts {
   hurts?: (p: { target: string; damage: number }) => string;
 }
 
+/** A name with what it is, in a few words. */
+export interface NamedTexts {
+  name: string;
+  description?: string;
+}
+
 /** Ids are plain text here. A game narrows them with its own, so a missing text doesn't compile. */
 export interface ContentTexts {
-  enemies: Record<string, string>;
+  /** A name, or a name and what players read about it in battle. */
+  enemies: Record<string, string | NamedTexts>;
   spells: Record<string, SpellTexts>;
   skills: Record<string, SkillTexts>;
   /** Potions say what they do; the numbers of a weapon are shown by themselves. */

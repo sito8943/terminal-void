@@ -458,6 +458,9 @@ A game offers the languages it has a file for, among the ones the app knows (`te
 | `story` | The lines that tell this game's story: exploring, the boss, the ending, camping |
 | `words` | The app's texts that name this world: the title, the questions before a new hero, the update |
 
+An enemy's text is its name (`"goblin": "Goblin"`), or its name and what players read about it in battle when they tap its name:
+`"goblin": { "name": "Goblin", "description": "Small fey. It fights with Scimitar or Shortbow." }`.
+
 Some lines have blanks the game fills: `"The {enemy} rises!"`. Each one can use these:
 
 | Line | Blanks |

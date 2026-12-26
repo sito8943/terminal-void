@@ -4,7 +4,7 @@ import { textRows } from "@terminal-void/project";
 import { placeOf } from "@/lang/labels";
 import { campList, optionValue, partsOf } from "./menus";
 import { withEdit } from "./project";
-import { fromField, matches, problemsOfText, toField } from "./texts";
+import { fromField, matches, nameRowAt, problemsOfText, textEdit, toField } from "./texts";
 import type { Path, Project, TextRow } from "./types";
 
 const found = (words: string) => rows.filter((row) => matches(row, words)).map(({ path }) => path.at(-1));
@@ -76,4 +76,12 @@ it("shows a saved change before the files are read again", () => {
   expect(after("texts/en.json", ["content", "rooms", "cave", "name"], "Cave").texts.at(-1)).toEqual({ path: ["content", "rooms", "cave", "name"], blanks: [], values: { en: "Cave", es: null } });
   expect(after("texts/en.json", ["content", "rooms", "hall"], null).texts[2]?.values).toEqual({ en: null, es: "Sala" });
   expect(after("texts/en.json", ["content", "rooms", "hall"], { name: "Big hall" }).texts[2]?.values).toEqual({ en: "Big hall", es: "Sala" });
+});
+
+it("writes a description under an enemy that has only a name, keeping the name", () => {
+  const named: TextRow[] = [{ path: ["content", "enemies", "rat"], blanks: [], values: { en: "Rat" } }];
+  expect(textEdit(named, "en", ["content", "enemies", "rat", "description"], "Small.", null)).toEqual({ file: "texts/en.json", path: ["content", "enemies", "rat"], value: { name: "Rat", description: "Small." }, was: "Rat" });
+  expect(textEdit([], "en", ["content", "enemies", "rat", "description"], "Small.", null)).toEqual({ file: "texts/en.json", path: ["content", "enemies", "rat", "description"], value: "Small.", was: null });
+  expect(nameRowAt(named, ["content", "enemies", "rat"]).values).toEqual({ en: "Rat" });
+  expect(nameRowAt([], ["content", "enemies", "rat"]).path).toEqual(["content", "enemies", "rat", "name"]);
 });

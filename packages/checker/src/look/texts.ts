@@ -13,6 +13,7 @@ const wordsOf = (game: Obj, table: string, id: string, wanted: Field | Record<st
 
 /** The fields of one entry that are not there. */
 function fields(where: string, entry: unknown, wanted: Field | Record<string, Field>): Problem[] {
+  if (wanted === "named") return isObj(entry) ? [...fields(`${where}.name`, entry.name, "text"), ...(entry.description === undefined ? [] : fields(`${where}.description`, entry.description, "text"))] : fields(where, entry, "text");
   if (typeof wanted === "string") return missing(entry, wanted) ? [error(where, "This text is missing. Add it.")] : [];
   if (!isObj(entry)) return [error(where, `The texts are missing. Add { ${Object.keys(wanted).join(", ")} }.`)];
   return Object.entries(wanted).flatMap(([name, field]) => fields(`${where}.${name}`, entry[name], field));

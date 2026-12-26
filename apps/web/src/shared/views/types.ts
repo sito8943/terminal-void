@@ -69,6 +69,8 @@ export interface Option {
 export interface Foe {
   enemy: Enemy;
   name: string;
+  /** What players read about it, when its game says it. */
+  description?: string;
   hp: string;
   ac: string;
   /** "marked", "hidden", its conditions… */

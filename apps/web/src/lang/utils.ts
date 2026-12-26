@@ -6,6 +6,15 @@ import type { LangCode, Locale, MessageExtra } from "./types";
 
 const lookup = (table: Record<string, string>, id: string): string => table[id] ?? id;
 
+/** An enemy's texts: its name alone, or with what players read about it. */
+const enemyTexts = (t: Locale, id: string): { name?: string; description?: string } => {
+  const texts: unknown = entryOf(t.content.enemies, id);
+  return typeof texts === "string" ? { name: texts } : typeof texts === "object" && texts !== null ? (texts as { name?: string; description?: string }) : {};
+};
+
+/** What players read about an enemy in battle, if its game says it. */
+export const enemyDescription = (t: Locale, id: string): string | undefined => enemyTexts(t, id).description || undefined;
+
 /** For a class, race or title: the hero's gender may change its name. */
 const nameFor = (t: Locale, table: "classes" | "races" | "titles", id: string, gender = ""): string =>
   entryOf(entryOf(t.content.byGender ?? {}, gender)?.[table] ?? {}, id) ?? lookup(t.content[table] ?? {}, id);
@@ -17,9 +26,7 @@ export function resolveName(t: Locale, name: Name): string {
   if (typeof name === "string") return name;
   switch (name.ref) {
     case "enemy":
-      return name.number === undefined
-        ? lookup(t.content.enemies, name.id)
-        : `${lookup(t.content.enemies, name.id)} ${name.number}`;
+      return name.number === undefined ? (enemyTexts(t, name.id).name ?? name.id) : `${enemyTexts(t, name.id).name ?? name.id} ${name.number}`;
     case "skill":
       return t.content.skills[name.id]?.name ?? name.id;
     case "spell":

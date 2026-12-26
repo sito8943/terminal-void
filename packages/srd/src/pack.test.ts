@@ -74,6 +74,11 @@ describe("a monster as an enemy", () => {
 const said = ({ table, entry: { id }, isNeeded, isOptional }: { table: string; entry: { id: string }; isNeeded: boolean; isOptional: boolean }) => `${table}.${id}${isOptional ? " (may stay out)" : isNeeded ? " (needed)" : ""}`;
 
 describe("the pack", () => {
+  it("gives each enemy a description of what it is and how it fights", () => {
+    expect(PACK.enemies.find(({ id }) => id === "troll")?.text).toEqual({ name: "Troll", description: "Large giant. It fights with Rend, three times a turn. Its wounds close every turn." });
+    for (const { text } of PACK.enemies) expect(text).toMatchObject({ description: expect.stringMatching(/^[A-Z].*It fights with .+\.$/) });
+  });
+
   it("brings battle lines for conditions", () => {
     for (const { text } of PACK.conditions) expect(text).toMatchObject({ gain: expect.stringContaining("{target}"), resist: expect.stringContaining("{target}"), end: expect.stringContaining("{target}"), stays: expect.stringContaining("{target}") });
   });

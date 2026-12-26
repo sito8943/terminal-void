@@ -2,7 +2,7 @@ import {
   diceAverage, entryOf, formatDice, nameOf,
   type Action, type BattlePhase, type Character, type Dice, type Enemy, type GameState, type Message, type ShopOffer, type Weapon,
 } from "@terminal-void/engine";
-import { featureTexts, resolveName, type Locale } from "@/lang";
+import { enemyDescription, featureTexts, resolveName, type Locale } from "@/lang";
 import { range } from "@/lang/format";
 import { armorClass, canUseItem, checkChance, dataOf, featureChecks, featureHere, featureHurtMax, genderOf, isCaster, maxHp, maxMp, raceOf, spellDice } from "@/shared/lib/engine";
 import { GAME, LOOK } from "@/shared/lib/game";
@@ -120,6 +120,7 @@ export function heroLine(t: Locale, c: Character): string {
 export const toFoe = (t: Locale, enemy: Enemy, ...notes: (string | false)[]): Foe => ({
   enemy,
   name: resolveName(t, nameOf(enemy)),
+  ...(enemyDescription(t, enemy.id) && { description: enemyDescription(t, enemy.id) }),
   hp: t.ui.sheet.foeHp(enemy.hp, enemy.maxHp),
   ac: t.ui.sheet.ac(enemy.ac),
   notes: notes.filter((note) => note !== false),

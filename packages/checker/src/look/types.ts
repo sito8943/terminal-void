@@ -5,5 +5,5 @@ export interface Subject {
   look: Obj;
 }
 
-/** A plain text, or a line built by a function. */
-export type Field = "text" | "line";
+/** A plain text, a line built by a function, or a name that may come with a description (`"Goblin"` or `{ name, description }`). */
+export type Field = "text" | "line" | "named";

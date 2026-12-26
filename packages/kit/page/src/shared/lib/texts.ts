@@ -27,6 +27,18 @@ export const isInside = (path: Path, place: Path): boolean => place.every((key, 
 /** The row of a place, also when nothing is written there in any language. */
 export const rowAt = (rows: readonly TextRow[], path: Path): TextRow => rows.find((row) => isSame(row.path, path)) ?? { path, blanks: [], values: {} };
 
+/** The edit that writes one text. Under a place that holds only a name ("Goblin"), the name becomes `{ name, … }` with it. */
+export function textEdit(rows: readonly TextRow[], lang: string, path: Path, value: TextValue | null, was: TextValue | null): Edit {
+  const parent = path.slice(0, -1);
+  const part = path.at(-1);
+  const whole = rows.find((row) => isSame(row.path, parent))?.values[lang];
+  if (part === undefined || typeof whole !== "string" || value === null) return { file: textsFile(lang), path, value, was };
+  return { file: textsFile(lang), path: parent, value: { name: whole, [part]: value }, was: whole };
+}
+
+/** A thing's name: the whole text when the game says only a name, else its `name`. */
+export const nameRowAt = (rows: readonly TextRow[], place: Path): TextRow => rows.find((row) => isSame(row.path, place)) ?? rowAt(rows, [...place, "name"]);
+
 /** What a language says right after a place, in the same list. */
 function nextOf(rows: readonly TextRow[], lang: string, place: Path): string | undefined {
   const parent = place.slice(0, -1);
