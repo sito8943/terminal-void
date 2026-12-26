@@ -279,11 +279,6 @@
   text-underline-offset: 0.2em;
   cursor: help;
 }
-.groups__head .sito-ui-tooltip__content {
-  width: max-content;
-  max-width: min(18rem, 80vw);
-  white-space: normal;
-}
 .groups__level .control,
 .groups__add .control,
 .group .control {
