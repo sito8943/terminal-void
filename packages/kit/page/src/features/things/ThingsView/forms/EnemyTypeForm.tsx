@@ -29,7 +29,7 @@ export function EnemyTypeForm({ part, ...props }: FormProps & { part?: string })
               max={10}
               isDecimal
               isRequired={false}
-              invalidText={WORDS.number(-10, 10)}
+              invalidText={WORDS.decimal(-10, 10)}
               onCommit={(next) => actions.set(id, ["healing"], next, words.healing)}
             />
           </div>

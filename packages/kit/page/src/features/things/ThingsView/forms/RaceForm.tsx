@@ -32,11 +32,11 @@ export function RaceForm({ part, ...props }: PartProps) {
           label={WORDS.things.enemyType.healing}
           data-key="healing"
           value={typeof healing === "number" ? healing : null}
-          min={0.1}
+          min={0.01}
           max={10}
           isDecimal
           isRequired={false}
-          invalidText={WORDS.number(0.1, 10)}
+          invalidText={WORDS.decimal(0.01, 10)}
           hint={words.healingHint}
           onCommit={(next) => actions.set(id, ["healing"], next, WORDS.things.enemyType.healing)}
         />
@@ -50,7 +50,7 @@ export function RaceForm({ part, ...props }: PartProps) {
           isDecimal
           isRequired={false}
           hint={words.mpRegenHint}
-          invalidText={WORDS.number(0, 10)}
+          invalidText={WORDS.decimal(0, 10)}
           onCommit={(next) => actions.set(id, ["mpRegen"], next, words.mpRegen)}
         />
         <NumberIn {...props} path={["initiative"]} label={words.initiative} hint={words.initiativeHint} isOptional />

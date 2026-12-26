@@ -68,6 +68,8 @@ export const WORDS = {
     onlyIn: (lang: string) => `In ${lang}. The checker reminds you of the other languages.`,
   },
   percent: "Write a number from 0.01 to 100.",
+  /** For fields that take decimals: "0.5". */
+  decimal: (min: number, max: number) => `Write a number from ${min} to ${max}, like 0.5.`,
   number: (min: number, max: number | undefined) => `Write a whole number, ${max === undefined ? `${min} or more` : `from ${min} to ${max}`}.`,
   level: { error: "Error", warning: "Warning" } satisfies Record<Problem["level"], string>,
   map: {
