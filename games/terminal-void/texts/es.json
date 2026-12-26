@@ -43,16 +43,16 @@
       "extra_shot": { "name": "Ataque adicional", "description": "por sí solo: {count} ataques con cada acción de atacar" },
       "multiattack_defense": {
         "name": "Defensa contra ataques múltiples",
-        "description": "por sí sola: un enemigo que te golpea tiene desventaja (2d20, el menor) en sus otros ataques de ese turno"
+        "description": "por sí sola: un enemigo que te golpea tiene {disadvantage} en sus otros ataques de ese turno"
       },
-      "sneak_attack": { "name": "Ataque furtivo", "description": "por sí solo, una vez por turno: +{dice} de daño cuando atacas con ventaja (2d20, el mayor); un dado más cada {every} niveles" },
-      "shove": { "name": "Empujón", "description": "acción adicional: el enemigo salva (FUE o DES) o cae derribado hasta su turno; tus ataques contra él tienen ventaja (2d20, el mayor)" },
-      "hide": { "name": "Esconderse", "description": "acción adicional, tirada de sigilo (DES) contra {target}: te atacan con desventaja (2d20, el menor) y tu próximo ataque tiene ventaja (2d20, el mayor); cada enemigo te busca antes de atacar" },
-      "steady_aim": { "name": "Puntería firme", "description": "acción adicional: tu próximo ataque de este turno tiene ventaja (2d20, el mayor)" },
+      "sneak_attack": { "name": "Ataque furtivo", "description": "por sí solo, una vez por turno: +{dice} de daño cuando atacas con {advantage}; un dado más cada {every} niveles" },
+      "shove": { "name": "Empujón", "description": "acción adicional: el enemigo salva ({saves}) o cae derribado hasta su turno; tus ataques contra él tienen {advantage}" },
+      "hide": { "name": "Esconderse", "description": "acción adicional, tirada de sigilo (DES) contra {target}: te atacan con {disadvantage} y tu próximo ataque tiene {advantage}; cada enemigo te busca antes de atacar" },
+      "steady_aim": { "name": "Puntería firme", "description": "acción adicional: tu próximo ataque de este turno tiene {advantage}" },
       "uncanny_dodge": { "name": "Esquiva asombrosa", "description": "reacción: solo recibes el {takes}% del daño del primer golpe, por sí sola" },
       "reliable_talent": { "name": "Talento fiable", "description": "por sí solo: nunca sacas menos de {roll} al escabullirte o esconderte" },
-      "pack_tactics": { "name": "Tácticas de manada", "description": "por sí solo: ataca con ventaja (2d20, el mayor) mientras otro de su manada siga en pie" },
-      "nimble_escape": { "name": "Huida ágil", "description": "acción adicional, tras atacar: se esconde (sigilo contra {target}) y lo buscas antes de atacarlo; lo atacas con desventaja (2d20, el menor) y su siguiente ataque tiene ventaja (2d20, el mayor)" }
+      "pack_tactics": { "name": "Tácticas de manada", "description": "por sí solo: ataca con {advantage} mientras otro de su manada siga en pie" },
+      "nimble_escape": { "name": "Huida ágil", "description": "acción adicional, tras atacar: se esconde (sigilo contra {target}) y lo buscas antes de atacarlo; lo atacas con {disadvantage} y su siguiente ataque tiene {advantage}" }
     },
     "items": {
       "potion": { "name": "Poción", "description": "Restaura {hp} PV." },
@@ -211,6 +211,7 @@
         "reactionsDetail": "El Escudo aparece solo cuando evita un golpe, por {cost} PM"
       }
     },
-    "feedback": { "updated": "El vacío ha sido reconstruido. Estás en la versión nueva." }
+    "feedback": { "updated": "El vacío ha sido reconstruido. Estás en la versión nueva." },
+    "rolls": { "advantage": "ventaja (2d20, el mayor)", "disadvantage": "desventaja (2d20, el menor)" }
   }
 }

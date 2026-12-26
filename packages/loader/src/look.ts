@@ -21,7 +21,7 @@ export function lookFrom(look: unknown, texts: Obj, files: PictureFiles, data: O
   // The checker says what is wrong in it.
   return {
     ...rest,
-    texts: mapValues(texts, (words) => textsFrom(words, data)),
+    texts: mapValues(texts, (words, lang) => textsFrom(words, data, lang)),
     pictures: { areas: table("areas"), enemies: table("enemies"), races: table("races"), classes: table("classes"), items: table("items"), skills: table("skills"), spells: table("spells"), damageTypes: table("damageTypes"), enemyTypes: table("enemyTypes") },
   } as unknown as GameLook;
 }

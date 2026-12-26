@@ -119,6 +119,8 @@ export interface GameWords {
     };
   };
   feedback: { updated: () => string };
+  /** What the descriptions of skills say for `{advantage}` and `{disadvantage}`. Only in games that use them. */
+  rolls?: { advantage: string; disadvantage: string };
 }
 
 export interface GameTexts {

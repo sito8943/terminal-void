@@ -34,6 +34,8 @@ const PLACES: Record<string, string> = {
   "words.ui.update.steps": "New version of the game: steps while it restarts",
   "words.feedback.updated": "New version of the game: when it is done",
   "words.ui.terminal.goodbye": "Goodbye, in the terminal version",
+  "words.rolls.advantage": "Skills: what {advantage} says",
+  "words.rolls.disadvantage": "Skills: what {disadvantage} says",
   "words.ui.lines.nameStory": "New hero: asking the name",
   "words.ui.lines.raceStory": "New hero: asking the race",
   "words.ui.lines.genderStory": "New hero: asking the gender",

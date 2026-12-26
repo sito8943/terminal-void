@@ -413,7 +413,7 @@ Some lines have blanks the game fills: `"The {enemy} rises!"`. Each one can use 
 | Line | Blanks |
 |---|---|
 | `spells.*.description` | `{dice}`, and from its row: `{hits}`, `{targets}` (its `maxTargets`), `{cost}`, `{ac}` (of its `shield`), `{summons}` (how many join), `{drain}` (a percent) |
-| `skills.*.description` | From its effects: `{dice}`, `{roll}`, `{target}`, `{count}`, `{summons}` (how many join), `{takes}` (a percent), `{every}` (its `moreDieEvery`: levels per extra die). If two effects have one, the first. From its row: `{uses}` (per battle), `{below}` (a percent) |
+| `skills.*.description` | From its effects: `{dice}`, `{roll}`, `{target}`, `{count}`, `{summons}` (how many join), `{takes}` (a percent), `{every}` (its `moreDieEvery`: levels per extra die). If two effects have one, the first. From its row: `{uses}` (per battle), `{below}` (a percent). `{saves}`: the stats the enemy can save with ("STR or DEX"). `{advantage}`, `{disadvantage}`: what `words.rolls` says they are, written once for all the skills |
 | `items.*.description` | From its row: `{hp}`, `{mp}` (of its `effect`), `{damage}`, and `{weak}` if it does damage: how many times it hurts what is weak to it (from `rules.json`) |
 | `words.ui.lines.reactionsDetail` | `{cost}`: the MP of the first reaction spell |
 | `features.*.detail` | `{percent}`, `{hp}` (what a failure can cost), `{mana}` (the hero uses magic) |

@@ -131,6 +131,38 @@ describe("the numbers of the data in the texts", () => {
   });
 });
 
+/** A language with a skill that saves and one that aims. */
+const written = (stats: unknown, rolls?: unknown) => ({
+  content: { stats, skills: { shove: { description: "saves ({saves})" }, aim: { description: "{advantage}, {disadvantage}, {saves}" } } },
+  words: { rolls },
+});
+
+describe("the saves and the rolls in the texts of skills", () => {
+  const data = { skills: { shove: { effects: [{ do: "shove", saves: ["str", "dex"] }] }, aim: { effects: [{ do: "aim" }] } } };
+  const skillsIn = (texts: unknown, lang?: string) => (textsFrom(texts, data, lang) as { content: { skills: Record<string, { description: string }> } }).content.skills;
+
+  it("names the saves in each language, or by id if it has no name for them", () => {
+    const es = written({ str: { short: "FUE" }, dex: { short: "DES" } });
+    expect(skillsIn(es, "es").shove?.description).toBe("saves (FUE o DES)");
+    expect(skillsIn(written({ str: { short: "STR" } }), "en").shove?.description).toBe("saves (STR or dex)");
+    expect(skillsIn(es, "not a language").shove?.description).toBe("saves (FUE/DES)");
+  });
+
+  it("says what advantage is, and leaves what isn't there to be seen", () => {
+    const texts = written({}, { advantage: "advantage (2d20)" });
+    expect(skillsIn(texts).aim?.description).toBe("advantage (2d20), {disadvantage}, {saves}");
+    expect(wrongBlanks(texts, data).map(({ blank, known }) => [blank, known])).toEqual([
+      ["disadvantage", ["advantage"]],
+      ["saves", ["advantage"]],
+    ]);
+  });
+
+  it("offers them where they can be", () => {
+    expect(blanksAt(["content", "skills", "shove", "description"], data)).toEqual(["saves", "advantage", "disadvantage"]);
+    expect(blanksAt(["content", "skills", "aim", "description"], data)).toEqual(["advantage", "disadvantage"]);
+  });
+});
+
 it("joins each picture with what the look says about it", () => {
   const look = lookFrom({ id: "x", pictures: { enemies: { crab: { height: 0.5 }, ghost: {} } } }, {}, { areas: { bay: "/bay.svg" }, enemies: { crab: "/crab.svg", eel: "/eel.svg" }, races: {}, classes: {}, items: { club: "/club.svg" }, spells: { spark: "/spark.svg" } }, {});
   expect(look.pictures).toEqual({

@@ -38,15 +38,15 @@
       "hunters_mark": { "name": "Hunter's Mark", "description": "bonus action: +{dice} damage with every hit on that enemy, until it falls" },
       "colossus_slayer": { "name": "Colossus Slayer", "description": "by itself, once per turn: +{dice} damage to an enemy already hurt" },
       "extra_shot": { "name": "Extra Attack", "description": "by itself: {count} attacks with each attack action" },
-      "multiattack_defense": { "name": "Multiattack Defense", "description": "by itself: an enemy that hits you has disadvantage (2d20, keep the lower) on its other attacks that turn" },
-      "sneak_attack": { "name": "Sneak Attack", "description": "by itself, once per turn: +{dice} damage when you attack with advantage (2d20, keep the higher); one more die every {every} levels" },
-      "shove": { "name": "Shove", "description": "bonus action: the enemy saves (STR or DEX) or falls prone until its turn; your attacks against it have advantage (2d20, keep the higher)" },
-      "hide": { "name": "Hide", "description": "bonus action, a sneak check (DEX) against {target}: enemies attack you with disadvantage (2d20, keep the lower), and your next attack has advantage (2d20, keep the higher); each enemy looks for you before attacking" },
-      "steady_aim": { "name": "Steady Aim", "description": "bonus action: your next attack this turn has advantage (2d20, keep the higher)" },
+      "multiattack_defense": { "name": "Multiattack Defense", "description": "by itself: an enemy that hits you has {disadvantage} on its other attacks that turn" },
+      "sneak_attack": { "name": "Sneak Attack", "description": "by itself, once per turn: +{dice} damage when you attack with {advantage}; one more die every {every} levels" },
+      "shove": { "name": "Shove", "description": "bonus action: the enemy saves ({saves}) or falls prone until its turn; your attacks against it have {advantage}" },
+      "hide": { "name": "Hide", "description": "bonus action, a sneak check (DEX) against {target}: enemies attack you with {disadvantage}, and your next attack has {advantage}; each enemy looks for you before attacking" },
+      "steady_aim": { "name": "Steady Aim", "description": "bonus action: your next attack this turn has {advantage}" },
       "uncanny_dodge": { "name": "Uncanny Dodge", "description": "reaction: you take only {takes}% of the first hit's damage, by itself" },
       "reliable_talent": { "name": "Reliable Talent", "description": "by itself: you never roll under {roll} when sneaking or hiding" },
-      "pack_tactics": { "name": "Pack Tactics", "description": "by itself: it attacks with advantage (2d20, keep the higher) while another of its pack still stands" },
-      "nimble_escape": { "name": "Nimble Escape", "description": "bonus action, after attacking: it hides (sneak against {target}), and you look for it before attacking it; you attack it with disadvantage (2d20, keep the lower) and its next attack has advantage (2d20, keep the higher)" }
+      "pack_tactics": { "name": "Pack Tactics", "description": "by itself: it attacks with {advantage} while another of its pack still stands" },
+      "nimble_escape": { "name": "Nimble Escape", "description": "bonus action, after attacking: it hides (sneak against {target}), and you look for it before attacking it; you attack it with {disadvantage} and its next attack has {advantage}" }
     },
     "items": {
       "potion": { "name": "Potion", "description": "Restores {hp} HP." },
@@ -199,6 +199,7 @@
         "reactionsDetail": "Shield goes up by itself when it stops a hit, for {cost} MP"
       }
     },
-    "feedback": { "updated": "The void has been rebuilt. You are on the new version." }
+    "feedback": { "updated": "The void has been rebuilt. You are on the new version." },
+    "rolls": { "advantage": "advantage (2d20, keep the higher)", "disadvantage": "disadvantage (2d20, keep the lower)" }
   }
 }
