@@ -30,8 +30,8 @@ importers:
         specifier: 0.3.0
         version: 0.3.0
       '@sito/ui':
-        specifier: 0.17.0
-        version: 0.17.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 0.18.0
+        version: 0.18.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tauri-apps/api':
         specifier: ~2.12.5
         version: 2.12.5
@@ -209,8 +209,8 @@ importers:
         specifier: 3.5.0
         version: 3.5.0(@fortawesome/fontawesome-svg-core@7.3.1)(react@19.3.1)
       '@sito/ui':
-        specifier: 0.17.0
-        version: 0.17.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 0.18.0
+        version: 0.18.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@terminal-void/srd':
         specifier: workspace:*
         version: link:../srd
@@ -954,8 +954,8 @@ packages:
   '@sito/plugin-workspace@0.3.0':
     resolution: {integrity: sha512-n16HCXXLr49AIWGeFN1D40F/7VluV6iPPtUvo05MEAssh3TKLxjQkrxhsye68RPJFBsDyTGpUQaj4uAaGCg1BA==}
 
-  '@sito/ui@0.17.0':
-    resolution: {integrity: sha512-pHI5w9lfpJpyzYDuyjA9myvbwjC1SFSNChyD1qOt6s7Lx5nYL9i4eYNxY8Dz9qwP26RkoF7am2bToVwJ95LpDA==}
+  '@sito/ui@0.18.0':
+    resolution: {integrity: sha512-uqNHLfI5/rHrNuRywSXZcTr4u9ZQuKVsUH8E443ym2VaWVAspX/FBH4DvnHWB1wKQDGAd+SCaFB2gu9h56VwVg==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
     peerDependencies:
       react: ^19.0.0
@@ -2198,7 +2198,7 @@ snapshots:
     dependencies:
       '@tauri-apps/api': 2.12.5
 
-  '@sito/ui@0.17.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@sito/ui@0.18.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
