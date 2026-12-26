@@ -54,6 +54,12 @@ export function ImportDialog({ project, table, onClose }: ImportDialogProps) {
   const needed = imported.entries.filter(({ isNeeded }) => isNeeded);
   const lang = srdLang(project);
 
+  // "Pick all" takes those shown that the game doesn't have yet.
+  const free = shown.filter(({ id }) => !isThere(id)).map(({ id }) => id);
+  const pickedShown = free.filter((id) => picked.includes(id)).length;
+  const isAll = free.length > 0 && pickedShown === free.length;
+  const pickAll = () => setPicked((all) => (isAll ? all.filter((id) => !free.includes(id)) : [...new Set([...all, ...free])]));
+
   const toggle = (id: string) => setPicked((all) => (all.includes(id) ? all.filter((one) => one !== id) : [...all, id]));
   const add = async () => {
     if (saving || picked.length === 0) return;
@@ -82,6 +88,19 @@ export function ImportDialog({ project, table, onClose }: ImportDialogProps) {
           {kinds.length > 1 && <SelectField label={words.kind} data-key="kind" value={kind} options={[{ value: ALL, label: words.all }, ...kinds.map((value) => ({ value, label: words.kinds[value] ?? value }))]} onChange={setKind} />}
           {table === "enemies" && <SelectField label={words.challenge} data-key="cr" value={band} options={[{ value: ALL, label: words.all }, ...BANDS.map(([value]) => ({ value, label: words.cr(value) }))]} onChange={setBand} />}
         </div>
+        {free.length > 1 && (
+          <label className="srd__all">
+            <input
+              type="checkbox"
+              checked={isAll}
+              ref={(box) => {
+                if (box) box.indeterminate = pickedShown > 0 && !isAll;
+              }}
+              onChange={pickAll}
+            />
+            {words.pickAll(free.length)}
+          </label>
+        )}
         <ul className="srd__list" aria-label={words.title(WORDS.views[table])}>
           {shown.map((entry) => {
             const isIn = isThere(entry.id);

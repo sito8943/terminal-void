@@ -975,6 +975,14 @@
   align-items: end;
   gap: var(--sito-ui-space-2);
 }
+.srd__all {
+  display: flex;
+  align-items: center;
+  gap: var(--sito-ui-space-2);
+  padding: 0 var(--sito-ui-space-2);
+  font-weight: 600;
+  cursor: pointer;
+}
 .srd__list {
   display: grid;
   gap: var(--sito-ui-space-1);

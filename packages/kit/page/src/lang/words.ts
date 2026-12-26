@@ -147,6 +147,7 @@ export const WORDS = {
       level: (level: number) => `Level ${level}`,
       kinds: { simple: "Simple weapon", martial: "Martial weapon", potion: "Potion", throwable: "Thrown" } as Record<string, string>,
       inGame: "Already in the game",
+      pickAll: (n: number) => `Pick all ${n} shown`,
       leavesOut: (cut: readonly string[]) => `Leaves out: ${cut.join("; ")}`,
       none: "Nothing like that in the SRD.",
       brings: (names: readonly string[]) => `It also brings: ${names.join(", ")}.`,
