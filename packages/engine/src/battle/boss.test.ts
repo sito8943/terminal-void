@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { diceAverage } from "../dice";
 import { type ClassKey, bossNear, createWeapon, d, heroOf, inBattle, keysOf, never, sellPrice, seq, shopOffers, step, titlesOf, withHero } from "../test/helpers";
 import type { BattlePhase, Character, GameState } from "../types";
+import { TERMINAL_VOID } from "../test/terminalVoid";
 import { FULL_BUDGET, NO_EFFECTS } from ".";
 
 const door = (over: Partial<Character> = {}): GameState => ({ ...withHero(over), room: "core_dump" });
@@ -34,6 +35,22 @@ function facingWraith(cls: ClassKey, hp = 67, over: Partial<Character> = {}): Ga
 }
 
 describe("boss room", () => {
+  it("the Wight is a gate: the barrows are only reached through its room", () => {
+    const rooms = TERMINAL_VOID.rooms;
+    const seen = new Set(["edge_of_void"]);
+    const todo = ["edge_of_void"];
+    for (let room = todo.pop(); room; room = todo.pop()) {
+      for (const to of rooms[room]!.exits.filter((exit) => exit !== "panic_throne" && !seen.has(exit))) {
+        seen.add(to);
+        todo.push(to);
+      }
+    }
+    expect(seen.has("core_dump")).toBe(true);
+    expect([...seen].some((room) => rooms[room]!.scenario === "cold_pages")).toBe(false);
+    // Fleeing goes back the way the hero came, never into the barrows.
+    expect(rooms.panic_throne!.exits).toEqual(["core_dump", "paged_gate"]);
+  });
+
   const ENTER = { type: "move", to: "panic_throne" } as const;
 
   it("always fights: no explore roll, no sneaking, no surprise; only the last boss has its story", () => {

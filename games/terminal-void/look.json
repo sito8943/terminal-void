@@ -72,6 +72,7 @@
       "ogre": { "height": 1 },
       "troll": { "height": 1 },
       "wight": { "height": 1 },
+      "wandering_wight": { "height": 0.95 },
       "specter": { "height": 0.9 },
       "wraith": { "height": 1 }
     }
