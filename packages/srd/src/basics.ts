@@ -60,7 +60,7 @@ export function weaponOf({ index, name, equipment_categories = [], damage, prope
   return {
     id: idOf(index),
     row: { type: "weapon", damage: diceOf(damage.damage_dice), damageType, ...(ranged ? { ranged: true } : {}) },
-    text: { name },
+    text: { name, description: `${ranged ? "ranged" : "melee"}: {damage} ${damage.damage_type.name?.toLowerCase() ?? damage.damage_type.index} damage` },
     brief: `${kind === "simple-weapons" ? "Simple" : "Martial"} ${ranged ? "ranged" : "melee"} weapon: ${damage.damage_dice} ${damage.damage_type.index} damage.${properties.length > 0 ? ` ${properties.map((property) => property.name ?? property.index).join(", ")}.` : ""}`,
     needs: [{ table: "damageTypes", id: damageType }],
     cut: properties.length > 0 ? [`Properties: ${properties.map((property) => property.name ?? property.index).join(", ")}`] : [],

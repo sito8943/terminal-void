@@ -1,6 +1,6 @@
 # Texts of what comes from D&D
 
-Status: open (step 1 next). Goes with `plans/srd-importer.md`: its steps 3-4 (spells, classes, races) follow the same rules.
+Status: open (step 1 done, step 2 next). Goes with `plans/srd-importer.md`: its steps 3-4 (spells, classes, races) follow the same rules.
 
 ## Goal
 
@@ -12,7 +12,7 @@ lines, written from the SRD's data in this game's words, with blanks (`{dice}`, 
 - **Game words, not SRD prose**: texts are built from the row (what it does), short like the game's own; the SRD's long text
   stays in the picker's `brief`.
 - **Numbers are blanks**: never "2d6" or "3 turns" written in a text when the game has a blank for it.
-- **Never over a text the game has**: an id the game already has keeps its texts; a missing text of an existing id is filled.
+- **Never over a text the game has**: an id the game already has is not imported, so its texts stay.
 - **The SRD has no story**: no flavor is made up. A plain line ("{enemy} bites {target}.") is better than none, and the maker
   rewrites it.
 - **New text places are optional**: a game without them works as today (the web falls back to its generic lines).
@@ -33,8 +33,8 @@ lines, written from the SRD's data in this game's words, with blanks (`{dice}`, 
 
 ## Steps
 
-1. **Places the game already has**: conditions' five battle lines, weapons' descriptions, skills' `used`. Pack only (and the
-   importer's "never over" rule). No engine change.
+1. **Places the game already has** (done): conditions' battle lines (`gain`, `resist`, `end`, `stays`; none of the SRD's hurts),
+   weapons' descriptions. The one skill (Pack Tactics) is passive: no `used`. Pack only, no engine change.
 2. **Enemy descriptions**: `content.enemies.<id>` takes a name or `{ name, description }` (loader, checker, studio field, web where
    an enemy is shown). Pack fills it.
 3. **Attack battle lines**: `content.attacks.<name>` takes a label or `{ name, used }` with blanks `enemy`, `target`, `damage`; the
