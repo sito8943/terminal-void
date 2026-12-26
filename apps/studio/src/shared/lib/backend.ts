@@ -9,6 +9,7 @@ import { asError, tauriFolder } from "./folder";
 import { allowGameFiles } from "./game";
 import { tauriPictures } from "./pictures";
 import { folderName } from "./names";
+import { keepOpen } from "./recent";
 import { WORDS } from "./words";
 
 /** What a game is made of: a change anywhere else doesn't read it again. */
@@ -95,7 +96,11 @@ export async function tauriBackend(root: string): Promise<StudioBackend> {
     onFilesChanged: (listener) => watchGame(root, listener),
     setPicture: pictures.setPicture,
     // The window starts again, at the start: the recent games and the folder dialog.
-    leave: () => window.location.reload(),
+    leave: () => {
+      keepOpen(undefined);
+      window.history.replaceState(null, "", "/");
+      window.location.reload();
+    },
     // A webview opens nothing by itself: the system's browser does.
     openLink: (url: string) => void openUrl(url),
   };
