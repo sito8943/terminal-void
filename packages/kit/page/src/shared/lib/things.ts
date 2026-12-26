@@ -337,6 +337,21 @@ export const setDefault = (data: GameTables, table: ThingTable, id: string): Edi
   return key === undefined ? [] : [gameEdit(data, [key], id)];
 };
 
+/** The subraces of a race (Wood Elf of Elf), in the file's order. */
+export const subracesIn = (data: GameTables, race: string): string[] => rowsWith(data.races, (row) => row.of === race);
+/** The race a subrace is of, if it is one. */
+export const raceAbove = (data: GameTables, race: string): string | undefined => {
+  const of = thingAt(data, "races", race).of;
+  return typeof of === "string" ? of : undefined;
+};
+
+/** A subrace starts empty: only what makes it different goes in it. If its race was the default one, the default becomes it: a race with subraces can't be. */
+export function addSubrace(data: GameTables, texts: readonly TextRow[], race: string, id: string, names: Readonly<Record<string, string>>): Edit[] {
+  const [row, ...rest] = addThing(data, texts, { table: "races", id, names, like: undefined });
+  const wasDefault = inGame(data, "defaultRace") === race;
+  return [{ ...(row as Edit), value: { of: race } }, ...rest.filter(({ path }) => path[0] !== "defaultRace"), ...(wasDefault ? [gameEdit(data, ["defaultRace"], id)] : [])];
+}
+
 /** The ids a new one can't have: an old id still leads saved games to the one that replaced it. */
 export const takenIds = (data: GameTables, table: ThingTable): string[] => [...idsOf(data[table]), ...(table === "enemies" ? idsOf(inGame(data, "renamedEnemies")) : [])];
 
@@ -370,7 +385,7 @@ export function addThing(data: GameTables, texts: readonly TextRow[], { table, i
 
 /** What needs it, so it can't go yet. */
 export interface Blocker {
-  why: "starts" | "default" | "carried" | "found" | "last" | "checks" | "scenarios" | "rooms";
+  why: "starts" | "default" | "carried" | "found" | "last" | "checks" | "scenarios" | "rooms" | "subraces";
   ids: readonly string[];
 }
 
@@ -413,7 +428,10 @@ export function blockersOf(data: GameTables, table: ThingTable, id: string): Blo
     ],
     stats: () => [],
     // The default one goes last, with the table: another one is the default while some are left.
-    races: () => [{ why: "default", ids: inGame(data, "defaultRace") === id && idsOf(data.races).length > 1 ? [id] : [] }],
+    races: () => [
+      { why: "default", ids: inGame(data, "defaultRace") === id && idsOf(data.races).length > 1 ? [id] : [] },
+      { why: "subraces", ids: subracesIn(data, id) },
+    ],
     genders: () => [{ why: "default", ids: inGame(data, "defaultGender") === id && idsOf(data.genders).length > 1 ? [id] : [] }],
     classes: () => [
       { why: "last", ids: idsOf(data.classes).length === 1 ? [id] : [] },

@@ -1,5 +1,5 @@
 import { WORDS } from "@/lang";
-import { blockersOf, challengeOf, enemyGroupsOf, roomsIn, scenariosIn, calledBy, castersOf, dropsOf, enemiesOfType, enemiesWith, hasSpells, inGame, isDefault, savesOf, spellsOf, usersOfDamage, itemsOf, ITEM_TYPES, idsOf, learnersOf, problemsAt, scoresOf, partIn, shortIn, signed, tableOf, thingAt, type GameTables, type Problem, type Project, type SkillData, type ThingTable } from "@/shared/lib";
+import { blockersOf, challengeOf, enemyGroupsOf, roomsIn, scenariosIn, calledBy, castersOf, dropsOf, enemiesOfType, enemiesWith, hasSpells, inGame, isDefault, raceAbove, subracesIn, savesOf, spellsOf, usersOfDamage, itemsOf, ITEM_TYPES, idsOf, learnersOf, problemsAt, scoresOf, partIn, shortIn, signed, tableOf, thingAt, type GameTables, type Problem, type Project, type SkillData, type ThingTable } from "@/shared/lib";
 import type { Portrait, ThingShape } from "./types";
 
 type NameOf = (id: string, table?: string) => string;
@@ -93,6 +93,11 @@ export function factsOf({ editing: { data, texts, lang } }: Project, table: Thin
 export function groupsOf({ editing: { data } }: Project, table: ThingTable, nameOf: NameOf): { title?: string; ids: readonly string[] }[] {
   const all = idsOf(data[table]);
   if (table === "scenarios") return [...Map.groupBy(all, (id) => thingAt(data, "scenarios", id).area ?? "")].map(([area, ids]) => ({ title: nameOf(area, "areas"), ids }));
+  if (table === "races") {
+    // Subraces under their race, after the rest.
+    const parents = all.filter((id) => subracesIn(data, id).length > 0);
+    return [{ ids: all.filter((id) => raceAbove(data, id) === undefined) }, ...parents.map((parent) => ({ title: WORDS.things.subrace.group(nameOf(parent, "races")), ids: subracesIn(data, parent) }))];
+  }
   if (table !== "items") return [{ ids: all }];
   const typed = ITEM_TYPES.map((type) => ({ title: WORDS.things.types[type], ids: itemsOf(data, type) }));
   const known = new Set(typed.flatMap(({ ids }) => ids));
@@ -115,7 +120,7 @@ export function badgesOf(project: Project, table: ThingTable, id: string): strin
   return table === "classes" && hasSpells(project.editing.data, id) ? [WORDS.things.badges.spells] : [];
 }
 
-const BLOCKER_TABLES = { default: "races", starts: "classes", carried: "items", found: "features", last: "classes", spells: "spells", skills: "skills", checks: "checks", scenarios: "scenarios", rooms: "rooms" };
+const BLOCKER_TABLES = { default: "races", subraces: "races", starts: "classes", carried: "items", found: "features", last: "classes", spells: "spells", skills: "skills", checks: "checks", scenarios: "scenarios", rooms: "rooms" };
 
 /** Why it can't be deleted, in sentences. */
 export const whyNotDelete = ({ editing: { data } }: Project, table: ThingTable, id: string, nameOf: NameOf): string[] =>

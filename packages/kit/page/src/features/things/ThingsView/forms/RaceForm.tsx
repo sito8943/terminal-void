@@ -9,6 +9,7 @@ import { DefenseLists } from "./DefenseLists";
 import { ConditionImmunities } from "./ConditionImmunities";
 import { DefaultSwitch } from "./DefaultSwitch";
 import { RaceGenders } from "./RaceGenders";
+import { RaceSubraces } from "./RaceSubraces";
 
 /** What a race adds, what damage types do to it (only in games that have them) and how well healing works on it. */
 
@@ -17,6 +18,7 @@ export function RaceForm({ part, ...props }: PartProps) {
   const shows = partShown(part);
   const overview = shows("overview") && <DefaultSwitch {...props} />;
   const genders = shows("genders") && <RaceGenders {...props} />;
+  const subraces = shows("subraces") && <RaceSubraces {...props} />;
   const { id, project, actions } = props;
   const { data } = project.editing;
   const { healing, mpRegen } = thingAt(data, "races", id);
@@ -36,10 +38,11 @@ export function RaceForm({ part, ...props }: PartProps) {
       )}
     </>
   );
-  if (!shows("bonuses")) return overview || genders || stats || defenses || null;
+  if (!shows("bonuses")) return overview || genders || subraces || stats || defenses || null;
   return (
     <>
       {overview}
+      {subraces}
       {genders}
       {stats}
       <div className="numbers">

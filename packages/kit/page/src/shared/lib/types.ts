@@ -192,6 +192,8 @@ export interface ClassData {
   stats?: Readonly<Record<string, number>>;
 }
 export interface RaceData extends DefensesData {
+  /** It is a subrace of this race. */
+  of?: string;
   /** Whole numbers added to the scores of the class, by stat. */
   stats?: Readonly<Record<string, number>>;
   hpPerLevel?: number;
