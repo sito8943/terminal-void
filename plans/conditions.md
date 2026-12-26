@@ -52,14 +52,17 @@ its effects. The D&D importer brings the SRD's conditions. When an imported entr
   - the battle lines: `gain`, `resist`, `stays`, `end`
 
   The web's own words stay as the fallback for prone and paralyzed only.
-- **Sleep becomes a condition** (`asleep`: `skipsTurn`, `ends: ["damage"]`), so the special `asleep` status goes away.
-  This is the riskiest part; it is a separate step and can be dropped.
 - **Exhaustion is cut**: it has levels, and nothing else here does. It is listed in the pack as left out.
 - **Highlight in the importer**, for every table and not only conditions:
-  - Each picked entry shows what it brings that the game lacks, as highlighted chips: "New: Poisoned (condition)".
+  - Each picked entry shows what it brings that the game lacks, as highlighted chips with a checkbox, on by default:
+    "New: Poisoned (condition)".
   - The footer sums them up: "Also adds: 3 conditions, 2 damage types".
-  - These are always added, because without them the entry would point at nothing. Things the game already has are used,
-    not imported again (as today).
+  - Unticking a chip leaves that thing out, and the entry drops what pointed at it. Examples: the Bite loses its
+    "poisoned" rider, and an immunity leaves the list. Each entry still says what it lost.
+  - A need the entry can't do without stays ticked and locked, with a tip that says why. Examples: an attack's damage
+    type, an enemy's type.
+  - Things the game already has are used, not imported again (as today).
+- **Sleep is a condition** (decided): `asleep` with `skipsTurn` and `ends: ["damage"]`. The special status goes away.
 
 ## Steps
 
@@ -91,7 +94,7 @@ its effects. The D&D importer brings the SRD's conditions. When an imported entr
      Exhaustion is cut.
    - Monsters keep every "has the X condition" rider and every condition immunity, and no longer cut them.
    - The picker highlights what each entry brings (all tables).
-6. **Sleep as a condition** (optional; see Decisions).
+6. **Sleep as a condition**: the Sleep spell gives `asleep`, and old saves with the `asleep` status load as the condition.
 7. **Docs**:
    - `games/README.md` gets a Conditions section; `games/GUIDE.md` too.
    - Terminal Void and Drowned Bell get `conditions.json` with prone and paralyzed, with the same numbers as today.
@@ -100,5 +103,3 @@ its effects. The D&D importer brings the SRD's conditions. When an imported entr
 ## Open
 
 - `hurts` (damage over time) is beyond D&D. Keep it, or leave conditions pure D&D?
-- Should the importer let the maker uncheck a highlighted need? That would leave a reference the checker flags. The
-  plan says no.
