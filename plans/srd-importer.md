@@ -1,0 +1,56 @@
+# Import from D&D (SRD 5.2.1)
+
+Status: open (step 1 next). Takes the place of steps 4-6 of `plans/new-game-srd.md`.
+
+## Goal
+
+Every table page of the studio that D&D has something for (stats, damage types, enemy types, items, enemies, spells, skills,
+classes, races) has an **Import from D&D** button. It opens a picker of the SRD's entries in this engine's format; what the maker
+picks is added as one change (one undo), with its English texts and anything it needs that the game doesn't have yet.
+
+## Decisions
+
+- **Data**: 5e-bits/5e-database, `src/2024/en`, pinned at `a6212beb4b278917c2cff41c2b04c4ef4f3e0d6f` (MIT; SRD content
+  CC-BY-4.0). A script reads it once (cache in `.cache/srd/`, not committed) and writes a **pack** (`packages/srd`, committed):
+  rows already in this engine's format, their English texts, and what the picker filters by (CR, level, type, class).
+  The studio never goes online.
+- **What can't be expressed is cut, and said**: each entry of the pack lists what was left out (legendary actions, conditions
+  other than prone/paralyzed/asleep, speed, senses…). The picker shows it. Entries with nothing usable are not in the pack.
+- **Numbers as the SRD has them** (`games/terminal-void/NOTES.md`): HP, AC, attack bonus, damage with its modifier, XP. Gold,
+  MP costs and spell levels are the game's scale (NOTES: cantrip 0, 1st 2, 2nd 3, 3rd 5, 4th 6, 5th 7…).
+- **Ids are the SRD's** (`necrotic`, `goblin`, `fire_bolt`). An id the game already has is not imported again: it is used.
+- **What it needs comes along**: a monster brings its damage types, its creature type and its attack names; a spell its damage
+  type; a class its saves' stats and a starter weapon. The picker says what else will be added.
+- **Texts**: English, in `texts/en.json`. Other languages show as missing in the checker, as with any new thing.
+- **Attribution**: the first import puts the SRD 5.2.1 sentence (the one in `games/drowned-bell/look.json`) in `look.json`
+  `credits`, once.
+
+## Steps
+
+1. **Pack, part 1** (`scripts/srd/`, `packages/srd`): stats (6), damage types (13), enemy types (14, swarms into beast/undead;
+   defenses: undead and ooze as NOTES says, others none), items (simple and martial weapons with damage, damage type and ranged;
+   Potion of Healing 2d4+2; Alchemist's Fire and Holy Water as throwables), enemies (341 monsters: HP, AC, XP, CR, scores,
+   save proficiencies, resistances/immunities/vulnerabilities, type, the attack actions: the first as `attack`, the others in
+   `or`, Multiattack's count from its text, Stealth/Perception as sneak/spot, prone/paralyzed immunities; gold from CR).
+   Tests: the mapper on small records; the whole pack, imported into an empty game, checks with no errors in those tables.
+2. **The picker** (studio): button on the nine pages, dialog with search, filters per table (CR, type, level, class), a list
+   with checkboxes, what each leaves out, and what else comes along. One `change` for all. `project` allows `look.json`
+   `credits` and `data/checks.json` (an empty game needs sneak and spot, and nothing can write them now).
+3. **Spells**: damage spells (attack roll, or a save read from the text with half on success), area spells as `enemies`,
+   cantrips, Sleep, Shield, Magic Missile by hand; the class lists from `classes` and the level a class casts them at.
+   Healing spells are cut (the engine heals only with skills and potions).
+4. **Classes and races**: classes (hit die, saves, main stat, armor steps from their armor training, the six scores as NOTES
+   says, a starter weapon from their equipment); races (resistances, Dwarven Toughness, condition immunities; 2024 species have
+   no stat bonuses). Skills: the class features the engine can do, by hand (Second Wind, Action Surge, Extra Attack, Sneak
+   Attack, Cunning Action, Uncanny Dodge, Improved Critical, Reliable Talent, Hunter's Mark…).
+5. Docs (`games/GUIDE.md`, README), then this plan and `new-game-srd.md` to `plans/done/`.
+
+## Gaps (the engine, not this plan)
+
+Healing spells, conditions beyond prone/paralyzed/asleep, buffs and debuffs, legendary actions, breath weapons as area attacks,
+armor items, weapon properties, subclasses, speed and senses.
+
+## Open
+
+- Terminal Void calls necrotic "dark" and radiant "holy": importing into it brings `necrotic` next to `dark`. Later, maybe: pick
+  an existing id for an SRD one in the picker.

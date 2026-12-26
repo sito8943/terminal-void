@@ -12,9 +12,13 @@ export const WORDS = {
   retry: "Try again",
   newGame: {
     title: "A new game",
-    intro: (folder: string) => `The folder ${folder} is empty. Name your game, and the studio writes a small one there that already plays: one area, two rooms, a class, a weapon, a potion and a rat. Everything else you add here.`,
+    intro: (folder: string) => `The folder ${folder} is empty. Name your game, and the studio writes it there, empty or with a few things so it plays at once.`,
+    introNamed:
+      "Name your game. Then pick where it goes: an empty folder, or a folder to make one in, named by its id. It comes empty, or with a few things so it plays at once.",
     name: "Name",
     nameHint: "As players read it. You can change it later.",
+    prefab: "Bring prefab things",
+    prefabHint: "One area, two rooms, a class, a weapon, a potion and a rat, so it plays at once. Off: nothing at all, and the checker says what it needs.",
     id: "Id",
     idHint: "Lowercase letters, digits and dashes. It keeps the players' saves apart from other games', so it stays.",
     create: "Make the game",

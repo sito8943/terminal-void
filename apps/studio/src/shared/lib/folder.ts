@@ -64,6 +64,20 @@ export async function isEmptyFolder(root: string): Promise<boolean> {
   }
 }
 
+/** Not there yet, or empty: a new game can go there. */
+export async function isFree(root: string): Promise<boolean> {
+  try {
+    const { files } = await listWorkspaceFiles(root);
+    return files.every((file) => file.split("/")[0]?.startsWith("."));
+  } catch (error) {
+    if (hasCode(error, "not_found")) return true;
+    throw asError(error);
+  }
+}
+
+/** Where a new game goes in a folder picked for it: the folder itself when it is empty, else a new one in it named by the game's id. */
+export const newGameRoot = async (picked: string, id: string): Promise<string> => ((await isFree(picked)) ? picked : `${picked}/${id}`);
+
 /** Like `tauriFolder`, for a new game: writing makes the file and the folders it is in. */
 export function newGameFolder(root: string): GameFolder {
   const folder = tauriFolder(root);

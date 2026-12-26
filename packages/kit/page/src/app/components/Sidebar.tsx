@@ -34,7 +34,7 @@ export function Sidebar() {
     <aside className="sidebar">
       <div className="sidebar__head">
         {leave && <IconButton aria-label={WORDS.changeGame} title={WORDS.changeGame} type="button" icon={<FontAwesomeIcon icon={faHouse} />} onClick={() => mayLeave() && leave()} />}
-        <h1 className="sidebar__name">{project?.name}</h1>
+        <h1 className="sidebar__name" title={project?.name}>{project?.name}</h1>
       </div>
       <nav className="sidebar__nav" aria-label={WORDS.parts}>
         {GROUPS.map(({ id, views }) => (

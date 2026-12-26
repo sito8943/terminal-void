@@ -28,7 +28,7 @@ export async function startNewGameServer({ page, folder, dir, port }: { page: st
     if (request.method === "POST" && path === "/api/create") {
       const body = await bodyOf(request);
       const asked = typeof body === "object" && body !== null ? (body as Record<string, unknown>) : {};
-      const game = { id: String(asked.id ?? ""), name: String(asked.name ?? "") };
+      const game = { id: String(asked.id ?? ""), name: String(asked.name ?? ""), prefab: asked.prefab === true };
       const problems = newGameProblems(game);
       if (Object.keys(problems).length > 0) throw new EditError(400, Object.values(problems).join(" "), { problems });
       if (!isEmptyFolder(dir)) throw new EditError(409, "The folder is not empty any more.");

@@ -115,6 +115,11 @@
   font-weight: 600;
   text-align: center;
 }
+.start__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sito-ui-space-2);
+}
 .start__plus {
   display: grid;
   place-items: center;
