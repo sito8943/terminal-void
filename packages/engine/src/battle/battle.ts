@@ -2,7 +2,7 @@
 
 import { rollCheck } from "../checks";
 import { d20, formatDice, rollDice } from "../dice";
-import type { GameData } from "../game-data";
+import { lookup, type GameData } from "../game-data";
 import { canUseItem, drink, itemWasted, potionMessage } from "../inventory/utils";
 import { fail, line, msg, nameOf, namesOf, ref } from "../messages";
 import type { Rng } from "../rng";
@@ -10,6 +10,7 @@ import { skillError } from "../skills";
 import { spellError } from "../spells";
 import type { StepResult } from "../step/types";
 import type { BattlePhase, Character, Enemy, GameState, Message } from "../types";
+import { cantAttack, cantFlee } from "./conditions";
 import { FULL_BUDGET, NO_EFFECTS } from "./constants";
 import { hurtEnemy } from "./damage";
 import { heroAttack, heroSkill, heroSpell } from "./hero";
@@ -37,6 +38,8 @@ export function attack(game: GameData, state: GameState, c: Character, battle: B
   const index = target ?? firstAlive(battle.enemies);
   if (!isStanding(battle.enemies, index)) return fail(state, line("error.noTarget", "error"));
   if (battle.budget.actions + battle.budget.attacks <= 0) return fail(state, line("error.noAction", "warn"));
+  const charmed = cantAttack(game, battle.effects.heroConditions);
+  if (charmed !== undefined) return fail(state, msg("error.cantAttack", { condition: charmed }, "warn"));
   return afterMove(game, state, heroAttack(game, openTurn(c, battle), index, rng), rng);
 }
 
@@ -44,6 +47,9 @@ export function attack(game: GameData, state: GameState, c: Character, battle: B
 export function cast(game: GameData, state: GameState, c: Character, battle: BattlePhase, spell: string, target: number | number[] | undefined, rng: Rng): StepResult {
   const [first = firstAlive(battle.enemies), ...rest] = [target ?? []].flat();
   const targets: Targets = [first, ...rest];
+  const { roll } = lookup(game, "spells", spell);
+  const charmed = roll === "attack" || roll === "none" ? cantAttack(game, battle.effects.heroConditions) : undefined;
+  if (charmed !== undefined) return fail(state, msg("error.cantAttack", { condition: charmed }, "warn"));
   const error = targets.map((index) => spellError(game, c, battle, spell, index)).find((e) => e !== null);
   return error ? fail(state, error) : afterMove(game, state, heroSpell(game, openTurn(c, battle), spell, targets, rng), rng);
 }
@@ -87,6 +93,8 @@ export function throwItem(game: GameData, state: GameState, c: Character, battle
 /** Takes the action: a high enough d20 escapes. */
 export function flee(game: GameData, state: GameState, c: Character, battle: BattlePhase, rng: Rng): StepResult {
   if (battle.budget.actions <= 0) return fail(state, line("error.noAction", "warn"));
+  const held = cantFlee(game, battle.effects.heroConditions);
+  if (held !== undefined) return fail(state, msg("error.cantFlee", { condition: held }, "warn"));
   const names = { hero: c.name, enemy: namesOf(alive(battle.enemies)) };
   const turn = spend(openTurn(c, battle), { actions: battle.budget.actions - 1 });
   const check = { roll: d20(rng), target: game.rules.fleeTarget };

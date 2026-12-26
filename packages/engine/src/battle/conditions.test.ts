@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { d, heroOf, inBattle, keysOf, never, seq, step } from "../test/helpers";
+import { flat } from "../dice";
+import { createEngine } from "../engine";
+import { d, heroOf, inBattle, keysOf, never, seq, step, TERMINAL_VOID } from "../test/helpers";
+import type { GameData } from "../game-data";
 import type { BattlePhase, GameState } from "../types";
 import { combine, conditionAdvantage } from "./conditions";
 import { NO_EFFECTS } from "./constants";
+
+/** A game without a `conditions` table: the built-in prone and paralyzed. */
+const G = { rules: {} } as unknown as GameData;
 
 const battle = (s: GameState) => s.phase as BattlePhase;
 const SHOVE = { type: "skill", skill: "shove", target: 0 } as const;
@@ -13,9 +19,9 @@ describe("prone", () => {
   it("advantage and disadvantage cancel; a prone target is easy up close and hard from afar; a prone attacker attacks worse", () => {
     expect([combine(1, -1), combine(1, 0, 1), combine(0, -1), combine()]).toEqual([0, 1, -1, 0]);
     const P = ["prone"] as const;
-    expect([conditionAdvantage([], P, false), conditionAdvantage([], P, true), conditionAdvantage(P, [], false), conditionAdvantage(P, P, false)]).toEqual([1, -1, -1, 0]);
+    expect([conditionAdvantage(G, [], P, false), conditionAdvantage(G, [], P, true), conditionAdvantage(G, P, [], false), conditionAdvantage(G, P, P, false)]).toEqual([1, -1, -1, 0]);
     // Paralyzed: easier to hit, even from afar.
-    expect([conditionAdvantage([], ["paralyzed"], true), conditionAdvantage([], ["paralyzed", "prone"], true)]).toEqual([1, 0]);
+    expect([conditionAdvantage(G, [], ["paralyzed"], true), conditionAdvantage(G, [], ["paralyzed", "prone"], true)]).toEqual([1, 0]);
   });
 
   it("the warrior's Shove: the enemy saves with its best of STR and DEX against 8 + STR + proficiency, or falls", () => {
@@ -78,5 +84,54 @@ describe("paralyzed", () => {
     const wolf = inBattle("wolf", heroOf("warrior", 1, { hp: 99 }), { effects: held });
     // Paralyzed, the wolf's Bite (STR) knocks them down, whatever the roll.
     expect(keysOf(step(wolf, END, seq(d(15), 0, d(20))))).toContain("battle.condition.gain");
+  });
+});
+
+/** An ogre battle with these conditions on the hero, or on the ogre. */
+const onHero = (conditions: string[]) => inBattle("ogre", heroOf("warrior", 1, { hp: 99 }), { effects: { ...NO_EFFECTS, heroConditions: conditions } });
+const onOgre = (conditions: string[]) => inBattle("ogre", heroOf("warrior", 1, { hp: 99 }), { effects: { ...NO_EFFECTS, conditions: { 0: conditions } } });
+
+describe("a game's own conditions", () => {
+  const own = createEngine({
+    ...TERMINAL_VOID,
+    conditions: {
+      poisoned: { id: "poisoned", ownAttacks: "disadvantage" },
+      burning: { id: "burning", hurts: { dice: flat(3), damageType: "fire" }, ends: [{ turns: 1 }] },
+      dazed: { id: "dazed", skipsTurn: true, ends: ["damage"] },
+      charmed: { id: "charmed", cantAttack: true },
+      grappled: { id: "grappled", cantFlee: true },
+    },
+  });
+
+  it("Poisoned: the hero's attacks roll twice and keep the worse", () => {
+    expect(own.step(onHero(["poisoned"]), ATTACK, seq(d(12), d(3), 0)).messages[0]).toMatchObject({ params: { roll: 3, other: 12, advantage: -1 } });
+  });
+
+  it("Burning: its damage at the start of the turn, of its type; it ends after its turns", () => {
+    const s0 = onOgre(["burning"]);
+    const r = own.step(s0, END, seq(d(1)));
+    expect(r.messages[0]).toMatchObject({ key: "battle.condition.hurts", params: { condition: "burning", damage: 3 } });
+    expect(battle(r.state).enemies[0]?.hp).toBe((battle(s0).enemies[0]?.hp ?? 0) - 3);
+    expect(keysOf(r)).toContain("battle.condition.end");
+    expect(battle(r.state).effects.conditions[0]).toEqual([]);
+  });
+
+  it("Dazed: it loses its turns, and a hit ends it", () => {
+    const s0 = onOgre(["dazed"]);
+    // The ogre does nothing: no roll at all.
+    expect(keysOf(own.step(s0, END, never))).not.toContain("battle.hit");
+    const hit = own.step(s0, ATTACK, seq(d(18), 0));
+    expect(keysOf(hit)).toContain("battle.condition.end");
+    expect(battle(hit.state).effects.conditions[0]).toEqual([]);
+  });
+
+  it("Charmed can't attack; Grappled can't flee", () => {
+    expect(keysOf(own.step(onHero(["charmed"]), ATTACK, never))).toEqual(["error.cantAttack"]);
+    expect(keysOf(own.step(onHero(["grappled"]), { type: "flee" }, never))).toEqual(["error.cantFlee"]);
+  });
+
+  it("a game without the table keeps prone and paralyzed", () => {
+    expect(conditionAdvantage({ ...TERMINAL_VOID, conditions: undefined }, [], ["prone"], false)).toBe(1);
+    expect(conditionAdvantage({ ...TERMINAL_VOID, conditions: { prone: { id: "prone" } } }, [], ["prone"], false)).toBe(0);
   });
 });

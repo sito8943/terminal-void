@@ -239,7 +239,8 @@ export interface UiTexts {
     marked: string;
     asleep: string;
     /** A battle condition, by its id. */
-    conditions: Record<Condition, string>;
+    /** The built-in conditions' names; a game's own come from its texts. */
+    conditions: Partial<Record<Condition, string>>;
     aiming: string;
     noReactions: string;
     /** A spell the hero will learn: "Level 3: Sleep". */

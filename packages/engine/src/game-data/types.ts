@@ -2,7 +2,7 @@
 
 import type { AdvantageRule } from "../battle/types";
 import type { RulesCheck } from "../checks/types";
-import type { StatData, ClassStats, DamageTypeData, Dice, EnemyStats, EnemyType, GenderData, Item, RaceStats, Skill, Spell } from "../types";
+import type { StatData, ClassStats, ConditionStats, DamageTypeData, Dice, EnemyStats, EnemyType, GenderData, Item, RaceStats, Skill, Spell } from "../types";
 
 export type EventKind = "surprise" | "battle" | "nothing" | "treasure";
 
@@ -174,6 +174,8 @@ export interface GameData extends ContentTables {
   readonly enemyTypes?: Readonly<Record<string, EnemyType>>;
   /** Races to choose from. Without them, the player is never asked. */
   readonly races?: Readonly<Record<string, RaceStats>>;
+  /** What each condition does (Poisoned, Prone…). Without it, the game has BUILT_IN_CONDITIONS. */
+  readonly conditions?: Readonly<Record<string, ConditionStats>>;
   /** The race of heroes that have none: the ones saved before the game had races. Needed with `races`. */
   readonly defaultRace?: string;
   /** Genders to choose from. Without them, the player is never asked. */

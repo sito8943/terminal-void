@@ -1,14 +1,47 @@
 import type { Character } from "../character/types";
+import type { Dice } from "../dice/types";
 import type { Enemy } from "../enemies/types";
 import type { Message } from "../messages/types";
 import type { SaveKey } from "../stats/types";
 
+/** An id of the game's `conditions` (or, in games without that table, `prone` or `paralyzed`: see BUILT_IN_CONDITIONS). */
+export type Condition = string;
+
+/** Better or worse d20s. */
+export type Edge = "advantage" | "disadvantage";
+
+/** How a condition ends. `ownTurn`: at the start of its next turn. `save`: a save at the start of each of its turns, against what caused it. `damage`: when hurt. `turns`: after that many of its turns. */
+export type ConditionEnd = "ownTurn" | "save" | "damage" | { readonly turns: number };
+
 /**
- * A D&D condition in battle. `prone`: attacks with disadvantage; melee attacks against it have advantage, ranged ones disadvantage;
- * it stands up at the start of its turn. `paralyzed` (only on the hero for now): loses its turns and reactions, fails STR and DEX
- * saves; attacks against it have advantage and melee hits are critical; it saves again at the end of each of its turns.
+ * What a condition does, piece by piece; all optional. Its creature is whoever has it.
+ * D&D's Prone: `{ attacksAgainst: { melee: "advantage", ranged: "disadvantage" }, ownAttacks: "disadvantage", ends: ["ownTurn"] }`.
  */
-export type Condition = "prone" | "paralyzed";
+export interface ConditionStats {
+  readonly id: string;
+  /** Attacks against it, the same from up close and from afar, or each its own. */
+  readonly attacksAgainst?: Edge | { readonly melee?: Edge; readonly ranged?: Edge };
+  /** Its own attack rolls. */
+  readonly ownAttacks?: Edge;
+  /** Its checks (hiding, looking for someone hidden). */
+  readonly checks?: "disadvantage";
+  /** Its saves, by stat: worse, or failed without a roll. */
+  readonly saves?: Readonly<Record<string, "disadvantage" | "fail">>;
+  /** It loses its turns, and takes no reactions. */
+  readonly skipsTurn?: boolean;
+  /** It takes no reactions. */
+  readonly noReactions?: boolean;
+  /** It can't attack (weapons, attack spells); it can still use skills and other spells. */
+  readonly cantAttack?: boolean;
+  /** It can't flee the battle. */
+  readonly cantFlee?: boolean;
+  /** Hits on it from up close are critical. */
+  readonly meleeCrits?: boolean;
+  /** Damage it takes at the start of each of its turns (not D&D: for a game's Burning or Bleeding). */
+  readonly hurts?: { readonly dice: Dice; readonly damageType?: string };
+  /** How it ends; none: at the end of the battle. A `save` ends it after CONDITION_TURNS anyway. */
+  readonly ends?: readonly ConditionEnd[];
+}
 
 /** What a hit may leave on its target: the condition, unless it makes the save (`save`, an id of `stats`) against `dc`. */
 export interface ConditionHit {
@@ -17,10 +50,10 @@ export interface ConditionHit {
   dc: number;
 }
 
-/** The save that ends a condition at the end of each turn, and the turns it has lasted. */
+/** The turns a condition has lasted, and the save that ends it, when what caused it had one. */
 export interface ConditionSave {
-  save: SaveKey;
-  dc: number;
+  save?: SaveKey;
+  dc?: number;
   turns: number;
 }
 
@@ -53,10 +86,12 @@ export interface BattleEffects {
   round: number;
   /** The hero's conditions. */
   heroConditions: readonly Condition[];
-  /** The saves that end the hero's conditions that last (paralyzed). */
+  /** How long each of the hero's conditions has lasted, and the save that ends it. */
   heroSaves: Readonly<Partial<Record<Condition, ConditionSave>>>;
   /** The enemies' conditions, by position. */
   conditions: Readonly<Record<number, readonly Condition[]>>;
+  /** The same as heroSaves for the enemies, by position. */
+  enemySaves: Readonly<Record<number, Readonly<Partial<Record<Condition, ConditionSave>>>>>;
   /**
    * Enemies hidden, by position, with their hide roll (0 or missing: not hidden; a goblin's Nimble Escape): the hero attacks them with
    * disadvantage, and their next attack has advantage. Before attacking one, the hero looks for it: their spot against that roll.

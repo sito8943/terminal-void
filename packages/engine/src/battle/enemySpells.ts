@@ -9,6 +9,7 @@ import type { Rng } from "../rng";
 import { armorClass, enemySpellDc, heroSave } from "../stats";
 import type { Dice, Enemy } from "../types";
 import { healEnemy, hurtHero } from "./damage";
+import { combine, conditionAdvantage, saveEdge } from "./conditions";
 import { summon } from "./summon";
 import type { Turn } from "./types";
 import { rollAttack, rollD20, say, withEffects } from "./utils";
@@ -49,7 +50,8 @@ function spellHit(game: GameData, before: Turn, index: number, key: string, rng:
     const damage = rollDice(rng, power);
     return spellDamage(game, say(before, msg("battle.spell.hit", { ...names, damage, dice: formatDice(power), diceRoll: damage }, "bad")), index, key, damage);
   }
-  const advantage = before.effects.heroAsleep > 0 ? 1 : 0;
+  const conditions = conditionAdvantage(game, before.effects.conditions[index] ?? [], before.effects.heroConditions, true);
+  const advantage = combine(before.effects.heroAsleep > 0 ? 1 : 0, conditions);
   const { check, result } = rollAttack(game, rng, enemy.attack.bonus, armorClass(game, c) + before.effects.shield, undefined, advantage);
   if (result === "miss") return say(before, msg("battle.spell.miss", { ...names, ...check }, "good"));
   const dice = result === "crit" ? critDice(power) : power;
@@ -79,9 +81,11 @@ export function enemySpell(game: GameData, before: Turn, index: number, key: str
   const c = turn.character;
   // The race may save better against magic: with advantage, and with a bonus of its own.
   const race = raceOf(game, c.race);
-  const d = rollD20(game, rng, race?.magicResistance ? 1 : 0);
+  // Its conditions may make it worse, or fail it (paralyzed against a DEX save).
+  const edge = saveEdge(game, turn.effects.heroConditions, roll);
+  const d = rollD20(game, rng, combine(race?.magicResistance ? 1 : 0, edge === "fail" ? 0 : edge));
   const check = { ...d, bonus: heroSave(game, c, roll) + (race?.spellSaves ?? 0) + (d.flat ?? 0), dc: enemySpellDc(game, enemy) };
-  const saved = check.roll + check.bonus >= check.dc;
+  const saved = edge !== "fail" && check.roll + check.bonus >= check.dc;
   if (status) {
     if (saved) return say(turn, msg("battle.spell.resist", { target: c.name, ...check }, "good"));
     return say(withEffects(turn, { heroAsleep: check.dc, sleptTurns: 0 }), msg("battle.spell.sleep", { hero: nameOf(enemy), target: c.name, ...check }, "bad"));

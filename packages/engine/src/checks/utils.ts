@@ -1,4 +1,6 @@
 import { lookup, type GameData } from "../game-data";
+import type { Advantage } from "../battle/types";
+import { rollD20 } from "../battle/utils";
 import { d20 } from "../dice";
 import { knownEffects } from "../skills/utils";
 import type { Rng } from "../rng";
@@ -60,9 +62,11 @@ export function checkChance(game: GameData, c: Character, key: string, enemies: 
 }
 
 /** A check against its target, or against `fixed` if given. */
-export function rollCheck(game: GameData, c: Character, key: string, rng: Rng, enemies: readonly Enemy[] = [], fixed?: number): CheckRoll & { success: boolean } {
-  const roll = Math.max(d20(rng), lowestRoll(game, c, key));
-  const bonus = checkBonus(game, c, key);
+export function rollCheck(game: GameData, c: Character, key: string, rng: Rng, enemies: readonly Enemy[] = [], fixed?: number, advantage: Advantage = 0): CheckRoll & { success: boolean } {
+  // Worse (a condition) or better: the game's advantage rule, as for attacks.
+  const d = advantage === 0 ? { roll: d20(rng), flat: 0 } : rollD20(game, rng, advantage);
+  const roll = Math.max(d.roll, lowestRoll(game, c, key));
+  const bonus = checkBonus(game, c, key) + (d.flat ?? 0);
   const target = fixed ?? checkTarget(game, key, enemies);
   return { roll, bonus, target, success: roll + bonus >= target };
 }

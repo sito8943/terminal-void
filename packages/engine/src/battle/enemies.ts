@@ -18,13 +18,14 @@ import { healEnemy, hurtHero } from "./damage";
 import { summon } from "./summon";
 import type { Advantage, Turn } from "./types";
 import { enemySpell, readySpell } from "./enemySpells";
-import { canReact, combine, conditionAdvantage, enemyHas, enemyStandsUp, hitHero, isHeldUpClose } from "./conditions";
-import { rollAttack, say, spend, withEffects } from "./utils";
+import { canReact, cantAttack, checkEdge, combine, conditionAdvantage, hitHero, isHeldUpClose, skipsTurn } from "./conditions";
+import { conditionsAtStart } from "./turnStart";
+import { rollAttack, rollD20, say, spend, withEffects } from "./utils";
 
 /** The first shield spell the hero can raise that turns this hit into a miss, or null. */
 function shieldFor(game: GameData, turn: Turn, total: number, ac: number): { key: string; ac: number; cost: number } | null {
   const c = turn.character;
-  if (!canReact(turn)) return null;
+  if (!canReact(game, turn)) return null;
   const shields = spellsOf(game, c).flatMap((key) => {
     const { shield, cost } = lookup(game, "spells", key);
     return shield ? [{ key, ac: shield.ac, cost }] : [];
@@ -45,13 +46,13 @@ function enemyAttack(game: GameData, before: Turn, index: number, enemy: Enemy, 
   const c = turn.character;
   const { bonus, damage: power, damageType, name, ranged, onHit } = chooseAttack(enemy, rng);
   const { heroConditions, conditions } = turn.effects;
-  const advantage = combine(base, conditionAdvantage(conditions[index] ?? [], heroConditions, ranged === true));
+  const advantage = combine(base, conditionAdvantage(game, conditions[index] ?? [], heroConditions, ranged === true));
   const names = { attacker: nameOf(enemy), target: c.name, ...(name !== undefined && { weapon: ref("attack", name) }) };
   const ac = armorClass(game, c) + turn.effects.shield;
   const rolled = rollAttack(game, rng, bonus, ac, crit, advantage);
   const { check } = rolled;
   // Up close, any hit on a paralyzed hero is critical.
-  const result = rolled.result === "hit" && isHeldUpClose(heroConditions, ranged === true) ? "crit" : rolled.result;
+  const result = rolled.result === "hit" && isHeldUpClose(game, heroConditions, ranged === true) ? "crit" : rolled.result;
   const shield = result === "hit" ? shieldFor(game, turn, check.roll + bonus, ac) : null;
 
   if (shield) {
@@ -64,7 +65,7 @@ function enemyAttack(game: GameData, before: Turn, index: number, enemy: Enemy, 
 
   const dice = result === "crit" ? critDice(power) : power;
   const total = rollDice(rng, dice);
-  const soften = canReact(turn) ? knownEffects(game, c, "softenHit")[0]?.effect : undefined;
+  const soften = canReact(game, turn) ? knownEffects(game, c, "softenHit")[0]?.effect : undefined;
   if (soften) {
     const params = { hero: c.name, attacker: nameOf(enemy), share: soften.takes };
     turn = say(spend(turn, { reaction: false }), msg("battle.skill.dodge", params, "good"));
@@ -114,8 +115,8 @@ function enemyEffects<K extends SkillEffectKind>(game: GameData, enemy: Enemy, k
 }
 
 /** Pack Tactics: another enemy of the battle still stands and can act (asleep or paralyzed ones don't count; prone ones do). */
-const hasAlly = (turn: Turn, index: number): boolean =>
-  turn.enemies.some((other, i) => i !== index && other.hp > 0 && !turn.effects.asleep[i] && !enemyHas(turn, i, "paralyzed"));
+const hasAlly = (game: GameData, turn: Turn, index: number): boolean =>
+  turn.enemies.some((other, i) => i !== index && other.hp > 0 && !turn.effects.asleep[i] && !skipsTurn(game, turn.effects.conditions[i] ?? []));
 
 /** Whether the enemy at `index` can use this skill now: uses left, low enough HP, and the part of its turn it takes. */
 function isReady(game: GameData, turn: Turn, index: number, enemy: Enemy, budget: EnemyBudget, { id, cost, uses, below, effects, hp = 0 }: Skill): boolean {
@@ -145,7 +146,8 @@ function enemyConceal(game: GameData, turn: Turn, index: number, effect: EffectO
   if (!enemy) return turn;
   const { opposedBy, target: plain } = lookup(game, "checks", effect.check);
   const against = opposedBy === undefined ? plain : PASSIVE_BASE + checkBonus(game, turn.character, opposedBy);
-  const check = { roll: d20(rng), bonus: enemyCheck(game, enemy, effect.check) ?? 0, target: effect.target ?? against };
+  const d = rollD20(game, rng, checkEdge(game, turn.effects.conditions[index] ?? []));
+  const check = { roll: d.roll, bonus: (enemyCheck(game, enemy, effect.check) ?? 0) + (d.flat ?? 0), target: effect.target ?? against };
   if (check.roll + check.bonus < check.target) return say(turn, msg("battle.skill.hideFail", { hero: nameOf(enemy), ...check }, "good"));
   return say(withEffects(turn, { enemyHidden: { ...turn.effects.enemyHidden, [index]: check.roll + check.bonus } }), msg("battle.skill.hide", { hero: nameOf(enemy), ...check }, "bad"));
 }
@@ -221,7 +223,7 @@ function attackAction(game: GameData, seeking: Turn, index: number, enemy: Enemy
     const worse = now.turn.effects.hidden || (wary && wasHit);
     // A sleeping hero is easier to hit, and so is one an enemy's pack stands around, or that it attacks from hiding.
     const hiding = (now.turn.effects.enemyHidden[index] ?? 0) > 0;
-    const advantage = combine(worse ? -1 : 0, now.turn.effects.heroAsleep > 0 || hiding || (pack && hasAlly(now.turn, index)) ? 1 : 0);
+    const advantage = combine(worse ? -1 : 0, now.turn.effects.heroAsleep > 0 || hiding || (pack && hasAlly(game, now.turn, index)) ? 1 : 0);
     // Its attack gives it away.
     const shown = hiding ? withEffects(now.turn, { enemyHidden: { ...now.turn.effects.enemyHidden, [index]: 0 } }) : now.turn;
     const attack = enemyAttack(game, shown, index, enemy, advantage, crit, rng);
@@ -271,6 +273,12 @@ function useMechanics(game: GameData, start: { turn: Turn; budget: EnemyBudget }
   }, start);
 }
 
+/** A spell that rolls to hit, or always hits: an attack, which a charmed one doesn't make. */
+const isAttackSpell = (game: GameData, key: string): boolean => {
+  const { roll } = lookup(game, "spells", key);
+  return roll === "attack" || roll === "none";
+};
+
 /** Skills that only hide wait until it has attacked, like a goblin that shoots and then slips away. */
 const hides = (skill: Skill): boolean => skill.effects.length > 0 && skill.effects.every((effect) => effect.do === "conceal");
 
@@ -280,8 +288,11 @@ export function enemyTurn(game: GameData, before: Turn, index: number, rng: Rng)
   if (!enemy || enemy.hp <= 0) return before;
   const turn = regenerate(before, index, enemy);
   if (turn.effects.asleep[index]) return sleepOn(game, turn, index, enemy, rng);
+  // Its conditions first: their damage, the ones that end; paralyzed, it loses the turn.
+  const started = conditionsAtStart(game, turn, index, rng);
+  if (started.skips) return started.turn;
 
-  let now = useMechanics(game, { turn: enemyStandsUp(turn, index), budget: { actions: 1, bonus: true, extra: true } }, index, rng);
+  let now = useMechanics(game, { turn: started.turn, budget: { actions: 1, bonus: true, extra: true } }, index, rng);
   const useReady = (skills: readonly Skill[]) => {
     for (const skill of skills) {
       const self = now.turn.enemies[index] ?? enemy;
@@ -294,6 +305,8 @@ export function enemyTurn(game: GameData, before: Turn, index: number, rng: Rng)
     const self = now.turn.enemies[index] ?? enemy;
     const spell = readySpell(game, now.turn, self);
     const budget = { ...now.budget, actions: now.budget.actions - 1 };
+    // Charmed: no attacks; a spell that doesn't attack still goes.
+    if (cantAttack(game, now.turn.effects.conditions[index] ?? []) && (!spell || isAttackSpell(game, spell))) break;
     now = spell ? { turn: enemySpell(game, now.turn, index, spell, rng), budget } : attackAction(game, now.turn, index, self, budget, rng);
   }
   if (now.turn.character.hp > 0) useReady(enemySkills(game, enemy).filter(hides));

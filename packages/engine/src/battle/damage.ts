@@ -8,6 +8,7 @@ import { levelUpMessages } from "../progress";
 import type { Rng } from "../rng";
 import { maxHp } from "../stats";
 import type { Enemy, Item, Message, Name, Tone } from "../types";
+import { endByDamage } from "./conditions";
 import { collectDrops } from "./drops";
 import type { Turn } from "./types";
 import { say, show, withEffects } from "./utils";
@@ -52,8 +53,10 @@ export function hurtEnemy(game: GameData, before: Turn, index: number, rolled: n
   const hurt = { ...enemy, hp: Math.max(enemy.hp - damage, 0) };
   const next = { ...turn, enemies: turn.enemies.map((e, i) => (i === index ? hurt : e)) };
   if (hurt.hp <= 0) return reward(game, show(next, msg("battle.victory", { enemy: nameOf(enemy) }, "good")), enemy, rng);
-  if (!next.effects.asleep[index]) return next;
-  return say(withEffects(next, { asleep: { ...next.effects.asleep, [index]: false } }), msg("battle.wakes", { enemy: nameOf(enemy) }));
+  // Conditions that end when it is hurt (asleep) end.
+  const woken = endByDamage(game, next, index);
+  if (!woken.effects.asleep[index]) return woken;
+  return say(withEffects(woken, { asleep: { ...woken.effects.asleep, [index]: false } }), msg("battle.wakes", { enemy: nameOf(enemy) }));
 }
 
 /**
@@ -70,8 +73,10 @@ export function hurtHero(game: GameData, before: Turn, rolled: number, damageTyp
   const character = takeDamage(c, damage);
   const hurt = { ...turn, character };
   const lost = c.hp - character.hp;
-  if (damage === 0 || turn.effects.heroAsleep <= 0 || character.hp <= 0) return { turn: hurt, lost };
-  return { turn: say(withEffects(hurt, { heroAsleep: 0, sleptTurns: 0 }), msg("battle.wakes", { enemy: c.name }, "good")), lost };
+  if (damage === 0 || character.hp <= 0) return { turn: hurt, lost };
+  const woken = endByDamage(game, hurt, "hero");
+  if (woken.effects.heroAsleep <= 0) return { turn: woken, lost };
+  return { turn: say(withEffects(woken, { heroAsleep: 0, sleptTurns: 0 }), msg("battle.wakes", { enemy: c.name }, "good")), lost };
 }
 
 /**

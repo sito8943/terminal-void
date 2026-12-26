@@ -3,16 +3,16 @@
 import { heal } from "../character";
 import { rollCheck } from "../checks";
 import { defend, isSleepless } from "../damage";
-import { critDice, d20, formatDice, rollDice } from "../dice";
+import { critDice, formatDice, rollDice } from "../dice";
 import { lookup, type GameData } from "../game-data";
 import { msg, nameOf, ref } from "../messages";
 import type { Rng } from "../rng";
 import type { EffectOf, KnownEffect } from "../skills/types";
 import { attacksPerAction, critRoll, effectDice, knownEffects, wasted } from "../skills/utils";
 import { spellDice } from "../spells/utils";
-import { attackBonus, damageBonus, enemySave, spellAttack, spellDc } from "../stats";
+import { attackBonus, damageBonus, spellAttack, spellDc } from "../stats";
 import type { DamageCondition, Message, SkillEffect, Status } from "../types";
-import { combine, conditionAdvantage, shove } from "./conditions";
+import { checkEdge, combine, conditionAdvantage, conditionSave, isHeldUpClose, shove } from "./conditions";
 import { DAMAGE_PRIORITY } from "./constants";
 import { hurtEnemy } from "./damage";
 import type { Advantage, Strike, Targets, Turn } from "./types";
@@ -27,7 +27,7 @@ function seek(game: GameData, turn: Turn, index: number, rng: Rng): Turn {
   const total = turn.effects.enemyHidden[index] ?? 0;
   const enemy = turn.enemies[index];
   if (total <= 0 || !enemy) return turn;
-  const { success, ...check } = rollCheck(game, turn.character, "spot", rng, [], total);
+  const { success, ...check } = rollCheck(game, turn.character, "spot", rng, [], total, checkEdge(game, turn.effects.heroConditions));
   if (!success) return turn;
   return say(withEffects(turn, { enemyHidden: { ...turn.effects.enemyHidden, [index]: 0 } }), msg("battle.foundEnemy", { enemy: nameOf(enemy), ...check }, "good"));
 }
@@ -76,9 +76,13 @@ function weaponStrike(game: GameData, start: Turn, index: number, rng: Rng): Tur
   if (!enemy) return start;
   const before = seek(game, start, index, rng);
   const { character: c } = before;
-  const prone = conditionAdvantage(before.effects.heroConditions, before.effects.conditions[index] ?? [], c.weapon.ranged === true);
-  const advantage = combine(heroAdvantage(before, index), prone);
-  const { check, result } = rollAttack(game, rng, attackBonus(game, c), enemy.ac, critRoll(game, c), advantage);
+  const ranged = c.weapon.ranged === true;
+  const targetConditions = before.effects.conditions[index] ?? [];
+  const advantage = combine(heroAdvantage(before, index), conditionAdvantage(game, before.effects.heroConditions, targetConditions, ranged));
+  const rolled = rollAttack(game, rng, attackBonus(game, c), enemy.ac, critRoll(game, c), advantage);
+  const { check } = rolled;
+  // Up close, any hit on a paralyzed one is critical.
+  const result = rolled.result === "hit" && isHeldUpClose(game, targetConditions, ranged) ? "crit" : rolled.result;
   const names = { attacker: c.name, target: nameOf(enemy) };
   let turn = revealed(before);
   if (result === "miss") return say(turn, msg("battle.miss", { ...names, ...check }, "warn"));
@@ -153,7 +157,7 @@ function healSkill(game: GameData, turn: Turn, key: string, effect: EffectOf<"he
 
 function conceal(game: GameData, turn: Turn, effect: EffectOf<"conceal">, rng: Rng): Turn {
   const hero = turn.character.name;
-  const { success, ...check } = rollCheck(game, turn.character, effect.check, rng, alive(turn.enemies), effect.target);
+  const { success, ...check } = rollCheck(game, turn.character, effect.check, rng, alive(turn.enemies), effect.target, checkEdge(game, turn.effects.heroConditions));
   if (!success) return say(turn, msg("battle.skill.hideFail", { hero, ...check }, "warn"));
   return say(withEffects(turn, { hidden: true, hideTotal: check.roll + check.bonus }), msg("battle.skill.hide", { hero, ...check }, "good"));
 }
@@ -194,7 +198,8 @@ function spellHit(game: GameData, before: Turn, key: string, index: number, rng:
     return spellDamage(game, say(before, msg("battle.spell.hit", { ...names, damage, dice: formatDice(power), diceRoll: damage })), key, index, damage, rng);
   }
   const sought = seek(game, before, index, rng);
-  const { check, result } = rollAttack(game, rng, spellAttack(game, c), enemy.ac, undefined, heroAdvantage(sought, index));
+  const conditions = conditionAdvantage(game, sought.effects.heroConditions, sought.effects.conditions[index] ?? [], true);
+  const { check, result } = rollAttack(game, rng, spellAttack(game, c), enemy.ac, undefined, combine(heroAdvantage(sought, index), conditions));
   const turn = revealed(sought);
   if (result === "miss") return say(turn, msg("battle.spell.miss", { ...names, ...check }, "warn"));
   const dice = result === "crit" ? critDice(power) : power;
@@ -226,12 +231,7 @@ export function heroSpell(game: GameData, before: Turn, key: string, targets: Ta
     return turn;
   }
 
-  const save = (i: number) => {
-    const enemy = turn.enemies[i];
-    const bonus = enemy ? enemySave(game, enemy, roll) : 0;
-    const check = { roll: d20(rng), bonus, dc: spellDc(game, c) };
-    return { check, saved: check.roll + bonus >= check.dc };
-  };
+  const save = (i: number) => conditionSave(game, turn, i, roll, spellDc(game, c), rng);
   const standing = turn.enemies.flatMap((e, i) => (e.hp > 0 ? [i] : []));
   const aimed = target === "enemy" ? [index] : standing.slice(0, maxTargets);
   if (status) {
