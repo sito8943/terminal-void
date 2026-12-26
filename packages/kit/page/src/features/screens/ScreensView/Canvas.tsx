@@ -1,15 +1,16 @@
-import { faList, faMobileScreen, faSliders } from "@fortawesome/free-solid-svg-icons";
+import { faList, faMobileScreen, faRotateLeft, faSliders } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { IconButton, Tooltip } from "@sito/ui";
 import { Background, BackgroundVariant, ConnectionMode, MarkerType, ReactFlow, useNodesState, useReactFlow } from "@xyflow/react";
 import { useEffect, useMemo } from "react";
 import { motion, ZoomTools } from "@/features/map";
 import { WORDS } from "@/lang";
+import { useChange } from "@/shared/hooks/useChange";
 import { addressOf, goTo, GRID, type Project } from "@/shared/lib";
 import { FIT } from "./constants";
 import { ScreenNode } from "./ScreenNode";
 import type { CardLook, Found, ScreenCard, ScreenWay } from "./types";
-import { cardsOf, waysOf } from "./utils";
+import { cardsOf, moveScreens, resetScreens, waysOf } from "./utils";
 import { WayEdge } from "./WayEdge";
 
 const NODE_TYPES = { screen: ScreenNode };
@@ -31,19 +32,26 @@ interface CanvasProps {
   onWhole: (() => void) | undefined;
 }
 
-/** The screens on a grid, where they lead, and the tools to look at them. Nothing here moves: the game decides. */
+/** The screens on a grid, where they lead, and the tools to look at them. The maker arranges the cards; where each one leads, the game decides. */
 export function Canvas({ project, look, selected, found, onLook, onOpen, onWhole }: CanvasProps) {
   const flow = useReactFlow<ScreenCard, ScreenWay>();
   const words = WORDS.screens;
+  const change = useChange();
+  const saved = project.editing.screenPlaces;
   const cards = useMemo(() => cardsOf(project, look, selected, found), [project, look, selected, found]);
-  // React Flow measures each card before showing it: what it measured is kept.
+  // React Flow measures each card before showing it: what it measured is kept, and a card being dragged stays in the hand.
   const [nodes, setNodes, onNodesChange] = useNodesState(cards);
   useEffect(() => {
-    setNodes((now) => cards.map((card) => ({ ...now.find(({ id }) => id === card.id), ...card })));
+    setNodes((now) =>
+      cards.map((card) => {
+        const old = now.find(({ id }) => id === card.id);
+        return old ? { ...old, ...card, position: old.dragging ? old.position : card.position } : card;
+      }),
+    );
   }, [cards, setNodes]);
   const ways = useMemo(
-    () => waysOf(project.editing.menus, look, selected).map((way) => ({ ...way, markerEnd: { type: MarkerType.ArrowClosed, width: 16, height: 16 } })),
-    [project.editing.menus, look, selected],
+    () => waysOf(project.editing.menus, saved, look, selected).map((way) => ({ ...way, markerEnd: { type: MarkerType.ArrowClosed, width: 16, height: 16 } })),
+    [project.editing.menus, saved, look, selected],
   );
   // Other sizes: all of it again, once the cards have them.
   useEffect(() => {
@@ -66,8 +74,12 @@ export function Canvas({ project, look, selected, found, onLook, onOpen, onWhole
           const inside = screen.things?.[0];
           if (inside) goTo(addressOf(inside));
         }}
+        onNodeDragStop={(_, __, moved) => void change([moveScreens(saved, look, moved)], words.moved)}
         onPaneClick={() => onOpen()}
-        nodesDraggable={false}
+        selectNodesOnDrag={false}
+        nodeDragThreshold={4}
+        snapToGrid
+        snapGrid={[GRID, GRID]}
         nodesConnectable={false}
         edgesFocusable={false}
         connectionMode={ConnectionMode.Loose}
@@ -90,6 +102,11 @@ export function Canvas({ project, look, selected, found, onLook, onOpen, onWhole
         {onWhole && (
           <Tooltip label={words.whole}>
             <IconButton aria-label={words.whole} icon={<FontAwesomeIcon icon={faSliders} />} onClick={onWhole} />
+          </Tooltip>
+        )}
+        {saved !== null && Object.keys(saved).length > 0 && (
+          <Tooltip label={words.reset}>
+            <IconButton aria-label={words.reset} icon={<FontAwesomeIcon icon={faRotateLeft} />} onClick={() => void change([resetScreens(saved)], words.wasReset)} />
           </Tooltip>
         )}
         <ZoomTools fit={FIT} />

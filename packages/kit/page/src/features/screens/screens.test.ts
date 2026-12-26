@@ -79,3 +79,19 @@ it("the texts of things with no page of their own are on a screen", () => {
   expect(screenOf(["content", "byGender", "female", "classes", "mage"])?.id).toBe("gender");
   expect(screenOf(["content", "features", "chest", "option"])?.id).toBe("explore");
 });
+
+it("a moved screen is kept in columns and rows, next to those moved before, and all go back at once", async () => {
+  const { atOf, moveScreens, resetScreens, waysOf } = await import("./ScreensView/utils");
+  const home = SCREENS.find(({ id }) => id === "home");
+  if (!home) throw new Error("no home screen");
+  expect(atOf(home, null)).toEqual(home.at);
+  const saved = { credits: [3, 0], gone: [9, 9], broken: "x" } as never;
+  const edit = moveScreens(saved, "simple", [{ id: "home", position: { x: 520, y: 95 } }]);
+  expect(edit).toMatchObject({ file: "studio.json", path: ["screens"], value: { credits: [3, 0], home: [2, 0.5] }, was: saved });
+  expect(atOf(home, edit.value as never)).toEqual([2, 0.5]);
+  expect(resetScreens(saved)).toMatchObject({ path: ["screens"], value: null, was: saved });
+  // A way that went forward goes back once its screen is moved past the one it leads to: it shows only when one of them is open.
+  const forward = (places: never) => waysOf(null, places, "simple", undefined).some(({ id }) => id === "speed home");
+  expect(forward(null)).toBe(true);
+  expect(forward({ speed: [5, 1] } as never)).toBe(false);
+});

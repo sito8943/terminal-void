@@ -34,7 +34,7 @@ const texts = [
   text("content.items.tonic.name", "Tonic"),
   text("content.items.tonic.description", "Restores 2d4+2 HP, not 12d4+2.", "Cura 2d4+2."),
 ];
-const project: Project = { name: "x", tables: [], settings: [], rules: [], problems: [], editing: { langs: ["en", "es"], mainLang: "en", lang: "en", texts, menus: null, data, places: null, pictures: {} } };
+const project: Project = { name: "x", tables: [], settings: [], rules: [], problems: [], editing: { langs: ["en", "es"], mainLang: "en", lang: "en", texts, menus: null, data, places: null, screenPlaces: null, pictures: {} } };
 /** Edited data read by any path: the tests know what they look for. */
 interface Deep {
   [key: string]: Deep;

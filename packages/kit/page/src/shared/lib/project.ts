@@ -34,6 +34,6 @@ export function withEdit<T extends ReadProject>(project: T, edit: Pick<Edit, "fi
   if (file === LOOK_FILE) return editing.menus ? { ...project, editing: { ...editing, menus: changedMenus(editing.menus, path, value) } } : project;
   const lang = editing.langs.find((name) => textsFile(name) === file);
   if (lang !== undefined) return { ...project, editing: { ...editing, texts: changedTexts(editing.texts, editing.langs, lang, path, value) } };
-  if (file === STUDIO_FILE) return { ...project, editing: { ...editing, places: value as Places | null } };
+  if (file === STUDIO_FILE) return { ...project, editing: { ...editing, [path[0] === "screens" ? "screenPlaces" : "places"]: value as Places | null } };
   return { ...project, editing: { ...editing, data: changedData(editing.data, edit) } };
 }

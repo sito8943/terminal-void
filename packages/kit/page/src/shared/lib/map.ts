@@ -80,7 +80,7 @@ function arranged(map: GameMap): Places {
   return places;
 }
 
-const isPoint = (value: unknown): value is Point => Array.isArray(value) && value.length === 2 && value.every(Number.isFinite);
+export const isPoint = (value: unknown): value is Point => Array.isArray(value) && value.length === 2 && value.every(Number.isFinite);
 
 /** Around a room, nearest first: under it, right, above, left, then a ring further out. */
 const AROUND: readonly Point[] = [1, 2, 3].flatMap((far) => [
