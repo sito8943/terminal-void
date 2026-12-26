@@ -16,13 +16,16 @@ const GAME_PARTS = ["startRoom", "potionItem", "starterPotions", "starterWeapons
 /** What a stat can go on, in data/rules.json's `statFor`. */
 const STAT_ROLES = ["armor", "hp", "initiative"];
 
+/** What data/rules.json says about dice. */
+const DICE_RULES = ["exploreTable", "treasureDice", "critRoll", "fumbleRoll", "fleeTarget", "spellDcBase", "restAmbushBase", "restAmbushCap", "restPerfectRoll", "restManaSides"];
+
 /** By file, the places the studio can change. */
 const ALLOWED: Record<string, (path: Path) => boolean> = {
   "look.json": ([part = ""]) => ["options", "campOnly", "autoSave"].includes(part),
   ...Object.fromEntries(["rooms", "areas", "scenarios", "enemies", "skills", "spells", "items", "classes", "races", "stats", "damageTypes", "enemyTypes"].map((table) => [`data/${table}.json`, () => true])),
   "data/game.json": ([part = ""]) => GAME_PARTS.includes(part),
-  // Only which stat goes on armor, HP and initiative: the other rules stay by hand.
-  "data/rules.json": ([part, role = "", ...rest]) => part === "statFor" && STAT_ROLES.includes(role) && rest.length === 0,
+  // Which stat goes on armor, HP and initiative, and the dice: the other rules stay by hand.
+  "data/rules.json": ([part = "", ...rest]) => (part === "statFor" ? rest.length === 1 && STAT_ROLES.includes(rest[0] ?? "") : rest.length === 0 && DICE_RULES.includes(part)),
   [STUDIO_FILE]: ([part]) => part === "map",
 };
 

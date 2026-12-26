@@ -459,3 +459,24 @@ h2 {
     transition: none;
   }
 }
+
+/* The dice of the rules: a card for each moment of the game. */
+.dice-rules .card {
+  display: grid;
+  gap: var(--sito-ui-space-3);
+}
+.dice-rules .card__title {
+  margin: 0;
+}
+.dice-rules__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(12rem, 100%), 1fr));
+  align-items: start;
+  gap: var(--sito-ui-space-4);
+}
+/* As high as the fields next to it. */
+.dice-rules__rest {
+  display: flex;
+  align-items: center;
+  min-height: var(--sito-ui-size-button-md);
+}

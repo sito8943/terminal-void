@@ -27,7 +27,7 @@ export const WORDS = {
   understood: "OK",
   notices: "Notices",
   parts: "Parts of the studio",
-  views: { map: "Map", areas: "Areas", scenarios: "Scenarios", enemies: "Enemies", skills: "Skills", spells: "Spells", items: "Items", classes: "Classes", races: "Races", stats: "Stats", damageTypes: "Damage types", enemyTypes: "Enemy types", texts: "Texts", menus: "Menus", data: "All the data", checker: "Checker", settings: "Settings" } satisfies Record<ViewId, string>,
+  views: { map: "Map", areas: "Areas", scenarios: "Scenarios", enemies: "Enemies", skills: "Skills", spells: "Spells", items: "Items", classes: "Classes", races: "Races", stats: "Stats", damageTypes: "Damage types", enemyTypes: "Enemy types", texts: "Texts", menus: "Menus", dice: "Dice rules", data: "All the data", checker: "Checker", settings: "Settings" } satisfies Record<ViewId, string>,
   groups: { world: "World", player: "Player", abilities: "Abilities", game: "Game" },
   open: "Open the game",
   opening: "Starting the game",
@@ -621,6 +621,29 @@ export const WORDS = {
   dice: {
     range: (low: number, high: number) => `Rolls ${low} to ${high}.`,
     wrong: "Write dice like 1d6 or 2d4+2: how many, d, how many sides, and what is added.",
+  },
+  diceRules: {
+    chance: (percent: number) => `${percent}% of the rolls.`,
+    groups: { explore: "Exploring", attacks: "Attacks", targets: "Fleeing and spell saves", rest: "Resting in camp" },
+    explore: {
+      label: "What exploring finds",
+      info: "Each time the hero explores, one d20 says what happens. Each result goes from the roll after the one before it up to its number; the last one takes the rest.",
+      events: { surprise: "Ambush", battle: "Battle", nothing: "Nothing", treasure: "Treasure" },
+      upTo: (event: string) => `${event}, up to`,
+      rest: (top: number) => `The rest, up to ${top}`,
+      broken: "This table can't be read. Fix it in data/rules.json.",
+    },
+    treasure: "Gold of a treasure",
+    rules: {
+      critRoll: { label: "Critical hit from", info: "The lowest d20 of an attack that is a critical hit: it always hits and rolls its dice twice. A weapon or a skill can say another number." },
+      fumbleRoll: { label: "Always misses up to", info: "An attack whose d20 is this or less misses, whatever its bonus. 0: none does." },
+      fleeTarget: { label: "Flee from", info: "The hero gets away from a battle with this roll of a d20 or more." },
+      spellDcBase: { label: "Base of spell saves", info: "What a save against a spell has to reach is this plus the caster's bonus." },
+      restAmbushBase: { label: "Ambush up to, first rest", info: "Each rest rolls a d20: this or less is an ambush. Every rest already done in the same camp adds 1." },
+      restAmbushCap: { label: "Ambush up to, at most", info: "However many times the hero rests in the same camp, the number for an ambush stops here." },
+      restPerfectRoll: { label: "Perfect sleep on", info: "This exact roll recovers all the HP and MP. If it is also low enough for an ambush, the ambush comes first." },
+      restManaSides: { label: "Sides of the MP die", info: "A calm rest gives back MP: one die with this many sides for every two levels of the hero." },
+    },
   },
   texts: {
     broken: "The texts can't be read. The checker says which file is broken.",
