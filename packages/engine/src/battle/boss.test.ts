@@ -20,7 +20,7 @@ const ATTACK = { type: "attack" } as const;
 const END = { type: "endTurn" } as const;
 
 /** In the boss's room, against it, with this HP left. */
-function facing(cls: ClassKey, hp = 82, over: Partial<Character> = {}, raised = false): GameState {
+function facing(cls: ClassKey, hp = 45, over: Partial<Character> = {}, raised = false): GameState {
   const s = inBattle("wight", heroOf(cls, 8, over), { effects: { ...NO_EFFECTS, enemyUsed: raised ? { 0: { "mechanic:0": 1 } } : {} } });
   const phase = s.phase as BattlePhase;
   return { ...s, room: "panic_throne", phase: { ...phase, enemies: [{ ...phase.enemies[0]!, hp }] } };
@@ -40,7 +40,7 @@ describe("boss room", () => {
     const r = step(door(), ENTER, seq(d(15), d(9)));
     expect(keysOf(r).slice(0, 3)).toEqual(["move.room", "boss.appears", "battle.initiative"]);
     expect(r.messages[2]?.params).toMatchObject({ advantage: 0 });
-    expect(r.state.phase).toMatchObject({ kind: "battle", enemies: [{ id: "wight", hp: 82, boss: true }] });
+    expect(r.state.phase).toMatchObject({ kind: "battle", enemies: [{ id: "wight", hp: 45, boss: true }] });
     const last = step({ ...withHero(), room: "sealed_door" }, { type: "move", to: "swap_throne" }, seq(d(15), d(9)));
     expect(keysOf(last).slice(0, 4)).toEqual(["move.room", "boss.intro.1", "boss.intro.2", "boss.appears"]);
     expect(last.state.phase).toMatchObject({ kind: "battle", enemies: [{ id: "wraith", hp: 67, boss: true, final: true }] });
@@ -70,7 +70,7 @@ describe("boss fight", () => {
   });
 
   it("raises four skeletons once at half HP; they act from the next round", () => {
-    const r = step(facing("warrior", 41), END, never);
+    const r = step(facing("warrior", 22), END, never);
     expect(keysOf(r)).toEqual(["boss.raises", "battle.turn"]);
     const phase = r.state.phase as BattlePhase;
     expect(phase.enemies.map((e) => [e.id, e.number])).toEqual([["wight", undefined], ["skeleton", 1], ["skeleton", 2], ["skeleton", 3], ["skeleton", 4]]);

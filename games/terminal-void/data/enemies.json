@@ -121,7 +121,7 @@
   },
   "wight": {
     "type": "undead",
-    "hp": 82,
+    "hp": 45,
     "ac": 14,
     "initiative": 2,
     "attack": { "bonus": 4, "damage": "2d8+2", "count": 2, "damageType": "dark", "name": "life_drain", "or": [{ "name": "longsword", "damage": "1d8+2", "damageType": "slashing" }] },

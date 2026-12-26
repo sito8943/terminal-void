@@ -49,7 +49,7 @@ HP, AC, attack bonuses, damage dice and XP. What the SRD doesn't have, or we cha
 - Fixed stats, no level: a goblin is always a goblin. HP, AC, attacks, saves and XP from the SRD; the gold is ours.
 - Not included: special rules like the wolf's Pack Tactics or the ghoul's paralysis. Damage of two types is added in one roll.
 - Ours: `slime` (the closest one, the Gray Ooze, is too much for a level 1 hero alone) and `orc` (the SRD 5.2.1 has none).
-- `wight`, the boss: through a mechanic (`hpBelow: 0.5`, `cost: "action"`), below half its HP it casts Raise the Dead, once: four
+- `wight`, the boss: 45 HP, as in the 2014 SRD (82 in 5.2.1 was too much for a gate boss). Through a mechanic (`hpBelow: 0.5`, `cost: "action"`), below half its HP it casts Raise the Dead, once: four
   skeletons join and it spends its action on it. It replaced `lich` (`renamedEnemies` in `game.json`).
 - `drops` are ours: potions at 10–25% from the common ones, an axe at 5% from the orc, and the best weapon of the shop for the hero's
   class at 20% from the troll. The slime and the wolf carry nothing.
