@@ -1,6 +1,6 @@
 # Subraces
 
-Status: done but step 5, which waits for the races of `plans/srd-importer.md` (step 4 there).
+Status: done but step 5: the importer brings species without their lineages (`plans/done/srd-importer.md`, step 4); subspecies are next.
 
 ## Goal
 
@@ -28,5 +28,5 @@ or replaces only what makes it different. Players pick the race, then its subrac
    character sheet shows the subrace's name. Same as a typed command and as buttons. en + es.
 4. **Studio** (done; the fields of a subrace say in a hint that empty ones are its race's, no placeholders): a **Subraces** tab on a race's page: its subraces, add one (starts empty: only what differs), open one. A
    subrace's page shows its parent's value as the placeholder of each field. Screens map: the subrace screen.
-5. **SRD importer**: races with subraces come as parent + subraces (step 4 of `plans/srd-importer.md`).
+5. **SRD importer**: races with subraces come as parent + subraces (step 4 of `plans/done/srd-importer.md`).
 6. **Docs** (done: `games/README.md`): `games/GUIDE.md`, `ROADMAP.md`.

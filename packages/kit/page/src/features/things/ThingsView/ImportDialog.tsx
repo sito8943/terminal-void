@@ -109,6 +109,8 @@ export function ImportDialog({ project, table, onClose }: ImportDialogProps) {
   const [search, setSearch] = useState("");
   const [kind, setKind] = useState(ALL);
   const [band, setBand] = useState(ALL);
+  const [cls, setCls] = useState(ALL);
+  const [level, setLevel] = useState(ALL);
   const [picked, setPicked] = useState<readonly string[]>([]);
   const [saving, setSaving] = useState(false);
   const [isGrid, setIsGrid] = useState(false);
@@ -122,12 +124,17 @@ export function ImportDialog({ project, table, onClose }: ImportDialogProps) {
   const isThere = (id: string) => have.ids[table]?.includes(id) === true;
   const kinds = [...new Set(entries.flatMap(({ tags }) => (tags.type ? [tags.type] : [])))].toSorted();
   const range = BANDS.find(([value]) => value === band);
+  // Spells: the classes that cast them and their levels.
+  const classes = [...new Set(entries.flatMap(({ tags }) => tags.classes ?? []))].toSorted();
+  const levels = table === "spells" ? [...new Set(entries.flatMap(({ tags }) => (tags.level === undefined ? [] : [tags.level])))].toSorted((a, b) => a - b) : [];
   const wanted = search.trim().toLowerCase();
   const shown = entries
     .filter((entry) => `${entry.id} ${nameOf(entry)}`.toLowerCase().includes(wanted))
     .filter(({ tags }) => kind === ALL || tags.type === kind)
     .filter(({ tags }) => !range || (tags.cr !== undefined && tags.cr >= range[1] && tags.cr <= range[2]))
-    .toSorted((a, b) => (a.tags.cr ?? 0) - (b.tags.cr ?? 0) || nameOf(a).localeCompare(nameOf(b)));
+    .filter(({ tags }) => cls === ALL || tags.classes?.includes(cls) === true)
+    .filter(({ tags }) => level === ALL || String(tags.level) === level)
+    .toSorted((a, b) => (a.tags.cr ?? a.tags.level ?? 0) - (b.tags.cr ?? b.tags.level ?? 0) || nameOf(a).localeCompare(nameOf(b)));
   const imported = importOf(PACK, have, picked.map((id) => ({ table, id })), leftOut);
   const needed = imported.entries.filter(({ isNeeded }) => isNeeded);
   // Each thing that comes along once, in or left out, in the order of the tables.
@@ -186,6 +193,8 @@ export function ImportDialog({ project, table, onClose }: ImportDialogProps) {
               ))}
             </div>
           )}
+          {classes.length > 1 && <SelectField label={words.castBy} data-key="class" value={cls} options={[{ value: ALL, label: words.all }, ...classes.map((value) => ({ value, label: value.charAt(0).toUpperCase() + value.slice(1) }))]} onChange={setCls} />}
+          {levels.length > 1 && <SelectField label={words.spellLevel} data-key="level" value={level} options={[{ value: ALL, label: words.all }, ...levels.map((value) => ({ value: String(value), label: words.level(value) }))]} onChange={setLevel} />}
           {table === "enemies" && <SelectField label={words.challenge} data-key="cr" value={band} options={[{ value: ALL, label: words.all }, ...BANDS.map(([value]) => ({ value, label: words.cr(value) }))]} onChange={setBand} />}
         </div>
         {free.length > 1 && (

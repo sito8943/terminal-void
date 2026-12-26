@@ -6,6 +6,9 @@ import enemies from "./pack/enemies.json";
 import enemyTypes from "./pack/enemyTypes.json";
 import items from "./pack/items.json";
 import skills from "./pack/skills.json";
+import spells from "./pack/spells.json";
+import classes from "./pack/classes.json";
+import races from "./pack/races.json";
 import stats from "./pack/stats.json";
 import type { Entry, Pack } from "./types";
 
@@ -26,7 +29,7 @@ export const PACK: Pack = {
   items: entries(items),
   enemies: entries(enemies),
   skills: entries(skills),
-  spells: [],
-  classes: [],
-  races: [],
+  spells: entries(spells),
+  classes: entries(classes),
+  races: entries(races),
 };

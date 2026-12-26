@@ -47,3 +47,21 @@ it("adds what was picked and what it needs, its English texts, and the SRD's cre
   expect(edits.at(-1)).toMatchObject({ value: ["Made by me", ATTRIBUTION], was: ["Made by me"] });
   expect(importEdits(project([ATTRIBUTION]), importOf(PACK, haveOf(game), [{ table: "damageTypes", id: "fire" }])).map(({ path }) => path.join("."))).toEqual(["fire", "content.damageTypes.fire"]);
 });
+
+it("a spell keeps only the classes the game has, and brings the built-in condition it leaves when the game has a conditions table", () => {
+  const game = project([ATTRIBUTION]);
+  const withWizard: Project = { ...game, editing: { ...game.editing, data: { ...game.editing.data, classes: { wizard: {} }, conditions: { prone: {} } } } };
+  const edits = importEdits(withWizard, importOf(PACK, haveOf(withWizard), [{ table: "spells", id: "sleep" }]));
+  expect(edits.map(({ file, path }) => `${file} ${path.join(".")}`)).toEqual(["data/conditions.json asleep", "texts/en.json content.conditions.asleep", "data/spells.json sleep", "texts/en.json content.spells.sleep"]);
+  expect(edits.find(({ path }) => path.join(".") === "sleep")?.value).toMatchObject({ classes: { wizard: 1 }, condition: "asleep" });
+  expect(edits.find(({ path }) => path.join(".") === "sleep")?.value).not.toHaveProperty("classes.bard");
+});
+
+it("a class sets its starter weapon, and the game's first race becomes the one heroes have", () => {
+  const game = project([ATTRIBUTION]);
+  const edits = importEdits(game, importOf(PACK, haveOf(game), [{ table: "classes", id: "fighter" }, { table: "races", id: "dwarf" }], ["skills second_wind", "skills action_surge", "skills extra_attack"]));
+  expect(edits.filter(({ file }) => file === "data/game.json").map(({ path, value }) => [path.join("."), value])).toEqual([
+    ["starterWeapons.fighter", "greatsword"],
+    ["defaultRace", "dwarf"],
+  ]);
+});

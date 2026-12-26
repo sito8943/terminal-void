@@ -1,6 +1,6 @@
 # New game from scratch, with SRD content
 
-Status: open (steps 1-3 done; steps 4-6 moved to `plans/srd-importer.md`). A new game comes empty unless the maker asks for the
+Status: done (steps 1-3 here; steps 4-6 done in `plans/done/srd-importer.md`). A new game comes empty unless the maker asks for the
 prefab things ("Bring prefab things" in the name form).
 
 ## Goal

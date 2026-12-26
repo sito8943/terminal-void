@@ -41,6 +41,17 @@ function withChecks(entry: Entry, checks: readonly string[]): Entry {
 }
 
 type Row = Readonly<Record<string, unknown>>;
+
+/** A spell or skill only for the classes the game has or gets now: with none, only enemies use it. */
+function withClasses(entry: Entry, has: (cls: string) => boolean): Entry {
+  const own = entry.row.classes;
+  if (typeof own !== "object" || own === null) return entry;
+  const gone = Object.keys(own).filter((cls) => !has(cls));
+  if (gone.length === 0) return entry;
+  const { classes: _all, ...rest } = entry.row;
+  const kept = Object.entries(own).filter(([cls]) => has(cls));
+  return { ...entry, row: kept.length > 0 ? { classes: Object.fromEntries(kept), ...rest } : rest, cut: [...entry.cut, `Classes the game doesn't have: ${gone.join(", ")}${kept.length === 0 ? " (only enemies use it)" : ""}`] };
+}
 const listIn = (row: Row, key: string): readonly unknown[] => (Array.isArray(row[key]) ? (row[key] as unknown[]) : []);
 /** A list of the row without some ids; gone from the row when nothing is left. */
 function withoutIds(row: Row, key: string, gone: readonly string[]): Row {
@@ -97,6 +108,8 @@ export function importOf(pack: Pack, have: Have, picked: readonly { table: SrdTa
     for (const key of optional) {
       if (required.has(key) || leftOut.includes(key)) continue;
       const [table, id] = key.split(" ") as [SrdTable, string];
+      // Nothing to bring (a class the pack doesn't have yet): it stays out.
+      if (!find(table, id)) continue;
       reach(table, id);
       more = true;
     }
@@ -114,7 +127,7 @@ export function importOf(pack: Pack, have: Have, picked: readonly { table: SrdTa
     const gone = entry.needs.filter((need) => !coming(need));
     for (const need of entry.needs) if (coming(need)) add(need.table, need.id);
     const isNeeded = !pickedKeys.has(key);
-    entries.push({ table, entry: without(withChecks(entry, have.checks), gone), isNeeded, isOptional: isNeeded && optional.has(key) && !isRequiredBy(pack, required, key) });
+    entries.push({ table, entry: withClasses(without(withChecks(entry, have.checks), gone), (cls) => isThere("classes", cls) || required.has(needKey({ table: "classes", id: cls }))), isNeeded, isOptional: isNeeded && optional.has(key) && !isRequiredBy(pack, required, key) });
   };
   for (const { table, id } of picked) add(table, id);
   const left = [...optional].filter((key) => !required.has(key)).flatMap((key) => {

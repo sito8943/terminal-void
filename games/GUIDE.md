@@ -97,6 +97,26 @@ apply to it (its files are in the project's folder).
 To start from nothing instead: run the studio in an empty folder (`terminal-void studio`, from the kit). It asks for a name and an
 id, writes a small game that already plays (one area, two rooms, a class, a weapon, a potion and a rat) and opens the studio on it.
 
+### Import from D&D
+
+The studio's pages of stats, damage types, enemy types, conditions, items, enemies, skills, spells, classes and races have an
+**Import from D&D** button: a list of what the SRD 5.2.1 has, already in this engine's format, to search, filter and tick.
+
+- **What comes along**: what the things you pick need and the game lacks (a monster's damage types, creature type and conditions; a
+  class's stats, starter weapon and features). The dialog lists it under "Also adds"; what can be left out has a chip to untick.
+- **Numbers as the SRD has them**: HP, AC, attack bonuses, damage, XP. MP costs and spell levels are this engine's scale.
+- **Left out, and said**: each entry lists what the engine can't do (legendary actions, breath weapons, healing spells, subclasses,
+  size and speed…). Nothing outside battle comes in.
+- **Ids are the SRD's** (`goblin_warrior`, `fireball`, `wizard`). An id your game already has is not imported again: yours stays,
+  texts and all. A spell or skill keeps only the classes your game has (or that come in the same import): Terminal Void's `mage`
+  is not the SRD's `wizard`, so a wizard spell imported there comes for enemies only until you give it a class.
+- **Texts**: English, plain, made from what each thing does: descriptions, battle lines, hit lines. Rewrite them in your game's
+  voice; other languages show as missing in the checker.
+- **Credits**: the first import adds the SRD's sentence to `look.json`. Keep it.
+- A class's starter weapon goes in `game.json` (`starterWeapons`) if the class has none; the first race becomes `defaultRace`.
+- Hide (the rogue's) needs a `sneak` check, and the rules need `sneak` and `spot` anyway: a game from nothing must add them in
+  `data/checks.json`.
+
 To try the tools of this repo on a game folder somewhere else (it needs its own `node_modules`):
 `GAME_DIR=/path/to/game pnpm dev` (also `build`, `play` and `check-game`).
 

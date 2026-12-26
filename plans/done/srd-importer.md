@@ -1,6 +1,6 @@
 # Import from D&D (SRD 5.2.1)
 
-Status: open (steps 1-2 done, step 3 next). Takes the place of steps 4-6 of `plans/new-game-srd.md`.
+Status: done. Takes the place of steps 4-6 of `plans/done/new-game-srd.md`.
 
 ## Goal
 
@@ -36,14 +36,19 @@ picks is added as one change (one undo), with its English texts and anything it 
 2. **The picker** (done; studio): button on the nine pages, dialog with search, filters per table (CR, type, level, class), a list
    with checkboxes, what each leaves out, and what else comes along. One `change` for all. `project` allows `look.json`
    `credits` and `data/checks.json` (an empty game needs sneak and spot, and nothing can write them now).
-3. **Spells**: damage spells (attack roll, or a save read from the text with half on success), area spells as `enemies`,
-   cantrips, Sleep, Shield, Magic Missile by hand; the class lists from `classes` and the level a class casts them at.
-   Healing spells are cut (the engine heals only with skills and potions).
-4. **Classes and races**: classes (hit die, saves, main stat, armor steps from their armor training, the six scores as NOTES
-   says, a starter weapon from their equipment); races (resistances, Dwarven Toughness, condition immunities; 2024 species have
-   no stat bonuses). Skills: the class features the engine can do, by hand (Second Wind, Action Surge, Extra Attack, Sneak
-   Attack, Cunning Action, Uncanny Dodge, Improved Critical, Reliable Talent, Hunter's Mark…).
-5. Docs (`games/GUIDE.md`, README), then this plan and `new-game-srd.md` to `plans/done/`.
+3. **Spells** (done; 91): damage spells (attack roll, or a save read from the text with half on success), area spells as
+   `enemies`, cantrips, rays as `hits`, Vampiric Touch's `drain`; condition spells (a save, the condition that hinders most);
+   Sleep, Shield, Magic Missile by hand. Classes and the level each casts them at (full casters 2×level−1, paladins and rangers
+   4×level−3); a class the game doesn't have is left out, and only enemies cast a spell with none. MP by level as NOTES says.
+   The picker filters spells by class and level. Healing, buffs and spells for outside battle are not in the pack.
+4. **Classes and races** (done): 12 classes (hit die, saves, armor from their training: heavy 16/18 with no DEX, medium 14/15
+   with DEX up to +2, light 11/12, none 10; main stat 16, CON 14, the rest from the standard array; a starter weapon from their
+   equipment, set in `game.json` where the game has none). 9 species (2024: no stat bonuses): dwarf resists poison and +1 HP a
+   level, elf immune to asleep, gnome Magic Resistance, tiefling resists fire; the rest bring a name. The first race imported is
+   the one heroes have. Skills by hand: Second Wind, Action Surge, Extra Attack, Sneak Attack, Hide, Steady Aim, Uncanny Dodge,
+   Reliable Talent, Hunter's Mark; a class brings its own (optional). A spell or skill keeps only the classes the game has or
+   gets in the same import.
+5. **Docs** (done): `games/GUIDE.md`, "Import from D&D"; the texts it writes are in `games/README.md`.
 
 ## Gaps (the engine, not this plan)
 
