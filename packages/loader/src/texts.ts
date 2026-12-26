@@ -1,4 +1,4 @@
-import { DEFAULT_DAMAGE } from "@terminal-void/engine";
+import { DEFAULT_ADVANTAGE, DEFAULT_DAMAGE } from "@terminal-void/engine";
 import type { StoryKey } from "@terminal-void/look";
 import { isObj, mapValues, obj, type Obj } from "./data";
 
@@ -73,10 +73,10 @@ function choice(lang: string, names: readonly string[]): string {
   }
 }
 
-function saidIn(texts: unknown, lang: string): Said {
+function saidIn(texts: unknown, lang: string, data: Obj = {}): Said {
   const { content, words } = obj(texts);
   const stats = obj(obj(content).stats);
-  const { advantage, disadvantage } = obj(obj(words).rolls);
+  const { advantage, disadvantage } = obj(mapValues(obj(obj(words).rolls), (text) => (typeof text === "string" ? fill(text, numbersOnly(advantageNumbers(data))) : text)));
   const shortOf = (id: string): string => {
     const { short } = rowOf({ stats }, "stats", id);
     return typeof short === "string" ? short : id;
@@ -107,6 +107,12 @@ function skillNumbers({ effects, uses, below }: Obj, { anyOf, advantage, disadva
   };
 }
 
+/** What advantage rolls ("3d20") or adds: the engine's own rule if the rules don't say. A game has one of the two. */
+function advantageNumbers(data: Obj): Obj {
+  const { dice, bonus } = obj(obj(data.rules).advantage ?? DEFAULT_ADVANTAGE);
+  return { dice: typeof dice === "number" ? `${dice}d20` : undefined, bonus };
+}
+
 /** How many times the damage takes what is weak to it: the engine's own number if the rules don't say. */
 const weakTimes = (data: Obj): unknown => (obj(data.rules).damage === undefined ? DEFAULT_DAMAGE : obj(obj(data.rules).damage)).weak;
 
@@ -122,6 +128,7 @@ const NUMBERS: readonly { at: readonly string[]; blanks: readonly string[]; from
   { at: ["content", "skills", "*", "description"], blanks: ["dice", "roll", "target", "count", "summons", "takes", "every", "uses", "below", "saves", "advantage", "disadvantage"], from: (data, id, said) => skillNumbers(rowOf(data, "skills", id), said) },
   { at: ["content", "items", "*", "description"], blanks: ["hp", "mp", "damage", "weak"], from: (data, id) => itemNumbers(rowOf(data, "items", id), data) },
   { at: ["words", "ui", "lines", "reactionsDetail"], blanks: ["cost"], from: reactionNumbers },
+  { at: ["words", "rolls", "*"], blanks: ["dice", "bonus"], from: advantageNumbers },
 ];
 
 /** Written in the files as a number or as dice ("2d4+2"). */
@@ -134,10 +141,12 @@ function rowOf(data: Obj, table: string, id: string): Obj {
 
 const isAt = (path: readonly string[], at: readonly string[]): boolean => at.length === path.length && at.every((key, i) => key === "*" || key === path[i]);
 
+const numbersOnly = (values: Obj): Obj => Object.fromEntries(Object.entries(values).filter(([, value]) => isNumber(value)));
+
 /** The numbers this line can say, without those its thing doesn't have. */
 function numbersAt(path: readonly string[], data: Obj, said: Said): Obj {
   const line = NUMBERS.find(({ at }) => isAt(path, at));
-  return line ? Object.fromEntries(Object.entries(line.from(data, path[2] ?? "", said)).filter(([, value]) => isNumber(value))) : {};
+  return line ? numbersOnly(line.from(data, path[2] ?? "", said)) : {};
 }
 
 /** The reboot sequence of a new version. A step that names the hero is left out while there is none. */
@@ -163,7 +172,7 @@ function changeAt(value: unknown, [key, ...rest]: readonly string[], change: (in
 
 /** The texts of one language, with the numbers of `data` (what each file of `data/` holds) and each line that has other blanks as the function the app calls. `lang`: its code. */
 export function textsFrom(texts: unknown, data: Obj, lang = "en"): unknown {
-  const words = saidIn(texts, lang);
+  const words = saidIn(texts, lang, data);
   const said = NUMBERS.reduce((all, { at }) => changeAt(all, at, (text, path) => (typeof text === "string" ? fill(text, numbersAt(path, data, words)) : text)), texts);
   const lines = LINES.reduce(
     (all, { at, blanks, byName }) =>

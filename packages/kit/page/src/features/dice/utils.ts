@@ -1,5 +1,6 @@
-import { D20 } from "./constants";
-import type { EventRow, RuleLimits } from "./types";
+import { tableOf } from "@/shared/lib/data";
+import { ADVANTAGE_WAYS, D20 } from "./constants";
+import type { AdvantageNow, EventRow, RuleLimits } from "./types";
 
 /** How many of 100 rolls of a d20 do it. */
 export function chanceOf(chance: NonNullable<RuleLimits["chance"]>, roll: number): number {
@@ -7,11 +8,18 @@ export function chanceOf(chance: NonNullable<RuleLimits["chance"]>, roll: number
   return (Math.min(Math.max(faces, 0), D20) * 100) / D20;
 }
 
-/** The chance of something a high d20 does (in 100 rolls) when two are rolled and the best or the worst counts. One decimal. */
-export function chanceWith(kind: "advantage" | "disadvantage", percent: number): number {
+/** The chance of something a high d20 does (in 100 rolls) when several are rolled and the best or the worst counts. One decimal. */
+export function chanceWith(kind: "advantage" | "disadvantage", percent: number, dice: number): number {
   const one = percent / 100;
-  const both = kind === "advantage" ? 1 - (1 - one) ** 2 : one ** 2;
-  return Math.round(both * 1000) / 10;
+  const all = kind === "advantage" ? 1 - (1 - one) ** dice : one ** dice;
+  return Math.round(all * 1000) / 10;
+}
+
+/** What `advantage` of data/rules.json does. Missing: two d20, as the engine. */
+export function advantageOf(rule: unknown): AdvantageNow {
+  const { dice, bonus } = tableOf(rule);
+  if (typeof bonus === "number") return { way: "bonus", amount: bonus };
+  return { way: "dice", amount: typeof dice === "number" ? dice : ADVANTAGE_WAYS.dice.usual };
 }
 
 /** The rows of `exploreTable`. Undefined: they can't be read, and the checker says why. */

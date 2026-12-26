@@ -20,3 +20,6 @@ export const DAMAGE_PRIORITY: readonly DamageCondition[] = ["marked", "advantage
 export const CONDITION_TURNS = 10;
 /** Saves a paralyzed creature fails by itself, as in D&D. */
 export const HELD_FAILS: readonly string[] = ["str", "dex"];
+
+/** What advantage does in games whose rules don't say (D&D's: two d20). */
+export const DEFAULT_ADVANTAGE = { dice: 2 } as const;

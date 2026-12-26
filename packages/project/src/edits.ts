@@ -17,7 +17,7 @@ const GAME_PARTS = ["startRoom", "potionItem", "starterPotions", "starterWeapons
 const STAT_ROLES = ["armor", "hp", "initiative"];
 
 /** What data/rules.json says about dice. */
-const DICE_RULES = ["exploreTable", "treasureDice", "critRoll", "fumbleRoll", "fleeTarget", "spellDcBase", "restAmbushBase", "restAmbushCap", "restPerfectRoll", "restManaSides"];
+const DICE_RULES = ["exploreTable", "treasureDice", "critRoll", "fumbleRoll", "fleeTarget", "spellDcBase", "restAmbushBase", "restAmbushCap", "restPerfectRoll", "restManaSides", "advantage"];
 
 /** By file, the places the studio can change. */
 const ALLOWED: Record<string, (path: Path) => boolean> = {

@@ -1,3 +1,4 @@
+import { DEFAULT_ADVANTAGE } from "@terminal-void/engine";
 import type { HelpNumbers, HelpTopic, Locale } from "@/lang";
 import { ambushMax } from "@/shared/lib/engine";
 import { GAME } from "@/shared/lib/game";
@@ -8,7 +9,7 @@ import { backOption } from "@/shared/views/utils";
 
 /** What the help texts say in numbers, from the game's own rules and spells. */
 function helpNumbers(): HelpNumbers {
-  const { fumbleRoll, critRoll, fleeTarget, defeatGoldLoss, restAmbushCap, restPerfectRoll, maxLevel } = GAME.rules;
+  const { fumbleRoll, critRoll, fleeTarget, defeatGoldLoss, restAmbushCap, restPerfectRoll, maxLevel, advantage = DEFAULT_ADVANTAGE } = GAME.rules;
   const spells = Object.values(GAME.spells);
   return {
     fumble: fumbleRoll,
@@ -19,6 +20,8 @@ function helpNumbers(): HelpNumbers {
     maxRisk: restAmbushCap * WATCH_DIE_PERCENT,
     perfect: restPerfectRoll,
     maxLevel,
+    advantageDice: "dice" in advantage ? advantage.dice : 1,
+    advantageBonus: "bonus" in advantage ? advantage.bonus : 0,
     sureSpells: spells.some((s) => Object.keys(s.classes ?? {}).length > 0 && s.roll === "none" && s.target !== "self"),
     shieldSpells: spells.some((s) => s.shield),
   };

@@ -1,4 +1,4 @@
-import type { RuleLimits } from "./types";
+import type { AdvantageWay, RuleLimits } from "./types";
 
 export const D20 = 20;
 
@@ -16,3 +16,9 @@ export const REST_RULES: readonly RuleLimits[] = [
   { id: "restPerfectRoll", min: 1, max: D20, chance: "exactly" },
   { id: "restManaSides", min: 1, max: 100 },
 ];
+
+/** The numbers each way takes (the checker says the same), and the one it starts with. */
+export const ADVANTAGE_WAYS: Readonly<Record<AdvantageWay, { min: number; max: number; usual: number }>> = {
+  dice: { min: 2, max: 10, usual: 2 },
+  bonus: { min: 1, max: 20, usual: 5 },
+};

@@ -37,13 +37,20 @@ type None = Record<string, never>;
  * or hide it, per category, in settings.
  */
 /**
- * Attack d20 (+ `bonus`) against the target's `ac`; `crit` or more is a critical hit. With `advantage` 1 the best of two d20
- * counts and with -1 the worst; `other` is the one that didn't (0 if only one was rolled).
+ * A d20 that may have advantage (1: the best of several counts) or disadvantage (-1: the worst). `other` is the one that didn't count (0
+ * if only one was rolled), `others` all of them when they are more than one ("8, 3"), and `flat` what was added in games where it is a number.
  */
-interface AttackRoll {
+interface AdvantageRoll {
   roll: number;
   other: number;
+  others?: string;
+  flat?: number;
   advantage: number;
+}
+/**
+ * Attack d20 (+ `bonus`) against the target's `ac`; `crit` or more is a critical hit. `bonus` already has `flat` in it.
+ */
+interface AttackRoll extends AdvantageRoll {
   bonus: number;
   ac: number;
   crit: number;
@@ -174,7 +181,7 @@ export interface MessageParams {
 
   // battle
   /** One per fighter, in the order of their turns. */
-  "battle.initiative": { name: Name; roll: number; other: number; advantage: number; bonus: number };
+  "battle.initiative": AdvantageRoll & { name: Name; bonus: number };
   "battle.order": { names: Name[] };
   /** The enemies are done and the menu opens again. */
   "battle.turn": { hero: string };

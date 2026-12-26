@@ -49,6 +49,15 @@ const sharesOf = (game: Obj): Reference[] => {
   ];
 };
 
+/** Several d20 to choose from, or a fixed number. */
+function advantage(game: Obj): Problem[] {
+  const rule = obj(game.rules).advantage;
+  if (rule === undefined) return [];
+  const { dice, bonus } = obj(rule);
+  const fine = dice === undefined ? whole(bonus, 1) && (bonus as number) <= 20 : bonus === undefined && whole(dice, 2) && (dice as number) <= 10;
+  return fine ? [] : [error("rules.advantage", `This is { "dice": 2 }, how many d20 to keep the best or the worst of (from 2 to 10), or { "bonus": 5 }, what is added or taken away (from 1 to 20). Not both.`)];
+}
+
 export function numbers(game: Obj): Problem[] {
   const dice = diceOf(game).flatMap(({ where, dice: rolled }) => {
     const { count, sides, bonus } = obj(rolled);
@@ -84,5 +93,5 @@ export function numbers(game: Obj): Problem[] {
   const hpCosts = (["skills", "spells"] as const).flatMap((table) =>
     rowsOf(game[table]).flatMap(([k, row]) => (row.hp === undefined || whole(row.hp, 1) ? [] : [error(`${table}.${k}.hp`, `What it costs in HP has to be a whole number, 1 or more. It is ${String(row.hp)}.`)])),
   );
-  return [...enemies, ...races, ...dice, ...faces, ...shares, ...hpCosts];
+  return [...advantage(game), ...enemies, ...races, ...dice, ...faces, ...shares, ...hpCosts];
 }

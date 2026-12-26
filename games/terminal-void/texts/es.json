@@ -212,6 +212,6 @@
       }
     },
     "feedback": { "updated": "El vacío ha sido reconstruido. Estás en la versión nueva." },
-    "rolls": { "advantage": "ventaja (2d20, el mayor)", "disadvantage": "desventaja (2d20, el menor)" }
+    "rolls": { "advantage": "ventaja ({dice}, el mayor)", "disadvantage": "desventaja ({dice}, el menor)" }
   }
 }

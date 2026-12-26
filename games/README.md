@@ -138,7 +138,11 @@ D&D's conditions in battle. The engine knows two:
 - `paralyzed` (only on the hero for now): they lose their turns and save again at the end of each (10 turns at most); no reactions;
   STR and DEX saves fail. Attacks against them have advantage, and hits up close are critical.
 
-Advantage and disadvantage together cancel. Where they come from:
+Advantage and disadvantage together cancel. What they do is `rules.advantage`: `{ "dice": 2 }` rolls that many d20 and keeps the best
+or the worst (D&D's two, if missing), and `{ "bonus": 5 }` rolls one and adds or takes away that number; critical hits and sure misses
+still look at the die alone. `words.rolls` says it to players with `{dice}` ("2d20") or `{bonus}`, whichever the rule has.
+
+Where the conditions come from:
 
 - An enemy attack's `onHit`: `{ "condition": "prone", "save": "str", "dc": 11 }` (the wolf's Bite). It works on its `or` attacks
   too.

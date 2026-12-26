@@ -19,7 +19,7 @@ export type * from "./inventory";
 export * from "./shop";
 export * from "./spells";
 export * from "./skills";
-export { FULL_BUDGET, NO_EFFECTS } from "./battle";
+export { DEFAULT_ADVANTAGE, FULL_BUDGET, NO_EFFECTS } from "./battle";
 export { DEFAULT_DAMAGE, type Defended } from "./damage";
 export * from "./log";
 export { nameOf } from "./messages";
