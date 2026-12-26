@@ -4,7 +4,7 @@ import { isRecord, sameValue, setIn, valueAt } from "./json";
 import type { Edit, GameFolder, Path } from "./types";
 
 /** Tables a game may not have: its first row creates the file. */
-const OPTIONAL_FILES = ["data/stats.json", "data/damageTypes.json", "data/enemyTypes.json"];
+const OPTIONAL_FILES = ["data/stats.json", "data/damageTypes.json", "data/enemyTypes.json", "data/races.json"];
 const TEXTS_FILE = /^texts\/[a-z]{2,3}(-[A-Za-z]+)?\.json$/;
 
 /** A text, a list of lines, or a table of them. */
