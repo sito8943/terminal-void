@@ -29,7 +29,7 @@ interface Rows {
 export const thingAt = <T extends ThingTable>(data: GameTables, table: T, id: string): Rows[T] => tableOf(tableOf(data[table])[id]);
 
 export const inGame = (data: GameTables, ...path: string[]): unknown => valueAt(data[GAME], path);
-const gameEdit = (data: GameTables, path: readonly string[], value: unknown): Edit => dataEdit(data, GAME, path, value);
+export const gameEdit = (data: GameTables, path: readonly string[], value: unknown): Edit => dataEdit(data, GAME, path, value);
 
 /** The ids of a small table of data/game.json whose value is this one: the classes that start with a weapon. */
 export const keysWith = (data: GameTables, table: string, id: string): string[] =>

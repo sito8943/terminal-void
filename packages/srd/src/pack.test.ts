@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { importOf, PACK, type SrdTable } from "./index";
 import { attacksIn, enemyOf, hitLineOf } from "./monsters";
 import { classLevelOf, spellOf } from "./spells";
+import { classOf, raceOf } from "./heroes";
 import type { Monster, Spell } from "./source";
 
 const monster = (more: Partial<Monster>): Monster => ({
@@ -93,7 +94,7 @@ describe("a spell of the SRD", () => {
     expect(bolt?.text).toEqual({ name: "X", description: "attack: {dice} damage" });
     const ball = spellOf(spell({ level: 3, damage: { damage_type: { index: "fire" }, damage_at_slot_level: { "3": "8d6" } }, description: "Each creature in a 20-foot-radius Sphere makes a Dexterity saving throw, taking 8d6 Fire damage on a failed save or half as much damage on a successful one." }));
     expect(ball?.row).toMatchObject({ classes: { wizard: 5 }, target: "enemies", roll: "dex", power: "8d6", cost: 5 });
-    expect(ball?.needs).toEqual([{ table: "damageTypes", id: "fire" }, { table: "classes", id: "wizard", optional: true }]);
+    expect(ball?.needs).toEqual([{ table: "damageTypes", id: "fire" }]);
   });
 
   it("leaves a condition on a failed save: the one that hinders most, and says the others", () => {
@@ -111,6 +112,30 @@ describe("a spell of the SRD", () => {
   it("comes to each class at the level it casts it: later for paladins and rangers", () => {
     expect([0, 1, 3, 5].map((level) => classLevelOf(level, "wizard"))).toEqual([1, 1, 5, 9]);
     expect([1, 2, 5].map((level) => classLevelOf(level, "paladin"))).toEqual([1, 5, 17]);
+  });
+});
+
+describe("a class and a species of the SRD", () => {
+  it("a class: its hit die and saves, armor from its training, the stats it fights with, and a weapon to start with", () => {
+    const fighter = classOf({ index: "fighter", name: "Fighter", hit_die: 10, saving_throws: [{ index: "str" }, { index: "con" }], proficiencies: [{ index: "all-armor" }, { index: "shields" }] });
+    expect(fighter?.row).toEqual({ hitDie: 10, armor: [[1, 16], [5, 18]], armorStatMax: 0, saves: ["str", "con"], mainStat: "str", stats: { str: 16, dex: 12, con: 14, int: 8, wis: 13, cha: 10 } });
+    expect(fighter?.game).toEqual([{ path: ["starterWeapons", "fighter"], value: "greatsword" }]);
+    expect(fighter?.needs).toContainEqual({ table: "items", id: "greatsword" });
+    expect(fighter?.needs).toContainEqual({ table: "skills", id: "second_wind", optional: true });
+    expect(fighter?.cut).toContain("Shields");
+  });
+
+  it("a species: what the engine can do of it", () => {
+    expect(raceOf({ index: "dwarf", name: "Dwarf" })).toMatchObject({ row: { resists: ["poison"], hpPerLevel: 1 }, needs: [{ table: "damageTypes", id: "poison" }] });
+    expect(raceOf({ index: "elf", name: "Elf" })?.row).toEqual({ conditionImmunities: ["asleep"] });
+    expect(raceOf({ index: "kobold", name: "Kobold" })).toBeUndefined();
+  });
+
+  it("a class brings its skills, and its spells keep it", () => {
+    const { entries } = importOf(PACK, { ids: {}, attacks: [], checks: ["sneak"] }, [{ table: "classes", id: "wizard" }, { table: "spells", id: "fireball" }, { table: "classes", id: "rogue" }]);
+    expect(entries.find(({ entry }) => entry.id === "fireball")?.entry.row.classes).toEqual({ wizard: 5 });
+    expect(entries.find(({ entry }) => entry.id === "sneak_attack")?.entry.row.classes).toEqual({ rogue: 1 });
+    expect(entries.find(({ entry }) => entry.id === "extra_attack")).toBeUndefined();
   });
 });
 
@@ -154,7 +179,7 @@ describe("the pack", () => {
 
   it("all of it, in an empty game, checks with nothing wrong in what it brings", async () => {
     const files = newGameFiles({ id: "srd-all", name: "All of it" });
-    const tables: readonly SrdTable[] = ["stats", "damageTypes", "enemyTypes", "conditions", "items", "enemies", "skills", "spells"];
+    const tables: readonly SrdTable[] = ["stats", "damageTypes", "enemyTypes", "conditions", "items", "enemies", "skills", "spells", "classes", "races"];
     const { entries, attacks } = importOf(PACK, { ids: {}, attacks: [], checks: [] }, tables.flatMap((table) => PACK[table].map(({ id }) => ({ table, id }))));
     const texts = JSON.parse(files["texts/en.json"] ?? "{}") as { content: Record<string, Record<string, unknown>> };
     for (const table of tables) {
@@ -165,11 +190,15 @@ describe("the pack", () => {
       texts.content[table] = { ...(table === "conditions" ? { asleep: { name: "Asleep", description: "It sleeps." } } : {}), ...Object.fromEntries(entries.filter((one) => one.table === table).map(({ entry }) => [entry.id, entry.text])) };
     }
     texts.content.attacks = { ...attacks };
+    // What the studio sets in game.json: the starter weapons, and the first race as the one heroes have.
+    const game = JSON.parse(files["data/game.json"] ?? "{}") as Record<string, unknown>;
+    const weapons = Object.fromEntries(entries.flatMap(({ entry }) => (entry.game ?? []).map(({ path, value }) => [path[1], value])));
+    files["data/game.json"] = JSON.stringify({ ...game, starterWeapons: { ...(game.starterWeapons as object), ...weapons }, defaultRace: "human" });
     files["texts/en.json"] = JSON.stringify(texts);
     const { problems } = inspectGame(await readGameFiles(memoryFolder(files)), { id: "srd-all", external: true });
     const errors = problems.filter(({ level }) => level === "error").map(({ where, message }) => `${where}: ${message}`);
-    // What an empty game lacks anyway.
-    expect(errors.filter((line) => !/^(checks\.|startRoom|potionItem)/.test(line))).toEqual([]);
+    // What an empty game lacks anyway: its checks (Hide needs sneak), a room, a potion.
+    expect(errors.filter((line) => !/^(checks\.|startRoom|potionItem)/.test(line) && !line.includes('no check "sneak"'))).toEqual([]);
     expect(entries.length).toBeGreaterThan(400);
   });
 });

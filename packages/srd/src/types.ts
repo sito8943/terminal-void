@@ -35,6 +35,8 @@ export interface Entry {
   /** The names of its attacks and the lines their hits say, for `content.attacks`. */
   attacks?: Readonly<Record<string, AttackText>>;
   needs: readonly Need[];
+  /** What it sets in `game.json`, where the game says nothing yet: a class's starter weapon. */
+  game?: readonly { path: readonly string[]; value: unknown }[];
   /** What it is, in a few English lines, for the picker. */
   brief: string;
   /** A picture of it on the web (dnd5eapi.co), only to show in the picker: it is never copied into the game. */

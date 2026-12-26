@@ -1,7 +1,7 @@
 // Things of the D&D SRD into a game: what it has, and the edits that add what was picked.
 import { ATTRIBUTION, PACK, type Have, type Import, type SrdTable } from "@terminal-void/srd";
 import { BUILT_IN_CONDITIONS } from "./conditions";
-import { BUILT_IN_WORDS } from "./things";
+import { BUILT_IN_WORDS, DEFAULT_KEYS, gameEdit, inGame } from "./things";
 import { dataEdit, idsOf } from "./data";
 import { LOOK_FILE } from "./menus";
 import { textsFile } from "./texts";
@@ -46,7 +46,12 @@ export function importEdits(project: Project, { entries, attacks }: Import): Edi
   const firstConditions = idsOf(data.conditions).length === 0 && entries.some(({ table }) => table === "conditions");
   // A game with a conditions table needs in it the built-in ones its new spells leave (Sleep: asleep).
   const hasTable = idsOf(data.conditions).length > 0 || firstConditions;
-  const left = new Set(entries.flatMap(({ table, entry }) => (table === "spells" && typeof entry.row.condition === "string" ? [entry.row.condition] : [])));
+  const left = new Set(
+    entries.flatMap(({ table, entry }) => [
+      ...(table === "spells" && typeof entry.row.condition === "string" ? [entry.row.condition] : []),
+      ...(table === "races" && Array.isArray(entry.row.conditionImmunities) ? entry.row.conditionImmunities.map(String) : []),
+    ]),
+  );
   const wanted = (id: string) => firstConditions || (hasTable && left.has(id) && !idsOf(data.conditions).includes(id));
   // The SRD's own when it has one (Prone, Paralyzed); Asleep is this engine's.
   const builtIns = hasTable
@@ -54,8 +59,15 @@ export function importEdits(project: Project, { entries, attacks }: Import): Edi
         .filter(([id]) => wanted(id) && !entries.some(({ table, entry }) => table === "conditions" && entry.id === id))
         .map(([id, row]) => ({ table: "conditions" as const, entry: PACK.conditions.find((one) => one.id === id) ?? { id, row, text: BUILT_IN_WORDS[id] ?? { name: id }, brief: "", needs: [], cut: [], tags: {} } }))
     : [];
+  // What they set in game.json where it says nothing yet (a class's starter weapon), and the first race as the one heroes have.
+  const settings = entries.flatMap(({ entry }) => (entry.game ?? []).filter(({ path }) => inGame(data, ...path) === undefined).map(({ path, value }) => gameEdit(data, path, value)));
+  const firstRace = entries.find(({ table }) => table === "races");
+  const defaultKey = DEFAULT_KEYS.races;
+  const byDefault = firstRace && defaultKey && inGame(data, defaultKey) === undefined ? [gameEdit(data, [defaultKey], firstRace.entry.id)] : [];
   return [
     ...[...builtIns, ...entries].flatMap(({ table, entry }) => [dataEdit(data, table, [entry.id], entry.row), ...text(["content", table, entry.id], entry.text)]),
+    ...settings,
+    ...byDefault,
     ...Object.entries(attacks).flatMap(([name, label]) => text(["content", "attacks", name], label)),
     ...credit,
   ];

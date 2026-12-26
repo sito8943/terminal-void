@@ -106,8 +106,6 @@ export function spellOf(spell: Spell): Entry | undefined {
   const needs: Need[] = [
     ...(typeof row.damageType === "string" ? [{ table: "damageTypes" as const, id: row.damageType }] : []),
     ...(typeof row.condition === "string" && row.condition !== "asleep" ? [{ table: "conditions" as const, id: row.condition }] : []),
-    // Without the class, only enemies cast it.
-    ...Object.keys(classes).map((id): Need => ({ table: "classes", id, optional: true })),
   ];
   return {
     id: idOf(index),

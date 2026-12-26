@@ -41,6 +41,17 @@ function withChecks(entry: Entry, checks: readonly string[]): Entry {
 }
 
 type Row = Readonly<Record<string, unknown>>;
+
+/** A spell or skill only for the classes the game has or gets now: with none, only enemies use it. */
+function withClasses(entry: Entry, has: (cls: string) => boolean): Entry {
+  const own = entry.row.classes;
+  if (typeof own !== "object" || own === null) return entry;
+  const gone = Object.keys(own).filter((cls) => !has(cls));
+  if (gone.length === 0) return entry;
+  const { classes: _all, ...rest } = entry.row;
+  const kept = Object.entries(own).filter(([cls]) => has(cls));
+  return { ...entry, row: kept.length > 0 ? { classes: Object.fromEntries(kept), ...rest } : rest, cut: [...entry.cut, `Classes the game doesn't have: ${gone.join(", ")}${kept.length === 0 ? " (only enemies use it)" : ""}`] };
+}
 const listIn = (row: Row, key: string): readonly unknown[] => (Array.isArray(row[key]) ? (row[key] as unknown[]) : []);
 /** A list of the row without some ids; gone from the row when nothing is left. */
 function withoutIds(row: Row, key: string, gone: readonly string[]): Row {
@@ -48,14 +59,6 @@ function withoutIds(row: Row, key: string, gone: readonly string[]): Row {
   const { [key]: _, ...rest } = row;
   return left.length > 0 ? { ...rest, [key]: left } : rest;
 }
-/** A table of the row (a spell's `classes`) without some keys; gone from the row when nothing is left. */
-function withoutKeys(row: Row, key: string, gone: readonly string[]): Row {
-  const { [key]: own, ...rest } = row;
-  if (typeof own !== "object" || own === null) return row;
-  const left = Object.entries(own).filter(([id]) => !gone.includes(id));
-  return left.length > 0 ? { ...rest, [key]: Object.fromEntries(left) } : rest;
-}
-
 /** An attack that no longer leaves a condition that is not coming. */
 function withoutHit(attack: unknown, gone: readonly string[]): unknown {
   if (typeof attack !== "object" || attack === null) return attack;
@@ -75,7 +78,6 @@ function without(entry: Entry, gone: readonly Need[]): Entry {
   if (conditions.length > 0) row = withoutIds({ ...row, ...(row.attack === undefined ? {} : { attack: withoutHit(row.attack, conditions) }) }, "conditionImmunities", conditions);
   if (types.length > 0) row = ["weak", "resists", "immune", "absorbs", "stoppedBy"].reduce((now, key) => withoutIds(now, key, types), row);
   if (ids("skills").length > 0) row = withoutIds(row, "skills", ids("skills"));
-  if (ids("classes").length > 0) row = withoutKeys(row, "classes", ids("classes"));
   return { ...entry, row, needs: entry.needs.filter((need) => !gone.some((one) => needKey(one) === needKey(need))), cut: [...entry.cut, ...gone.map(({ table, id }) => `Its ${id} (${table}): left out`)] };
 }
 
@@ -125,7 +127,7 @@ export function importOf(pack: Pack, have: Have, picked: readonly { table: SrdTa
     const gone = entry.needs.filter((need) => !coming(need));
     for (const need of entry.needs) if (coming(need)) add(need.table, need.id);
     const isNeeded = !pickedKeys.has(key);
-    entries.push({ table, entry: without(withChecks(entry, have.checks), gone), isNeeded, isOptional: isNeeded && optional.has(key) && !isRequiredBy(pack, required, key) });
+    entries.push({ table, entry: withClasses(without(withChecks(entry, have.checks), gone), (cls) => isThere("classes", cls) || required.has(needKey({ table: "classes", id: cls }))), isNeeded, isOptional: isNeeded && optional.has(key) && !isRequiredBy(pack, required, key) });
   };
   for (const { table, id } of picked) add(table, id);
   const left = [...optional].filter((key) => !required.has(key)).flatMap((key) => {

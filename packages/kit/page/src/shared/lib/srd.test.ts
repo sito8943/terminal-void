@@ -56,3 +56,12 @@ it("a spell keeps only the classes the game has, and brings the built-in conditi
   expect(edits.find(({ path }) => path.join(".") === "sleep")?.value).toMatchObject({ classes: { wizard: 1 }, condition: "asleep" });
   expect(edits.find(({ path }) => path.join(".") === "sleep")?.value).not.toHaveProperty("classes.bard");
 });
+
+it("a class sets its starter weapon, and the game's first race becomes the one heroes have", () => {
+  const game = project([ATTRIBUTION]);
+  const edits = importEdits(game, importOf(PACK, haveOf(game), [{ table: "classes", id: "fighter" }, { table: "races", id: "dwarf" }], ["skills second_wind", "skills action_surge", "skills extra_attack"]));
+  expect(edits.filter(({ file }) => file === "data/game.json").map(({ path, value }) => [path.join("."), value])).toEqual([
+    ["starterWeapons.fighter", "greatsword"],
+    ["defaultRace", "dwarf"],
+  ]);
+});
