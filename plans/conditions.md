@@ -1,6 +1,6 @@
 # Conditions as game data
 
-Status: open (plan, waiting for GO).
+Status: open (step 1 next).
 
 ## Goal
 
@@ -102,4 +102,4 @@ its effects. The D&D importer brings the SRD's conditions. When an imported entr
 
 ## Open
 
-- `hurts` (damage over time) is beyond D&D. Keep it, or leave conditions pure D&D?
+Nothing. `hurts` stays (decided): the D&D import never sets it; it is for a game's own conditions (Burning, Bleeding).
