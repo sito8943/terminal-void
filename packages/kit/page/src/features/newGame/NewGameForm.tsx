@@ -6,8 +6,8 @@ import { idFrom } from "@/shared/lib/ids";
 import type { NewGameAnswer, NewGameInput } from "./types";
 
 interface NewGameFormProps {
-  /** The empty folder's name: the first name and id suggested. */
-  folder: string;
+  /** The empty folder's name: the first name and id suggested. None: where it goes is asked once it has a name (the desktop's start). */
+  folder?: string;
   /** Writes the game; says what is wrong with the name or id, or why it failed. Nothing more happens here when it worked. */
   onCreate: (game: NewGameInput) => Promise<NewGameAnswer>;
   /** Where there is somewhere to go back to (the desktop's start). */
@@ -17,10 +17,10 @@ interface NewGameFormProps {
 /** `my-game` of `My Game!`. */
 const gameIdOf = (name: string) => idFrom(name, [], "game").replaceAll("_", "-");
 
-/** Name and id of a game to make in an empty folder. Both studios show it: the Node one and the desktop one. */
+/** Name and id of a game to make in an empty folder, or, without one, before asking where. Both studios show it: the Node one and the desktop one. */
 export function NewGameForm({ folder, onCreate, onCancel }: NewGameFormProps) {
   const words = WORDS.newGame;
-  const [name, setName] = useState(folder);
+  const [name, setName] = useState(folder ?? "");
   // The id follows the name until the maker writes one.
   const [ownId, setOwnId] = useState<string>();
   const [answer, setAnswer] = useState<NewGameAnswer>({ ok: true });
@@ -41,7 +41,7 @@ export function NewGameForm({ folder, onCreate, onCancel }: NewGameFormProps) {
     <main className="new-game">
       <form className="new-game__form" onSubmit={(event) => void submit(event)}>
         <h1>{words.title}</h1>
-        <p>{words.intro(folder)}</p>
+        <p>{folder === undefined ? words.introNamed : words.intro(folder)}</p>
         <TextField label={words.name} hint={words.nameHint} error={problems.name} value={name} required onChange={(event) => setName(event.target.value)} />
         <TextField label={words.id} hint={words.idHint} error={problems.id} value={id} required spellCheck={false} onChange={(event) => setOwnId(event.target.value)} />
         {!answer.ok && answer.error && !answer.problems && (

@@ -13,6 +13,8 @@ export const WORDS = {
   newGame: {
     title: "A new game",
     intro: (folder: string) => `The folder ${folder} is empty. Name your game, and the studio writes a small one there that already plays: one area, two rooms, a class, a weapon, a potion and a rat. Everything else you add here.`,
+    introNamed:
+      "Name your game. Then pick where it goes: an empty folder, or a folder to make one in, named by its id. The studio writes a small game there that already plays: one area, two rooms, a class, a weapon, a potion and a rat. Everything else you add here.",
     name: "Name",
     nameHint: "As players read it. You can change it later.",
     id: "Id",

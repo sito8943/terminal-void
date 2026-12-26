@@ -1,6 +1,6 @@
 import { applyEdits, readGameFiles, writeNewGame } from "@terminal-void/project";
 import { beforeEach, expect, it, vi } from "vitest";
-import { asError, isEmptyFolder, newGameFolder, tauriFolder } from "./folder";
+import { asError, isEmptyFolder, isFree, newGameFolder, newGameRoot, tauriFolder } from "./folder";
 
 // The disk, as the plugin shows it: by absolute path, the text and its version.
 const disk = new Map<string, { content: string; version: number }>();
@@ -89,6 +89,14 @@ it("sees an empty folder, hidden files aside", async () => {
   disk.set("/games/new/.DS_Store", { content: "", version: 1 });
   expect(await isEmptyFolder("/games/new")).toBe(true);
   expect(await isEmptyFolder("/games/bell")).toBe(false);
+});
+
+it("puts a new game in the folder picked when it is empty, else in a new one named by its id", async () => {
+  disk.set("/games/empty/.DS_Store", { content: "", version: 1 });
+  expect(await newGameRoot("/games/empty", "moon-keep")).toBe("/games/empty");
+  expect(await newGameRoot("/games", "moon-keep")).toBe("/games/moon-keep");
+  expect(await isFree("/games/moon-keep")).toBe(true);
+  expect(await isFree("/games/bell")).toBe(false);
 });
 
 it("writes a whole new game, folders and all", async () => {

@@ -2,8 +2,8 @@ import { Button } from "@sito/ui";
 import { open } from "@tauri-apps/plugin-dialog";
 import { useEffect, useState } from "react";
 import { newGameProblems, writeNewGame } from "@terminal-void/project";
-import { NewGameForm, type NewGameInput } from "@/features/newGame";
-import { asError, isEmptyFolder, newGameFolder } from "../shared/lib/folder";
+import { NewGameForm, type NewGameAnswer, type NewGameInput } from "@/features/newGame";
+import { asError, isEmptyFolder, isFree, newGameFolder, newGameRoot } from "../shared/lib/folder";
 import { folderName } from "../shared/lib/names";
 import { cardOf, isGame, type GameCard } from "../shared/lib/game";
 import { forgetRecent, parentOf, readRecent } from "../shared/lib/recent";
@@ -17,6 +17,8 @@ export function Start({ onOpen }: { onOpen: (root: string) => Promise<void> }) {
   const [cards, setCards] = useState<Readonly<Record<string, GameCard | undefined>>>({});
   /** An empty folder picked: the page to make a game in it. */
   const [empty, setEmpty] = useState<string>();
+  /** A new game asked for: its name first, then where it goes. */
+  const [isNaming, setNaming] = useState(false);
 
   // Each game's name and icon, as its look.json says: until then, and without them, its folder's name.
   useEffect(() => {
@@ -55,36 +57,34 @@ export function Start({ onOpen }: { onOpen: (root: string) => Promise<void> }) {
     if (typeof root === "string") await tryOpen(root);
   };
 
-  /** Asks for an empty folder for a new game: the dialog can make one. */
-  const pickEmpty = async () => {
-    const near = recent[0];
-    const root = await open({ directory: true, multiple: false, title: WORDS.pickEmpty, defaultPath: near && parentOf(near) });
-    if (typeof root !== "string") return;
-    setBusy(root);
-    setProblem(undefined);
+  /** Writes the game in `root` (from the empty folder, or asked for once it has a name) and opens it. */
+  const create = (where: string | (() => Promise<string | undefined>)) => async (game: NewGameInput): Promise<NewGameAnswer> => {
+    const problems = newGameProblems(game);
+    if (Object.keys(problems).length > 0) return { ok: false, problems };
     try {
-      if (await isEmptyFolder(root)) setEmpty(root);
-      else setProblem(WORDS.notEmpty(folderName(root)));
+      const root = typeof where === "string" ? where : await where();
+      // The dialog closed: the form stays as it was.
+      if (root === undefined) return { ok: false };
+      await writeNewGame(newGameFolder(root), game);
+      await onOpen(root);
+      return { ok: true };
     } catch (error) {
-      setProblem(WORDS.failed(asError(error).message));
-    } finally {
-      setBusy(undefined);
+      return { ok: false, error: asError(error).message };
     }
   };
 
-  const create = (root: string) => async (game: NewGameInput) => {
-    const problems = newGameProblems(game);
-    if (Object.keys(problems).length > 0) return { ok: false as const, problems };
-    try {
-      await writeNewGame(newGameFolder(root), game);
-      await onOpen(root);
-      return { ok: true as const };
-    } catch (error) {
-      return { ok: false as const, error: asError(error).message };
-    }
+  /** Asks where a named game goes: an empty folder, or one to make its own folder in. */
+  const placeFor = (game: NewGameInput) => async () => {
+    const near = recent[0];
+    const picked = await open({ directory: true, multiple: false, title: WORDS.whereTo(game.name), defaultPath: near && parentOf(near) });
+    if (typeof picked !== "string") return undefined;
+    const root = await newGameRoot(picked, game.id);
+    if (!(await isFree(root))) throw new Error(WORDS.taken(game.id, folderName(picked)));
+    return root;
   };
 
   if (empty) return <NewGameForm folder={folderName(empty)} onCreate={create(empty)} onCancel={() => setEmpty(undefined)} />;
+  if (isNaming) return <NewGameForm onCreate={(game) => create(placeFor(game))(game)} onCancel={() => setNaming(false)} />;
 
   return (
     <main className="start">
@@ -95,7 +95,7 @@ export function Start({ onOpen }: { onOpen: (root: string) => Promise<void> }) {
           <Button variant="submit" color="primary" type="button" disabled={busy !== undefined} onClick={() => void pick()}>
             {WORDS.openOther}
           </Button>
-          <Button variant="outlined" color="primary" type="button" disabled={busy !== undefined} onClick={() => void pickEmpty()}>
+          <Button variant="outlined" color="primary" type="button" disabled={busy !== undefined} onClick={() => setNaming(true)}>
             {WORDS.create}
           </Button>
         </div>
@@ -137,7 +137,7 @@ export function Start({ onOpen }: { onOpen: (root: string) => Promise<void> }) {
               </button>
             </li>
             <li>
-              <button type="button" className="start__game start__game--new" disabled={busy !== undefined} onClick={() => void pickEmpty()}>
+              <button type="button" className="start__game start__game--new" disabled={busy !== undefined} onClick={() => setNaming(true)}>
                 <span className="start__plus" aria-hidden="true">
                   ✦
                 </span>
