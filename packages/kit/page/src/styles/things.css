@@ -971,6 +971,8 @@
 .srd__filters {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  /* The search has no label above it, the selects do: their boxes line up at the bottom. */
+  align-items: end;
   gap: var(--sito-ui-space-2);
 }
 .srd__list {
