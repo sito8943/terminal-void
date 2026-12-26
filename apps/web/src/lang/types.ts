@@ -153,6 +153,7 @@ export interface UiTexts {
     nameStory: string[];
     /** Only in games with races. */
     raceStory?: string[];
+    subraceStory?: string[];
     /** Only in games with genders. */
     genderStory?: string[];
     classStory: string[];

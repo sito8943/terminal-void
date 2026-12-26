@@ -61,7 +61,10 @@ export const weaponStats = (t: Locale, w: Weapon): string =>
 /** The picture of a race or class and a gender (the default one, if it isn't known yet), or the one for all genders. */
 export function portraitOf(kind: "races" | "classes", id = "", gender?: string): string | undefined {
   const pictures = LOOK.pictures[kind] ?? {};
-  return (entryOf(pictures, `${id}_${genderOf(gender)?.id}`) ?? entryOf(pictures, id))?.src;
+  const own = (entryOf(pictures, `${id}_${genderOf(gender)?.id}`) ?? entryOf(pictures, id))?.src;
+  // A subrace without one shows its race's.
+  const parent = kind === "races" ? GAME.races?.[id]?.of : undefined;
+  return own ?? (parent === undefined ? undefined : portraitOf(kind, parent, gender));
 }
 
 /** The picture of an item, if it has one. */

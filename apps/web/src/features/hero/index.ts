@@ -1,5 +1,6 @@
 export * from "./views/nameView";
 export * from "./views/raceView";
+export * from "./views/subraceView";
 export * from "./views/genderView";
 export * from "./views/classView";
 export * from "./views/heroesView";

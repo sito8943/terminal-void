@@ -25,7 +25,8 @@ export const SCREENS: readonly Screen[] = [
   { id: "credits", flow: "start", at: [2, 2], texts: [], labels: ["back"], options: ["back"], goes: [{ to: "home", by: "back" }] },
 
   { id: "name", flow: "hero", at: [3, 0], texts: ["words.ui.lines.nameStory"], options: [], goes: [{ to: "race" }] },
-  { id: "race", flow: "hero", at: [4, 0], texts: ["words.ui.lines.raceStory"], options: [], goes: [{ to: "gender" }], things: ["races"] },
+  { id: "race", flow: "hero", at: [4, 0], texts: ["words.ui.lines.raceStory"], options: [], goes: [{ to: "subrace" }, { to: "gender" }], things: ["races"] },
+  { id: "subrace", flow: "hero", at: [4, 1], texts: ["words.ui.lines.subraceStory"], options: [], goes: [{ to: "gender" }] },
   { id: "gender", flow: "hero", at: [5, 0], texts: ["words.ui.lines.genderStory", "content.genders.", "content.byGender."], options: [], goes: [{ to: "class" }] },
   { id: "class", flow: "hero", at: [6, 0], texts: ["words.ui.lines.classStory"], options: [], goes: [{ to: "explore" }], things: ["classes"] },
 

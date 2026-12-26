@@ -111,6 +111,8 @@ export interface GameWords {
       classStory: string[];
       /** Only in games with races. */
       raceStory?: string[];
+      /** Only in games with subraces: after picking a race that has some. */
+      subraceStory?: string[];
       /** Only in games with genders. */
       genderStory?: string[];
       /** The room before an undefeated boss. */

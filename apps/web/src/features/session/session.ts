@@ -1,7 +1,7 @@
 import { validateName, type Action } from "@terminal-void/engine";
 import { BATTLE_ROOT, matchCommand, type Effect, type Option, type ScreenView } from "@/shared/views";
 import { buildView } from "./buildView";
-import { createGame, step } from "@/shared/lib/engine";
+import { createGame, step, subracesOf } from "@/shared/lib/engine";
 import { iconsLast } from "@/shared/lib/icons";
 import { SCREENS } from "@/shared/lib/screens";
 import { MAX_HEROES } from "@/shared/lib/session/constants";
@@ -42,7 +42,9 @@ function submitName(ctx: SessionContext, session: Session, text: string): Turn {
 
 /** Asks the next thing about the new hero. After the last one, the game starts. */
 function goOn(ctx: SessionContext, session: Session): Turn {
-  const screen = stepAfter(session.screen);
+  // A race with subraces asks which one first; after a subrace, on as after the race.
+  if (session.screen === SCREENS.race && session.draftRace !== undefined && subracesOf(session.draftRace).length > 0) return stay({ ...session, screen: SCREENS.subrace });
+  const screen = stepAfter(session.screen === SCREENS.subrace ? SCREENS.race : session.screen);
   return screen ? stay({ ...session, screen }) : createHero(ctx, session);
 }
 

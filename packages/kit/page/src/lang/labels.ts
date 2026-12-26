@@ -18,6 +18,7 @@ const PLACES: Record<string, string> = {
   "words.ui.lines.nameStory": "New hero: asking the name",
   "words.ui.lines.raceStory": "New hero: asking the race",
   "words.ui.lines.genderStory": "New hero: asking the gender",
+  "words.ui.lines.subraceStory": "New hero: asking the subrace",
   "words.ui.lines.classStory": "New hero: asking the class",
   "words.ui.lines.bossNear": "In the room before the boss",
   "words.ui.lines.reactionsDetail": "Battle: what the reactions switch does",

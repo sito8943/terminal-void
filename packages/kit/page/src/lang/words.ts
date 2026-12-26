@@ -741,6 +741,7 @@ export const WORDS = {
       credits: "Credits",
       name: "Name",
       race: "Race",
+      subrace: "Subrace",
       gender: "Gender",
       class: "Class",
       explore: "Explore",
@@ -757,6 +758,7 @@ export const WORDS = {
     } as Record<string, string>,
     about: {
       heroes: "The saved heroes, one per row.",
+      subrace: "Only after a race that has subraces: which of them.",
       settings: "Language, text speed and dice.",
       credits: "Who made the game, from look.json.",
       shop: "What the shop sells, with prices.",
