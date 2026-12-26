@@ -47,6 +47,17 @@ export interface SpellTexts {
   used?: (p: Resolved<MessageParams["boss.raises"]>) => string;
 }
 
+/** A condition's name and what it does, for players; its battle lines are optional (without one, the app says it its own way). Names already resolved. */
+export interface ConditionTexts {
+  name: string;
+  description: string;
+  gain?: (p: { target: string }) => string;
+  resist?: (p: { target: string }) => string;
+  stays?: (p: { target: string }) => string;
+  end?: (p: { target: string }) => string;
+  hurts?: (p: { target: string; damage: number }) => string;
+}
+
 /** Ids are plain text here. A game narrows them with its own, so a missing text doesn't compile. */
 export interface ContentTexts {
   enemies: Record<string, string>;
@@ -63,6 +74,8 @@ export interface ContentTexts {
   damageTypes?: Record<string, string>;
   /** Only in games with enemy types. */
   enemyTypes?: Record<string, string>;
+  /** Only in games with a `conditions` table. */
+  conditions?: Record<string, ConditionTexts>;
   /** Only in games with stats: the name, its short form ("Strength", "STR") and what it is for, for the studio. */
   stats?: Record<string, { name: string; short: string; description?: string }>;
   /** The names of enemies' attacks (Bite, Scimitar): the keys their `attack.name` and `attack.or` use. */

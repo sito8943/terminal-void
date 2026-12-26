@@ -5,6 +5,9 @@ import type { GenericMessageTexts } from "@/lang/types";
 /** " con su Mordisco", cuando el ataque del enemigo tiene nombre. */
 const using = (weapon?: string): string => (weapon ? ` con su ${weapon}` : "");
 
+/** El nombre de un estado dentro de una línea: "queda envenenado". */
+const lower = (name: string): string => name.toLowerCase();
+
 export const messages: GenericMessageTexts = {
   "game.welcome": ({ hero, class: cls }) => `Te damos la bienvenida, ${hero}, ${cls}...`,
   "game.carry": ({ weapon, potions }) => `Llevas: ${weapon} y ${potions} pociones. Úsalas bien.`,
@@ -16,8 +19,8 @@ export const messages: GenericMessageTexts = {
   "error.unknownClass": ({ class: cls }) => `Clase desconocida: ${cls}`,
   "error.unknownRace": ({ race }) => `Raza desconocida: ${race}`,
   "error.pickSubrace": ({ race }) => `Elige qué ${race}.`,
-  "error.cantAttack": ({ condition }) => `No puedes atacar mientras estás ${condition}.`,
-  "error.cantFlee": ({ condition }) => `No puedes huir mientras estás ${condition}.`,
+  "error.cantAttack": (p, _, { condition }) => `No puedes atacar mientras estás ${lower(condition?.name ?? p.condition)}.`,
+  "error.cantFlee": (p, _, { condition }) => `No puedes huir mientras estás ${lower(condition?.name ?? p.condition)}.`,
   "error.notPlayable": ({ race }) => `Los héroes no pueden ser ${race}.`,
   "error.unknownGender": ({ gender }) => `Género desconocido: ${gender}`,
   "error.nameEmpty": () => "Tu personaje necesita un nombre. ¡Venga, sin timidez!",
@@ -110,11 +113,16 @@ export const messages: GenericMessageTexts = {
   "battle.spell.resist": (p, show) => `${lead(show.attack && dice.save(p))}¡${p.target} resiste el sueño!`,
   "battle.asleep": ({ enemy }) => `${enemy} duerme profundamente.`,
   "battle.wakes": ({ enemy }) => `¡${enemy} se despierta!`,
-  "battle.condition.gain": (p, show) => `${lead(show.attack && dice.save(p))}¡${p.target} ${({ prone: "cae derribado", paralyzed: "queda paralizado" } as Record<string, string>)[p.condition] ?? `queda ${p.condition}`}!`,
-  "battle.condition.resist": (p, show) => `${lead(show.attack && dice.save(p))}${p.target} ${({ prone: "se mantiene en pie", paralyzed: "resiste la parálisis" } as Record<string, string>)[p.condition] ?? `evita quedar ${p.condition}`}.`,
-  "battle.condition.end": (p, show) => `${lead(show.attack && typeof p.roll === "number" && typeof p.bonus === "number" && typeof p.dc === "number" && dice.save({ roll: p.roll, bonus: p.bonus, dc: p.dc }))}${p.target} ${({ prone: "se levanta", paralyzed: "puede moverse de nuevo" } as Record<string, string>)[p.condition] ?? `ya no está ${p.condition}`}.`,
-  "battle.condition.stays": (p, show) => `${lead(show.attack && dice.save(p))}${p.target} ${({ prone: "sigue en el suelo", paralyzed: "sigue paralizado y pierde el turno" } as Record<string, string>)[p.condition] ?? `sigue ${p.condition}`}.`,
-  "battle.condition.hurts": (p, show) => `${lead(show.damage && rolled(p.dice, p.diceRoll))}${p.target} recibe ${p.damage} de daño por estar ${p.condition}.`,
+  "battle.condition.gain": (p, show, { condition }) =>
+    `${lead(show.attack && dice.save(p))}${condition?.gain?.(p) ?? `¡${p.target} ${({ prone: "cae derribado", paralyzed: "queda paralizado" } as Record<string, string>)[p.condition] ?? `queda ${lower(condition?.name ?? p.condition)}`}!`}`,
+  "battle.condition.resist": (p, show, { condition }) =>
+    `${lead(show.attack && dice.save(p))}${condition?.resist?.(p) ?? `${p.target} ${({ prone: "se mantiene en pie", paralyzed: "resiste la parálisis" } as Record<string, string>)[p.condition] ?? `evita quedar ${lower(condition?.name ?? p.condition)}`}.`}`,
+  "battle.condition.end": (p, show, { condition }) =>
+    `${lead(show.attack && typeof p.roll === "number" && typeof p.bonus === "number" && typeof p.dc === "number" && dice.save({ roll: p.roll, bonus: p.bonus, dc: p.dc }))}${condition?.end?.(p) ?? `${p.target} ${({ prone: "se levanta", paralyzed: "puede moverse de nuevo" } as Record<string, string>)[p.condition] ?? `ya no está ${lower(condition?.name ?? p.condition)}`}.`}`,
+  "battle.condition.stays": (p, show, { condition }) =>
+    `${lead(show.attack && dice.save(p))}${condition?.stays?.(p) ?? `${p.target} ${({ prone: "sigue en el suelo", paralyzed: "sigue paralizado y pierde el turno" } as Record<string, string>)[p.condition] ?? `sigue ${lower(condition?.name ?? p.condition)}`}.`}`,
+  "battle.condition.hurts": (p, show, { condition }) =>
+    `${lead(show.damage && rolled(p.dice, p.diceRoll))}${condition?.hurts?.(p) ?? `${p.target} recibe ${p.damage} de daño por estar ${lower(condition?.name ?? p.condition)}.`}`,
   "battle.regenerates": ({ enemy, hp }) => `${enemy} regenera ${hp} PV.`,
   "battle.burned": ({ enemy }) => `Las heridas de ${enemy} no se cierran este turno.`,
   "battle.weak": ({ enemy, damageType, damage }) => `¡${enemy} es débil al daño de tipo ${damageType.toLowerCase()}: ${damage} de daño!`,

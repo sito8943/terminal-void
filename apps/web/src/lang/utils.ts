@@ -53,9 +53,13 @@ export function resolveName(t: Locale, name: Name): string {
 export const resolveNames = (t: Locale, names: Names): string =>
   Array.isArray(names) ? t.ui.lines.list(names.map((n) => resolveName(t, n))) : resolveName(t, names);
 
+/** A condition's name: the game's, else the app's for the built-in ones, else its id. */
+export const conditionName = (t: Locale, id: string): string => t.content.conditions?.[id]?.name ?? t.ui.sheet.conditions[id] ?? id;
+
 const extraOf = (t: Locale, params: object): MessageExtra => {
-  const { feature, skill } = params as { feature?: Name; skill?: Name };
+  const { feature, skill, condition } = params as { feature?: Name; skill?: Name; condition?: unknown };
   return {
+    condition: typeof condition === "string" ? { ...t.content.conditions?.[condition], name: conditionName(t, condition) } : undefined,
     feature: feature === undefined ? undefined : featureTexts(t.content.features, feature),
     skill: typeof skill !== "object" ? undefined : skill.ref === "spell" ? t.content.spells[skill.id] : skill.ref === "skill" ? (t.content.skills[skill.id] ?? t.content.spells[skill.id]) : undefined,
   };

@@ -37,6 +37,20 @@ describe("the app's texts and the game's", () => {
     expect(own.ui.options.breakCamp).toBe(t.ui.options.breakCamp);
   });
 
+  it("a condition's line is the game's; without one, the app's, with the game's name", () => {
+    const own: GameTexts = {
+      ...texts,
+      content: { ...texts.content, conditions: { burning: { name: "En llamas", description: "Arde.", gain: ({ target }) => `¡${target} prende fuego!` }, poisoned: { name: "Envenenado", description: "" } } },
+    };
+    const lang = localesOf(GENERIC_LOCALES, { defaultLang: "es", texts: { es: own } }).es;
+    const line = (key: "battle.condition.gain" | "battle.condition.end", condition: string) =>
+      formatMessage(lang, { key, params: { target: "Ada", condition, roll: 3, bonus: 1, dc: 12 }, tone: "bad" }, { ...DEFAULT_SETTINGS.dice, attack: false });
+    expect(line("battle.condition.gain", "burning")).toBe("¡Ada prende fuego!");
+    expect(line("battle.condition.gain", "poisoned")).toBe("¡Ada queda envenenado!");
+    expect(line("battle.condition.end", "prone")).toBe("Ada se levanta.");
+    expect(line("battle.condition.end", "dazed")).toBe("Ada ya no está dazed.");
+  });
+
   it("the line of an enemy that calls others is the game's", () => {
     const raises: Message = {
       key: "boss.raises",

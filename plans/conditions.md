@@ -1,6 +1,6 @@
 # Conditions as game data
 
-Status: open (steps 1-2 done, step 3 next).
+Status: open (steps 1-3 done, step 4 next).
 
 ## Goal
 
@@ -79,7 +79,8 @@ its effects. The D&D importer brings the SRD's conditions. When an imported entr
    - It warns when a condition has no name in a language.
 3. **Web**:
    - Battle lines and status come from the game's texts, with the fallback above.
-   - The hero sheet and enemy status show the condition's name, and its description in a tip.
+   - The hero sheet and enemy status show the condition's name. (Its description in a tip waits: battle tags are plain
+     text today.)
 4. **Studio**: a Conditions page in the Battle group, with tabs:
    - **Overview**: name, description
    - **Effects**: the pieces, as switches and selects

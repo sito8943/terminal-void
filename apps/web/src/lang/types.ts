@@ -1,5 +1,5 @@
 import type { Condition, MessageKey, MessageParams } from "@terminal-void/engine";
-import type { AnyFeatureTexts, ContentTexts, SkillTexts, GameWords, LangCode, Resolved, StoryKey } from "@terminal-void/look";
+import type { AnyFeatureTexts, ConditionTexts, ContentTexts, SkillTexts, GameWords, LangCode, Resolved, StoryKey } from "@terminal-void/look";
 import type { BattleLog, DiceCategory, DiceVisibility, TextSpeed } from "@/shared/lib/settings";
 import type { TipId } from "@/shared/lib/tips";
 
@@ -50,6 +50,8 @@ export interface MessageExtra {
   feature?: AnyFeatureTexts;
   /** The skill or spell the message is about. */
   skill?: Pick<SkillTexts, "used">;
+  /** The condition the message is about: its name (the game's, the app's for prone and paralyzed, or its id) and the game's own lines. */
+  condition?: Omit<ConditionTexts, "description">;
 }
 
 /**
@@ -57,7 +59,7 @@ export interface MessageExtra {
  * a message that is only a roll returns "" when hidden.
  */
 export type MessageTexts = {
-  [K in MessageKey]: K extends `feature.${string}` | "boss.raises"
+  [K in MessageKey]: K extends `feature.${string}` | "boss.raises" | `battle.condition.${string}` | "error.cantAttack" | "error.cantFlee"
     ? (p: Resolved<MessageParams[K]>, show: DiceVisibility, extra: MessageExtra) => string
     : (p: Resolved<MessageParams[K]>, show: DiceVisibility) => string;
 };

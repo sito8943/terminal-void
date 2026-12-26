@@ -5,6 +5,9 @@ import type { GenericMessageTexts } from "@/lang/types";
 /** " with its Bite", when the enemy's attack has a name. */
 const using = (weapon?: string): string => (weapon ? ` with its ${weapon}` : "");
 
+/** A condition's name inside a line: "is poisoned". */
+const lower = (name: string): string => name.toLowerCase();
+
 export const messages: GenericMessageTexts = {
   "game.welcome": ({ hero, class: cls }) => `Welcome, ${hero} the ${cls}...`,
   "game.carry": ({ weapon, potions }) => `You carry a ${weapon} and ${potions} potions. Use them wisely.`,
@@ -16,8 +19,8 @@ export const messages: GenericMessageTexts = {
   "error.unknownClass": ({ class: cls }) => `Unknown class: ${cls}`,
   "error.unknownRace": ({ race }) => `Unknown race: ${race}`,
   "error.pickSubrace": ({ race }) => `Pick which ${race}.`,
-  "error.cantAttack": ({ condition }) => `You can't attack while ${condition}.`,
-  "error.cantFlee": ({ condition }) => `You can't flee while ${condition}.`,
+  "error.cantAttack": (p, _, { condition }) => `You can't attack while ${lower(condition?.name ?? p.condition)}.`,
+  "error.cantFlee": (p, _, { condition }) => `You can't flee while ${lower(condition?.name ?? p.condition)}.`,
   "error.notPlayable": ({ race }) => `Heroes can't be ${race}.`,
   "error.unknownGender": ({ gender }) => `Unknown gender: ${gender}`,
   "error.nameEmpty": () => "Characters can't have an empty name. Come on, don't be shy!",
@@ -110,11 +113,16 @@ export const messages: GenericMessageTexts = {
   "battle.spell.resist": (p, show) => `${lead(show.attack && dice.save(p))}${p.target} resists the sleep!`,
   "battle.asleep": ({ enemy }) => `${enemy} is fast asleep.`,
   "battle.wakes": ({ enemy }) => `${enemy} wakes up!`,
-  "battle.condition.gain": (p, show) => `${lead(show.attack && dice.save(p))}${p.target} ${({ prone: "is knocked prone", paralyzed: "is paralyzed" } as Record<string, string>)[p.condition] ?? `is ${p.condition}`}!`,
-  "battle.condition.resist": (p, show) => `${lead(show.attack && dice.save(p))}${p.target} ${({ prone: "keeps their footing", paralyzed: "fights off the paralysis" } as Record<string, string>)[p.condition] ?? `resists being ${p.condition}`}.`,
-  "battle.condition.end": (p, show) => `${lead(show.attack && typeof p.roll === "number" && typeof p.bonus === "number" && typeof p.dc === "number" && dice.save({ roll: p.roll, bonus: p.bonus, dc: p.dc }))}${p.target} ${({ prone: "gets back up", paralyzed: "can move again" } as Record<string, string>)[p.condition] ?? `is no longer ${p.condition}`}.`,
-  "battle.condition.stays": (p, show) => `${lead(show.attack && dice.save(p))}${p.target} ${({ prone: "is still down", paralyzed: "is still paralyzed and loses the turn" } as Record<string, string>)[p.condition] ?? `is still ${p.condition}`}.`,
-  "battle.condition.hurts": (p, show) => `${lead(show.damage && rolled(p.dice, p.diceRoll))}${p.target} takes ${p.damage} damage from being ${p.condition}.`,
+  "battle.condition.gain": (p, show, { condition }) =>
+    `${lead(show.attack && dice.save(p))}${condition?.gain?.(p) ?? `${p.target} ${({ prone: "is knocked prone", paralyzed: "is paralyzed" } as Record<string, string>)[p.condition] ?? `is ${lower(condition?.name ?? p.condition)}`}!`}`,
+  "battle.condition.resist": (p, show, { condition }) =>
+    `${lead(show.attack && dice.save(p))}${condition?.resist?.(p) ?? `${p.target} ${({ prone: "keeps their footing", paralyzed: "fights off the paralysis" } as Record<string, string>)[p.condition] ?? `resists being ${lower(condition?.name ?? p.condition)}`}.`}`,
+  "battle.condition.end": (p, show, { condition }) =>
+    `${lead(show.attack && typeof p.roll === "number" && typeof p.bonus === "number" && typeof p.dc === "number" && dice.save({ roll: p.roll, bonus: p.bonus, dc: p.dc }))}${condition?.end?.(p) ?? `${p.target} ${({ prone: "gets back up", paralyzed: "can move again" } as Record<string, string>)[p.condition] ?? `is no longer ${lower(condition?.name ?? p.condition)}`}.`}`,
+  "battle.condition.stays": (p, show, { condition }) =>
+    `${lead(show.attack && dice.save(p))}${condition?.stays?.(p) ?? `${p.target} ${({ prone: "is still down", paralyzed: "is still paralyzed and loses the turn" } as Record<string, string>)[p.condition] ?? `is still ${lower(condition?.name ?? p.condition)}`}.`}`,
+  "battle.condition.hurts": (p, show, { condition }) =>
+    `${lead(show.damage && rolled(p.dice, p.diceRoll))}${condition?.hurts?.(p) ?? `${p.target} takes ${p.damage} damage from being ${lower(condition?.name ?? p.condition)}.`}`,
   "battle.regenerates": ({ enemy, hp }) => `${enemy} regenerates ${hp} HP.`,
   "battle.burned": ({ enemy }) => `${enemy}'s wounds don't close this turn.`,
   "battle.weak": ({ enemy, damageType, damage }) => `${enemy} is weak to ${damageType.toLowerCase()}: ${damage} damage!`,
