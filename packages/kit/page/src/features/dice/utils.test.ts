@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { chanceOf, chanceWith, eventChance, eventLimits, eventsOf, withEventMax } from "./utils";
+import { advantageOf, chanceOf, chanceWith, eventChance, eventLimits, eventsOf, withEventMax } from "./utils";
 
 const TABLE = [["surprise", 1], ["battle", 13], ["nothing", 18], ["treasure", 20]];
 const rows = eventsOf(TABLE) ?? [];
@@ -13,9 +13,13 @@ it("says how often a d20 does it", () => {
 });
 
 it("says what a second d20 does to a chance", () => {
-  expect([50, 100, 0].map((percent) => chanceWith("advantage", percent))).toEqual([75, 100, 0]);
-  expect([50, 100, 0].map((percent) => chanceWith("disadvantage", percent))).toEqual([25, 100, 0]);
-  expect(chanceWith("advantage", 10)).toBe(19);
+  expect([50, 100, 0].map((percent) => chanceWith("advantage", percent, 2))).toEqual([75, 100, 0]);
+  expect([50, 100, 0].map((percent) => chanceWith("disadvantage", percent, 2))).toEqual([25, 100, 0]);
+  expect([chanceWith("advantage", 10, 2), chanceWith("advantage", 10, 3)]).toEqual([19, 27.1]);
+});
+
+it("reads how the game does advantage, two d20 if it doesn't say", () => {
+  expect([undefined, { dice: 3 }, { bonus: 5 }].map(advantageOf)).toEqual([{ way: "dice", amount: 2 }, { way: "dice", amount: 3 }, { way: "bonus", amount: 5 }]);
 });
 
 it("says how often each result of exploring comes, 100% in all", () => {

@@ -201,7 +201,7 @@ export function newGameFiles({ id, name }: NewGame): Record<string, string> {
         },
       },
       feedback: { updated: "Everything is up to date." },
-      rolls: { advantage: "advantage (2d20, keep the higher)", disadvantage: "disadvantage (2d20, keep the lower)" },
+      rolls: { advantage: "advantage ({dice}, keep the higher)", disadvantage: "disadvantage ({dice}, keep the lower)" },
     },
   };
   return {

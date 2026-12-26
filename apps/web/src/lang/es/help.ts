@@ -44,9 +44,12 @@ export const help: HelpTexts = {
     },
     advantage: {
       title: "Ventaja",
-      lines: () => [
-        "Ventaja: tira dos d20 y quédate con el mayor. Con 6 y 15, usas el 15.",
-        "Desventaja: tira dos d20 y quédate con el menor. Con 6 y 15, usas el 6.",
+      lines: ({ advantageDice, advantageBonus }) => [
+        ...(advantageBonus > 0
+          ? [`Ventaja: suma ${advantageBonus} al d20.`, `Desventaja: resta ${advantageBonus} al d20.`]
+          : advantageDice === 2
+            ? ["Ventaja: tira dos d20 y quédate con el mayor. Con 6 y 15, usas el 15.", "Desventaja: tira dos d20 y quédate con el menor. Con 6 y 15, usas el 6."]
+            : [`Ventaja: tira ${advantageDice} d20 y quédate con el mayor.`, `Desventaja: tira ${advantageDice} d20 y quédate con el menor.`]),
         "Algunas habilidades dan ventaja, y atacar a un enemigo dormido también.",
         "Quien es sorprendido tira iniciativa con desventaja: tú en una emboscada que no ves venir, o los enemigos si atacas primero.",
       ],

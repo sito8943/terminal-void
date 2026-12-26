@@ -6,7 +6,7 @@ import type { MessageParams } from "@terminal-void/engine";
 export type LangCode = "en" | "es";
 
 /** Message params after names are resolved to text. */
-export type Resolved<P> = { [K in keyof P]: P[K] extends number ? number : string };
+export type Resolved<P> = { [K in keyof P]: NonNullable<P[K]> extends number ? number : string };
 
 // --- Content: the names and descriptions of what the game's data declares ---
 

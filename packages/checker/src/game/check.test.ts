@@ -198,6 +198,9 @@ describe("checkGame", () => {
     ["a damage type with no table", { damageTypes: undefined }, "items.club.damageType", 'no damage type "slashing"'],
     ["a spell with the old fire", { "spells.spark.fire": true }, "spells.spark.fire", "stoppedBy"],
     ["healing that is not a number", { "enemyTypes.vermin.healing": "half" }, "enemyTypes.vermin.healing", "has to be a number"],
+    ["advantage of one die", { "rules.advantage": { dice: 1 } }, "rules.advantage", "from 2 to 10"],
+    ["advantage both ways", { "rules.advantage": { dice: 2, bonus: 5 } }, "rules.advantage", "Not both"],
+    ["advantage that adds nothing", { "rules.advantage": { bonus: 0 } }, "rules.advantage", "from 1 to 20"],
     ["weak damage below 1", { "rules.damage": { weak: 0.5, resists: 0.5 } }, "rules.damage.weak", "1 or more"],
     ["resisted damage above 1", { "rules.damage": { weak: 2, resists: 2 } }, "rules.damage.resists", "from 0 to 1"],
     ["a damage type that isn't an object", { "damageTypes.fire": 3 }, "damageTypes.fire", "must be an object"],
@@ -242,6 +245,7 @@ describe("checkGame", () => {
 
   it("accepts a game with healing and the damage numbers", () => {
     expect(found({ "enemyTypes.vermin.healing": -1, "rules.damage": { weak: 1.5, resists: 0 } })).toEqual([]);
+    expect([{ dice: 3 }, { bonus: 5 }].flatMap((advantage) => found({ "rules.advantage": advantage }))).toEqual([]);
   });
 
   it("accepts a race with defenses and healing", () => {

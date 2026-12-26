@@ -157,6 +157,15 @@ describe("the saves and the rolls in the texts of skills", () => {
     ]);
   });
 
+  it("says what the game's advantage rolls or adds, also inside a skill, and finds words for the other way", () => {
+    const texts = written({}, { advantage: "best of {dice}", disadvantage: "-{bonus}" });
+    const aim = (advantage?: unknown) => (textsFrom(texts, { ...data, rules: { advantage } }) as { content: { skills: Record<string, { description: string }> } }).content.skills.aim?.description;
+    expect(aim()).toBe("best of 2d20, -{bonus}, {saves}");
+    expect(aim({ dice: 3 })).toBe("best of 3d20, -{bonus}, {saves}");
+    expect(aim({ bonus: 5 })).toBe("best of {dice}, -5, {saves}");
+    expect(wrongBlanks(texts, { ...data, rules: { advantage: { bonus: 5 } } })).toContainEqual({ where: "words.rolls.advantage", blank: "dice", known: ["bonus"] });
+  });
+
   it("offers them where they can be", () => {
     expect(blanksAt(["content", "skills", "shove", "description"], data)).toEqual(["saves", "advantage", "disadvantage"]);
     expect(blanksAt(["content", "skills", "aim", "description"], data)).toEqual(["advantage", "disadvantage"]);

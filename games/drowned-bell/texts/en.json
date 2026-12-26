@@ -115,6 +115,6 @@
       }
     },
     "feedback": { "updated": "The tide has turned. You are on the new version." },
-    "rolls": { "advantage": "advantage (2d20, keep the higher)", "disadvantage": "disadvantage (2d20, keep the lower)" }
+    "rolls": { "advantage": "advantage ({dice}, keep the higher)", "disadvantage": "disadvantage ({dice}, keep the lower)" }
   }
 }

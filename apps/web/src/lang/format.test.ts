@@ -1,11 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { DICE_END, DICE_START, lead, mark, plus, range, rolled, total } from "./format";
+import { advantageDetail, DICE_END, DICE_START, lead, mark, plus, range, rolled, total } from "./format";
 
 describe("format", () => {
   it("rolled: dice and result, nothing for flat or missing", () => {
     expect(rolled("1d8+1", 7)).toBe("1d8+1=7");
     expect(rolled("4", 4)).toBe("");
     expect(rolled(undefined, undefined)).toBe("");
+  });
+
+  it("advantageDetail: every d20 rolled, or what was added", () => {
+    expect(advantageDetail({ roll: 14, other: 8 })).toBe("14, 8");
+    expect(advantageDetail({ roll: 14, other: 8, others: "8, 3" })).toBe("14, 8, 3");
+    expect([5, -5].map((flat) => advantageDetail({ roll: 14, other: 0, flat }))).toEqual(["+5", "−5"]);
   });
 
   it("lead: joins visible fragments, drops hidden ones", () => {

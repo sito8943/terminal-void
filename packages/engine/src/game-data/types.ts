@@ -1,5 +1,6 @@
 // What a game is: plain data the engine receives. The rules live in the engine; the content lives in the game's package.
 
+import type { AdvantageRule } from "../battle/types";
 import type { RulesCheck } from "../checks/types";
 import type { StatData, ClassStats, DamageTypeData, Dice, EnemyStats, EnemyType, GenderData, Item, RaceStats, Skill, Spell } from "../types";
 
@@ -118,6 +119,8 @@ export interface GameRules {
   checkBonus?: number;
   /** For checks without a `stat`: everyone gets +1 to checks each time they gain this many levels. */
   checkLevelsPerBonus?: number;
+  /** What advantage and disadvantage do to a d20 (DEFAULT_ADVANTAGE if missing). */
+  advantage?: AdvantageRule;
   /** Share of the gold lost when defeated (rounded down). */
   defeatGoldLoss: number;
   /** Watch roll: ambushed at or below this + turns already rested. */

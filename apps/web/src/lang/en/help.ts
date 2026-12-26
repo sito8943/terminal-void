@@ -44,9 +44,12 @@ export const help: HelpTexts = {
     },
     advantage: {
       title: "Advantage",
-      lines: () => [
-        "Advantage: roll two d20 and keep the higher one. With 6 and 15, you use 15.",
-        "Disadvantage: roll two d20 and keep the lower one. With 6 and 15, you use 6.",
+      lines: ({ advantageDice, advantageBonus }) => [
+        ...(advantageBonus > 0
+          ? [`Advantage: add ${advantageBonus} to the d20.`, `Disadvantage: take ${advantageBonus} away from the d20.`]
+          : advantageDice === 2
+            ? ["Advantage: roll two d20 and keep the higher one. With 6 and 15, you use 15.", "Disadvantage: roll two d20 and keep the lower one. With 6 and 15, you use 6."]
+            : [`Advantage: roll ${advantageDice} d20 and keep the highest one.`, `Disadvantage: roll ${advantageDice} d20 and keep the lowest one.`]),
         "Some skills give advantage, and so does attacking a sleeping enemy.",
         "Whoever is taken by surprise rolls initiative with disadvantage: you in an ambush you don't spot, or enemies you attack first.",
       ],

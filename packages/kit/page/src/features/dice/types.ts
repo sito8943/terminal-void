@@ -16,3 +16,10 @@ export interface EventRow {
   kind: string;
   max: number;
 }
+
+/** How a game does advantage: more d20 to choose from, or a fixed number. */
+export type AdvantageWay = "dice" | "bonus";
+export interface AdvantageNow {
+  way: AdvantageWay;
+  amount: number;
+}

@@ -3,6 +3,7 @@ import { useChange } from "@/shared/hooks";
 import { WORDS } from "@/lang";
 import { dataEdit, problemsAt, valueAt, type ViewProps } from "@/shared/lib";
 import { DiceField } from "@/features/things";
+import { AdvantageRule } from "./components/AdvantageRule";
 import { AdvantageTexts } from "./components/AdvantageTexts";
 import { ExploreTable } from "./components/ExploreTable";
 import { RuleNumber } from "./components/RuleNumber";
@@ -45,6 +46,7 @@ export function DiceView({ project }: ViewProps) {
         </Card>
       ))}
       <Card title={words.groups.advantage}>
+        <AdvantageRule project={project} />
         <AdvantageTexts project={project} />
       </Card>
     </div>

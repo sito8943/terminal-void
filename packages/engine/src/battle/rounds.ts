@@ -19,7 +19,10 @@ import { firstAlive, goesOn, rollD20, say, show, withEffects } from "./utils";
 /** Everyone rolls d20 + initiative and acts from high to low; on ties the hero goes first. Surprised ones roll with disadvantage. */
 export function rollInitiative(game: GameData, turn: Turn, surprised: BattleIntro["surprised"], rng: Rng): Turn {
   const { character: c, enemies } = turn;
-  const roll = (who: Combatant, name: ReturnType<typeof nameOf>, bonus: number, advantage: Advantage) => ({ who, params: { name, bonus, ...rollD20(rng, advantage) } });
+  const roll = (who: Combatant, name: ReturnType<typeof nameOf>, bonus: number, advantage: Advantage) => {
+    const d = rollD20(game, rng, advantage);
+    return { who, params: { name, ...d, bonus: bonus + (d.flat ?? 0) } };
+  };
   const rolls = [
     roll("hero", c.name, heroInitiative(game, c), surprised === "hero" ? -1 : 0),
     ...enemies.map((e, i) => roll(i, nameOf(e), enemyInitiative(game, e), surprised === "enemies" ? -1 : 0)),

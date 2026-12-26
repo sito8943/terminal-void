@@ -100,13 +100,20 @@ export interface Turn extends BattleState {
   escaped?: boolean;
 }
 
-/** 1: rolls two d20 and keeps the best; -1: the worst; 0: one d20. */
+/** 1: advantage; -1: disadvantage; 0: one plain d20. What they do is the game's (`AdvantageRule`). */
 export type Advantage = -1 | 0 | 1;
+
+/** `dice`: rolls that many d20 and keeps the best (the worst with disadvantage). `bonus`: one d20, and this is added (or taken away). */
+export type AdvantageRule = { dice: number } | { bonus: number };
 
 export interface D20Roll {
   roll: number;
   /** The d20 that doesn't count (0 if only one was rolled). */
   other: number;
+  /** All those that don't count, when they are more than one: "8, 3". */
+  others?: string;
+  /** What advantage added to the roll, or disadvantage took away, in games where it is a fixed number. */
+  flat?: number;
   advantage: Advantage;
 }
 

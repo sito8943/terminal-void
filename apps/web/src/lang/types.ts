@@ -9,6 +9,16 @@ export type TipTexts = Record<TipId, string>;
 
 export type HelpTopic = "dice" | "attack" | "hp" | "turn" | "advantage" | "magic" | "camp" | "levels";
 
+/** A d20 that may have advantage: the dice that didn't count (`others` if several), or the number it added (`flat`), already in `bonus`. */
+export interface AdvantageRoll {
+  roll: number;
+  other: number;
+  others?: string | undefined;
+  flat?: number | undefined;
+  advantage: number;
+  bonus: number;
+}
+
 /** What the help says in numbers, from the game's rules. Percentages are whole. */
 export interface HelpNumbers {
   fumble: number;
@@ -19,6 +29,9 @@ export interface HelpNumbers {
   maxRisk: number;
   perfect: number;
   maxLevel: number;
+  /** How many d20 advantage rolls; 1 where it adds `advantageBonus` instead. */
+  advantageDice: number;
+  advantageBonus: number;
   /** Some spell never misses. */
   sureSpells: boolean;
   /** Some spell raises a shield by itself. */
@@ -54,8 +67,8 @@ export type MessageTexts = {
  */
 export interface DiceTexts {
   explore: (p: { roll: number; surpriseMax: number; battleMax: number; nothingMax: number }) => string;
-  initiative: (p: { name: string; roll: number; other: number; advantage: number; bonus: number }) => string;
-  attack: (p: { roll: number; other: number; advantage: number; bonus: number; ac: number }) => string;
+  initiative: (p: AdvantageRoll & { name: string }) => string;
+  attack: (p: AdvantageRoll & { ac: number }) => string;
   save: (p: { roll: number; bonus: number; dc: number }) => string;
   watch: (p: { roll: number; ambushMax: number; perfect: number }) => string;
   flee: (p: { roll: number; target: number }) => string;

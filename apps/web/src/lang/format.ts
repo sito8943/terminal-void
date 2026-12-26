@@ -35,3 +35,7 @@ export function lead(...parts: (string | false | undefined)[]): string {
 
 /** A name as a column of a monospace list. A name as long as the column, or longer, still gets a space after it. */
 export const column = (name: string, width: number): string => (name.length < width ? name.padEnd(width) : `${name} `);
+
+/** Why a roll with advantage is what it is: every d20 rolled, the one that counts first ("14, 8, 3"), or what was added ("+5"). */
+export const advantageDetail = ({ roll, other, others, flat }: { roll: number; other: number; others?: string | undefined; flat?: number | undefined }): string =>
+  flat === undefined ? `${roll}, ${others ?? other}` : flat < 0 ? `−${-flat}` : `+${flat}`;

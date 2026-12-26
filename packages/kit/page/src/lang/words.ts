@@ -634,10 +634,16 @@ export const WORDS = {
       broken: "This table can't be read. Fix it in data/rules.json.",
     },
     advantage: {
+      rule: "What they do",
+      ruleInfo: "Skills and conditions give them, and both at once cancel. More d20: the highest counts with advantage, the lowest with disadvantage. A fixed number: one d20, and the number is added or taken away; critical hits and sure misses still look at the die alone.",
+      way: "Way",
+      ways: { dice: "Roll more d20", bonus: "Add a fixed number" },
+      amount: { dice: "How many d20", bonus: "Number to add or take away" },
       label: "What players read",
-      info: "The rule is the same in every game: roll two d20, and the higher counts with advantage, the lower with disadvantage. Both at once cancel. Skills and conditions give them. These words go where a skill's description says {advantage} or {disadvantage}.",
+      info: "These words go where a skill's description says {advantage} or {disadvantage}. {dice} writes the dice, like 2d20, and {bonus} the fixed number: only the one the rule has.",
       says: { advantage: "Advantage", disadvantage: "Disadvantage" },
       crit: (percent: number, usual: number) => `Critical hits: ${percent}% of the attacks, instead of ${usual}%.`,
+      sameCrit: (usual: number) => `Critical hits stay at ${usual}% of the attacks.`,
     },
     treasure: "Gold of a treasure",
     rules: {

@@ -1,9 +1,9 @@
-import { known, range, total } from "@/lang/format";
-import type { DiceTexts } from "@/lang/types";
+import { known, range, total, advantageDetail } from "@/lang/format";
+import type { AdvantageRoll, DiceTexts } from "@/lang/types";
 
 /** "14 + 5 = 19", and the d20 that didn't count when two were rolled. */
-const d20 = ({ roll, other, advantage, bonus }: { roll: number; other: number; advantage: number; bonus: number }): string =>
-  `${total(roll, bonus)}${advantage ? ` (${advantage > 0 ? "ventaja" : "desventaja"}: ${roll}, ${other})` : ""}`;
+const d20 = ({ roll, bonus, advantage, ...rest }: AdvantageRoll): string =>
+  `${total(roll, bonus)}${advantage ? ` (${advantage > 0 ? "ventaja" : "desventaja"}: ${advantageDetail({ roll, ...rest })})` : ""}`;
 
 export const dice: DiceTexts = {
   explore: ({ roll, surpriseMax: s, battleMax: b, nothingMax: n }) =>
