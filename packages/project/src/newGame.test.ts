@@ -17,7 +17,9 @@ describe("a new game", () => {
     const all = newGameFiles({ id: "glass-hill", name: "Glass Hill" });
     expect(Object.keys(all).filter((file) => file.startsWith("pictures/"))).toEqual([]);
     const { data, problems } = inspectGame(await readGameFiles(memoryFolder(all)), { id: "glass-hill", external: true });
-    for (const table of ["stats", "classes", "items", "enemies", "rooms", "damageTypes"] as const) expect(data?.[table]).toEqual({});
+    // An empty stats table is a game without stats: until it has some, "statFor" waits.
+    expect(data?.stats).toBeUndefined();
+    for (const table of ["classes", "items", "enemies", "rooms", "damageTypes"] as const) expect(data?.[table]).toEqual({});
     expect(problems.map(({ where }) => where).toSorted()).toEqual(["checks.sneak", "checks.spot", "potionItem", "startRoom"]);
   });
 

@@ -21,7 +21,10 @@ function withDice(value: unknown): unknown {
 
 /** `files`: by name, what each file of `data/` holds. The things of `game.json` go on their own; each other file is a table. */
 export function gameFrom({ game, ...tables }: Obj): GameData {
-  const all = Object.entries(tables).map(([name, rows]) => [name, WITH_ID.has(name) ? mapValues(rows, (row, id) => (isObj(row) ? { id, ...row } : row)) : rows]);
+  // An empty stats table is a game without stats, as the checker sees it.
+  const all = Object.entries(tables)
+    .filter(([name, rows]) => name !== "stats" || !isObj(rows) || Object.keys(rows).length > 0)
+    .map(([name, rows]) => [name, WITH_ID.has(name) ? mapValues(rows, (row, id) => (isObj(row) ? { id, ...row } : row)) : rows]);
   // The checker says what is wrong in it.
   return withDice({ ...(isObj(game) && game), ...Object.fromEntries(all) }) as GameData;
 }
