@@ -75,3 +75,17 @@ export interface Monster {
   reactions?: { name: string; desc: string }[];
   legendary_actions?: { name: string; desc: string }[];
 }
+
+export interface Spell {
+  index: string;
+  name: string;
+  level: number;
+  classes: Ref[];
+  casting_time: string;
+  duration: string;
+  concentration: boolean;
+  attack_type?: string;
+  damage?: { damage_type?: Ref; damage_at_slot_level?: Record<string, string>; damage_at_character_level?: Record<string, string> };
+  description: string;
+  higher_level?: string;
+}

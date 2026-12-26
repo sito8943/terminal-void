@@ -44,10 +44,14 @@ export function importEdits(project: Project, { entries, attacks }: Import): Edi
   const credit: Edit[] = credits?.includes(ATTRIBUTION) ? [] : [{ file: LOOK_FILE, path: ["credits"], value: [...(credits ?? []), ATTRIBUTION], was: credits }];
   // A game's first conditions: the built-in ones come too (the SRD's), so what used them keeps working.
   const firstConditions = idsOf(data.conditions).length === 0 && entries.some(({ table }) => table === "conditions");
+  // A game with a conditions table needs in it the built-in ones its new spells leave (Sleep: asleep).
+  const hasTable = idsOf(data.conditions).length > 0 || firstConditions;
+  const left = new Set(entries.flatMap(({ table, entry }) => (table === "spells" && typeof entry.row.condition === "string" ? [entry.row.condition] : [])));
+  const wanted = (id: string) => firstConditions || (hasTable && left.has(id) && !idsOf(data.conditions).includes(id));
   // The SRD's own when it has one (Prone, Paralyzed); Asleep is this engine's.
-  const builtIns = firstConditions
+  const builtIns = hasTable
     ? Object.entries(BUILT_IN_CONDITIONS)
-        .filter(([id]) => !entries.some(({ table, entry }) => table === "conditions" && entry.id === id))
+        .filter(([id]) => wanted(id) && !entries.some(({ table, entry }) => table === "conditions" && entry.id === id))
         .map(([id, row]) => ({ table: "conditions" as const, entry: PACK.conditions.find((one) => one.id === id) ?? { id, row, text: BUILT_IN_WORDS[id] ?? { name: id }, brief: "", needs: [], cut: [], tags: {} } }))
     : [];
   return [

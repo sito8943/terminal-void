@@ -5,7 +5,8 @@ import { join, resolve } from "node:path";
 import { CREATURE_TYPES, damageTypeOf, enemyTypeOf, MONSTER_SKILLS, OTHER_ITEMS, statOf, weaponOf } from "../packages/srd/src/basics";
 import { conditionOf } from "../packages/srd/src/conditions";
 import { enemyOf } from "../packages/srd/src/monsters";
-import type { AbilityScore, Condition, DamageType, Equipment, Monster } from "../packages/srd/src/source";
+import { spellOf } from "../packages/srd/src/spells";
+import type { AbilityScore, Condition, DamageType, Equipment, Monster, Spell } from "../packages/srd/src/source";
 import type { Entry } from "../packages/srd/src/types";
 
 const COMMIT = "a6212beb4b278917c2cff41c2b04c4ef4f3e0d6f";
@@ -36,6 +37,7 @@ const pack = {
   items: [...byId((await read<Equipment>("Equipment")).flatMap((item) => weaponOf(item) ?? [])), ...OTHER_ITEMS],
   enemies: byId(enemies.flatMap((enemy) => enemy ?? [])),
   skills: MONSTER_SKILLS,
+  spells: byId((await read<Spell>("Spells")).flatMap((spell) => spellOf(spell) ?? [])),
 };
 
 mkdirSync(OUT, { recursive: true });

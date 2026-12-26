@@ -2,7 +2,8 @@ import { inspectGame, memoryFolder, newGameFiles, readGameFiles } from "@termina
 import { describe, expect, it } from "vitest";
 import { importOf, PACK, type SrdTable } from "./index";
 import { attacksIn, enemyOf, hitLineOf } from "./monsters";
-import type { Monster } from "./source";
+import { classLevelOf, spellOf } from "./spells";
+import type { Monster, Spell } from "./source";
 
 const monster = (more: Partial<Monster>): Monster => ({
   index: "cave-thing",
@@ -82,6 +83,37 @@ describe("an attack's hit line", () => {
   });
 });
 
+/** A spell of the SRD with only what the reading needs. */
+const spell = (changes: Partial<Spell>): Spell => ({ index: "x", name: "X", level: 1, classes: [{ index: "wizard" }], casting_time: "Action", duration: "Instantaneous", concentration: false, description: "", ...changes });
+
+describe("a spell of the SRD", () => {
+  it("does damage with an attack roll, or with a save for half, to one enemy or to all of them in its area", () => {
+    const bolt = spellOf(spell({ index: "fire-bolt", level: 0, attack_type: "ranged", damage: { damage_type: { index: "fire" }, damage_at_character_level: { "1": "1d10", "5": "2d10" } } }));
+    expect(bolt?.row).toEqual({ classes: { wizard: 1 }, target: "enemy", roll: "attack", power: "1d10", damageType: "fire", cantrip: true, cost: 0 });
+    expect(bolt?.text).toEqual({ name: "X", description: "attack: {dice} damage" });
+    const ball = spellOf(spell({ level: 3, damage: { damage_type: { index: "fire" }, damage_at_slot_level: { "3": "8d6" } }, description: "Each creature in a 20-foot-radius Sphere makes a Dexterity saving throw, taking 8d6 Fire damage on a failed save or half as much damage on a successful one." }));
+    expect(ball?.row).toMatchObject({ classes: { wizard: 5 }, target: "enemies", roll: "dex", power: "8d6", cost: 5 });
+    expect(ball?.needs).toEqual([{ table: "damageTypes", id: "fire" }, { table: "classes", id: "wizard", optional: true }]);
+  });
+
+  it("leaves a condition on a failed save: the one that hinders most, and says the others", () => {
+    const pattern = spellOf(spell({ level: 3, description: "Each creature in a 30-foot Cube must make a Wisdom saving throw. On a failed save, the target has the Charmed condition. While Charmed, it has the Incapacitated condition.", duration: "Concentration, up to 1 minute" }));
+    expect(pattern?.row).toMatchObject({ target: "enemies", roll: "wis", condition: "incapacitated" });
+    expect(pattern?.cut).toContain("It also leaves charmed");
+    expect(pattern?.needs).toContainEqual({ table: "conditions", id: "incapacitated" });
+  });
+
+  it("is not here when a battle can't cast it: healing, spells for outside battle", () => {
+    expect(spellOf(spell({ index: "cure-wounds", description: "A creature you touch regains a number of Hit Points equal to 2d8." }))).toBeUndefined();
+    expect(spellOf(spell({ index: "alarm", casting_time: "1 minute" }))).toBeUndefined();
+  });
+
+  it("comes to each class at the level it casts it: later for paladins and rangers", () => {
+    expect([0, 1, 3, 5].map((level) => classLevelOf(level, "wizard"))).toEqual([1, 1, 5, 9]);
+    expect([1, 2, 5].map((level) => classLevelOf(level, "paladin"))).toEqual([1, 5, 17]);
+  });
+});
+
 describe("the pack", () => {
   it("gives each enemy a description of what it is and how it fights", () => {
     expect(PACK.enemies.find(({ id }) => id === "troll")?.text).toEqual({ name: "Troll", description: "Large giant. It fights with Rend, three times a turn. Its wounds close every turn." });
@@ -122,13 +154,15 @@ describe("the pack", () => {
 
   it("all of it, in an empty game, checks with nothing wrong in what it brings", async () => {
     const files = newGameFiles({ id: "srd-all", name: "All of it" });
-    const tables: readonly SrdTable[] = ["stats", "damageTypes", "enemyTypes", "conditions", "items", "enemies", "skills"];
+    const tables: readonly SrdTable[] = ["stats", "damageTypes", "enemyTypes", "conditions", "items", "enemies", "skills", "spells"];
     const { entries, attacks } = importOf(PACK, { ids: {}, attacks: [], checks: [] }, tables.flatMap((table) => PACK[table].map(({ id }) => ({ table, id }))));
     const texts = JSON.parse(files["texts/en.json"] ?? "{}") as { content: Record<string, Record<string, unknown>> };
     for (const table of tables) {
-      const rows = Object.fromEntries(entries.filter((one) => one.table === table).map(({ entry }) => [entry.id, entry.row]));
+      // The studio adds the engine's own Asleep with a game's first conditions.
+      const asleep = table === "conditions" ? { asleep: { attacksAgainst: "advantage", skipsTurn: true, ends: ["damage", "save", { turns: 3 }] } } : {};
+      const rows = { ...asleep, ...Object.fromEntries(entries.filter((one) => one.table === table).map(({ entry }) => [entry.id, entry.row])) };
       files[`data/${table}.json`] = JSON.stringify(rows);
-      texts.content[table] = Object.fromEntries(entries.filter((one) => one.table === table).map(({ entry }) => [entry.id, entry.text]));
+      texts.content[table] = { ...(table === "conditions" ? { asleep: { name: "Asleep", description: "It sleeps." } } : {}), ...Object.fromEntries(entries.filter((one) => one.table === table).map(({ entry }) => [entry.id, entry.text])) };
     }
     texts.content.attacks = { ...attacks };
     files["texts/en.json"] = JSON.stringify(texts);

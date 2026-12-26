@@ -48,6 +48,14 @@ function withoutIds(row: Row, key: string, gone: readonly string[]): Row {
   const { [key]: _, ...rest } = row;
   return left.length > 0 ? { ...rest, [key]: left } : rest;
 }
+/** A table of the row (a spell's `classes`) without some keys; gone from the row when nothing is left. */
+function withoutKeys(row: Row, key: string, gone: readonly string[]): Row {
+  const { [key]: own, ...rest } = row;
+  if (typeof own !== "object" || own === null) return row;
+  const left = Object.entries(own).filter(([id]) => !gone.includes(id));
+  return left.length > 0 ? { ...rest, [key]: Object.fromEntries(left) } : rest;
+}
+
 /** An attack that no longer leaves a condition that is not coming. */
 function withoutHit(attack: unknown, gone: readonly string[]): unknown {
   if (typeof attack !== "object" || attack === null) return attack;
@@ -67,6 +75,7 @@ function without(entry: Entry, gone: readonly Need[]): Entry {
   if (conditions.length > 0) row = withoutIds({ ...row, ...(row.attack === undefined ? {} : { attack: withoutHit(row.attack, conditions) }) }, "conditionImmunities", conditions);
   if (types.length > 0) row = ["weak", "resists", "immune", "absorbs", "stoppedBy"].reduce((now, key) => withoutIds(now, key, types), row);
   if (ids("skills").length > 0) row = withoutIds(row, "skills", ids("skills"));
+  if (ids("classes").length > 0) row = withoutKeys(row, "classes", ids("classes"));
   return { ...entry, row, needs: entry.needs.filter((need) => !gone.some((one) => needKey(one) === needKey(need))), cut: [...entry.cut, ...gone.map(({ table, id }) => `Its ${id} (${table}): left out`)] };
 }
 
@@ -97,6 +106,8 @@ export function importOf(pack: Pack, have: Have, picked: readonly { table: SrdTa
     for (const key of optional) {
       if (required.has(key) || leftOut.includes(key)) continue;
       const [table, id] = key.split(" ") as [SrdTable, string];
+      // Nothing to bring (a class the pack doesn't have yet): it stays out.
+      if (!find(table, id)) continue;
       reach(table, id);
       more = true;
     }

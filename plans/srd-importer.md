@@ -1,6 +1,6 @@
 # Import from D&D (SRD 5.2.1)
 
-Status: open (steps 1-2 done, step 3 next). Takes the place of steps 4-6 of `plans/new-game-srd.md`.
+Status: open (steps 1-3 done, step 4 next). Takes the place of steps 4-6 of `plans/new-game-srd.md`.
 
 ## Goal
 
@@ -36,9 +36,11 @@ picks is added as one change (one undo), with its English texts and anything it 
 2. **The picker** (done; studio): button on the nine pages, dialog with search, filters per table (CR, type, level, class), a list
    with checkboxes, what each leaves out, and what else comes along. One `change` for all. `project` allows `look.json`
    `credits` and `data/checks.json` (an empty game needs sneak and spot, and nothing can write them now).
-3. **Spells**: damage spells (attack roll, or a save read from the text with half on success), area spells as `enemies`,
-   cantrips, Sleep, Shield, Magic Missile by hand; the class lists from `classes` and the level a class casts them at.
-   Healing spells are cut (the engine heals only with skills and potions).
+3. **Spells** (done; 91): damage spells (attack roll, or a save read from the text with half on success), area spells as
+   `enemies`, cantrips, rays as `hits`, Vampiric Touch's `drain`; condition spells (a save, the condition that hinders most);
+   Sleep, Shield, Magic Missile by hand. Classes and the level each casts them at (full casters 2×level−1, paladins and rangers
+   4×level−3); a class the game doesn't have is left out, and only enemies cast a spell with none. MP by level as NOTES says.
+   The picker filters spells by class and level. Healing, buffs and spells for outside battle are not in the pack.
 4. **Classes and races**: classes (hit die, saves, main stat, armor steps from their armor training, the six scores as NOTES
    says, a starter weapon from their equipment); races (resistances, Dwarven Toughness, condition immunities; 2024 species have
    no stat bonuses). Skills: the class features the engine can do, by hand (Second Wind, Action Surge, Extra Attack, Sneak
