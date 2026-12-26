@@ -48,6 +48,12 @@ describe("checkLook", () => {
     expect(about({ name: "Rat", description: 3 })).toContainEqual({ level: "error", where: "texts.en.content.enemies.rat.description", message: expect.any(String) });
   });
 
+  it("an attack's name can come with its hit line, a line with blanks", () => {
+    const named = { "enemies.rat.attack.name": "bite" };
+    expect(check({ "texts.en.content.attacks": { bite: { name: "Bite", used: () => "Rat bites." } } }, named)).toEqual([]);
+    expect(check({ "texts.en.content.attacks": { bite: { name: "Bite", used: "Rat bites." } } }, named)).toContainEqual({ level: "error", where: "texts.en.content.attacks.bite.used", message: expect.any(String) });
+  });
+
   it("asks for the name of each attack of the enemies, and warns of names no attack uses", () => {
     const named = { "enemies.rat.attack.name": "bite" };
     expect(check({}, named)).toContainEqual({ level: "error", where: "texts.en.content.attacks.bite", message: expect.any(String) });

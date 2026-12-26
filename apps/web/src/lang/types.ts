@@ -52,6 +52,8 @@ export interface MessageExtra {
   skill?: Pick<SkillTexts, "used">;
   /** The condition the message is about: its name (the game's, the app's for prone and paralyzed, or its id) and the game's own lines. */
   condition?: Omit<ConditionTexts, "description">;
+  /** The enemy's attack the message is about, and the line the game says its hits with. */
+  attack?: Pick<AttackTexts, "used">;
 }
 
 /**
@@ -59,7 +61,7 @@ export interface MessageExtra {
  * a message that is only a roll returns "" when hidden.
  */
 export type MessageTexts = {
-  [K in MessageKey]: K extends `feature.${string}` | "boss.raises" | `battle.condition.${string}` | "battle.spell.condition" | "battle.spell.resist" | "error.cantAttack" | "error.cantFlee" | "error.alreadyHas"
+  [K in MessageKey]: K extends "battle.hit" | "battle.crit" | `feature.${string}` | "boss.raises" | `battle.condition.${string}` | "battle.spell.condition" | "battle.spell.resist" | "error.cantAttack" | "error.cantFlee" | "error.alreadyHas"
     ? (p: Resolved<MessageParams[K]>, show: DiceVisibility, extra: MessageExtra) => string
     : (p: Resolved<MessageParams[K]>, show: DiceVisibility) => string;
 };

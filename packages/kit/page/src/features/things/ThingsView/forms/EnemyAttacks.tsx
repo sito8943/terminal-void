@@ -1,11 +1,11 @@
 import { faTrash } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Button, IconButton } from "@sito/ui";
-import { FieldGroup, NumberField, SelectField, TextField } from "@/shared/components";
+import { FieldGroup, GameText, NumberField, SelectField, TextField } from "@/shared/components";
 import { useDraft, type Commit } from "@/shared/components/core";
 import { DiceField } from "@/features/things/components/DiceField";
 import { WORDS } from "@/lang";
-import { attackIds, dataEdit, idsOf, nameAttack, nameIn, thingAt, type OtherAttack } from "@/shared/lib";
+import { attackIds, dataEdit, idsOf, nameAttack, nameIn, rowAt, thingAt, type OtherAttack } from "@/shared/lib";
 import { NumberIn } from "@/features/things/ThingsView/fields";
 import type { FormProps } from "@/features/things/ThingsView/types";
 import { optionsOf } from "@/features/things/ThingsView/utils";
@@ -39,6 +39,13 @@ export function EnemyAttacks(props: FormProps) {
   const others = attack.or ?? [];
   const types = idsOf(data.damageTypes);
   const shown = (name?: string) => (name === undefined ? "" : nameIn(texts, lang, "attacks", name));
+  // Shared by every attack with that name: only a named one has it.
+  const hitLine = (name?: string) =>
+    name !== undefined && (
+      <FieldGroup label={words.hitLine}>
+        <GameText row={rowAt(texts, ["content", "attacks", name, "used"])} placeholder={words.hitLineEmpty} />
+      </FieldGroup>
+    );
   const typeOptions = (current?: string) => [{ value: "", label: words.noAttackType }, ...optionsOf(types, current, (one) => actions.nameOf(one, "damageTypes"))];
 
   const setOthers = (next: readonly OtherAttack[], what: string) => actions.run(id, [dataEdit(data, "enemies", [id, "attack", "or"], next.length > 0 ? next : null)], what);
@@ -73,6 +80,7 @@ export function EnemyAttacks(props: FormProps) {
               <SelectField label={words.attackType} data-key="attack.damageType" value={attack.damageType ?? ""} options={typeOptions(attack.damageType)} onChange={(next) => void actions.set(id, ["attack", "damageType"], next || null, words.attackType)} />
             )}
           </div>
+          {hitLine(attack.name)}
           <AttackRiders
             data={data}
             nameOf={actions.nameOf}
@@ -118,6 +126,7 @@ export function EnemyAttacks(props: FormProps) {
                   />
                 )}
               </div>
+              {hitLine(one.name)}
               <AttackRiders
                 data={data}
                 nameOf={actions.nameOf}

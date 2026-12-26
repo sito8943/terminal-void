@@ -1,4 +1,10 @@
 /** The tables of a game the SRD has things for. */
+/** An attack's name, and what its hits say: "{enemy} bites {target}: {damage} damage." */
+export interface AttackText {
+  name: string;
+  used: string;
+}
+
 export type SrdTable = "stats" | "damageTypes" | "enemyTypes" | "conditions" | "items" | "enemies" | "skills" | "spells" | "classes" | "races";
 
 /** Something an entry needs in the game: imported with it when the game doesn't have it. */
@@ -26,8 +32,8 @@ export interface Entry {
   row: Readonly<Record<string, unknown>>;
   /** Its text: a name, or `{ name, description… }`. */
   text: string | Readonly<Record<string, string>>;
-  /** The names of its attacks, for `content.attacks`. */
-  attacks?: Readonly<Record<string, string>>;
+  /** The names of its attacks and the lines their hits say, for `content.attacks`. */
+  attacks?: Readonly<Record<string, AttackText>>;
   needs: readonly Need[];
   /** What it is, in a few English lines, for the picker. */
   brief: string;

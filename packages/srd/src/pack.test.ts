@@ -1,7 +1,7 @@
 import { inspectGame, memoryFolder, newGameFiles, readGameFiles } from "@terminal-void/project";
 import { describe, expect, it } from "vitest";
 import { importOf, PACK, type SrdTable } from "./index";
-import { attacksIn, enemyOf } from "./monsters";
+import { attacksIn, enemyOf, hitLineOf } from "./monsters";
 import type { Monster } from "./source";
 
 const monster = (more: Partial<Monster>): Monster => ({
@@ -59,7 +59,7 @@ describe("a monster as an enemy", () => {
       xpReward: 450,
       goldReward: 30,
     });
-    expect(entry?.attacks).toEqual({ bite: "Bite", claw: "Claw" });
+    expect(entry?.attacks).toEqual({ bite: { name: "Bite", used: "{enemy} bites {target}: {damage} damage." }, claw: { name: "Claw", used: "{enemy} claws {target}: {damage} damage." } });
     expect(entry?.cut).toEqual(["Acid Spit (a saving throw)", "Keen Smell"]);
     expect(entry?.needs).toContainEqual({ table: "damageTypes", id: "necrotic", optional: true });
     expect(entry?.needs).toContainEqual({ table: "conditions", id: "prone", optional: true });
@@ -72,6 +72,15 @@ describe("a monster as an enemy", () => {
 
 /** One that comes, and why. */
 const said = ({ table, entry: { id }, isNeeded, isOptional }: { table: string; entry: { id: string }; isNeeded: boolean; isOptional: boolean }) => `${table}.${id}${isOptional ? " (may stay out)" : isNeeded ? " (needed)" : ""}`;
+
+describe("an attack's hit line", () => {
+  it("says what a body does, how a weapon hurts, or that it hits, with blanks for who and how much", () => {
+    expect(hitLineOf("Petrifying Bite", "piercing", false)).toBe("{enemy} bites {target}: {damage} damage.");
+    expect(hitLineOf("Shortbow", "piercing", true)).toBe("{enemy} shoots {target} with its Shortbow: {damage} damage.");
+    expect(hitLineOf("Scimitar", "slashing", false)).toBe("{enemy} slashes {target} with its Scimitar: {damage} damage.");
+    expect(hitLineOf("Life Drain", "necrotic", false)).toBe("{enemy}'s Life Drain hits {target}: {damage} damage.");
+  });
+});
 
 describe("the pack", () => {
   it("gives each enemy a description of what it is and how it fights", () => {

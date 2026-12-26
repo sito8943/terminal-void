@@ -1,5 +1,5 @@
 // What an import adds to a game: the entries picked, and what they need that the game doesn't have yet.
-import type { Entry, Need, Pack, SrdTable } from "./types";
+import type { AttackText, Entry, Need, Pack, SrdTable } from "./types";
 
 /** What the game has: by table, its ids; and the names of attacks its texts already have. */
 export interface Have {
@@ -21,8 +21,8 @@ export interface Picked {
 export interface Import {
   /** What they need first, then what was picked; each once, and nothing the game has. */
   entries: readonly Picked[];
-  /** The attack names to write in `content.attacks`. */
-  attacks: Readonly<Record<string, string>>;
+  /** The attack names and hit lines to write in `content.attacks`. */
+  attacks: Readonly<Record<string, AttackText>>;
   /** What the maker left out that would have come: entries named it, and now don't. */
   leftOut: readonly Picked[];
 }

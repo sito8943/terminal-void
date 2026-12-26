@@ -13,7 +13,11 @@ const wordsOf = (game: Obj, table: string, id: string, wanted: Field | Record<st
 
 /** The fields of one entry that are not there. */
 function fields(where: string, entry: unknown, wanted: Field | Record<string, Field>): Problem[] {
-  if (wanted === "named") return isObj(entry) ? [...fields(`${where}.name`, entry.name, "text"), ...(entry.description === undefined ? [] : fields(`${where}.description`, entry.description, "text"))] : fields(where, entry, "text");
+  if (wanted === "named") {
+    if (!isObj(entry)) return fields(where, entry, "text");
+    const optional: Record<string, Field> = { description: "text", used: "line" };
+    return [...fields(`${where}.name`, entry.name, "text"), ...Object.entries(optional).flatMap(([name, field]) => (entry[name] === undefined ? [] : fields(`${where}.${name}`, entry[name], field)))];
+  }
   if (typeof wanted === "string") return missing(entry, wanted) ? [error(where, "This text is missing. Add it.")] : [];
   if (!isObj(entry)) return [error(where, `The texts are missing. Add { ${Object.keys(wanted).join(", ")} }.`)];
   return Object.entries(wanted).flatMap(([name, field]) => fields(`${where}.${name}`, entry[name], field));
@@ -85,7 +89,7 @@ function language(game: Obj, lang: string, words: Obj): Problem[] {
   return [
     ...parts,
     ...tables,
-    ...named.flatMap((name) => fields(`${where}.${name}`, attacks[name], "text")),
+    ...named.flatMap((name) => fields(`${where}.${name}`, attacks[name], "named")),
     ...extra(where, attacks, named, "enemy's attack"),
     ...byGender(game, `texts.${lang}.content.byGender`, obj(content.byGender)),
   ];

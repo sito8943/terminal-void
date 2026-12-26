@@ -1,5 +1,8 @@
 import { expect, it } from "vitest";
+import type { Message } from "@terminal-void/engine";
 import { LOCALES, type Locale } from "@/lang";
+import { formatMessage } from "@/lang/utils";
+import { DEFAULT_SETTINGS } from "@/shared/lib/settings";
 import { createEnemy } from "@/shared/lib/engine";
 import { toFoe } from "./utils";
 
@@ -9,4 +12,16 @@ it("an enemy's texts can be its name alone, or a name with what players read abo
   expect(toFoe(withAbout, createEnemy("orc"))).toMatchObject({ name: "Orc", description: "Medium humanoid. It fights with Greataxe." });
   expect(toFoe(en, createEnemy("orc"))).toMatchObject({ name: "Orc" });
   expect(toFoe(en, createEnemy("orc")).description).toBeUndefined();
+});
+
+const used = ({ enemy, target, damage }: { enemy: string; target: string; damage: number }) => `${enemy} bites ${target}: ${damage} damage.`;
+const hit = (attack: string): Message => ({ key: "battle.hit", params: { attacker: { ref: "enemy", id: "wolf" }, target: "Ada", damage: 5, plus: 0, weapon: { ref: "attack", id: attack }, roll: 15, bonus: 4, ac: 12, dice: "2d4", diceRoll: [2, 3] }, tone: "bad" });
+
+it("an enemy's attack says its hits with the game's line when it has one, else the app's", () => {
+  const en = LOCALES.en;
+  const withLine = { ...en, content: { ...en.content, attacks: { ...en.content.attacks, bite: { name: "Bite", used } } } } as Locale;
+  const hidden = { ...DEFAULT_SETTINGS.dice, attack: false, damage: false };
+  expect(formatMessage(withLine, hit("bite"), hidden)).toBe("Wolf bites Ada: 5 damage.");
+  expect(formatMessage(en, { ...hit("bite"), key: "battle.crit" }, hidden)).toBe("Critical hit! Wolf hits Ada with its Bite for 5 damage.");
+  expect(formatMessage(withLine, { ...hit("bite"), key: "battle.crit" }, hidden)).toBe("Critical hit! Wolf bites Ada: 5 damage.");
 });

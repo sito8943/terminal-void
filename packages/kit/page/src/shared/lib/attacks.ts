@@ -2,12 +2,12 @@
 
 import { tableOf } from "./data";
 import { idFrom } from "./ids";
-import { nameIn, textsFile, withoutWords } from "./texts";
+import { nameIn, nameRowAt, textsFile, withoutWords } from "./texts";
 import type { Edit, EnemyData, GameTables, TextRow } from "./types";
 
 /** The ids the texts have a name for. */
 export const attackIds = (texts: readonly TextRow[]): string[] => [
-  ...new Set(texts.filter(({ path }) => path.length === 3 && path[0] === "content" && path[1] === "attacks").map(({ path }) => String(path[2]))),
+  ...new Set(texts.filter(({ path }) => path.length >= 3 && path[0] === "content" && path[1] === "attacks").map(({ path }) => String(path[2]))),
 ];
 
 /** How many attacks of all enemies have this name. */
@@ -32,8 +32,9 @@ export function nameAttack(data: GameTables, texts: readonly TextRow[], langs: r
   if (lang === null) return { name: current ?? null, edits: [] };
   const place = ["content", "attacks"];
   if (alone) {
-    const was = texts.find(({ path }) => path.join("\n") === [...place, current].join("\n"))?.values[lang] ?? null;
-    return { name: current, edits: [{ file: textsFile(lang), path: [...place, current], value: typed, was }] };
+    // Its name alone, or the `name` beside its battle line.
+    const row = nameRowAt(texts, [...place, current]);
+    return { name: current, edits: [{ file: textsFile(lang), path: row.path, value: typed, was: row.values[lang] ?? null }] };
   }
   const name = idFrom(typed, ids, "attack");
   return { name, edits: [{ file: textsFile(lang), path: [...place, name], value: typed, was: null }] };

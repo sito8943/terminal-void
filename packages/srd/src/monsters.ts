@@ -64,6 +64,24 @@ export const crText = (cr: number): string => (cr > 0 && cr < 1 ? `1/${Math.roun
 const goldOf = (xp: number) => Math.max(1, Math.round(xp / 15));
 
 /** The enemy of a monster; none when it has no attack this engine can roll. */
+/** Natural attacks say what the body does, by the last word of their name. */
+const VERBS: Readonly<Record<string, string>> = {
+  bite: "bites", bites: "bites", rend: "rends", claw: "claws", claws: "claws", slam: "slams", gore: "gores", scratch: "scratches", ram: "rams",
+  sting: "stings", crush: "crushes", grab: "grabs", rake: "rakes", smother: "smothers", slash: "slashes", hooves: "tramples", talons: "rakes",
+  beak: "pecks", tusk: "gores", fist: "punches", tentacle: "lashes", tentacles: "lashes", tail: "lashes", pseudopod: "lashes", pincer: "pinches",
+};
+/** Weapons, by what they do. */
+const WEAPON_VERBS: Readonly<Record<string, string>> = { slashing: "slashes", piercing: "stabs", bludgeoning: "strikes" };
+
+/** The line a hit of this attack says, with blanks for who and how much: "{enemy} bites {target}: {damage} damage." */
+export function hitLineOf(label: string, damageType: string, ranged: boolean): string {
+  const verb = VERBS[label.split(" ").at(-1)?.toLowerCase() ?? ""];
+  if (verb) return `{enemy} ${verb} {target}: {damage} damage.`;
+  if (ranged) return `{enemy} shoots {target} with its ${label}: {damage} damage.`;
+  const weapon = WEAPON_VERBS[damageType];
+  return weapon ? `{enemy} ${weapon} {target} with its ${label}: {damage} damage.` : `{enemy}'s ${label} hits {target}: {damage} damage.`;
+}
+
 const TIMES = ["", "once", "twice", "three times", "four times"];
 
 /** What players read about it in battle: what it is and how it fights, in words; its numbers are on the screen. */
@@ -168,7 +186,7 @@ export function enemyOf(monster: Monster): Entry | undefined {
     text: { name: monster.name, description: descriptionOf(monster, [first, ...others].map(({ label }) => label), row.attack.count, regenerates !== undefined) },
     brief,
     ...(monster.image ? { picture: `https://www.dnd5eapi.co${monster.image}` } : {}),
-    attacks: Object.fromEntries(attacks.map(({ name, label }) => [name, label])),
+    attacks: Object.fromEntries(attacks.map(({ name, label, attack }) => [name, { name: label, used: hitLineOf(label, attack.damageType, attack.ranged === true) }])),
     needs,
     cut,
     tags: { cr: monster.challenge_rating, type },

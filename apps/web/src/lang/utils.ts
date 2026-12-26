@@ -1,3 +1,4 @@
+import type { AttackTexts } from "@terminal-void/look";
 import { entryOf, type Defense, type Message, type Name, type Names } from "@terminal-void/engine";
 import type { DiceVisibility } from "@/shared/lib/settings";
 import { DEFAULT_LANG, LANGS } from "./constants";
@@ -10,6 +11,12 @@ const lookup = (table: Record<string, string>, id: string): string => table[id] 
 const enemyTexts = (t: Locale, id: string): { name?: string; description?: string } => {
   const texts: unknown = entryOf(t.content.enemies, id);
   return typeof texts === "string" ? { name: texts } : typeof texts === "object" && texts !== null ? (texts as { name?: string; description?: string }) : {};
+};
+
+/** An attack's texts: its name alone, or with the line its hits say. */
+const attackTexts = (t: Locale, id: string): Partial<AttackTexts> => {
+  const texts = entryOf(t.content.attacks ?? {}, id);
+  return typeof texts === "string" ? { name: texts } : (texts ?? {});
 };
 
 /** What players read about an enemy in battle, if its game says it. */
@@ -52,7 +59,7 @@ export function resolveName(t: Locale, name: Name): string {
     case "enemyType":
       return lookup(t.content.enemyTypes ?? {}, name.id);
     case "attack":
-      return lookup(t.content.attacks ?? {}, name.id);
+      return attackTexts(t, name.id).name ?? name.id;
   }
 }
 
@@ -64,8 +71,9 @@ export const resolveNames = (t: Locale, names: Names): string =>
 export const conditionName = (t: Locale, id: string): string => t.content.conditions?.[id]?.name ?? t.ui.sheet.conditions[id] ?? id;
 
 const extraOf = (t: Locale, params: object): MessageExtra => {
-  const { feature, skill, condition } = params as { feature?: Name; skill?: Name; condition?: unknown };
+  const { feature, skill, condition, weapon } = params as { feature?: Name; skill?: Name; condition?: unknown; weapon?: Name };
   return {
+    attack: typeof weapon === "object" && weapon.ref === "attack" ? attackTexts(t, weapon.id) : undefined,
     condition: typeof condition === "string" ? { ...t.content.conditions?.[condition], name: conditionName(t, condition) } : undefined,
     feature: feature === undefined ? undefined : featureTexts(t.content.features, feature),
     skill: typeof skill !== "object" ? undefined : skill.ref === "spell" ? t.content.spells[skill.id] : skill.ref === "skill" ? (t.content.skills[skill.id] ?? t.content.spells[skill.id]) : undefined,

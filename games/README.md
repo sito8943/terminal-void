@@ -474,6 +474,7 @@ Some lines have blanks the game fills: `"The {enemy} rises!"`. Each one can use 
 | `features.*.loot` | `gold`: `{gold}`, `{total}`. `item`: `{item}` |
 | `features.*.mana.gained`, `features.*.xp.gained` | `{mp}`, `{xp}` |
 | `skills.*.used` | `{enemy}`, `{skill}`, `{enemies}` |
+| `attacks.*.used` | `{enemy}`, `{target}`, `{damage}`: what a hit of that attack says, in place of the app's line (`"bite": { "name": "Bite", "used": "{enemy} bites {target}: {damage} damage." }`) |
 | `boss.appears`, `boss.loot`, `boss.ending.3` | `{enemy}`, `{weapon}`, `{hero}` |
 | `firstSpeed.sample` | `{speed}` |
 | `update.steps` | `{hero}`: that step is left out while there is no hero |

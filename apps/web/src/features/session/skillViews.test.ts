@@ -65,18 +65,18 @@ describe("dice details", () => {
   const attack = { attacker: "Ada", target: "Orc", roll: 14, other: 0, advantage: 0, bonus: 5, ac: 13, crit: 20 };
 
   it("an attack shows the roll, the armor and the damage", () => {
-    const hit = messages["battle.hit"]({ ...attack, damage: 8, plus: 3, dice: "1d8", diceRoll: 5 }, DEFAULT_SETTINGS.dice);
+    const hit = messages["battle.hit"]({ ...attack, damage: 8, plus: 3, dice: "1d8", diceRoll: 5 }, DEFAULT_SETTINGS.dice, {});
     expect(hit).toContain("🎲 14 + 5 = 19 vs armor 13 · 1d8=5 + 3");
     expect(messages["battle.miss"]({ ...attack, roll: 3, other: 9, advantage: -1 }, DEFAULT_SETTINGS.dice)).toContain("3 + 5 = 8 (disadvantage: 3, 9) vs armor 13");
-    expect(messages["battle.hit"]({ ...attack, damage: 8, plus: 3, dice: "1d8", diceRoll: 5 }, { ...DEFAULT_SETTINGS.dice, attack: false, damage: false })).toBe("Ada hits Orc for 8 damage.");
+    expect(messages["battle.hit"]({ ...attack, damage: 8, plus: 3, dice: "1d8", diceRoll: 5 }, { ...DEFAULT_SETTINGS.dice, attack: false, damage: false }, {})).toBe("Ada hits Orc for 8 damage.");
   });
 
   it("a named attack says what the enemy hits with, in each language", () => {
     const quiet = { ...DEFAULT_SETTINGS.dice, attack: false, damage: false };
     const bite = { ...attack, attacker: "Wolf", target: "Ada", damage: 5, plus: 0, dice: "2d4", diceRoll: 5 };
-    expect(messages["battle.hit"]({ ...bite, weapon: "Bite" }, quiet)).toBe("Wolf hits Ada with its Bite for 5 damage.");
+    expect(messages["battle.hit"]({ ...bite, weapon: "Bite" }, quiet, {})).toBe("Wolf hits Ada with its Bite for 5 damage.");
     expect(messages["battle.miss"]({ ...attack, attacker: "Wolf", target: "Ada", weapon: "Bite" }, quiet)).toBe("Wolf misses Ada with its Bite.");
-    expect(LOCALES.es.messages["battle.crit"]({ ...bite, attacker: "Lobo", weapon: "Mordisco" }, quiet)).toBe("¡Golpe crítico! Lobo golpea a Ada con su Mordisco: 5 de daño.");
+    expect(LOCALES.es.messages["battle.crit"]({ ...bite, attacker: "Lobo", weapon: "Mordisco" }, quiet, {})).toBe("¡Golpe crítico! Lobo golpea a Ada con su Mordisco: 5 de daño.");
   });
 
   it("a save shows what the enemy needed", () => {

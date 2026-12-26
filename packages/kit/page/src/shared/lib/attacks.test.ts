@@ -25,6 +25,13 @@ describe("nameAttack", () => {
     expect(name("bite", "Fangs").edits).toEqual([{ file: "texts/en.json", path: ["content", "attacks", "fangs"], value: "Fangs", was: null }]);
   });
 
+  it("with a hit line, its name is its `name`: found, and renamed there", () => {
+    const withLine: TextRow[] = [{ path: ["content", "attacks", "rend", "name"], blanks: [], values: { en: "Rend" } }, { path: ["content", "attacks", "rend", "used"], blanks: [], values: { en: "{enemy} rends {target}." } }];
+    const troll: GameTables = { enemies: { troll: { attack: { name: "rend" } } } };
+    expect(nameAttack(troll, withLine, ["en"], "en", undefined, "rend").name).toBe("rend");
+    expect(nameAttack(troll, withLine, ["en"], "en", "rend", "Tear").edits).toEqual([{ file: "texts/en.json", path: ["content", "attacks", "rend", "name"], value: "Tear", was: "Rend" }]);
+  });
+
   it("emptied, it has no name, and a name nobody else has goes from every language", () => {
     expect(name("scimitar", "")).toEqual({ name: null, edits: [{ file: "texts/en.json", path: ["content", "attacks", "scimitar"], value: null, was: "Scimitar", next: "shortbow" }] });
     expect(name("bite", " ")).toEqual({ name: null, edits: [] });
