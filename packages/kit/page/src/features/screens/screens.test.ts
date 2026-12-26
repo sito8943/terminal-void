@@ -4,6 +4,7 @@ import { OPTION_LABELS } from "@terminal-void/web/options";
 import { describe, expect, it } from "vitest";
 import { OPTION_GROUPS } from "@/lang";
 import { FLOWS, SCREENS } from "./constants";
+import { atOf, foundIn, missingOf, moveScreens, resetScreens, waysOf } from "./ScreensView/utils";
 import { isOn, LABELS_AT, screenOf, screensTo } from "./utils";
 
 const GAMES = resolve(import.meta.dirname, "../../../../../../games");
@@ -79,8 +80,7 @@ it("a text is found by its place, and a place that ends in '.' takes what is und
 
 const row = (path: string[], en: string, es: string) => ({ path, blanks: [], values: { en, es } });
 
-it("a search finds screens by their name, then the texts of the screens, in any language", async () => {
-  const { foundIn } = await import("./ScreensView/utils");
+it("a search finds screens by their name, then the texts of the screens, in any language", () => {
   const texts = [row(["words", "ui", "titles", "title"], "Welcome", "Bienvenido"), row(["story", "camp.made"], "The fire crackles", "El fuego cruje"), row(["content", "enemies", "wolf", "name"], "Camp wolf", "Lobo")];
   expect(foundIn(texts, "camp").map(({ screen, row: found }) => [screen, found?.path.join(".")])).toEqual([
     ["camp", undefined],
@@ -97,8 +97,10 @@ it("the texts of things with no page of their own are on a screen", () => {
   expect(screenOf(["content", "features", "chest", "option"])?.id).toBe("explore");
 });
 
-it("a moved screen is kept in columns and rows, next to those moved before, and all go back at once", async () => {
-  const { atOf, moveScreens, resetScreens, waysOf } = await import("./ScreensView/utils");
+/** The way from Speed back to Home shows, with the screens where `places` puts them. */
+const forward = (places: never) => waysOf(null, places, "simple", undefined).some(({ id }) => id === "speed home");
+
+it("a moved screen is kept in columns and rows, next to those moved before, and all go back at once", () => {
   const home = SCREENS.find(({ id }) => id === "home");
   if (!home) throw new Error("no home screen");
   expect(atOf(home, null)).toEqual(home.at);
@@ -108,13 +110,11 @@ it("a moved screen is kept in columns and rows, next to those moved before, and 
   expect(atOf(home, edit.value as never)).toEqual([2, 0.5]);
   expect(resetScreens(saved)).toMatchObject({ path: ["screens"], value: null, was: saved });
   // A way that went forward goes back once its screen is moved past the one it leads to: it shows only when one of them is open.
-  const forward = (places: never) => waysOf(null, places, "simple", undefined).some(({ id }) => id === "speed home");
   expect(forward(null)).toBe(true);
   expect(forward({ speed: [5, 1] } as never)).toBe(false);
 });
 
-it("counts, by language, the texts of a screen nobody wrote yet that the checker asks for", async () => {
-  const { missingOf } = await import("./ScreensView/utils");
+it("counts, by language, the texts of a screen nobody wrote yet that the checker asks for", () => {
   const texts = [row(["story", "camp.made"], "The fire crackles", ""), row(["story", "camp.rest"], "", ""), row(["story", "camp.free"], "", "")];
   const problems = [
     { level: "error" as const, where: "texts.es.story.camp.made", message: "missing" },
