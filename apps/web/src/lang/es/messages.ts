@@ -1,6 +1,9 @@
 import { lead, mark, plus, rolled } from "@/lang/format";
 import { dice } from "./dice";
-import type { GenericMessageTexts } from "@/lang/types";
+import type { GenericMessageTexts, MessageExtra } from "@/lang/types";
+
+/** The game's own line for a hit of this attack, if it has one. */
+const hitLine = (p: { attacker: string; target: string; damage: number }, attack: MessageExtra["attack"]): string | undefined => attack?.used?.({ enemy: p.attacker, target: p.target, damage: p.damage });
 
 /** " con su Mordisco", cuando el ataque del enemigo tiene nombre. */
 const using = (weapon?: string): string => (weapon ? ` con su ${weapon}` : "");
@@ -96,8 +99,8 @@ export const messages: GenericMessageTexts = {
   "battle.initiative": (p, show) => (show.initiative ? mark(dice.initiative(p)) : ""),
   "battle.order": ({ names }) => `Orden de turnos: ${names}.`,
   "battle.turn": ({ hero }) => `Tu turno, ${hero}.`,
-  "battle.hit": (p, show) => `${lead(show.attack && dice.attack(p), show.damage && rolled(p.dice, p.diceRoll) + plus(p.plus))}${p.attacker} golpea a ${p.target}${using(p.weapon)}: ${p.damage} de daño.`,
-  "battle.crit": (p, show) => `${lead(show.attack && dice.attack(p), show.damage && rolled(p.dice, p.diceRoll) + plus(p.plus))}¡Golpe crítico! ${p.attacker} golpea a ${p.target}${using(p.weapon)}: ${p.damage} de daño.`,
+  "battle.hit": (p, show, { attack }) => `${lead(show.attack && dice.attack(p), show.damage && rolled(p.dice, p.diceRoll) + plus(p.plus))}${hitLine(p, attack) ?? `${p.attacker} golpea a ${p.target}${using(p.weapon)}: ${p.damage} de daño.`}`,
+  "battle.crit": (p, show, { attack }) => `${lead(show.attack && dice.attack(p), show.damage && rolled(p.dice, p.diceRoll) + plus(p.plus))}¡Golpe crítico! ${hitLine(p, attack) ?? `${p.attacker} golpea a ${p.target}${using(p.weapon)}: ${p.damage} de daño.`}`,
   "battle.miss": (p, show) => `${lead(show.attack && dice.attack(p))}${p.attacker} no acierta a ${p.target}${using(p.weapon)}.`,
   "battle.potion": ({ hero, item, hp, dice: d, diceRoll }, show) =>
     `${lead(show.healing && rolled(d, diceRoll))}${hero} usa ${item} y recupera ${hp} PV.`,

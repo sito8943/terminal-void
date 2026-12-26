@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { FieldGroup, GameText, ProblemNote, Tabs } from "@/shared/components";
 import { WORDS } from "@/lang";
-import { rowAt, setTabInAddress, summonedBy, tabInAddress, TEXT_PARTS, thingAt, type ThingTable } from "@/shared/lib";
+import { nameRowAt, rowAt, setTabInAddress, summonedBy, tabInAddress, TEXT_PARTS, thingAt, type ThingTable } from "@/shared/lib";
 import { FORMS, PARTS } from "./forms";
 import type { FormProps } from "./types";
 import { problemsOfThing } from "./utils";
@@ -30,7 +30,7 @@ export function ThingFields({ isTabbed = false, ...props }: FormProps & { isTabb
   const textParts = ["name", ...(isItem && thingAt(project.editing.data, "items", id).type === "weapon" ? [] : (TEXT_PARTS[actions.table] ?? []).filter(says))];
   const textGroups = textParts.map((one) => (
     <FieldGroup key={one} label={one === "used" ? WORDS.things.skill.used : WORDS.map.fields[one as "name" | "short" | "description"]}>
-      <GameText row={rowAt(texts, hasParts ? [...place, one] : place)} />
+      <GameText row={!hasParts ? rowAt(texts, place) : one === "name" ? nameRowAt(texts, place) : rowAt(texts, [...place, one])} />
     </FieldGroup>
   ));
   const problems = isTabbed ? [] : problemsOfThing(project, actions.table, id).map((problem) => <ProblemNote key={problem.where + problem.message} problem={problem} />);

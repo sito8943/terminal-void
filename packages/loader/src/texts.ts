@@ -38,6 +38,7 @@ const LINES: readonly { at: readonly string[]; blanks: readonly string[]; byName
   { at: ["content", "features", "*", "xp", "gained"], blanks: ["xp"] },
   { at: ["content", "spells", "*", "used"], blanks: ["enemy", "skill", "enemies"], byName: true },
   { at: ["content", "skills", "*", "used"], blanks: ["enemy", "skill", "enemies"], byName: true },
+  { at: ["content", "attacks", "*", "used"], blanks: ["enemy", "target", "damage"], byName: true },
   // A condition's own battle lines: "{target} catches fire!".
   ...["gain", "resist", "stays", "end"].map((line) => ({ at: ["content", "conditions", "*", line], blanks: ["target"], byName: true as const })),
   { at: ["content", "conditions", "*", "hurts"], blanks: ["target", "damage"], byName: true },

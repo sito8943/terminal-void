@@ -307,6 +307,8 @@ export const WORDS = {
       attackListHint: "Each attack of its turn uses one of these, at random. Named, the log says it: “Wolf hits Ada with its Bite”. Enemies that write the same name share it.",
       attackName: "Name",
       attackNameHint: "Empty: the log only says it hits.",
+      hitLine: "Line of a hit",
+      hitLineEmpty: "Empty: the usual line, “Wolf hits Ada with its Bite for 7 damage.” Every enemy with this attack says it.",
       unnamed: "Attack",
       namePlaceholder: "Bite, Scimitar…",
       sameToHit: (bonus: number) => `Empty: the first one's (${signed(bonus)}).`,

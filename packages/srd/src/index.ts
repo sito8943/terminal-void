@@ -10,7 +10,7 @@ import stats from "./pack/stats.json";
 import type { Entry, Pack } from "./types";
 
 export { importOf, needKey, type Have, type Import, type Picked } from "./picks";
-export type { Entry, Need, Pack, SrdTable, Tags } from "./types";
+export type { AttackText, Entry, Need, Pack, SrdTable, Tags } from "./types";
 
 /** The sentence the SRD's licence asks for, once in the game's credits. */
 export const ATTRIBUTION =

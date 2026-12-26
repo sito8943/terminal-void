@@ -212,7 +212,7 @@ undead). In the texts, a weapon only needs its `name`.
 Optional. A game without them works as always: nothing is weak to anything.
 
 `data/damageTypes.json` lists the kinds of damage, one row each. A row is empty for now (`{}`); its name goes in `content.damageTypes.<id>`
-of every language, as a plain text (`"fire": "Fire"`).
+of every language, as a plain text (`"fire": "Fire"`) or with a description (see [Texts](#texts)).
 
 ```json
 { "slashing": {}, "fire": {}, "holy": {} }
@@ -458,6 +458,13 @@ A game offers the languages it has a file for, among the ones the app knows (`te
 | `story` | The lines that tell this game's story: exploring, the boss, the ending, camping |
 | `words` | The app's texts that name this world: the title, the questions before a new hero, the update |
 
+An enemy's text is its name (`"goblin": "Goblin"`), or its name and what players read about it in battle when they tap its name:
+`"goblin": { "name": "Goblin", "description": "Small fey. It fights with Scimitar or Shortbow." }`. Damage types and enemy types
+can say what they are the same way (`"fire": { "name": "Fire", "description": "Flames, unbearable heat." }`); the studio shows it.
+
+What comes from D&D in the studio brings these texts: descriptions, the battle lines of conditions, the hit line of each attack.
+They are plain, made from what each thing does: rewrite them in your game's voice.
+
 Some lines have blanks the game fills: `"The {enemy} rises!"`. Each one can use these:
 
 | Line | Blanks |
@@ -471,6 +478,7 @@ Some lines have blanks the game fills: `"The {enemy} rises!"`. Each one can use 
 | `features.*.loot` | `gold`: `{gold}`, `{total}`. `item`: `{item}` |
 | `features.*.mana.gained`, `features.*.xp.gained` | `{mp}`, `{xp}` |
 | `skills.*.used` | `{enemy}`, `{skill}`, `{enemies}` |
+| `attacks.*.used` | `{enemy}`, `{target}`, `{damage}`: what a hit of that attack says, in place of the app's line (`"bite": { "name": "Bite", "used": "{enemy} bites {target}: {damage} damage." }`) |
 | `boss.appears`, `boss.loot`, `boss.ending.3` | `{enemy}`, `{weapon}`, `{hero}` |
 | `firstSpeed.sample` | `{speed}` |
 | `update.steps` | `{hero}`: that step is left out while there is no hero |

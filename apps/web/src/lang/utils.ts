@@ -1,3 +1,4 @@
+import type { AttackTexts } from "@terminal-void/look";
 import { entryOf, type Defense, type Message, type Name, type Names } from "@terminal-void/engine";
 import type { DiceVisibility } from "@/shared/lib/settings";
 import { DEFAULT_LANG, LANGS } from "./constants";
@@ -5,6 +6,25 @@ import { featureTexts } from "./features";
 import type { LangCode, Locale, MessageExtra } from "./types";
 
 const lookup = (table: Record<string, string>, id: string): string => table[id] ?? id;
+
+/** The name in a text that is a name alone or `{ name, … }`. */
+export const nameOfText = (text: unknown): string | undefined =>
+  typeof text === "string" ? text : typeof text === "object" && text !== null && "name" in text && typeof text.name === "string" ? text.name : undefined;
+
+/** An enemy's texts: its name alone, or with what players read about it. */
+const enemyTexts = (t: Locale, id: string): { name?: string; description?: string } => {
+  const texts: unknown = entryOf(t.content.enemies, id);
+  return typeof texts === "string" ? { name: texts } : typeof texts === "object" && texts !== null ? (texts as { name?: string; description?: string }) : {};
+};
+
+/** An attack's texts: its name alone, or with the line its hits say. */
+const attackTexts = (t: Locale, id: string): Partial<AttackTexts> => {
+  const texts = entryOf(t.content.attacks ?? {}, id);
+  return typeof texts === "string" ? { name: texts } : (texts ?? {});
+};
+
+/** What players read about an enemy in battle, if its game says it. */
+export const enemyDescription = (t: Locale, id: string): string | undefined => enemyTexts(t, id).description || undefined;
 
 /** For a class, race or title: the hero's gender may change its name. */
 const nameFor = (t: Locale, table: "classes" | "races" | "titles", id: string, gender = ""): string =>
@@ -17,9 +37,7 @@ export function resolveName(t: Locale, name: Name): string {
   if (typeof name === "string") return name;
   switch (name.ref) {
     case "enemy":
-      return name.number === undefined
-        ? lookup(t.content.enemies, name.id)
-        : `${lookup(t.content.enemies, name.id)} ${name.number}`;
+      return name.number === undefined ? (enemyTexts(t, name.id).name ?? name.id) : `${enemyTexts(t, name.id).name ?? name.id} ${name.number}`;
     case "skill":
       return t.content.skills[name.id]?.name ?? name.id;
     case "spell":
@@ -41,11 +59,11 @@ export function resolveName(t: Locale, name: Name): string {
     case "feature":
       return featureTexts(t.content.features, name)?.name ?? name.id;
     case "damageType":
-      return lookup(t.content.damageTypes ?? {}, name.id);
+      return nameOfText(entryOf(t.content.damageTypes ?? {}, name.id)) ?? name.id;
     case "enemyType":
-      return lookup(t.content.enemyTypes ?? {}, name.id);
+      return nameOfText(entryOf(t.content.enemyTypes ?? {}, name.id)) ?? name.id;
     case "attack":
-      return lookup(t.content.attacks ?? {}, name.id);
+      return attackTexts(t, name.id).name ?? name.id;
   }
 }
 
@@ -57,8 +75,9 @@ export const resolveNames = (t: Locale, names: Names): string =>
 export const conditionName = (t: Locale, id: string): string => t.content.conditions?.[id]?.name ?? t.ui.sheet.conditions[id] ?? id;
 
 const extraOf = (t: Locale, params: object): MessageExtra => {
-  const { feature, skill, condition } = params as { feature?: Name; skill?: Name; condition?: unknown };
+  const { feature, skill, condition, weapon } = params as { feature?: Name; skill?: Name; condition?: unknown; weapon?: Name };
   return {
+    attack: typeof weapon === "object" && weapon.ref === "attack" ? attackTexts(t, weapon.id) : undefined,
     condition: typeof condition === "string" ? { ...t.content.conditions?.[condition], name: conditionName(t, condition) } : undefined,
     feature: feature === undefined ? undefined : featureTexts(t.content.features, feature),
     skill: typeof skill !== "object" ? undefined : skill.ref === "spell" ? t.content.spells[skill.id] : skill.ref === "skill" ? (t.content.skills[skill.id] ?? t.content.spells[skill.id]) : undefined,

@@ -29,6 +29,7 @@ describe("the texts", () => {
       spells: { fire: { name: "Fire", description: "{dice} damage, {what}" } },
       features: { lamp: { detail: "{percent}%: {mana ? MP : XP}", loot: { gold: "{gold} of {total}" } } },
       skills: { toll: { name: "Toll", description: "", used: "{enemy} calls {enemies}" } },
+      attacks: { bite: { name: "Bite", used: "{enemy} bites {target}: {damage} damage." }, claw: "Claw" },
     },
     story: { "boss.appears": "The {enemy}!" },
     words: { ui: { update: { steps: ["Saving {hero}", "Done"] } } },
@@ -39,6 +40,8 @@ describe("the texts", () => {
     expect(texts.content.features.lamp.loot.gold(3, 9)).toBe("3 of 9");
     expect(texts.content.skills.toll.used({ enemy: "Sexton", enemies: "two" })).toBe("Sexton calls two");
     expect(texts.story["boss.appears"]({ enemy: "Wight" })).toBe("The Wight!");
+    expect(texts.content.attacks.bite.used({ enemy: "Wolf", target: "Ada", damage: 5 })).toBe("Wolf bites Ada: 5 damage.");
+    expect(texts.content.attacks.claw).toBe("Claw");
   });
 
   it("chooses between two words", () => {

@@ -6,6 +6,9 @@ import { wantedTexts } from "./texts";
 
 const check = (changes: Record<string, unknown>, data: Record<string, unknown> = {}) => checkLook(game(data), look(changes));
 
+/** The problems of the texts of an enemy "rat". */
+const about = (rat: unknown) => check({ "texts.en.content.enemies.rat": rat }, { "enemies.rat": {} }).filter(({ where }) => where.startsWith("texts.en.content.enemies.rat"));
+
 describe("checkLook", () => {
   it("finds nothing in a valid look", () => {
     expect(check({})).toEqual([]);
@@ -36,6 +39,19 @@ describe("checkLook", () => {
     expect(check({}, data)).toContainEqual({ level: "error", where: "texts.en.content.stats.str", message: expect.any(String) });
     expect(check({ "texts.en.content.stats": { str: { name: "Strength" } } }, data)).toContainEqual({ level: "error", where: "texts.en.content.stats.str.short", message: expect.any(String) });
     expect(check({ "texts.en.content.stats": { str: { name: "Strength", short: "STR" } } }, data)).toEqual([]);
+  });
+
+  it("takes an enemy's name alone or with a description, which must be a text", () => {
+    expect(about("Rat")).toEqual([]);
+    expect(about({ name: "Rat", description: "Small beast. It fights with Bite." })).toEqual([]);
+    expect(about({ description: "Small beast." })).toContainEqual({ level: "error", where: "texts.en.content.enemies.rat.name", message: expect.any(String) });
+    expect(about({ name: "Rat", description: 3 })).toContainEqual({ level: "error", where: "texts.en.content.enemies.rat.description", message: expect.any(String) });
+  });
+
+  it("an attack's name can come with its hit line, a line with blanks", () => {
+    const named = { "enemies.rat.attack.name": "bite" };
+    expect(check({ "texts.en.content.attacks": { bite: { name: "Bite", used: () => "Rat bites." } } }, named)).toEqual([]);
+    expect(check({ "texts.en.content.attacks": { bite: { name: "Bite", used: "Rat bites." } } }, named)).toContainEqual({ level: "error", where: "texts.en.content.attacks.bite.used", message: expect.any(String) });
   });
 
   it("asks for the name of each attack of the enemies, and warns of names no attack uses", () => {

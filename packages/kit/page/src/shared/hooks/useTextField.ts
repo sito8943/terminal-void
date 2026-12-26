@@ -1,11 +1,11 @@
 import { useToast } from "@sito/ui";
 import { placeOf } from "@/lang";
-import { fromField, isSame, keyOf, textsFile, toField, type TextRow, type TextValue } from "@/shared/lib";
+import { fromField, isSame, keyOf, textEdit, toField, type TextRow, type TextValue } from "@/shared/lib";
 import { useStudio } from "./useStudio";
 
 /** One text in one language: what is written in its field, and saving it. */
 export function useTextField({ path, values }: TextRow, lang: string) {
-  const { drafts, changeDraft, save } = useStudio();
+  const { project, drafts, changeDraft, save } = useStudio();
   const toast = useToast();
   const key = keyOf(lang, path);
   const draft = drafts[key];
@@ -16,7 +16,7 @@ export function useTextField({ path, values }: TextRow, lang: string) {
   const send = async (text: string, was: TextValue | null) => {
     const value = fromField(text, isList);
     if (isSame(value, was) || (was === null && value.length === 0)) return changeDraft(key, () => undefined);
-    const result = await save({ edits: [{ file: textsFile(lang), path, value, was }], label: [id, label].filter(Boolean).join(", ") });
+    const result = await save({ edits: [textEdit(project?.editing.texts ?? [], lang, path, value, was)], label: [id, label].filter(Boolean).join(", ") });
     if (result.ok) {
       // Written on while it was being saved: that is a new change.
       changeDraft(key, (now) => (now && now.text !== text ? { text: now.text, was: value } : undefined));

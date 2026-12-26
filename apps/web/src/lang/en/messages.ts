@@ -1,6 +1,9 @@
 import { lead, mark, plus, rolled } from "@/lang/format";
 import { dice } from "./dice";
-import type { GenericMessageTexts } from "@/lang/types";
+import type { GenericMessageTexts, MessageExtra } from "@/lang/types";
+
+/** The game's own line for a hit of this attack, if it has one. */
+const hitLine = (p: { attacker: string; target: string; damage: number }, attack: MessageExtra["attack"]): string | undefined => attack?.used?.({ enemy: p.attacker, target: p.target, damage: p.damage });
 
 /** " with its Bite", when the enemy's attack has a name. */
 const using = (weapon?: string): string => (weapon ? ` with its ${weapon}` : "");
@@ -96,8 +99,8 @@ export const messages: GenericMessageTexts = {
   "battle.initiative": (p, show) => (show.initiative ? mark(dice.initiative(p)) : ""),
   "battle.order": ({ names }) => `Turn order: ${names}.`,
   "battle.turn": ({ hero }) => `Your turn, ${hero}.`,
-  "battle.hit": (p, show) => `${lead(show.attack && dice.attack(p), show.damage && rolled(p.dice, p.diceRoll) + plus(p.plus))}${p.attacker} hits ${p.target}${using(p.weapon)} for ${p.damage} damage.`,
-  "battle.crit": (p, show) => `${lead(show.attack && dice.attack(p), show.damage && rolled(p.dice, p.diceRoll) + plus(p.plus))}Critical hit! ${p.attacker} hits ${p.target}${using(p.weapon)} for ${p.damage} damage.`,
+  "battle.hit": (p, show, { attack }) => `${lead(show.attack && dice.attack(p), show.damage && rolled(p.dice, p.diceRoll) + plus(p.plus))}${hitLine(p, attack) ?? `${p.attacker} hits ${p.target}${using(p.weapon)} for ${p.damage} damage.`}`,
+  "battle.crit": (p, show, { attack }) => `${lead(show.attack && dice.attack(p), show.damage && rolled(p.dice, p.diceRoll) + plus(p.plus))}Critical hit! ${hitLine(p, attack) ?? `${p.attacker} hits ${p.target}${using(p.weapon)} for ${p.damage} damage.`}`,
   "battle.miss": (p, show) => `${lead(show.attack && dice.attack(p))}${p.attacker} misses ${p.target}${using(p.weapon)}.`,
   "battle.potion": ({ hero, item, hp, dice: d, diceRoll }, show) =>
     `${lead(show.healing && rolled(d, diceRoll))}${hero} used ${item} and recovered ${hp} HP.`,

@@ -58,9 +58,22 @@ export interface ConditionTexts {
   hurts?: (p: { target: string; damage: number }) => string;
 }
 
+/** A name with what it is, in a few words. */
+export interface NamedTexts {
+  name: string;
+  description?: string;
+}
+
+/** An attack's name, and the line its hits say in place of the app's: "{enemy} bites {target}: {damage} damage." */
+export interface AttackTexts {
+  name: string;
+  used?: (p: { enemy: string; target: string; damage: number }) => string;
+}
+
 /** Ids are plain text here. A game narrows them with its own, so a missing text doesn't compile. */
 export interface ContentTexts {
-  enemies: Record<string, string>;
+  /** A name, or a name and what players read about it in battle. */
+  enemies: Record<string, string | NamedTexts>;
   spells: Record<string, SpellTexts>;
   skills: Record<string, SkillTexts>;
   /** Potions say what they do; the numbers of a weapon are shown by themselves. */
@@ -70,16 +83,16 @@ export interface ContentTexts {
   races?: Record<string, string>;
   /** Only in games with genders. */
   genders?: Record<string, string>;
-  /** Only in games with damage types. */
-  damageTypes?: Record<string, string>;
-  /** Only in games with enemy types. */
-  enemyTypes?: Record<string, string>;
+  /** Only in games with damage types: a name, or a name and what it is. */
+  damageTypes?: Record<string, string | NamedTexts>;
+  /** Only in games with enemy types: a name, or a name and what it is. */
+  enemyTypes?: Record<string, string | NamedTexts>;
   /** Only in games with a `conditions` table. */
   conditions?: Record<string, ConditionTexts>;
   /** Only in games with stats: the name, its short form ("Strength", "STR") and what it is for, for the studio. */
   stats?: Record<string, { name: string; short: string; description?: string }>;
-  /** The names of enemies' attacks (Bite, Scimitar): the keys their `attack.name` and `attack.or` use. */
-  attacks?: Record<string, string>;
+  /** The names of enemies' attacks (Bite, Scimitar): the keys their `attack.name` and `attack.or` use. With `used`, the line a hit says. */
+  attacks?: Record<string, string | AttackTexts>;
   /** By gender, the names that a language says another way: "Maga", "Enana". Without one, the usual name is shown. */
   byGender?: Record<string, { classes?: Record<string, string>; races?: Record<string, string>; titles?: Record<string, string> }>;
   titles: Record<string, string>;
