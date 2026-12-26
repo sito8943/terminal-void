@@ -7,6 +7,13 @@ export function chanceOf(chance: NonNullable<RuleLimits["chance"]>, roll: number
   return (Math.min(Math.max(faces, 0), D20) * 100) / D20;
 }
 
+/** The chance of something a high d20 does (in 100 rolls) when two are rolled and the best or the worst counts. One decimal. */
+export function chanceWith(kind: "advantage" | "disadvantage", percent: number): number {
+  const one = percent / 100;
+  const both = kind === "advantage" ? 1 - (1 - one) ** 2 : one ** 2;
+  return Math.round(both * 1000) / 10;
+}
+
 /** The rows of `exploreTable`. Undefined: they can't be read, and the checker says why. */
 export function eventsOf(table: unknown): EventRow[] | undefined {
   if (!Array.isArray(table) || table.length === 0) return undefined;

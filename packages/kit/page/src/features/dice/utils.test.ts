@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { chanceOf, eventChance, eventLimits, eventsOf, withEventMax } from "./utils";
+import { chanceOf, chanceWith, eventChance, eventLimits, eventsOf, withEventMax } from "./utils";
 
 const TABLE = [["surprise", 1], ["battle", 13], ["nothing", 18], ["treasure", 20]];
 const rows = eventsOf(TABLE) ?? [];
@@ -10,6 +10,12 @@ it("says how often a d20 does it", () => {
   expect(chanceOf("upTo", 3)).toBe(15);
   expect(chanceOf("upTo", 0)).toBe(0);
   expect(chanceOf("exactly", 20)).toBe(5);
+});
+
+it("says what a second d20 does to a chance", () => {
+  expect([50, 100, 0].map((percent) => chanceWith("advantage", percent))).toEqual([75, 100, 0]);
+  expect([50, 100, 0].map((percent) => chanceWith("disadvantage", percent))).toEqual([25, 100, 0]);
+  expect(chanceWith("advantage", 10)).toBe(19);
 });
 
 it("says how often each result of exploring comes, 100% in all", () => {
