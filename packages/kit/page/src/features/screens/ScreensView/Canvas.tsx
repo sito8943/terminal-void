@@ -1,9 +1,9 @@
-import { faList, faMobileScreen, faRotateLeft, faSliders } from "@fortawesome/free-solid-svg-icons";
+import { faList, faMobileScreen, faSliders, faTableCellsLarge } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { IconButton, Tooltip } from "@sito/ui";
 import { Background, BackgroundVariant, ConnectionMode, MarkerType, MiniMap, ReactFlow, useNodesState, useReactFlow } from "@xyflow/react";
 import { useEffect, useMemo } from "react";
-import { motion, ZoomTools } from "@/features/map";
+import { motion, UndoTools, ZoomTools } from "@/features/map";
 import { WORDS } from "@/lang";
 import { useChange } from "@/shared/hooks/useChange";
 import { addressOf, goTo, GRID, type Project } from "@/shared/lib";
@@ -112,9 +112,10 @@ export function Canvas({ project, look, selected, found, onLook, onOpen, onWhole
         )}
         {saved !== null && Object.keys(saved).length > 0 && (
           <Tooltip label={words.reset}>
-            <IconButton aria-label={words.reset} icon={<FontAwesomeIcon icon={faRotateLeft} />} onClick={() => void change([resetScreens(saved)], words.wasReset)} />
+            <IconButton aria-label={words.reset} icon={<FontAwesomeIcon icon={faTableCellsLarge} />} onClick={() => void change([resetScreens(saved)], words.wasReset)} />
           </Tooltip>
         )}
+        <UndoTools />
         <ZoomTools fit={FIT} />
       </div>
       {selected === undefined && <p className="map__help hint">{words.help}</p>}

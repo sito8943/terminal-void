@@ -13,6 +13,8 @@ export function StudioProvider({ backend, children }: { backend: StudioBackend; 
   const [picked, setPicked] = useState(readLang);
   const [loadError, setLoadError] = useState<string>();
   const [history, setHistory] = useState<readonly Change[]>([]);
+  // What was undone, to do again; a new change forgets it.
+  const [future, setFuture] = useState<readonly Change[]>([]);
   const [drafts, setDrafts] = useState<Readonly<Record<string, Draft>>>({});
   const [autoSave, setAutoSaveState] = useState(readAutoSave);
   const setAutoSave = useCallback((isOn: boolean) => {
@@ -52,7 +54,10 @@ export function StudioProvider({ backend, children }: { backend: StudioBackend; 
   const save = useCallback(
     async (change: Change) => {
       const result = await send(change);
-      if (result.ok) setHistory((all) => [...all, change]);
+      if (result.ok) {
+        setHistory((all) => [...all, change]);
+        setFuture([]);
+      }
       return result;
     },
     [send],
@@ -63,14 +68,24 @@ export function StudioProvider({ backend, children }: { backend: StudioBackend; 
     if (!last) return;
     setHistory((all) => all.filter((change) => change !== last));
     const result = await send({ edits: last.edits.map((edit) => ({ ...edit, value: edit.was, was: edit.value })).toReversed() });
+    if (result.ok) setFuture((all) => [...all, last]);
     toast(result.ok ? { color: "info", message: WORDS.undone(last.label) } : { color: "error", message: WORDS.undoFailed(result.error) });
   }, [last, send, toast]);
+
+  const next = future.at(-1);
+  const redo = useCallback(async () => {
+    if (!next) return;
+    setFuture((all) => all.filter((change) => change !== next));
+    const result = await send(next);
+    if (result.ok) setHistory((all) => [...all, next]);
+    toast(result.ok ? { color: "info", message: WORDS.redone(next.label) } : { color: "error", message: WORDS.redoFailed(result.error) });
+  }, [next, send, toast]);
 
   const changeDraft = useCallback<Studio["changeDraft"]>((key, change) => {
     setDrafts((all) => {
       const { [key]: draft, ...others } = all;
-      const next = change(draft);
-      return next ? { ...others, [key]: next } : others;
+      const changed = change(draft);
+      return changed ? { ...others, [key]: changed } : others;
     });
   }, []);
 
@@ -89,8 +104,8 @@ export function StudioProvider({ backend, children }: { backend: StudioBackend; 
   }, [hasDrafts]);
 
   const value = useMemo<Studio>(
-    () => ({ project, pickLang, loadError, reload: () => void reload(), save, last, undo, drafts, changeDraft, play: backend.play, playsInTab: backend.playsInTab, setPicture: backend.setPicture, autoSave, setAutoSave, leave: backend.leave }),
-    [project, pickLang, loadError, reload, save, last, undo, drafts, changeDraft, backend, autoSave, setAutoSave],
+    () => ({ project, pickLang, loadError, reload: () => void reload(), save, last, undo, next, redo, drafts, changeDraft, play: backend.play, playsInTab: backend.playsInTab, setPicture: backend.setPicture, autoSave, setAutoSave, leave: backend.leave }),
+    [project, pickLang, loadError, reload, save, last, undo, next, redo, drafts, changeDraft, backend, autoSave, setAutoSave],
   );
   return <StudioContext value={value}>{children}</StudioContext>;
 }

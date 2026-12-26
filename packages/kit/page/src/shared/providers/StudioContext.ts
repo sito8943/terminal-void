@@ -15,6 +15,9 @@ export interface Studio {
   /** The change `undo` takes back. */
   last: Change | undefined;
   undo: () => Promise<void>;
+  /** The change `redo` does again: the last one undone, until a new change. */
+  next: Change | undefined;
+  redo: () => Promise<void>;
   drafts: Readonly<Record<string, Draft>>;
   /** `undefined` drops it. */
   changeDraft: (key: string, change: (draft: Draft | undefined) => Draft | undefined) => void;
