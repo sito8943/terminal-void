@@ -9,14 +9,14 @@ import type { GameFolder } from "./types";
 export interface ProjectOptions extends WhichGame {
   /** The engine's own icons, for the menus. */
   icons: unknown;
-  /** Where the maker put the rooms (studio.json's `map`). */
-  places: unknown;
+  /** What studio.json has: where the maker put the rooms and the screens. */
+  studio: unknown;
   /** The address the page shows a picture from. `file`: from the game's folder. */
   pictureUrl: (file: string) => string;
 }
 
 /** What the studio shows (`snapshotOf`) and what it can edit (`editing`), with the pictures' files by kind and id. */
-export async function readProject(folder: GameFolder, { id, external, icons, places, pictureUrl }: ProjectOptions) {
+export async function readProject(folder: GameFolder, { id, external, icons, studio, pictureUrl }: ProjectOptions) {
   const files = await readGameFiles(folder);
   const found = inspectGame(files, { id, external });
   const editable = {
@@ -32,7 +32,7 @@ export async function readProject(folder: GameFolder, { id, external, icons, pla
     campOptions: CAMP_OPTIONS,
   };
   return {
-    project: { ...snapshotOf(found, id), editing: editingOf(editable, places, pictureUrl) },
+    project: { ...snapshotOf(found, id), editing: editingOf(editable, studio, pictureUrl) },
     pictures: files.pictures,
   };
 }

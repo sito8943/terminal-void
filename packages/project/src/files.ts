@@ -73,11 +73,13 @@ export async function readGameFiles(folder: GameFolder): Promise<GameFiles> {
   return { look: look?.value, data, texts, pictures: await findPictures(folder), publicFiles, broken };
 }
 
-/** Where the maker put the rooms. Throws if studio.json isn't JSON: the caller says so, and the rooms go back to their default places. */
-export async function readPlaces(folder: GameFolder): Promise<unknown> {
+/**
+ * What studio.json keeps: where the maker put the rooms (`map`) and the screens (`screens`). Throws if it isn't JSON: the caller says so,
+ * and they go back to their default places.
+ */
+export async function readStudio(folder: GameFolder): Promise<unknown> {
   const text = await folder.read(STUDIO_FILE);
   // A new project has none yet: nothing went wrong.
   if (text === undefined) return undefined;
-  const studio: unknown = JSON.parse(text);
-  return typeof studio === "object" && studio !== null ? (studio as Record<string, unknown>).map : undefined;
+  return JSON.parse(text) as unknown;
 }

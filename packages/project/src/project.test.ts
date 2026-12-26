@@ -1,6 +1,6 @@
 // The engine's real games are read this way in apps/web/tooling/games.test.ts. Here, a tiny folder in memory.
 import { describe, expect, it } from "vitest";
-import { readGameFiles, readPlaces } from "./files";
+import { readGameFiles, readStudio } from "./files";
 import { memoryFolder } from "./folder";
 import { readProject } from "./project";
 
@@ -17,7 +17,7 @@ const game = () =>
     "studio.json": '{ "map": { "hall": [0, 0] } }',
   });
 
-const options = { id: "glass", external: false, icons: {}, places: undefined, pictureUrl: (file: string) => `/${file}` };
+const options = { id: "glass", external: false, icons: {}, studio: undefined, pictureUrl: (file: string) => `/${file}` };
 const problemsOf = async (id: string, external: boolean) => (await readProject(game(), { ...options, id, external })).project.problems.map((problem) => problem.where);
 
 describe("reading a game from its folder", () => {
@@ -75,14 +75,14 @@ describe("reading a game from its folder", () => {
   });
 });
 
-describe("where the maker put the rooms", () => {
-  it("is studio.json's map, or nothing in a new project", async () => {
-    expect(await readPlaces(game())).toEqual({ hall: [0, 0] });
-    expect(await readPlaces(memoryFolder())).toBeUndefined();
+describe("where the maker put the rooms and the screens", () => {
+  it("is studio.json, or nothing in a new project", async () => {
+    expect(await readStudio(game())).toEqual({ map: { hall: [0, 0] } });
+    expect(await readStudio(memoryFolder())).toBeUndefined();
   });
 
   it("throws for a broken studio.json, so the caller can say so", async () => {
-    await expect(readPlaces(memoryFolder({ "studio.json": "{" }))).rejects.toThrow();
+    await expect(readStudio(memoryFolder({ "studio.json": "{" }))).rejects.toThrow();
   });
 });
 

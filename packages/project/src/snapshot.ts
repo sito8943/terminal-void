@@ -63,14 +63,15 @@ const addressesOf = (pictures: Editable["pictures"], pictureUrl: (file: string) 
 
 /**
  * What the page can edit: every text, the data as its files have it (a table that can't be read is not there), and how the menus look (`null`
- * if look.json can't be read). `places`: where the maker put each room. `pictureUrl`: the address of a picture's file.
+ * if look.json can't be read). `studio`: studio.json, with where the maker put each room and screen. `pictureUrl`: the address of a picture's file.
  */
-export function editingOf({ look, texts, data, pictures, wanted, blanksAt, icons, keepText, campOptions }: Editable, places: unknown, pictureUrl: (file: string) => string) {
+export function editingOf({ look, texts, data, pictures, wanted, blanksAt, icons, keepText, campOptions }: Editable, studio: unknown, pictureUrl: (file: string) => string) {
   return {
     langs: Object.keys(texts),
     mainLang: valueAt(look, ["defaultLang"]) ?? null,
     data,
-    places: isRecord(places) ? places : null,
+    places: isRecord(studio) && isRecord(studio.map) ? studio.map : null,
+    screenPlaces: isRecord(studio) && isRecord(studio.screens) ? studio.screens : null,
     pictures: addressesOf(pictures, pictureUrl),
     texts: textRows(texts, wanted, blanksAt),
     menus: isRecord(look) ? { options: look.options ?? null, campOnly: look.campOnly ?? null, autoSave: look.autoSave ?? null, colors: look.colors ?? {}, icons, keepText, campOptions } : null,
