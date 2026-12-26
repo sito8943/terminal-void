@@ -41,6 +41,7 @@
       "extra_attack": { "name": "Ataque adicional", "description": "por sí solo: {count} ataques con cada acción de atacar" },
       "hunters_mark": { "name": "Marca del cazador", "description": "acción adicional: +{dice} de daño con cada golpe a ese enemigo, hasta que caiga" },
       "colossus_slayer": { "name": "Matacolosos", "description": "por sí solo, una vez por turno: +{dice} de daño a un enemigo ya herido" },
+      "horde_breaker": { "name": "Rompehordas", "description": "por sí solo, una vez por turno: tras atacar, un ataque más a otro enemigo" },
       "extra_shot": { "name": "Ataque adicional", "description": "por sí solo: {count} ataques con cada acción de atacar" },
       "multiattack_defense": {
         "name": "Defensa contra ataques múltiples",

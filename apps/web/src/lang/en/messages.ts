@@ -131,6 +131,7 @@ export const messages: GenericMessageTexts = {
     `Reaction! ${hero} rolls with ${attacker}'s blow: ${share === 0.5 ? "half" : `only ${Math.round(share * 100)}% of the`} damage.`,
   "battle.reactions.on": () => "You will use your reactions.",
   "battle.reactions.off": () => "You will save your reactions, and your MP.",
+  "battle.skill.second": ({ skill, hero, target }) => `${skill}: ${hero} strikes at ${target} too.`,
   "battle.skill.extra": ({ skill, target, damage, dice: d, diceRoll }, show) =>
     `${lead(show.damage && rolled(d, diceRoll))}${skill}: ${damage} extra damage to ${target}.`,
   "battle.skill.learned": ({ skill }) => `You learned a new skill: ${skill}!`,

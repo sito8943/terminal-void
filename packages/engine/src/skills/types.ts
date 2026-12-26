@@ -51,6 +51,8 @@ export type SkillEffect =
   | { do: "attacks"; count: number }
   /** Passive: extra damage on a weapon hit. `oncePerTurn` ones share one use per turn; one more die every `moreDieEvery` levels. */
   | { do: "extraDamage"; dice: Dice; when: DamageCondition; oncePerTurn?: boolean; moreDieEvery?: number }
+  /** Passive, once per turn (Horde Breaker): after a weapon attack, one more with the same weapon at another enemy standing. */
+  | { do: "secondTarget" }
   /** Passive: an enemy that hits the hero has disadvantage on the rest of its attacks that turn. */
   | { do: "guardAfterHit" }
   /** Passive: a lower d20 counts as this in the checks the hero's class is best at. */

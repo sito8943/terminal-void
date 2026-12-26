@@ -250,6 +250,8 @@ export interface MessageParams {
   "battle.reactions.on": None;
   "battle.reactions.off": None;
   "battle.skill.learned": { skill: Name };
+  /** A skill that makes one more attack, at another enemy (Horde Breaker). */
+  "battle.skill.second": { skill: Name; hero: string; target: Name };
   /** Damage a skill adds to a strike that landed. */
   "battle.skill.extra": { skill: Name; target: Name; damage: number } & DiceRoll & Defense;
   /** d20 escapes at `target` or more. */

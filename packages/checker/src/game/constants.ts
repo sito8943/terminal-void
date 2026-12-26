@@ -59,7 +59,7 @@ export const ITEM_TYPES = ["potion", "weapon", "throwable"];
 export const DEFENSES = ["weak", "resists", "immune", "absorbs"];
 /** What a race can add. */
 export const RACE_BONUSES = ["stats", "hpPerLevel", "mpPerLevel", "initiative", "armor", "attackBonus"];
-export const SKILL_BLOCKS = ["summon", "heal", "extraActions", "markEnemy", "conceal", "aim", "critFrom", "attacks", "extraDamage", "guardAfterHit", "minimumRoll", "softenHit", "shove", "packTactics"];
+export const SKILL_BLOCKS = ["summon", "heal", "extraActions", "markEnemy", "conceal", "aim", "critFrom", "attacks", "extraDamage", "guardAfterHit", "secondTarget", "minimumRoll", "softenHit", "shove", "packTactics"];
 /** The D&D conditions the engine knows. */
 export const CONDITIONS = ["prone", "paralyzed"];
 /** The conditions a hero can leave on enemies (the engine keeps the others for the hero). */
