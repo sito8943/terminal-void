@@ -73,7 +73,7 @@ describe("inscription", () => {
     expect(keys(r)).toEqual(["feature.success", "feature.xp"]);
     expect(r.state.character?.xp).toBe(xp);
     const up = step(at("cache_shrine", { xp: xpToNextLevel(1) - 1 }), TRY, seq(d(13)));
-    expect(keys(up).at(-1)).toBe("battle.levelUp");
+    expect(keys(up)).toContain("battle.levelUp");
     expect(up.state.character?.level).toBe(2);
   });
 

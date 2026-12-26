@@ -87,7 +87,7 @@ describe("hunter", () => {
     expect(battle(second.state).budget.extra).toBe(false);
   });
 
-  it("Horde Breaker: from level 3, once per turn, one more attack at another enemy, hit or miss", () => {
+  it("Horde Breaker: from level 2, once per turn, one more attack at another enemy, hit or miss", () => {
     const pair = ["ogre", "ogre"] as EnemyKey[];
     const r = step(fighting(heroOf("hunter", 5), pair), ATTACK, seq(d(1), d(1), d(1)));
     expect(keysOf(r)).toEqual(["battle.miss", "battle.skill.second", "battle.miss"]);
@@ -96,8 +96,8 @@ describe("hunter", () => {
     expect(battle(r.state).budget).toMatchObject({ second: false, attacks: 1 });
     // Once per turn: the Extra Attack that follows brings no third one
     expect(keysOf(step(r.state, ATTACK, seq(d(1), d(1))))).not.toContain("battle.skill.second");
-    // Not before level 3, nor with nobody else to hit
-    expect(keysOf(step(fighting(heroOf("hunter", 2), pair), ATTACK, seq(d(2), d(2))))).not.toContain("battle.skill.second");
+    // Not before level 2, nor with nobody else to hit
+    expect(keysOf(step(fighting(heroOf("hunter", 1), pair), ATTACK, seq(d(2), d(2))))).not.toContain("battle.skill.second");
     expect(keysOf(step(fighting(heroOf("hunter", 5)), ATTACK, seq(d(2), d(2))))).not.toContain("battle.skill.second");
   });
 
