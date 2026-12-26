@@ -22,7 +22,7 @@ lines, written from the SRD's data in this game's words, with blanks (`{dice}`, 
 | Table | Has now | Already a place in the game | New place |
 | --- | --- | --- | --- |
 | Conditions | name, description | `gain`, `resist`, `stays`, `end`, `hurts`: left empty | none |
-| Items (weapons) | name | `description` (`{damage}` blank) | none |
+| Items (weapons) | name | none: the game shows a weapon's numbers itself | none |
 | Stats | name, short, description | all done | none |
 | Enemies | name | none | `description`: size, type, attacks, traits in game words |
 | Enemy attacks | label | none | battle line `used`: "{enemy} bites {target}: {damage}." |
@@ -33,8 +33,8 @@ lines, written from the SRD's data in this game's words, with blanks (`{dice}`, 
 
 ## Steps
 
-1. **Places the game already has** (done): conditions' battle lines (`gain`, `resist`, `end`, `stays`; none of the SRD's hurts),
-   weapons' descriptions. The one skill (Pack Tactics) is passive: no `used`. Pack only, no engine change.
+1. **Places the game already has** (done): conditions' battle lines (`gain`, `resist`, `end`, `stays`; none of the SRD's hurts).
+   Weapons get no description: the game and the studio show their numbers instead. The one skill (Pack Tactics) is passive: no `used`. Pack only, no engine change.
 2. **Enemy descriptions**: `content.enemies.<id>` takes a name or `{ name, description }` (loader, checker, studio field, web where
    an enemy is shown). Pack fills it.
 3. **Attack battle lines**: `content.attacks.<name>` takes a label or `{ name, used }` with blanks `enemy`, `target`, `damage`; the

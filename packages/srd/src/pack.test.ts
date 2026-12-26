@@ -74,9 +74,8 @@ describe("a monster as an enemy", () => {
 const said = ({ table, entry: { id }, isNeeded, isOptional }: { table: string; entry: { id: string }; isNeeded: boolean; isOptional: boolean }) => `${table}.${id}${isOptional ? " (may stay out)" : isNeeded ? " (needed)" : ""}`;
 
 describe("the pack", () => {
-  it("brings battle lines for conditions and a description for weapons, with blanks for their numbers", () => {
+  it("brings battle lines for conditions", () => {
     for (const { text } of PACK.conditions) expect(text).toMatchObject({ gain: expect.stringContaining("{target}"), resist: expect.stringContaining("{target}"), end: expect.stringContaining("{target}"), stays: expect.stringContaining("{target}") });
-    for (const { row, text } of PACK.items.filter((item) => item.row.type === "weapon")) expect(text, String(row.damage)).toMatchObject({ description: expect.stringContaining("{damage}") });
   });
   it("brings what an entry needs, once, and nothing the game has", () => {
     const { entries, attacks } = importOf(PACK, { ids: { stats: ["str", "dex", "con", "int", "wis", "cha"] }, attacks: ["bite"], checks: ["sneak"] }, [
