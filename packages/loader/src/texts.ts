@@ -52,10 +52,45 @@ const percentOf = (share: unknown): number | undefined => (typeof share === "num
 /** The numbers of a spell that its description can say. Its dice depend on the hero, so the app fills `{dice}`. */
 const spellNumbers = (spell: Obj): Obj => ({ hits: spell.hits, targets: spell.maxTargets, cost: spell.cost, ac: obj(spell.shield).ac, summons: sizeOf(spell.summon), drain: percentOf(spell.drain) });
 
-/** The numbers of a skill and of its effects. The first effect that has each one gives it. */
-function skillNumbers({ effects, uses, below }: Obj): Obj {
+/** What a language says of the rolls, for the descriptions. */
+interface Said {
+  /** Stats by their short names, as a choice: "STR or DEX". */
+  anyOf: (stats: readonly string[]) => string;
+  /** What each one means, from `words.rolls`; missing if the language doesn't say. */
+  advantage?: unknown;
+  disadvantage?: unknown;
+}
+
+/** For who only asks which blanks there are: every one, as its own name. */
+const ANY_LANGUAGE: Said = { anyOf: (stats) => stats.join("/"), advantage: "advantage", disadvantage: "disadvantage" };
+
+/** "a, b or c" in this language. A file of `texts/` named like no language gets "a/b/c". */
+function choice(lang: string, names: readonly string[]): string {
+  try {
+    return new Intl.ListFormat(lang, { type: "disjunction" }).format(names);
+  } catch {
+    return names.join("/");
+  }
+}
+
+function saidIn(texts: unknown, lang: string): Said {
+  const { content, words } = obj(texts);
+  const stats = obj(obj(content).stats);
+  const { advantage, disadvantage } = obj(obj(words).rolls);
+  const shortOf = (id: string): string => {
+    const { short } = rowOf({ stats }, "stats", id);
+    return typeof short === "string" ? short : id;
+  };
+  return { anyOf: (ids) => choice(lang, ids.map(shortOf)), advantage, disadvantage };
+}
+
+const isText = (value: unknown): value is string => typeof value === "string";
+
+/** The numbers of a skill and of its effects, and its saves. The first effect that has each one gives it. */
+function skillNumbers({ effects, uses, below }: Obj, { anyOf, advantage, disadvantage }: Said): Obj {
   const all = (Array.isArray(effects) ? effects : []).map(obj);
   const first = (key: string) => all.map((effect) => effect[key]).find(isNumber);
+  const saves = all.map((effect) => effect.saves).find(Array.isArray)?.filter(isText) ?? [];
   return {
     dice: first("dice"),
     roll: first("roll"),
@@ -66,6 +101,9 @@ function skillNumbers({ effects, uses, below }: Obj): Obj {
     every: first("moreDieEvery"),
     uses,
     below: percentOf(below),
+    saves: saves.length > 0 ? anyOf(saves) : undefined,
+    advantage,
+    disadvantage,
   };
 }
 
@@ -79,9 +117,9 @@ const itemNumbers = (item: Obj, data: Obj): Obj => ({ hp: obj(item.effect).hp, m
 const reactionNumbers = (data: Obj): Obj => ({ cost: Object.values(obj(data.spells)).map(obj).find(({ reaction }) => reaction === true)?.cost });
 
 /** Lines that say numbers of `data/`, by place: they are filled when the game loads, so they can't disagree with the rules. */
-const NUMBERS: readonly { at: readonly string[]; blanks: readonly string[]; from: (data: Obj, id: string) => Obj }[] = [
+const NUMBERS: readonly { at: readonly string[]; blanks: readonly string[]; from: (data: Obj, id: string, said: Said) => Obj }[] = [
   { at: ["content", "spells", "*", "description"], blanks: ["hits", "targets", "cost", "ac", "summons", "drain"], from: (data, id) => spellNumbers(rowOf(data, "spells", id)) },
-  { at: ["content", "skills", "*", "description"], blanks: ["dice", "roll", "target", "count", "summons", "takes", "every", "uses", "below"], from: (data, id) => skillNumbers(rowOf(data, "skills", id)) },
+  { at: ["content", "skills", "*", "description"], blanks: ["dice", "roll", "target", "count", "summons", "takes", "every", "uses", "below", "saves", "advantage", "disadvantage"], from: (data, id, said) => skillNumbers(rowOf(data, "skills", id), said) },
   { at: ["content", "items", "*", "description"], blanks: ["hp", "mp", "damage", "weak"], from: (data, id) => itemNumbers(rowOf(data, "items", id), data) },
   { at: ["words", "ui", "lines", "reactionsDetail"], blanks: ["cost"], from: reactionNumbers },
 ];
@@ -97,9 +135,9 @@ function rowOf(data: Obj, table: string, id: string): Obj {
 const isAt = (path: readonly string[], at: readonly string[]): boolean => at.length === path.length && at.every((key, i) => key === "*" || key === path[i]);
 
 /** The numbers this line can say, without those its thing doesn't have. */
-function numbersAt(path: readonly string[], data: Obj): Obj {
+function numbersAt(path: readonly string[], data: Obj, said: Said): Obj {
   const line = NUMBERS.find(({ at }) => isAt(path, at));
-  return line ? Object.fromEntries(Object.entries(line.from(data, path[2] ?? "")).filter(([, value]) => isNumber(value))) : {};
+  return line ? Object.fromEntries(Object.entries(line.from(data, path[2] ?? "", said)).filter(([, value]) => isNumber(value))) : {};
 }
 
 /** The reboot sequence of a new version. A step that names the hero is left out while there is none. */
@@ -123,9 +161,10 @@ function changeAt(value: unknown, [key, ...rest]: readonly string[], change: (in
   return Object.hasOwn(value, key) ? { ...value, [key]: changeAt(value[key], rest, change, [...path, key]) } : value;
 }
 
-/** The texts of one language, with the numbers of `data` (what each file of `data/` holds) and each line that has other blanks as the function the app calls. */
-export function textsFrom(texts: unknown, data: Obj): unknown {
-  const said = NUMBERS.reduce((all, { at }) => changeAt(all, at, (text, path) => (typeof text === "string" ? fill(text, numbersAt(path, data)) : text)), texts);
+/** The texts of one language, with the numbers of `data` (what each file of `data/` holds) and each line that has other blanks as the function the app calls. `lang`: its code. */
+export function textsFrom(texts: unknown, data: Obj, lang = "en"): unknown {
+  const words = saidIn(texts, lang);
+  const said = NUMBERS.reduce((all, { at }) => changeAt(all, at, (text, path) => (typeof text === "string" ? fill(text, numbersAt(path, data, words)) : text)), texts);
   const lines = LINES.reduce(
     (all, { at, blanks, byName }) =>
       changeAt(all, at, (text) => {
@@ -140,10 +179,13 @@ export function textsFrom(texts: unknown, data: Obj): unknown {
   });
 }
 
-/** What the game can fill in at this place of the texts. Without `data`, also the numbers that its thing may not have. */
-export function blanksAt(path: readonly string[], data?: Obj): readonly string[] {
+/**
+ * What the game can fill in at this place of the texts. Without `data`, also the numbers that its thing may not have.
+ * `said`: what one language says of the rolls, to leave out what it doesn't say.
+ */
+export function blanksAt(path: readonly string[], data?: Obj, said: Said = ANY_LANGUAGE): readonly string[] {
   if (STEPS.every((key, i) => path[i] === key)) return ["hero"];
-  const numbers = data ? Object.keys(numbersAt(path, data)) : (NUMBERS.find(({ at }) => isAt(path, at))?.blanks ?? []);
+  const numbers = data ? Object.keys(numbersAt(path, data, said)) : (NUMBERS.find(({ at }) => isAt(path, at))?.blanks ?? []);
   return [...(LINES.find(({ at }) => isAt(path, at))?.blanks ?? []), ...numbers];
 }
 
@@ -157,9 +199,10 @@ export interface WrongBlank {
 /** Blanks that nothing fills, so players would read them as they are written. Without `data` (it can't be read), any number is right. */
 export function wrongBlanks(texts: unknown, data?: Obj): WrongBlank[] {
   const found: WrongBlank[] = [];
+  const said = saidIn(texts, "en");
   const look = (value: unknown, path: readonly string[]): void => {
     if (typeof value === "string") {
-      const known = blanksAt(path, data);
+      const known = blanksAt(path, data, said);
       for (const blank of names(value)) if (!known.includes(blank)) found.push({ where: path.join("."), blank, known });
     } else if (typeof value === "object" && value !== null) {
       for (const [key, inner] of Object.entries(value)) look(inner, [...path, key]);
