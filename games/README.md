@@ -212,7 +212,7 @@ undead). In the texts, a weapon only needs its `name`.
 Optional. A game without them works as always: nothing is weak to anything.
 
 `data/damageTypes.json` lists the kinds of damage, one row each. A row is empty for now (`{}`); its name goes in `content.damageTypes.<id>`
-of every language, as a plain text (`"fire": "Fire"`).
+of every language, as a plain text (`"fire": "Fire"`) or with a description (see [Texts](#texts)).
 
 ```json
 { "slashing": {}, "fire": {}, "holy": {} }

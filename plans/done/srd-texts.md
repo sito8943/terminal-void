@@ -1,6 +1,6 @@
 # Texts of what comes from D&D
 
-Status: open (steps 1-4 done, step 5 next). Goes with `plans/srd-importer.md`: its steps 3-4 (spells, classes, races) follow the same rules.
+Status: done. Goes with `plans/srd-importer.md`: its steps 3-4 (spells, classes, races) follow the same rules.
 
 ## Goal
 
@@ -41,4 +41,4 @@ lines, written from the SRD's data in this game's words, with blanks (`{dice}`, 
    web says it in place of its generic hit line. Pack writes one per attack from its damage type and name.
 4. **Damage and enemy type descriptions** (done): same name-or-object shape; the studio has the field and shows it on cards. The game
    names types only inside lines, so it shows no description yet.
-5. **Docs**: `games/README.md`, `GUIDE.md`, both games' texts where useful; this plan to `plans/done/`.
+5. **Docs** (done): `games/README.md` (texts), `GUIDE.md` (attack lines). The two games keep their own texts.
