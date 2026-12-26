@@ -55,6 +55,23 @@ export function Start({ onOpen }: { onOpen: (root: string) => Promise<void> }) {
     if (typeof root === "string") await tryOpen(root);
   };
 
+  /** Asks for an empty folder for a new game: the dialog can make one. */
+  const pickEmpty = async () => {
+    const near = recent[0];
+    const root = await open({ directory: true, multiple: false, title: WORDS.pickEmpty, defaultPath: near && parentOf(near) });
+    if (typeof root !== "string") return;
+    setBusy(root);
+    setProblem(undefined);
+    try {
+      if (await isEmptyFolder(root)) setEmpty(root);
+      else setProblem(WORDS.notEmpty(folderName(root)));
+    } catch (error) {
+      setProblem(WORDS.failed(asError(error).message));
+    } finally {
+      setBusy(undefined);
+    }
+  };
+
   const create = (root: string) => async (game: NewGameInput) => {
     const problems = newGameProblems(game);
     if (Object.keys(problems).length > 0) return { ok: false as const, problems };
@@ -74,9 +91,14 @@ export function Start({ onOpen }: { onOpen: (root: string) => Promise<void> }) {
       <h1 className="start__title">{WORDS.title}</h1>
       <p>{WORDS.intro}</p>
       {recent.length === 0 && (
-        <Button variant="submit" color="primary" type="button" disabled={busy !== undefined} onClick={() => void pick()}>
-          {WORDS.openOther}
-        </Button>
+        <div className="start__actions">
+          <Button variant="submit" color="primary" type="button" disabled={busy !== undefined} onClick={() => void pick()}>
+            {WORDS.openOther}
+          </Button>
+          <Button variant="outlined" color="primary" type="button" disabled={busy !== undefined} onClick={() => void pickEmpty()}>
+            {WORDS.create}
+          </Button>
+        </div>
       )}
       {problem && (
         <p className="start__problem" role="alert">
@@ -112,6 +134,14 @@ export function Start({ onOpen }: { onOpen: (root: string) => Promise<void> }) {
                   +
                 </span>
                 {WORDS.openOther}
+              </button>
+            </li>
+            <li>
+              <button type="button" className="start__game start__game--new" disabled={busy !== undefined} onClick={() => void pickEmpty()}>
+                <span className="start__plus" aria-hidden="true">
+                  ✦
+                </span>
+                {WORDS.create}
               </button>
             </li>
           </ul>

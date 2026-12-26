@@ -1,10 +1,13 @@
 // The desktop studio's own words. The studio is in English only, like its page.
 export const WORDS = {
   title: "Terminal Void Studio",
-  intro: "Open the folder of a game to change it.",
+  intro: "Open the folder of a game to change it, or create a new one.",
   recent: "Recent games",
   openOther: "Open a game's folder",
   pick: "The folder of a game",
+  create: "Create a new game",
+  pickEmpty: "An empty folder for the new game",
+  notEmpty: (name: string) => `${name} is not empty: pick an empty folder, or make one in the dialog.`,
   opening: "Opening",
   notAGame: (name: string) => `${name} is not a game: it needs look.json and the folders data and texts. To make a new game, pick an empty folder.`,
   forgotten: (name: string) => `${name} is not a game anymore, so it left the recent games.`,
