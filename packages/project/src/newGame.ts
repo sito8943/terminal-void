@@ -1,5 +1,6 @@
-// A whole new game, as the files to write: the least that plays and that `check-game` finds nothing wrong with. The studio
-// writes it into an empty folder; everything else is added from there.
+// A whole new game, as the files to write. Empty, it has its look, its rules and the texts of its screens, and nothing in it yet (the
+// checker says what is missing). With the prefab things, the least that plays and that `check-game` finds nothing wrong with.
+// The studio writes it into an empty folder; everything else is added from there.
 import type { GameFolder } from "./types";
 import { DATA_FOLDER, LOOK_FILE, PICTURES_FOLDER, PUBLIC_FOLDER, TEXTS_FOLDER } from "./files";
 
@@ -8,6 +9,8 @@ export interface NewGame {
   id: string;
   /** As players read it. */
   name: string;
+  /** With a few things that make it play at once (a class, a weapon, a potion, a rat, two rooms); without, it is empty. */
+  prefab?: boolean;
 }
 
 /** What is wrong with them, or nothing. */
@@ -105,8 +108,11 @@ const RAT = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" vi
 </svg>
 `;
 
+/** The tables of an empty game: nothing in them yet. */
+const EMPTY_TABLES = ["stats", "classes", "spells", "skills", "items", "damageTypes", "enemyTypes", "enemies", "areas", "scenarios", "rooms", "features", "checks"];
+
 /** Path → text of every file of a new game called `name`. */
-export function newGameFiles({ id, name }: NewGame): Record<string, string> {
+export function newGameFiles({ id, name, prefab = false }: NewGame): Record<string, string> {
   const title = name.trim();
   const look = {
     id,
@@ -142,6 +148,13 @@ export function newGameFiles({ id, name }: NewGame): Record<string, string> {
     features: {},
     checks: { sneak: { expert: "adventurer", target: 12, stat: "dex", opposedBy: "spot" }, spot: { expert: "adventurer", target: 12, stat: "wis", opposedBy: "sneak" } },
   };
+  if (!prefab) {
+    Object.assign(data, Object.fromEntries(EMPTY_TABLES.map((table) => [table, {}])), {
+      game: { titles: {}, shopItems: {}, sellValues: {}, starterWeapons: {}, starterPotions: 0 },
+      // Without stats every hero gets the same bonus, until the game has some.
+      rules: { ...RULES, abilityBonus: [[1, 0]] },
+    });
+  }
   const texts = {
     content: {
       enemies: { rat: "Rat" },
@@ -204,13 +217,13 @@ export function newGameFiles({ id, name }: NewGame): Record<string, string> {
       rolls: { advantage: "advantage ({dice}, keep the higher)", disadvantage: "disadvantage ({dice}, keep the lower)" },
     },
   };
+  if (!prefab) texts.content = Object.fromEntries(Object.keys(texts.content).map((table) => [table, {}])) as typeof texts.content;
   return {
     [LOOK_FILE]: json(look),
     ...Object.fromEntries(Object.entries(data).map(([table, value]) => [`${DATA_FOLDER}/${table}.json`, json(value)])),
     [`${TEXTS_FOLDER}/en.json`]: json(texts),
     [`${PUBLIC_FOLDER}/icons/icon.svg`]: ICON,
-    [`${PICTURES_FOLDER}/areas/outskirts.svg`]: AREA,
-    [`${PICTURES_FOLDER}/enemies/rat.svg`]: RAT,
+    ...(prefab ? { [`${PICTURES_FOLDER}/areas/outskirts.svg`]: AREA, [`${PICTURES_FOLDER}/enemies/rat.svg`]: RAT } : {}),
   };
 }
 

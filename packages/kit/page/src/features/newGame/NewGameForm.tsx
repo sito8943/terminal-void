@@ -1,6 +1,6 @@
 import { Button } from "@sito/ui";
 import { useState, type FormEvent } from "react";
-import { TextField } from "@/shared/components/core";
+import { Switch, TextField } from "@/shared/components/core";
 import { WORDS } from "@/lang";
 import { idFrom } from "@/shared/lib/ids";
 import type { NewGameAnswer, NewGameInput } from "./types";
@@ -23,6 +23,7 @@ export function NewGameForm({ folder, onCreate, onCancel }: NewGameFormProps) {
   const [name, setName] = useState(folder ?? "");
   // The id follows the name until the maker writes one.
   const [ownId, setOwnId] = useState<string>();
+  const [prefab, setPrefab] = useState(false);
   const [answer, setAnswer] = useState<NewGameAnswer>({ ok: true });
   const [isBusy, setIsBusy] = useState(false);
   const id = ownId ?? gameIdOf(name);
@@ -31,7 +32,7 @@ export function NewGameForm({ folder, onCreate, onCancel }: NewGameFormProps) {
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setIsBusy(true);
-    const next = await onCreate({ id, name: name.trim() });
+    const next = await onCreate({ id, name: name.trim(), prefab });
     setAnswer(next);
     // When it worked, the studio comes in its place: it stays busy until then.
     if (!next.ok) setIsBusy(false);
@@ -44,6 +45,10 @@ export function NewGameForm({ folder, onCreate, onCancel }: NewGameFormProps) {
         <p>{folder === undefined ? words.introNamed : words.intro(folder)}</p>
         <TextField label={words.name} hint={words.nameHint} error={problems.name} value={name} required onChange={(event) => setName(event.target.value)} />
         <TextField label={words.id} hint={words.idHint} error={problems.id} value={id} required spellCheck={false} onChange={(event) => setOwnId(event.target.value)} />
+        <div>
+          <Switch label={words.prefab} data-key="prefab" isOn={prefab} onChange={setPrefab} />
+          <p className="hint">{words.prefabHint}</p>
+        </div>
         {!answer.ok && answer.error && !answer.problems && (
           <p className="new-game__problem" role="alert">
             {words.failed(answer.error)}

@@ -41,12 +41,18 @@ body {
 }
 .sidebar__name {
   margin: 0;
+  min-width: 0;
   padding-inline: var(--sito-ui-space-3);
-  font-size: 1.25rem;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  font-size: 1rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sidebar__head > button {
+  flex: none;
 }
 .sidebar__head > button + .sidebar__name {
-  padding-inline-start: 0;
+  padding-inline: 0;
 }
 .sidebar__nav {
   display: grid;
