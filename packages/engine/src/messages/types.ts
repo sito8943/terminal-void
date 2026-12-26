@@ -93,6 +93,8 @@ export interface MessageParams {
   "error.notInBattle": None;
   "error.unknownClass": { class: string };
   "error.unknownRace": { race: string };
+  /** A race with subraces: the hero is of one of them. */
+  "error.pickSubrace": { race: Name };
   "error.unknownGender": { gender: string };
   "error.nameEmpty": None;
   "error.nameShort": { min: number };

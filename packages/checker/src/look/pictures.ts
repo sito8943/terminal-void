@@ -7,9 +7,15 @@ import type { Subject } from "./types";
 function portraits(game: Obj, table: "races" | "classes", entries: Obj): { ids: string[]; missing: Problem[] } {
   const has = (id: string) => str(obj(entries[id]).src) !== undefined;
   const genders = idsOf(game.genders);
-  const oneEach = idsOf(game[table]).flatMap((of) => genders.map((gender) => ({ of, id: `${of}_${gender}` })));
-  const wanted = genders.length > 0 ? oneEach : idsOf(game[table]).map((id) => ({ of: id, id }));
-  const without = Object.keys(entries).length === 0 ? [] : wanted.filter(({ of, id }) => !has(id) && !has(of));
+  const oneEach = idsOf(game[table]).flatMap((of) => genders.map((gender) => ({ of, id: `${of}_${gender}`, gender })));
+  const wanted = genders.length > 0 ? oneEach : idsOf(game[table]).map((id) => ({ of: id, id, gender: undefined }));
+  // A subrace without a portrait shows its race's.
+  const parentOf = (of: string) => (table === "races" ? str(obj(obj(game.races)[of]).of) : undefined);
+  const shown = (of: string, id: string, gender: string | undefined): boolean => {
+    const parent = parentOf(of);
+    return has(id) || has(of) || (parent !== undefined && ((gender !== undefined && has(`${parent}_${gender}`)) || has(parent)));
+  };
+  const without = Object.keys(entries).length === 0 ? [] : wanted.filter(({ of, id, gender }) => !shown(of, id, gender));
   return {
     ids: [...idsOf(game[table]), ...oneEach.map(({ id }) => id)],
     missing: without.map(({ id }) => warning(`pictures.${table}.${id}`, "Others have a portrait and this one doesn't. Add one.")),

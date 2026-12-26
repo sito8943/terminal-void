@@ -32,6 +32,8 @@ export interface GenderData {
 /** What a race adds to the class of the hero, and what damage types do to it. `id` names it. A game may have no races. */
 export interface RaceStats extends Defenses {
   id: string;
+  /** A subrace of this race (Wood Elf of Elf): the race's row with this one's on top. One level: the race has no `of`. */
+  of?: string;
   /** Added to the class's scores, by id of `stats`. */
   stats?: Readonly<Record<string, number>>;
   /** Max HP for every level. */

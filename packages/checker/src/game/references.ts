@@ -22,6 +22,8 @@ const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) =>
   },
   // A game with races says which one older heroes get.
   { to: "races", find: (g) => (g.races === undefined && g.defaultRace === undefined ? [] : [{ where: "defaultRace", id: g.defaultRace }]) },
+  // A subrace names its race.
+  { to: "races", find: (g) => rowsOf(g.races).flatMap(([k, r]) => (r.of === undefined ? [] : [{ where: `races.${k}.of`, id: r.of }])) },
   { to: "genders", find: (g) => (g.genders === undefined && g.defaultGender === undefined ? [] : [{ where: "defaultGender", id: g.defaultGender }]) },
   {
     to: "items",

@@ -58,6 +58,13 @@ function advantage(game: Obj): Problem[] {
   return fine ? [] : [error("rules.advantage", `This is { "dice": 2 }, how many d20 to keep the best or the worst of (from 2 to 10), or { "bonus": 5 }, what is added or taken away (from 1 to 20). Not both.`)];
 }
 
+/** A subrace's `of`: a race of the game, other than itself, that is not a subrace too (one level). Whether it is there at all, references say. */
+function subraceOf(game: Obj, id: string, of: unknown, where: string): Problem[] {
+  const parent = obj(obj(game.races)[str(of) ?? ""]);
+  if (of === id) return [error(where, "A race can't be a subrace of itself.")];
+  return parent.of === undefined ? [] : [error(where, `${String(of)} is a subrace already: a subrace's race has none above it.`)];
+}
+
 export function numbers(game: Obj): Problem[] {
   const dice = diceOf(game).flatMap(({ where, dice: rolled }) => {
     const { count, sides, bonus } = obj(rolled);
@@ -69,13 +76,16 @@ export function numbers(game: Obj): Problem[] {
     const share = num(id);
     return share !== undefined && share >= 0 && share <= 1 ? [] : [error(where, `This is a share, from 0 to 1 (0.5 is half). It is ${String(id)}.`)];
   });
-  const races = rowsOf(game.races).flatMap(([k, race]) =>
+  // A race with subraces is picked by one of them, so it can't be the one older heroes get.
+  const parentDefault = rowsOf(game.races).some(([, race]) => race.of === game.defaultRace) ? [error("defaultRace", `${String(game.defaultRace)} has subraces: heroes are of one of them. Choose a subrace, or a race without them.`)] : [];
+  const races = [...parentDefault, ...rowsOf(game.races).flatMap(([k, race]) =>
     // Its `stats` are checked with the stats.
     Object.entries(race).filter(([name]) => name !== "id" && name !== "stats" && !DEFENSES.includes(name)).flatMap(([name, value]) => {
       const where = `races.${k}.${name}`;
       // Nothing else heals a hero, so a race that healing never helps couldn't be played.
       if (name === "healing") return (num(value) ?? 0) > 0 ? [] : [error(where, `This has to be a number above 0: 0.5 is half the healing. It is ${String(value)}.`)];
       if (name === "mpRegen") return (num(value) ?? -1) >= 0 ? [] : [error(where, `This has to be a number, 0 or more: 0.5 is half the MP got back, 0 none. It is ${String(value)}.`)];
+      if (name === "of") return subraceOf(game, k, value, where);
       if (name === "magicResistance") return typeof value === "boolean" ? [] : [error(where, `This is true or false: its heroes save against spells with advantage. It is ${String(value)}.`)];
       if (name === "conditionImmunities") {
         const known = Array.isArray(value) && value.every((one) => CONDITIONS.includes(str(one) ?? ""));
@@ -84,7 +94,7 @@ export function numbers(game: Obj): Problem[] {
       if (!RACE_BONUSES.includes(name)) return [error(where, `A race can't change "${name}". ${suggestion(name, [...RACE_BONUSES, ...DEFENSES, "healing", "mpRegen", "magicResistance", "conditionImmunities"])}`)];
       return Number.isInteger(value) ? [] : [error(where, "This bonus must be a whole number.")];
     }),
-  );
+  )];
   const enemies = rowsOf(game.enemies).flatMap(([k, e]) => [
     ...([["mp", 0], ["spellDc", 0]] as const).flatMap(([name, from]) =>
       e[name] === undefined || whole(e[name], from) ? [] : [error(`enemies.${k}.${name}`, `This has to be a whole number, ${from} or more. It is ${String(e[name])}.`)],

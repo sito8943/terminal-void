@@ -616,6 +616,23 @@ describe("a made-up game's own building blocks", () => {
         expect(healed).toEqual([55, 52, 60]);
       });
 
+      it("a subrace: its race's row under its own; numbers replace, stats go by stat, lists add up", () => {
+        const own = createEngine({
+          ...TINY, defaultRace: "wood", damageTypes: { shock: {}, fire: {} },
+          races: {
+            elf: { id: "elf", initiative: 1, hpPerLevel: 1, stats: { dex: 2 }, resists: ["shock"], conditionImmunities: ["paralyzed"] },
+            wood: { id: "wood", of: "elf", initiative: 3, stats: { wis: 1 }, resists: ["fire"], magicResistance: true },
+            human: { id: "human" },
+          },
+        });
+        expect(own.raceOf("wood")).toMatchObject({ id: "wood", initiative: 3, hpPerLevel: 1, stats: { dex: 2, wis: 1 }, resists: ["shock", "fire"], conditionImmunities: ["paralyzed"], magicResistance: true });
+        expect(own.raceOf("human")).toEqual({ id: "human" });
+        expect(own.subracesOf("elf")).toEqual(["wood"]);
+        // The race itself can't be picked: one of its subraces is.
+        expect(keysOf(own.step(own.createGame(), { type: "newGame", name: "Ada", classKey: "witch", raceKey: "elf" }, seq()))).toEqual(["error.pickSubrace"]);
+        expect(own.step(own.createGame(), { type: "newGame", name: "Ada", classKey: "witch", raceKey: "wood" }, seq()).state.character?.race).toBe("wood");
+      });
+
       it("MP regen: a share of any MP got back, 1 if missing, 0 none", () => {
         const restored = [{}, { mpRegen: 0.5 }, { mpRegen: 0 }].map((race) => {
           const own = withRace(race);

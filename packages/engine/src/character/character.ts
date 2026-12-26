@@ -34,9 +34,31 @@ function createTyped<T extends Item["type"]>(game: GameData, key: string, type: 
 export const createWeapon = (game: GameData, key: string): Weapon => createTyped(game, key, "weapon");
 export const createPotion = (game: GameData, key: string): Potion => createTyped(game, key, "potion");
 
-/** The race with this id, or the game's default one. Undefined in games without races. */
-export const raceOf = ({ races = {}, defaultRace = "" }: GameData, id?: string): RaceStats | undefined =>
-  entryOf(races, id ?? "") ?? entryOf(races, defaultRace);
+/** What a subrace adds to its race's lists: both count. */
+const RACE_LISTS = ["weak", "resists", "immune", "absorbs", "conditionImmunities"] as const;
+
+/** A subrace on top of its race: its numbers replace the race's, its stats go by stat, its lists add to the race's. */
+function withParent(races: Readonly<Record<string, RaceStats>>, race: RaceStats): RaceStats {
+  const parent = race.of === undefined ? undefined : entryOf(races, race.of);
+  if (!parent) return race;
+  const lists = Object.fromEntries(
+    RACE_LISTS.flatMap((key) => {
+      const both = [...new Set([...(parent[key] ?? []), ...(race[key] ?? [])])];
+      return both.length > 0 ? [[key, both]] : [];
+    }),
+  );
+  return { ...parent, ...race, ...(parent.stats || race.stats ? { stats: { ...parent.stats, ...race.stats } } : {}), ...lists, magicResistance: parent.magicResistance === true || race.magicResistance === true };
+}
+
+/** The races whose heroes are of another one: those that have subraces. */
+export const subracesOf = ({ races = {} }: GameData, id: string): string[] => Object.keys(races).filter((key) => races[key]?.of === id);
+
+/** The race with this id (a subrace with its race's row under it), or the game's default one. Undefined in games without races. */
+export const raceOf = (game: GameData, id?: string): RaceStats | undefined => {
+  const { races = {}, defaultRace = "" } = game;
+  const race = entryOf(races, id ?? "") ?? entryOf(races, defaultRace);
+  return race && withParent(races, race);
+};
 
 /** The gender with this id, or the game's default one. Undefined in games without genders. */
 export const genderOf = ({ genders = {}, defaultGender = "" }: GameData, id?: string): GenderData | undefined =>
