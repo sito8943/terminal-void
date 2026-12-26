@@ -1092,3 +1092,67 @@
   grid-template-columns: minmax(0, 1fr) auto;
   margin-top: var(--sito-ui-space-2);
 }
+
+/* What comes along with an import: highlighted, each one a chip that can be unticked unless it is needed. */
+.srd__extras {
+  display: grid;
+  gap: var(--sito-ui-space-2);
+  margin: 0;
+  padding: var(--sito-ui-space-2) var(--sito-ui-space-3);
+  border: 1px solid var(--studio-accent);
+  border-radius: 0.5rem;
+  background: var(--sito-ui-color-primary-light);
+  min-width: 0;
+}
+.srd__extras legend {
+  display: flex;
+  gap: var(--sito-ui-space-2);
+  align-items: baseline;
+  padding: 0 var(--sito-ui-space-1);
+  font-weight: 600;
+}
+.srd__extras-count {
+  font-weight: 400;
+  font-size: 0.8125rem;
+  opacity: 0.8;
+}
+.srd__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sito-ui-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 9rem;
+  overflow: hidden auto;
+}
+.srd__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sito-ui-space-1);
+  padding: 2px var(--sito-ui-space-2);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  opacity: 0.6;
+  cursor: pointer;
+}
+.srd__chip--in {
+  border-color: var(--studio-accent);
+  opacity: 1;
+}
+.srd__chip:has(input:disabled) {
+  cursor: default;
+}
+.srd__new {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--studio-accent);
+  color: var(--studio-page);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.srd__chip-table {
+  opacity: 0.7;
+}

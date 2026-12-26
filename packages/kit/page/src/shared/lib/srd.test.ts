@@ -27,12 +27,17 @@ it("adds what was picked and what it needs, its English texts, and the SRD's cre
   const game = project(["Made by me"]);
   const edits = importEdits(game, importOf(PACK, haveOf(game), [{ table: "enemies", id: "wolf" }]));
   expect(edits.map(({ file, path }) => `${file} ${path.join(".")}`)).toEqual([
+    // The game's first condition: Paralyzed comes along, so what used it still finds it.
+    "data/conditions.json paralyzed",
+    "texts/en.json content.conditions.paralyzed",
     "data/enemyTypes.json beast",
     "texts/en.json content.enemyTypes.beast",
     "data/damageTypes.json piercing",
     "texts/en.json content.damageTypes.piercing",
     "data/skills.json pack_tactics",
     "texts/en.json content.skills.pack_tactics",
+    "data/conditions.json prone",
+    "texts/en.json content.conditions.prone",
     "data/enemies.json wolf",
     "texts/en.json content.enemies.wolf",
     "look.json credits",

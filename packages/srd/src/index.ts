@@ -1,5 +1,6 @@
 // What the studio imports from the D&D SRD 5.2.1: rows in this engine's format, with their English texts (`scripts/srd.ts` writes
 // the pack from 5e-database).
+import conditions from "./pack/conditions.json";
 import damageTypes from "./pack/damageTypes.json";
 import enemies from "./pack/enemies.json";
 import enemyTypes from "./pack/enemyTypes.json";
@@ -8,7 +9,7 @@ import skills from "./pack/skills.json";
 import stats from "./pack/stats.json";
 import type { Entry, Pack } from "./types";
 
-export { importOf, type Have, type Import, type Picked } from "./picks";
+export { importOf, needKey, type Have, type Import, type Picked } from "./picks";
 export type { Entry, Need, Pack, SrdTable, Tags } from "./types";
 
 /** The sentence the SRD's licence asks for, once in the game's credits. */
@@ -21,6 +22,7 @@ export const PACK: Pack = {
   stats: entries(stats),
   damageTypes: entries(damageTypes),
   enemyTypes: entries(enemyTypes),
+  conditions: entries(conditions),
   items: entries(items),
   enemies: entries(enemies),
   skills: entries(skills),

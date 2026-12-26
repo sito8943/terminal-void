@@ -1,12 +1,13 @@
 // Things of the D&D SRD into a game: what it has, and the edits that add what was picked.
 import { ATTRIBUTION, PACK, type Have, type Import, type SrdTable } from "@terminal-void/srd";
+import { BUILT_IN_CONDITIONS } from "./conditions";
 import { dataEdit, idsOf } from "./data";
 import { LOOK_FILE } from "./menus";
 import { textsFile } from "./texts";
 import type { Edit, Path, Project, TextRow } from "./types";
 
 /** The tables the SRD has things for, in the order the studio shows them. */
-export const SRD_TABLES: readonly SrdTable[] = ["stats", "damageTypes", "enemyTypes", "items", "enemies", "skills", "spells", "classes", "races"];
+export const SRD_TABLES: readonly SrdTable[] = ["stats", "damageTypes", "enemyTypes", "conditions", "items", "enemies", "skills", "spells", "classes", "races"];
 
 /** The SRD has things for it, in this engine's format. */
 export const isSrdTable = (table: string): table is SrdTable => (SRD_TABLES as readonly string[]).includes(table) && PACK[table as SrdTable].length > 0;
@@ -40,8 +41,11 @@ export function importEdits(project: Project, { entries, attacks }: Import): Edi
   const lang = srdLang(project);
   const text = (place: Path, value: unknown): Edit[] => (lang === undefined ? [] : [{ file: textsFile(lang), path: place, value, was: nowAt(texts, lang, place) }]);
   const credit: Edit[] = credits?.includes(ATTRIBUTION) ? [] : [{ file: LOOK_FILE, path: ["credits"], value: [...(credits ?? []), ATTRIBUTION], was: credits }];
+  // A game's first conditions: the built-in ones come too (the SRD's), so what used them keeps working.
+  const firstConditions = idsOf(data.conditions).length === 0 && entries.some(({ table }) => table === "conditions");
+  const builtIns = firstConditions ? PACK.conditions.filter(({ id }) => id in BUILT_IN_CONDITIONS && !entries.some(({ table, entry }) => table === "conditions" && entry.id === id)).map((entry) => ({ table: "conditions" as const, entry })) : [];
   return [
-    ...entries.flatMap(({ table, entry }) => [dataEdit(data, table, [entry.id], entry.row), ...text(["content", table, entry.id], entry.text)]),
+    ...[...builtIns, ...entries].flatMap(({ table, entry }) => [dataEdit(data, table, [entry.id], entry.row), ...text(["content", table, entry.id], entry.text)]),
     ...Object.entries(attacks).flatMap(([name, label]) => text(["content", "attacks", name], label)),
     ...credit,
   ];

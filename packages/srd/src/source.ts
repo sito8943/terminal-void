@@ -18,6 +18,12 @@ export interface DamageType {
   description?: string | string[];
 }
 
+export interface Condition {
+  index: string;
+  name: string;
+  description?: string | string[];
+}
+
 export interface Equipment {
   index: string;
   name: string;

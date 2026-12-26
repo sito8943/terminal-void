@@ -61,7 +61,8 @@ describe("a monster as an enemy", () => {
     });
     expect(entry?.attacks).toEqual({ bite: "Bite", claw: "Claw" });
     expect(entry?.cut).toEqual(["Acid Spit (a saving throw)", "Keen Smell"]);
-    expect(entry?.needs).toContainEqual({ table: "damageTypes", id: "necrotic" });
+    expect(entry?.needs).toContainEqual({ table: "damageTypes", id: "necrotic", optional: true });
+    expect(entry?.needs).toContainEqual({ table: "conditions", id: "prone", optional: true });
   });
 
   it("is no enemy without an attack to roll", () => {
@@ -69,19 +70,36 @@ describe("a monster as an enemy", () => {
   });
 });
 
+/** One that comes, and why. */
+const said = ({ table, entry: { id }, isNeeded, isOptional }: { table: string; entry: { id: string }; isNeeded: boolean; isOptional: boolean }) => `${table}.${id}${isOptional ? " (may stay out)" : isNeeded ? " (needed)" : ""}`;
+
 describe("the pack", () => {
   it("brings what an entry needs, once, and nothing the game has", () => {
     const { entries, attacks } = importOf(PACK, { ids: { stats: ["str", "dex", "con", "int", "wis", "cha"] }, attacks: ["bite"], checks: ["sneak"] }, [
       { table: "enemies", id: "wolf" },
       { table: "enemies", id: "wolf" },
     ]);
-    expect(entries.map(({ table, entry: { id }, isNeeded }) => `${table}.${id}${isNeeded ? " (needed)" : ""}`)).toEqual(["enemyTypes.beast (needed)", "damageTypes.piercing (needed)", "skills.pack_tactics (needed)", "enemies.wolf"]);
+    expect(entries.map(said)).toEqual(["enemyTypes.beast (needed)", "damageTypes.piercing (needed)", "skills.pack_tactics (may stay out)", "conditions.prone (may stay out)", "enemies.wolf"]);
     expect(attacks).toEqual({});
+  });
+
+  it("what an entry can go without stays out when unticked, and the entry stops naming it", () => {
+    const have = { ids: { stats: ["str", "dex", "con", "int", "wis", "cha"] }, attacks: [], checks: [] };
+    const { entries, leftOut } = importOf(PACK, have, [{ table: "enemies", id: "wolf" }], ["conditions prone", "skills pack_tactics"]);
+    expect(entries.map(({ table, entry: { id } }) => `${table}.${id}`)).toEqual(["enemyTypes.beast", "damageTypes.piercing", "enemies.wolf"]);
+    expect(leftOut.map(({ table, entry: { id } }) => `${table}.${id}`)).toEqual(["skills.pack_tactics", "conditions.prone"]);
+    const wolf = entries.at(-1)?.entry;
+    expect(wolf?.row).not.toHaveProperty("skills");
+    expect(wolf?.row.attack).not.toHaveProperty("onHit");
+    expect(wolf?.cut).toContain("Its prone (conditions): left out");
+    // A condition brings no stats: a game without them has its own saves.
+    const paralyzed = importOf(PACK, { ids: {}, attacks: [], checks: [] }, [{ table: "conditions", id: "paralyzed" }]);
+    expect(paralyzed.entries.map(({ table, entry: { id } }) => `${table}.${id}`)).toEqual(["conditions.paralyzed"]);
   });
 
   it("all of it, in an empty game, checks with nothing wrong in what it brings", async () => {
     const files = newGameFiles({ id: "srd-all", name: "All of it" });
-    const tables: readonly SrdTable[] = ["stats", "damageTypes", "enemyTypes", "items", "enemies", "skills"];
+    const tables: readonly SrdTable[] = ["stats", "damageTypes", "enemyTypes", "conditions", "items", "enemies", "skills"];
     const { entries, attacks } = importOf(PACK, { ids: {}, attacks: [], checks: [] }, tables.flatMap((table) => PACK[table].map(({ id }) => ({ table, id }))));
     const texts = JSON.parse(files["texts/en.json"] ?? "{}") as { content: Record<string, Record<string, unknown>> };
     for (const table of tables) {

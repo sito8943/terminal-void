@@ -1,10 +1,12 @@
 /** The tables of a game the SRD has things for. */
-export type SrdTable = "stats" | "damageTypes" | "enemyTypes" | "items" | "enemies" | "skills" | "spells" | "classes" | "races";
+export type SrdTable = "stats" | "damageTypes" | "enemyTypes" | "conditions" | "items" | "enemies" | "skills" | "spells" | "classes" | "races";
 
 /** Something an entry needs in the game: imported with it when the game doesn't have it. */
 export interface Need {
   table: SrdTable;
   id: string;
+  /** The entry can go without it (a condition its attack leaves, a damage type it resists): left out, the entry drops what names it. */
+  optional?: true;
 }
 
 /** What the picker filters and sorts by. */

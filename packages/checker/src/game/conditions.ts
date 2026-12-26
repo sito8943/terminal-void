@@ -10,6 +10,7 @@ const BUILT_IN = ["prone", "paralyzed"];
 const EDGES = ["advantage", "disadvantage"];
 const SWITCHES = ["skipsTurn", "noReactions", "cantAttack", "cantFlee", "meleeCrits"];
 const ENDS = ["ownTurn", "save", "damage"];
+const DND_SAVES = ["str", "dex", "con", "int", "wis", "cha"];
 const PIECES = ["attacksAgainst", "ownAttacks", "checks", "saves", "hurts", "ends", ...SWITCHES];
 
 /** The ids of the game's conditions. */
@@ -41,11 +42,14 @@ function piece(game: Obj, where: string, name: string, value: unknown): Problem[
       return edge(where, value);
     case "checks":
       return value === "disadvantage" ? [] : [error(where, `This is "disadvantage": its checks roll worse.`)];
-    case "saves":
+    case "saves": {
+      // Without a stats table, D&D's six are fine too: a save the game doesn't have does nothing.
+      const known = idsOf(game.stats).length > 0 ? savesOf(game) : [...new Set([...savesOf(game), ...DND_SAVES])];
       return Object.entries(obj(value)).flatMap(([save, how]) => [
-        ...(savesOf(game).includes(save) ? [] : [error(`${where}.${save}`, `There is no save "${save}". ${suggestion(save, savesOf(game))}`)]),
+        ...(known.includes(save) ? [] : [error(`${where}.${save}`, `There is no save "${save}". ${suggestion(save, known)}`)]),
         ...(how === "disadvantage" || how === "fail" ? [] : [error(`${where}.${save}`, `This is "disadvantage" or "fail". It is ${JSON.stringify(how)}.`)]),
       ]);
+    }
     case "hurts": {
       // Its dice are checked with every other dice; its damage type with the references.
       const hurts = obj(value);

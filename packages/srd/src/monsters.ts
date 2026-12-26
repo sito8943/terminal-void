@@ -1,5 +1,6 @@
 // A monster of the SRD as an enemy of this engine: its numbers as the SRD has them, and what the engine can't do left out, and said.
 import { creatureTypeOf, diceOf, idOf } from "./basics";
+import { CONDITION_IDS } from "./conditions";
 import type { Action, Monster } from "./source";
 import type { Entry, Need } from "./types";
 
@@ -8,8 +9,6 @@ export const DAMAGE_TYPES = ["acid", "bludgeoning", "cold", "fire", "force", "li
 const STATS = ["str", "dex", "con", "int", "wis", "cha"] as const;
 const SCORES = ["strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma"] as const;
 const NUMBERS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8 };
-/** The conditions this engine has that an attack can cause. */
-const ON_HIT = ["prone", "paralyzed"] as const;
 /** Abilities the engine does as one of the pack's skills. */
 const SKILLS: Record<string, string> = { "Pack Tactics": "pack_tactics" };
 
@@ -36,11 +35,13 @@ function attackOf(action: Action, monster: Monster, cut: string[]) {
   if (action.attack_bonus === undefined || !first?.damage_type) return undefined;
   const name = idOf(action.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""));
   if (more.length > 0) cut.push(`${action.name}: the extra ${more.map(({ damage_dice, damage_type }) => `${damage_dice}${damage_type ? ` ${damage_type.index}` : ""}`).join(", ")}`);
-  const condition = ON_HIT.find((one) => new RegExp(`has the ${one} condition`, "i").test(action.desc));
+  // The first condition it leaves that the engine can do; others are said.
+  const named = [...action.desc.matchAll(/has the (\w+) condition/gi)].map(([, word]) => word?.toLowerCase() ?? "");
+  const condition = named.find((one) => CONDITION_IDS.includes(one));
+  for (const other of named.filter((one) => one !== condition)) cut.push(`${action.name}: the ${other} condition`);
   const dc = Number(/DC (\d+)/.exec(action.desc)?.[1]) || 8 + monster.proficiency_bonus + Math.max(modifier(monster.strength), modifier(monster.dexterity));
-  const save = /(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) Saving Throw/i.exec(action.desc)?.[1]?.slice(0, 3).toLowerCase() ?? (condition === "prone" ? "str" : "con");
-  const other = /has the (\w+) condition/i.exec(action.desc)?.[1];
-  if (other && !condition) cut.push(`${action.name}: the ${other} condition`);
+  // Knocked down or held: Strength; the rest, Constitution, unless the text says.
+  const save = /(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) Saving Throw/i.exec(action.desc)?.[1]?.slice(0, 3).toLowerCase() ?? (condition === "prone" || condition === "grappled" || condition === "restrained" ? "str" : "con");
   return {
     name,
     label: action.name,
@@ -97,7 +98,7 @@ export function enemyOf(monster: Monster): Entry | undefined {
   const sneak = skillOf("skill-stealth");
   const spot = skillOf("skill-perception");
   const saves = (monster.proficiencies ?? []).flatMap(({ proficiency: { index } }) => (index.startsWith("saving-throw-") ? [index.slice("saving-throw-".length)] : []));
-  const immunities = monster.condition_immunities.map(({ index }) => index).filter((index): index is (typeof ON_HIT)[number] => (ON_HIT as readonly string[]).includes(index));
+  const immunities = monster.condition_immunities.map(({ index }) => index).filter((index) => CONDITION_IDS.includes(index));
   // Only plain damage types: "piercing damage from weapons wielded by…" is left out, and said.
   const plain = (ids: readonly string[], what: string) =>
     ids.filter((id) => {
@@ -110,7 +111,8 @@ export function enemyOf(monster: Monster): Entry | undefined {
     resists: plain(monster.damage_resistances, "Resists"),
     immune: plain(monster.damage_immunities, "Immune"),
   };
-  const damageTypes = new Set([...attacks.map(({ damageType }) => damageType), ...defenses.weak, ...defenses.resists, ...defenses.immune, ...(stoppedBy ?? [])]);
+  const attackTypes = new Set(attacks.map(({ damageType }) => damageType));
+  const damageTypes = new Set([...attackTypes, ...defenses.weak, ...defenses.resists, ...defenses.immune, ...(stoppedBy ?? [])]);
 
   const row = {
     type,
@@ -137,11 +139,14 @@ export function enemyOf(monster: Monster): Entry | undefined {
   const needs: Need[] = [
     { table: "enemyTypes", id: type },
     ...STATS.map((id): Need => ({ table: "stats", id })),
-    ...[...damageTypes].map((id): Need => ({ table: "damageTypes", id })),
-    ...skills.map((id): Need => ({ table: "skills", id })),
+    // Its attacks' damage types it needs; those only in its defenses, it can go without.
+    ...[...damageTypes].map((id): Need => (attackTypes.has(id) ? { table: "damageTypes", id } : { table: "damageTypes", id, optional: true })),
+    ...skills.map((id): Need => ({ table: "skills", id, optional: true })),
+    // What its attacks leave and what it never gets: it can go without them.
+    ...[...new Set([...attacks.flatMap(({ attack }) => (attack.onHit ? [attack.onHit.condition] : [])), ...immunities])].map((id): Need => ({ table: "conditions", id, optional: true })),
   ];
   const dropped = monster.condition_immunities.length - immunities.length;
-  if (dropped > 0) cut.push(`Immune to ${monster.condition_immunities.map(({ index }) => index).filter((index) => !(immunities as string[]).includes(index)).join(", ")}`);
+  if (dropped > 0) cut.push(`Immune to ${monster.condition_immunities.map(({ index }) => index).filter((index) => !immunities.includes(index)).join(", ")}`);
   const brief = [
     `${monster.size ?? ""} ${monster.type}, challenge ${crText(monster.challenge_rating)} (${monster.xp} XP).`.trim(),
     `AC ${row.ac}, ${monster.hit_points} HP.`,

@@ -1,7 +1,7 @@
 import { faCircleInfo, faList, faTableCellsLarge } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Button, Dialog, IconButton, Tooltip } from "@sito/ui";
-import { importOf, PACK, type Entry, type SrdTable } from "@terminal-void/srd";
+import { importOf, needKey, PACK, type Entry, type Picked, type SrdTable } from "@terminal-void/srd";
 import { useMemo, useState } from "react";
 import { CLOSE_ICON, SearchField, SelectField } from "@/shared/components";
 import { useStudio } from "@/shared/hooks";
@@ -63,6 +63,44 @@ function EntryInfo({ entry, onClose }: { entry: Entry; onClose: () => void }) {
   );
 }
 
+interface AlsoAddsProps {
+  extras: readonly Picked[];
+  leftOut: readonly Picked[];
+  onToggle: (one: Picked) => void;
+}
+
+/** What comes along with the ones picked, highlighted: each can be unticked unless something can't do without it. */
+function AlsoAdds({ extras, leftOut, onToggle }: AlsoAddsProps) {
+  const words = WORDS.things.srd;
+  const coming = extras.filter((one) => !leftOut.includes(one));
+  const counts = [...Map.groupBy(coming, ({ table }) => table)].map(([from, all]) => `${all.length} ${all.length === 1 ? WORDS.things.one[from] : (WORDS.views[from] ?? from).toLowerCase()}`);
+  return (
+    <fieldset className="srd__extras">
+      <legend>
+        {words.alsoAdds}
+        {counts.length > 0 && <span className="srd__extras-count">{words.summary(counts)}</span>}
+      </legend>
+      <p className="hint">{words.alsoAddsInfo}</p>
+      <ul className="srd__chips">
+        {extras.map((one) => {
+          const name = nameOf(one.entry);
+          const isIn = !leftOut.includes(one);
+          return (
+            <li key={`${one.table} ${one.entry.id}`}>
+              <label className={isIn ? "srd__chip srd__chip--in" : "srd__chip"} title={one.isOptional ? words.optional(name) : words.locked(name)}>
+                <input type="checkbox" checked={isIn} disabled={!one.isOptional} onChange={() => onToggle(one)} />
+                {isIn && <span className="srd__new">{words.newOne}</span>}
+                <span>{name}</span>
+                <span className="srd__chip-table">{WORDS.things.one[one.table]}</span>
+              </label>
+            </li>
+          );
+        })}
+      </ul>
+    </fieldset>
+  );
+}
+
 /** Things of the D&D SRD to pick, with what each leaves out and what else comes with them; added as one change. */
 export function ImportDialog({ project, table, onClose }: ImportDialogProps) {
   const words = WORDS.things.srd;
@@ -75,6 +113,8 @@ export function ImportDialog({ project, table, onClose }: ImportDialogProps) {
   const [saving, setSaving] = useState(false);
   const [isGrid, setIsGrid] = useState(false);
   const [info, setInfo] = useState<Entry>();
+  // What the maker unticked of what comes along: keys like "conditions prone".
+  const [leftOut, setLeftOut] = useState<readonly string[]>([]);
   const entries = PACK[table];
   // The grid is for pictures: only where they have some.
   const hasPictures = entries.some(({ picture }) => picture !== undefined);
@@ -88,8 +128,14 @@ export function ImportDialog({ project, table, onClose }: ImportDialogProps) {
     .filter(({ tags }) => kind === ALL || tags.type === kind)
     .filter(({ tags }) => !range || (tags.cr !== undefined && tags.cr >= range[1] && tags.cr <= range[2]))
     .toSorted((a, b) => (a.tags.cr ?? 0) - (b.tags.cr ?? 0) || nameOf(a).localeCompare(nameOf(b)));
-  const imported = importOf(PACK, have, picked.map((id) => ({ table, id })));
+  const imported = importOf(PACK, have, picked.map((id) => ({ table, id })), leftOut);
   const needed = imported.entries.filter(({ isNeeded }) => isNeeded);
+  // Each thing that comes along once, in or left out, in the order of the tables.
+  const extras = [...needed, ...imported.leftOut];
+  const toggleExtra = (one: Picked) => {
+    const key = needKey({ table: one.table, id: one.entry.id });
+    setLeftOut((all) => (all.includes(key) ? all.filter((other) => other !== key) : [...all, key]));
+  };
   const lang = srdLang(project);
 
   // "Pick all" takes those shown that the game doesn't have yet.
@@ -175,7 +221,7 @@ export function ImportDialog({ project, table, onClose }: ImportDialogProps) {
           })}
         </ul>
         {shown.length === 0 && <p className="hint">{words.none}</p>}
-        {needed.length > 0 && <p className="srd__brings">{words.brings(needed.map(({ table: from, entry }) => `${nameOf(entry)} (${WORDS.things.one[from]})`))}</p>}
+        {extras.length > 0 && <AlsoAdds extras={extras} leftOut={imported.leftOut} onToggle={toggleExtra} />}
         {lang !== "en" && lang !== undefined && <p className="hint">{words.english(lang)}</p>}
         <div className="srd__actions">
           <Button variant="submit" color="primary" type="submit" disabled={picked.length === 0 || saving}>
