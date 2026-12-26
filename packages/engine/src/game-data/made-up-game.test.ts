@@ -211,9 +211,22 @@ describe("a made-up game's own building blocks", () => {
   it("a sleep-like spell, and enemies immune to it", () => {
     const cast = { type: "cast", spell: "lullaby" } as const;
     const r = engine.step(facing(hero("witch"), "tank"), cast, seq(d(2)));
-    expect(keysOf(r)).toEqual(["battle.spell.sleep", "battle.asleep", "battle.turn"]);
-    expect(battle(r.state).effects.asleep[0]).toBe(true);
+    expect(keysOf(r)).toEqual(["battle.spell.condition", "battle.condition.stays", "battle.turn"]);
+    expect(battle(r.state).effects.conditions[0]).toEqual(["asleep"]);
     expect(keysOf(engine.step(facing(hero("witch"), "brute"), cast, seq(0)))).toEqual(["error.unshakable"]);
+  });
+
+  it("a spell that leaves any condition: its save ends it, and what never gets it is left alone", () => {
+    const hold = { id: "hold", classes: { witch: 1 }, target: "enemy", cost: 1, roll: "wis", condition: "paralyzed" } as const;
+    const own = createEngine({ ...TINY, spells: { ...TINY.spells, hold } });
+    const cast = { type: "cast", spell: "hold" } as const;
+    const r = own.step(facing(hero("witch"), "tank", { enemies: [own.createEnemy("tank")] }), cast, seq(d(2)));
+    expect(keysOf(r)[0]).toBe("battle.spell.condition");
+    expect(r.messages[0]?.params).toMatchObject({ condition: "paralyzed" });
+    expect(battle(r.state).effects.conditions[0]).toEqual(["paralyzed"]);
+    expect(battle(r.state).effects.enemySaves[0]?.paralyzed).toMatchObject({ save: "wis" });
+    const held = facing(hero("witch"), "tank", { enemies: [{ ...own.createEnemy("tank"), conditionImmunities: ["paralyzed"] }] });
+    expect(keysOf(own.step(held, cast, seq(0)))).toEqual(["error.unshakable"]);
   });
 
   it("an automatic shield with its own name and AC", () => {
@@ -293,7 +306,7 @@ describe("a made-up game's own building blocks", () => {
     };
     expect(advantageWith({})).toBe(1);
     expect(advantageWith({ hp: 0 })).toBe(0);
-    expect(advantageWith({}, { asleep: { 1: true } })).toBe(0);
+    expect(advantageWith({}, { conditions: { 1: ["asleep"] } })).toBe(0);
     expect(advantageWith({}, { conditions: { 1: ["paralyzed"] } })).toBe(0);
     expect(advantageWith({}, { conditions: { 1: ["prone"] } })).toBe(1);
   });
@@ -383,8 +396,8 @@ describe("a made-up game's own building blocks", () => {
     const own = createEngine({ ...TINY, enemies: { ...TINY.enemies, brute } });
     // Every d20 is a 2: the hero never saves, the brute always hits.
     const r = own.step(facing(hero("knight", { hp: 100 }), "tank", { enemies: [own.createEnemy("brute")], effects: calm }), { type: "endTurn" }, seq(d(2)));
-    expect(keysOf(r)).toEqual(["battle.spell.sleep", "battle.asleep", "battle.hit", "battle.wakes", "battle.turn"]);
-    expect(battle(r.state).effects.heroAsleep).toBe(0);
+    expect(keysOf(r)).toEqual(["battle.spell.condition", "battle.condition.stays", "battle.hit", "battle.condition.end", "battle.turn"]);
+    expect(battle(r.state).effects.heroConditions).toEqual([]);
   });
 
   it("an enemy heals when hurt, and its passives work on its attacks", () => {
@@ -595,10 +608,10 @@ describe("a made-up game's own building blocks", () => {
       });
 
       it("a hit that does nothing doesn't wake a sleeping hero", () => {
-        const asleep = { ...calm, heroAsleep: 30 };
-        expect(hit({}, {}, asleep).keys.slice(0, 2)).toEqual(["battle.hit", "battle.wakes"]);
+        const asleep = { ...calm, heroConditions: ["asleep"], heroSaves: { asleep: { save: "wis", dc: 30, turns: 0 } } };
+        expect(hit({}, {}, asleep).keys.slice(0, 2)).toEqual(["battle.hit", "battle.condition.end"]);
         // Still asleep after the hit: the next line is the hero's lost turn.
-        expect(hit({ immune: ["shock"] }, {}, asleep).keys.slice(0, 2)).toEqual(["battle.hit", "battle.asleep"]);
+        expect(hit({ immune: ["shock"] }, {}, asleep).keys.slice(0, 2)).toEqual(["battle.hit", "battle.condition.stays"]);
       });
 
       it("absorbing never goes over the max HP", () => {

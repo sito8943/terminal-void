@@ -24,7 +24,7 @@ export function battleView(
   const { enemies, order, budget, effects } = battle;
   const { sheet, options, lines } = t.ui;
   const foes = enemies.map((enemy, target) =>
-    toFoe(t, enemy, effects.marked === target && sheet.marked, !!effects.asleep[target] && sheet.asleep, !!effects.enemyHidden[target] && sheet.hidden, ...(effects.conditions[target] ?? []).map((condition) => conditionName(t, condition).toLowerCase())),
+    toFoe(t, enemy, effects.marked === target && sheet.marked, !!effects.enemyHidden[target] && sheet.hidden, ...(effects.conditions[target] ?? []).map((condition) => conditionName(t, condition).toLowerCase())),
   );
   const standing = foes.map((foe, target) => ({ ...foe, target })).filter(({ enemy }) => enemy.hp > 0);
   const single = standing.length === 1;

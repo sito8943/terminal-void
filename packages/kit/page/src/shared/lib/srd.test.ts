@@ -30,6 +30,8 @@ it("adds what was picked and what it needs, its English texts, and the SRD's cre
     // The game's first condition: Paralyzed comes along, so what used it still finds it.
     "data/conditions.json paralyzed",
     "texts/en.json content.conditions.paralyzed",
+    "data/conditions.json asleep",
+    "texts/en.json content.conditions.asleep",
     "data/enemyTypes.json beast",
     "texts/en.json content.enemyTypes.beast",
     "data/damageTypes.json piercing",

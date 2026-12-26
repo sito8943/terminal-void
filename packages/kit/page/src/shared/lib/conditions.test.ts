@@ -12,11 +12,12 @@ const game: GameTables = {
   },
   races: { elf: { conditionImmunities: ["paralyzed"] } },
   skills: { shove: { effects: [{ do: "shove", condition: "prone", stat: "str", saves: ["str"] }] } },
+  spells: { lullaby: { roll: "wis", status: "asleep" } },
 };
 
 describe("conditions in the studio", () => {
-  it("a game without its own has the built-in two; its first one brings them along, with their numbers and names", () => {
-    expect(conditionsIn(game)).toEqual(["prone", "paralyzed"]);
+  it("a game without its own has the built-in ones; its first one brings them along, with their numbers and names", () => {
+    expect(conditionsIn(game)).toEqual(["prone", "paralyzed", "asleep"]);
     const first = addThing(game, [], { table: "conditions", id: "poisoned", names: { en: "Poisoned", es: "Envenenado" }, like: undefined });
     expect(where(first)).toEqual([
       "data/conditions.json poisoned",
@@ -28,6 +29,9 @@ describe("conditions in the studio", () => {
       "data/conditions.json paralyzed",
       "texts/en.json content.conditions.paralyzed",
       "texts/es.json content.conditions.paralyzed",
+      "data/conditions.json asleep",
+      "texts/en.json content.conditions.asleep",
+      "texts/es.json content.conditions.asleep",
     ]);
     expect(first[0]?.value).toEqual({});
     expect(first[1]?.value).toEqual({ name: "Poisoned" });
@@ -39,8 +43,11 @@ describe("conditions in the studio", () => {
   });
 
   it("what uses one, and taking it out of attacks and immunities; a shove keeps it until it leaves another", () => {
-    expect(usersOfCondition(game, "prone")).toEqual({ enemies: ["wolf", "wraith"], skills: ["shove"], races: [] });
-    expect(usersOfCondition(game, "paralyzed")).toEqual({ enemies: ["wraith"], skills: [], races: ["elf"] });
+    expect(usersOfCondition(game, "prone")).toEqual({ enemies: ["wolf", "wraith"], skills: ["shove"], spells: [], races: [] });
+    expect(usersOfCondition(game, "paralyzed")).toEqual({ enemies: ["wraith"], skills: [], spells: [], races: ["elf"] });
+    // A spell of before conditions still leaves Asleep, and keeps it until it leaves another.
+    expect(usersOfCondition(game, "asleep").spells).toEqual(["lullaby"]);
+    expect(blockersOf(game, "conditions", "asleep")).toEqual([{ why: "leaves", ids: ["lullaby"] }]);
     expect(blockersOf(game, "conditions", "prone")).toEqual([{ why: "shoves", ids: ["shove"] }]);
     const gone = withoutCondition(game, "prone");
     expect(where(gone)).toEqual(["data/enemies.json wraith.conditionImmunities", "data/enemies.json wolf.attack.onHit", "data/enemies.json wolf.attack.or"]);

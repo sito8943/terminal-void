@@ -10,8 +10,7 @@ import { pick, type Rng } from "../rng";
 import type { EffectOf, KnownEffect, SkillEffectKind } from "../skills/types";
 import { effectDice, knownEffects } from "../skills/utils";
 import { spellsOf } from "../spells";
-import { armorClass, enemySave, maxHp, spellDc } from "../stats";
-import { SLEEP_SAVE } from "./constants";
+import { armorClass, maxHp } from "../stats";
 import type { Enemy, EnemyAttackOption, Mechanic, MechanicCondition, Skill, SkillEffect } from "../types";
 import { healingOf } from "../damage";
 import { healEnemy, hurtHero } from "./damage";
@@ -90,13 +89,6 @@ function regenerate(turn: Turn, index: number, enemy: Enemy): Turn {
   return say({ ...turn, enemies }, msg("battle.regenerates", { enemy: nameOf(enemy), hp }, "warn"));
 }
 
-/** A sleeping enemy loses its turn, then saves again to wake up. */
-function sleepOn(game: GameData, turn: Turn, index: number, enemy: Enemy, rng: Rng): Turn {
-  const next = say(turn, msg("battle.asleep", { enemy: nameOf(enemy) }));
-  if (d20(rng) + enemySave(game, enemy, SLEEP_SAVE) < spellDc(game, turn.character)) return next;
-  return say(withEffects(next, { asleep: { ...next.effects.asleep, [index]: false } }), msg("battle.wakes", { enemy: nameOf(enemy) }));
-}
-
 /** What an enemy has left of its turn. Like the hero's, filled again at each of its turns. */
 interface EnemyBudget {
   actions: number;
@@ -116,7 +108,7 @@ function enemyEffects<K extends SkillEffectKind>(game: GameData, enemy: Enemy, k
 
 /** Pack Tactics: another enemy of the battle still stands and can act (asleep or paralyzed ones don't count; prone ones do). */
 const hasAlly = (game: GameData, turn: Turn, index: number): boolean =>
-  turn.enemies.some((other, i) => i !== index && other.hp > 0 && !turn.effects.asleep[i] && !skipsTurn(game, turn.effects.conditions[i] ?? []));
+  turn.enemies.some((other, i) => i !== index && other.hp > 0 && !skipsTurn(game, turn.effects.conditions[i] ?? []));
 
 /** Whether the enemy at `index` can use this skill now: uses left, low enough HP, and the part of its turn it takes. */
 function isReady(game: GameData, turn: Turn, index: number, enemy: Enemy, budget: EnemyBudget, { id, cost, uses, below, effects, hp = 0 }: Skill): boolean {
@@ -221,9 +213,9 @@ function attackAction(game: GameData, seeking: Turn, index: number, enemy: Enemy
     const c = now.turn.character;
     const wounded = c.hp < maxHp(game, c.stats, c.level);
     const worse = now.turn.effects.hidden || (wary && wasHit);
-    // A sleeping hero is easier to hit, and so is one an enemy's pack stands around, or that it attacks from hiding.
+    // A hero an enemy's pack stands around is easier to hit, and so is one it attacks from hiding (a sleeping one: its conditions).
     const hiding = (now.turn.effects.enemyHidden[index] ?? 0) > 0;
-    const advantage = combine(worse ? -1 : 0, now.turn.effects.heroAsleep > 0 || hiding || (pack && hasAlly(game, now.turn, index)) ? 1 : 0);
+    const advantage = combine(worse ? -1 : 0, hiding || (pack && hasAlly(game, now.turn, index)) ? 1 : 0);
     // Its attack gives it away.
     const shown = hiding ? withEffects(now.turn, { enemyHidden: { ...now.turn.effects.enemyHidden, [index]: 0 } }) : now.turn;
     const attack = enemyAttack(game, shown, index, enemy, advantage, crit, rng);
@@ -287,7 +279,6 @@ export function enemyTurn(game: GameData, before: Turn, index: number, rng: Rng)
   const enemy = before.enemies[index];
   if (!enemy || enemy.hp <= 0) return before;
   const turn = regenerate(before, index, enemy);
-  if (turn.effects.asleep[index]) return sleepOn(game, turn, index, enemy, rng);
   // Its conditions first: their damage, the ones that end; paralyzed, it loses the turn.
   const started = conditionsAtStart(game, turn, index, rng);
   if (started.skips) return started.turn;

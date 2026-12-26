@@ -1,6 +1,7 @@
 // Things of the D&D SRD into a game: what it has, and the edits that add what was picked.
 import { ATTRIBUTION, PACK, type Have, type Import, type SrdTable } from "@terminal-void/srd";
 import { BUILT_IN_CONDITIONS } from "./conditions";
+import { BUILT_IN_WORDS } from "./things";
 import { dataEdit, idsOf } from "./data";
 import { LOOK_FILE } from "./menus";
 import { textsFile } from "./texts";
@@ -43,7 +44,12 @@ export function importEdits(project: Project, { entries, attacks }: Import): Edi
   const credit: Edit[] = credits?.includes(ATTRIBUTION) ? [] : [{ file: LOOK_FILE, path: ["credits"], value: [...(credits ?? []), ATTRIBUTION], was: credits }];
   // A game's first conditions: the built-in ones come too (the SRD's), so what used them keeps working.
   const firstConditions = idsOf(data.conditions).length === 0 && entries.some(({ table }) => table === "conditions");
-  const builtIns = firstConditions ? PACK.conditions.filter(({ id }) => id in BUILT_IN_CONDITIONS && !entries.some(({ table, entry }) => table === "conditions" && entry.id === id)).map((entry) => ({ table: "conditions" as const, entry })) : [];
+  // The SRD's own when it has one (Prone, Paralyzed); Asleep is this engine's.
+  const builtIns = firstConditions
+    ? Object.entries(BUILT_IN_CONDITIONS)
+        .filter(([id]) => !entries.some(({ table, entry }) => table === "conditions" && entry.id === id))
+        .map(([id, row]) => ({ table: "conditions" as const, entry: PACK.conditions.find((one) => one.id === id) ?? { id, row, text: BUILT_IN_WORDS[id] ?? { name: id }, brief: "", needs: [], cut: [], tags: {} } }))
+    : [];
   return [
     ...[...builtIns, ...entries].flatMap(({ table, entry }) => [dataEdit(data, table, [entry.id], entry.row), ...text(["content", table, entry.id], entry.text)]),
     ...Object.entries(attacks).flatMap(([name, label]) => text(["content", "attacks", name], label)),

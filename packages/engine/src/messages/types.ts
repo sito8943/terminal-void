@@ -122,7 +122,7 @@ export interface MessageParams {
   "error.reaction": None;
   "error.noAction": None;
   "error.noBonus": None;
-  "error.alreadyAsleep": None;
+  "error.alreadyHas": { enemy: Name; condition: Condition };
   "error.unshakable": { enemy: Name };
   "error.unknownSkill": None;
   "error.skillSpent": { skill: Name };
@@ -222,11 +222,9 @@ export interface MessageParams {
   "battle.spell.drain": { hero: Name; hp: number };
   /** A shield spell, by itself: `ac` is what it adds. */
   "battle.spell.shield": { hero: string; spell: Name; ac: number; cost: number };
-  "battle.spell.sleep": { hero: Name; target: Name } & SaveRoll;
-  "battle.spell.resist": { target: Name } & SaveRoll;
+  "battle.spell.condition": { hero: Name; target: Name; condition: Condition } & SaveRoll;
+  "battle.spell.resist": { target: Name; condition: Condition } & SaveRoll;
   /** The enemy skips its turn. */
-  "battle.asleep": { enemy: Name };
-  "battle.wakes": { enemy: Name };
   /** A condition stays (it failed its save) or not; `bonus` is its save, `dc` what it had to reach. */
   "battle.condition.gain": { target: Name; condition: Condition } & SaveRoll;
   "battle.condition.resist": { target: Name; condition: Condition } & SaveRoll;

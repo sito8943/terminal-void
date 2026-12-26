@@ -185,6 +185,7 @@ function ConditionUsers({ id, project, actions }: PartProps) {
   const groups = [
     { label: words.enemies, table: "enemies", ids: users.enemies },
     { label: words.skills, table: "skills", ids: users.skills },
+    { label: words.spells, table: "spells", ids: users.spells },
     { label: words.races, table: "races", ids: users.races },
   ] as const;
   return <UsedBy groups={groups} project={project} actions={actions} />;

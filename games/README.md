@@ -63,7 +63,7 @@ Plain fields: `roll` (`attack`, `none`, or a save: an id of `stats`, or `dex`/`c
 
 | Field | What it does | Example |
 |---|---|---|
-| `status` | Enemies that fail the save get it instead of damage. `asleep`: lose turns until they wake; `sleepless` enemies are immune | `{ "roll": "wis", "status": "asleep" }` |
+| `condition` | An id of `conditions`: the ones that fail the save get it instead of damage, and the same save, at each of their turns, ends it. `sleepless` enemies never get `asleep`. (`status` is its old name.) | `{ "roll": "wis", "condition": "asleep" }` |
 | `shield` | With `reaction: true`: raised by itself when it turns a hit into a miss | `{ "roll": "none", "reaction": true, "shield": { "ac": 5 } }` |
 
 Spells learn the same way, with `classes`, and a class with a spell has MP. A spell can have no `classes`: only the enemies that list it, in their `spells` or in a
@@ -88,9 +88,9 @@ An enemy lists the spells of `data/spells.json` it casts, and pays for them like
 | `spellDc` | What the hero's save has to reach. Without it: `spellDcBase` of `rules.json` + its attack bonus |
 | (caster level) | Not a field: cantrips and skills that grow with the level use its challenge rating, from `xpReward` as in D&D (200 XP is CR 1, 1800 is CR 5), and 1 below CR 1 |
 
-An attack spell rolls its attack bonus against the hero's armor. A spell with a save asks the hero for one. A spell with `status: "asleep"`
-puts the hero to sleep: they lose their turns, a wisdom save at the start of each turn can wake them, a hit wakes them, and they sleep
-three turns at most.
+An attack spell rolls its attack bonus against the hero's armor. A spell with a save asks the hero for one. A spell with a `condition`
+puts it on the hero when they fail: with `asleep` (built in), they lose their turns, the same save at the start of each turn can
+wake them, a hit wakes them, and they sleep three turns at most.
 
 ```json
 "orc_mage": { …, "mp": 6, "spellDc": 12, "level": 2, "spells": ["spark", "lullaby"] },

@@ -6,7 +6,7 @@ import type { Problem } from "../types";
 import { savesOf } from "./utils";
 
 /** The ones a game without a `conditions` table has (the engine's BUILT_IN_CONDITIONS). */
-const BUILT_IN = ["prone", "paralyzed"];
+const BUILT_IN = ["prone", "paralyzed", "asleep"];
 const EDGES = ["advantage", "disadvantage"];
 const SWITCHES = ["skipsTurn", "noReactions", "cantAttack", "cantFlee", "meleeCrits"];
 const ENDS = ["ownTurn", "save", "damage"];

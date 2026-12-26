@@ -54,9 +54,7 @@ export function hurtEnemy(game: GameData, before: Turn, index: number, rolled: n
   const next = { ...turn, enemies: turn.enemies.map((e, i) => (i === index ? hurt : e)) };
   if (hurt.hp <= 0) return reward(game, show(next, msg("battle.victory", { enemy: nameOf(enemy) }, "good")), enemy, rng);
   // Conditions that end when it is hurt (asleep) end.
-  const woken = endByDamage(game, next, index);
-  if (!woken.effects.asleep[index]) return woken;
-  return say(withEffects(woken, { asleep: { ...woken.effects.asleep, [index]: false } }), msg("battle.wakes", { enemy: nameOf(enemy) }));
+  return endByDamage(game, next, index);
 }
 
 /**
@@ -74,9 +72,7 @@ export function hurtHero(game: GameData, before: Turn, rolled: number, damageTyp
   const hurt = { ...turn, character };
   const lost = c.hp - character.hp;
   if (damage === 0 || character.hp <= 0) return { turn: hurt, lost };
-  const woken = endByDamage(game, hurt, "hero");
-  if (woken.effects.heroAsleep <= 0) return { turn: woken, lost };
-  return { turn: say(withEffects(woken, { heroAsleep: 0, sleptTurns: 0 }), msg("battle.wakes", { enemy: c.name }, "good")), lost };
+  return { turn: endByDamage(game, hurt, "hero"), lost };
 }
 
 /**

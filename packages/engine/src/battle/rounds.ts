@@ -2,14 +2,13 @@
 
 import type { GameData } from "../game-data";
 import { canUseItem } from "../inventory/utils";
-import { d20 } from "../dice";
 import { msg, nameOf } from "../messages";
 import type { Rng } from "../rng";
 import { skillError } from "../skills";
-import { enemyInitiative, heroInitiative, heroSave } from "../stats";
+import { enemyInitiative, heroInitiative } from "../stats";
 import type { BattlePhase, Combatant, GameState } from "../types";
 import type { StepResult } from "../step/types";
-import { FULL_BUDGET, MAX_SLEEP, SLEEP_SAVE } from "./constants";
+import { FULL_BUDGET } from "./constants";
 import { conditionsAtStart } from "./turnStart";
 import { enemyTurn } from "./enemies";
 import { resolve } from "./outcome";
@@ -34,26 +33,12 @@ export function rollInitiative(game: GameData, turn: Turn, surprised: BattleIntr
 const enemyTurns = (game: GameData, turn: Turn, who: readonly Combatant[], rng: Rng): Turn =>
   who.reduce((t, w) => (w !== "hero" && goesOn(t) ? enemyTurn(game, t, w, rng) : t), turn);
 
-/** At the start of the turn a sleeping hero saves (SLEEP_SAVE) to wake up; after MAX_SLEEP lost turns they wake anyway. */
-function sleepThrough(game: GameData, turn: Turn, rng: Rng): Turn {
-  const c = turn.character;
-  const asleep = say(turn, msg("battle.asleep", { enemy: c.name }, "bad"));
-  const bonus = heroSave(game, c, SLEEP_SAVE);
-  const roll = d20(rng);
-  const slept = turn.effects.sleptTurns + 1;
-  if (roll + bonus < turn.effects.heroAsleep && slept < MAX_SLEEP) return withEffects(asleep, { sleptTurns: slept });
-  return say(withEffects(asleep, { heroAsleep: 0, sleptTurns: 0 }), msg("battle.wakes", { enemy: c.name }, "good"));
-}
-
 /** The hero's turn starts: everything is available again and the shield goes down. Asleep, it passes by itself. */
 function heroTurn(game: GameData, turn: Turn, rng: Rng): Turn {
   const ready = { ...withEffects(turn, { shield: 0, aiming: false }), budget: FULL_BUDGET };
   if (!goesOn(ready)) return ready;
-  // Still asleep after the save: the turn is lost; awake, the hero acts.
-  const woken = ready.effects.heroAsleep > 0 ? sleepThrough(game, ready, rng) : ready;
-  if (woken.effects.heroAsleep > 0) return passTurn(game, woken, rng);
-  // Its conditions: their damage, the ones that end now, the saves. Paralyzed, the turn is lost.
-  const { turn: started, skips } = conditionsAtStart(game, woken, "hero", rng);
+  // Its conditions: their damage, the ones that end now, the saves. Paralyzed or asleep, the turn is lost.
+  const { turn: started, skips } = conditionsAtStart(game, ready, "hero", rng);
   if (started.character.hp <= 0) return started;
   if (skips) return passTurn(game, started, rng);
   return show(started, msg("battle.turn", { hero: turn.character.name }));

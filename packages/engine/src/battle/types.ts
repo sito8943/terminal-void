@@ -70,18 +70,12 @@ export interface BattleEffects {
   marked: number | null;
   /** Extra AC of the shield spell that is up until the hero's next turn (0: none). */
   shield: number;
-  /** Enemies asleep, by position. */
-  asleep: Readonly<Record<number, boolean>>;
   /** Enemies that won't regenerate on their next turn, by position (hurt by a type in their `stoppedBy`). */
   burned: Readonly<Record<number, boolean>>;
   /** How many times each enemy, by position, used each of its skills. */
   enemyUsed: Readonly<Record<number, Readonly<Record<string, number>>>>;
   /** The hero uses reactions (they can cost MP, so the player can turn them off). */
   reactions: boolean;
-  /** What the hero's wisdom save has to reach to wake up from an enemy's sleep; 0: awake. */
-  heroAsleep: number;
-  /** Turns the hero has slept through. */
-  sleptTurns: number;
   /** The round the battle is in; the first is 1. A round ends with the last one in the order. */
   round: number;
   /** The hero's conditions. */

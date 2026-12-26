@@ -268,6 +268,9 @@ export interface SpellData {
   /** From 0 to 1. */
   drain?: number;
   damageType?: string;
+  /** An id of `conditions`. */
+  condition?: string;
+  /** The old name of `condition` ("asleep"). */
   status?: "asleep";
   shield?: { ac?: number };
   /** Enemies that join the battle; only for spells that no class learns. */

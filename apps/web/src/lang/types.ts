@@ -59,7 +59,7 @@ export interface MessageExtra {
  * a message that is only a roll returns "" when hidden.
  */
 export type MessageTexts = {
-  [K in MessageKey]: K extends `feature.${string}` | "boss.raises" | `battle.condition.${string}` | "error.cantAttack" | "error.cantFlee"
+  [K in MessageKey]: K extends `feature.${string}` | "boss.raises" | `battle.condition.${string}` | "battle.spell.condition" | "battle.spell.resist" | "error.cantAttack" | "error.cantFlee" | "error.alreadyHas"
     ? (p: Resolved<MessageParams[K]>, show: DiceVisibility, extra: MessageExtra) => string
     : (p: Resolved<MessageParams[K]>, show: DiceVisibility) => string;
 };
@@ -239,8 +239,6 @@ export interface UiTexts {
     skill: (name: string, uses: number | null, description: string) => string;
     hidden: string;
     marked: string;
-    asleep: string;
-    /** A battle condition, by its id. */
     /** The built-in conditions' names; a game's own come from its texts. */
     conditions: Partial<Record<Condition, string>>;
     aiming: string;

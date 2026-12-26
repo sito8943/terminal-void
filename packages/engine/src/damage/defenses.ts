@@ -36,5 +36,9 @@ export function defend(game: GameData, target: Defender, damage: number, damageT
 /** Never sleeps: by itself or because of its type. */
 export const isSleepless = (game: GameData, enemy: Enemy): boolean => !!(enemy.sleepless || enemyTypeOf(game, enemy)?.sleepless);
 
+/** A condition never takes hold of it: its own immunities, and `asleep` on one that never sleeps. */
+export const isConditionImmune = (game: GameData, enemy: Enemy, condition: string): boolean =>
+  enemy.conditionImmunities?.includes(condition) === true || (condition === "asleep" && isSleepless(game, enemy));
+
 /** How much of a heal the enemy gets: 0.5 is half, negative hurts (its type's; 1 if missing). */
 export const healingOf = (game: GameData, enemy: Enemy): number => enemyTypeOf(game, enemy)?.healing ?? 1;

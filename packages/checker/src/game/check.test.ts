@@ -33,7 +33,8 @@ describe("checkGame", () => {
   it("knows a game's own conditions: their pieces, and that what names one finds it", () => {
     const poisoned = { id: "poisoned", ownAttacks: "disadvantage", checks: "disadvantage", saves: { con: "disadvantage" }, ends: ["save", { turns: 3 }] };
     const burning = { id: "burning", hurts: { dice: { count: 1, sides: 4, bonus: 0 } }, ends: ["damage"], cantFlee: true };
-    const own = { conditions: { poisoned, burning, prone: { id: "prone", attacksAgainst: { melee: "advantage", ranged: "disadvantage" }, ends: ["ownTurn"] } } };
+    const asleep = { id: "asleep", skipsTurn: true, ends: ["damage", "save"] };
+    const own = { conditions: { poisoned, burning, asleep, prone: { id: "prone", attacksAgainst: { melee: "advantage", ranged: "disadvantage" }, ends: ["ownTurn"] } } };
     expect(found({ ...own, "enemies.rat.attack.onHit": { condition: "poisoned", save: "con", dc: 11 } })).toEqual([]);
     expectOne({ ...own, "enemies.rat.attack.onHit": { condition: "paralyzed", save: "con", dc: 11 } }, "error", "enemies.rat.attack.onHit.condition", 'There is no condition "paralyzed"');
     expectOne({ conditions: { poisoned: { ...poisoned, ownAttacks: "worse" } } }, "error", "conditions.poisoned.ownAttacks", '"advantage" or "disadvantage"');
@@ -137,7 +138,9 @@ describe("checkGame", () => {
     ["a passive skill with no passive block", { "skills.flurry.effects": [{ do: "aim" }] }, "skills.flurry.effects", "no passive block"],
     ["a block that doesn't exist", { "skills.grit.effects": [{ do: "heall" }] }, "skills.grit.effects[0].do", 'Did you mean "heal"'],
     ["a mark without an enemy", { "skills.taunt.target": "self" }, "skills.taunt.target", "markEnemy"],
-    ["a status without a save", { "spells.lullaby.roll": "none" }, "spells.lullaby.roll", "needs a save"],
+    ["a condition without a save", { "spells.lullaby.roll": "none" }, "spells.lullaby.roll", "needs a save"],
+    ["a spell's condition the game doesn't have", { "spells.lullaby.condition": "dazed" }, "spells.lullaby.condition", 'no condition "dazed"'],
+    ["the old status, other than asleep", { "spells.lullaby.condition": undefined, "spells.lullaby.status": "dazed" }, "spells.lullaby.status", "old name"],
     ["a shield without reaction", { "spells.ward.reaction": undefined }, "spells.ward.reaction", "reaction: true"],
     ["a spell that does nothing", { "spells.spark.power": undefined }, "spells.spark", "does nothing"],
     ["a spell of a class at no whole level", { "spells.spark.classes": { witch: 0 } }, "spells.spark.classes.witch", "whole number"],

@@ -199,6 +199,7 @@ export const WORDS = {
       checks: (names: string) => `It is the best one at: ${names}. Choose another class for that first, in data/checks.json.`,
       subraces: (names: string) => `It has these subraces: ${names}. Delete them first.`,
       shoves: (names: string) => `These skills shove with it: ${names}. Choose another condition for them first.`,
+      leaves: (names: string) => `These spells leave it: ${names}. Choose another condition for them first.`,
     } satisfies Record<Blocker["why"], (names: string) => string>,
     facts: {
       levels: (first: number, last: number) => (first === last ? `Level ${first}` : `Levels ${first} to ${last}`),
@@ -421,7 +422,7 @@ export const WORDS = {
       none: "The game has no damage types yet. Add one in Damage types.",
     },
     condition: {
-      about: "What a condition does in battle, piece by piece. Without any of its own, a game has Prone and Paralyzed; the first one you add brings those two along, so nothing that used them breaks.",
+      about: "What a condition does in battle, piece by piece. Without any of its own, a game has Prone, Paralyzed and Asleep; the first one you add brings those along, so nothing that used them breaks.",
       none: "Normal",
       advantage: "Advantage",
       disadvantage: "Disadvantage",
@@ -459,6 +460,7 @@ export const WORDS = {
       lines: { gain: "It gets it", resist: "It resists it", stays: "It fails the save to end it", end: "It ends", hurts: "It hurts" },
       enemies: "Enemies",
       skills: "Skills that shove with it",
+      spells: "Spells that leave it",
       races: "Races that never get it",
     },
     damageType: {
@@ -586,8 +588,9 @@ export const WORDS = {
       cantripHint: "It rolls more dice as the hero grows.",
       reaction: "It answers an enemy's turn",
       reactionHint: "Cast by itself; the others take the hero's action.",
-      status: "It puts to sleep",
-      statusHint: "Instead of damage, the enemies that fail their save lose their turns.",
+      condition: "Condition it leaves",
+      conditionHint: "Instead of damage, the ones that fail their save get it; the same save, at each of their turns, ends it.",
+      noCondition: "None (it does damage)",
       calls: "Who it calls",
       callsHint: "They join the battle and act from the next round. Only for spells of enemies.",
       call: "Add an enemy it calls…",

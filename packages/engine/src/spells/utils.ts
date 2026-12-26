@@ -1,7 +1,7 @@
-import { isSleepless } from "../damage";
+import { isConditionImmune } from "../damage";
 import { learnLevel, lookup, type GameData } from "../game-data";
 import { line, msg, nameOf } from "../messages";
-import type { BattlePhase, Character, Dice, Enemy, Message, Status } from "../types";
+import type { BattlePhase, Character, Condition, Dice, Message, Spell } from "../types";
 
 /** Every spell of the hero's class, learned or not. */
 export const classSpells = (game: GameData, c: Character): string[] =>
@@ -21,20 +21,22 @@ export function spellDice(game: GameData, c: Character, key: string): Dice | nul
   return { ...power, count: power.count + game.rules.cantripLevels.filter((level) => c.level >= level).length };
 }
 
-/** Enemies a status never works on. */
-const isImmune = (game: GameData, enemy: Enemy, status: Status): boolean => status === "asleep" && isSleepless(game, enemy);
+/** The condition a spell leaves: its `condition`, or its old `status`. */
+export const spellCondition = (spell: Spell): Condition | undefined => spell.condition ?? spell.status;
 
 /** Why the hero can't cast this now, or null if they can. `target` only matters for spells aimed at one enemy. */
 export function spellError(game: GameData, c: Character, battle: BattlePhase, key: string, target: number): Message | null {
   if (!spellsOf(game, c).includes(key)) return line("error.unknownSpell", "error");
-  const { cost, target: aim, reaction, status, hp } = lookup(game, "spells", key);
+  const spell = lookup(game, "spells", key);
+  const { cost, target: aim, reaction, hp } = spell;
+  const condition = spellCondition(spell);
   if (reaction) return line("error.reaction", "warn");
   if (battle.budget.actions <= 0) return line("error.noAction", "warn");
   if (c.mp < cost) return msg("error.notEnoughMana", { cost }, "error");
   if (hp && c.hp <= hp) return msg("error.notEnoughHp", { cost: hp }, "error");
   const enemy = battle.enemies[target];
   if (aim === "enemy" && !((enemy?.hp ?? 0) > 0)) return line("error.noTarget", "error");
-  if (status && aim === "enemy" && enemy && isImmune(game, enemy, status)) return msg("error.unshakable", { enemy: nameOf(enemy) }, "warn");
-  if (status === "asleep" && aim === "enemy" && battle.effects.asleep[target]) return line("error.alreadyAsleep", "warn");
+  if (condition && aim === "enemy" && enemy && isConditionImmune(game, enemy, condition)) return msg("error.unshakable", { enemy: nameOf(enemy) }, "warn");
+  if (condition && aim === "enemy" && enemy && (battle.effects.conditions[target] ?? []).includes(condition)) return msg("error.alreadyHas", { enemy: nameOf(enemy), condition }, "warn");
   return null;
 }

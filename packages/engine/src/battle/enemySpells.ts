@@ -7,12 +7,13 @@ import { lookup, type GameData } from "../game-data";
 import { msg, nameOf, ref } from "../messages";
 import type { Rng } from "../rng";
 import { armorClass, enemySpellDc, heroSave } from "../stats";
-import type { Dice, Enemy } from "../types";
+import { spellCondition } from "../spells/utils";
+import type { Condition, Dice, Enemy } from "../types";
 import { healEnemy, hurtHero } from "./damage";
-import { combine, conditionAdvantage, saveEdge } from "./conditions";
+import { combine, conditionAdvantage, heroHas, saveEdge, withCondition } from "./conditions";
 import { summon } from "./summon";
 import type { Turn } from "./types";
-import { rollAttack, rollD20, say, withEffects } from "./utils";
+import { rollAttack, rollD20, say } from "./utils";
 
 /** What each hit of an enemy's spell rolls: cantrips grow with its caster level (from its CR), as with heroes. */
 function enemySpellDice(game: GameData, enemy: Enemy, key: string): Dice | null {
@@ -21,11 +22,16 @@ function enemySpellDice(game: GameData, enemy: Enemy, key: string): Dice | null 
   return { ...power, count: power.count + game.rules.cantripLevels.filter((level) => casterLevel(enemy) >= level).length };
 }
 
-/** The first spell the enemy can cast at the hero now: not a reaction nor on itself, with the MP for it, and no sleep on a sleeping hero. */
+/** The hero never gets it: their race's immunities. */
+const heroImmune = (game: GameData, turn: Turn, condition: Condition): boolean => raceOf(game, turn.character.race)?.conditionImmunities?.includes(condition) === true;
+
+/** The first spell the enemy can cast at the hero now: not a reaction nor on itself, with the MP for it, and no condition the hero has or never gets. */
 export function readySpell(game: GameData, turn: Turn, enemy: Enemy): string | undefined {
   return enemy.spells?.find((key) => {
-    const { reaction, target, cost, status, hp = 0 } = lookup(game, "spells", key);
-    return !reaction && target !== "self" && (enemy.mp ?? 0) >= cost && enemy.hp > hp && !(status === "asleep" && turn.effects.heroAsleep > 0);
+    const spell = lookup(game, "spells", key);
+    const { reaction, target, cost, hp = 0 } = spell;
+    const condition = spellCondition(spell);
+    return !reaction && target !== "self" && (enemy.mp ?? 0) >= cost && enemy.hp > hp && !(condition && (heroHas(turn, condition) || heroImmune(game, turn, condition)));
   });
 }
 
@@ -51,8 +57,7 @@ function spellHit(game: GameData, before: Turn, index: number, key: string, rng:
     return spellDamage(game, say(before, msg("battle.spell.hit", { ...names, damage, dice: formatDice(power), diceRoll: damage }, "bad")), index, key, damage);
   }
   const conditions = conditionAdvantage(game, before.effects.conditions[index] ?? [], before.effects.heroConditions, true);
-  const advantage = combine(before.effects.heroAsleep > 0 ? 1 : 0, conditions);
-  const { check, result } = rollAttack(game, rng, enemy.attack.bonus, armorClass(game, c) + before.effects.shield, undefined, advantage);
+  const { check, result } = rollAttack(game, rng, enemy.attack.bonus, armorClass(game, c) + before.effects.shield, undefined, conditions);
   if (result === "miss") return say(before, msg("battle.spell.miss", { ...names, ...check }, "good"));
   const dice = result === "crit" ? critDice(power) : power;
   const damage = rollDice(rng, dice);
@@ -68,7 +73,8 @@ export function enemySpell(game: GameData, before: Turn, index: number, key: str
   const enemy = before.enemies[index];
   if (!enemy) return before;
   const spell = lookup(game, "spells", key);
-  const { roll, hits = 1, status } = spell;
+  const { roll, hits = 1 } = spell;
+  const condition = spellCondition(spell);
   const [cost, hp] = free ? [0, 0] : [spell.cost, spell.hp ?? 0];
   let turn: Turn = { ...before, enemies: before.enemies.map((e, i) => (i === index ? { ...e, mp: Math.max((e.mp ?? 0) - cost, 0), hp: e.hp - hp } : e)) };
   if (hp) turn = say(turn, msg("battle.paysHp", { hero: nameOf(enemy), hp }, "good"));
@@ -86,9 +92,10 @@ export function enemySpell(game: GameData, before: Turn, index: number, key: str
   const d = rollD20(game, rng, combine(race?.magicResistance ? 1 : 0, edge === "fail" ? 0 : edge));
   const check = { ...d, bonus: heroSave(game, c, roll) + (race?.spellSaves ?? 0) + (d.flat ?? 0), dc: enemySpellDc(game, enemy) };
   const saved = edge !== "fail" && check.roll + check.bonus >= check.dc;
-  if (status) {
-    if (saved) return say(turn, msg("battle.spell.resist", { target: c.name, ...check }, "good"));
-    return say(withEffects(turn, { heroAsleep: check.dc, sleptTurns: 0 }), msg("battle.spell.sleep", { hero: nameOf(enemy), target: c.name, ...check }, "bad"));
+  if (condition) {
+    if (saved) return say(turn, msg("battle.spell.resist", { target: c.name, condition, ...check }, "good"));
+    // The same save, against the same DC, ends it.
+    return say(withCondition(turn, "hero", condition, true, { save: roll, dc: check.dc, turns: 0 }), msg("battle.spell.condition", { hero: nameOf(enemy), target: c.name, condition, ...check }, "bad"));
   }
   const power = enemySpellDice(game, enemy, key);
   if (!power) return turn;

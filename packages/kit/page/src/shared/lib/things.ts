@@ -1,5 +1,5 @@
 import { enemyGroupsOf, roomsIn, scenariosIn, setGroups } from "./areas";
-import { BUILT_IN_CONDITIONS, shovesWith, withoutCondition } from "./conditions";
+import { BUILT_IN_CONDITIONS, shovesWith, spellsWith, withoutCondition } from "./conditions";
 import { changesSomething, dataEdit, GAME, idsOf, listOf, tableOf, textsOf, valueAt } from "./data";
 import { textsFile, withoutWords } from "./texts";
 import type { StatData, AreaData, ClassData, ConditionData, DamageTypeData, Defense, DefensesData, DropData, Edit, EnemyData, MechanicCost, MechanicData, MechanicWhen, EnemyTypeData, GameTables, GroupData, ItemData, ItemType, RaceData, ScenarioData, SkillCost, SkillData, SpellData, TextRow, ThingTable } from "./types";
@@ -392,6 +392,7 @@ export function addThing(data: GameTables, texts: readonly TextRow[], { table, i
 export const BUILT_IN_WORDS: Readonly<Record<string, { name: string; description: string }>> = {
   prone: { name: "Prone", description: "On the ground: its attacks are worse; attacks against it are better up close, worse from afar. It stands up on its turn." },
   paralyzed: { name: "Paralyzed", description: "It loses its turns and fails STR and DEX saves; attacks against it are better, and hits up close are critical. A save at each of its turns frees it." },
+  asleep: { name: "Asleep", description: "It loses its turns, and attacks against it are better. Being hurt wakes it; so does a save at each of its turns, or 3 turns." },
 };
 
 /** The first condition of a game: the built-in ones it had go into its table too, with their numbers, so nothing that used them breaks. */
@@ -409,7 +410,7 @@ function builtInsWith(data: GameTables, table: ThingTable, id: string, names: Re
 
 /** What needs it, so it can't go yet. */
 export interface Blocker {
-  why: "starts" | "default" | "carried" | "found" | "last" | "checks" | "scenarios" | "rooms" | "subraces" | "shoves";
+  why: "starts" | "default" | "carried" | "found" | "last" | "checks" | "scenarios" | "rooms" | "subraces" | "shoves" | "leaves";
   ids: readonly string[];
 }
 
@@ -445,7 +446,10 @@ export function blockersOf(data: GameTables, table: ThingTable, id: string): Blo
     spells: () => [],
     damageTypes: () => [],
     enemyTypes: () => [],
-    conditions: () => [{ why: "shoves", ids: shovesWith(data, id) }],
+    conditions: () => [
+      { why: "shoves", ids: shovesWith(data, id) },
+      { why: "leaves", ids: spellsWith(data, id) },
+    ],
     items: () => [
       { why: "starts", ids: keysWith(data, "starterWeapons", id) },
       { why: "carried", ids: inGame(data, "potionItem") === id ? [id] : [] },

@@ -1,4 +1,4 @@
-// Conditions (Poisoned, Prone…): the game's own, or the two a game without the table has, and what uses each one.
+// Conditions (Poisoned, Prone…): the game's own, or the ones a game without the table has, and what uses each one.
 
 import { dataEdit, idsOf, listOf, tableOf, textsOf } from "./data";
 import type { ConditionData, Edit, EnemyData, GameTables } from "./types";
@@ -7,9 +7,10 @@ import type { ConditionData, Edit, EnemyData, GameTables } from "./types";
 export const BUILT_IN_CONDITIONS: Readonly<Record<string, ConditionData>> = {
   prone: { attacksAgainst: { melee: "advantage", ranged: "disadvantage" }, ownAttacks: "disadvantage", ends: ["ownTurn"] },
   paralyzed: { attacksAgainst: "advantage", saves: { str: "fail", dex: "fail" }, skipsTurn: true, meleeCrits: true, ends: ["save"] },
+  asleep: { attacksAgainst: "advantage", skipsTurn: true, ends: ["damage", "save", { turns: 3 }] },
 };
 
-/** The game's conditions, or the built-in two while it has none of its own. */
+/** The game's conditions, or the built-in ones while it has none of its own. */
 export const conditionsIn = (data: GameTables): string[] => {
   const own = idsOf(data.conditions);
   return own.length > 0 ? own : Object.keys(BUILT_IN_CONDITIONS);
@@ -31,10 +32,18 @@ const ridersOf = ({ attack }: EnemyData): (string | undefined)[] => [attack?.onH
 export const shovesWith = (data: GameTables, id: string): string[] =>
   idsOf(data.skills).filter((skill) => listOf(rowOf(data, "skills", skill).effects).some((block) => tableOf(block).do === "shove" && tableOf(block).condition === id));
 
-/** What uses a condition: enemies (their attacks, what they never get), skills (a shove), races (what they never get). */
+/** The spells that leave it: their `condition`, or the old `status`. */
+export const spellsWith = (data: GameTables, id: string): string[] =>
+  idsOf(data.spells).filter((spell) => {
+    const { condition, status } = rowOf(data, "spells", spell);
+    return (condition ?? status) === id;
+  });
+
+/** What uses a condition: enemies (their attacks, what they never get), skills (a shove), spells (what they leave), races (what they never get). */
 export interface ConditionUsers {
   enemies: string[];
   skills: string[];
+  spells: string[];
   races: string[];
 }
 
@@ -43,11 +52,12 @@ export function usersOfCondition(data: GameTables, id: string): ConditionUsers {
   return {
     enemies: idsOf(data.enemies).filter((enemy) => ridersOf(rowOf(data, "enemies", enemy) as EnemyData).includes(id) || immunitiesOf(data, "enemies", enemy).includes(id)),
     skills: shovesWith(data, id),
+    spells: spellsWith(data, id),
     races: immune("races"),
   };
 }
 
-/** Takes it out of what uses it: attacks stop leaving it, and nothing is immune to it. Shoves need one, so they block it instead. */
+/** Takes it out of what uses it: attacks stop leaving it, and nothing is immune to it. Shoves and spells need it, so they block it instead. */
 export function withoutCondition(data: GameTables, id: string): Edit[] {
   const immunities = IMMUNE_TABLES.flatMap((table) =>
     idsOf(data[table]).flatMap((one) => {

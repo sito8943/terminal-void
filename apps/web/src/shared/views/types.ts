@@ -71,7 +71,7 @@ export interface Foe {
   name: string;
   hp: string;
   ac: string;
-  /** "marked", "asleep"… */
+  /** "marked", "hidden", its conditions… */
   notes: string[];
 }
 

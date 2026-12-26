@@ -8,6 +8,12 @@ const using = (weapon?: string): string => (weapon ? ` con su ${weapon}` : "");
 /** El nombre de un estado dentro de una línea: "queda envenenado". */
 const lower = (name: string): string => name.toLowerCase();
 
+/** What the built-in conditions do to someone, in a line: gained, resisted, ended, still on. A game's own say it in its texts. */
+const GAIN: Readonly<Record<string, string>> = { prone: "cae derribado", paralyzed: "queda paralizado", asleep: "se queda dormido" };
+const RESIST: Readonly<Record<string, string>> = { prone: "se mantiene en pie", paralyzed: "resiste la parálisis", asleep: "resiste el sueño" };
+const END: Readonly<Record<string, string>> = { prone: "se levanta", paralyzed: "puede moverse de nuevo", asleep: "se despierta" };
+const STAYS: Readonly<Record<string, string>> = { prone: "sigue en el suelo", paralyzed: "sigue paralizado y pierde el turno", asleep: "sigue dormido" };
+
 export const messages: GenericMessageTexts = {
   "game.welcome": ({ hero, class: cls }) => `Te damos la bienvenida, ${hero}, ${cls}...`,
   "game.carry": ({ weapon, potions }) => `Llevas: ${weapon} y ${potions} pociones. Úsalas bien.`,
@@ -42,7 +48,7 @@ export const messages: GenericMessageTexts = {
   "error.reaction": () => "Eso funciona solo, en el turno de los enemigos.",
   "error.noAction": () => "Ya usaste tu acción este turno.",
   "error.noBonus": () => "Ya usaste tu acción adicional este turno.",
-  "error.alreadyAsleep": () => "Ese enemigo ya está dormido.",
+  "error.alreadyHas": ({ enemy }, _, { condition }) => `${enemy} ya está ${lower(condition?.name ?? "")}.`,
   "error.unshakable": ({ enemy }) => `${enemy} tiene demasiada voluntad: eso no funciona.`,
   "error.unknownSkill": () => "No conoces esa habilidad.",
   "error.skillSpent": ({ skill }) => `Ya no te quedan usos de ${skill} en este combate.`,
@@ -109,18 +115,17 @@ export const messages: GenericMessageTexts = {
   "battle.spell.half": (p, show) => `${lead(show.attack && dice.save(p), show.damage && rolled(p.dice, p.diceRoll))}${p.target} resiste y recibe la mitad: ${p.damage} de daño.`,
   "battle.spell.drain": ({ hero, hp }) => `${hero} absorbe vida: +${hp} PV.`,
   "battle.spell.shield": ({ hero, spell, ac, cost }) => `¡Reacción! ${hero} levanta ${spell}: +${ac} de armadura hasta su próximo turno (${cost} PM).`,
-  "battle.spell.sleep": (p, show) => `${lead(show.attack && dice.save(p))}${p.hero} duerme a ${p.target}.`,
-  "battle.spell.resist": (p, show) => `${lead(show.attack && dice.save(p))}¡${p.target} resiste el sueño!`,
-  "battle.asleep": ({ enemy }) => `${enemy} duerme profundamente.`,
-  "battle.wakes": ({ enemy }) => `¡${enemy} se despierta!`,
+  "battle.spell.condition": (p, show, { condition }) =>
+    `${lead(show.attack && dice.save(p))}${p.condition === "asleep" && !condition?.gain ? `${p.hero} duerme a ${p.target}.` : `El hechizo de ${p.hero} surte efecto. ${condition?.gain?.(p) ?? `¡${p.target} ${GAIN[p.condition] ?? `queda ${lower(condition?.name ?? p.condition)}`}!`}`}`,
+  "battle.spell.resist": (p, show, { condition }) => `${lead(show.attack && dice.save(p))}${condition?.resist?.(p) ?? `¡${p.target} ${RESIST[p.condition] ?? `evita quedar ${lower(condition?.name ?? p.condition)}`}!`}`,
   "battle.condition.gain": (p, show, { condition }) =>
-    `${lead(show.attack && dice.save(p))}${condition?.gain?.(p) ?? `¡${p.target} ${({ prone: "cae derribado", paralyzed: "queda paralizado" } as Record<string, string>)[p.condition] ?? `queda ${lower(condition?.name ?? p.condition)}`}!`}`,
+    `${lead(show.attack && dice.save(p))}${condition?.gain?.(p) ?? `¡${p.target} ${GAIN[p.condition] ?? `queda ${lower(condition?.name ?? p.condition)}`}!`}`,
   "battle.condition.resist": (p, show, { condition }) =>
-    `${lead(show.attack && dice.save(p))}${condition?.resist?.(p) ?? `${p.target} ${({ prone: "se mantiene en pie", paralyzed: "resiste la parálisis" } as Record<string, string>)[p.condition] ?? `evita quedar ${lower(condition?.name ?? p.condition)}`}.`}`,
+    `${lead(show.attack && dice.save(p))}${condition?.resist?.(p) ?? `${p.target} ${RESIST[p.condition] ?? `evita quedar ${lower(condition?.name ?? p.condition)}`}.`}`,
   "battle.condition.end": (p, show, { condition }) =>
-    `${lead(show.attack && typeof p.roll === "number" && typeof p.bonus === "number" && typeof p.dc === "number" && dice.save({ roll: p.roll, bonus: p.bonus, dc: p.dc }))}${condition?.end?.(p) ?? `${p.target} ${({ prone: "se levanta", paralyzed: "puede moverse de nuevo" } as Record<string, string>)[p.condition] ?? `ya no está ${lower(condition?.name ?? p.condition)}`}.`}`,
+    `${lead(show.attack && typeof p.roll === "number" && typeof p.bonus === "number" && typeof p.dc === "number" && dice.save({ roll: p.roll, bonus: p.bonus, dc: p.dc }))}${condition?.end?.(p) ?? `${p.target} ${END[p.condition] ?? `ya no está ${lower(condition?.name ?? p.condition)}`}.`}`,
   "battle.condition.stays": (p, show, { condition }) =>
-    `${lead(show.attack && dice.save(p))}${condition?.stays?.(p) ?? `${p.target} ${({ prone: "sigue en el suelo", paralyzed: "sigue paralizado y pierde el turno" } as Record<string, string>)[p.condition] ?? `sigue ${lower(condition?.name ?? p.condition)}`}.`}`,
+    `${lead(show.attack && dice.save(p))}${condition?.stays?.(p) ?? `${p.target} ${STAYS[p.condition] ?? `sigue ${lower(condition?.name ?? p.condition)}`}.`}`,
   "battle.condition.hurts": (p, show, { condition }) =>
     `${lead(show.damage && rolled(p.dice, p.diceRoll))}${condition?.hurts?.(p) ?? `${p.target} recibe ${p.damage} de daño por estar ${lower(condition?.name ?? p.condition)}.`}`,
   "battle.regenerates": ({ enemy, hp }) => `${enemy} regenera ${hp} PV.`,
