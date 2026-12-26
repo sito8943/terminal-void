@@ -46,6 +46,16 @@ it("keeps the other rooms where they are when one moves", () => {
   expect(placesOf(after(connect(next, "lost", "gate"), next))).toEqual(placesOf(next));
 });
 
+it("puts a room added outside the studio next to a placed room it is joined to, where no card is", () => {
+  const placed = read({ data, places: { gate: [0, 0], hall: [280, 0], stair: [280, 190], end: [560, 190] } });
+  const places = placesOf(placed);
+  // pit hangs off hall: under it is stair, so it goes right of hall
+  expect(places.pit).toEqual([560, 0]);
+  // lost is joined to nothing: under all of them
+  expect(places.lost).toEqual([0, 380]);
+  expect(places.gate).toEqual([0, 0]);
+});
+
 it("joins and parts rooms both ways", () => {
   expect(areConnected(after(connect(map, "end", "lost")), "lost", "end")).toBe(true);
   expect(connect(map, "gate", "hall")).toEqual([]);
