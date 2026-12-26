@@ -1,6 +1,6 @@
 # Subraces
 
-Status: open (not started).
+Status: done but step 5, which waits for the races of `plans/srd-importer.md` (step 4 there).
 
 ## Goal
 
@@ -21,12 +21,12 @@ or replaces only what makes it different. Players pick the race, then its subrac
 
 ## Steps
 
-1. **Engine** (`packages/engine/src/character`): `raceOf` merges `of`; `newGame` refuses a parent that has subraces
+1. **Engine** (done) (`packages/engine/src/character`): `raceOf` merges `of`; `newGame` refuses a parent that has subraces
    (`error.pickSubrace`); tests with a fixed RNG.
-2. **Checker**: `of` points to a race that has no `of`; no cycles; defaultRace is pickable; texts and pictures fall back as above.
-3. **Web**: making a hero, after the race, a subrace step (`words.ui.lines.subraceStory`) only for races that have some; the
+2. **Checker** (done): `of` points to a race that has no `of`; no cycles; defaultRace is pickable; texts and pictures fall back as above.
+3. **Web** (done): making a hero, after the race, a subrace step (`words.ui.lines.subraceStory`) only for races that have some; the
    character sheet shows the subrace's name. Same as a typed command and as buttons. en + es.
-4. **Studio**: a **Subraces** tab on a race's page: its subraces, add one (starts empty: only what differs), open one. A
+4. **Studio** (done; the fields of a subrace say in a hint that empty ones are its race's, no placeholders): a **Subraces** tab on a race's page: its subraces, add one (starts empty: only what differs), open one. A
    subrace's page shows its parent's value as the placeholder of each field. Screens map: the subrace screen.
 5. **SRD importer**: races with subraces come as parent + subraces (step 4 of `plans/srd-importer.md`).
-6. **Docs**: `games/GUIDE.md`, `ROADMAP.md`.
+6. **Docs** (done: `games/README.md`): `games/GUIDE.md`, `ROADMAP.md`.

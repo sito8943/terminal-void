@@ -354,6 +354,10 @@ A race adds to the numbers of the class. It can have any of these, or none:
 | `attackBonus` | To weapon attack rolls (not to damage) |
 | `weak`, `resists`, `immune`, `absorbs` | Lists of damage type ids, as in an [enemy type](#damage-types): what the attacks and spells of enemies do to the hero |
 | `healing` | How much of any healing the hero gets, above 0: `0.5` is half (`1` if missing) |
+| `mpRegen` | The same for MP got back (potions, rest, places), 0 or more: `0` is none (`1` if missing) |
+| `spellSaves` | To the hero's saves against enemies' spells |
+| `magicResistance` | `true`: those saves roll with advantage |
+| `conditionImmunities` | Conditions its heroes never get: `prone`, `paralyzed` |
 
 ```json
 { "human": {}, "dwarf": { "hpPerLevel": 1 } }
@@ -361,6 +365,19 @@ A race adds to the numbers of the class. It can have any of these, or none:
 
 `defaultRace` (in `data/game.json`) is needed with races: heroes saved before the game had them get it. If people already play, make it one that adds
 nothing. The names go in `content.races` of the texts, the portraits (optional, square, transparent) in `pictures/races/`, and the text of the screen in `words.ui.lines.raceStory`.
+
+### Subraces
+
+A race with `"of"` is a subrace of another one: the player picks the race, then which of its subraces (the screen's text is
+`words.ui.lines.subraceStory`). A subrace is its race with its own fields on top: numbers replace the race's, `stats` go by
+stat, the lists add to the race's, and `magicResistance` in either counts. One level only: a subrace's race has no `of`.
+
+```json
+{ "elf": { "initiative": 1, "stats": { "dex": 2 } }, "wood_elf": { "of": "elf", "stats": { "wis": 1 } }, "dark_elf": { "of": "elf", "resists": ["necrotic"] } }
+```
+
+A race with subraces can't be picked as it is, nor be `defaultRace`. Each subrace has its own name in `content.races` ("Wood
+Elf"); without a portrait of its own, it shows its race's.
 
 ## Genders
 
