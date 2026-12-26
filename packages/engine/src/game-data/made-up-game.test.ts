@@ -597,6 +597,14 @@ describe("a made-up game's own building blocks", () => {
         });
         expect(healed).toEqual([55, 52, 60]);
       });
+
+      it("MP regen: a share of any MP got back, 1 if missing, 0 none", () => {
+        const restored = [{}, { mpRegen: 0.5 }, { mpRegen: 0 }].map((race) => {
+          const own = withRace(race);
+          return own.restoreMp({ ...own.createCharacter("Ada", "witch"), mp: 0 }, 3).mp;
+        });
+        expect(restored).toEqual([3, 1, 0]);
+      });
     });
   });
 });

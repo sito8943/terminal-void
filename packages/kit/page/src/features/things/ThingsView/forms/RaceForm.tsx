@@ -18,7 +18,7 @@ export function RaceForm({ part, ...props }: PartProps) {
   if (!shows("bonuses")) return overview || null;
   const { id, project, actions } = props;
   const { data } = project.editing;
-  const { healing } = thingAt(data, "races", id);
+  const { healing, mpRegen } = thingAt(data, "races", id);
   return (
     <>
       {overview}
@@ -37,7 +37,20 @@ export function RaceForm({ part, ...props }: PartProps) {
           isDecimal
           isRequired={false}
           invalidText={WORDS.number(0.1, 10)}
+          hint={words.healingHint}
           onCommit={(next) => actions.set(id, ["healing"], next, WORDS.things.enemyType.healing)}
+        />
+        <NumberField
+          label={words.mpRegen}
+          data-key="mpRegen"
+          value={typeof mpRegen === "number" ? mpRegen : null}
+          min={0}
+          max={10}
+          isDecimal
+          isRequired={false}
+          hint={words.mpRegenHint}
+          invalidText={WORDS.number(0, 10)}
+          onCommit={(next) => actions.set(id, ["mpRegen"], next, words.mpRegen)}
         />
       </div>
       <p className="hint">{words.empty}</p>

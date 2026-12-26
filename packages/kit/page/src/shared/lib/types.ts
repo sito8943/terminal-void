@@ -201,6 +201,8 @@ export interface RaceData extends DefensesData {
   attackBonus?: number;
   /** How much of any healing the hero gets, above 0; 1 if missing. */
   healing?: number;
+  /** How much of any MP got back the hero gets, 0 or more; 1 if missing. */
+  mpRegen?: number;
   /** Conditions its heroes never get ("prone", "paralyzed"). */
   conditionImmunities?: readonly string[];
 }

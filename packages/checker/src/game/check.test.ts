@@ -184,6 +184,7 @@ describe("checkGame", () => {
     ["a race that changes something else", { races: { elf: { id: "elf", armour: 1 } }, defaultRace: "elf" }, "races.elf.armour", 'Did you mean "armor"'],
     ["a race bonus that isn't whole", { races: { elf: { id: "elf", armor: 0.5 } }, defaultRace: "elf" }, "races.elf.armor", "whole number"],
     ["a race with a healing of 0", { races: { elf: { id: "elf", healing: 0 } }, defaultRace: "elf" }, "races.elf.healing", "above 0"],
+    ["a race with a negative MP regen", { races: { elf: { id: "elf", mpRegen: -1 } }, defaultRace: "elf" }, "races.elf.mpRegen", "0 or more"],
     ["an unknown damage type in a list of a race", { races: { elf: { id: "elf", resists: ["fyre"] } }, defaultRace: "elf" }, "races.elf.resists", 'Did you mean "fire"'],
     ["an unknown damage type of a weapon", { "items.club.damageType": "slashin" }, "items.club.damageType", 'Did you mean "slashing"'],
     ["an unknown damage type of a throwable", { "items.flask.damageType": "fyre" }, "items.flask.damageType", 'Did you mean "fire"'],

@@ -79,8 +79,10 @@ export function heal(game: GameData, c: Character, amount: number): Character {
   return { ...c, hp: Math.min(c.hp + healed, maxHp(game, c.stats, c.level)) };
 }
 
+/** Gives the hero back `amount` MP times the MP regen of their race, up to their max MP. */
 export function restoreMp(game: GameData, c: Character, amount: number): Character {
-  return { ...c, mp: Math.min(c.mp + amount, maxMp(game, c.stats, c.level)) };
+  const restored = Math.floor(amount * (raceOf(game, c.race)?.mpRegen ?? 1));
+  return { ...c, mp: Math.min(c.mp + restored, maxMp(game, c.stats, c.level)) };
 }
 
 /** Applies a potion's effect, rolling its dice. `hpRoll` and `mpRoll` are the rolled amounts before the caps. */

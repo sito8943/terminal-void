@@ -46,6 +46,8 @@ export interface RaceStats extends Defenses {
   attackBonus?: number;
   /** How much of any healing the hero gets, above 0: 0.5 is half (1 if missing). */
   healing?: number;
+  /** The same for MP got back (potions, rest, places that give it), 0 or more: 0 is none (1 if missing). */
+  mpRegen?: number;
   /** Conditions its heroes never get (elves: paralyzed, as against a ghoul's Claws in the SRD). */
   conditionImmunities?: readonly Condition[];
 }
