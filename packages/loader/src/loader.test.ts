@@ -189,6 +189,7 @@ it("joins each picture with what the look says about it", () => {
     spells: { spark: { src: "/spark.svg" } },
     damageTypes: {},
     enemyTypes: {},
+    conditions: {},
   });
 });
 

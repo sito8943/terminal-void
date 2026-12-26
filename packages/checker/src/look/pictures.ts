@@ -1,5 +1,6 @@
 import { idsOf, obj, rowsOf, str, type Obj } from "../data";
 import { suggestion, warning } from "../report";
+import { conditionsIn } from "../game/conditions";
 import type { Problem } from "../types";
 import type { Subject } from "./types";
 
@@ -49,6 +50,7 @@ export function pictures({ game, look }: Subject): Problem[] {
     { where: "pictures.spells", entries: obj(all.spells), ids: idsOf(game.spells) },
     { where: "pictures.damageTypes", entries: obj(all.damageTypes), ids: idsOf(game.damageTypes) },
     { where: "pictures.enemyTypes", entries: obj(all.enemyTypes), ids: idsOf(game.enemyTypes) },
+    { where: "pictures.conditions", entries: obj(all.conditions), ids: conditionsIn(game) },
     { where: "damageElements", entries: elements, ids: idsOf(game.damageTypes) },
   ].flatMap(({ where, entries, ids }) =>
     Object.keys(entries)

@@ -59,7 +59,7 @@ function ConditionEffects({ id, project, actions }: PartProps) {
               <SelectField key={range} label={words[range]} data-key={`attacksAgainst.${range}`} value={against[range] ?? ""} options={edges} onChange={(next) => set(["attacksAgainst", range], edgeOf(next), words.attacksAgainst)} />
             ))
           ) : (
-            <SelectField label={words.attacksAgainst} isLabelHidden data-key="attacksAgainst" value={typeof against === "string" ? against : ""} options={edges} onChange={(next) => set(["attacksAgainst"], edgeOf(next), words.attacksAgainst)} />
+            <SelectField label={words.anyRange} data-key="attacksAgainst" value={typeof against === "string" ? against : ""} options={edges} onChange={(next) => set(["attacksAgainst"], edgeOf(next), words.attacksAgainst)} />
           )}
           <SelectField label={words.ownAttacks} data-key="ownAttacks" value={condition.ownAttacks ?? ""} options={edges} onChange={(next) => set(["ownAttacks"], edgeOf(next), words.ownAttacks)} />
         </div>

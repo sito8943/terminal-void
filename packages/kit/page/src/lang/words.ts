@@ -431,6 +431,7 @@ export const WORDS = {
       byRange: "Up close and from afar differ",
       melee: "Up close",
       ranged: "From afar",
+      anyRange: "Against it",
       ownAttacks: "Its attacks",
       checks: "Worse checks",
       checksHint: "Hiding, and looking for someone hidden.",
