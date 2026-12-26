@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { changedData } from "./data";
 import { withEdit } from "./project";
-import { addThing, modifierOf, savesIn, savesOf, scoresOf, setScore, signed, challengeOf, roomsWith, roomsWithoutBoss, setBossOf, scenariosOfEnemy, setScenariosOf, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setCalled, setEffect, setSaves, setSpells, castersOf, defensesOf, enemiesOfType, setDefenses, usersOfDamage, shareOf, takenIds, enemiesWith, mechanicsOf, newMechanic, setMechanics, setSummon, spellCallersOf, summonedBy, withCondition, withCost, withPays, withTrigger, withUses, triggerOf } from "./things";
+import { addThing, isDefault, setDefault, modifierOf, savesIn, savesOf, scoresOf, setScore, signed, challengeOf, roomsWith, roomsWithoutBoss, setBossOf, scenariosOfEnemy, setScenariosOf, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setCalled, setEffect, setSaves, setSpells, castersOf, defensesOf, enemiesOfType, setDefenses, usersOfDamage, shareOf, takenIds, enemiesWith, mechanicsOf, newMechanic, setMechanics, setSummon, spellCallersOf, summonedBy, withCondition, withCost, withPays, withTrigger, withUses, triggerOf } from "./things";
 import type { Edit, GameTables, Project, TextRow } from "./types";
 
 const data: GameTables = {
@@ -350,4 +350,18 @@ describe("challengeOf", () => {
     expect([0, 20, 60, 300, 999999].map(challengeOf)).toEqual(["0", "0", "1/4", "1", "30"]);
     expect(challengeOf(undefined)).toBeUndefined();
   });
+});
+
+it("races and genders: the first one is the default, another can take its place, and the last one takes it away", () => {
+  const first = addThing(data, texts, { table: "genders", id: "female", names: { en: "Female" }, like: undefined });
+  expect(after(first).game?.defaultGender).toBe("female");
+  const withOne = after(first) as GameTables;
+  expect(after(addThing(data, texts, { table: "races", id: "elf", names: { en: "Elf" }, like: undefined })).game?.defaultRace).toBe("human");
+  expect(after(setDefault(data, "races", "dwarf")).game?.defaultRace).toBe("dwarf");
+  expect(isDefault(data, "races", "human")).toBe(true);
+  // The default can't go while there are others; the last one goes, and the default with it.
+  expect(blockersOf(data, "races", "human")).toEqual([{ why: "default", ids: ["human"] }]);
+  expect(blockersOf(withOne, "genders", "female")).toEqual([]);
+  const gone = removeThing(withOne, [text("content.byGender.female.classes.guard", "Guardia")], langs, "genders", "female");
+  expect(gone.map(({ file, path }) => `${file} ${path.join(".")}`)).toEqual(["texts/en.json content.byGender.female", "data/game.json defaultGender", "data/genders.json female"]);
 });

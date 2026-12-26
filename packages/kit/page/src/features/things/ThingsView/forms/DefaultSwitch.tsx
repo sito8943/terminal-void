@@ -1,0 +1,17 @@
+import { Switch } from "@/shared/components";
+import { WORDS } from "@/lang";
+import { isDefault, setDefault } from "@/shared/lib";
+import type { FormProps } from "@/features/things/ThingsView/types";
+
+/** Whether heroes that pick none have this race or gender. Only turned on: another one takes its place. */
+export function DefaultSwitch({ id, project, actions }: FormProps) {
+  const words = WORDS.things.byDefault;
+  const { data } = project.editing;
+  const isOn = isDefault(data, actions.table, id);
+  return (
+    <div className="field">
+      <Switch label={words.label} isOn={isOn} disabled={isOn} onChange={() => actions.run(id, setDefault(data, actions.table, id), words.label)} />
+      <p className="hint">{isOn ? words.isIt : words.hint}</p>
+    </div>
+  );
+}

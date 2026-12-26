@@ -7,17 +7,21 @@ import { partShown } from "@/features/things/ThingsView/utils";
 import { StatScores } from "./StatScores";
 import { DefenseLists } from "./DefenseLists";
 import { ConditionImmunities } from "./ConditionImmunities";
+import { DefaultSwitch } from "./DefaultSwitch";
 
 /** What a race adds, what damage types do to it (only in games that have them) and how well healing works on it. */
 
 export function RaceForm({ part, ...props }: PartProps) {
   const words = WORDS.things.race;
-  if (!partShown(part)("bonuses")) return null;
+  const shows = partShown(part);
+  const overview = shows("overview") && <DefaultSwitch {...props} />;
+  if (!shows("bonuses")) return overview || null;
   const { id, project, actions } = props;
   const { data } = project.editing;
   const { healing } = thingAt(data, "races", id);
   return (
     <>
+      {overview}
       <div className="numbers">
         <NumberIn {...props} path={["hpPerLevel"]} label={words.hpPerLevel} isOptional />
         <NumberIn {...props} path={["mpPerLevel"]} label={words.mpPerLevel} hint={words.mpPerLevelHint} isOptional />

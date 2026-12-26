@@ -262,7 +262,7 @@ export interface AreaData {
 export interface ScenarioData {
   area?: string;
 }
-export type ThingTable = "areas" | "scenarios" | "enemies" | "skills" | "spells" | "items" | "classes" | "races" | "stats" | "damageTypes" | "enemyTypes";
+export type ThingTable = "areas" | "scenarios" | "enemies" | "skills" | "spells" | "items" | "classes" | "races" | "genders" | "stats" | "damageTypes" | "enemyTypes";
 
 export interface DataTable {
   name: string;
