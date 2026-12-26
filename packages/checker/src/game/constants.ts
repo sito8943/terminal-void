@@ -5,6 +5,7 @@ import type { Obj } from "../data";
 import type { Rule } from "../report";
 import type { OptionalTable } from "./types";
 import { classes } from "./classes";
+import { conditions } from "./conditions";
 import { damage } from "./damage";
 import { items } from "./items";
 import { levels } from "./levels";
@@ -22,6 +23,7 @@ export const GAME_RULES: readonly Rule<Obj>[] = [
   { topic: "classes", find: classes },
   { topic: "damage types", find: damage },
   { topic: "attacks", find: attacks },
+  { topic: "conditions", find: conditions },
   { topic: "stats", find: stats },
   { topic: "skills and spells", find: moves },
   { topic: "map", find: map },
@@ -38,6 +40,7 @@ export const TABLES: Readonly<Record<TableName | OptionalTable, { noun: string; 
   stats: { noun: "stat", row: "object", optional: true },
   damageTypes: { noun: "damage type", row: "object", optional: true },
   enemyTypes: { noun: "enemy type", row: "object", optional: true },
+  conditions: { noun: "condition", row: "object", hasId: true, optional: true },
   starterWeapons: { noun: "starter weapon", row: "string" },
   spells: { noun: "spell", row: "object", hasId: true },
   skills: { noun: "skill", row: "object", hasId: true },
@@ -60,10 +63,6 @@ export const DEFENSES = ["weak", "resists", "immune", "absorbs"];
 /** What a race can add. */
 export const RACE_BONUSES = ["stats", "hpPerLevel", "mpPerLevel", "initiative", "armor", "attackBonus", "spellSaves"];
 export const SKILL_BLOCKS = ["summon", "heal", "extraActions", "markEnemy", "conceal", "aim", "critFrom", "attacks", "extraDamage", "guardAfterHit", "secondTarget", "minimumRoll", "softenHit", "shove", "packTactics"];
-/** The D&D conditions the engine knows. */
-export const CONDITIONS = ["prone", "paralyzed"];
-/** The conditions a hero can leave on enemies (the engine keeps the others for the hero). */
-export const SHOVE_CONDITIONS = ["prone"];
 export const SKILL_COSTS = ["action", "bonus", "free", "passive", "reaction"];
 /** The blocks an enemy can use for now; `extraDamage` only with `when: "wounded"`. The rest are for heroes until the engine learns them. */
 export const ENEMY_BLOCKS = ["summon", "heal", "extraActions", "attacks", "critFrom", "extraDamage", "packTactics", "conceal"];

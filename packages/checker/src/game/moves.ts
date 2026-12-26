@@ -2,7 +2,8 @@ import { PASSIVE } from "@terminal-void/engine";
 import { isObj, list, num, rowsOf, str, type Obj } from "../data";
 import { error, suggestion, warning } from "../report";
 import type { Problem } from "../types";
-import { SHOVE_CONDITIONS, ENEMY_BLOCKS, REWARDS, SKILL_BLOCKS, SKILL_COSTS, SPELL_ROLLS } from "./constants";
+import { ENEMY_BLOCKS, REWARDS, SKILL_BLOCKS, SKILL_COSTS, SPELL_ROLLS } from "./constants";
+import { namedCondition } from "./conditions";
 import { blocksOf, learnersOf, maxLevelOf, mechanicsOf, rewardsOf, savesOf } from "./utils";
 
 const PASSIVE_BLOCKS: ReadonlySet<unknown> = PASSIVE;
@@ -37,7 +38,7 @@ function skill(game: Obj, key: string, s: Obj, enemyHas: boolean): Problem[] {
     if (b.do !== "shove") return;
     const at = `${where}.effects[${i}]`;
     if (s.target !== "enemy") out.push(error(`${where}.target`, `"shove" needs an enemy to knock down. Set target: "enemy".`));
-    if (!SHOVE_CONDITIONS.includes(str(b.condition) ?? "")) out.push(error(`${at}.condition`, `A shove leaves: ${SHOVE_CONDITIONS.join(", ")}. ${suggestion(str(b.condition) ?? "", SHOVE_CONDITIONS)}`));
+    out.push(...namedCondition(game, `${at}.condition`, b.condition));
     const saves = list(b.saves);
     if (saves.length === 0 || saves.some((save) => !savesOf(game).includes(str(save) ?? ""))) out.push(error(`${at}.saves`, `The saves the enemy picks the best of: ids like ["str", "dex"]. Use: ${savesOf(game).join(", ")}.`));
     if (str(b.stat) === undefined) out.push(error(`${at}.stat`, `The stat of the DC (8 + its modifier + proficiency): an id like "str".`));

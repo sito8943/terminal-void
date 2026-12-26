@@ -25,9 +25,24 @@ describe("checkGame", () => {
     expectOne({ "enemies.rat.attack.ranged": "yes" }, "error", "enemies.rat.attack.ranged", "from afar");
     expectOne({ "skills.grit.effects": shove }, "error", "skills.grit.target", "needs an enemy");
     expectOne({ "skills.taunt.effects": [{ ...shove[0], saves: [] }] }, "error", "skills.taunt.effects[0].saves", "best of");
-    expectOne({ "skills.taunt.effects": [{ ...shove[0], condition: "paralyzed" }] }, "error", "skills.taunt.effects[0].condition", "A shove leaves: prone");
+    expect(found({ "skills.taunt.effects": [{ ...shove[0], condition: "paralyzed" }] })).toEqual([]);
     expect(found({ ...dwarf(["paralyzed"]), "enemies.rat.attack.onHit": { ...bite, condition: "paralyzed" } })).toEqual([]);
-    expectOne(dwarf(["stoned"]), "error", "races.dwarf.conditionImmunities", "a list of prone, paralyzed");
+    expectOne(dwarf(["stoned"]), "error", "races.dwarf.conditionImmunities[0]", 'There is no condition "stoned"');
+  });
+
+  it("knows a game's own conditions: their pieces, and that what names one finds it", () => {
+    const poisoned = { id: "poisoned", ownAttacks: "disadvantage", checks: "disadvantage", saves: { con: "disadvantage" }, ends: ["save", { turns: 3 }] };
+    const burning = { id: "burning", hurts: { dice: { count: 1, sides: 4, bonus: 0 } }, ends: ["damage"], cantFlee: true };
+    const own = { conditions: { poisoned, burning, prone: { id: "prone", attacksAgainst: { melee: "advantage", ranged: "disadvantage" }, ends: ["ownTurn"] } } };
+    expect(found({ ...own, "enemies.rat.attack.onHit": { condition: "poisoned", save: "con", dc: 11 } })).toEqual([]);
+    expectOne({ ...own, "enemies.rat.attack.onHit": { condition: "paralyzed", save: "con", dc: 11 } }, "error", "enemies.rat.attack.onHit.condition", 'There is no condition "paralyzed"');
+    expectOne({ conditions: { poisoned: { ...poisoned, ownAttacks: "worse" } } }, "error", "conditions.poisoned.ownAttacks", '"advantage" or "disadvantage"');
+    expectOne({ conditions: { poisoned: { ...poisoned, attacksAgainst: { close: "advantage" } } } }, "error", "conditions.poisoned.attacksAgainst.close", '"melee" and "ranged"');
+    expectOne({ conditions: { poisoned: { ...poisoned, skipTurn: true } } }, "error", "conditions.poisoned.skipTurn", 'Did you mean "skipsTurn"');
+    expectOne({ conditions: { poisoned: { ...poisoned, ends: ["never"] } } }, "error", "conditions.poisoned.ends[0]", "How it ends");
+    expectOne({ conditions: { poisoned: { ...poisoned, saves: { luck: "fail" } } } }, "error", "conditions.poisoned.saves.luck", 'There is no save "luck"');
+    expectOne({ conditions: { burning: { ...burning, cantFlee: "yes" } } }, "error", "conditions.burning.cantFlee", "true or false");
+    expectOne({ conditions: { burning: { ...burning, hurts: { dice: burning.hurts.dice, damageType: "fyre" } } } }, "error", "conditions.burning.hurts.damageType", 'Did you mean "fire"');
   });
 
   it("knows the stat scores of classes and what races add", () => {
@@ -117,7 +132,7 @@ describe("checkGame", () => {
     ["a boss in two rooms", { "rooms.hall.boss": "queen" }, "rooms.throne.boss", "already waits in hall"],
     ["a last boss that is no boss", { "enemies.rat.final": true }, "enemies.rat.final", "boss too"],
     ["two last bosses", { "enemies.queen.final": true, "enemies.rat.final": true, "enemies.rat.boss": true }, "enemies.queen.final", "one ending"],
-    ["an unknown condition immunity", { "enemies.rat.conditionImmunities": ["dizzy"] }, "enemies.rat.conditionImmunities", "prone"],
+    ["an unknown condition immunity", { "enemies.rat.conditionImmunities": ["dizzy"] }, "enemies.rat.conditionImmunities[0]", "prone"],
     ["a used skill with nothing to use", { "skills.grit.effects": [{ do: "attacks", count: 2 }] }, "skills.grit.effects", "no block to use"],
     ["a passive skill with no passive block", { "skills.flurry.effects": [{ do: "aim" }] }, "skills.flurry.effects", "no passive block"],
     ["a block that doesn't exist", { "skills.grit.effects": [{ do: "heall" }] }, "skills.grit.effects[0].do", 'Did you mean "heal"'],

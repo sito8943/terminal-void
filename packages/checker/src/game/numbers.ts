@@ -3,7 +3,7 @@
 import { isObj, num, obj, rowsOf, str, type Obj } from "../data";
 import { error, suggestion, warning } from "../report";
 import type { Problem } from "../types";
-import { CONDITIONS, DEFENSES, RACE_BONUSES } from "./constants";
+import { DEFENSES, RACE_BONUSES } from "./constants";
 import { attacksOf } from "./attacks";
 import { blocksOf, dropsOf, mechanicsOf, rewardsOf } from "./utils";
 import type { Reference } from "./types";
@@ -21,6 +21,7 @@ const diceOf = (game: Obj): { where: string; dice: unknown }[] => [
   ),
   ...rowsOf(game.features).flatMap(([k, f]) => rewardsOf(f).filter((r) => r.do === "loot").map((r) => ({ where: `features.${k}.rewards`, dice: r.gold }))),
   { where: "rules.treasureDice", dice: obj(game.rules).treasureDice },
+  ...rowsOf(game.conditions).flatMap(([k, c]) => (obj(c.hurts).dice === undefined ? [] : [{ where: `conditions.${k}.hurts.dice`, dice: obj(c.hurts).dice }])),
 ];
 
 /** Dice written as their number of faces. */
@@ -94,10 +95,8 @@ export function numbers(game: Obj): Problem[] {
       if (name === "of") return subraceOf(game, k, value, where);
       if (name === "playable") return typeof value === "boolean" ? [] : [error(where, `This is true or false: false when no hero can be of this race. It is ${String(value)}.`)];
       if (name === "magicResistance") return typeof value === "boolean" ? [] : [error(where, `This is true or false: its heroes save against spells with advantage. It is ${String(value)}.`)];
-      if (name === "conditionImmunities") {
-        const known = Array.isArray(value) && value.every((one) => CONDITIONS.includes(str(one) ?? ""));
-        return known ? [] : [error(where, `The conditions its heroes never get: a list of ${CONDITIONS.join(", ")}.`)];
-      }
+      // Checked with the conditions.
+      if (name === "conditionImmunities") return [];
       if (!RACE_BONUSES.includes(name)) return [error(where, `A race can't change "${name}". ${suggestion(name, [...RACE_BONUSES, ...DEFENSES, "healing", "mpRegen", "magicResistance", "playable", "conditionImmunities"])}`)];
       return Number.isInteger(value) ? [] : [error(where, "This bonus must be a whole number.")];
     }),
