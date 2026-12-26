@@ -1,12 +1,13 @@
-import { faPlus } from "@fortawesome/free-solid-svg-icons";
+import { faDiceD20, faPlus } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Button, EmptyState, NoResults } from "@sito/ui";
 import { useState } from "react";
 import { SearchField } from "@/shared/components";
 import { useThings } from "@/features/things/hooks/useThings";
 import { WORDS } from "@/lang";
-import { addressOf, goTo, idsOf, isTable, OPTIONAL_TABLES, type ThingTable, type ViewProps } from "@/shared/lib";
+import { addressOf, goTo, idsOf, isSrdTable, isTable, OPTIONAL_TABLES, type ThingTable, type ViewProps } from "@/shared/lib";
 import { DeleteThingDialog } from "./DeleteThingDialog";
+import { ImportDialog } from "./ImportDialog";
 import { NewThingDialog } from "./NewThingDialog";
 import { NewThingCard } from "./NewThingCard";
 import { ThingCard } from "./ThingCard";
@@ -20,6 +21,7 @@ export function ThingsView({ project, view, item }: ViewProps) {
   const actions = useThings(project, table);
   const [search, setSearch] = useState("");
   const [isAdding, setIsAdding] = useState(false);
+  const [isImporting, setIsImporting] = useState(false);
   const [deleting, setDeleting] = useState<string>();
   const words = WORDS.things;
   const { data } = project.editing;
@@ -63,6 +65,12 @@ export function ThingsView({ project, view, item }: ViewProps) {
               <FontAwesomeIcon icon={faPlus} />
               {words.new[table]}
             </Button>
+            {isSrdTable(table) && (
+              <Button variant="outlined" color="primary" type="button" onClick={() => setIsImporting(true)}>
+                <FontAwesomeIcon icon={faDiceD20} />
+                {words.srd.button}
+              </Button>
+            )}
           </div>
           {found.length === 0 && wanted !== "" && <NoResults message={words.noResults(search.trim())} clearLabel={WORDS.texts.clear} onClear={() => setSearch("")} />}
           {found.length === 0 && newCard && <div className="things__cards">{newCard}</div>}
@@ -103,6 +111,7 @@ export function ThingsView({ project, view, item }: ViewProps) {
           }}
         />
       )}
+      {isImporting && isSrdTable(table) && <ImportDialog project={project} table={table} onClose={() => setIsImporting(false)} />}
       {deleting !== undefined && <DeleteThingDialog id={deleting} project={project} actions={actions} onClose={() => setDeleting(undefined)} onConfirm={() => void remove()} />}
     </div>
   );

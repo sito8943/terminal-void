@@ -8,6 +8,7 @@ export * from "./menus";
 export * from "./places";
 export * from "./project";
 export * from "./routes";
+export * from "./srd";
 export * from "./texts";
 export * from "./things";
 export type * from "./types";

@@ -967,3 +967,57 @@
   right: var(--sito-ui-space-1);
   transform: translateY(-50%);
 }
+/* The picker of the D&D SRD. */
+.srd__filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--sito-ui-space-2);
+}
+.srd__list {
+  display: grid;
+  gap: var(--sito-ui-space-1);
+  max-height: min(50vh, 28rem);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.srd__entry {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--sito-ui-space-2);
+  align-items: baseline;
+  padding: var(--sito-ui-space-2);
+  border: 1px solid var(--sito-ui-color-border);
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+.srd__entry--in {
+  cursor: default;
+  opacity: 0.6;
+}
+.srd__entry:has(input:checked:not(:disabled)) {
+  border-color: var(--sito-ui-color-primary-default);
+}
+.srd__name {
+  font-weight: 600;
+}
+.srd__about,
+.srd__cut {
+  grid-column: 2;
+  font-size: 0.8125rem;
+  opacity: 0.8;
+}
+.srd__cut {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.srd__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sito-ui-space-2);
+}
+.srd__credit {
+  font-size: 0.75rem;
+}

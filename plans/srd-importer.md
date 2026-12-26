@@ -1,6 +1,6 @@
 # Import from D&D (SRD 5.2.1)
 
-Status: open (step 1 done, step 2 next). Takes the place of steps 4-6 of `plans/new-game-srd.md`.
+Status: open (steps 1-2 done, step 3 next). Takes the place of steps 4-6 of `plans/new-game-srd.md`.
 
 ## Goal
 
@@ -33,7 +33,7 @@ picks is added as one change (one undo), with its English texts and anything it 
    save proficiencies, resistances/immunities/vulnerabilities, type, the attack actions: the first as `attack`, the others in
    `or`, Multiattack's count from its text, Stealth/Perception as sneak/spot, prone/paralyzed immunities; gold from CR).
    Tests: the mapper on small records; the whole pack, imported into an empty game, checks with no errors in those tables.
-2. **The picker** (studio): button on the nine pages, dialog with search, filters per table (CR, type, level, class), a list
+2. **The picker** (done; studio): button on the nine pages, dialog with search, filters per table (CR, type, level, class), a list
    with checkboxes, what each leaves out, and what else comes along. One `change` for all. `project` allows `look.json`
    `credits` and `data/checks.json` (an empty game needs sneak and spot, and nothing can write them now).
 3. **Spells**: damage spells (attack roll, or a save read from the text with half on success), area spells as `enemies`,

@@ -1,0 +1,48 @@
+// Things of the D&D SRD into a game: what it has, and the edits that add what was picked.
+import { ATTRIBUTION, PACK, type Have, type Import, type SrdTable } from "@terminal-void/srd";
+import { dataEdit, idsOf } from "./data";
+import { LOOK_FILE } from "./menus";
+import { textsFile } from "./texts";
+import type { Edit, Path, Project, TextRow } from "./types";
+
+/** The tables the SRD has things for, in the order the studio shows them. */
+export const SRD_TABLES: readonly SrdTable[] = ["stats", "damageTypes", "enemyTypes", "items", "enemies", "skills", "spells", "classes", "races"];
+
+/** The SRD has things for it, in this engine's format. */
+export const isSrdTable = (table: string): table is SrdTable => (SRD_TABLES as readonly string[]).includes(table) && PACK[table as SrdTable].length > 0;
+
+const isUnder = (path: Path, place: Path) => place.every((key, i) => path[i] === key);
+
+/** What the game has, so an import brings only what it lacks. */
+export function haveOf({ editing: { data, texts } }: Project): Have {
+  return {
+    ids: Object.fromEntries(SRD_TABLES.map((table) => [table, idsOf(data[table])])),
+    attacks: [...new Set(texts.filter(({ path }) => isUnder(path, ["content", "attacks"]) && path.length === 3).map(({ path }) => path[2] ?? ""))],
+    checks: idsOf(data.checks),
+  };
+}
+
+/** The SRD's texts are English: in English if the game has it, else in the language players start with. */
+export const srdLang = ({ editing: { langs, mainLang } }: Project): string | undefined => (langs.includes("en") ? "en" : (mainLang ?? langs[0]));
+
+/** What a language has at a place now, as one value: a text, or a table of the texts under it. `null`: nothing. */
+function nowAt(texts: readonly TextRow[], lang: string, place: Path): unknown {
+  const under = texts.filter(({ path, values }) => isUnder(path, place) && values[lang] != null);
+  if (under.length === 0) return null;
+  const own = under.find(({ path }) => path.length === place.length);
+  if (own) return own.values[lang];
+  return Object.fromEntries(under.map(({ path, values }) => [path.slice(place.length).join("."), values[lang]]));
+}
+
+/** The edits that add an import: rows, their texts, the attack names, and the SRD's credit once. */
+export function importEdits(project: Project, { entries, attacks }: Import): Edit[] {
+  const { data, texts, credits } = project.editing;
+  const lang = srdLang(project);
+  const text = (place: Path, value: unknown): Edit[] => (lang === undefined ? [] : [{ file: textsFile(lang), path: place, value, was: nowAt(texts, lang, place) }]);
+  const credit: Edit[] = credits?.includes(ATTRIBUTION) ? [] : [{ file: LOOK_FILE, path: ["credits"], value: [...(credits ?? []), ATTRIBUTION], was: credits }];
+  return [
+    ...entries.flatMap(({ table, entry }) => [dataEdit(data, table, [entry.id], entry.row), ...text(["content", table, entry.id], entry.text)]),
+    ...Object.entries(attacks).flatMap(([name, label]) => text(["content", "attacks", name], label)),
+    ...credit,
+  ];
+}

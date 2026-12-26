@@ -294,6 +294,8 @@ export interface Editing {
   data: GameTables;
   /** Where the maker put the rooms, if they moved any. */
   places: Places | null;
+  /** look.json's credits; `null` when it has none it can read. */
+  credits: readonly string[] | null;
   /** Where the maker put the screens, in columns and rows, if they moved any. */
   screenPlaces: Places | null;
   /** By kind and id, the address of each picture. */
