@@ -130,3 +130,6 @@ export const OPTION_GROUPS: readonly (readonly [string, Readonly<Record<string, 
   ],
   ["Battle", { attack: "Attack", skills: "Skills", spells: "Spells", potion: "Potion", sneak: "Sneak past", flee: "Flee", endTurn: "End turn" }],
 ];
+
+/** What the studio calls an option of the menus; its id if it is not listed. */
+export const optionName = (id: string): string => OPTION_GROUPS.map(([, names]) => own(names, id)).find((name) => name !== undefined) ?? id;

@@ -27,8 +27,12 @@ export function cardsOf(project: Project, map: GameMap, selected: string | undef
   });
 }
 
+const wantsMotion = () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** How long the map takes to move: nothing for who asks for less motion. */
+export const motion = () => ({ duration: wantsMotion() ? 200 : 0 });
+
 /** The sides that face each other. */
-function sides([ax, ay]: Point, [bx, by]: Point): [string, string] {
+export function sides([ax, ay]: Point, [bx, by]: Point): [string, string] {
   if (Math.abs(bx - ax) >= Math.abs(by - ay)) return bx > ax ? ["right", "left"] : ["left", "right"];
   return by > ay ? ["bottom", "top"] : ["top", "bottom"];
 }

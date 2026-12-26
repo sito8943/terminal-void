@@ -1,6 +1,6 @@
 # Studio screens
 
-Status: open (step 1 done; next: step 2)
+Status: open (steps 1-2 done; next: step 3)
 
 ## Goal
 
@@ -51,8 +51,9 @@ Sidebar after: Screens, Map, Dice rules, All the data, Checker. Texts and Menus 
    texts (keys in `texts/<lang>.json`), its story lines, its buttons (`look.json` `options` keys) and where each goes, plus the
    jumps the game makes on its own. A test checks that every key in `words` and `story` belongs to exactly one screen, so a new
    text can't be lost.
-2. **Canvas**: take what the Map shares (canvas, zoom, card frame, panel) into `shared/components`, then the screens canvas on
-   top of it, with Simple and Preview cards.
+2. **Canvas** (done): the screens canvas, with Simple and Preview cards, in the sidebar next to Texts and Menus for now. What
+   it takes from the Map (`ZoomTools`, `motion`, `sides`) stays in `features/map` and comes through its `index.ts`: two
+   features are not enough for `shared/` (ARCHITECTURE_RULES 7).
 3. **Panel**: texts and story fields (as Texts edits them now), buttons (the rows of Menus' `OptionRow`), "For the whole game"
    options from Menus at the top when no screen is picked, links to things' pages.
 4. **Search** in the top bar over the screen texts.

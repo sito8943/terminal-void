@@ -12,13 +12,14 @@ import { DataView } from "@/features/data";
 import { DiceView } from "@/features/dice";
 import { MapView } from "@/features/map";
 import { MenusView } from "@/features/menus";
+import { ScreensView } from "@/features/screens";
 import { SettingsView } from "@/features/settings";
 import { TextsView } from "@/features/texts";
 import { ThingsView } from "@/features/things";
 
 /** They fill the screen, and each of their parts scrolls by itself. */
-const WHOLE: readonly ViewId[] = ["map", ...THING_TABLES];
-const VIEWS: Record<ViewId, ComponentType<ViewProps>> = { map: MapView, areas: ThingsView, scenarios: ThingsView, enemies: ThingsView, skills: ThingsView, spells: ThingsView, items: ThingsView, classes: ThingsView, races: ThingsView, stats: ThingsView, damageTypes: ThingsView, enemyTypes: ThingsView, texts: TextsView, menus: MenusView, dice: DiceView, data: DataView, checker: CheckerView, settings: SettingsView };
+const WHOLE: readonly ViewId[] = ["map", "screens", ...THING_TABLES];
+const VIEWS: Record<ViewId, ComponentType<ViewProps>> = { map: MapView, areas: ThingsView, scenarios: ThingsView, enemies: ThingsView, skills: ThingsView, spells: ThingsView, items: ThingsView, classes: ThingsView, races: ThingsView, stats: ThingsView, damageTypes: ThingsView, enemyTypes: ThingsView, screens: ScreensView, texts: TextsView, menus: MenusView, dice: DiceView, data: DataView, checker: CheckerView, settings: SettingsView };
 
 export function App() {
   const { project, loadError, reload } = useStudio();

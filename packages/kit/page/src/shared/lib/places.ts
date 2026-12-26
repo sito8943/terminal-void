@@ -26,7 +26,11 @@ export const typedOf = ({ view, item }: OpenPlace): string => (item === undefine
 type Source = Pick<Editing, "data" | "texts" | "lang">;
 
 /** The name of what is open in a part, when that part has names for its things. */
-const itemName = ({ texts, lang }: Source, view: ViewId, item: string): string => (view === "map" ? nameIn(texts, lang, "rooms", item) : (THING_TABLES as readonly string[]).includes(view) ? nameIn(texts, lang, view, item) : item);
+const itemName = ({ texts, lang }: Source, view: ViewId, item: string): string => {
+  if (view === "map") return nameIn(texts, lang, "rooms", item);
+  if (view === "screens") return WORDS.screens.names[item] ?? item;
+  return (THING_TABLES as readonly string[]).includes(view) ? nameIn(texts, lang, view, item) : item;
+};
 
 /** Every part, then each thing of those that have things (and the rooms of the map), in the order the studio shows them. */
 export function addressesOf(source: Source): Place[] {
@@ -35,7 +39,8 @@ export function addressesOf(source: Source): Place[] {
   const things = tables.flatMap(([view, table]) =>
     idsOf(source.data[table]).map((id): Place => ({ address: addressOf(view, id), typed: typedOf({ view, item: id }), name: itemName(source, view, id), id })),
   );
-  return [...views, ...things];
+  const screens = Object.keys(WORDS.screens.names).map((id): Place => ({ address: addressOf("screens", id), typed: typedOf({ view: "screens", item: id }), name: itemName(source, "screens", id), id }));
+  return [...views, ...things, ...screens];
 }
 
 /** The places that have what was written in their name, their id or their address: those that start with it first, then the others, each group in its order. */

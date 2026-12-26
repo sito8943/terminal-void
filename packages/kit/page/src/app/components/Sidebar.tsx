@@ -1,4 +1,4 @@
-import { faBars, faBurst, faDumbbell, faCircleCheck, faDiceD20, faFire, faFont, faGear, faGhost, faHatWizard, faHouse, faKhanda, faLandmark, faMap, faMountainSun, faPerson, faSkull, faTable, faWandMagicSparkles, type IconDefinition } from "@fortawesome/free-solid-svg-icons";
+import { faBars, faBurst, faDumbbell, faCircleCheck, faDiagramProject, faDiceD20, faFire, faFont, faGear, faGhost, faHatWizard, faHouse, faKhanda, faLandmark, faMap, faMountainSun, faPerson, faSkull, faTable, faWandMagicSparkles, type IconDefinition } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { IconButton } from "@sito/ui";
 import { useStudio } from "@/shared/hooks";
@@ -9,13 +9,13 @@ import { Count } from "@/shared/components/Count";
 import { LangPicker } from "./LangPicker";
 import { Link } from "@/shared/components/Link";
 
-const ICONS: Record<ViewId, IconDefinition> = { map: faMap, areas: faMountainSun, scenarios: faLandmark, enemies: faGhost, skills: faBurst, spells: faWandMagicSparkles, items: faKhanda, classes: faHatWizard, races: faPerson, stats: faDumbbell, damageTypes: faFire, enemyTypes: faSkull, texts: faFont, menus: faBars, dice: faDiceD20, data: faTable, checker: faCircleCheck, settings: faGear };
+const ICONS: Record<ViewId, IconDefinition> = { map: faMap, areas: faMountainSun, scenarios: faLandmark, enemies: faGhost, skills: faBurst, spells: faWandMagicSparkles, items: faKhanda, classes: faHatWizard, races: faPerson, stats: faDumbbell, damageTypes: faFire, enemyTypes: faSkull, screens: faDiagramProject, texts: faFont, menus: faBars, dice: faDiceD20, data: faTable, checker: faCircleCheck, settings: faGear };
 /** The views by what they are about; the studio's own settings sit apart, at the bottom. */
 const GROUPS: readonly { id: keyof typeof WORDS.groups; views: readonly ViewId[] }[] = [
   { id: "world", views: ["map", "areas", "enemies", "enemyTypes", "damageTypes"] },
   { id: "player", views: ["stats", "races", "classes", "items"] },
   { id: "abilities", views: ["skills", "spells"] },
-  { id: "game", views: ["texts", "menus", "dice", "data", "checker"] },
+  { id: "game", views: ["screens", "texts", "menus", "dice", "data", "checker"] },
 ];
 /** Views without a link of their own: their pages are reached from another one's (a scenario from its area). */
 const UNDER: Partial<Record<ViewId, ViewId>> = { scenarios: "areas" };
