@@ -1,6 +1,6 @@
 # Texts of what comes from D&D
 
-Status: done. Goes with `plans/srd-importer.md`: its steps 3-4 (spells, classes, races) follow the same rules.
+Status: done. Goes with `plans/done/srd-importer.md`: its steps 3-4 (spells, classes, races) follow the same rules.
 
 ## Goal
 
@@ -29,7 +29,7 @@ lines, written from the SRD's data in this game's words, with blanks (`{dice}`, 
 | Damage types | name | none | `description` (SRD has one) |
 | Enemy types | name | none | `description` (written by hand, like the brief) |
 | Skills (monster traits) | name, description | `used` | none |
-| Spells, classes, races | not imported yet | `description`, `used` | `plans/srd-importer.md` steps 3-4 |
+| Spells, classes, races | not imported yet | `description`, `used` | `plans/done/srd-importer.md` steps 3-4 |
 
 ## Steps
 

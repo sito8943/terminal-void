@@ -1,6 +1,6 @@
 # Import from D&D (SRD 5.2.1)
 
-Status: open (steps 1-4 done, step 5 next). Takes the place of steps 4-6 of `plans/new-game-srd.md`.
+Status: done. Takes the place of steps 4-6 of `plans/done/new-game-srd.md`.
 
 ## Goal
 
@@ -48,7 +48,7 @@ picks is added as one change (one undo), with its English texts and anything it 
    the one heroes have. Skills by hand: Second Wind, Action Surge, Extra Attack, Sneak Attack, Hide, Steady Aim, Uncanny Dodge,
    Reliable Talent, Hunter's Mark; a class brings its own (optional). A spell or skill keeps only the classes the game has or
    gets in the same import.
-5. Docs (`games/GUIDE.md`, README), then this plan and `new-game-srd.md` to `plans/done/`.
+5. **Docs** (done): `games/GUIDE.md`, "Import from D&D"; the texts it writes are in `games/README.md`.
 
 ## Gaps (the engine, not this plan)
 
