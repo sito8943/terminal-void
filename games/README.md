@@ -131,18 +131,43 @@ name in the texts (`content.stats.str = { "name": "Strength", "short": "STR" }`)
 
 ## Conditions
 
-D&D's conditions in battle. The engine knows two:
+What can happen to someone in battle (D&D's Prone, Poisoned, Charmed…), in `data/conditions.json`: one row per condition, its id
+free (`poisoned`, or a game's own `burning`). The file is optional: a game without it has three built in, with the numbers below.
+A condition is a set of pieces the engine knows, all optional:
 
-- `prone`: its attacks have disadvantage; attacks against it have advantage up close and disadvantage from afar. It stands up at the
-  start of its turn.
-- `paralyzed` (only on the hero for now): they lose their turns and save again at the end of each (10 turns at most); no reactions;
-  STR and DEX saves fail. Attacks against them have advantage, and hits up close are critical.
+| Piece | Value | Example |
+|---|---|---|
+| `attacksAgainst` | `"advantage"`, `"disadvantage"`, or `{ "melee": …, "ranged": … }` | Prone: `{ "melee": "advantage", "ranged": "disadvantage" }` |
+| `ownAttacks` | `"advantage"` or `"disadvantage"` | Poisoned, Frightened |
+| `checks` | `"disadvantage"`: its sneak, spot and other checks | Poisoned |
+| `saves` | `{ "<stat>": "disadvantage" or "fail" }` | Paralyzed: `{ "str": "fail", "dex": "fail" }` |
+| `skipsTurn` | `true`: it loses its turns (no actions, no reactions) | Paralyzed, Asleep |
+| `noReactions` | `true` | Incapacitated |
+| `cantAttack` | `true`: it can act, but not attack (spells that don't attack still work) | Charmed |
+| `cantFlee` | `true` | Grappled, Restrained |
+| `meleeCrits` | `true`: hits up close are critical | Paralyzed |
+| `hurts` | `{ "dice": "1d4", "damageType": "fire" }`: damage at the start of each of its turns (not D&D) | a game's Burning |
+| `ends` | One or more of: `"ownTurn"` (at the start of its turn, unless the turn is lost), `"save"` (a save at each of its turns, against what caused it; 10 turns at most), `"damage"` (when hurt), `{ "turns": n }` | Prone: `["ownTurn"]` |
+
+```json
+{
+  "prone": { "attacksAgainst": { "melee": "advantage", "ranged": "disadvantage" }, "ownAttacks": "disadvantage", "ends": ["ownTurn"] },
+  "paralyzed": { "attacksAgainst": "advantage", "saves": { "str": "fail", "dex": "fail" }, "skipsTurn": true, "meleeCrits": true, "ends": ["save"] },
+  "asleep": { "attacksAgainst": "advantage", "skipsTurn": true, "ends": ["damage", "save", { "turns": 3 }] }
+}
+```
+
+Those three are the built-in ones. Once a game has the file, only its rows exist: keep them if anything names them.
+
+Their texts go in `content.conditions.<id>`: `name` and `description`, and, optional, the battle lines with the blank `{target}`:
+`gain` ("{target} is poisoned!"), `resist`, `stays`, `end`, and `hurts` (also `{damage}`). Without them the app says it with the
+name ("Ada is no longer poisoned."); the built-in three have their own lines.
 
 Advantage and disadvantage together cancel. What they do is `rules.advantage`: `{ "dice": 2 }` rolls that many d20 and keeps the best
 or the worst (D&D's two, if missing), and `{ "bonus": 5 }` rolls one and adds or takes away that number; critical hits and sure misses
 still look at the die alone. `words.rolls` says it to players with `{dice}` ("2d20") or `{bonus}`, whichever the rule has.
 
-Where the conditions come from:
+Where the conditions come from, each by its id:
 
 - An enemy attack's `onHit`: `{ "condition": "prone", "save": "str", "dc": 11 }` (the wolf's Bite). It works on its `or` attacks
   too.
@@ -151,6 +176,7 @@ Where the conditions come from:
 - `"ranged": true` on a weapon or an enemy attack (bows, slings, javelins): from afar, for prone.
 - The skill block `{ "do": "shove", "condition": "prone", "stat": "str", "saves": ["str", "dex"] }` (target `"enemy"`): the enemy
   saves with the best of `saves` against 8 + the modifier of `stat` + proficiency (D&D 2024's Shove).
+- A spell's `condition` (see [Spells](#spells)): the Sleep spell's `"asleep"`.
 
 ## Items
 
@@ -358,7 +384,7 @@ A race adds to the numbers of the class. It can have any of these, or none:
 | `spellSaves` | To the hero's saves against enemies' spells |
 | `magicResistance` | `true`: those saves roll with advantage |
 | `playable` | `false`: no hero can be of it, only enemies (missing: playable). Not the `defaultRace` |
-| `conditionImmunities` | Conditions its heroes never get: `prone`, `paralyzed` |
+| `conditionImmunities` | Conditions its heroes never get (ids of [`conditions`](#conditions)) |
 
 ```json
 { "human": {}, "dwarf": { "hpPerLevel": 1 } }

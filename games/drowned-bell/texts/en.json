@@ -65,6 +65,7 @@
       }
     },
     "damageTypes": { "stab": "Stab", "crush": "Crush", "cut": "Cut", "flame": "Flame" },
+    "conditions": { "prone": { "name": "Prone", "description": "On the ground: its attacks are worse; attacks against it are better up close, worse from afar. It stands up on its turn." }, "paralyzed": { "name": "Paralyzed", "description": "It loses its turns and fails STR and DEX saves; attacks against it are better, and hits up close are critical. A save at each of its turns frees it." }, "asleep": { "name": "Asleep", "description": "It loses its turns, and attacks against it are better. Being hurt wakes it; so does a save at each of its turns, or 3 turns." }},
     "rooms": {
       "old_quay": { "name": "Old Quay", "description": "The last dry stones. Below the edge, the village roofs sway under green water." },
       "eel_street": { "name": "Eel Street", "description": "Doors hang open on both sides. Something long turns a corner ahead of you." },

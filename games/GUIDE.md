@@ -40,7 +40,7 @@ missing, so you can follow its list.
 | 1 | Rooms: areas, scenarios, exits, the start room | `data/areas.json`, `scenarios.json`, `rooms.json`, `game.json`; their names in `texts/` |
 | 2 | Enemies: numbers, what they leave, groups per area, the boss | `data/enemies.json`, `areas.json`, `game.json` (`titles`) |
 | 3 | [Stats](README.md#stats) (D&D's six, or your own), classes (their scores and main stat) and their weapons, the shop, and [races](README.md#races), [genders](README.md#genders) and [damage types](README.md#damage-types) if you want them | `data/stats.json`, `classes.json`, `items.json`, `races.json`, `genders.json`, `damageTypes.json`, `enemyTypes.json`, `game.json` |
-| 4 | Skills, spells, potions, checks, room features, [conditions](README.md#conditions) (prone, paralyzed) | `data/skills.json`, `spells.json`, `items.json`, `checks.json`, `features.json` ([the building blocks](README.md)) |
+| 4 | Skills, spells, potions, checks, room features, [conditions](README.md#conditions) (prone, paralyzed, asleep, or your own) | `data/skills.json`, `spells.json`, `items.json`, `checks.json`, `features.json`, `conditions.json` ([the building blocks](README.md)) |
 | 5 | Story, words and credits | `texts/` (`story`, `words`), `look.json` (`credits`) |
 | 6 | Pictures, colors, sounds, icon | `pictures/`, `look.json`, `public/` |
 
@@ -88,7 +88,7 @@ Keep the `~/tv-packages` folder: the project installs from it. After a new versi
 | `pnpm dev` | The game in the browser (`--port`, `--open`, `--host`) |
 | `pnpm play` | The game in the terminal; the kept game is in `.play/` |
 | `pnpm check` | What the checker says |
-| `pnpm studio` | A local page to draw the map and change the areas, scenarios, enemies, enemy types, damage types, races, classes, skills, spells, items (weapons, potions and throwables), texts, menus and the dice of the rules, with undo; it also shows the rest of the game and the checker's report. What it saves goes to `data/` (areas, scenarios, rooms, enemies, items, classes, what `game.json` says about them, and the dice of `rules.json`), `texts/`, `look.json` and `pictures/` (click or drop an image on an enemy, an area or a class portrait); `studio.json` is only where you put each room on the map |
+| `pnpm studio` | A local page to draw the map and change the areas, scenarios, enemies, enemy types, damage types, conditions, races, classes, skills, spells, items (weapons, potions and throwables), texts, menus and the dice of the rules, with undo; it also shows the rest of the game and the checker's report. What it saves goes to `data/` (areas, scenarios, rooms, enemies, items, classes, what `game.json` says about them, and the dice of `rules.json`), `texts/`, `look.json` and `pictures/` (click or drop an image on an enemy, an area or a class portrait); `studio.json` is only where you put each room on the map |
 | `pnpm build` | The web app, in `dist/` |
 
 The project starts as a copy of Terminal Void with your names, so the steps above about what to change, and what to keep,
