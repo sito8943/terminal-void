@@ -709,7 +709,7 @@ export const WORDS = {
     textCount: (n: number) => count(n, "text"),
     optionCount: (n: number) => count(n, "option"),
     byItself: "The game goes there by itself",
-    help: "Pick a screen to see its texts and options. Where each one leads is up to the game.",
+    help: "Pick a screen to see its texts and options; double-click it to open what it shows (Explore opens the map). Where each one leads is up to the game.",
     whole: "For the whole game",
     story: "Story",
     texts: "Texts",

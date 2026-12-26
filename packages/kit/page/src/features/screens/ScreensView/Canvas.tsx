@@ -5,7 +5,7 @@ import { Background, BackgroundVariant, ConnectionMode, MarkerType, ReactFlow, u
 import { useEffect, useMemo } from "react";
 import { motion, ZoomTools } from "@/features/map";
 import { WORDS } from "@/lang";
-import { GRID, type Project } from "@/shared/lib";
+import { addressOf, goTo, GRID, type Project } from "@/shared/lib";
 import { FIT } from "./constants";
 import { ScreenNode } from "./ScreenNode";
 import type { CardLook, Found, ScreenCard, ScreenWay } from "./types";
@@ -61,6 +61,11 @@ export function Canvas({ project, look, selected, found, onLook, onOpen, onWhole
         nodeTypes={NODE_TYPES}
         edgeTypes={EDGE_TYPES}
         onNodeClick={(_, { id }) => onOpen(id)}
+        // Into what it shows: Explore opens the map.
+        onNodeDoubleClick={(_, { data: { screen } }) => {
+          const inside = screen.things?.[0];
+          if (inside) goTo(addressOf(inside));
+        }}
         onPaneClick={() => onOpen()}
         nodesDraggable={false}
         nodesConnectable={false}

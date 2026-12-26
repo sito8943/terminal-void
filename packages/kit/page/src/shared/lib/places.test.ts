@@ -45,7 +45,8 @@ it("the crumbs are the part and what is open in it", () => {
     { label: "Enemies", address: "/enemies" },
     { label: "Green slime", address: "/enemies/slime" },
   ]);
-  expect(crumbsOf(source, { view: "map", item: "old_mill" })[1].label).toBe("The old mill");
+  // The map is what Explore shows, as a flow inside a flow.
+  expect(crumbsOf(source, { view: "map", item: "old_mill" }).map(({ label }) => label)).toEqual(["Screens", "Explore", "Map", "The old mill"]);
 });
 
 it("the last places come newest first, once each, a few", () => {

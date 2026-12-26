@@ -1,6 +1,6 @@
 import { WORDS } from "@/lang/words";
 import { idsOf } from "./data";
-import { addressOf, type OpenPlace } from "./routes";
+import { addressOf, INSIDE, type OpenPlace } from "./routes";
 import { nameIn } from "./texts";
 import { THING_TABLES } from "./things";
 import type { Editing, ViewId } from "./types";
@@ -69,9 +69,11 @@ export function placeWritten(places: readonly Place[], text: string): Place | un
 
 /** One crumb per level of where the maker is: the part, then the thing open in it. */
 export function crumbsOf(source: Source, place: OpenPlace): Crumb[] {
+  const outside = INSIDE[place.view];
+  const before = outside ? crumbsOf(source, outside) : [];
   const part: Crumb = { label: WORDS.views[place.view], address: addressOf(place.view) };
-  if (place.item === undefined) return [part];
-  return [part, { label: itemName(source, place.view, place.item), address: addressOf(place.view, place.item) }];
+  if (place.item === undefined) return [...before, part];
+  return [...before, part, { label: itemName(source, place.view, place.item), address: addressOf(place.view, place.item) }];
 }
 
 /** The last places the maker was in, newest first, once each. */

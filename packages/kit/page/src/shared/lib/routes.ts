@@ -82,9 +82,14 @@ export const goForward = (): void => {
 };
 
 /** The address one level up: from a thing to its list; nothing from a part. */
+/** Parts opened from inside another one, like a flow inside a flow: the map is what Explore shows. */
+export const INSIDE: Partial<Record<ViewId, OpenPlace>> = { map: { view: "screens", item: "explore" } };
+
 export function upFrom(path: string): string | undefined {
   const { view, item } = placeIn(path);
-  return item === undefined ? undefined : addressOf(view);
+  const outside = INSIDE[view];
+  if (item === undefined) return outside && addressOf(outside.view, outside.item);
+  return addressOf(view);
 }
 
 /** The tab open in this place, after `#`: a reload opens it again. */

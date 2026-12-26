@@ -1,14 +1,12 @@
 # Studio screens
 
-Status: open (steps 1-5 done; next: step 6)
+Status: done (steps 1-6; step 7 only if the maker asks)
 
 ## Goal
 
 The maker finds every text and menu by the screen it is on, on a map of the game's screens, like Android Studio's navigation
 editor (also Xcode storyboards, Figma prototype mode, Twine, articy:draft). One "Screens" page takes the place of Texts and Menus,
 which are too full and split one screen across two pages.
-
-Mockup (clickable, with the real texts): https://claude.ai/artifact/8ZQy8ktQGopPv2cTkTjsSY
 
 ## What is wrong now
 
@@ -60,7 +58,8 @@ Sidebar after: Screens, Map, Dice rules, All the data, Checker. Texts and Menus 
 5. **Swap the sidebar** (done): the texts of titles, genders, "names that change with the gender" and things in rooms had
    no other page: they are on the Gender, Boss beaten and Explore screens now; the checker's "Write it" opens the screen or
    the thing's page. Screens in, Texts and Menus out; the things' tabs of Texts are dropped (their pages edit them).
-6. **Explore → Map** link and breadcrumbs.
+6. **Explore → Map** (done): double-click a screen opens the page of what it shows; the map's crumbs and Up go through
+   Screens › Explore (`INSIDE` in `routes.ts`).
 7. Later, only if asked: button labels as game texts (moves them from `apps/web/src/lang` into `texts/`).
 
 ## Open
