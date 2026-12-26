@@ -1,6 +1,6 @@
 # Import from D&D (SRD 5.2.1)
 
-Status: open (step 1 next). Takes the place of steps 4-6 of `plans/new-game-srd.md`.
+Status: open (step 1 done, step 2 next). Takes the place of steps 4-6 of `plans/new-game-srd.md`.
 
 ## Goal
 
@@ -27,7 +27,7 @@ picks is added as one change (one undo), with its English texts and anything it 
 
 ## Steps
 
-1. **Pack, part 1** (`scripts/srd/`, `packages/srd`): stats (6), damage types (13), enemy types (14, swarms into beast/undead;
+1. **Pack, part 1** (done) (`scripts/srd/`, `packages/srd`): stats (6), damage types (13), enemy types (14, swarms into beast/undead;
    defenses: undead and ooze as NOTES says, others none), items (simple and martial weapons with damage, damage type and ranged;
    Potion of Healing 2d4+2; Alchemist's Fire and Holy Water as throwables), enemies (341 monsters: HP, AC, XP, CR, scores,
    save proficiencies, resistances/immunities/vulnerabilities, type, the attack actions: the first as `attack`, the others in

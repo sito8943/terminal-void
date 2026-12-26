@@ -1,0 +1,1 @@
+[{"id":"pack_tactics","row":{"target":"self","cost":"passive","effects":[{"do":"packTactics"}]},"text":{"name":"Pack Tactics","description":"by itself: it attacks with {advantage} while another of its pack still stands"},"needs":[],"cut":[],"tags":{}}]
