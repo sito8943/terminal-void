@@ -80,10 +80,11 @@ export function cardsOf(project: Project, look: CardLook, selected: string | und
       about: WORDS.screens.about[screen.id],
       flowName: first ? WORDS.screens.flows[screen.flow] : undefined,
       isStart: screen === SCREENS[0],
+      isOpen: screen.id === selected,
       isFound: found.some(({ screen: id }) => id === screen.id),
       isNear: open !== undefined && (open.goes.some(({ to }) => to === screen.id) || screen.goes.some(({ to }) => to === open.id)),
     };
-    return { id: screen.id, type: "screen", position: { x, y }, selected: screen.id === selected, ariaLabel: data.name, data, className: `flow-${FLOWS.indexOf(screen.flow)}` };
+    return { id: screen.id, type: "screen", position: { x, y }, ariaLabel: data.name, data, className: `flow-${FLOWS.indexOf(screen.flow)}` };
   });
 }
 

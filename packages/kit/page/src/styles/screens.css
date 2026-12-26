@@ -300,3 +300,23 @@
   justify-content: space-between;
   gap: var(--sito-ui-space-2);
 }
+/* Picked to move with others, without its panel. */
+.screen-card--picked {
+  border-color: var(--tone);
+  outline: 2px dashed var(--tone);
+  outline-offset: 3px;
+}
+.screens__minimap {
+  border: 1px solid var(--sito-ui-color-border);
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: var(--sito-ui-color-surface);
+}
+.screens__minimap .react-flow__minimap-node {
+  fill: var(--tone);
+}
+@media (max-width: 48rem) {
+  .screens__minimap {
+    display: none;
+  }
+}

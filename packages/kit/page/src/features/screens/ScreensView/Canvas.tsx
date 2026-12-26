@@ -1,7 +1,7 @@
 import { faList, faMobileScreen, faRotateLeft, faSliders } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { IconButton, Tooltip } from "@sito/ui";
-import { Background, BackgroundVariant, ConnectionMode, MarkerType, ReactFlow, useNodesState, useReactFlow } from "@xyflow/react";
+import { Background, BackgroundVariant, ConnectionMode, MarkerType, MiniMap, ReactFlow, useNodesState, useReactFlow } from "@xyflow/react";
 import { useEffect, useMemo } from "react";
 import { motion, ZoomTools } from "@/features/map";
 import { WORDS } from "@/lang";
@@ -15,6 +15,8 @@ import { WayEdge } from "./WayEdge";
 
 const NODE_TYPES = { screen: ScreenNode };
 const EDGE_TYPES = { way: WayEdge };
+/** Held, a click adds a card to those picked; Shift also draws a box around several. */
+const MORE_KEYS = ["Shift", "Meta", "Control"];
 const LOOKS: readonly (readonly [CardLook, typeof faList])[] = [
   ["simple", faList],
   ["preview", faMobileScreen],
@@ -68,7 +70,10 @@ export function Canvas({ project, look, selected, found, onLook, onOpen, onWhole
         edges={ways}
         nodeTypes={NODE_TYPES}
         edgeTypes={EDGE_TYPES}
-        onNodeClick={(_, { id }) => onOpen(id)}
+        // With Shift, Ctrl or Cmd a click picks one more card to move, and opens nothing.
+        onNodeClick={(event, { id }) => {
+          if (!event.shiftKey && !event.metaKey && !event.ctrlKey) onOpen(id);
+        }}
         // Into what it shows: Explore opens the map.
         onNodeDoubleClick={(_, { data: { screen } }) => {
           const inside = screen.things?.[0];
@@ -84,14 +89,15 @@ export function Canvas({ project, look, selected, found, onLook, onOpen, onWhole
         edgesFocusable={false}
         connectionMode={ConnectionMode.Loose}
         deleteKeyCode={null}
-        multiSelectionKeyCode={null}
-        selectionKeyCode={null}
+        multiSelectionKeyCode={MORE_KEYS}
+        selectionKeyCode="Shift"
         minZoom={0.2}
         maxZoom={2}
         fitView
         fitViewOptions={FIT}
       >
         <Background variant={BackgroundVariant.Dots} gap={GRID} size={1.5} />
+        <MiniMap className="screens__minimap" position="top-right" ariaLabel={words.minimap} pannable zoomable nodeClassName={({ className }) => className ?? ""} />
       </ReactFlow>
       <div className="toolbar" role="toolbar" aria-label={words.view}>
         {LOOKS.map(([one, icon]) => (

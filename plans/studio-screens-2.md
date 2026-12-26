@@ -1,6 +1,6 @@
 # Studio screens, part 2
 
-Status: open (step 1 done, step 2 next)
+Status: open (steps 1-2 done, step 3 next)
 
 ## Goal
 
@@ -13,7 +13,7 @@ it say what is still missing, lets the maker name the buttons, arrange the cards
    empty, and the checker asks for it). Split its test into `isMissing(project, lang, row)`; `cardsOf` counts it per screen and
    language (`missing: Record<lang, number>`). The card shows a badge ("es 2") in both looks; the panel says how many are missing
    per language, and a button switches to that language and focuses the first one (`[data-key]` of `GameText`).
-2. **Better arranging.** On the canvas: select several cards (Shift-click, or drag a box with Shift) and move them together; one
+2. **Better arranging** (done). On the canvas: select several cards (Shift-click, or drag a box with Shift) and move them together; one
    save for all. A minimap (`MiniMap` of `@xyflow/react`) in a corner, hidden on small screens. "Tidy" stays as "Put every screen
    back in its place".
 3. **Button labels as game texts** (step 7 of part 1). Optional overrides, so no game needs new keys:

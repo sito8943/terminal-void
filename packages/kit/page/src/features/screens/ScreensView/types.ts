@@ -29,6 +29,8 @@ export type ScreenCard = Node<
     /** The name of its flow, on the first card of each flow. */
     flowName: string | undefined;
     isStart: boolean;
+    /** Its panel is open. */
+    isOpen: boolean;
     /** Another screen is open, and this one leads to it or comes from it. */
     isNear: boolean;
     /** It has what the maker searches for. */
