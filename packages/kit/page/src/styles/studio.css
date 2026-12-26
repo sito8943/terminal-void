@@ -293,6 +293,28 @@ h2 {
   font-size: 0.875rem;
   font-weight: 500;
 }
+.game-text__blanks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sito-ui-space-1);
+  margin-top: var(--sito-ui-space-1);
+}
+.game-text__blank {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sito-ui-space-1);
+  padding: 1px var(--sito-ui-space-2);
+  border: 1px solid var(--studio-accent);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+}
+.game-text__blank code {
+  color: var(--studio-accent);
+}
+.game-text__value {
+  font-weight: 600;
+}
 .game-text__choices {
   display: flex;
   flex-wrap: wrap;

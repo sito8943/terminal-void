@@ -113,3 +113,6 @@ export function onMoved(listener: () => void): () => void {
   events.forEach((name) => window.addEventListener(name, listener));
   return () => events.forEach((name) => window.removeEventListener(name, listener));
 }
+
+/** Whether a key goes to what is being written. */
+export const isWriting = (target: EventTarget | null): boolean => target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));

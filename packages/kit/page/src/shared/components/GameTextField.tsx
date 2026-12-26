@@ -1,6 +1,7 @@
 import { Button } from "@sito/ui";
+import { blanksAt, blankValuesAt } from "@terminal-void/loader";
 import type { KeyboardEvent } from "react";
-import { useTextField } from "@/shared/hooks";
+import { useStudio, useTextField } from "@/shared/hooks";
 import { langName, placeOf, WORDS } from "@/lang";
 import { keyOf, problemsOfText, toField, type Problem, type TextRow } from "@/shared/lib";
 import { TextAreaField } from "./core";
@@ -18,6 +19,13 @@ interface GameTextFieldProps {
 /** It is saved when the maker leaves it, or with Enter. */
 export function GameTextField({ row, label: what, lang, mainLang, problems, placeholder = WORDS.texts.empty }: GameTextFieldProps) {
   const { text, isList, conflict, write, store, saveMine, keepFile } = useTextField(row, lang);
+  const { project } = useStudio();
+  // What each number blank says now, from the game's data: the maker writes {turns}, not 3.
+  const data = project?.editing.data;
+  const values = data ? blankValuesAt(row.path, data) : {};
+  // From the data as it is now: a text just added, or a number just set, has its blanks at once.
+  const blanks = data ? [...new Set([...row.blanks, ...blanksAt(row.path, data)])] : row.blanks;
+  const valueOf = (blank: string) => (values[blank] === undefined ? undefined : String(values[blank]));
   const { id, label } = placeOf(row.path);
   const wrong = problemsOfText(problems, lang, row, WORDS.texts.missing);
   const said = (level: Problem["level"]) => wrong.filter((problem) => problem.level === level).map(({ message }) => message);
@@ -37,7 +45,7 @@ export function GameTextField({ row, label: what, lang, mainLang, problems, plac
       <TextAreaField
         label={what ?? [id, label].filter(Boolean).join(", ")}
         isLabelHidden={what === undefined}
-        hint={[original !== "" && WORDS.langs.original(langName(mainLang ?? ""), original), row.blanks.length > 0 && WORDS.texts.fills(row.blanks), isList && WORDS.texts.onePerLine].filter(Boolean).join(". ")}
+        hint={[original !== "" && WORDS.langs.original(langName(mainLang ?? ""), original), isList && WORDS.texts.onePerLine].filter(Boolean).join(". ")}
         error={said("error").join(" ")}
         warning={warnings.join(" ")}
         data-key={keyOf(lang, row.path)}
@@ -49,6 +57,17 @@ export function GameTextField({ row, label: what, lang, mainLang, problems, plac
         onBlur={() => void store()}
         onKeyDown={onKeyDown}
       />
+      {blanks.length > 0 && (
+        <div className="game-text__blanks" aria-label={WORDS.texts.fills}>
+          <span className="hint">{WORDS.texts.fills}</span>
+          {blanks.map((blank) => (
+            <span key={blank} className="game-text__blank">
+              <code>{`{${blank}}`}</code>
+              {valueOf(blank) !== undefined && <span className="game-text__value">{valueOf(blank)}</span>}
+            </span>
+          ))}
+        </div>
+      )}
       {conflict !== undefined && (
         <div className="game-text__choices">
           <Button size="sm" variant="submit" color="primary" type="button" onClick={() => void saveMine()}>

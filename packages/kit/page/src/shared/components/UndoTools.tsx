@@ -7,7 +7,7 @@ import { WORDS } from "@/lang";
 const IS_MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent);
 const KEYS = IS_MAC ? { undo: "⌘Z", redo: "⇧⌘Z" } : { undo: "Ctrl+Z", redo: "Ctrl+Y" };
 
-/** Take back the last change, or do again the last one taken back: for any canvas. Their keys work on every page. */
+/** Take back the last change, or do again the last one taken back: for a canvas or a page. Their keys work on every page. */
 export function UndoTools() {
   const { last, undo, next, redo } = useStudio();
   const tools = [

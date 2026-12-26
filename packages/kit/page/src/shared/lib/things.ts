@@ -391,8 +391,8 @@ export function addThing(data: GameTables, texts: readonly TextRow[], { table, i
 /** The built-in conditions in the words of the studio, until the game says them its own way. */
 export const BUILT_IN_WORDS: Readonly<Record<string, { name: string; description: string }>> = {
   prone: { name: "Prone", description: "On the ground: its attacks are worse; attacks against it are better up close, worse from afar. It stands up on its turn." },
-  paralyzed: { name: "Paralyzed", description: "It loses its turns and fails STR and DEX saves; attacks against it are better, and hits up close are critical. A save at each of its turns frees it." },
-  asleep: { name: "Asleep", description: "It loses its turns, and attacks against it are better. Being hurt wakes it; so does a save at each of its turns, or 3 turns." },
+  paralyzed: { name: "Paralyzed", description: "It loses its turns and fails STR and DEX saves; attacks against it are better, and hits up close are critical. A save at each of its turns frees it ({turns} turns at most)." },
+  asleep: { name: "Asleep", description: "It loses its turns, and attacks against it are better. Being hurt wakes it; so does a save at each of its turns, or {turns} turns." },
 };
 
 /** The first condition of a game: the built-in ones it had go into its table too, with their numbers, so nothing that used them breaks. */

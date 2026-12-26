@@ -612,6 +612,10 @@
 .detail--banner {
   grid-template: "head ." auto "body ." 1fr / minmax(0, 60rem) minmax(0, 1fr);
 }
+.detail__tools {
+  display: flex;
+  gap: var(--sito-ui-space-1);
+}
 .detail--banner .detail__head {
   position: static;
   grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
