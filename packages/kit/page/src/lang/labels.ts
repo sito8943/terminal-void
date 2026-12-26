@@ -1,29 +1,8 @@
-import type { Path, TextRow } from "@/shared/lib/types";
+import type { Path } from "@/shared/lib/types";
 
 // What the studio calls things. Anything not listed here still shows, with the name it has in the files.
 
 const LANG_NAMES: Record<string, string> = { en: "English", es: "Español" };
-
-const GROUPS: Record<string, string> = {
-  words: "Title and questions",
-  story: "Story",
-  enemies: "Enemies",
-  spells: "Spells",
-  skills: "Skills",
-  items: "Items",
-  classes: "Classes",
-  races: "Races",
-  stats: "Stats",
-  damageTypes: "Damage types",
-  enemyTypes: "Enemy types",
-  genders: "Genders",
-  byGender: "Names that change with the gender",
-  titles: "Titles",
-  areas: "Areas",
-  scenarios: "Scenarios",
-  rooms: "Rooms",
-  features: "Things in rooms",
-};
 
 const PLACES: Record<string, string> = {
   "words.ui.titles.title": "Title of the home screen",
@@ -82,7 +61,6 @@ const PARTS: Record<string, string> = {
 const own = (table: Record<string, string>, key: string): string | undefined => (Object.hasOwn(table, key) ? table[key] : undefined);
 
 export const langName = (lang: string): string => own(LANG_NAMES, lang) ?? lang;
-export const groupName = (group: string): string => own(GROUPS, group) ?? group;
 
 export interface Place {
   group: string;
@@ -96,13 +74,6 @@ export function placeOf(path: Path): Place {
   if (part !== "content") return { group: part, label: own(PLACES, path.join(".")) ?? path.slice(1).join(" · ") };
   if (id === undefined) return { group: table, label: table };
   return { group: table, id, label: own(PARTS, rest.join(".")) ?? (rest.length > 0 ? rest.join(" · ") : "Name") };
-}
-
-const FIRST = ["words", "story"];
-/** Words and story first, then the tables as the files have them. */
-export function groupsOf(rows: readonly Pick<TextRow, "path">[]): string[] {
-  const found = [...new Set(rows.map(({ path }) => placeOf(path).group))];
-  return [...FIRST.filter((group) => found.includes(group)), ...found.filter((group) => !FIRST.includes(group))];
 }
 
 /** The options of the menus, by where players see them. */

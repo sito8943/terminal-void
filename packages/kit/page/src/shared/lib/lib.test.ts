@@ -1,7 +1,7 @@
 // The parts of the page that need no browser.
 import { expect, it } from "vitest";
 import { textRows } from "@terminal-void/project";
-import { groupsOf, placeOf } from "@/lang/labels";
+import { placeOf } from "@/lang/labels";
 import { campList, optionValue, partsOf } from "./menus";
 import { withEdit } from "./project";
 import { fromField, matches, problemsOfText, toField } from "./texts";
@@ -24,7 +24,6 @@ it("lists every text once, with what each language says", () => {
 });
 
 it("names places, also ones it doesn't know", () => {
-  expect(groupsOf(rows)).toEqual(["words", "story", "enemies", "rooms"]);
   expect(placeOf(["content", "rooms", "hall", "name"])).toEqual({ group: "rooms", id: "hall", label: "Name" });
   expect(placeOf(["content", "pets", "cat", "sound"])).toEqual({ group: "pets", id: "cat", label: "sound" });
   expect(placeOf(["story", "camp.made"]).label).toBe("Making camp");

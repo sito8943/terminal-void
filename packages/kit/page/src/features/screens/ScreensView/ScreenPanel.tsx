@@ -19,12 +19,18 @@ interface ScreenPanelProps {
 
 const ToScreen = ({ id }: { id: string }) => <Link href={addressOf("screens", id)}>{nameOf(id)}</Link>;
 
+/** The texts of things say which one they are of. */
+const labelOf = ({ path }: TextRow): string => {
+  const { id, label } = placeOf(path);
+  return [id, label].filter(Boolean).join(" · ");
+};
+
 const Texts = ({ title, rows }: { title: string; rows: readonly TextRow[] }) =>
   rows.length > 0 && (
     <section className="screen-panel__part">
       <h3>{title}</h3>
       {rows.map((row) => (
-        <GameText key={row.path.join("\n")} row={row} label={placeOf(row.path).label} />
+        <GameText key={row.path.join("\n")} row={row} label={labelOf(row)} />
       ))}
     </section>
   );
@@ -35,7 +41,8 @@ export function ScreenPanel({ screen, project, actions, onClose }: ScreenPanelPr
   const { menus } = project.editing;
   const rows = rowsOn(screen, project.editing.texts);
   const story = rows.filter(({ path }) => path[0] === "story");
-  const texts = rows.filter(({ path }) => path[0] !== "story");
+  const texts = rows.filter(({ path }) => path[0] === "words");
+  const things = rows.filter(({ path }) => path[0] === "content");
   const options = menus ? screen.options.filter((id) => Object.hasOwn(menus.icons, id)) : [];
   const byItself = screen.goes.filter(({ by }) => by === undefined);
   const from = screensTo(screen.id);
@@ -66,6 +73,7 @@ export function ScreenPanel({ screen, project, actions, onClose }: ScreenPanelPr
     >
       <Texts title={words.story} rows={story} />
       <Texts title={words.texts} rows={texts} />
+      <Texts title={words.thingTexts} rows={things} />
       {menus && actions && options.length > 0 && (
         <section className="screen-panel__part screen-panel__options">
           <h3>{words.options}</h3>

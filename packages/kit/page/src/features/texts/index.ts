@@ -1,1 +1,0 @@
-export { TextsView } from "./TextsView";

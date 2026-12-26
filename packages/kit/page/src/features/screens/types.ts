@@ -14,7 +14,8 @@ export interface Screen {
   flow: FlowId;
   /** Column and row on the map. */
   at: readonly [number, number];
-  /** Its texts, as places in `texts/<lang>.json` ("words.ui.titles.title"); one that ends in "." takes everything under it. */
+  /** Its texts, as places in `texts/<lang>.json` ("words.ui.titles.title"); one that ends in "." takes everything under it. Also
+   * the texts of things with no page of their own (titles, genders, things in rooms). */
   texts: readonly string[];
   /** The options of `look.json` it shows. */
   options: readonly string[];

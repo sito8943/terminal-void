@@ -72,3 +72,10 @@ it("a search finds screens by their name, then the texts of the screens, in any 
   expect(foundIn(texts, "bienvenido").map(({ screen }) => screen)).toEqual(["home"]);
   expect(foundIn(texts, "  ")).toEqual([]);
 });
+
+it("the texts of things with no page of their own are on a screen", () => {
+  expect(screenOf(["content", "titles", "wraith_slayer"])?.id).toBe("ending");
+  expect(screenOf(["content", "genders", "female"])?.id).toBe("gender");
+  expect(screenOf(["content", "byGender", "female", "classes", "mage"])?.id).toBe("gender");
+  expect(screenOf(["content", "features", "chest", "option"])?.id).toBe("explore");
+});

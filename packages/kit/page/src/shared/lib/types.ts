@@ -348,7 +348,7 @@ export interface Draft {
   now?: TextValue | null;
 }
 
-export type ViewId = "map" | ThingTable | "screens" | "texts" | "menus" | "dice" | "data" | "checker" | "settings";
+export type ViewId = "map" | ThingTable | "screens" | "dice" | "data" | "checker" | "settings";
 
 export interface ViewProps {
   project: Project;

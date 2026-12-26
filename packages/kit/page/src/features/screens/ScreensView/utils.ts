@@ -38,7 +38,7 @@ export function cardsOf({ editing: { texts, lang, menus } }: Project, look: Card
   const open = SCREENS.find(({ id }) => id === selected);
   return SCREENS.map((screen) => {
     const own = rowsOn(screen, texts);
-    const lines = own.flatMap(({ values }) => {
+    const lines = own.filter(({ path }) => path[0] !== "content").flatMap(({ values }) => {
       const said = (lang === null ? undefined : values[lang]) ?? Object.values(values).find((value) => value != null);
       return toField(said).split("\n").filter((line) => line.trim() !== "");
     });

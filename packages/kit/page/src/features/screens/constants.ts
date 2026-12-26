@@ -25,14 +25,14 @@ export const SCREENS: readonly Screen[] = [
 
   { id: "name", flow: "hero", at: [3, 0], texts: ["words.ui.lines.nameStory"], options: [], goes: [{ to: "race" }] },
   { id: "race", flow: "hero", at: [4, 0], texts: ["words.ui.lines.raceStory"], options: [], goes: [{ to: "gender" }], things: ["races"] },
-  { id: "gender", flow: "hero", at: [5, 0], texts: ["words.ui.lines.genderStory"], options: [], goes: [{ to: "class" }] },
+  { id: "gender", flow: "hero", at: [5, 0], texts: ["words.ui.lines.genderStory", "content.genders.", "content.byGender."], options: [], goes: [{ to: "class" }] },
   { id: "class", flow: "hero", at: [6, 0], texts: ["words.ui.lines.classStory"], options: [], goes: [{ to: "explore" }], things: ["classes"] },
 
   {
     id: "explore",
     flow: "adventure",
     at: [7, 1],
-    texts: ["story.game.", "story.explore.nothing.", "words.ui.lines.bossNear"],
+    texts: ["story.game.", "story.explore.nothing.", "words.ui.lines.bossNear", "content.features."],
     options: ["walk", "leave", "search", "boss", "camp", "map", "character", "inventory", "shop", "log", "help", "save", "mainMenu"],
     goes: [
       { to: "encounter" },
@@ -72,7 +72,7 @@ export const SCREENS: readonly Screen[] = [
     id: "ending",
     flow: "battle",
     at: [10, 3],
-    texts: ["story.boss.ending.", "story.boss.title", "story.boss.loot", "story.boss.after"],
+    texts: ["story.boss.ending.", "story.boss.title", "story.boss.loot", "story.boss.after", "content.titles."],
     options: [],
     goes: [{ to: "explore" }],
   },
