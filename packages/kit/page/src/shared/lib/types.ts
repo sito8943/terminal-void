@@ -17,6 +17,26 @@ export interface OnHitData {
   dc?: number;
 }
 
+/** Better or worse d20s. */
+export type Edge = "advantage" | "disadvantage";
+/** How a condition ends: at the start of its next turn, by a save, when hurt, or after some turns. */
+export type ConditionEnd = "ownTurn" | "save" | "damage" | { turns: number };
+/** What a condition does (the engine's ConditionStats), as its file has it. */
+export interface ConditionData {
+  attacksAgainst?: Edge | { melee?: Edge; ranged?: Edge };
+  ownAttacks?: Edge;
+  checks?: "disadvantage";
+  saves?: Readonly<Record<string, "disadvantage" | "fail">>;
+  skipsTurn?: boolean;
+  noReactions?: boolean;
+  cantAttack?: boolean;
+  cantFlee?: boolean;
+  meleeCrits?: boolean;
+  /** Dice as text ("1d4"), and its damage type. */
+  hurts?: { dice?: string; damageType?: string };
+  ends?: readonly ConditionEnd[];
+}
+
 /** From afar (a shortbow: a prone hero is harder to hit), and what its hits may leave. */
 export interface AttackRiders {
   ranged?: boolean;
@@ -272,7 +292,7 @@ export interface AreaData {
 export interface ScenarioData {
   area?: string;
 }
-export type ThingTable = "areas" | "scenarios" | "enemies" | "skills" | "spells" | "items" | "classes" | "races" | "genders" | "stats" | "damageTypes" | "enemyTypes";
+export type ThingTable = "areas" | "scenarios" | "enemies" | "skills" | "spells" | "items" | "classes" | "races" | "genders" | "stats" | "damageTypes" | "enemyTypes" | "conditions";
 
 export interface DataTable {
   name: string;

@@ -1,12 +1,13 @@
 import { enemyGroupsOf, roomsIn, scenariosIn, setGroups } from "./areas";
+import { BUILT_IN_CONDITIONS, shovesWith, withoutCondition } from "./conditions";
 import { changesSomething, dataEdit, GAME, idsOf, listOf, tableOf, textsOf, valueAt } from "./data";
 import { textsFile, withoutWords } from "./texts";
-import type { StatData, AreaData, ClassData, DamageTypeData, Defense, DefensesData, DropData, Edit, EnemyData, MechanicCost, MechanicData, MechanicWhen, EnemyTypeData, GameTables, GroupData, ItemData, ItemType, RaceData, ScenarioData, SkillCost, SkillData, SpellData, TextRow, ThingTable } from "./types";
+import type { StatData, AreaData, ClassData, ConditionData, DamageTypeData, Defense, DefensesData, DropData, Edit, EnemyData, MechanicCost, MechanicData, MechanicWhen, EnemyTypeData, GameTables, GroupData, ItemData, ItemType, RaceData, ScenarioData, SkillCost, SkillData, SpellData, TextRow, ThingTable } from "./types";
 
 /** What the studio has a form for, besides rooms. */
-export const THING_TABLES: readonly ThingTable[] = ["areas", "scenarios", "enemies", "skills", "spells", "items", "classes", "races", "genders", "stats", "damageTypes", "enemyTypes"];
+export const THING_TABLES: readonly ThingTable[] = ["areas", "scenarios", "enemies", "skills", "spells", "items", "classes", "races", "genders", "stats", "damageTypes", "enemyTypes", "conditions"];
 /** Games may not have these files: a missing one is an empty table, and the first row creates it. */
-export const OPTIONAL_TABLES: readonly ThingTable[] = ["stats", "damageTypes", "enemyTypes", "races", "genders"];
+export const OPTIONAL_TABLES: readonly ThingTable[] = ["stats", "damageTypes", "enemyTypes", "races", "genders", "conditions"];
 
 interface Rows {
   areas: AreaData;
@@ -22,6 +23,7 @@ interface Rows {
   stats: StatData;
   damageTypes: DamageTypeData;
   enemyTypes: EnemyTypeData;
+  conditions: ConditionData;
 }
 /** As its file has it. Anything may be missing. */
 export const thingAt = <T extends ThingTable>(data: GameTables, table: T, id: string): Rows[T] => tableOf(tableOf(data[table])[id]);
@@ -131,8 +133,6 @@ export const setSpells = (data: GameTables, enemy: string, spells: readonly stri
 /** Without a table of stats, the saves are these three. */
 export const PLAIN_SAVES = ["dex", "con", "wis"] as const;
 
-/** The D&D conditions the engine knows. */
-export const CONDITIONS = ["prone", "paralyzed"] as const;
 /** The saves of the game: its stats, in the order of their table, or the plain three. */
 export const savesIn = (data: GameTables): readonly string[] => {
   const stats = idsOf(data.stats);
@@ -307,6 +307,7 @@ const PLAIN = {
   stats: {},
   damageTypes: {},
   enemyTypes: {},
+  conditions: {},
 } satisfies Record<Exclude<ThingTable, "items"> | ItemType, object>;
 
 export interface NewThing {
@@ -362,7 +363,7 @@ export function addSubrace(data: GameTables, texts: readonly TextRow[], race: st
 export const takenIds = (data: GameTables, table: ThingTable): string[] => [...idsOf(data[table]), ...(table === "enemies" ? idsOf(inGame(data, "renamedEnemies")) : [])];
 
 /** What each table says besides the name: the others are only a name in the texts. */
-export const TEXT_PARTS: Partial<Record<ThingTable, readonly string[]>> = { items: ["description"], stats: ["short", "description"], skills: ["description", "used"], spells: ["description", "used"] };
+export const TEXT_PARTS: Partial<Record<ThingTable, readonly string[]>> = { items: ["description"], stats: ["short", "description"], conditions: ["description"], skills: ["description", "used"], spells: ["description", "used"] };
 
 export function addThing(data: GameTables, texts: readonly TextRow[], { table, id, names, like, type = "weapon", area, shorts = {} }: NewThing): Edit[] {
   // One of each is special; a copy isn't.
@@ -384,14 +385,31 @@ export function addThing(data: GameTables, texts: readonly TextRow[], { table, i
   // The first race or gender is the one heroes have when they have none.
   const defaultKey = DEFAULT_KEYS[table];
   const byDefault = defaultKey !== undefined && inGame(data, defaultKey) === undefined ? [gameEdit(data, [defaultKey], id)] : [];
-  return [dataEdit(data, table, [id], row), ...starter, ...byDefault, ...words];
+  return [dataEdit(data, table, [id], table === "conditions" && like === undefined ? (BUILT_IN_CONDITIONS[id] ?? row) : row), ...starter, ...byDefault, ...words, ...builtInsWith(data, table, id, names)];
+}
+
+/** The built-in conditions in the words of the studio, until the game says them its own way. */
+export const BUILT_IN_WORDS: Readonly<Record<string, { name: string; description: string }>> = {
+  prone: { name: "Prone", description: "On the ground: its attacks are worse; attacks against it are better up close, worse from afar. It stands up on its turn." },
+  paralyzed: { name: "Paralyzed", description: "It loses its turns and fails STR and DEX saves; attacks against it are better, and hits up close are critical. A save at each of its turns frees it." },
+};
+
+/** The first condition of a game: the built-in ones it had go into its table too, with their numbers, so nothing that used them breaks. */
+function builtInsWith(data: GameTables, table: ThingTable, id: string, names: Readonly<Record<string, string>>): Edit[] {
+  if (table !== "conditions" || idsOf(data.conditions).length > 0) return [];
+  return Object.entries(BUILT_IN_CONDITIONS)
+    .filter(([one]) => one !== id)
+    .flatMap(([one, row]) => [
+      dataEdit(data, "conditions", [one], row),
+      ...Object.keys(names).map((lang): Edit => ({ file: textsFile(lang), path: ["content", "conditions", one], value: BUILT_IN_WORDS[one] ?? { name: one }, was: null })),
+    ]);
 }
 
 // Taking them out
 
 /** What needs it, so it can't go yet. */
 export interface Blocker {
-  why: "starts" | "default" | "carried" | "found" | "last" | "checks" | "scenarios" | "rooms" | "subraces";
+  why: "starts" | "default" | "carried" | "found" | "last" | "checks" | "scenarios" | "rooms" | "subraces" | "shoves";
   ids: readonly string[];
 }
 
@@ -427,6 +445,7 @@ export function blockersOf(data: GameTables, table: ThingTable, id: string): Blo
     spells: () => [],
     damageTypes: () => [],
     enemyTypes: () => [],
+    conditions: () => [{ why: "shoves", ids: shovesWith(data, id) }],
     items: () => [
       { why: "starts", ids: keysWith(data, "starterWeapons", id) },
       { why: "carried", ids: inGame(data, "potionItem") === id ? [id] : [] },
@@ -482,6 +501,7 @@ export function removeThing(data: GameTables, texts: readonly TextRow[], langs: 
     stats: () => withoutStat(data, id),
     damageTypes: () => withoutDamageType(data, id),
     enemyTypes: () => enemiesOfType(data, id).map((enemy) => dataEdit(data, "enemies", [enemy, "type"], null)),
+    conditions: () => withoutCondition(data, id),
     classes: () => [
       ...about("starterWeapons", [id]),
       // Its weapons are then for everyone.

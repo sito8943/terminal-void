@@ -1,6 +1,6 @@
 # Conditions as game data
 
-Status: open (steps 1-3 done, step 4 next).
+Status: open (steps 1-4 done, step 5 next).
 
 ## Goal
 

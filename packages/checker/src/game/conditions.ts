@@ -74,7 +74,7 @@ export function conditions(game: Obj): Problem[] {
     const types = idsOf(game.damageTypes);
     return types.includes(str(type) ?? "") ? [] : [error(`conditions.${k}.hurts.damageType`, `There is no damage type "${String(type)}". ${suggestion(str(type) ?? "", types)}`)];
   });
-  const immunities = (["enemies", "enemyTypes", "races"] as const).flatMap((table) =>
+  const immunities = (["enemies", "races"] as const).flatMap((table) =>
     rowsOf(game[table]).flatMap(([k, row]) => (row.conditionImmunities === undefined ? [] : namedConditions(game, `${table}.${k}.conditionImmunities`, row.conditionImmunities))),
   );
   return [...shape, ...own, ...hurtTypes, ...immunities];
