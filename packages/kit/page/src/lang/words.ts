@@ -164,7 +164,8 @@ export const WORDS = {
       credit: "From the System Reference Document 5.2.1 by Wizards of the Coast LLC, under CC BY 4.0. The game's credits say so once something is added. Pictures come from dnd5eapi.co and stay there: they are never copied into the game.",
     },
     like: "Same numbers as",
-    likeHint: "A start: you can change them all later.",
+    likeHint: "Optional, a start: you can change them all later.",
+    likeNone: "None, start from scratch",
     deleteText: {
       areas: "Its name and its groups of enemies go too. Cmd/Ctrl + Z takes it back.",
       scenarios: "Its name goes too. Cmd/Ctrl + Z takes it back.",
