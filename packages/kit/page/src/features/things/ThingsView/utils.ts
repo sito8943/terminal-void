@@ -141,10 +141,11 @@ export const PICTURE_TABLES: readonly ThingTable[] = ["areas", "enemies", "class
 
 export const shapeOf = (table: ThingTable): ThingShape => (table === "areas" ? "banner" : table === "enemies" || table === "classes" || table === "races" ? "portrait" : "row");
 
-/** Its pictures: one, or for a class one portrait per gender (warrior_female), as the game shows them. */
+/** Its pictures: one, and with genders one more for each (warrior_female), as the game shows them. */
 export function portraitsOf({ editing: { data, pictures } }: Project, table: ThingTable, id: string, nameOf: NameOf): Portrait[] {
   const genders = table === "classes" || table === "races" ? idsOf(data.genders) : [];
-  const slots: Portrait[] = genders.length > 0 ? genders.map((gender) => ({ pictureId: `${id}_${gender}`, label: nameOf(gender, "genders") })) : [{ pictureId: id }];
+  // With genders: one for all of them, and one for each that wants its own (optional).
+  const slots: Portrait[] = genders.length > 0 ? [{ pictureId: id, label: WORDS.things.allGenders }, ...genders.map((gender) => ({ pictureId: `${id}_${gender}`, label: nameOf(gender, "genders") }))] : [{ pictureId: id }];
   return slots.map((slot) => ({ ...slot, picture: pictures[table]?.[slot.pictureId] }));
 }
 

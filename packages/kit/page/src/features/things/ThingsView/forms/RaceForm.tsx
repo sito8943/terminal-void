@@ -8,6 +8,7 @@ import { StatScores } from "./StatScores";
 import { DefenseLists } from "./DefenseLists";
 import { ConditionImmunities } from "./ConditionImmunities";
 import { DefaultSwitch } from "./DefaultSwitch";
+import { RaceGenders } from "./RaceGenders";
 
 /** What a race adds, what damage types do to it (only in games that have them) and how well healing works on it. */
 
@@ -15,19 +16,18 @@ export function RaceForm({ part, ...props }: PartProps) {
   const words = WORDS.things.race;
   const shows = partShown(part);
   const overview = shows("overview") && <DefaultSwitch {...props} />;
-  if (!shows("bonuses")) return overview || null;
+  const genders = shows("genders") && <RaceGenders {...props} />;
+  if (!shows("bonuses")) return overview || genders || null;
   const { id, project, actions } = props;
   const { data } = project.editing;
   const { healing, mpRegen } = thingAt(data, "races", id);
   return (
     <>
       {overview}
+      {genders}
       <div className="numbers">
+        {/* Each per level next to its regen, two by two. */}
         <NumberIn {...props} path={["hpPerLevel"]} label={words.hpPerLevel} isOptional />
-        <NumberIn {...props} path={["mpPerLevel"]} label={words.mpPerLevel} hint={words.mpPerLevelHint} isOptional />
-        <NumberIn {...props} path={["initiative"]} label={words.initiative} hint={words.initiativeHint} isOptional />
-        <NumberIn {...props} path={["armor"]} label={words.armor} hint={words.armorHint} isOptional />
-        <NumberIn {...props} path={["attackBonus"]} label={words.attackBonus} hint={words.attackBonusHint} isOptional />
         <NumberField
           label={WORDS.things.enemyType.healing}
           data-key="healing"
@@ -40,6 +40,7 @@ export function RaceForm({ part, ...props }: PartProps) {
           hint={words.healingHint}
           onCommit={(next) => actions.set(id, ["healing"], next, WORDS.things.enemyType.healing)}
         />
+        <NumberIn {...props} path={["mpPerLevel"]} label={words.mpPerLevel} hint={words.mpPerLevelHint} isOptional />
         <NumberField
           label={words.mpRegen}
           data-key="mpRegen"
@@ -52,6 +53,9 @@ export function RaceForm({ part, ...props }: PartProps) {
           invalidText={WORDS.number(0, 10)}
           onCommit={(next) => actions.set(id, ["mpRegen"], next, words.mpRegen)}
         />
+        <NumberIn {...props} path={["initiative"]} label={words.initiative} hint={words.initiativeHint} isOptional />
+        <NumberIn {...props} path={["armor"]} label={words.armor} hint={words.armorHint} isOptional />
+        <NumberIn {...props} path={["attackBonus"]} label={words.attackBonus} hint={words.attackBonusHint} isOptional />
       </div>
       <p className="hint">{words.empty}</p>
       <StatScores {...props} table="races" />

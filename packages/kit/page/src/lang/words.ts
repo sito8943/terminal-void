@@ -105,7 +105,7 @@ export const WORDS = {
       areas: { overview: "Overview", groups: "Groups of enemies", scenarios: "Scenarios" },
       enemies: { overview: "Overview", combat: "Combat", defenses: "Type and defenses", powers: "Skills and spells", mechanics: "Mechanics", loot: "Loot", places: "Places" },
       classes: { overview: "Overview", weapon: "Starting weapon", armor: "Armor", saves: "Good saves", skills: "Skills", spells: "Spells" },
-      races: { overview: "Overview", bonuses: "Bonuses" },
+      races: { overview: "Overview", bonuses: "Bonuses", genders: "Genders" },
       items: { overview: "Overview", shop: "Shop", drops: "Dropped by" },
       skills: { overview: "Overview", effects: "Effects", classes: "Classes", enemies: "Enemies" },
       spells: { overview: "Overview", effect: "Effect", classes: "Classes", enemies: "Enemies" },
@@ -575,13 +575,18 @@ export const WORDS = {
       otherCarried: (name: string) => `Now they carry: ${name}.`,
       carry: "Give them this one instead",
     },
+    allGenders: "All genders",
     byDefault: {
       label: "Default",
       hint: "The one heroes have when they don't pick one, and the one of heroes saved before there were any.",
       isIt: "Heroes start with this one. To change it, turn on “Default” in another.",
     },
     gender: {
-      about: "With genders, players pick one when they make a hero. Each race and class then has a picture for each gender, and a language can give them another name for it (Maga, Enana) in the texts.",
+      about: "With genders, players pick one when they make a hero. A language can then name a race or a class another way for each (Humano, Humana), and each can have a picture for each gender.",
+      names: (race: string) => `${race}, by gender`,
+      title: "Genders of the game",
+      name: "Name",
+      new: "New gender",
     },
     race: {
       immuneTo: "Never gets",

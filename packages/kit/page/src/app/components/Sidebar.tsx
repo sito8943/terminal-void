@@ -13,7 +13,7 @@ const ICONS: Record<ViewId, IconDefinition> = { map: faMap, areas: faMountainSun
 /** The views by what they are about; the studio's own settings sit apart, at the bottom. */
 const GROUPS: readonly { id: keyof typeof WORDS.groups; views: readonly ViewId[] }[] = [
   { id: "world", views: ["areas", "enemies", "enemyTypes", "damageTypes"] },
-  { id: "player", views: ["stats", "races", "genders", "classes", "items"] },
+  { id: "player", views: ["stats", "races", "classes", "items"] },
   { id: "abilities", views: ["skills", "spells"] },
   { id: "game", views: ["screens", "map", "dice", "data", "checker"] },
 ];

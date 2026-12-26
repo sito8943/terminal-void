@@ -1078,3 +1078,22 @@
 .srd__credit {
   font-size: 0.75rem;
 }
+/* A race's genders tab: the game's genders, one per row, and a field to add one. */
+.genders {
+  display: grid;
+  gap: var(--sito-ui-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.genders__row,
+.genders__add {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: end;
+  gap: var(--sito-ui-space-3);
+}
+.genders__add {
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin-top: var(--sito-ui-space-2);
+}
