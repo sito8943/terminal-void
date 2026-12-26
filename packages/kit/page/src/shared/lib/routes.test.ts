@@ -5,7 +5,7 @@ it("each part of the studio, and what is open in it, has its address", () => {
   expect(addressOf("enemies")).toBe("/enemies");
   expect(addressOf("map", "old_mill")).toBe("/map/old_mill");
   expect(placeIn(addressOf("items", "50% / off"))).toEqual({ view: "items", item: "50% / off" });
-  expect(placeIn("/texts/")).toEqual({ view: "texts", item: undefined });
+  expect(placeIn("/screens/")).toEqual({ view: "screens", item: undefined });
 });
 
 it("an address nobody has opens the first part", () => {
@@ -17,7 +17,9 @@ it("from a thing it goes up to its list, and from a part nowhere", () => {
   expect(upFrom("/enemies/slime")).toBe("/enemies");
   expect(upFrom("/map/old_mill")).toBe("/map");
   expect(upFrom("/enemies")).toBeUndefined();
-  expect(upFrom("/nothing/here")).toBeUndefined();
+  // The map is inside Explore; an address nobody has is the map.
+  expect(upFrom("/map")).toBe("/screens/explore");
+  expect(upFrom("/nothing/here")).toBe("/screens/explore");
 });
 
 /** A browser's history, as little as the studio asks of it. */

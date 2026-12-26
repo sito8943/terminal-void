@@ -1,0 +1,283 @@
+/* A color for each flow of screens. */
+.flow-0 {
+  --tone: light-dark(#6d3fe0, #a78bff);
+}
+.flow-1 {
+  --tone: light-dark(#0f7a4d, #5fd6a0);
+}
+.flow-2 {
+  --tone: light-dark(#c2410c, #ff9d66);
+}
+.flow-3 {
+  --tone: light-dark(#b4232f, #ff7a85);
+}
+.flow-4 {
+  --tone: light-dark(#5b6474, #a3acbd);
+}
+
+.screen-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--sito-ui-color-border);
+  border-radius: 0.75rem;
+  background: var(--sito-ui-color-surface);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 8%);
+  cursor: pointer;
+}
+.screen-card:hover,
+.screen-card--near {
+  border-color: var(--tone);
+}
+.screen-card--open {
+  border-color: var(--tone);
+  box-shadow: 0 0 0 2px var(--tone);
+}
+.react-flow__node:focus-visible .screen-card {
+  outline: 2px solid var(--studio-accent);
+  outline-offset: 3px;
+}
+/* Over the card, as a frame's name in a design tool. */
+.screen-card__name {
+  position: absolute;
+  bottom: calc(100% + 0.35rem);
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sito-ui-space-2);
+  overflow: hidden;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+.screen-card__name > span:not(.dot, .screen-card__start) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.screen-card__start {
+  color: var(--studio-accent);
+  font-size: 0.75rem;
+}
+.screen-card__flow {
+  position: absolute;
+  bottom: calc(100% + 1.9rem);
+  left: 0;
+  padding: 0.1rem 0.5rem;
+  border-radius: 0.375rem;
+  background: var(--tone);
+  color: var(--sito-ui-color-surface);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.screen-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+.screen-card--simple .screen-card__body {
+  padding: var(--sito-ui-space-2) var(--sito-ui-space-3);
+}
+.screen-card--simple p {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--sito-ui-color-text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+.screen-card__counts {
+  margin-top: auto;
+  color: var(--sito-ui-color-text-muted);
+  font-size: 0.75rem;
+}
+
+/* A phone with the game's own colors. */
+.screen-card__phone {
+  padding: var(--sito-ui-space-3) var(--sito-ui-space-2) var(--sito-ui-space-2);
+  background: var(--game-bg, #000);
+  color: var(--game-fg, #fff);
+  font-family: ui-monospace, monospace;
+  font-size: 0.625rem;
+  line-height: 1.4;
+}
+.screen-card__lines {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(#000 70%, transparent);
+}
+.screen-card__lines p {
+  margin: 0 0 0.25rem;
+  color: var(--game-story, var(--game-fg, #fff));
+}
+.screen-card__about {
+  opacity: 0.55;
+}
+.screen-card__options {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  padding-top: 0.35rem;
+}
+.screen-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  max-width: 100%;
+  padding: 0.05rem 0.25rem;
+  overflow: hidden;
+  border: 1px solid;
+  color: var(--game-accent, #fff);
+  white-space: nowrap;
+}
+.screen-option span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.screen-option svg {
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  fill: currentColor;
+}
+.screen-option--wide {
+  flex-basis: 100%;
+}
+.screen-option--more {
+  border-style: dashed;
+  opacity: 0.7;
+}
+
+/* The option on each way, as a storyboard's segue. */
+.way-icon {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.2rem;
+  border: 1.5px solid light-dark(#8b8d9c, #7d7d90);
+  border-radius: 999px;
+  background: var(--sito-ui-color-surface);
+  color: var(--sito-ui-color-text);
+  font-size: 0.625rem;
+  pointer-events: none;
+}
+.way-icon svg {
+  width: 0.75rem;
+  height: 0.75rem;
+  fill: currentColor;
+}
+.way-icon small {
+  padding-right: 0.15rem;
+  font-size: 0.625rem;
+}
+.way-icon--hot {
+  border-color: var(--studio-accent);
+}
+.screens .react-flow__handle {
+  opacity: 0;
+}
+.screens .way--soft .react-flow__edge-path {
+  stroke-dasharray: 6 5;
+}
+.screens .way--hot .react-flow__edge-path {
+  stroke: var(--studio-accent);
+}
+/* With a screen open, the rest step back. */
+.screens--picked .react-flow__edge:not(.way--hot) {
+  opacity: 0.3;
+}
+.screens--picked .way-icon:not(.way-icon--hot) {
+  opacity: 0.45;
+}
+
+/* The panel of a screen: options one under another. */
+.screen-panel__sub {
+  margin: 0;
+}
+.screen-panel__part {
+  display: grid;
+  gap: var(--sito-ui-space-3);
+}
+.screen-panel__part h3 {
+  margin: 0;
+  font-size: 0.875rem;
+}
+.screen-panel__option {
+  border-bottom: 1px solid var(--sito-ui-color-border);
+}
+.screen-panel__option .option {
+  grid-template-columns: auto minmax(0, 1fr);
+  border-bottom: 0;
+}
+.screen-panel__option .option > :nth-child(n + 3) {
+  grid-column: 1 / -1;
+}
+.screen-panel__option > .hint {
+  margin: 0 0 var(--sito-ui-space-2);
+}
+.screen-panel__links {
+  display: grid;
+  gap: var(--sito-ui-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.screen-card--found {
+  box-shadow: 0 0 0 3px var(--studio-warning);
+}
+.screen-search {
+  position: relative;
+  width: min(22rem, 40vw);
+}
+.screen-search__found {
+  position: absolute;
+  top: calc(100% + var(--sito-ui-space-1));
+  right: 0;
+  left: 0;
+  z-index: 20;
+  max-height: 22rem;
+  margin: 0;
+  padding: var(--sito-ui-space-1);
+  overflow-y: auto;
+  border: 1px solid var(--sito-ui-color-border);
+  border-radius: 0.75rem;
+  background: var(--sito-ui-color-surface);
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 20%);
+  list-style: none;
+}
+.screen-search__found .hint {
+  padding: var(--sito-ui-space-2);
+}
+.screen-search__found button {
+  display: grid;
+  width: 100%;
+  padding: var(--sito-ui-space-2);
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.screen-search__found button:hover,
+.screen-search__found button:focus-visible {
+  background: var(--sito-ui-color-default-default);
+}
+.screen-search__found span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.screen-search__found small {
+  color: var(--sito-ui-color-text-muted);
+}

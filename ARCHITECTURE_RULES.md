@@ -156,7 +156,7 @@ Rules:
 - `app/` and `cli/` may import features and shared. Tests that join several features live in `features/session` or `app/tests`.
 - Imports are `@/…` (the alias is `src`), never `../`; `pnpm check-imports` checks it.
 - The studio page (`packages/kit/page/src`) has the same layout and rules. Features: `map` (`MapView`, `useMap`), `things` (`ThingsView`, `useThings`,
-  `DiceField`, `lib/dice`), `texts` (`TextsView`), `menus` (`MenusView`, `OptionRow`, `OptionSample`), `dice` (`DiceView`: the dice of `rules.json`), `checker`, `data` (`DataView`, `Table`). `app/` has
+  `DiceField`, `lib/dice`), `screens` (`SCREENS`: each screen of the game, its texts, options and where it goes; `ScreensView`, `ScreenPanel`, `ScreenSearch`, `OptionRow`, `OptionSample`, `WholeGame`, `useMenus`), `dice` (`DiceView`: the dice of `rules.json`), `checker`, `data` (`DataView`, `Table`). `app/` has
   `App`, `main`, `Sidebar`, `TopBar`, `LangPicker`, `StudioProvider`, `usePlace`. `shared/` has `components/core` (no words, nothing about games), the
   data layer in `lib` (`data`, `project`, `things`, `texts`, `menus`, `map`… the project model reads them), `useStudio`, `useChange`, `useTextField`.
 

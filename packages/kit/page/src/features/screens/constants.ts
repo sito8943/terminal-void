@@ -1,0 +1,82 @@
+import type { FlowId, Screen } from "./types";
+
+export const FLOWS: readonly FlowId[] = ["start", "hero", "adventure", "battle", "system"];
+
+/** The screens of the game, in the order the maker meets them. The engine decides where each one goes: the maker can't change it. */
+export const SCREENS: readonly Screen[] = [
+  { id: "speed", flow: "start", at: [0, 1], texts: ["words.ui.settings.firstSpeed."], options: [], goes: [{ to: "home" }] },
+  {
+    id: "home",
+    flow: "start",
+    at: [1, 1],
+    texts: ["words.ui.titles."],
+    options: ["continue", "newGame", "heroes", "settings", "credits", "help"],
+    goes: [
+      { to: "explore", by: "continue" },
+      { to: "name", by: "newGame" },
+      { to: "heroes", by: "heroes" },
+      { to: "settings", by: "settings" },
+      { to: "credits", by: "credits" },
+    ],
+  },
+  { id: "heroes", flow: "start", at: [2, 0], texts: [], options: ["delete", "back"], goes: [{ to: "home", by: "back" }] },
+  { id: "settings", flow: "start", at: [2, 1], texts: ["words.ui.settings.kinds."], options: ["back"], goes: [{ to: "home", by: "back" }] },
+  { id: "credits", flow: "start", at: [2, 2], texts: [], options: ["back"], goes: [{ to: "home", by: "back" }] },
+
+  { id: "name", flow: "hero", at: [3, 0], texts: ["words.ui.lines.nameStory"], options: [], goes: [{ to: "race" }] },
+  { id: "race", flow: "hero", at: [4, 0], texts: ["words.ui.lines.raceStory"], options: [], goes: [{ to: "gender" }], things: ["races"] },
+  { id: "gender", flow: "hero", at: [5, 0], texts: ["words.ui.lines.genderStory", "content.genders.", "content.byGender."], options: [], goes: [{ to: "class" }] },
+  { id: "class", flow: "hero", at: [6, 0], texts: ["words.ui.lines.classStory"], options: [], goes: [{ to: "explore" }], things: ["classes"] },
+
+  {
+    id: "explore",
+    flow: "adventure",
+    at: [7, 1],
+    texts: ["story.game.", "story.explore.nothing.", "words.ui.lines.bossNear", "content.features."],
+    options: ["walk", "leave", "search", "boss", "camp", "map", "character", "inventory", "shop", "log", "help", "save", "mainMenu"],
+    goes: [
+      { to: "encounter" },
+      { to: "treasure" },
+      { to: "bossIntro", by: "boss" },
+      { to: "camp", by: "camp" },
+      { to: "shop", by: "shop" },
+      { to: "home", by: "mainMenu" },
+    ],
+    things: ["map", "areas", "scenarios"],
+  },
+  { id: "shop", flow: "adventure", at: [7, 0], texts: [], options: ["back"], goes: [{ to: "explore", by: "back" }], things: ["items"] },
+  { id: "camp", flow: "adventure", at: [7, 2], texts: ["story.camp."], options: ["rest", "character", "inventory", "log", "save", "back"], goes: [{ to: "explore", by: "back" }] },
+  {
+    id: "encounter",
+    flow: "adventure",
+    at: [8, 1],
+    texts: ["story.explore.battle.", "story.explore.surprise."],
+    options: ["sneak"],
+    goes: [{ to: "battle" }, { to: "explore", by: "sneak" }],
+    things: ["enemies"],
+  },
+  { id: "treasure", flow: "adventure", at: [8, 2], texts: ["story.explore.treasure."], options: [], goes: [{ to: "explore" }], things: ["items"] },
+
+  {
+    id: "battle",
+    flow: "battle",
+    at: [9, 1],
+    texts: ["words.rolls.", "words.ui.lines.reactionsDetail"],
+    options: ["attack", "skills", "spells", "potion", "flee", "endTurn"],
+    goes: [{ to: "explore", by: "flee" }, { to: "explore" }, { to: "fall" }, { to: "ending" }],
+    things: ["enemies", "skills", "spells", "items"],
+  },
+  { id: "bossIntro", flow: "battle", at: [9, 3], texts: ["story.boss.intro.", "story.boss.appears"], options: [], goes: [{ to: "battle" }] },
+  { id: "fall", flow: "battle", at: [10, 0], texts: [], options: [], goes: [{ to: "camp" }] },
+  {
+    id: "ending",
+    flow: "battle",
+    at: [10, 3],
+    texts: ["story.boss.ending.", "story.boss.title", "story.boss.loot", "story.boss.after", "content.titles."],
+    options: [],
+    goes: [{ to: "explore" }],
+  },
+
+  { id: "update", flow: "system", at: [0, 3], texts: ["words.ui.update.", "words.feedback.updated"], options: [], goes: [{ to: "home" }] },
+  { id: "goodbye", flow: "system", at: [1, 3], texts: ["words.ui.terminal."], options: [], goes: [] },
+];

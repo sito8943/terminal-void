@@ -1,0 +1,81 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+import { OPTION_GROUPS } from "@/lang";
+import { FLOWS, SCREENS } from "./constants";
+import { isOn, screenOf, screensTo } from "./utils";
+
+const GAMES = resolve(import.meta.dirname, "../../../../../../games");
+
+/** The places of the `words` and `story` texts of a game, as paths. */
+function placesIn(game: string, lang: string): string[][] {
+  const texts = JSON.parse(readFileSync(resolve(GAMES, game, "texts", `${lang}.json`), "utf8")) as Record<string, unknown>;
+  const out: string[][] = [];
+  const walk = (value: unknown, path: string[]) => {
+    if (typeof value === "object" && value !== null && !Array.isArray(value)) Object.entries(value).forEach(([key, inner]) => walk(inner, [...path, key]));
+    else out.push(path);
+  };
+  walk({ words: texts.words, story: texts.story }, []);
+  return out;
+}
+
+describe.each([
+  ["terminal-void", "en"],
+  ["terminal-void", "es"],
+  ["drowned-bell", "en"],
+])("the texts of %s (%s)", (game, lang) => {
+  it("each one is on exactly one screen", () => {
+    const places = placesIn(game, lang);
+    expect(places.length).toBeGreaterThan(30);
+    const lost = places.filter((path) => SCREENS.filter((screen) => isOn(screen, path)).length !== 1).map((path) => path.join("."));
+    expect(lost).toEqual([]);
+  });
+});
+
+it("every option of the menus is on a screen", () => {
+  const shown = new Set(SCREENS.flatMap(({ options }) => options));
+  const options = OPTION_GROUPS.flatMap(([, names]) => Object.keys(names));
+  expect(options.filter((id) => !shown.has(id))).toEqual([]);
+});
+
+it("screens lead to screens, with options they show, and two never share a place on the map", () => {
+  const ids = new Set(SCREENS.map(({ id }) => id));
+  expect(ids.size).toBe(SCREENS.length);
+  for (const { id, goes, options, flow } of SCREENS) {
+    expect(FLOWS).toContain(flow);
+    for (const { to, by } of goes) {
+      expect(ids.has(to), `${id} → ${to}`).toBe(true);
+      if (by !== undefined) expect(options, `${id} by ${by}`).toContain(by);
+    }
+  }
+  const places = SCREENS.map(({ at }) => at.join());
+  expect(new Set(places).size).toBe(places.length);
+});
+
+it("a text is found by its place, and a place that ends in '.' takes what is under it", () => {
+  expect(screenOf(["words", "ui", "titles", "title"])?.id).toBe("home");
+  expect(screenOf(["story", "explore.nothing.7"])?.id).toBe("explore");
+  expect(screenOf(["story", "boss.appears"])?.id).toBe("bossIntro");
+  expect(screenOf(["content", "enemies", "slime", "name"])).toBeUndefined();
+  expect(screensTo("battle").map(({ id }) => id)).toEqual(["encounter", "bossIntro"]);
+});
+
+const row = (path: string[], en: string, es: string) => ({ path, blanks: [], values: { en, es } });
+
+it("a search finds screens by their name, then the texts of the screens, in any language", async () => {
+  const { foundIn } = await import("./ScreensView/utils");
+  const texts = [row(["words", "ui", "titles", "title"], "Welcome", "Bienvenido"), row(["story", "camp.made"], "The fire crackles", "El fuego cruje"), row(["content", "enemies", "wolf", "name"], "Camp wolf", "Lobo")];
+  expect(foundIn(texts, "camp").map(({ screen, row: found }) => [screen, found?.path.join(".")])).toEqual([
+    ["camp", undefined],
+    ["camp", "story.camp.made"],
+  ]);
+  expect(foundIn(texts, "bienvenido").map(({ screen }) => screen)).toEqual(["home"]);
+  expect(foundIn(texts, "  ")).toEqual([]);
+});
+
+it("the texts of things with no page of their own are on a screen", () => {
+  expect(screenOf(["content", "titles", "wraith_slayer"])?.id).toBe("ending");
+  expect(screenOf(["content", "genders", "female"])?.id).toBe("gender");
+  expect(screenOf(["content", "byGender", "female", "classes", "mage"])?.id).toBe("gender");
+  expect(screenOf(["content", "features", "chest", "option"])?.id).toBe("explore");
+});

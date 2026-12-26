@@ -5,9 +5,9 @@ import { WORDS } from "@/lang";
 import { COLUMN, GRID, nameIn, placesOf, snap, type GameMap, type Project } from "@/shared/lib";
 import { CARD_HEIGHT, CARD_WIDTH, FIT, TOOLBAR_HEIGHT } from "./constants";
 import { RoomNode } from "./RoomNode";
-import { motion, Toolbar } from "./Toolbar";
+import { Toolbar } from "./Toolbar";
 import type { Draft, RoomCard, Way } from "./types";
-import { cardsOf, toneOf, waysOf } from "./utils";
+import { cardsOf, motion, toneOf, waysOf } from "./utils";
 
 const NODE_TYPES = { room: RoomNode };
 
