@@ -1,6 +1,6 @@
 # Studio screens
 
-Status: open (nothing done yet; next: step 1)
+Status: open (step 1 done; next: step 2)
 
 ## Goal
 
@@ -47,7 +47,7 @@ Sidebar after: Screens, Map, Dice rules, All the data, Checker. Texts and Menus 
 
 ## Steps
 
-1. **List of screens** (data, no UI): one file in `packages/kit/page/src/features/screens` that says, per screen, its flow, its
+1. **List of screens** (done) (data, no UI): one file in `packages/kit/page/src/features/screens` that says, per screen, its flow, its
    texts (keys in `texts/<lang>.json`), its story lines, its buttons (`look.json` `options` keys) and where each goes, plus the
    jumps the game makes on its own. A test checks that every key in `words` and `story` belongs to exactly one screen, so a new
    text can't be lost.
