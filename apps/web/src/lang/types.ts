@@ -1,5 +1,5 @@
 import type { Condition, MessageKey, MessageParams } from "@terminal-void/engine";
-import type { AnyFeatureTexts, ConditionTexts, ContentTexts, SkillTexts, GameWords, LangCode, Resolved, StoryKey } from "@terminal-void/look";
+import type { AnyFeatureTexts, AttackTexts, ConditionTexts, ContentTexts, SkillTexts, GameWords, LangCode, Resolved, StoryKey } from "@terminal-void/look";
 import type { BattleLog, DiceCategory, DiceVisibility, TextSpeed } from "@/shared/lib/settings";
 import type { TipId } from "@/shared/lib/tips";
 
@@ -53,7 +53,7 @@ export interface MessageExtra {
   /** The condition the message is about: its name (the game's, the app's for prone and paralyzed, or its id) and the game's own lines. */
   condition?: Omit<ConditionTexts, "description">;
   /** The enemy's attack the message is about, and the line the game says its hits with. */
-  attack?: Pick<AttackTexts, "used">;
+  attack?: { used?: AttackTexts["used"] };
 }
 
 /**
