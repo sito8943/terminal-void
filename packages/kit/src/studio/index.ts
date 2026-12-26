@@ -1,7 +1,7 @@
 // The studio of one game: reads it again after each change, and can start it.
 import { statSync, watch } from "node:fs";
 import { join, sep } from "node:path";
-import { applyEdits, readPlaces, readProject, STUDIO_FILE, type GameFolder } from "@terminal-void/project";
+import { applyEdits, readProject, readStudio, STUDIO_FILE, type GameFolder } from "@terminal-void/project";
 import { readyPage } from "./page";
 import { setPicture } from "./pictures";
 import { createStudioServer } from "./server";
@@ -12,12 +12,12 @@ const SETTLE_MS = 200;
 /** What a game is made of. */
 const PARTS = ["look.json", "data", "texts", "pictures", "public", STUDIO_FILE];
 
-/** Where the maker put the rooms. A file that can't be read only loses that, and saving says what is wrong with it. */
-async function placesOf(folder: GameFolder) {
+/** Where the maker put the rooms and the screens. A file that can't be read only loses that, and saving says what is wrong with it. */
+async function studioOf(folder: GameFolder) {
   try {
-    return await readPlaces(folder);
+    return await readStudio(folder);
   } catch (error) {
-    console.warn(`${STUDIO_FILE} could not be read: the rooms go back to their default places.`, error);
+    console.warn(`${STUDIO_FILE} could not be read: the rooms and screens go back to their default places.`, error);
     return undefined;
   }
 }
@@ -32,7 +32,7 @@ export async function startStudio(game: Game, { ICONS, nodeFolder, startDevServe
   // When a picture changes, so does its address: the page shows the new one, not the one it keeps.
   const versioned = (file: string) => `/${file}?v=${Math.round(statSync(join(game.dir, file)).mtimeMs)}`;
   const read = async () => {
-    const { project, pictures: found } = await readProject(folder, { id: game.id, external: game.external, icons: ICONS, places: await placesOf(folder), pictureUrl: versioned });
+    const { project, pictures: found } = await readProject(folder, { id: game.id, external: game.external, icons: ICONS, studio: await studioOf(folder), pictureUrl: versioned });
     pictures = new Map(Object.values(found).flatMap((files) => Object.values(files).map((file): [string, string] => [`/${file}`, join(game.dir, file)])));
     return project;
   };

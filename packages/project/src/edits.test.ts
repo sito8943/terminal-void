@@ -104,6 +104,15 @@ it("does several as one: all or none", async () => {
   await expect(applyEdits(folder, [])).rejects.toThrow("can't change");
 });
 
+it("keeps where the screens are next to the rooms in studio.json, and puts them back with null", async () => {
+  put("studio.json", '{ "map": { "hall": [0, 0] } }\n');
+  await applyEdits(folder, [{ file: "studio.json", path: ["screens"], value: { home: [2, 0.5] }, was: null }]);
+  expect(JSON.parse(read("studio.json"))).toEqual({ map: { hall: [0, 0] }, screens: { home: [2, 0.5] } });
+  await applyEdits(folder, [{ file: "studio.json", path: ["screens"], value: null, was: { home: [2, 0.5] } }]);
+  expect(JSON.parse(read("studio.json")).map).toEqual({ hall: [0, 0] });
+  await expect(applyEdits(folder, [{ file: "studio.json", path: ["other"], value: 1, was: null }])).rejects.toThrow();
+});
+
 it("a thing whose only text is taken back leaves nothing behind", async () => {
   const before = '{ "content": { "items": { "axe": { "name": "Axe" } } } }\n';
   put("texts/en.json", before);

@@ -26,7 +26,7 @@ const ALLOWED: Record<string, (path: Path) => boolean> = {
   "data/game.json": ([part = ""]) => GAME_PARTS.includes(part),
   // Which stat goes on armor, HP and initiative, and the dice: the other rules stay by hand.
   "data/rules.json": ([part = "", ...rest]) => (part === "statFor" ? rest.length === 1 && STAT_ROLES.includes(rest[0] ?? "") : rest.length === 0 && DICE_RULES.includes(part)),
-  [STUDIO_FILE]: ([part]) => part === "map",
+  [STUDIO_FILE]: ([part = ""]) => ["map", "screens"].includes(part),
 };
 
 /** An edit that is not done, with the HTTP status that says why. */

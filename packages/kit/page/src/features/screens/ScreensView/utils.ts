@@ -3,7 +3,7 @@ import { FLOWS, SCREENS } from "@/features/screens/constants";
 import type { Screen } from "@/features/screens/types";
 import { isOn } from "@/features/screens/utils";
 import { optionName, WORDS } from "@/lang";
-import { matches, partsOf, toField, type Menus, type Project, type TextRow } from "@/shared/lib";
+import { isPoint, matches, partsOf, STUDIO_FILE, toField, type Edit, type Menus, type Places, type Point, type Project, type TextRow } from "@/shared/lib";
 import { SIZES } from "./constants";
 import type { CardLook, CardOption, Found, ScreenCard, ScreenWay } from "./types";
 
@@ -21,10 +21,30 @@ export function foundIn(texts: readonly TextRow[], search: string): Found[] {
   return [...byName, ...byText];
 }
 
-const placeOf = ({ at: [column, row] }: Screen, look: CardLook): [number, number] => [column * SIZES[look].column, row * SIZES[look].row];
+/** Where a screen is, in columns and rows: where the maker put it, or where the studio puts it. */
+export function atOf(screen: Screen, saved: Places | null): Point {
+  const at: unknown = saved?.[screen.id];
+  return isPoint(at) ? at : screen.at;
+}
+
+const placeOf = ([column, row]: Point, look: CardLook): [number, number] => [column * SIZES[look].column, row * SIZES[look].row];
 
 /** Going back: to a column on the left, or up in the same one. */
-const isBack = (from: Screen, to: Screen) => to.at[0] < from.at[0] || (to.at[0] === from.at[0] && to.at[1] < from.at[1]);
+const isBack = ([fromColumn, fromRow]: Point, [toColumn, toRow]: Point) => toColumn < fromColumn || (toColumn === fromColumn && toRow < fromRow);
+
+/** Pixels to columns or rows, to two decimals. */
+const cellOf = (value: number, size: number) => Math.round((value / size) * 100) / 100;
+
+/** Screens moved on the canvas, kept in columns and rows, so they stay put in both looks. */
+export function moveScreens(saved: Places | null, look: CardLook, moved: readonly { id: string; position: { x: number; y: number } }[]): Edit {
+  const { column, row } = SIZES[look];
+  const kept = Object.fromEntries(Object.entries(saved ?? {}).filter(([id, at]) => SCREENS.some((screen) => screen.id === id) && isPoint(at)));
+  const value = { ...kept, ...Object.fromEntries(moved.map(({ id, position: { x, y } }) => [id, [cellOf(x, column), cellOf(y, row)]])) };
+  return { file: STUDIO_FILE, path: ["screens"], value, was: saved };
+}
+
+/** Every screen back where the studio puts it. */
+export const resetScreens = (saved: Places | null): Edit => ({ file: STUDIO_FILE, path: ["screens"], value: null, was: saved });
 
 function optionsOf(screen: Screen, menus: Menus | null): CardOption[] {
   const usual = typeof menus?.options?.default === "string" ? menus.options.default : "text";
@@ -34,7 +54,7 @@ function optionsOf(screen: Screen, menus: Menus | null): CardOption[] {
   });
 }
 
-export function cardsOf({ editing: { texts, lang, menus } }: Project, look: CardLook, selected: string | undefined, found: readonly Found[]): ScreenCard[] {
+export function cardsOf({ editing: { texts, lang, menus, screenPlaces } }: Project, look: CardLook, selected: string | undefined, found: readonly Found[]): ScreenCard[] {
   const open = SCREENS.find(({ id }) => id === selected);
   return SCREENS.map((screen) => {
     const own = rowsOn(screen, texts);
@@ -43,7 +63,7 @@ export function cardsOf({ editing: { texts, lang, menus } }: Project, look: Card
       return toField(said).split("\n").filter((line) => line.trim() !== "");
     });
     const first = SCREENS.find(({ flow }) => flow === screen.flow) === screen;
-    const [x, y] = placeOf(screen, look);
+    const [x, y] = placeOf(atOf(screen, screenPlaces), look);
     const data: ScreenCard["data"] = {
       screen,
       name: nameOf(screen.id),
@@ -62,19 +82,21 @@ export function cardsOf({ editing: { texts, lang, menus } }: Project, look: Card
 }
 
 /** One line per pair of screens, with what takes players there. Lines back show only for the open screen. */
-export function waysOf(menus: Menus | null, look: CardLook, selected: string | undefined): ScreenWay[] {
+export function waysOf(menus: Menus | null, saved: Places | null, look: CardLook, selected: string | undefined): ScreenWay[] {
   return SCREENS.flatMap((from) =>
     [...new Set(from.goes.map(({ to }) => to))].flatMap((to): ScreenWay[] => {
       const target = SCREENS.find(({ id }) => id === to);
       const isHot = from.id === selected || to === selected;
-      if (!target || (isBack(from, target) && !isHot)) return [];
+      if (!target) return [];
+      const [start, end] = [atOf(from, saved), atOf(target, saved)];
+      if (isBack(start, end) && !isHot) return [];
       const by = from.goes.filter((way) => way.to === to).map(({ by: option }) => option);
       const icons = by.flatMap((option) => (option === undefined ? [] : [menus?.icons[option] ?? []]));
       const isAuto = icons.length === 0;
-      const [sourceHandle, targetHandle] = sides(placeOf(from, look), placeOf(target, look));
-      const [dx, dy] = [Math.abs(target.at[0] - from.at[0]), Math.abs(target.at[1] - from.at[1])];
+      const [sourceHandle, targetHandle] = sides(placeOf(start, look), placeOf(end, look));
+      const [dx, dy] = [Math.abs(end[0] - start[0]), Math.abs(end[1] - start[1])];
       const isArc = (dy === 0 && dx > 1) || (dx === 0 && dy > 1);
-      const className = ["way", isHot && "way--hot", (isAuto || isBack(from, target)) && "way--soft"].filter(Boolean).join(" ");
+      const className = ["way", isHot && "way--hot", (isAuto || isBack(start, end)) && "way--soft"].filter(Boolean).join(" ");
       return [{ id: `${from.id} ${to}`, type: "way", source: from.id, target: to, sourceHandle, targetHandle, className, focusable: false, data: { icons, isArc, isHot } }];
     }),
   );

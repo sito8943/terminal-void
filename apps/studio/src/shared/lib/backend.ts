@@ -1,7 +1,7 @@
 // The studio's page on a game's folder, in the desktop app: no server, the reading and editing run here.
 import { onWorkspaceChange, unwatchWorkspace, watchWorkspace } from "@sito/plugin-workspace";
 import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
-import { applyEdits, EditError, readPlaces, readProject, STUDIO_FILE, type GameFolder } from "@terminal-void/project";
+import { applyEdits, EditError, readProject, readStudio, STUDIO_FILE, type GameFolder } from "@terminal-void/project";
 import { ICONS } from "@terminal-void/web/icons";
 import type { ReadProject, Result, StudioBackend } from "@/shared/lib";
 import { asError, tauriFolder } from "./folder";
@@ -15,12 +15,12 @@ const PARTS = ["look.json", "data", "texts", "pictures", "public", STUDIO_FILE];
 const SETTLE_MS = 200;
 
 
-/** Where the maker put the rooms. A file that can't be read only loses that, and saving says what is wrong with it. */
-async function placesOf(folder: GameFolder) {
+/** Where the maker put the rooms and the screens. A file that can't be read only loses that, and saving says what is wrong with it. */
+async function studioOf(folder: GameFolder) {
   try {
-    return await readPlaces(folder);
+    return await readStudio(folder);
   } catch (error) {
-    console.warn(`${STUDIO_FILE} could not be read: the rooms go back to their default places.`, error);
+    console.warn(`${STUDIO_FILE} could not be read: the rooms and screens go back to their default places.`, error);
     return undefined;
   }
 }
@@ -74,7 +74,7 @@ export async function tauriBackend(root: string): Promise<StudioBackend> {
         // Any folder: a game's id need not be its folder's name.
         external: true,
         icons: ICONS,
-        places: await placesOf(folder),
+        studio: await studioOf(folder),
         pictureUrl: pictures.urlOf,
       });
       // What the Node server sends as JSON, with the same shape.
