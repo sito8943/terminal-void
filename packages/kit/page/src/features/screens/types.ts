@@ -1,3 +1,5 @@
+import type { ViewId } from "@/shared/lib";
+
 export type FlowId = "start" | "hero" | "adventure" | "battle" | "system";
 
 /** Where a screen leads. `by`: the option (of `look.json`) that does it; none when the game goes there by itself or with a button of its own. */
@@ -17,4 +19,6 @@ export interface Screen {
   /** The options of `look.json` it shows. */
   options: readonly string[];
   goes: readonly Way[];
+  /** The parts of the studio where the things it shows are written (their names and descriptions). */
+  things?: readonly ViewId[];
 }

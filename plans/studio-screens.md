@@ -1,6 +1,6 @@
 # Studio screens
 
-Status: open (steps 1-2 done; next: step 3)
+Status: open (steps 1-3 done; next: step 4)
 
 ## Goal
 
@@ -54,7 +54,7 @@ Sidebar after: Screens, Map, Dice rules, All the data, Checker. Texts and Menus 
 2. **Canvas** (done): the screens canvas, with Simple and Preview cards, in the sidebar next to Texts and Menus for now. What
    it takes from the Map (`ZoomTools`, `motion`, `sides`) stays in `features/map` and comes through its `index.ts`: two
    features are not enough for `shared/` (ARCHITECTURE_RULES 7).
-3. **Panel**: texts and story fields (as Texts edits them now), buttons (the rows of Menus' `OptionRow`), "For the whole game"
+3. **Panel** (done): texts and story fields (as Texts edits them now), buttons (the rows of Menus' `OptionRow`), "For the whole game"
    options from Menus at the top when no screen is picked, links to things' pages.
 4. **Search** in the top bar over the screen texts.
 5. **Swap the sidebar**: Screens in, Texts and Menus out; the things' tabs of Texts are dropped (their pages edit them).

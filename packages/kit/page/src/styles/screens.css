@@ -197,3 +197,36 @@
 .screens--picked .way-icon:not(.way-icon--hot) {
   opacity: 0.45;
 }
+
+/* The panel of a screen: options one under another. */
+.screen-panel__sub {
+  margin: 0;
+}
+.screen-panel__part {
+  display: grid;
+  gap: var(--sito-ui-space-3);
+}
+.screen-panel__part h3 {
+  margin: 0;
+  font-size: 0.875rem;
+}
+.screen-panel__option {
+  border-bottom: 1px solid var(--sito-ui-color-border);
+}
+.screen-panel__option .option {
+  grid-template-columns: auto minmax(0, 1fr);
+  border-bottom: 0;
+}
+.screen-panel__option .option > :nth-child(n + 3) {
+  grid-column: 1 / -1;
+}
+.screen-panel__option > .hint {
+  margin: 0 0 var(--sito-ui-space-2);
+}
+.screen-panel__links {
+  display: grid;
+  gap: var(--sito-ui-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

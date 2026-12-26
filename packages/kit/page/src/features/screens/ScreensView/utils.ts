@@ -3,9 +3,14 @@ import { FLOWS, SCREENS } from "@/features/screens/constants";
 import type { Screen } from "@/features/screens/types";
 import { isOn } from "@/features/screens/utils";
 import { optionName, WORDS } from "@/lang";
-import { partsOf, toField, type Menus, type Project } from "@/shared/lib";
+import { partsOf, toField, type Menus, type Project, type TextRow } from "@/shared/lib";
 import { SIZES } from "./constants";
 import type { CardLook, CardOption, ScreenCard, ScreenWay } from "./types";
+
+export const nameOf = (id: string): string => WORDS.screens.names[id] ?? id;
+
+/** The texts of a screen, as the files have them. */
+export const rowsOn = (screen: Screen, texts: readonly TextRow[]): TextRow[] => texts.filter(({ path }) => isOn(screen, path));
 
 const placeOf = ({ at: [column, row] }: Screen, look: CardLook): [number, number] => [column * SIZES[look].column, row * SIZES[look].row];
 
@@ -23,7 +28,7 @@ function optionsOf(screen: Screen, menus: Menus | null): CardOption[] {
 export function cardsOf({ editing: { texts, lang, menus } }: Project, look: CardLook, selected: string | undefined): ScreenCard[] {
   const open = SCREENS.find(({ id }) => id === selected);
   return SCREENS.map((screen) => {
-    const own = texts.filter(({ path }) => isOn(screen, path));
+    const own = rowsOn(screen, texts);
     const lines = own.flatMap(({ values }) => {
       const said = (lang === null ? undefined : values[lang]) ?? Object.values(values).find((value) => value != null);
       return toField(said).split("\n").filter((line) => line.trim() !== "");
@@ -32,7 +37,7 @@ export function cardsOf({ editing: { texts, lang, menus } }: Project, look: Card
     const [x, y] = placeOf(screen, look);
     const data: ScreenCard["data"] = {
       screen,
-      name: WORDS.screens.names[screen.id] ?? screen.id,
+      name: nameOf(screen.id),
       look,
       lines,
       texts: own.length,

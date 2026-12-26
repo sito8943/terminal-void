@@ -1,4 +1,4 @@
-import { faList, faMobileScreen } from "@fortawesome/free-solid-svg-icons";
+import { faList, faMobileScreen, faSliders } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { IconButton, Tooltip } from "@sito/ui";
 import { Background, BackgroundVariant, ConnectionMode, MarkerType, ReactFlow, useNodesState, useReactFlow } from "@xyflow/react";
@@ -26,10 +26,12 @@ interface CanvasProps {
   onLook: (look: CardLook) => void;
   /** Nothing: closes the open one. */
   onOpen: (id?: string) => void;
+  /** Shows or hides what is the same on every screen; none when look.json can't be read. */
+  onWhole: (() => void) | undefined;
 }
 
 /** The screens on a grid, where they lead, and the tools to look at them. Nothing here moves: the game decides. */
-export function Canvas({ project, look, selected, onLook, onOpen }: CanvasProps) {
+export function Canvas({ project, look, selected, onLook, onOpen, onWhole }: CanvasProps) {
   const flow = useReactFlow<ScreenCard, ScreenWay>();
   const words = WORDS.screens;
   const cards = useMemo(() => cardsOf(project, look, selected), [project, look, selected]);
@@ -79,6 +81,11 @@ export function Canvas({ project, look, selected, onLook, onOpen }: CanvasProps)
             <IconButton aria-label={words[one]} aria-pressed={look === one} variant={look === one ? "submit" : undefined} color={look === one ? "primary" : undefined} icon={<FontAwesomeIcon icon={icon} />} onClick={() => onLook(one)} />
           </Tooltip>
         ))}
+        {onWhole && (
+          <Tooltip label={words.whole}>
+            <IconButton aria-label={words.whole} icon={<FontAwesomeIcon icon={faSliders} />} onClick={onWhole} />
+          </Tooltip>
+        )}
         <ZoomTools fit={FIT} />
       </div>
       {selected === undefined && <p className="map__help hint">{words.help}</p>}

@@ -38,7 +38,7 @@ export const ScreenNode = memo(function ScreenNode({ id, data: { name, look, lin
       {look === "simple" ? (
         <div className="screen-card__body">
           <p>{lines[0] ?? about}</p>
-          <span className="screen-card__counts">{[texts > 0 && words.texts(texts), options.length > 0 && words.options(options.length)].filter(Boolean).join(" · ")}</span>
+          <span className="screen-card__counts">{[texts > 0 && words.textCount(texts), options.length > 0 && words.optionCount(options.length)].filter(Boolean).join(" · ")}</span>
         </div>
       ) : (
         <div className="screen-card__body screen-card__phone">

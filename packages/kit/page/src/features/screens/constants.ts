@@ -24,9 +24,9 @@ export const SCREENS: readonly Screen[] = [
   { id: "credits", flow: "start", at: [2, 2], texts: [], options: ["back"], goes: [{ to: "home", by: "back" }] },
 
   { id: "name", flow: "hero", at: [3, 0], texts: ["words.ui.lines.nameStory"], options: [], goes: [{ to: "race" }] },
-  { id: "race", flow: "hero", at: [4, 0], texts: ["words.ui.lines.raceStory"], options: [], goes: [{ to: "gender" }] },
+  { id: "race", flow: "hero", at: [4, 0], texts: ["words.ui.lines.raceStory"], options: [], goes: [{ to: "gender" }], things: ["races"] },
   { id: "gender", flow: "hero", at: [5, 0], texts: ["words.ui.lines.genderStory"], options: [], goes: [{ to: "class" }] },
-  { id: "class", flow: "hero", at: [6, 0], texts: ["words.ui.lines.classStory"], options: [], goes: [{ to: "explore" }] },
+  { id: "class", flow: "hero", at: [6, 0], texts: ["words.ui.lines.classStory"], options: [], goes: [{ to: "explore" }], things: ["classes"] },
 
   {
     id: "explore",
@@ -42,8 +42,9 @@ export const SCREENS: readonly Screen[] = [
       { to: "shop", by: "shop" },
       { to: "home", by: "mainMenu" },
     ],
+    things: ["map", "areas", "scenarios"],
   },
-  { id: "shop", flow: "adventure", at: [7, 0], texts: [], options: ["back"], goes: [{ to: "explore", by: "back" }] },
+  { id: "shop", flow: "adventure", at: [7, 0], texts: [], options: ["back"], goes: [{ to: "explore", by: "back" }], things: ["items"] },
   { id: "camp", flow: "adventure", at: [7, 2], texts: ["story.camp."], options: ["rest", "character", "inventory", "log", "save", "back"], goes: [{ to: "explore", by: "back" }] },
   {
     id: "encounter",
@@ -52,8 +53,9 @@ export const SCREENS: readonly Screen[] = [
     texts: ["story.explore.battle.", "story.explore.surprise."],
     options: ["sneak"],
     goes: [{ to: "battle" }, { to: "explore", by: "sneak" }],
+    things: ["enemies"],
   },
-  { id: "treasure", flow: "adventure", at: [8, 2], texts: ["story.explore.treasure."], options: [], goes: [{ to: "explore" }] },
+  { id: "treasure", flow: "adventure", at: [8, 2], texts: ["story.explore.treasure."], options: [], goes: [{ to: "explore" }], things: ["items"] },
 
   {
     id: "battle",
@@ -62,6 +64,7 @@ export const SCREENS: readonly Screen[] = [
     texts: ["words.rolls.", "words.ui.lines.reactionsDetail"],
     options: ["attack", "skills", "spells", "potion", "flee", "endTurn"],
     goes: [{ to: "explore", by: "flee" }, { to: "explore" }, { to: "fall" }, { to: "ending" }],
+    things: ["enemies", "skills", "spells", "items"],
   },
   { id: "bossIntro", flow: "battle", at: [9, 3], texts: ["story.boss.intro.", "story.boss.appears"], options: [], goes: [{ to: "battle" }] },
   { id: "fall", flow: "battle", at: [10, 0], texts: [], options: [], goes: [{ to: "camp" }] },
