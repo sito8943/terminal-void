@@ -3,14 +3,23 @@ import { FLOWS, SCREENS } from "@/features/screens/constants";
 import type { Screen } from "@/features/screens/types";
 import { isOn } from "@/features/screens/utils";
 import { optionName, WORDS } from "@/lang";
-import { partsOf, toField, type Menus, type Project, type TextRow } from "@/shared/lib";
+import { matches, partsOf, toField, type Menus, type Project, type TextRow } from "@/shared/lib";
 import { SIZES } from "./constants";
-import type { CardLook, CardOption, ScreenCard, ScreenWay } from "./types";
+import type { CardLook, CardOption, Found, ScreenCard, ScreenWay } from "./types";
 
 export const nameOf = (id: string): string => WORDS.screens.names[id] ?? id;
 
 /** The texts of a screen, as the files have them. */
 export const rowsOn = (screen: Screen, texts: readonly TextRow[]): TextRow[] => texts.filter(({ path }) => isOn(screen, path));
+
+/** The screens whose name has what is searched, then the texts that have it, screen by screen. */
+export function foundIn(texts: readonly TextRow[], search: string): Found[] {
+  const wanted = search.trim().toLowerCase();
+  if (wanted === "") return [];
+  const byName = SCREENS.filter(({ id }) => nameOf(id).toLowerCase().includes(wanted)).map(({ id }): Found => ({ screen: id, row: undefined }));
+  const byText = SCREENS.flatMap((screen) => rowsOn(screen, texts).filter((row) => matches(row, search)).map((row): Found => ({ screen: screen.id, row })));
+  return [...byName, ...byText];
+}
 
 const placeOf = ({ at: [column, row] }: Screen, look: CardLook): [number, number] => [column * SIZES[look].column, row * SIZES[look].row];
 
@@ -25,7 +34,7 @@ function optionsOf(screen: Screen, menus: Menus | null): CardOption[] {
   });
 }
 
-export function cardsOf({ editing: { texts, lang, menus } }: Project, look: CardLook, selected: string | undefined): ScreenCard[] {
+export function cardsOf({ editing: { texts, lang, menus } }: Project, look: CardLook, selected: string | undefined, found: readonly Found[]): ScreenCard[] {
   const open = SCREENS.find(({ id }) => id === selected);
   return SCREENS.map((screen) => {
     const own = rowsOn(screen, texts);
@@ -45,6 +54,7 @@ export function cardsOf({ editing: { texts, lang, menus } }: Project, look: Card
       about: WORDS.screens.about[screen.id],
       flowName: first ? WORDS.screens.flows[screen.flow] : undefined,
       isStart: screen === SCREENS[0],
+      isFound: found.some(({ screen: id }) => id === screen.id),
       isNear: open !== undefined && (open.goes.some(({ to }) => to === screen.id) || screen.goes.some(({ to }) => to === open.id)),
     };
     return { id: screen.id, type: "screen", position: { x, y }, selected: screen.id === selected, ariaLabel: data.name, data, className: `flow-${FLOWS.indexOf(screen.flow)}` };

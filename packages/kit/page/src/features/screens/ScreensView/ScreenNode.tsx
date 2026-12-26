@@ -19,12 +19,12 @@ const Option = ({ name, show, isWide, icon }: CardOption) => (
 );
 
 /** A screen of the game: all the same size, what does not fit is cut. */
-export const ScreenNode = memo(function ScreenNode({ id, data: { name, look, lines, texts, options, about, flowName, isStart, isNear }, selected }: NodeProps<ScreenCard>) {
+export const ScreenNode = memo(function ScreenNode({ id, data: { name, look, lines, texts, options, about, flowName, isStart, isNear, isFound }, selected }: NodeProps<ScreenCard>) {
   const { width, height } = SIZES[look];
   const words = WORDS.screens;
   const shown = options.slice(0, SHOWN_OPTIONS);
   return (
-    <div className={`screen-card screen-card--${look}${selected ? " screen-card--open" : ""}${isNear ? " screen-card--near" : ""}`} style={{ width, height }}>
+    <div className={`screen-card screen-card--${look}${selected ? " screen-card--open" : ""}${isNear ? " screen-card--near" : ""}${isFound ? " screen-card--found" : ""}`} style={{ width, height }}>
       {flowName && <span className="screen-card__flow">{flowName}</span>}
       <strong className="screen-card__name">
         {id === "home" ? <FontAwesomeIcon icon={faHouse} /> : <span className="dot" />}

@@ -8,7 +8,7 @@ import { WORDS } from "@/lang";
 import { GRID, type Project } from "@/shared/lib";
 import { FIT } from "./constants";
 import { ScreenNode } from "./ScreenNode";
-import type { CardLook, ScreenCard, ScreenWay } from "./types";
+import type { CardLook, Found, ScreenCard, ScreenWay } from "./types";
 import { cardsOf, waysOf } from "./utils";
 import { WayEdge } from "./WayEdge";
 
@@ -23,6 +23,7 @@ interface CanvasProps {
   project: Project;
   look: CardLook;
   selected: string | undefined;
+  found: readonly Found[];
   onLook: (look: CardLook) => void;
   /** Nothing: closes the open one. */
   onOpen: (id?: string) => void;
@@ -31,10 +32,10 @@ interface CanvasProps {
 }
 
 /** The screens on a grid, where they lead, and the tools to look at them. Nothing here moves: the game decides. */
-export function Canvas({ project, look, selected, onLook, onOpen, onWhole }: CanvasProps) {
+export function Canvas({ project, look, selected, found, onLook, onOpen, onWhole }: CanvasProps) {
   const flow = useReactFlow<ScreenCard, ScreenWay>();
   const words = WORDS.screens;
-  const cards = useMemo(() => cardsOf(project, look, selected), [project, look, selected]);
+  const cards = useMemo(() => cardsOf(project, look, selected, found), [project, look, selected, found]);
   // React Flow measures each card before showing it: what it measured is kept.
   const [nodes, setNodes, onNodesChange] = useNodesState(cards);
   useEffect(() => {

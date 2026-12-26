@@ -1,5 +1,6 @@
 import type { Edge, Node } from "@xyflow/react";
 import type { Screen } from "@/features/screens/types";
+import type { TextRow } from "@/shared/lib";
 
 export type CardLook = "simple" | "preview";
 
@@ -28,6 +29,8 @@ export type ScreenCard = Node<
     isStart: boolean;
     /** Another screen is open, and this one leads to it or comes from it. */
     isNear: boolean;
+    /** It has what the maker searches for. */
+    isFound: boolean;
   },
   "screen"
 >;
@@ -43,3 +46,9 @@ export type ScreenWay = Edge<
   },
   "way"
 >;
+
+/** What a search found: a text of a screen, or the screen by its name. */
+export interface Found {
+  screen: string;
+  row: TextRow | undefined;
+}

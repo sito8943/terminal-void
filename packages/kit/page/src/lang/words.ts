@@ -723,6 +723,9 @@ export const WORDS = {
     byItselfTitle: "Goes on its own",
     things: "Also on this screen",
     thingsHint: "Their names and descriptions are written on their own pages, next to their numbers and pictures.",
+    search: "Search the texts of the screens",
+    found: (n: number) => `${count(n, "text")} found`,
+    noneFound: "No screen has it. Names of enemies, items and rooms are on their own pages.",
     nothing: "Nothing on this screen is written in the game's files yet.",
   },
   menus: {

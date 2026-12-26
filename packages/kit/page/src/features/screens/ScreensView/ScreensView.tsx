@@ -1,11 +1,13 @@
 import { ReactFlowProvider } from "@xyflow/react";
-import { useState, type CSSProperties } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import { SCREENS } from "@/features/screens/constants";
 import { useMenus } from "@/features/screens/hooks/useMenus";
 import { addressOf, goTo, type Menus, type Project, type ViewProps } from "@/shared/lib";
 import { Canvas } from "./Canvas";
 import { ScreenPanel } from "./ScreenPanel";
+import { ScreenSearch } from "./ScreenSearch";
 import type { CardLook } from "./types";
+import { foundIn } from "./utils";
 import { WholePanel } from "./WholePanel";
 
 const open = (id?: string) => goTo(addressOf("screens", id));
@@ -23,6 +25,9 @@ interface EditorProps {
 function Editor({ project, menus, selected }: EditorProps) {
   const [look, setLook] = useState<CardLook>("simple");
   const [isWholeOpen, setWholeOpen] = useState(true);
+  const [search, setSearch] = useState("");
+  const { texts, lang } = project.editing;
+  const found = useMemo(() => foundIn(texts, search), [texts, search]);
   // look.json may be broken: the texts can still be written.
   const actions = useMenus(menus);
   const screen = SCREENS.find(({ id }) => id === selected);
@@ -33,7 +38,8 @@ function Editor({ project, menus, selected }: EditorProps) {
   };
   return (
     <div className="map" style={colorsOf(menus?.colors)}>
-      <Canvas project={project} look={look} selected={selected} onLook={setLook} onOpen={open} onWhole={menus ? toggleWhole : undefined} />
+      <ScreenSearch search={search} found={found} lang={lang} onSearch={setSearch} onOpen={open} />
+      <Canvas project={project} look={look} selected={selected} found={found} onLook={setLook} onOpen={open} onWhole={menus ? toggleWhole : undefined} />
       {screen ? (
         <ScreenPanel key={screen.id} screen={screen} project={project} actions={menus ? actions : undefined} onClose={() => open()} />
       ) : (

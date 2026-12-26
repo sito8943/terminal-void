@@ -1,6 +1,6 @@
 # Studio screens
 
-Status: open (steps 1-3 done; next: step 4)
+Status: open (steps 1-4 done; next: step 5)
 
 ## Goal
 
@@ -56,7 +56,7 @@ Sidebar after: Screens, Map, Dice rules, All the data, Checker. Texts and Menus 
    features are not enough for `shared/` (ARCHITECTURE_RULES 7).
 3. **Panel** (done): texts and story fields (as Texts edits them now), buttons (the rows of Menus' `OptionRow`), "For the whole game"
    options from Menus at the top when no screen is picked, links to things' pages.
-4. **Search** in the top bar over the screen texts.
+4. **Search** (done) in the top bar over the screen texts.
 5. **Swap the sidebar**: Screens in, Texts and Menus out; the things' tabs of Texts are dropped (their pages edit them).
 6. **Explore → Map** link and breadcrumbs.
 7. Later, only if asked: button labels as game texts (moves them from `apps/web/src/lang` into `texts/`).

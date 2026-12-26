@@ -59,3 +59,16 @@ it("a text is found by its place, and a place that ends in '.' takes what is und
   expect(screenOf(["content", "enemies", "slime", "name"])).toBeUndefined();
   expect(screensTo("battle").map(({ id }) => id)).toEqual(["encounter", "bossIntro"]);
 });
+
+const row = (path: string[], en: string, es: string) => ({ path, blanks: [], values: { en, es } });
+
+it("a search finds screens by their name, then the texts of the screens, in any language", async () => {
+  const { foundIn } = await import("./ScreensView/utils");
+  const texts = [row(["words", "ui", "titles", "title"], "Welcome", "Bienvenido"), row(["story", "camp.made"], "The fire crackles", "El fuego cruje"), row(["content", "enemies", "wolf", "name"], "Camp wolf", "Lobo")];
+  expect(foundIn(texts, "camp").map(({ screen, row: found }) => [screen, found?.path.join(".")])).toEqual([
+    ["camp", undefined],
+    ["camp", "story.camp.made"],
+  ]);
+  expect(foundIn(texts, "bienvenido").map(({ screen }) => screen)).toEqual(["home"]);
+  expect(foundIn(texts, "  ")).toEqual([]);
+});
