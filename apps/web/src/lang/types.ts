@@ -1,5 +1,5 @@
 import type { Condition, MessageKey, MessageParams } from "@terminal-void/engine";
-import type { AnyFeatureTexts, ContentTexts, SkillTexts, GameWords, LangCode, Resolved, StoryKey } from "@terminal-void/look";
+import type { AnyFeatureTexts, ConditionTexts, ContentTexts, SkillTexts, GameWords, LangCode, Resolved, StoryKey } from "@terminal-void/look";
 import type { BattleLog, DiceCategory, DiceVisibility, TextSpeed } from "@/shared/lib/settings";
 import type { TipId } from "@/shared/lib/tips";
 
@@ -50,6 +50,8 @@ export interface MessageExtra {
   feature?: AnyFeatureTexts;
   /** The skill or spell the message is about. */
   skill?: Pick<SkillTexts, "used">;
+  /** The condition the message is about: its name (the game's, the app's for prone and paralyzed, or its id) and the game's own lines. */
+  condition?: Omit<ConditionTexts, "description">;
 }
 
 /**
@@ -57,7 +59,7 @@ export interface MessageExtra {
  * a message that is only a roll returns "" when hidden.
  */
 export type MessageTexts = {
-  [K in MessageKey]: K extends `feature.${string}` | "boss.raises"
+  [K in MessageKey]: K extends `feature.${string}` | "boss.raises" | `battle.condition.${string}` | "battle.spell.condition" | "battle.spell.resist" | "error.cantAttack" | "error.cantFlee" | "error.alreadyHas"
     ? (p: Resolved<MessageParams[K]>, show: DiceVisibility, extra: MessageExtra) => string
     : (p: Resolved<MessageParams[K]>, show: DiceVisibility) => string;
 };
@@ -69,7 +71,7 @@ export interface DiceTexts {
   explore: (p: { roll: number; surpriseMax: number; battleMax: number; nothingMax: number }) => string;
   initiative: (p: AdvantageRoll & { name: string }) => string;
   attack: (p: AdvantageRoll & { ac: number }) => string;
-  save: (p: { roll: number; bonus: number; dc: number }) => string;
+  save: (p: { roll: number; bonus: number; dc: number } & Partial<Omit<AdvantageRoll, "roll" | "bonus">>) => string;
   watch: (p: { roll: number; ambushMax: number; perfect: number }) => string;
   flee: (p: { roll: number; target: number }) => string;
   check: (p: { roll: number; bonus: number; target: number }) => string;
@@ -153,6 +155,7 @@ export interface UiTexts {
     nameStory: string[];
     /** Only in games with races. */
     raceStory?: string[];
+    subraceStory?: string[];
     /** Only in games with genders. */
     genderStory?: string[];
     classStory: string[];
@@ -236,9 +239,8 @@ export interface UiTexts {
     skill: (name: string, uses: number | null, description: string) => string;
     hidden: string;
     marked: string;
-    asleep: string;
-    /** A battle condition, by its id. */
-    conditions: Record<Condition, string>;
+    /** The built-in conditions' names; a game's own come from its texts. */
+    conditions: Partial<Record<Condition, string>>;
     aiming: string;
     noReactions: string;
     /** A spell the hero will learn: "Level 3: Sleep". */

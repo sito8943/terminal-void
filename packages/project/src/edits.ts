@@ -4,14 +4,14 @@ import { isRecord, sameValue, setIn, valueAt } from "./json";
 import type { Edit, GameFolder, Path } from "./types";
 
 /** Tables a game may not have: its first row creates the file. */
-const OPTIONAL_FILES = ["data/stats.json", "data/damageTypes.json", "data/enemyTypes.json"];
+const OPTIONAL_FILES = ["data/stats.json", "data/damageTypes.json", "data/enemyTypes.json", "data/races.json", "data/genders.json", "data/conditions.json"];
 const TEXTS_FILE = /^texts\/[a-z]{2,3}(-[A-Za-z]+)?\.json$/;
 
 /** A text, a list of lines, or a table of them. */
 const isText = (value: unknown): boolean => typeof value === "string" || (Array.isArray(value) && value.every((line) => typeof line === "string")) || (isRecord(value) && Object.values(value).every(isText));
 
 /** What data/game.json says about rooms, enemies, items, classes and races. */
-const GAME_PARTS = ["startRoom", "potionItem", "starterPotions", "starterWeapons", "titles", "shopItems", "sellValues", "renamedEnemies"];
+const GAME_PARTS = ["startRoom", "potionItem", "starterPotions", "starterWeapons", "titles", "shopItems", "sellValues", "renamedEnemies", "defaultRace", "defaultGender"];
 
 /** What a stat can go on, in data/rules.json's `statFor`. */
 const STAT_ROLES = ["armor", "hp", "initiative"];
@@ -21,8 +21,8 @@ const DICE_RULES = ["exploreTable", "treasureDice", "critRoll", "fumbleRoll", "f
 
 /** By file, the places the studio can change. */
 const ALLOWED: Record<string, (path: Path) => boolean> = {
-  "look.json": ([part = ""]) => ["options", "campOnly", "autoSave"].includes(part),
-  ...Object.fromEntries(["rooms", "areas", "scenarios", "enemies", "skills", "spells", "items", "classes", "races", "stats", "damageTypes", "enemyTypes"].map((table) => [`data/${table}.json`, () => true])),
+  "look.json": ([part = ""]) => ["options", "campOnly", "autoSave", "credits"].includes(part),
+  ...Object.fromEntries(["rooms", "areas", "scenarios", "enemies", "skills", "spells", "items", "classes", "races", "genders", "conditions", "stats", "damageTypes", "enemyTypes"].map((table) => [`data/${table}.json`, () => true])),
   "data/game.json": ([part = ""]) => GAME_PARTS.includes(part),
   // Which stat goes on armor, HP and initiative, and the dice: the other rules stay by hand.
   "data/rules.json": ([part = "", ...rest]) => (part === "statFor" ? rest.length === 1 && STAT_ROLES.includes(rest[0] ?? "") : rest.length === 0 && DICE_RULES.includes(part)),

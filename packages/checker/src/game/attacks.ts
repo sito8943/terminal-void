@@ -2,7 +2,7 @@
 
 import { isObj, num, obj, rowsOf, str, type Obj } from "../data";
 import { error, suggestion, warning } from "../report";
-import { CONDITIONS } from "./constants";
+import { namedCondition } from "./conditions";
 import { savesOf } from "./utils";
 import type { Problem } from "../types";
 
@@ -20,10 +20,9 @@ export const attackNames = (game: Obj): string[] => [...new Set(attacksOf(game).
 /** What a hit may leave: a condition the engine knows, a save of the game, and a whole DC. */
 function conditionHit(game: Obj, where: string, value: unknown): Problem[] {
   const hit = obj(value);
-  const name = str(hit.condition) ?? "";
   const save = str(hit.save) ?? "";
   return [
-    ...(CONDITIONS.includes(name) ? [] : [error(`${where}.condition`, `There is no condition "${name}". ${suggestion(name, CONDITIONS)}`)]),
+    ...namedCondition(game, `${where}.condition`, hit.condition),
     ...(savesOf(game).includes(save) ? [] : [error(`${where}.save`, `There is no save "${save}". ${suggestion(save, savesOf(game))}`)]),
     ...(Number.isInteger(hit.dc) && Number(hit.dc) > 0 ? [] : [error(`${where}.dc`, `This is what the save has to reach: a whole number, like 11. It is ${JSON.stringify(hit.dc)}.`)]),
   ];

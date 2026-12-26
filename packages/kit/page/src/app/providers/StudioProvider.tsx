@@ -104,7 +104,7 @@ export function StudioProvider({ backend, children }: { backend: StudioBackend; 
   }, [hasDrafts]);
 
   const value = useMemo<Studio>(
-    () => ({ project, pickLang, loadError, reload: () => void reload(), save, last, undo, next, redo, drafts, changeDraft, play: backend.play, playsInTab: backend.playsInTab, setPicture: backend.setPicture, autoSave, setAutoSave, leave: backend.leave }),
+    () => ({ project, pickLang, loadError, reload: () => void reload(), save, last, undo, next, redo, drafts, changeDraft, play: backend.play, playsInTab: backend.playsInTab, setPicture: backend.setPicture, autoSave, setAutoSave, leave: backend.leave, openLink: backend.openLink }),
     [project, pickLang, loadError, reload, save, last, undo, next, redo, drafts, changeDraft, backend, autoSave, setAutoSave],
   );
   return <StudioContext value={value}>{children}</StudioContext>;

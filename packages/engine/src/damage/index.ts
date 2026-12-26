@@ -1,2 +1,2 @@
 export { DEFAULT_DAMAGE } from "./constants";
-export { defend, enemyTypeOf, healingOf, isSleepless, type Defended } from "./defenses";
+export { defend, enemyTypeOf, healingOf, isConditionImmune, isSleepless, type Defended } from "./defenses";

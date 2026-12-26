@@ -49,4 +49,4 @@ function onFilesChanged(listener: () => void): () => void {
 }
 
 /** The studio of `terminal-void studio`: its Node server, on this computer. */
-export const httpBackend: StudioBackend = { readProject: fetchProject, applyEdits: sendChange, play: startGame, playsInTab: true, onFilesChanged, setPicture: sendPicture };
+export const httpBackend: StudioBackend = { readProject: fetchProject, applyEdits: sendChange, play: startGame, playsInTab: true, openLink: (url) => void window.open(url, "_blank", "noopener"), onFilesChanged, setPicture: sendPicture };

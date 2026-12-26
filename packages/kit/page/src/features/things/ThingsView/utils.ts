@@ -1,5 +1,5 @@
 import { WORDS } from "@/lang";
-import { blockersOf, challengeOf, enemyGroupsOf, roomsIn, scenariosIn, calledBy, castersOf, dropsOf, enemiesOfType, enemiesWith, hasSpells, inGame, savesOf, spellsOf, usersOfDamage, itemsOf, ITEM_TYPES, idsOf, learnersOf, problemsAt, scoresOf, partIn, shortIn, signed, tableOf, thingAt, type GameTables, type Problem, type Project, type SkillData, type ThingTable } from "@/shared/lib";
+import { BUILT_IN_WORDS, blockersOf, challengeOf, conditionAt, conditionsIn, type ConditionData, enemyGroupsOf, roomsIn, scenariosIn, calledBy, castersOf, dropsOf, enemiesOfType, enemiesWith, hasSpells, inGame, isDefault, isPlayable, raceAbove, subracesIn, savesOf, spellsOf, usersOfDamage, itemsOf, ITEM_TYPES, idsOf, learnersOf, problemsAt, scoresOf, partIn, shortIn, signed, tableOf, thingAt, type GameTables, type Problem, type Project, type SkillData, type ThingTable } from "@/shared/lib";
 import type { Portrait, ThingShape } from "./types";
 
 type NameOf = (id: string, table?: string) => string;
@@ -16,15 +16,32 @@ export function problemsOfThing({ problems }: Project, table: ThingTable, id: st
     spells: [`pictures.spells.${id}`],
     items: [`pictures.items.${id}`, `shopItems.${id}`, `sellValues.${id}`],
     classes: [`pictures.classes.${id}`, `starterWeapons.${id}`],
-    races: [`pictures.races.${id}`],
+    races: [`pictures.races.${id}`, "defaultRace"],
+    genders: ["defaultGender"],
     stats: [],
     damageTypes: [`pictures.damageTypes.${id}`],
     enemyTypes: [`pictures.enemyTypes.${id}`],
+    conditions: [],
   };
   return [`${table}.${id}`, ...places[table]].flatMap((where) => problemsAt(problems, where));
 }
 
-const RACE_STATS = ["hpPerLevel", "mpPerLevel", "initiative", "armor", "attackBonus"] as const;
+/** A condition's name: the game's, or the studio's for a built-in one the game doesn't have in its table. */
+export const conditionLabel = (data: GameTables, id: string, nameOf: NameOf): string => (idsOf(data.conditions).includes(id) ? nameOf(id, "conditions") : (BUILT_IN_WORDS[id]?.name ?? id));
+
+/** The game's conditions, for a select. */
+export const conditionOptions = (data: GameTables, nameOf: NameOf) => conditionsIn(data).map((id) => ({ value: id, label: conditionLabel(data, id, nameOf) }));
+
+/** What a condition does, in short: the pieces it has on. */
+function conditionFacts(condition: ConditionData): string[] {
+  const words = WORDS.things.condition;
+  const edges = [condition.attacksAgainst !== undefined && words.attacksAgainst, condition.ownAttacks !== undefined && words.ownAttacks];
+  const switches = (["skipsTurn", "cantAttack", "cantFlee", "meleeCrits"] as const).map((key) => condition[key] === true && words[key]);
+  const hurts = condition.hurts?.dice !== undefined && WORDS.things.facts.hurtsEach(condition.hurts.dice);
+  return [...edges, ...switches, hurts].filter((one): one is string => typeof one === "string");
+}
+
+const RACE_STATS = ["hpPerLevel", "mpPerLevel", "initiative", "armor", "attackBonus", "spellSaves"] as const;
 const isText = (value: unknown): value is string => typeof value === "string" && value !== "";
 const plus = (bonus: number | undefined): string => (bonus ? ` ${bonus > 0 ? "+" : "−"} ${Math.abs(bonus)}` : "");
 
@@ -75,8 +92,10 @@ export function factsOf({ editing: { data, texts, lang } }: Project, table: Thin
     races: () => {
       const race = thingAt(data, "races", id);
       const bonuses = Object.entries(scoresOf(data, "races", id)).filter(([, bonus]) => bonus !== 0).map(([stat, bonus]) => `${signed(bonus)} ${shortIn(texts, lang, stat)}`);
-      return [...RACE_STATS.map((stat) => typeof race[stat] === "number" && race[stat] !== 0 && words[stat](race[stat])), bonuses.length > 0 && bonuses.join(", ")];
+      return [isDefault(data, "races", id) && words.isDefault, !isPlayable(data, id) && words.notPlayable, ...RACE_STATS.map((stat) => typeof race[stat] === "number" && race[stat] !== 0 && words[stat](race[stat])), race.magicResistance === true && words.magicResistance, bonuses.length > 0 && bonuses.join(", ")];
     },
+    genders: () => [isDefault(data, "genders", id) && words.isDefault],
+    conditions: () => conditionFacts(conditionAt(data, id)),
     stats: () => [partIn(texts, lang, ["content", "stats", id, "description"])],
     damageTypes: () => {
       const users = usersOfDamage(data, id);
@@ -91,6 +110,11 @@ export function factsOf({ editing: { data, texts, lang } }: Project, table: Thin
 export function groupsOf({ editing: { data } }: Project, table: ThingTable, nameOf: NameOf): { title?: string; ids: readonly string[] }[] {
   const all = idsOf(data[table]);
   if (table === "scenarios") return [...Map.groupBy(all, (id) => thingAt(data, "scenarios", id).area ?? "")].map(([area, ids]) => ({ title: nameOf(area, "areas"), ids }));
+  if (table === "races") {
+    // Subraces under their race, after the rest.
+    const parents = all.filter((id) => subracesIn(data, id).length > 0);
+    return [{ ids: all.filter((id) => raceAbove(data, id) === undefined) }, ...parents.map((parent) => ({ title: WORDS.things.subrace.group(nameOf(parent, "races")), ids: subracesIn(data, parent) }))];
+  }
   if (table !== "items") return [{ ids: all }];
   const typed = ITEM_TYPES.map((type) => ({ title: WORDS.things.types[type], ids: itemsOf(data, type) }));
   const known = new Set(typed.flatMap(({ ids }) => ids));
@@ -113,7 +137,7 @@ export function badgesOf(project: Project, table: ThingTable, id: string): strin
   return table === "classes" && hasSpells(project.editing.data, id) ? [WORDS.things.badges.spells] : [];
 }
 
-const BLOCKER_TABLES = { default: "races", starts: "classes", carried: "items", found: "features", last: "classes", spells: "spells", skills: "skills", checks: "checks", scenarios: "scenarios", rooms: "rooms" };
+const BLOCKER_TABLES = { default: "races", subraces: "races", shoves: "skills", leaves: "spells", starts: "classes", carried: "items", found: "features", last: "classes", spells: "spells", skills: "skills", checks: "checks", scenarios: "scenarios", rooms: "rooms" };
 
 /** Why it can't be deleted, in sentences. */
 export const whyNotDelete = ({ editing: { data } }: Project, table: ThingTable, id: string, nameOf: NameOf): string[] =>
@@ -139,10 +163,11 @@ export const PICTURE_TABLES: readonly ThingTable[] = ["areas", "enemies", "class
 
 export const shapeOf = (table: ThingTable): ThingShape => (table === "areas" ? "banner" : table === "enemies" || table === "classes" || table === "races" ? "portrait" : "row");
 
-/** Its pictures: one, or for a class one portrait per gender (warrior_female), as the game shows them. */
+/** Its pictures: one, and with genders one more for each (warrior_female), as the game shows them. */
 export function portraitsOf({ editing: { data, pictures } }: Project, table: ThingTable, id: string, nameOf: NameOf): Portrait[] {
   const genders = table === "classes" || table === "races" ? idsOf(data.genders) : [];
-  const slots: Portrait[] = genders.length > 0 ? genders.map((gender) => ({ pictureId: `${id}_${gender}`, label: nameOf(gender, "genders") })) : [{ pictureId: id }];
+  // With genders: one for all of them, and one for each that wants its own (optional).
+  const slots: Portrait[] = genders.length > 0 ? [{ pictureId: id, label: WORDS.things.allGenders }, ...genders.map((gender) => ({ pictureId: `${id}_${gender}`, label: nameOf(gender, "genders") }))] : [{ pictureId: id }];
   return slots.map((slot) => ({ ...slot, picture: pictures[table]?.[slot.pictureId] }));
 }
 

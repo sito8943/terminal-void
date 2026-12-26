@@ -60,6 +60,11 @@ interface SaveRoll {
   roll: number;
   bonus: number;
   dc: number;
+  /** With advantage (a race's Magic Resistance): the d20s that didn't count, as in AdvantageRoll. */
+  other?: number;
+  others?: string;
+  flat?: number;
+  advantage?: number;
 }
 /** A dice expression ("1d8+1") and what it rolled. */
 interface DiceRoll {
@@ -88,6 +93,12 @@ export interface MessageParams {
   "error.notInBattle": None;
   "error.unknownClass": { class: string };
   "error.unknownRace": { race: string };
+  /** A race with subraces: the hero is of one of them. */
+  "error.pickSubrace": { race: Name };
+  /** A condition keeps the hero from attacking (Charmed), or from fleeing (Grappled). */
+  "error.cantAttack": { condition: Condition };
+  "error.cantFlee": { condition: Condition };
+  "error.notPlayable": { race: Name };
   "error.unknownGender": { gender: string };
   "error.nameEmpty": None;
   "error.nameShort": { min: number };
@@ -111,7 +122,7 @@ export interface MessageParams {
   "error.reaction": None;
   "error.noAction": None;
   "error.noBonus": None;
-  "error.alreadyAsleep": None;
+  "error.alreadyHas": { enemy: Name; condition: Condition };
   "error.unshakable": { enemy: Name };
   "error.unknownSkill": None;
   "error.skillSpent": { skill: Name };
@@ -211,18 +222,18 @@ export interface MessageParams {
   "battle.spell.drain": { hero: Name; hp: number };
   /** A shield spell, by itself: `ac` is what it adds. */
   "battle.spell.shield": { hero: string; spell: Name; ac: number; cost: number };
-  "battle.spell.sleep": { hero: Name; target: Name } & SaveRoll;
-  "battle.spell.resist": { target: Name } & SaveRoll;
+  "battle.spell.condition": { hero: Name; target: Name; condition: Condition } & SaveRoll;
+  "battle.spell.resist": { target: Name; condition: Condition } & SaveRoll;
   /** The enemy skips its turn. */
-  "battle.asleep": { enemy: Name };
-  "battle.wakes": { enemy: Name };
   /** A condition stays (it failed its save) or not; `bonus` is its save, `dc` what it had to reach. */
-  "battle.condition.gain": { target: Name; condition: Condition; roll: number; bonus: number; dc: number };
-  "battle.condition.resist": { target: Name; condition: Condition; roll: number; bonus: number; dc: number };
-  /** It ends: a prone one stands up; a paralyzed one makes its save (`roll`, `bonus`, `dc`) or it ran out. */
-  "battle.condition.end": { target: Name; condition: Condition; roll?: number; bonus?: number; dc?: number };
-  /** A paralyzed one fails the save at the end of its turn. */
-  "battle.condition.stays": { target: Name; condition: Condition; roll: number; bonus: number; dc: number };
+  "battle.condition.gain": { target: Name; condition: Condition } & SaveRoll;
+  "battle.condition.resist": { target: Name; condition: Condition } & SaveRoll;
+  /** It ends: at the start of its turn (a prone one stands up), by its save (`roll`, `bonus`, `dc`), when hurt, or its turns ran out. */
+  "battle.condition.end": { target: Name; condition: Condition } & Partial<SaveRoll>;
+  /** It fails the save at the start of its turn. */
+  "battle.condition.stays": { target: Name; condition: Condition } & SaveRoll;
+  /** A condition that hurts (Burning) at the start of its creature's turn. */
+  "battle.condition.hurts": { target: Name; condition: Condition; damage: number } & DiceRoll;
   "battle.regenerates": { enemy: Name; hp: number };
   /** A damage type in its `stoppedBy` kept it from regenerating this turn. */
   "battle.burned": { enemy: Name };

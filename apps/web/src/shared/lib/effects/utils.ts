@@ -42,7 +42,7 @@ export function effectOf(message: Message, cast: Element = "force"): GameEffect 
       return strike(message.params.target, message.params.damage, cast, false, cast);
     case "battle.skill.extra":
       return strike(message.params.target, message.params.damage, "hit");
-    case "battle.spell.sleep":
+    case "battle.spell.condition":
       return strike(message.params.target, 0, "force", false, "force");
     case "battle.spell.shield":
       return glow("shield", "story");

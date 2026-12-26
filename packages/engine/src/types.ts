@@ -2,7 +2,7 @@
 // Everything is plain data (JSON-serializable) and treated as immutable.
 // The engine holds no user-facing text: content has ids, messages have keys (see messages/types.ts).
 
-export type { BattleEffects, BattleState, Combatant, Condition, ConditionHit, TurnBudget } from "./battle/types";
+export type { BattleEffects, BattleState, Combatant, Condition, ConditionEnd, ConditionHit, ConditionStats, Edge, TurnBudget } from "./battle/types";
 export type { Character, ClassStats, GenderData, RaceStats } from "./character/types";
 export type { AttackSource, DamageSource, DamageTypeData, Defenses } from "./damage/types";
 export type { Dice } from "./dice/types";

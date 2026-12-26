@@ -1,10 +1,7 @@
 import { NumberField, SelectField, Switch } from "@/shared/components";
 import { WORDS } from "@/lang";
 import { savesIn, type AttackRiders as Riders, type GameTables, type OnHitData } from "@/shared/lib";
-import { saveName } from "@/features/things/ThingsView/utils";
-
-/** The D&D conditions the engine knows. */
-const CONDITIONS = ["prone", "paralyzed"];
+import { conditionOptions, saveName } from "@/features/things/ThingsView/utils";
 /** A new on-hit starts as the wolf's Bite. */
 const FIRST_HIT = { save: "str", dc: 11 };
 
@@ -32,7 +29,7 @@ export function AttackRiders({ data, nameOf, attack, dataKey, onChange }: Attack
           info={words.onHitInfo}
           data-key={`${dataKey}.onHit.condition`}
           value={onHit?.condition ?? ""}
-          options={[{ value: "", label: words.noCondition }, ...CONDITIONS.map((one) => ({ value: one, label: words.conditions[one] ?? one }))]}
+          options={[{ value: "", label: words.noCondition }, ...conditionOptions(data, nameOf)]}
           onChange={(next) => void onChange({ onHit: next ? { ...FIRST_HIT, ...onHit, condition: next } : undefined })}
         />
         {onHit && (

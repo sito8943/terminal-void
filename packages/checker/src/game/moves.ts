@@ -2,7 +2,8 @@ import { PASSIVE } from "@terminal-void/engine";
 import { isObj, list, num, rowsOf, str, type Obj } from "../data";
 import { error, suggestion, warning } from "../report";
 import type { Problem } from "../types";
-import { SHOVE_CONDITIONS, ENEMY_BLOCKS, REWARDS, SKILL_BLOCKS, SKILL_COSTS, SPELL_ROLLS } from "./constants";
+import { ENEMY_BLOCKS, REWARDS, SKILL_BLOCKS, SKILL_COSTS, SPELL_ROLLS } from "./constants";
+import { namedCondition } from "./conditions";
 import { blocksOf, learnersOf, maxLevelOf, mechanicsOf, rewardsOf, savesOf } from "./utils";
 
 const PASSIVE_BLOCKS: ReadonlySet<unknown> = PASSIVE;
@@ -37,7 +38,7 @@ function skill(game: Obj, key: string, s: Obj, enemyHas: boolean): Problem[] {
     if (b.do !== "shove") return;
     const at = `${where}.effects[${i}]`;
     if (s.target !== "enemy") out.push(error(`${where}.target`, `"shove" needs an enemy to knock down. Set target: "enemy".`));
-    if (!SHOVE_CONDITIONS.includes(str(b.condition) ?? "")) out.push(error(`${at}.condition`, `A shove leaves: ${SHOVE_CONDITIONS.join(", ")}. ${suggestion(str(b.condition) ?? "", SHOVE_CONDITIONS)}`));
+    out.push(...namedCondition(game, `${at}.condition`, b.condition));
     const saves = list(b.saves);
     if (saves.length === 0 || saves.some((save) => !savesOf(game).includes(str(save) ?? ""))) out.push(error(`${at}.saves`, `The saves the enemy picks the best of: ids like ["str", "dex"]. Use: ${savesOf(game).join(", ")}.`));
     if (str(b.stat) === undefined) out.push(error(`${at}.stat`, `The stat of the DC (8 + its modifier + proficiency): an id like "str".`));
@@ -70,16 +71,28 @@ function learners(where: string, s: Obj): Problem[] {
   return out;
 }
 
-function spell(key: string, s: Obj, saves: readonly string[]): Problem[] {
+function spell(game: Obj, key: string, s: Obj, saves: readonly string[]): Problem[] {
   const where = `spells.${key}`;
   const out = unknown(`${where}.roll`, "roll", s.roll, [...SPELL_ROLLS, ...saves]);
-  if (s.status !== undefined && !saves.includes(str(s.roll) ?? "")) {
-    out.push(error(`${where}.roll`, `A spell with "status" needs a save. Set roll to one of: ${saves.join(", ")}.`));
+  // "status": "asleep" is the old way to write "condition": "asleep".
+  if (s.status !== undefined) {
+    out.push(
+      s.status === "asleep"
+        ? warning(`${where}.status`, `"status" is the old name of "condition". Write "condition": "asleep" instead.`)
+        : error(`${where}.status`, `"status" is the old name of "condition", and it was only ever "asleep". Write "condition": "<a condition id>" instead.`),
+    );
+    if (s.condition !== undefined) out.push(error(`${where}.status`, `It has both "status" and "condition". Keep "condition".`));
+  }
+  const condition = s.condition ?? (s.status === "asleep" ? "asleep" : undefined);
+  if (s.condition !== undefined) out.push(...namedCondition(game, `${where}.condition`, s.condition));
+  else if (condition !== undefined) out.push(...namedCondition(game, `${where}.status`, condition));
+  if (condition !== undefined && !saves.includes(str(s.roll) ?? "")) {
+    out.push(error(`${where}.roll`, `A spell with a "condition" needs a save. Set roll to one of: ${saves.join(", ")}.`));
   }
   if (s.shield !== undefined && !s.reaction) out.push(error(`${where}.reaction`, `A "shield" spell is raised by itself. Add reaction: true.`));
-  const useful = s.reaction ? s.shield !== undefined : s.power !== undefined || s.status !== undefined || s.summon !== undefined;
+  const useful = s.reaction ? s.shield !== undefined : s.power !== undefined || condition !== undefined || s.summon !== undefined;
   if (!useful) {
-    const fix = s.reaction ? `A reaction spell only works with "shield".` : `Add "power" (damage) or "status".`;
+    const fix = s.reaction ? `A reaction spell only works with "shield".` : `Add "power" (damage) or "condition".`;
     out.push(error(where, `This spell does nothing. ${fix}`));
   }
   out.push(...learners(where, s));
@@ -181,7 +194,7 @@ export function moves(game: Obj): Problem[] {
   );
   return [
     ...rowsOf(game.skills).flatMap(([key, row]) => skill(game, key, row, enemyKnows.has(key))),
-    ...rowsOf(game.spells).flatMap(([key, row]) => spell(key, row, savesOf(game))),
+    ...rowsOf(game.spells).flatMap(([key, row]) => spell(game, key, row, savesOf(game))),
     ...rowsOf(game.features).flatMap(([key, f]) => rewardsOf(f).flatMap((r, i) => unknown(`features.${key}.rewards[${i}].do`, "reward", r.do, REWARDS))),
     ...enemySpells(game),
     ...mechanics(game),

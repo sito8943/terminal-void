@@ -13,7 +13,8 @@ import { classView } from "@/features/hero";
 import { creditsView } from "@/features/history";
 import { diceDetailsView } from "@/features/settings";
 import { encounterView } from "@/features/battle";
-import { genderView } from "@/features/hero";
+import { genderView, subraceView } from "@/features/hero";
+import { GAME } from "@/shared/lib/game";
 import { confirmDeleteView, deleteHeroView, heroesView } from "@/features/hero";
 import { helpView } from "@/features/history";
 import { inventoryView } from "@/features/shop";
@@ -88,6 +89,8 @@ export function buildView(
       return classView(t, draftRace, draftGender);
     case SCREENS.race:
       return raceView(t);
+    case SCREENS.subrace:
+      return subraceView(t, draftRace === undefined ? undefined : (GAME.races?.[draftRace]?.of ?? draftRace));
     case SCREENS.gender:
       return genderView(t, draftRace);
     case SCREENS.log:

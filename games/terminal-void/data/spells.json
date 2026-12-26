@@ -2,7 +2,7 @@
   "firebolt": { "classes": { "mage": 1 }, "target": "enemy", "cost": 0, "roll": "attack", "power": "1d10", "damageType": "fire", "cantrip": true },
   "magic_missile": { "classes": { "mage": 1 }, "target": "enemy", "hits": 3, "cost": 2, "roll": "none", "power": "1d4+1", "damageType": "force" },
   "shield": { "classes": { "mage": 1 }, "target": "self", "cost": 2, "roll": "none", "reaction": true, "shield": { "ac": 5 } },
-  "sleep": { "classes": { "mage": 2 }, "target": "enemy", "cost": 2, "roll": "wis", "status": "asleep" },
+  "sleep": { "classes": { "mage": 2 }, "target": "enemy", "cost": 2, "roll": "wis", "condition": "asleep" },
   "burning_hands": { "classes": { "mage": 2 }, "target": "enemies", "maxTargets": 2, "cost": 2, "roll": "dex", "power": "3d6", "damageType": "fire" },
   "scorching_ray": { "classes": { "mage": 3 }, "target": "enemy", "hits": 3, "cost": 3, "roll": "attack", "power": "2d6", "damageType": "fire" },
   "vampiric_touch": { "classes": { "mage": 5 }, "target": "enemy", "cost": 5, "roll": "attack", "power": "3d6", "damageType": "dark", "drain": 0.5 },

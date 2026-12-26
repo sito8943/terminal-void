@@ -1,0 +1,118 @@
+import { inspectGame, memoryFolder, newGameFiles, readGameFiles } from "@terminal-void/project";
+import { describe, expect, it } from "vitest";
+import { importOf, PACK, type SrdTable } from "./index";
+import { attacksIn, enemyOf } from "./monsters";
+import type { Monster } from "./source";
+
+const monster = (more: Partial<Monster>): Monster => ({
+  index: "cave-thing",
+  name: "Cave Thing",
+  type: "monstrosity",
+  armor_class: [{ value: 13 }],
+  hit_points: 30,
+  strength: 16,
+  dexterity: 12,
+  constitution: 14,
+  intelligence: 3,
+  wisdom: 10,
+  charisma: 5,
+  damage_resistances: [],
+  damage_vulnerabilities: [],
+  damage_immunities: [],
+  condition_immunities: [],
+  challenge_rating: 2,
+  xp: 450,
+  proficiency_bonus: 2,
+  ...more,
+});
+
+const bite = { name: "Bite", desc: "Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Piercing damage.", attack_bonus: 5, damage: [{ damage_dice: "1d8+3", damage_type: { index: "piercing" } }] };
+
+describe("a monster as an enemy", () => {
+  it("counts the attacks Multiattack says, not the ones it may swap", () => {
+    expect(attacksIn(undefined)).toBe(1);
+    expect(attacksIn({ name: "Multiattack", desc: "The dragon makes three Rend attacks. It can replace one attack with a use of Spellcasting." })).toBe(3);
+    expect(attacksIn({ name: "Multiattack", desc: "It makes one Bite attack and two Claw attacks." })).toBe(3);
+  });
+
+  it("keeps the SRD's numbers, its first attack, the others to pick from, and says what it leaves out", () => {
+    const claw = { ...bite, name: "Claw", desc: "Melee Attack Roll: +5, reach 5 ft. Hit: 5 (1d4 + 3) Slashing damage. If the target is Medium, it has the Prone condition.", damage: [{ damage_dice: "1d4+3", damage_type: { index: "slashing" } }] };
+    const breath = { name: "Acid Spit", desc: "Dexterity Saving Throw: DC 12…", dc: { dc_type: { index: "dex" }, dc_value: 12, success_type: "half" } };
+    const entry = enemyOf(
+      monster({
+        actions: [{ name: "Multiattack", desc: "It makes two Claw attacks.", multiattack_type: "actions", actions: [{ action_name: "Claw", count: 2, type: "melee" }] }, bite, claw, breath],
+        damage_resistances: ["necrotic"],
+        proficiencies: [{ value: 4, proficiency: { index: "skill-stealth" } }, { value: 3, proficiency: { index: "saving-throw-con" } }],
+        special_abilities: [{ name: "Pack Tactics", desc: "…" }, { name: "Keen Smell", desc: "…" }],
+      }),
+    );
+    expect(entry?.row).toMatchObject({
+      type: "monstrosity",
+      resists: ["necrotic"],
+      hp: 30,
+      ac: 13,
+      initiative: 1,
+      attack: { bonus: 5, damage: "1d4+3", damageType: "slashing", name: "claw", count: 2, onHit: { condition: "prone", save: "str", dc: 13 }, or: [{ damage: "1d8+3", damageType: "piercing", name: "bite" }] },
+      saves: ["con"],
+      checks: { sneak: 4 },
+      skills: ["pack_tactics"],
+      xpReward: 450,
+      goldReward: 30,
+    });
+    expect(entry?.attacks).toEqual({ bite: "Bite", claw: "Claw" });
+    expect(entry?.cut).toEqual(["Acid Spit (a saving throw)", "Keen Smell"]);
+    expect(entry?.needs).toContainEqual({ table: "damageTypes", id: "necrotic", optional: true });
+    expect(entry?.needs).toContainEqual({ table: "conditions", id: "prone", optional: true });
+  });
+
+  it("is no enemy without an attack to roll", () => {
+    expect(enemyOf(monster({ actions: [] }))).toBeUndefined();
+  });
+});
+
+/** One that comes, and why. */
+const said = ({ table, entry: { id }, isNeeded, isOptional }: { table: string; entry: { id: string }; isNeeded: boolean; isOptional: boolean }) => `${table}.${id}${isOptional ? " (may stay out)" : isNeeded ? " (needed)" : ""}`;
+
+describe("the pack", () => {
+  it("brings what an entry needs, once, and nothing the game has", () => {
+    const { entries, attacks } = importOf(PACK, { ids: { stats: ["str", "dex", "con", "int", "wis", "cha"] }, attacks: ["bite"], checks: ["sneak"] }, [
+      { table: "enemies", id: "wolf" },
+      { table: "enemies", id: "wolf" },
+    ]);
+    expect(entries.map(said)).toEqual(["enemyTypes.beast (needed)", "damageTypes.piercing (needed)", "skills.pack_tactics (may stay out)", "conditions.prone (may stay out)", "enemies.wolf"]);
+    expect(attacks).toEqual({});
+  });
+
+  it("what an entry can go without stays out when unticked, and the entry stops naming it", () => {
+    const have = { ids: { stats: ["str", "dex", "con", "int", "wis", "cha"] }, attacks: [], checks: [] };
+    const { entries, leftOut } = importOf(PACK, have, [{ table: "enemies", id: "wolf" }], ["conditions prone", "skills pack_tactics"]);
+    expect(entries.map(({ table, entry: { id } }) => `${table}.${id}`)).toEqual(["enemyTypes.beast", "damageTypes.piercing", "enemies.wolf"]);
+    expect(leftOut.map(({ table, entry: { id } }) => `${table}.${id}`)).toEqual(["skills.pack_tactics", "conditions.prone"]);
+    const wolf = entries.at(-1)?.entry;
+    expect(wolf?.row).not.toHaveProperty("skills");
+    expect(wolf?.row.attack).not.toHaveProperty("onHit");
+    expect(wolf?.cut).toContain("Its prone (conditions): left out");
+    // A condition brings no stats: a game without them has its own saves.
+    const paralyzed = importOf(PACK, { ids: {}, attacks: [], checks: [] }, [{ table: "conditions", id: "paralyzed" }]);
+    expect(paralyzed.entries.map(({ table, entry: { id } }) => `${table}.${id}`)).toEqual(["conditions.paralyzed"]);
+  });
+
+  it("all of it, in an empty game, checks with nothing wrong in what it brings", async () => {
+    const files = newGameFiles({ id: "srd-all", name: "All of it" });
+    const tables: readonly SrdTable[] = ["stats", "damageTypes", "enemyTypes", "conditions", "items", "enemies", "skills"];
+    const { entries, attacks } = importOf(PACK, { ids: {}, attacks: [], checks: [] }, tables.flatMap((table) => PACK[table].map(({ id }) => ({ table, id }))));
+    const texts = JSON.parse(files["texts/en.json"] ?? "{}") as { content: Record<string, Record<string, unknown>> };
+    for (const table of tables) {
+      const rows = Object.fromEntries(entries.filter((one) => one.table === table).map(({ entry }) => [entry.id, entry.row]));
+      files[`data/${table}.json`] = JSON.stringify(rows);
+      texts.content[table] = Object.fromEntries(entries.filter((one) => one.table === table).map(({ entry }) => [entry.id, entry.text]));
+    }
+    texts.content.attacks = { ...attacks };
+    files["texts/en.json"] = JSON.stringify(texts);
+    const { problems } = inspectGame(await readGameFiles(memoryFolder(files)), { id: "srd-all", external: true });
+    const errors = problems.filter(({ level }) => level === "error").map(({ where, message }) => `${where}: ${message}`);
+    // What an empty game lacks anyway.
+    expect(errors.filter((line) => !/^(checks\.|startRoom|potionItem)/.test(line))).toEqual([]);
+    expect(entries.length).toBeGreaterThan(400);
+  });
+});

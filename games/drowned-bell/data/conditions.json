@@ -1,0 +1,5 @@
+{
+  "prone": { "attacksAgainst": { "melee": "advantage", "ranged": "disadvantage" }, "ownAttacks": "disadvantage", "ends": ["ownTurn"] },
+  "paralyzed": { "attacksAgainst": "advantage", "saves": { "str": "fail", "dex": "fail" }, "skipsTurn": true, "meleeCrits": true, "ends": ["save"] },
+  "asleep": { "attacksAgainst": "advantage", "skipsTurn": true, "ends": ["damage", "save", { "turns": 3 }] }
+}

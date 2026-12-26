@@ -1,13 +1,13 @@
-import { FieldGroup, NumberField, SelectField, Switch } from "@/shared/components";
+import { FieldGroup, NumberField, SelectField } from "@/shared/components";
 import { DiceField } from "@/features/things/components/DiceField";
 import { WORDS } from "@/lang";
-import { castersOf, idsOf, learnersOf, percentOf, savesIn, setSummon, shareOf, summonedBy, thingAt } from "@/shared/lib";
+import { castersOf, dataEdit, idsOf, learnersOf, percentOf, savesIn, setSummon, shareOf, summonedBy, thingAt } from "@/shared/lib";
 import { NumberIn, SwitchIn } from "@/features/things/ThingsView/fields";
 import type { PartProps } from "@/features/things/ThingsView/types";
 import { CalledEnemies } from "./CalledEnemies";
 import { LearnedBy } from "./LearnedBy";
 import { ThingLinks } from "./UsedBy";
-import { optionsOf, partShown, saveName } from "@/features/things/ThingsView/utils";
+import { conditionOptions, optionsOf, partShown, saveName } from "@/features/things/ThingsView/utils";
 
 const TARGETS = ["enemy", "enemies", "self"] as const;
 
@@ -18,7 +18,7 @@ export function SpellForm({ part, ...props }: PartProps) {
   const { data } = project.editing;
   const words = WORDS.things.spell;
   const dmg = WORDS.things.damageType;
-  const { roll, target, power, drain, shield, status, damageType } = thingAt(data, "spells", id);
+  const { roll, target, power, drain, shield, condition = thingAt(data, "spells", id).status, damageType } = thingAt(data, "spells", id);
   const casters = castersOf(data, id);
   const called = summonedBy(data, id);
   const aims = target !== "self";
@@ -63,11 +63,16 @@ export function SpellForm({ part, ...props }: PartProps) {
             <div className="numbers">
               <SwitchIn {...props} path={["cantrip"]} label={words.cantrip} hint={words.cantripHint} />
               <SwitchIn {...props} path={["reaction"]} label={words.reaction} hint={words.reactionHint} />
-              {(status !== undefined || (roll !== undefined && roll !== "attack" && roll !== "none")) && (
-                <div>
-                  <Switch label={words.status} data-key="status" isOn={status === "asleep"} onChange={(next) => void actions.set(id, ["status"], next ? "asleep" : null, words.status)} />
-                  <p className="hint">{words.statusHint}</p>
-                </div>
+              {(condition !== undefined || (roll !== undefined && roll !== "attack" && roll !== "none")) && (
+                <SelectField
+                  label={words.condition}
+                  hint={words.conditionHint}
+                  data-key="condition"
+                  value={condition ?? ""}
+                  options={[{ value: "", label: words.noCondition }, ...conditionOptions(data, actions.nameOf)]}
+                  // The old "status" goes: "condition" says it now.
+                  onChange={(next) => void actions.run(id, [dataEdit(data, "spells", [id, "condition"], next || null), ...(thingAt(data, "spells", id).status === undefined ? [] : [dataEdit(data, "spells", [id, "status"], null)])], words.condition)}
+                />
               )}
             </div>
           </FieldGroup>

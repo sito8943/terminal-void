@@ -31,6 +31,7 @@ function changedTexts(rows: TextRow[], langs: readonly string[], lang: string, p
 export function withEdit<T extends ReadProject>(project: T, edit: Pick<Edit, "file" | "path" | "value" | "next">): T {
   const { editing } = project;
   const { file, path, value } = edit;
+  if (file === LOOK_FILE && path[0] === "credits") return { ...project, editing: { ...editing, credits: value as string[] | null } };
   if (file === LOOK_FILE) return editing.menus ? { ...project, editing: { ...editing, menus: changedMenus(editing.menus, path, value) } } : project;
   const lang = editing.langs.find((name) => textsFile(name) === file);
   if (lang !== undefined) return { ...project, editing: { ...editing, texts: changedTexts(editing.texts, editing.langs, lang, path, value) } };

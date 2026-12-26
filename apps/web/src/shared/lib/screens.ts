@@ -4,6 +4,8 @@ export const SCREENS = {
   name: "name",
   /** Only in games with races. */
   race: "race",
+  /** Only after a race that has subraces: which of them. Not a step of its own: the race's. */
+  subrace: "subrace",
   /** Only in games with genders. */
   gender: "gender",
   class: "class",

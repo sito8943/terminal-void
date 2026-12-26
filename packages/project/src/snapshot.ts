@@ -71,6 +71,7 @@ export function editingOf({ look, texts, data, pictures, wanted, blanksAt, icons
     mainLang: valueAt(look, ["defaultLang"]) ?? null,
     data,
     places: isRecord(studio) && isRecord(studio.map) ? studio.map : null,
+    credits: isRecord(look) && Array.isArray(look.credits) && look.credits.every((line) => typeof line === "string") ? (look.credits as string[]) : null,
     screenPlaces: isRecord(studio) && isRecord(studio.screens) ? studio.screens : null,
     pictures: addressesOf(pictures, pictureUrl),
     texts: textRows(texts, wanted, blanksAt),

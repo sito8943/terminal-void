@@ -38,7 +38,7 @@ describe("casting", () => {
     ["magic_missile", [1, "ogre", { mp: 1 }], "error.notEnoughMana"],
     ["shield", [1], "error.reaction"],
     ["sleep", [2, "skeleton"], "error.unshakable"],
-    ["sleep", [2, "ogre", {}, { asleep: { 0: true } }], "error.alreadyAsleep"],
+    ["sleep", [2, "ogre", {}, { conditions: { 0: ["asleep"] } }], "error.alreadyHas"],
   ])("%s refused: %#", (spell, args, key) => {
     const s0 = fighting(...args);
     expect(step(s0, cast(spell), never)).toMatchObject({ state: s0, messages: [{ key }] });
@@ -125,16 +125,18 @@ describe("Sleep", () => {
     // level 2: DC 13, ogre -2
     expect(keysOf(step(fighting(2), cast("sleep"), low(d(15))))).toContain("battle.spell.resist");
     const r = step(fighting(2, "ogre", { hp: 5 }), cast("sleep"), low(d(14)));
-    expect(battle(r.state).effects.asleep).toEqual({ 0: true });
+    expect(battle(r.state).effects.conditions).toEqual({ 0: ["asleep"] });
+    expect(battle(r.state).effects.enemySaves[0]).toEqual({ asleep: { save: "wis", dc: 13, turns: 0 } });
     const still = step(r.state, END, low(d(14)));
-    expect(keysOf(still)).toEqual(["battle.asleep", "battle.turn"]);
-    expect(keysOf(step(still.state, END, low(d(15))))).toEqual(["battle.asleep", "battle.wakes", "battle.turn"]);
+    expect(keysOf(still)).toEqual(["battle.condition.stays", "battle.turn"]);
+    // Woken by its save, it still loses that turn.
+    expect(keysOf(step(still.state, END, low(d(15))))).toEqual(["battle.condition.end", "battle.turn"]);
   });
 
   it("attacks against it have advantage, and damage wakes it up", () => {
-    const r = step(fighting(2, "ogre", { hp: 5 }, { asleep: { 0: true } }), { type: "attack" }, low(d(3), d(12)));
+    const r = step(fighting(2, "ogre", { hp: 5 }, { conditions: { 0: ["asleep"] } }), { type: "attack" }, low(d(3), d(12)));
     expect(r.messages[0]).toMatchObject({ params: { advantage: 1, roll: 12 } });
-    expect(keysOf(r)[1]).toBe("battle.wakes");
+    expect(r.messages.find(({ key }) => key === "battle.condition.end")).toMatchObject({ params: { condition: "asleep" } });
   });
 });
 

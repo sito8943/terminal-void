@@ -5,9 +5,9 @@ import type { ReactNode } from "react";
 import { FieldGroup, NumberField, SelectField, Switch } from "@/shared/components";
 import { DiceField } from "@/features/things/components/DiceField";
 import { WORDS } from "@/lang";
-import { dataEdit, idsOf, listOf, percentOf, savesIn, shareOf, tableOf, textsOf } from "@/shared/lib";
+import { conditionsIn, dataEdit, idsOf, listOf, percentOf, savesIn, shareOf, tableOf, textsOf } from "@/shared/lib";
 import type { FormProps } from "@/features/things/ThingsView/types";
-import { describeBlock, saveName } from "@/features/things/ThingsView/utils";
+import { conditionOptions, describeBlock, saveName } from "@/features/things/ThingsView/utils";
 import { CalledEnemies } from "./CalledEnemies";
 
 type Block = Readonly<Record<string, unknown>>;
@@ -15,15 +15,14 @@ type Block = Readonly<Record<string, unknown>>;
 /** Every kind of block the engine knows, in the order the menu shows them. */
 const KINDS = ["heal", "extraActions", "markEnemy", "conceal", "aim", "shove", "critFrom", "attacks", "extraDamage", "guardAfterHit", "secondTarget", "minimumRoll", "softenHit", "packTactics", "summon"] as const;
 const WHEN = ["advantage", "marked", "wounded"] as const;
-const CONDITIONS = ["prone"] as const;
 
 /** What a new block of each kind starts with, so it works at once. */
-function firstOf(kind: string, checks: readonly string[], stats: readonly string[]): Block {
+function firstOf(kind: string, checks: readonly string[], stats: readonly string[], conditions: readonly string[]): Block {
   const first: Record<string, Block> = {
     heal: { dice: "1d8" },
     extraActions: { count: 1 },
     conceal: { check: checks[0] ?? "sneak" },
-    shove: { condition: "prone", stat: stats[0] ?? "str", saves: stats.slice(0, 2) },
+    shove: { condition: conditions[0] ?? "prone", stat: stats[0] ?? "str", saves: stats.slice(0, 2) },
     critFrom: { roll: 19 },
     attacks: { count: 2 },
     extraDamage: { dice: "1d6", when: "advantage" },
@@ -100,7 +99,7 @@ export function SkillEffects({ id, project, actions }: FormProps) {
         </div>,
       ],
       shove: () => [
-        select("condition", words.fields.condition, CONDITIONS.map((one) => ({ value: one, label: WORDS.things.enemy.conditions[one] ?? one }))),
+        select("condition", words.fields.condition, conditionOptions(data, actions.nameOf)),
         select("stat", words.fields.stat, statOptions),
         <div key="saves" className="effect__saves">
           <span className="field__label">{words.fields.saves}</span>
@@ -149,7 +148,7 @@ export function SkillEffects({ id, project, actions }: FormProps) {
                   data-key={`effects.${index}.do`}
                   value={kind}
                   options={[...(KINDS as readonly string[]).includes(kind) ? [] : [{ value: kind, label: kind }], ...KINDS.map((one) => ({ value: one, label: kinds[one].label }))]}
-                  onChange={(next) => void change(index, firstOf(next, checks, stats))}
+                  onChange={(next) => void change(index, firstOf(next, checks, stats, conditionsIn(data)))}
                 />
                 {fieldsOf(block, index)}
               </div>
@@ -158,7 +157,7 @@ export function SkillEffects({ id, project, actions }: FormProps) {
         })}
       </ol>
       <div>
-        <Button variant="outlined" size="sm" onClick={() => void save([...blocks, firstOf("heal", checks, stats)])}>
+        <Button variant="outlined" size="sm" onClick={() => void save([...blocks, firstOf("heal", checks, stats, conditionsIn(data))])}>
           <FontAwesomeIcon icon={faPlus} />
           {words.addBlock}
         </Button>

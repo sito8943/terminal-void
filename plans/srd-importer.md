@@ -1,6 +1,6 @@
 # Import from D&D (SRD 5.2.1)
 
-Status: open (step 1 next). Takes the place of steps 4-6 of `plans/new-game-srd.md`.
+Status: open (steps 1-2 done, step 3 next). Takes the place of steps 4-6 of `plans/new-game-srd.md`.
 
 ## Goal
 
@@ -14,8 +14,8 @@ picks is added as one change (one undo), with its English texts and anything it 
   CC-BY-4.0). A script reads it once (cache in `.cache/srd/`, not committed) and writes a **pack** (`packages/srd`, committed):
   rows already in this engine's format, their English texts, and what the picker filters by (CR, level, type, class).
   The studio never goes online.
-- **What can't be expressed is cut, and said**: each entry of the pack lists what was left out (legendary actions, conditions
-  other than prone/paralyzed/asleep, speed, senses…). The picker shows it. Entries with nothing usable are not in the pack.
+- **What can't be expressed is cut, and said**: each entry of the pack lists what was left out (legendary actions, Exhaustion,
+  what a condition's pieces can't say, speed, senses…). The picker shows it. Entries with nothing usable are not in the pack.
 - **Numbers as the SRD has them** (`games/terminal-void/NOTES.md`): HP, AC, attack bonus, damage with its modifier, XP. Gold,
   MP costs and spell levels are the game's scale (NOTES: cantrip 0, 1st 2, 2nd 3, 3rd 5, 4th 6, 5th 7…).
 - **Ids are the SRD's** (`necrotic`, `goblin`, `fire_bolt`). An id the game already has is not imported again: it is used.
@@ -27,13 +27,13 @@ picks is added as one change (one undo), with its English texts and anything it 
 
 ## Steps
 
-1. **Pack, part 1** (`scripts/srd/`, `packages/srd`): stats (6), damage types (13), enemy types (14, swarms into beast/undead;
+1. **Pack, part 1** (done) (`scripts/srd/`, `packages/srd`): stats (6), damage types (13), enemy types (14, swarms into beast/undead;
    defenses: undead and ooze as NOTES says, others none), items (simple and martial weapons with damage, damage type and ranged;
    Potion of Healing 2d4+2; Alchemist's Fire and Holy Water as throwables), enemies (341 monsters: HP, AC, XP, CR, scores,
    save proficiencies, resistances/immunities/vulnerabilities, type, the attack actions: the first as `attack`, the others in
-   `or`, Multiattack's count from its text, Stealth/Perception as sneak/spot, prone/paralyzed immunities; gold from CR).
+   `or`, Multiattack's count from its text, Stealth/Perception as sneak/spot, condition riders and immunities (any of the 14 conditions, which can be left out in the picker); gold from CR).
    Tests: the mapper on small records; the whole pack, imported into an empty game, checks with no errors in those tables.
-2. **The picker** (studio): button on the nine pages, dialog with search, filters per table (CR, type, level, class), a list
+2. **The picker** (done; studio): button on the nine pages, dialog with search, filters per table (CR, type, level, class), a list
    with checkboxes, what each leaves out, and what else comes along. One `change` for all. `project` allows `look.json`
    `credits` and `data/checks.json` (an empty game needs sneak and spot, and nothing can write them now).
 3. **Spells**: damage spells (attack roll, or a save read from the text with half on success), area spells as `enemies`,
@@ -47,7 +47,7 @@ picks is added as one change (one undo), with its English texts and anything it 
 
 ## Gaps (the engine, not this plan)
 
-Healing spells, conditions beyond prone/paralyzed/asleep, buffs and debuffs, legendary actions, breath weapons as area attacks,
+Healing spells, Exhaustion (levels), buffs and debuffs, legendary actions, breath weapons as area attacks,
 armor items, weapon properties, subclasses, speed and senses.
 
 ## Open

@@ -12,9 +12,10 @@
   },
   "dependencies": {
     "@sito/plugin-workspace": "0.3.0",
-    "@sito/ui": "0.17.0",
+    "@sito/ui": "0.18.0",
     "@tauri-apps/api": "~2.12.5",
     "@tauri-apps/plugin-dialog": "~2.7.3",
+    "@tauri-apps/plugin-opener": "~2.7.3",
     "@terminal-void/engine": "workspace:*",
     "@terminal-void/loader": "workspace:*",
     "@terminal-void/look": "workspace:*",

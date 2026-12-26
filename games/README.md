@@ -63,7 +63,7 @@ Plain fields: `roll` (`attack`, `none`, or a save: an id of `stats`, or `dex`/`c
 
 | Field | What it does | Example |
 |---|---|---|
-| `status` | Enemies that fail the save get it instead of damage. `asleep`: lose turns until they wake; `sleepless` enemies are immune | `{ "roll": "wis", "status": "asleep" }` |
+| `condition` | An id of `conditions`: the ones that fail the save get it instead of damage, and the same save, at each of their turns, ends it. `sleepless` enemies never get `asleep`. (`status` is its old name.) | `{ "roll": "wis", "condition": "asleep" }` |
 | `shield` | With `reaction: true`: raised by itself when it turns a hit into a miss | `{ "roll": "none", "reaction": true, "shield": { "ac": 5 } }` |
 
 Spells learn the same way, with `classes`, and a class with a spell has MP. A spell can have no `classes`: only the enemies that list it, in their `spells` or in a
@@ -88,9 +88,9 @@ An enemy lists the spells of `data/spells.json` it casts, and pays for them like
 | `spellDc` | What the hero's save has to reach. Without it: `spellDcBase` of `rules.json` + its attack bonus |
 | (caster level) | Not a field: cantrips and skills that grow with the level use its challenge rating, from `xpReward` as in D&D (200 XP is CR 1, 1800 is CR 5), and 1 below CR 1 |
 
-An attack spell rolls its attack bonus against the hero's armor. A spell with a save asks the hero for one. A spell with `status: "asleep"`
-puts the hero to sleep: they lose their turns, a wisdom save at the start of each turn can wake them, a hit wakes them, and they sleep
-three turns at most.
+An attack spell rolls its attack bonus against the hero's armor. A spell with a save asks the hero for one. A spell with a `condition`
+puts it on the hero when they fail: with `asleep` (built in), they lose their turns, the same save at the start of each turn can
+wake them, a hit wakes them, and they sleep three turns at most.
 
 ```json
 "orc_mage": { …, "mp": 6, "spellDc": 12, "level": 2, "spells": ["spark", "lullaby"] },
@@ -131,18 +131,43 @@ name in the texts (`content.stats.str = { "name": "Strength", "short": "STR" }`)
 
 ## Conditions
 
-D&D's conditions in battle. The engine knows two:
+What can happen to someone in battle (D&D's Prone, Poisoned, Charmed…), in `data/conditions.json`: one row per condition, its id
+free (`poisoned`, or a game's own `burning`). The file is optional: a game without it has three built in, with the numbers below.
+A condition is a set of pieces the engine knows, all optional:
 
-- `prone`: its attacks have disadvantage; attacks against it have advantage up close and disadvantage from afar. It stands up at the
-  start of its turn.
-- `paralyzed` (only on the hero for now): they lose their turns and save again at the end of each (10 turns at most); no reactions;
-  STR and DEX saves fail. Attacks against them have advantage, and hits up close are critical.
+| Piece | Value | Example |
+|---|---|---|
+| `attacksAgainst` | `"advantage"`, `"disadvantage"`, or `{ "melee": …, "ranged": … }` | Prone: `{ "melee": "advantage", "ranged": "disadvantage" }` |
+| `ownAttacks` | `"advantage"` or `"disadvantage"` | Poisoned, Frightened |
+| `checks` | `"disadvantage"`: its sneak, spot and other checks | Poisoned |
+| `saves` | `{ "<stat>": "disadvantage" or "fail" }` | Paralyzed: `{ "str": "fail", "dex": "fail" }` |
+| `skipsTurn` | `true`: it loses its turns (no actions, no reactions) | Paralyzed, Asleep |
+| `noReactions` | `true` | Incapacitated |
+| `cantAttack` | `true`: it can act, but not attack (spells that don't attack still work) | Charmed |
+| `cantFlee` | `true` | Grappled, Restrained |
+| `meleeCrits` | `true`: hits up close are critical | Paralyzed |
+| `hurts` | `{ "dice": "1d4", "damageType": "fire" }`: damage at the start of each of its turns (not D&D) | a game's Burning |
+| `ends` | One or more of: `"ownTurn"` (at the start of its turn, unless the turn is lost), `"save"` (a save at each of its turns, against what caused it; 10 turns at most), `"damage"` (when hurt), `{ "turns": n }` | Prone: `["ownTurn"]` |
+
+```json
+{
+  "prone": { "attacksAgainst": { "melee": "advantage", "ranged": "disadvantage" }, "ownAttacks": "disadvantage", "ends": ["ownTurn"] },
+  "paralyzed": { "attacksAgainst": "advantage", "saves": { "str": "fail", "dex": "fail" }, "skipsTurn": true, "meleeCrits": true, "ends": ["save"] },
+  "asleep": { "attacksAgainst": "advantage", "skipsTurn": true, "ends": ["damage", "save", { "turns": 3 }] }
+}
+```
+
+Those three are the built-in ones. Once a game has the file, only its rows exist: keep them if anything names them.
+
+Their texts go in `content.conditions.<id>`: `name` and `description`, and, optional, the battle lines with the blank `{target}`:
+`gain` ("{target} is poisoned!"), `resist`, `stays`, `end`, and `hurts` (also `{damage}`). Without them the app says it with the
+name ("Ada is no longer poisoned."); the built-in three have their own lines.
 
 Advantage and disadvantage together cancel. What they do is `rules.advantage`: `{ "dice": 2 }` rolls that many d20 and keeps the best
 or the worst (D&D's two, if missing), and `{ "bonus": 5 }` rolls one and adds or takes away that number; critical hits and sure misses
 still look at the die alone. `words.rolls` says it to players with `{dice}` ("2d20") or `{bonus}`, whichever the rule has.
 
-Where the conditions come from:
+Where the conditions come from, each by its id:
 
 - An enemy attack's `onHit`: `{ "condition": "prone", "save": "str", "dc": 11 }` (the wolf's Bite). It works on its `or` attacks
   too.
@@ -151,6 +176,7 @@ Where the conditions come from:
 - `"ranged": true` on a weapon or an enemy attack (bows, slings, javelins): from afar, for prone.
 - The skill block `{ "do": "shove", "condition": "prone", "stat": "str", "saves": ["str", "dex"] }` (target `"enemy"`): the enemy
   saves with the best of `saves` against 8 + the modifier of `stat` + proficiency (D&D 2024's Shove).
+- A spell's `condition` (see [Spells](#spells)): the Sleep spell's `"asleep"`.
 
 ## Items
 
@@ -354,6 +380,11 @@ A race adds to the numbers of the class. It can have any of these, or none:
 | `attackBonus` | To weapon attack rolls (not to damage) |
 | `weak`, `resists`, `immune`, `absorbs` | Lists of damage type ids, as in an [enemy type](#damage-types): what the attacks and spells of enemies do to the hero |
 | `healing` | How much of any healing the hero gets, above 0: `0.5` is half (`1` if missing) |
+| `mpRegen` | The same for MP got back (potions, rest, places), 0 or more: `0` is none (`1` if missing) |
+| `spellSaves` | To the hero's saves against enemies' spells |
+| `magicResistance` | `true`: those saves roll with advantage |
+| `playable` | `false`: no hero can be of it, only enemies (missing: playable). Not the `defaultRace` |
+| `conditionImmunities` | Conditions its heroes never get (ids of [`conditions`](#conditions)) |
 
 ```json
 { "human": {}, "dwarf": { "hpPerLevel": 1 } }
@@ -361,6 +392,21 @@ A race adds to the numbers of the class. It can have any of these, or none:
 
 `defaultRace` (in `data/game.json`) is needed with races: heroes saved before the game had them get it. If people already play, make it one that adds
 nothing. The names go in `content.races` of the texts, the portraits (optional, square, transparent) in `pictures/races/`, and the text of the screen in `words.ui.lines.raceStory`.
+
+### Subraces
+
+A race with `"of"` is a subrace of another one: the player picks the race, then which of its subraces (the screen's text is
+`words.ui.lines.subraceStory`). A subrace is its race with its own fields on top: numbers replace the race's, `stats` go by
+stat, the lists add to the race's, and `magicResistance` in either counts. One level only: a subrace's race has no `of`.
+`playable` is each one's own: an unplayable race can have playable subraces (players still pick it, then one of those),
+and a race whose subraces are all unplayable is picked as it is.
+
+```json
+{ "elf": { "initiative": 1, "stats": { "dex": 2 } }, "wood_elf": { "of": "elf", "stats": { "wis": 1 } }, "dark_elf": { "of": "elf", "resists": ["necrotic"] } }
+```
+
+A race with subraces can't be picked as it is, nor be `defaultRace`. Each subrace has its own name in `content.races` ("Wood
+Elf"); without a portrait of its own, it shows its race's.
 
 ## Genders
 

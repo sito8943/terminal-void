@@ -30,12 +30,15 @@ importers:
         specifier: 0.3.0
         version: 0.3.0
       '@sito/ui':
-        specifier: 0.17.0
-        version: 0.17.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 0.18.0
+        version: 0.18.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tauri-apps/api':
         specifier: ~2.12.5
         version: 2.12.5
       '@tauri-apps/plugin-dialog':
+        specifier: ~2.7.3
+        version: 2.7.3
+      '@tauri-apps/plugin-opener':
         specifier: ~2.7.3
         version: 2.7.3
       '@terminal-void/engine':
@@ -206,8 +209,11 @@ importers:
         specifier: 3.5.0
         version: 3.5.0(@fortawesome/fontawesome-svg-core@7.3.1)(react@19.3.1)
       '@sito/ui':
-        specifier: 0.17.0
-        version: 0.17.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 0.18.0
+        version: 0.18.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@terminal-void/srd':
+        specifier: workspace:*
+        version: link:../srd
       '@types/react':
         specifier: ^19.3.0
         version: 19.3.0
@@ -280,6 +286,24 @@ importers:
         specifier: workspace:*
         version: link:../look
     devDependencies:
+      typescript:
+        specifier: ~5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: ^4.1.12
+        version: 4.1.12(@types/node@22.20.8)(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0))
+
+  packages/srd:
+    devDependencies:
+      '@terminal-void/checker':
+        specifier: workspace:*
+        version: link:../checker
+      '@terminal-void/loader':
+        specifier: workspace:*
+        version: link:../loader
+      '@terminal-void/project':
+        specifier: workspace:*
+        version: link:../project
       typescript:
         specifier: ~5.9.3
         version: 5.9.3
@@ -930,8 +954,8 @@ packages:
   '@sito/plugin-workspace@0.3.0':
     resolution: {integrity: sha512-n16HCXXLr49AIWGeFN1D40F/7VluV6iPPtUvo05MEAssh3TKLxjQkrxhsye68RPJFBsDyTGpUQaj4uAaGCg1BA==}
 
-  '@sito/ui@0.17.0':
-    resolution: {integrity: sha512-pHI5w9lfpJpyzYDuyjA9myvbwjC1SFSNChyD1qOt6s7Lx5nYL9i4eYNxY8Dz9qwP26RkoF7am2bToVwJ95LpDA==}
+  '@sito/ui@0.18.0':
+    resolution: {integrity: sha512-uqNHLfI5/rHrNuRywSXZcTr4u9ZQuKVsUH8E443ym2VaWVAspX/FBH4DvnHWB1wKQDGAd+SCaFB2gu9h56VwVg==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
     peerDependencies:
       react: ^19.0.0
@@ -1105,6 +1129,9 @@ packages:
 
   '@tauri-apps/plugin-dialog@2.7.3':
     resolution: {integrity: sha512-CRgE+7TP4tvq9MjBU6f04NLTFIqVMLKHk3hAqlhil00ngK9ACTrXPH3oHpKMProxILodd3YjBoKbMwSI4IEcfA==}
+
+  '@tauri-apps/plugin-opener@2.7.3':
+    resolution: {integrity: sha512-Nm+v7vLBCDzYZxrmCJhpMgtPsPsKt5myMs7SMU/aBjPOmAFI1RrHfhMz7t5KlxjMOzRcelyNq1/j0pmC9SmBVA==}
 
   '@tybys/wasm-util@0.10.5':
     resolution: {integrity: sha512-dOGOPxlaNV+G046mZzN+9C0dAcQZeSKcXiVaM0TYy/LM4ttTmgSBDxYfovcYI8Em3+eAbiAYpvWLOv8+ZVRJKA==}
@@ -2171,7 +2198,7 @@ snapshots:
     dependencies:
       '@tauri-apps/api': 2.12.5
 
-  '@sito/ui@0.17.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@sito/ui@0.18.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -2296,6 +2323,10 @@ snapshots:
       '@tauri-apps/cli-win32-x64-msvc': 2.13.1
 
   '@tauri-apps/plugin-dialog@2.7.3':
+    dependencies:
+      '@tauri-apps/api': 2.12.5
+
+  '@tauri-apps/plugin-opener@2.7.3':
     dependencies:
       '@tauri-apps/api': 2.12.5
 

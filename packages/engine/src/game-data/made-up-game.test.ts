@@ -211,9 +211,22 @@ describe("a made-up game's own building blocks", () => {
   it("a sleep-like spell, and enemies immune to it", () => {
     const cast = { type: "cast", spell: "lullaby" } as const;
     const r = engine.step(facing(hero("witch"), "tank"), cast, seq(d(2)));
-    expect(keysOf(r)).toEqual(["battle.spell.sleep", "battle.asleep", "battle.turn"]);
-    expect(battle(r.state).effects.asleep[0]).toBe(true);
+    expect(keysOf(r)).toEqual(["battle.spell.condition", "battle.condition.stays", "battle.turn"]);
+    expect(battle(r.state).effects.conditions[0]).toEqual(["asleep"]);
     expect(keysOf(engine.step(facing(hero("witch"), "brute"), cast, seq(0)))).toEqual(["error.unshakable"]);
+  });
+
+  it("a spell that leaves any condition: its save ends it, and what never gets it is left alone", () => {
+    const hold = { id: "hold", classes: { witch: 1 }, target: "enemy", cost: 1, roll: "wis", condition: "paralyzed" } as const;
+    const own = createEngine({ ...TINY, spells: { ...TINY.spells, hold } });
+    const cast = { type: "cast", spell: "hold" } as const;
+    const r = own.step(facing(hero("witch"), "tank", { enemies: [own.createEnemy("tank")] }), cast, seq(d(2)));
+    expect(keysOf(r)[0]).toBe("battle.spell.condition");
+    expect(r.messages[0]?.params).toMatchObject({ condition: "paralyzed" });
+    expect(battle(r.state).effects.conditions[0]).toEqual(["paralyzed"]);
+    expect(battle(r.state).effects.enemySaves[0]?.paralyzed).toMatchObject({ save: "wis" });
+    const held = facing(hero("witch"), "tank", { enemies: [{ ...own.createEnemy("tank"), conditionImmunities: ["paralyzed"] }] });
+    expect(keysOf(own.step(held, cast, seq(0)))).toEqual(["error.unshakable"]);
   });
 
   it("an automatic shield with its own name and AC", () => {
@@ -293,7 +306,7 @@ describe("a made-up game's own building blocks", () => {
     };
     expect(advantageWith({})).toBe(1);
     expect(advantageWith({ hp: 0 })).toBe(0);
-    expect(advantageWith({}, { asleep: { 1: true } })).toBe(0);
+    expect(advantageWith({}, { conditions: { 1: ["asleep"] } })).toBe(0);
     expect(advantageWith({}, { conditions: { 1: ["paralyzed"] } })).toBe(0);
     expect(advantageWith({}, { conditions: { 1: ["prone"] } })).toBe(1);
   });
@@ -360,13 +373,31 @@ describe("a made-up game's own building blocks", () => {
     expect(plain.state.character?.hp).toBe(90);
   });
 
+  it("a race saves better against spells: with advantage (Magic Resistance), and with a bonus", () => {
+    const blast = { id: "blast", classes: { witch: 1 }, target: "enemies", cost: 0, roll: "dex", power: flat(10) } as const;
+    // DC 12; the knight saves with +3 and no proficiency.
+    const brute = { ...tank, attack: { ...tank.attack, bonus: 4 }, spells: ["blast"] };
+    const against = (race: Partial<RaceStats>, rolls: number[]) => {
+      const own = createEngine({ ...TINY, spells: { ...TINY.spells, blast }, enemies: { ...TINY.enemies, brute }, defaultRace: "elf", races: { elf: { id: "elf", ...race } } });
+      const knight = { ...hero("knight", { hp: 100, stats: { ...(TINY.classes.knight as ClassStats), saves: [] } }), race: "elf" };
+      return own.step(facing(knight, "tank", { enemies: [own.createEnemy("brute")], effects: calm }), { type: "endTurn" }, seq(...rolls));
+    };
+    // A 7 and a 9: alone the 7 fails; with advantage the 9 counts and saves.
+    expect(keysOf(against({}, [d(7), d(9)]))).toContain("battle.spell.burst");
+    const resisted = against({ magicResistance: true }, [d(7), d(9)]);
+    expect(keysOf(resisted)).toContain("battle.spell.half");
+    expect(resisted.messages[1]?.params).toMatchObject({ roll: 9, other: 7, advantage: 1, bonus: 3, dc: 12 });
+    // +2 to saves against spells: the 7 saves.
+    expect(against({ spellSaves: 2 }, [d(7)]).messages[1]?.params).toMatchObject({ roll: 7, bonus: 5 });
+  });
+
   it("a sleeping hero loses the turn, and a hit wakes them", () => {
     const brute = { ...tank, attack: { ...tank.attack, damage: flat(1) }, mp: 5, spells: ["lullaby"] };
     const own = createEngine({ ...TINY, enemies: { ...TINY.enemies, brute } });
     // Every d20 is a 2: the hero never saves, the brute always hits.
     const r = own.step(facing(hero("knight", { hp: 100 }), "tank", { enemies: [own.createEnemy("brute")], effects: calm }), { type: "endTurn" }, seq(d(2)));
-    expect(keysOf(r)).toEqual(["battle.spell.sleep", "battle.asleep", "battle.hit", "battle.wakes", "battle.turn"]);
-    expect(battle(r.state).effects.heroAsleep).toBe(0);
+    expect(keysOf(r)).toEqual(["battle.spell.condition", "battle.condition.stays", "battle.hit", "battle.condition.end", "battle.turn"]);
+    expect(battle(r.state).effects.heroConditions).toEqual([]);
   });
 
   it("an enemy heals when hurt, and its passives work on its attacks", () => {
@@ -577,10 +608,10 @@ describe("a made-up game's own building blocks", () => {
       });
 
       it("a hit that does nothing doesn't wake a sleeping hero", () => {
-        const asleep = { ...calm, heroAsleep: 30 };
-        expect(hit({}, {}, asleep).keys.slice(0, 2)).toEqual(["battle.hit", "battle.wakes"]);
+        const asleep = { ...calm, heroConditions: ["asleep"], heroSaves: { asleep: { save: "wis", dc: 30, turns: 0 } } };
+        expect(hit({}, {}, asleep).keys.slice(0, 2)).toEqual(["battle.hit", "battle.condition.end"]);
         // Still asleep after the hit: the next line is the hero's lost turn.
-        expect(hit({ immune: ["shock"] }, {}, asleep).keys.slice(0, 2)).toEqual(["battle.hit", "battle.asleep"]);
+        expect(hit({ immune: ["shock"] }, {}, asleep).keys.slice(0, 2)).toEqual(["battle.hit", "battle.condition.stays"]);
       });
 
       it("absorbing never goes over the max HP", () => {
@@ -596,6 +627,56 @@ describe("a made-up game's own building blocks", () => {
           return own.heal({ ...own.createCharacter("Ada", "witch"), hp: 50 }, 5).hp;
         });
         expect(healed).toEqual([55, 52, 60]);
+      });
+
+      it("a subrace: its race's row under its own; numbers replace, stats go by stat, lists add up", () => {
+        const own = createEngine({
+          ...TINY, defaultRace: "wood", damageTypes: { shock: {}, fire: {} },
+          races: {
+            elf: { id: "elf", initiative: 1, hpPerLevel: 1, stats: { dex: 2 }, resists: ["shock"], conditionImmunities: ["paralyzed"] },
+            wood: { id: "wood", of: "elf", initiative: 3, stats: { wis: 1 }, resists: ["fire"], magicResistance: true },
+            human: { id: "human" },
+          },
+        });
+        expect(own.raceOf("wood")).toMatchObject({ id: "wood", initiative: 3, hpPerLevel: 1, stats: { dex: 2, wis: 1 }, resists: ["shock", "fire"], conditionImmunities: ["paralyzed"], magicResistance: true });
+        expect(own.raceOf("human")).toEqual({ id: "human" });
+        expect(own.subracesOf("elf")).toEqual(["wood"]);
+        // The race itself can't be picked: one of its subraces is.
+        expect(keysOf(own.step(own.createGame(), { type: "newGame", name: "Ada", classKey: "witch", raceKey: "elf" }, seq()))).toEqual(["error.pickSubrace"]);
+        expect(own.step(own.createGame(), { type: "newGame", name: "Ada", classKey: "witch", raceKey: "wood" }, seq()).state.character?.race).toBe("wood");
+      });
+
+      it("playable: an unplayable race is not on the race screen; its subraces say for themselves", () => {
+        const own = createEngine({
+          ...TINY, defaultRace: "human",
+          races: {
+            elf: { id: "elf", playable: false },
+            wood: { id: "wood", of: "elf" },
+            drow: { id: "drow", of: "elf", playable: false },
+            orc: { id: "orc", playable: false },
+            dwarf: { id: "dwarf" },
+            gray: { id: "gray", of: "dwarf", playable: false },
+            human: { id: "human" },
+          },
+        });
+        const start = (raceKey: string) => own.step(own.createGame(), { type: "newGame", name: "Ada", classKey: "witch", raceKey }, seq());
+        // Elf has a playable subrace; a dwarf has none, so heroes are dwarves as they are.
+        expect(own.heroRacesOf()).toEqual(["elf", "dwarf", "human"]);
+        expect(own.playableSubracesOf("elf")).toEqual(["wood"]);
+        expect(own.raceOf("wood")).not.toHaveProperty("playable", false);
+        expect(keysOf(start("orc"))).toEqual(["error.notPlayable"]);
+        expect(keysOf(start("drow"))).toEqual(["error.notPlayable"]);
+        expect(keysOf(start("elf"))).toEqual(["error.pickSubrace"]);
+        expect(start("wood").state.character?.race).toBe("wood");
+        expect(start("dwarf").state.character?.race).toBe("dwarf");
+      });
+
+      it("MP regen: a share of any MP got back, 1 if missing, 0 none", () => {
+        const restored = [{}, { mpRegen: 0.5 }, { mpRegen: 0 }].map((race) => {
+          const own = withRace(race);
+          return own.restoreMp({ ...own.createCharacter("Ada", "witch"), mp: 0 }, 3).mp;
+        });
+        expect(restored).toEqual([3, 1, 0]);
       });
     });
   });

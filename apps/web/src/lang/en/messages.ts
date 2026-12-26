@@ -5,6 +5,15 @@ import type { GenericMessageTexts } from "@/lang/types";
 /** " with its Bite", when the enemy's attack has a name. */
 const using = (weapon?: string): string => (weapon ? ` with its ${weapon}` : "");
 
+/** A condition's name inside a line: "is poisoned". */
+const lower = (name: string): string => name.toLowerCase();
+
+/** What the built-in conditions do to someone, in a line: gained, resisted, ended, still on. A game's own say it in its texts. */
+const GAIN: Readonly<Record<string, string>> = { prone: "is knocked prone", paralyzed: "is paralyzed", asleep: "falls asleep" };
+const RESIST: Readonly<Record<string, string>> = { prone: "keeps their footing", paralyzed: "fights off the paralysis", asleep: "resists the sleep" };
+const END: Readonly<Record<string, string>> = { prone: "gets back up", paralyzed: "can move again", asleep: "wakes up" };
+const STAYS: Readonly<Record<string, string>> = { prone: "is still down", paralyzed: "is still paralyzed and loses the turn", asleep: "is fast asleep" };
+
 export const messages: GenericMessageTexts = {
   "game.welcome": ({ hero, class: cls }) => `Welcome, ${hero} the ${cls}...`,
   "game.carry": ({ weapon, potions }) => `You carry a ${weapon} and ${potions} potions. Use them wisely.`,
@@ -15,6 +24,10 @@ export const messages: GenericMessageTexts = {
   "error.notInBattle": () => "There is nothing to fight here.",
   "error.unknownClass": ({ class: cls }) => `Unknown class: ${cls}`,
   "error.unknownRace": ({ race }) => `Unknown race: ${race}`,
+  "error.pickSubrace": ({ race }) => `Pick which ${race}.`,
+  "error.cantAttack": (p, _, { condition }) => `You can't attack while ${lower(condition?.name ?? p.condition)}.`,
+  "error.cantFlee": (p, _, { condition }) => `You can't flee while ${lower(condition?.name ?? p.condition)}.`,
+  "error.notPlayable": ({ race }) => `Heroes can't be ${race}.`,
   "error.unknownGender": ({ gender }) => `Unknown gender: ${gender}`,
   "error.nameEmpty": () => "Characters can't have an empty name. Come on, don't be shy!",
   "error.nameShort": ({ min }) => `Too short! Your name needs at least ${min} letters.`,
@@ -35,7 +48,7 @@ export const messages: GenericMessageTexts = {
   "error.reaction": () => "That works by itself, on the enemies' turns.",
   "error.noAction": () => "You already used your action this turn.",
   "error.noBonus": () => "You already used your bonus action this turn.",
-  "error.alreadyAsleep": () => "That enemy is already asleep.",
+  "error.alreadyHas": ({ enemy }, _, { condition }) => `${enemy} is already ${lower(condition?.name ?? "")}.`,
   "error.unshakable": ({ enemy }) => `${enemy} is too strong of will: that won't work.`,
   "error.unknownSkill": () => "You don't know that skill.",
   "error.skillSpent": ({ skill }) => `${skill} is spent for this battle.`,
@@ -102,14 +115,19 @@ export const messages: GenericMessageTexts = {
   "battle.spell.half": (p, show) => `${lead(show.attack && dice.save(p), show.damage && rolled(p.dice, p.diceRoll))}${p.target} resists and takes half: ${p.damage} damage.`,
   "battle.spell.drain": ({ hero, hp }) => `${hero} drains life: +${hp} HP.`,
   "battle.spell.shield": ({ hero, spell, ac, cost }) => `Reaction! ${hero} raises ${spell}: +${ac} armor until the next turn (${cost} MP).`,
-  "battle.spell.sleep": (p, show) => `${lead(show.attack && dice.save(p))}${p.hero} lulls ${p.target} to sleep.`,
-  "battle.spell.resist": (p, show) => `${lead(show.attack && dice.save(p))}${p.target} resists the sleep!`,
-  "battle.asleep": ({ enemy }) => `${enemy} is fast asleep.`,
-  "battle.wakes": ({ enemy }) => `${enemy} wakes up!`,
-  "battle.condition.gain": (p, show) => `${lead(show.attack && dice.save(p))}${p.target} ${{ prone: "is knocked prone", paralyzed: "is paralyzed" }[p.condition]}!`,
-  "battle.condition.resist": (p, show) => `${lead(show.attack && dice.save(p))}${p.target} ${{ prone: "keeps their footing", paralyzed: "fights off the paralysis" }[p.condition]}.`,
-  "battle.condition.end": (p, show) => `${lead(show.attack && typeof p.roll === "number" && typeof p.bonus === "number" && typeof p.dc === "number" && dice.save({ roll: p.roll, bonus: p.bonus, dc: p.dc }))}${p.target} ${{ prone: "gets back up", paralyzed: "can move again" }[p.condition]}.`,
-  "battle.condition.stays": (p, show) => `${lead(show.attack && dice.save(p))}${p.target} ${{ prone: "is still down", paralyzed: "is still paralyzed and loses the turn" }[p.condition]}.`,
+  "battle.spell.condition": (p, show, { condition }) =>
+    `${lead(show.attack && dice.save(p))}${p.condition === "asleep" && !condition?.gain ? `${p.hero} lulls ${p.target} to sleep.` : `${p.hero}'s spell takes hold. ${condition?.gain?.(p) ?? `${p.target} ${GAIN[p.condition] ?? `is ${lower(condition?.name ?? p.condition)}`}!`}`}`,
+  "battle.spell.resist": (p, show, { condition }) => `${lead(show.attack && dice.save(p))}${condition?.resist?.(p) ?? `${p.target} ${RESIST[p.condition] ?? `resists being ${lower(condition?.name ?? p.condition)}`}!`}`,
+  "battle.condition.gain": (p, show, { condition }) =>
+    `${lead(show.attack && dice.save(p))}${condition?.gain?.(p) ?? `${p.target} ${GAIN[p.condition] ?? `is ${lower(condition?.name ?? p.condition)}`}!`}`,
+  "battle.condition.resist": (p, show, { condition }) =>
+    `${lead(show.attack && dice.save(p))}${condition?.resist?.(p) ?? `${p.target} ${RESIST[p.condition] ?? `resists being ${lower(condition?.name ?? p.condition)}`}.`}`,
+  "battle.condition.end": (p, show, { condition }) =>
+    `${lead(show.attack && typeof p.roll === "number" && typeof p.bonus === "number" && typeof p.dc === "number" && dice.save({ roll: p.roll, bonus: p.bonus, dc: p.dc }))}${condition?.end?.(p) ?? `${p.target} ${END[p.condition] ?? `is no longer ${lower(condition?.name ?? p.condition)}`}.`}`,
+  "battle.condition.stays": (p, show, { condition }) =>
+    `${lead(show.attack && dice.save(p))}${condition?.stays?.(p) ?? `${p.target} ${STAYS[p.condition] ?? `is still ${lower(condition?.name ?? p.condition)}`}.`}`,
+  "battle.condition.hurts": (p, show, { condition }) =>
+    `${lead(show.damage && rolled(p.dice, p.diceRoll))}${condition?.hurts?.(p) ?? `${p.target} takes ${p.damage} damage from being ${lower(condition?.name ?? p.condition)}.`}`,
   "battle.regenerates": ({ enemy, hp }) => `${enemy} regenerates ${hp} HP.`,
   "battle.burned": ({ enemy }) => `${enemy}'s wounds don't close this turn.`,
   "battle.weak": ({ enemy, damageType, damage }) => `${enemy} is weak to ${damageType.toLowerCase()}: ${damage} damage!`,

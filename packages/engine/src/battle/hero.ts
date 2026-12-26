@@ -2,32 +2,31 @@
 
 import { heal } from "../character";
 import { rollCheck } from "../checks";
-import { defend, isSleepless } from "../damage";
-import { critDice, d20, formatDice, rollDice } from "../dice";
+import { defend, isConditionImmune } from "../damage";
+import { critDice, formatDice, rollDice } from "../dice";
 import { lookup, type GameData } from "../game-data";
 import { msg, nameOf, ref } from "../messages";
 import type { Rng } from "../rng";
 import type { EffectOf, KnownEffect } from "../skills/types";
 import { attacksPerAction, critRoll, effectDice, knownEffects, wasted } from "../skills/utils";
-import { spellDice } from "../spells/utils";
-import { attackBonus, damageBonus, enemySave, spellAttack, spellDc } from "../stats";
-import type { DamageCondition, Message, SkillEffect, Status } from "../types";
-import { combine, conditionAdvantage, shove } from "./conditions";
+import { spellCondition, spellDice } from "../spells/utils";
+import { attackBonus, damageBonus, spellAttack, spellDc } from "../stats";
+import type { DamageCondition, SkillEffect } from "../types";
+import { checkEdge, combine, conditionAdvantage, conditionSave, isHeldUpClose, shove, withCondition } from "./conditions";
 import { DAMAGE_PRIORITY } from "./constants";
 import { hurtEnemy } from "./damage";
 import type { Advantage, Strike, Targets, Turn } from "./types";
 import { alive, firstAlive, isStanding, rollAttack, say, spend, withEffects } from "./utils";
 
-/** The hero attacks better a sleeping enemy, from hiding, or after aiming; worse one that hides. */
-const heroAdvantage = ({ effects }: Turn, index: number): Advantage =>
-  combine(effects.hidden || effects.aiming || effects.asleep[index] ? 1 : 0, effects.enemyHidden[index] ? -1 : 0);
+/** The hero attacks better from hiding, or after aiming; worse one that hides. (A sleeping one: its conditions.) */
+const heroAdvantage = ({ effects }: Turn, index: number): Advantage => combine(effects.hidden || effects.aiming ? 1 : 0, effects.enemyHidden[index] ? -1 : 0);
 
 /** Before attacking a hidden enemy, the hero looks for it: their spot check against its hide roll. Finding it ends its hiding. */
 function seek(game: GameData, turn: Turn, index: number, rng: Rng): Turn {
   const total = turn.effects.enemyHidden[index] ?? 0;
   const enemy = turn.enemies[index];
   if (total <= 0 || !enemy) return turn;
-  const { success, ...check } = rollCheck(game, turn.character, "spot", rng, [], total);
+  const { success, ...check } = rollCheck(game, turn.character, "spot", rng, [], total, checkEdge(game, turn.effects.heroConditions));
   if (!success) return turn;
   return say(withEffects(turn, { enemyHidden: { ...turn.effects.enemyHidden, [index]: 0 } }), msg("battle.foundEnemy", { enemy: nameOf(enemy), ...check }, "good"));
 }
@@ -76,9 +75,13 @@ function weaponStrike(game: GameData, start: Turn, index: number, rng: Rng): Tur
   if (!enemy) return start;
   const before = seek(game, start, index, rng);
   const { character: c } = before;
-  const prone = conditionAdvantage(before.effects.heroConditions, before.effects.conditions[index] ?? [], c.weapon.ranged === true);
-  const advantage = combine(heroAdvantage(before, index), prone);
-  const { check, result } = rollAttack(game, rng, attackBonus(game, c), enemy.ac, critRoll(game, c), advantage);
+  const ranged = c.weapon.ranged === true;
+  const targetConditions = before.effects.conditions[index] ?? [];
+  const advantage = combine(heroAdvantage(before, index), conditionAdvantage(game, before.effects.heroConditions, targetConditions, ranged));
+  const rolled = rollAttack(game, rng, attackBonus(game, c), enemy.ac, critRoll(game, c), advantage);
+  const { check } = rolled;
+  // Up close, any hit on a paralyzed one is critical.
+  const result = rolled.result === "hit" && isHeldUpClose(game, targetConditions, ranged) ? "crit" : rolled.result;
   const names = { attacker: c.name, target: nameOf(enemy) };
   let turn = revealed(before);
   if (result === "miss") return say(turn, msg("battle.miss", { ...names, ...check }, "warn"));
@@ -153,7 +156,7 @@ function healSkill(game: GameData, turn: Turn, key: string, effect: EffectOf<"he
 
 function conceal(game: GameData, turn: Turn, effect: EffectOf<"conceal">, rng: Rng): Turn {
   const hero = turn.character.name;
-  const { success, ...check } = rollCheck(game, turn.character, effect.check, rng, alive(turn.enemies), effect.target);
+  const { success, ...check } = rollCheck(game, turn.character, effect.check, rng, alive(turn.enemies), effect.target, checkEdge(game, turn.effects.heroConditions));
   if (!success) return say(turn, msg("battle.skill.hideFail", { hero, ...check }, "warn"));
   return say(withEffects(turn, { hidden: true, hideTotal: check.roll + check.bonus }), msg("battle.skill.hide", { hero, ...check }, "good"));
 }
@@ -194,7 +197,8 @@ function spellHit(game: GameData, before: Turn, key: string, index: number, rng:
     return spellDamage(game, say(before, msg("battle.spell.hit", { ...names, damage, dice: formatDice(power), diceRoll: damage })), key, index, damage, rng);
   }
   const sought = seek(game, before, index, rng);
-  const { check, result } = rollAttack(game, rng, spellAttack(game, c), enemy.ac, undefined, heroAdvantage(sought, index));
+  const conditions = conditionAdvantage(game, sought.effects.heroConditions, sought.effects.conditions[index] ?? [], true);
+  const { check, result } = rollAttack(game, rng, spellAttack(game, c), enemy.ac, undefined, combine(heroAdvantage(sought, index), conditions));
   const turn = revealed(sought);
   if (result === "miss") return say(turn, msg("battle.spell.miss", { ...names, ...check }, "warn"));
   const dice = result === "crit" ? critDice(power) : power;
@@ -203,18 +207,12 @@ function spellHit(game: GameData, before: Turn, key: string, index: number, rng:
   return spellDamage(game, say(turn, msg("battle.spell.strike", params, result === "crit" ? "warn" : "info")), key, index, damage, rng);
 }
 
-/** Leaves a status on the enemy at `index`, saying so. */
-function inflict(turn: Turn, status: Status, index: number, message: Message): Turn {
-  switch (status) {
-    case "asleep":
-      return say(withEffects(turn, { asleep: { ...turn.effects.asleep, [index]: true } }), message);
-  }
-}
-
 /** Pays the action and the MP and casts a spell the hero can cast (see spellError). Only spells with several hits use more than one target. */
 export function heroSpell(game: GameData, before: Turn, key: string, targets: Targets, rng: Rng): Turn {
   const [index] = targets;
-  const { cost, roll, hits = 1, maxTargets, target, status, hp } = lookup(game, "spells", key);
+  const spell = lookup(game, "spells", key);
+  const { cost, roll, hits = 1, maxTargets, target, hp } = spell;
+  const condition = spellCondition(spell);
   let turn = payHp(spend({ ...before, character: { ...before.character, mp: before.character.mp - cost } }, { actions: before.budget.actions - 1 }), hp);
   const c = turn.character;
 
@@ -226,22 +224,18 @@ export function heroSpell(game: GameData, before: Turn, key: string, targets: Ta
     return turn;
   }
 
-  const save = (i: number) => {
-    const enemy = turn.enemies[i];
-    const bonus = enemy ? enemySave(game, enemy, roll) : 0;
-    const check = { roll: d20(rng), bonus, dc: spellDc(game, c) };
-    return { check, saved: check.roll + bonus >= check.dc };
-  };
+  const save = (i: number) => conditionSave(game, turn, i, roll, spellDc(game, c), rng);
   const standing = turn.enemies.flatMap((e, i) => (e.hp > 0 ? [i] : []));
   const aimed = target === "enemy" ? [index] : standing.slice(0, maxTargets);
-  if (status) {
+  if (condition) {
+    const dc = spellDc(game, c);
     for (const i of aimed) {
       const enemy = turn.enemies[i];
-      if (!enemy || (status === "asleep" && isSleepless(game, enemy))) continue;
+      if (!enemy || isConditionImmune(game, enemy, condition) || (turn.effects.conditions[i] ?? []).includes(condition)) continue;
       const { check, saved } = save(i);
       turn = saved
-        ? say(turn, msg("battle.spell.resist", { target: nameOf(enemy), ...check }, "warn"))
-        : inflict(turn, status, i, msg("battle.spell.sleep", { hero: c.name, target: nameOf(enemy), ...check }, "good"));
+        ? say(turn, msg("battle.spell.resist", { target: nameOf(enemy), condition, ...check }, "warn"))
+        : say(withCondition(turn, i, condition, true, { save: roll, dc, turns: 0 }), msg("battle.spell.condition", { hero: c.name, target: nameOf(enemy), condition, ...check }, "good"));
     }
     return turn;
   }

@@ -1,6 +1,6 @@
 import { entryOf, type Action, type BattlePhase, type Character } from "@terminal-void/engine";
 import type { BattleMove, GameLook } from "@terminal-void/look";
-import { resolveName, type Locale } from "@/lang";
+import { conditionName, resolveName, type Locale } from "@/lang";
 import { attacksPerAction, dataOf, skillError, skillsOf, skillUsesLeft, spellError, spellsOf } from "@/shared/lib/engine";
 import { LOOK } from "@/shared/lib/game";
 import { BATTLE_ROOT } from "@/shared/views/constants";
@@ -24,7 +24,7 @@ export function battleView(
   const { enemies, order, budget, effects } = battle;
   const { sheet, options, lines } = t.ui;
   const foes = enemies.map((enemy, target) =>
-    toFoe(t, enemy, effects.marked === target && sheet.marked, !!effects.asleep[target] && sheet.asleep, !!effects.enemyHidden[target] && sheet.hidden, ...(effects.conditions[target] ?? []).map((condition) => sheet.conditions[condition])),
+    toFoe(t, enemy, effects.marked === target && sheet.marked, !!effects.enemyHidden[target] && sheet.hidden, ...(effects.conditions[target] ?? []).map((condition) => conditionName(t, condition).toLowerCase())),
   );
   const standing = foes.map((foe, target) => ({ ...foe, target })).filter(({ enemy }) => enemy.hp > 0);
   const single = standing.length === 1;
@@ -180,7 +180,7 @@ export function battleView(
     title: t.ui.titles.battle,
     tone: "bad",
     lines: [
-      tag(heroLine(t, c), ...effects.heroConditions.map((condition) => sheet.conditions[condition]), effects.hidden && sheet.hidden, effects.aiming && sheet.aiming, !effects.reactions && sheet.noReactions),
+      tag(heroLine(t, c), ...effects.heroConditions.map((condition) => conditionName(t, condition).toLowerCase()), effects.hidden && sheet.hidden, effects.aiming && sheet.aiming, !effects.reactions && sheet.noReactions),
       sheet.turnOrder(turns),
       sheet.turnLeft({ action: budget.actions > 0, attacks: budget.attacks, bonus: budget.bonus }),
     ],

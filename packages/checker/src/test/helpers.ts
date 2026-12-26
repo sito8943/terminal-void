@@ -15,7 +15,7 @@ const GAME: GameData = {
   starterWeapons: { knight: "club", witch: "wand" },
   spells: {
     spark: { id: "spark", classes: { witch: 1 }, target: "enemy", cost: 0, roll: "attack", power: dice(1, 8), damageType: "fire" },
-    lullaby: { id: "lullaby", classes: { witch: 2 }, target: "enemy", cost: 1, roll: "wis", status: "asleep" },
+    lullaby: { id: "lullaby", classes: { witch: 2 }, target: "enemy", cost: 1, roll: "wis", condition: "asleep" },
     ward: { id: "ward", classes: { witch: 1 }, target: "self", cost: 2, roll: "none", reaction: true, shield: { ac: 4 } },
   },
   skills: {

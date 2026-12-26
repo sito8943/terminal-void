@@ -26,7 +26,8 @@ export function NewThingDialog({ project: { editing }, actions, like: open, onCl
   const alike = (one: ItemType) => (isItem ? itemsOf(data, one) : isScenario ? [] : idsOf(data[table]));
   const ids = alike(type);
   const [written, setWritten] = useState("");
-  const [like, setLike] = useState(open !== undefined && ids.includes(open) ? open : ids[0]);
+  // Optional: the one that was open, or none (a plain one, from scratch).
+  const [like, setLike] = useState(open !== undefined && ids.includes(open) ? open : undefined);
   const [short, setShort] = useState("");
   const isAbility = table === "stats";
   const [saving, setSaving] = useState(false);
@@ -64,7 +65,7 @@ export function NewThingDialog({ project: { editing }, actions, like: open, onCl
             options={ITEM_TYPES.map((value) => ({ value, label: words.typeNames[value] }))}
             onChange={(value) => {
               setType(value as ItemType);
-              setLike(alike(value as ItemType)[0]);
+              setLike(undefined);
             }}
           />
         )}
@@ -79,7 +80,16 @@ export function NewThingDialog({ project: { editing }, actions, like: open, onCl
         {isAbility && <TextField label={WORDS.map.fields.short} hint={words.stat.shortHint} lang={lang ?? undefined} required value={short} onChange={(event) => setShort(event.target.value)} />}
         {isScenario && area !== undefined && <SelectField label={words.scenario.area} hint={words.scenario.areaHint} data-key="area" value={area} options={areas.map((value) => ({ value, label: actions.nameOf(value, "areas") }))} onChange={setArea} />}
         {isScenario && area === undefined && <Note tone="error">{words.scenario.noArea}</Note>}
-        {like !== undefined && <SelectField label={words.like} hint={words.likeHint} data-key="like" value={like} options={ids.map((value) => ({ value, label: actions.nameOf(value) }))} onChange={setLike} />}
+        {ids.length > 0 && (
+          <SelectField
+            label={words.like}
+            hint={words.likeHint}
+            data-key="like"
+            value={like ?? ""}
+            options={[{ value: "", label: words.likeNone }, ...ids.map((value) => ({ value, label: actions.nameOf(value) }))]}
+            onChange={(value) => setLike(value || undefined)}
+          />
+        )}
       </div>
       <FormActions submitText={words.add[table]} cancelText={WORDS.cancel} onCancel={onClose} isLoading={saving} canSubmit={isReady} />
     </Dialog>

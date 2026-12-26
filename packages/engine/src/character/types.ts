@@ -32,6 +32,8 @@ export interface GenderData {
 /** What a race adds to the class of the hero, and what damage types do to it. `id` names it. A game may have no races. */
 export interface RaceStats extends Defenses {
   id: string;
+  /** A subrace of this race (Wood Elf of Elf): the race's row with this one's on top. One level: the race has no `of`. */
+  of?: string;
   /** Added to the class's scores, by id of `stats`. */
   stats?: Readonly<Record<string, number>>;
   /** Max HP for every level. */
@@ -46,6 +48,14 @@ export interface RaceStats extends Defenses {
   attackBonus?: number;
   /** How much of any healing the hero gets, above 0: 0.5 is half (1 if missing). */
   healing?: number;
+  /** The same for MP got back (potions, rest, places that give it), 0 or more: 0 is none (1 if missing). */
+  mpRegen?: number;
+  /** False: no hero can be of it (a race only enemies are). A subrace has its own: an unplayable race can have playable subraces. */
+  playable?: boolean;
+  /** Its heroes save against spells with advantage (D&D's Magic Resistance). */
+  magicResistance?: boolean;
+  /** Added to its heroes' saves against spells. */
+  spellSaves?: number;
   /** Conditions its heroes never get (elves: paralyzed, as against a ghoul's Claws in the SRD). */
   conditionImmunities?: readonly Condition[];
 }

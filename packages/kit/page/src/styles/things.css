@@ -279,11 +279,6 @@
   text-underline-offset: 0.2em;
   cursor: help;
 }
-.groups__head .sito-ui-tooltip__content {
-  width: max-content;
-  max-width: min(18rem, 80vw);
-  white-space: normal;
-}
 .groups__level .control,
 .groups__add .control,
 .group .control {
@@ -966,4 +961,198 @@
   top: 50%;
   right: var(--sito-ui-space-1);
   transform: translateY(-50%);
+}
+/* The picker of the D&D SRD: half as wide again as a dialog. */
+.srd-dialog {
+  --sito-ui-dialog-max-width: 48rem;
+}
+.srd__filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  /* The search has no label above it, the selects do: their boxes line up at the bottom. */
+  align-items: end;
+  gap: var(--sito-ui-space-2);
+}
+.srd__views {
+  display: flex;
+  gap: var(--sito-ui-space-1);
+}
+.srd__all {
+  display: flex;
+  align-items: center;
+  gap: var(--sito-ui-space-2);
+  padding: 0 var(--sito-ui-space-2);
+  font-weight: 600;
+  cursor: pointer;
+}
+.srd__list {
+  display: grid;
+  /* One column that never grows past the dialog: long names cut, nothing scrolls sideways. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sito-ui-space-1);
+  max-height: min(50vh, 28rem);
+  margin: 0;
+  padding: 0;
+  overflow: hidden auto;
+  list-style: none;
+}
+.srd__list--grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 100%), 1fr));
+  gap: var(--sito-ui-space-2);
+}
+.srd__entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-width: 0;
+  column-gap: var(--sito-ui-space-2);
+  align-items: center;
+  padding: var(--sito-ui-space-2);
+  border: 1px solid var(--sito-ui-color-border);
+  border-radius: 0.5rem;
+}
+.srd__entry--in {
+  opacity: 0.6;
+}
+.srd__entry:has(input:checked:not(:disabled)) {
+  border-color: var(--sito-ui-color-primary-default);
+}
+.srd__pick {
+  display: flex;
+  align-items: center;
+  gap: var(--sito-ui-space-2);
+  min-width: 0;
+  cursor: pointer;
+}
+.srd__entry--in .srd__pick {
+  cursor: default;
+}
+.srd__name {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.srd__about,
+.srd__cut {
+  grid-column: 1 / -1;
+  font-size: 0.8125rem;
+  opacity: 0.8;
+}
+.srd__cut {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.srd__picture {
+  display: grid;
+  grid-column: 1 / -1;
+  place-items: center;
+  aspect-ratio: 1;
+  margin-bottom: var(--sito-ui-space-2);
+  overflow: hidden;
+  border-radius: 0.375rem;
+  background: var(--sito-ui-color-surface);
+  font-size: 2rem;
+  font-weight: 700;
+  opacity: 0.85;
+}
+.srd__picture img,
+.srd-info__picture {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.srd-info__picture {
+  max-height: 16rem;
+}
+.srd__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sito-ui-space-2);
+}
+.srd__credit {
+  font-size: 0.75rem;
+}
+/* A race's genders tab: the game's genders, one per row, and a field to add one. */
+.genders {
+  display: grid;
+  gap: var(--sito-ui-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.genders__row,
+.genders__add {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: end;
+  gap: var(--sito-ui-space-3);
+}
+.genders__add {
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin-top: var(--sito-ui-space-2);
+}
+
+/* What comes along with an import: highlighted, each one a chip that can be unticked unless it is needed. */
+.srd__extras {
+  display: grid;
+  gap: var(--sito-ui-space-2);
+  margin: 0;
+  padding: var(--sito-ui-space-2) var(--sito-ui-space-3);
+  border: 1px solid var(--studio-accent);
+  border-radius: 0.5rem;
+  background: var(--sito-ui-color-primary-light);
+  min-width: 0;
+}
+.srd__extras legend {
+  display: flex;
+  gap: var(--sito-ui-space-2);
+  align-items: baseline;
+  padding: 0 var(--sito-ui-space-1);
+  font-weight: 600;
+}
+.srd__extras-count {
+  font-weight: 400;
+  font-size: 0.8125rem;
+  opacity: 0.8;
+}
+.srd__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sito-ui-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 9rem;
+  overflow: hidden auto;
+}
+.srd__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sito-ui-space-1);
+  padding: 2px var(--sito-ui-space-2);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  opacity: 0.6;
+  cursor: pointer;
+}
+.srd__chip--in {
+  border-color: var(--studio-accent);
+  opacity: 1;
+}
+.srd__chip:has(input:disabled) {
+  cursor: default;
+}
+.srd__new {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--studio-accent);
+  color: var(--studio-page);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.srd__chip-table {
+  opacity: 0.7;
 }

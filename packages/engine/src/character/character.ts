@@ -34,9 +34,44 @@ function createTyped<T extends Item["type"]>(game: GameData, key: string, type: 
 export const createWeapon = (game: GameData, key: string): Weapon => createTyped(game, key, "weapon");
 export const createPotion = (game: GameData, key: string): Potion => createTyped(game, key, "potion");
 
-/** The race with this id, or the game's default one. Undefined in games without races. */
-export const raceOf = ({ races = {}, defaultRace = "" }: GameData, id?: string): RaceStats | undefined =>
-  entryOf(races, id ?? "") ?? entryOf(races, defaultRace);
+/** What a subrace adds to its race's lists: both count. */
+const RACE_LISTS = ["weak", "resists", "immune", "absorbs", "conditionImmunities"] as const;
+
+/** A subrace on top of its race: its numbers replace the race's, its stats go by stat, its lists add to the race's. */
+function withParent(races: Readonly<Record<string, RaceStats>>, race: RaceStats): RaceStats {
+  const parent = race.of === undefined ? undefined : entryOf(races, race.of);
+  if (!parent) return race;
+  const lists = Object.fromEntries(
+    RACE_LISTS.flatMap((key) => {
+      const both = [...new Set([...(parent[key] ?? []), ...(race[key] ?? [])])];
+      return both.length > 0 ? [[key, both]] : [];
+    }),
+  );
+  return { ...parent, ...race, ...(parent.stats || race.stats ? { stats: { ...parent.stats, ...race.stats } } : {}), ...lists, magicResistance: parent.magicResistance === true || race.magicResistance === true, playable: race.playable };
+}
+
+/** The races whose heroes are of another one: those that have subraces. */
+export const subracesOf = ({ races = {} }: GameData, id: string): string[] => Object.keys(races).filter((key) => races[key]?.of === id);
+
+/** Heroes can be of this race: its own row says, a subrace doesn't take it from its race (missing: yes). */
+export const isPlayable = ({ races = {} }: GameData, id: string): boolean => {
+  const race = entryOf(races, id);
+  return race !== undefined && race.playable !== false;
+};
+
+/** The subraces a new hero can pick. While a race has some, heroes are of one of them, not of the race. */
+export const playableSubracesOf = (game: GameData, id: string): string[] => subracesOf(game, id).filter((key) => isPlayable(game, key));
+
+/** The races on the race screen: those without a race above them that are playable or have playable subraces. */
+export const heroRacesOf = (game: GameData): string[] =>
+  Object.keys(game.races ?? {}).filter((key) => game.races?.[key]?.of === undefined && (isPlayable(game, key) || playableSubracesOf(game, key).length > 0));
+
+/** The race with this id (a subrace with its race's row under it), or the game's default one. Undefined in games without races. */
+export const raceOf = (game: GameData, id?: string): RaceStats | undefined => {
+  const { races = {}, defaultRace = "" } = game;
+  const race = entryOf(races, id ?? "") ?? entryOf(races, defaultRace);
+  return race && withParent(races, race);
+};
 
 /** The gender with this id, or the game's default one. Undefined in games without genders. */
 export const genderOf = ({ genders = {}, defaultGender = "" }: GameData, id?: string): GenderData | undefined =>
@@ -79,8 +114,10 @@ export function heal(game: GameData, c: Character, amount: number): Character {
   return { ...c, hp: Math.min(c.hp + healed, maxHp(game, c.stats, c.level)) };
 }
 
+/** Gives the hero back `amount` MP times the MP regen of their race, up to their max MP. */
 export function restoreMp(game: GameData, c: Character, amount: number): Character {
-  return { ...c, mp: Math.min(c.mp + amount, maxMp(game, c.stats, c.level)) };
+  const restored = Math.floor(amount * (raceOf(game, c.race)?.mpRegen ?? 1));
+  return { ...c, mp: Math.min(c.mp + restored, maxMp(game, c.stats, c.level)) };
 }
 
 /** Applies a potion's effect, rolling its dice. `hpRoll` and `mpRoll` are the rolled amounts before the caps. */

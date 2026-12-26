@@ -31,6 +31,7 @@ export interface Studio {
   setAutoSave: (isOn: boolean) => void;
   /** Back to where another game is picked; `undefined` where there is no such place. */
   leave: StudioBackend["leave"];
+  openLink: StudioBackend["openLink"];
 }
 
 export const StudioContext = createContext<Studio | null>(null);

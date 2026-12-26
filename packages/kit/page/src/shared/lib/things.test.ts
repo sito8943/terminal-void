@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { changedData } from "./data";
 import { withEdit } from "./project";
-import { addThing, modifierOf, savesIn, savesOf, scoresOf, setScore, signed, challengeOf, roomsWith, roomsWithoutBoss, setBossOf, scenariosOfEnemy, setScenariosOf, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setCalled, setEffect, setSaves, setSpells, castersOf, defensesOf, enemiesOfType, setDefenses, usersOfDamage, shareOf, takenIds, enemiesWith, mechanicsOf, newMechanic, setMechanics, setSummon, spellCallersOf, summonedBy, withCondition, withCost, withPays, withTrigger, withUses, triggerOf } from "./things";
+import { addSubrace, addThing, isDefault, raceAbove, setDefault, subracesIn, modifierOf, savesIn, savesOf, scoresOf, setScore, signed, challengeOf, roomsWith, roomsWithoutBoss, setBossOf, scenariosOfEnemy, setScenariosOf, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setCalled, setEffect, setSaves, setSpells, castersOf, defensesOf, enemiesOfType, setDefenses, usersOfDamage, shareOf, takenIds, enemiesWith, mechanicsOf, newMechanic, setMechanics, setSummon, spellCallersOf, summonedBy, withCondition, withCost, withPays, withTrigger, withUses, triggerOf } from "./things";
 import type { Edit, GameTables, Project, TextRow } from "./types";
 
 const data: GameTables = {
@@ -34,7 +34,7 @@ const texts = [
   text("content.items.tonic.name", "Tonic"),
   text("content.items.tonic.description", "Restores 2d4+2 HP, not 12d4+2.", "Cura 2d4+2."),
 ];
-const project: Project = { name: "x", tables: [], settings: [], rules: [], problems: [], editing: { langs: ["en", "es"], mainLang: "en", lang: "en", texts, menus: null, data, places: null, screenPlaces: null, pictures: {} } };
+const project: Project = { name: "x", tables: [], settings: [], rules: [], problems: [], editing: { langs: ["en", "es"], mainLang: "en", lang: "en", texts, menus: null, data, places: null, screenPlaces: null, credits: null, pictures: {} } };
 /** Edited data read by any path: the tests know what they look for. */
 interface Deep {
   [key: string]: Deep;
@@ -350,4 +350,30 @@ describe("challengeOf", () => {
     expect([0, 20, 60, 300, 999999].map(challengeOf)).toEqual(["0", "0", "1/4", "1", "30"]);
     expect(challengeOf(undefined)).toBeUndefined();
   });
+});
+
+it("races and genders: the first one is the default, another can take its place, and the last one takes it away", () => {
+  const first = addThing(data, texts, { table: "genders", id: "female", names: { en: "Female" }, like: undefined });
+  expect(after(first).game?.defaultGender).toBe("female");
+  const withOne = after(first) as GameTables;
+  expect(after(addThing(data, texts, { table: "races", id: "elf", names: { en: "Elf" }, like: undefined })).game?.defaultRace).toBe("human");
+  expect(after(setDefault(data, "races", "dwarf")).game?.defaultRace).toBe("dwarf");
+  expect(isDefault(data, "races", "human")).toBe(true);
+  // The default can't go while there are others; the last one goes, and the default with it.
+  expect(blockersOf(data, "races", "human")).toEqual([{ why: "default", ids: ["human"] }]);
+  expect(blockersOf(withOne, "genders", "female")).toEqual([]);
+  const gone = removeThing(withOne, [text("content.byGender.female.classes.guard", "Guardia")], langs, "genders", "female");
+  expect(gone.map(({ file, path }) => `${file} ${path.join(".")}`)).toEqual(["texts/en.json content.byGender.female", "data/game.json defaultGender", "data/genders.json female"]);
+});
+
+it("a subrace starts empty under its race, takes the default from it, and its race can't go while it has some", () => {
+  const edits = addSubrace(data, texts, "human", "highlander", { en: "Highlander" });
+  const next = after(edits) as GameTables;
+  expect((next.races as Record<string, unknown>).highlander).toEqual({ of: "human" });
+  expect(next.game?.defaultRace).toBe("highlander");
+  expect(subracesIn(next, "human")).toEqual(["highlander"]);
+  expect(raceAbove(next, "highlander")).toBe("human");
+  expect(blockersOf(next, "races", "human")).toEqual([{ why: "subraces", ids: ["highlander"] }]);
+  // A race that wasn't the default leaves it where it was.
+  expect(after(addSubrace(data, texts, "dwarf", "hill", { en: "Hill Dwarf" })).game?.defaultRace).toBe("human");
 });

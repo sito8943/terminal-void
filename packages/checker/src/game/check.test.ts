@@ -25,9 +25,25 @@ describe("checkGame", () => {
     expectOne({ "enemies.rat.attack.ranged": "yes" }, "error", "enemies.rat.attack.ranged", "from afar");
     expectOne({ "skills.grit.effects": shove }, "error", "skills.grit.target", "needs an enemy");
     expectOne({ "skills.taunt.effects": [{ ...shove[0], saves: [] }] }, "error", "skills.taunt.effects[0].saves", "best of");
-    expectOne({ "skills.taunt.effects": [{ ...shove[0], condition: "paralyzed" }] }, "error", "skills.taunt.effects[0].condition", "A shove leaves: prone");
+    expect(found({ "skills.taunt.effects": [{ ...shove[0], condition: "paralyzed" }] })).toEqual([]);
     expect(found({ ...dwarf(["paralyzed"]), "enemies.rat.attack.onHit": { ...bite, condition: "paralyzed" } })).toEqual([]);
-    expectOne(dwarf(["stoned"]), "error", "races.dwarf.conditionImmunities", "a list of prone, paralyzed");
+    expectOne(dwarf(["stoned"]), "error", "races.dwarf.conditionImmunities[0]", 'There is no condition "stoned"');
+  });
+
+  it("knows a game's own conditions: their pieces, and that what names one finds it", () => {
+    const poisoned = { id: "poisoned", ownAttacks: "disadvantage", checks: "disadvantage", saves: { con: "disadvantage" }, ends: ["save", { turns: 3 }] };
+    const burning = { id: "burning", hurts: { dice: { count: 1, sides: 4, bonus: 0 } }, ends: ["damage"], cantFlee: true };
+    const asleep = { id: "asleep", skipsTurn: true, ends: ["damage", "save"] };
+    const own = { conditions: { poisoned, burning, asleep, prone: { id: "prone", attacksAgainst: { melee: "advantage", ranged: "disadvantage" }, ends: ["ownTurn"] } } };
+    expect(found({ ...own, "enemies.rat.attack.onHit": { condition: "poisoned", save: "con", dc: 11 } })).toEqual([]);
+    expectOne({ ...own, "enemies.rat.attack.onHit": { condition: "paralyzed", save: "con", dc: 11 } }, "error", "enemies.rat.attack.onHit.condition", 'There is no condition "paralyzed"');
+    expectOne({ conditions: { poisoned: { ...poisoned, ownAttacks: "worse" } } }, "error", "conditions.poisoned.ownAttacks", '"advantage" or "disadvantage"');
+    expectOne({ conditions: { poisoned: { ...poisoned, attacksAgainst: { close: "advantage" } } } }, "error", "conditions.poisoned.attacksAgainst.close", '"melee" and "ranged"');
+    expectOne({ conditions: { poisoned: { ...poisoned, skipTurn: true } } }, "error", "conditions.poisoned.skipTurn", 'Did you mean "skipsTurn"');
+    expectOne({ conditions: { poisoned: { ...poisoned, ends: ["never"] } } }, "error", "conditions.poisoned.ends[0]", "How it ends");
+    expectOne({ conditions: { poisoned: { ...poisoned, saves: { luck: "fail" } } } }, "error", "conditions.poisoned.saves.luck", 'There is no save "luck"');
+    expectOne({ conditions: { burning: { ...burning, cantFlee: "yes" } } }, "error", "conditions.burning.cantFlee", "true or false");
+    expectOne({ conditions: { burning: { ...burning, hurts: { dice: burning.hurts.dice, damageType: "fyre" } } } }, "error", "conditions.burning.hurts.damageType", 'Did you mean "fire"');
   });
 
   it("knows the stat scores of classes and what races add", () => {
@@ -117,12 +133,14 @@ describe("checkGame", () => {
     ["a boss in two rooms", { "rooms.hall.boss": "queen" }, "rooms.throne.boss", "already waits in hall"],
     ["a last boss that is no boss", { "enemies.rat.final": true }, "enemies.rat.final", "boss too"],
     ["two last bosses", { "enemies.queen.final": true, "enemies.rat.final": true, "enemies.rat.boss": true }, "enemies.queen.final", "one ending"],
-    ["an unknown condition immunity", { "enemies.rat.conditionImmunities": ["dizzy"] }, "enemies.rat.conditionImmunities", "prone"],
+    ["an unknown condition immunity", { "enemies.rat.conditionImmunities": ["dizzy"] }, "enemies.rat.conditionImmunities[0]", "prone"],
     ["a used skill with nothing to use", { "skills.grit.effects": [{ do: "attacks", count: 2 }] }, "skills.grit.effects", "no block to use"],
     ["a passive skill with no passive block", { "skills.flurry.effects": [{ do: "aim" }] }, "skills.flurry.effects", "no passive block"],
     ["a block that doesn't exist", { "skills.grit.effects": [{ do: "heall" }] }, "skills.grit.effects[0].do", 'Did you mean "heal"'],
     ["a mark without an enemy", { "skills.taunt.target": "self" }, "skills.taunt.target", "markEnemy"],
-    ["a status without a save", { "spells.lullaby.roll": "none" }, "spells.lullaby.roll", "needs a save"],
+    ["a condition without a save", { "spells.lullaby.roll": "none" }, "spells.lullaby.roll", "needs a save"],
+    ["a spell's condition the game doesn't have", { "spells.lullaby.condition": "dazed" }, "spells.lullaby.condition", 'no condition "dazed"'],
+    ["the old status, other than asleep", { "spells.lullaby.condition": undefined, "spells.lullaby.status": "dazed" }, "spells.lullaby.status", "old name"],
     ["a shield without reaction", { "spells.ward.reaction": undefined }, "spells.ward.reaction", "reaction: true"],
     ["a spell that does nothing", { "spells.spark.power": undefined }, "spells.spark", "does nothing"],
     ["a spell of a class at no whole level", { "spells.spark.classes": { witch: 0 } }, "spells.spark.classes.witch", "whole number"],
@@ -184,6 +202,16 @@ describe("checkGame", () => {
     ["a race that changes something else", { races: { elf: { id: "elf", armour: 1 } }, defaultRace: "elf" }, "races.elf.armour", 'Did you mean "armor"'],
     ["a race bonus that isn't whole", { races: { elf: { id: "elf", armor: 0.5 } }, defaultRace: "elf" }, "races.elf.armor", "whole number"],
     ["a race with a healing of 0", { races: { elf: { id: "elf", healing: 0 } }, defaultRace: "elf" }, "races.elf.healing", "above 0"],
+    ["a race whose magic resistance is not true or false", { races: { elf: { id: "elf", magicResistance: "yes" } }, defaultRace: "elf" }, "races.elf.magicResistance", "true or false"],
+    ["a race with a bonus to spell saves that is not whole", { races: { elf: { id: "elf", spellSaves: 1.5 } }, defaultRace: "elf" }, "races.elf.spellSaves", "whole number"],
+    ["a subrace of a race the game doesn't have", { races: { elf: { id: "elf" }, wood: { id: "wood", of: "elfs" } }, defaultRace: "wood" }, "races.wood.of", "elf"],
+    ["a subrace of itself", { races: { wood: { id: "wood", of: "wood" } }, defaultRace: "wood" }, "races.wood.of", "of itself"],
+    ["a subrace of a subrace", { races: { elf: { id: "elf" }, wood: { id: "wood", of: "elf" }, deep: { id: "deep", of: "wood" } }, defaultRace: "deep" }, "races.deep.of", "subrace already"],
+    ["a default race that has subraces", { races: { elf: { id: "elf" }, wood: { id: "wood", of: "elf" } }, defaultRace: "elf" }, "defaultRace", "has playable subraces"],
+    ["a default race that is not playable", { races: { elf: { id: "elf" }, orc: { id: "orc", playable: false } }, defaultRace: "orc" }, "defaultRace", "not playable"],
+    ["no playable race", { races: { orc: { id: "orc", playable: false } }, defaultRace: "orc" }, "races", "No race is playable"],
+    ["a playable that is not true or false", { races: { elf: { id: "elf", playable: "no" } }, defaultRace: "elf" }, "races.elf.playable", "true or false"],
+    ["a race with a negative MP regen", { races: { elf: { id: "elf", mpRegen: -1 } }, defaultRace: "elf" }, "races.elf.mpRegen", "0 or more"],
     ["an unknown damage type in a list of a race", { races: { elf: { id: "elf", resists: ["fyre"] } }, defaultRace: "elf" }, "races.elf.resists", 'Did you mean "fire"'],
     ["an unknown damage type of a weapon", { "items.club.damageType": "slashin" }, "items.club.damageType", 'Did you mean "slashing"'],
     ["an unknown damage type of a throwable", { "items.flask.damageType": "fyre" }, "items.flask.damageType", 'Did you mean "fire"'],

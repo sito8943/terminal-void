@@ -16,6 +16,11 @@ describe("the data", () => {
     const game = gameFrom({ game: { startRoom: "quay", titles: { hero: "crab" } }, items: { club: { damage: "1d8" } }, enemies: { crab: { hp: 3 } } });
     expect(game).toEqual({ startRoom: "quay", titles: { hero: "crab" }, items: { club: { id: "club", damage: { count: 1, sides: 8, bonus: 0 } } }, enemies: { crab: { hp: 3 } } });
   });
+
+  it("conditions carry their id, and the dice of what hurts", () => {
+    const game = gameFrom({ conditions: { burning: { hurts: { dice: "1d4", damageType: "fire" }, ends: ["save"] } } });
+    expect(game.conditions).toEqual({ burning: { id: "burning", hurts: { dice: { count: 1, sides: 4, bonus: 0 }, damageType: "fire" }, ends: ["save"] } });
+  });
 });
 
 describe("the texts", () => {

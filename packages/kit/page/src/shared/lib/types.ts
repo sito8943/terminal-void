@@ -17,6 +17,26 @@ export interface OnHitData {
   dc?: number;
 }
 
+/** Better or worse d20s. */
+export type Edge = "advantage" | "disadvantage";
+/** How a condition ends: at the start of its next turn, by a save, when hurt, or after some turns. */
+export type ConditionEnd = "ownTurn" | "save" | "damage" | { turns: number };
+/** What a condition does (the engine's ConditionStats), as its file has it. */
+export interface ConditionData {
+  attacksAgainst?: Edge | { melee?: Edge; ranged?: Edge };
+  ownAttacks?: Edge;
+  checks?: "disadvantage";
+  saves?: Readonly<Record<string, "disadvantage" | "fail">>;
+  skipsTurn?: boolean;
+  noReactions?: boolean;
+  cantAttack?: boolean;
+  cantFlee?: boolean;
+  meleeCrits?: boolean;
+  /** Dice as text ("1d4"), and its damage type. */
+  hurts?: { dice?: string; damageType?: string };
+  ends?: readonly ConditionEnd[];
+}
+
 /** From afar (a shortbow: a prone hero is harder to hit), and what its hits may leave. */
 export interface AttackRiders {
   ranged?: boolean;
@@ -192,6 +212,8 @@ export interface ClassData {
   stats?: Readonly<Record<string, number>>;
 }
 export interface RaceData extends DefensesData {
+  /** It is a subrace of this race. */
+  of?: string;
   /** Whole numbers added to the scores of the class, by stat. */
   stats?: Readonly<Record<string, number>>;
   hpPerLevel?: number;
@@ -201,6 +223,14 @@ export interface RaceData extends DefensesData {
   attackBonus?: number;
   /** How much of any healing the hero gets, above 0; 1 if missing. */
   healing?: number;
+  /** How much of any MP got back the hero gets, 0 or more; 1 if missing. */
+  mpRegen?: number;
+  /** False: no hero can be of it, only enemies. A subrace has its own. */
+  playable?: boolean;
+  /** Its heroes save against spells with advantage. */
+  magicResistance?: boolean;
+  /** Added to its heroes' saves against spells. */
+  spellSaves?: number;
   /** Conditions its heroes never get ("prone", "paralyzed"). */
   conditionImmunities?: readonly string[];
 }
@@ -238,6 +268,9 @@ export interface SpellData {
   /** From 0 to 1. */
   drain?: number;
   damageType?: string;
+  /** An id of `conditions`. */
+  condition?: string;
+  /** The old name of `condition` ("asleep"). */
   status?: "asleep";
   shield?: { ac?: number };
   /** Enemies that join the battle; only for spells that no class learns. */
@@ -262,7 +295,7 @@ export interface AreaData {
 export interface ScenarioData {
   area?: string;
 }
-export type ThingTable = "areas" | "scenarios" | "enemies" | "skills" | "spells" | "items" | "classes" | "races" | "stats" | "damageTypes" | "enemyTypes";
+export type ThingTable = "areas" | "scenarios" | "enemies" | "skills" | "spells" | "items" | "classes" | "races" | "genders" | "stats" | "damageTypes" | "enemyTypes" | "conditions";
 
 export interface DataTable {
   name: string;
@@ -294,6 +327,8 @@ export interface Editing {
   data: GameTables;
   /** Where the maker put the rooms, if they moved any. */
   places: Places | null;
+  /** look.json's credits; `null` when it has none it can read. */
+  credits: readonly string[] | null;
   /** Where the maker put the screens, in columns and rows, if they moved any. */
   screenPlaces: Places | null;
   /** By kind and id, the address of each picture. */
@@ -339,6 +374,8 @@ export interface StudioBackend {
   onFilesChanged: (listener: () => void) => () => void;
   /** Puts `file` as the picture of a thing (`kind`: areas, enemies…), or takes it away with `null`. Never throws. Missing where pictures can't be written. */
   setPicture?: (kind: string, id: string, file: File | null) => Promise<Result>;
+  /** Opens a web page outside the studio (the browser's tab, or the system's browser). */
+  openLink: (url: string) => void;
   /** Closes this game, to pick another. Missing where the studio is of one game only. */
   leave?: () => void;
 }
