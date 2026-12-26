@@ -3,7 +3,7 @@ import { FLOWS, SCREENS } from "@/features/screens/constants";
 import type { Screen } from "@/features/screens/types";
 import { isOn } from "@/features/screens/utils";
 import { optionName, WORDS } from "@/lang";
-import { isPoint, matches, partsOf, STUDIO_FILE, toField, type Edit, type Menus, type Places, type Point, type Project, type TextRow } from "@/shared/lib";
+import { isMissing, isPoint, matches, partsOf, STUDIO_FILE, toField, type Edit, type Menus, type Places, type Point, type Project, type TextRow } from "@/shared/lib";
 import { SIZES } from "./constants";
 import type { CardLook, CardOption, Found, ScreenCard, ScreenWay } from "./types";
 
@@ -54,7 +54,12 @@ function optionsOf(screen: Screen, menus: Menus | null): CardOption[] {
   });
 }
 
-export function cardsOf({ editing: { texts, lang, menus, screenPlaces } }: Project, look: CardLook, selected: string | undefined, found: readonly Found[]): ScreenCard[] {
+/** By language, how many of these texts nobody wrote yet; languages with none are left out. */
+export const missingOf = (project: Project, rows: readonly TextRow[]): Record<string, number> =>
+  Object.fromEntries(project.editing.langs.map((lang) => [lang, rows.filter((row) => isMissing(project, lang, row)).length] as const).filter(([, count]) => count > 0));
+
+export function cardsOf(project: Project, look: CardLook, selected: string | undefined, found: readonly Found[]): ScreenCard[] {
+  const { texts, lang, menus, screenPlaces } = project.editing;
   const open = SCREENS.find(({ id }) => id === selected);
   return SCREENS.map((screen) => {
     const own = rowsOn(screen, texts);
@@ -70,14 +75,16 @@ export function cardsOf({ editing: { texts, lang, menus, screenPlaces } }: Proje
       look,
       lines,
       texts: own.length,
+      missing: missingOf(project, own),
       options: optionsOf(screen, menus),
       about: WORDS.screens.about[screen.id],
       flowName: first ? WORDS.screens.flows[screen.flow] : undefined,
       isStart: screen === SCREENS[0],
+      isOpen: screen.id === selected,
       isFound: found.some(({ screen: id }) => id === screen.id),
       isNear: open !== undefined && (open.goes.some(({ to }) => to === screen.id) || screen.goes.some(({ to }) => to === open.id)),
     };
-    return { id: screen.id, type: "screen", position: { x, y }, selected: screen.id === selected, ariaLabel: data.name, data, className: `flow-${FLOWS.indexOf(screen.flow)}` };
+    return { id: screen.id, type: "screen", position: { x, y }, ariaLabel: data.name, data, className: `flow-${FLOWS.indexOf(screen.flow)}` };
   });
 }
 

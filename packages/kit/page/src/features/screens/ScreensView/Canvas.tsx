@@ -1,13 +1,14 @@
-import { faList, faMobileScreen, faRotateLeft, faSliders } from "@fortawesome/free-solid-svg-icons";
+import { faList, faMobileScreen, faSliders, faTableCellsLarge } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { IconButton, Tooltip } from "@sito/ui";
-import { Background, BackgroundVariant, ConnectionMode, MarkerType, ReactFlow, useNodesState, useReactFlow } from "@xyflow/react";
+import { Background, BackgroundVariant, ConnectionMode, MarkerType, MiniMap, ReactFlow, useNodesState, useReactFlow } from "@xyflow/react";
 import { useEffect, useMemo } from "react";
-import { motion, ZoomTools } from "@/features/map";
+import { motion, UndoTools, ZoomTools } from "@/features/map";
+import { useAwake } from "@/features/screens/hooks/useAwake";
 import { WORDS } from "@/lang";
 import { useChange } from "@/shared/hooks/useChange";
 import { addressOf, goTo, GRID, type Project } from "@/shared/lib";
-import { FIT } from "./constants";
+import { FIT, MINIMAP_IDLE_MS } from "./constants";
 import { ScreenNode } from "./ScreenNode";
 import type { CardLook, Found, ScreenCard, ScreenWay } from "./types";
 import { cardsOf, moveScreens, resetScreens, waysOf } from "./utils";
@@ -15,6 +16,8 @@ import { WayEdge } from "./WayEdge";
 
 const NODE_TYPES = { screen: ScreenNode };
 const EDGE_TYPES = { way: WayEdge };
+/** Held, a click adds a card to those picked; Shift also draws a box around several. */
+const MORE_KEYS = ["Shift", "Meta", "Control"];
 const LOOKS: readonly (readonly [CardLook, typeof faList])[] = [
   ["simple", faList],
   ["preview", faMobileScreen],
@@ -38,6 +41,8 @@ export function Canvas({ project, look, selected, found, onLook, onOpen, onWhole
   const words = WORDS.screens;
   const change = useChange();
   const saved = project.editing.screenPlaces;
+  // The minimap goes away when nothing moves for a while, and comes back with the next move.
+  const [isMapAwake, wakeMap] = useAwake(MINIMAP_IDLE_MS);
   const cards = useMemo(() => cardsOf(project, look, selected, found), [project, look, selected, found]);
   // React Flow measures each card before showing it: what it measured is kept, and a card being dragged stays in the hand.
   const [nodes, setNodes, onNodesChange] = useNodesState(cards);
@@ -68,7 +73,10 @@ export function Canvas({ project, look, selected, found, onLook, onOpen, onWhole
         edges={ways}
         nodeTypes={NODE_TYPES}
         edgeTypes={EDGE_TYPES}
-        onNodeClick={(_, { id }) => onOpen(id)}
+        // With Shift, Ctrl or Cmd a click picks one more card to move, and opens nothing.
+        onNodeClick={(event, { id }) => {
+          if (!event.shiftKey && !event.metaKey && !event.ctrlKey) onOpen(id);
+        }}
         // Into what it shows: Explore opens the map.
         onNodeDoubleClick={(_, { data: { screen } }) => {
           const inside = screen.things?.[0];
@@ -76,6 +84,8 @@ export function Canvas({ project, look, selected, found, onLook, onOpen, onWhole
         }}
         onNodeDragStop={(_, __, moved) => void change([moveScreens(saved, look, moved)], words.moved)}
         onPaneClick={() => onOpen()}
+        onMove={wakeMap}
+        onNodeDrag={wakeMap}
         selectNodesOnDrag={false}
         nodeDragThreshold={4}
         snapToGrid
@@ -84,14 +94,15 @@ export function Canvas({ project, look, selected, found, onLook, onOpen, onWhole
         edgesFocusable={false}
         connectionMode={ConnectionMode.Loose}
         deleteKeyCode={null}
-        multiSelectionKeyCode={null}
-        selectionKeyCode={null}
+        multiSelectionKeyCode={MORE_KEYS}
+        selectionKeyCode="Shift"
         minZoom={0.2}
         maxZoom={2}
         fitView
         fitViewOptions={FIT}
       >
         <Background variant={BackgroundVariant.Dots} gap={GRID} size={1.5} />
+        <MiniMap className={isMapAwake ? "screens__minimap" : "screens__minimap screens__minimap--asleep"} position="top-right" ariaLabel={words.minimap} pannable zoomable nodeClassName={({ className }) => className ?? ""} />
       </ReactFlow>
       <div className="toolbar" role="toolbar" aria-label={words.view}>
         {LOOKS.map(([one, icon]) => (
@@ -106,9 +117,10 @@ export function Canvas({ project, look, selected, found, onLook, onOpen, onWhole
         )}
         {saved !== null && Object.keys(saved).length > 0 && (
           <Tooltip label={words.reset}>
-            <IconButton aria-label={words.reset} icon={<FontAwesomeIcon icon={faRotateLeft} />} onClick={() => void change([resetScreens(saved)], words.wasReset)} />
+            <IconButton aria-label={words.reset} icon={<FontAwesomeIcon icon={faTableCellsLarge} />} onClick={() => void change([resetScreens(saved)], words.wasReset)} />
           </Tooltip>
         )}
+        <UndoTools />
         <ZoomTools fit={FIT} />
       </div>
       {selected === undefined && <p className="map__help hint">{words.help}</p>}

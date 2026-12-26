@@ -281,3 +281,51 @@
 .screen-search__found small {
   color: var(--sito-ui-color-text-muted);
 }
+.screen-card__missing {
+  position: absolute;
+  top: -0.55rem;
+  right: -0.55rem;
+  z-index: 1;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: var(--studio-warning);
+  color: var(--sito-ui-color-surface);
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.screen-panel__missing li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sito-ui-space-2);
+}
+/* Picked to move with others, without its panel. */
+.screen-card--picked {
+  border-color: var(--tone);
+  outline: 2px dashed var(--tone);
+  outline-offset: 3px;
+}
+.screens__minimap {
+  border: 1px solid var(--sito-ui-color-border);
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: var(--sito-ui-color-surface);
+}
+.screens__minimap--asleep {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .screens__minimap {
+    transition: opacity 0.4s ease;
+  }
+}
+.screens__minimap .react-flow__minimap-node {
+  fill: var(--tone);
+}
+@media (max-width: 48rem) {
+  .screens__minimap {
+    display: none;
+  }
+}

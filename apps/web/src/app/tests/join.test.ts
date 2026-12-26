@@ -30,6 +30,13 @@ describe("the app's texts and the game's", () => {
     expect(formatMessage(t, { key: "game.waiting", params: {}, tone: "story" }, DEFAULT_SETTINGS.dice)).toBe("El mar te esperaba.");
   });
 
+  it("a game's button label writes over the app's, and the others stay", () => {
+    const named: GameTexts = { ...texts, words: { ...texts.words, ui: { ...texts.words.ui, options: { makeCamp: "Encender fuego" } } } };
+    const own = localesOf(GENERIC_LOCALES, { defaultLang: "es", texts: { es: named } }).es;
+    expect(own.ui.options.makeCamp).toBe("Encender fuego");
+    expect(own.ui.options.breakCamp).toBe(t.ui.options.breakCamp);
+  });
+
   it("the line of an enemy that calls others is the game's", () => {
     const raises: Message = {
       key: "boss.raises",

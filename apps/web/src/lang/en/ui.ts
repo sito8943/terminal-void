@@ -1,6 +1,7 @@
 import { column } from "@/lang/format";
 import type { GenericFeedbackTexts, GenericUiTexts } from "@/lang/types";
 import { help } from "./help";
+import { options } from "./options";
 import { tips } from "./tips";
 
 export const ui: GenericUiTexts = {
@@ -27,41 +28,7 @@ export const ui: GenericUiTexts = {
     diceDetails: "Dice details",
     help: "How to play",
   },
-  options: {
-    help: "How to play",
-    continueGame: "Continue Game",
-    startGame: "Start Game",
-    newGame: "New Game",
-    newHero: "New Hero",
-    heroes: "Heroes",
-    deleteHero: "Delete a hero",
-    confirmYes: "Yes, delete",
-    confirmNo: "No, go back",
-    back: "Back",
-    rest: "Rest",
-    makeCamp: "Make camp",
-    breakCamp: "Break camp",
-    map: "Map",
-    character: "Character",
-    inventory: "Inventory",
-    shop: "Shop",
-    log: "Log",
-    save: "Save",
-    mainMenu: "Main Menu",
-    credits: "Credits",
-    attack: "Attack",
-    skills: "Skills",
-    spells: "Spells",
-    flee: "Flee",
-    endTurn: "End turn",
-    reactionsOff: "Turn reactions off",
-    reactionsOn: "Turn reactions on",
-    equipYes: "Equip it now",
-    equipNo: "Keep it in the bag",
-    fight: "Fight",
-    sneak: "Sneak past",
-    settings: "Settings",
-  },
+  options,
   settings: {
     language: (name) => `Language: ${name}`,
     switchHere: "Switch to English",
