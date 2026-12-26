@@ -307,15 +307,7 @@ h2 {
   padding: 1px var(--sito-ui-space-2);
   border: 1px solid var(--studio-accent);
   border-radius: 999px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
   font-size: 0.8125rem;
-  cursor: pointer;
-}
-.game-text__blank:hover,
-.game-text__blank:focus-visible {
-  background: var(--sito-ui-color-primary-light);
 }
 .game-text__blank code {
   color: var(--studio-accent);

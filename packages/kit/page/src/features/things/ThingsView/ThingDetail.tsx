@@ -2,6 +2,7 @@ import { faTrash } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Button } from "@sito/ui";
 import { useStaging } from "@/features/things/hooks/useStaging";
+import { UndoTools } from "@/shared/components";
 import { useStudio } from "@/shared/hooks";
 import { StudioContext } from "@/shared/providers/StudioContext";
 import { WORDS } from "@/lang";
@@ -45,6 +46,16 @@ export function ThingDetail({ shape, portraits, onDelete, id, project, actions }
             <ProblemsCount problems={problemsOfThing(project, actions.table, id)} />
           </h1>
           <code className="hint">{id}</code>
+          <div className="detail__tools" role="group" aria-label={WORDS.history}>
+            {autoSave ? (
+              <UndoTools />
+            ) : (
+              // Without auto-save, what waits on this page is taken back first.
+              <StudioContext value={staging.studio}>
+                <UndoTools />
+              </StudioContext>
+            )}
+          </div>
           {(badges.length > 0 || isBoss) && (
             <span className="detail__badges">
               {badges.map((badge) => (

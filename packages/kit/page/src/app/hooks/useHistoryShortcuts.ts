@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { isWriting } from "./usePathShortcuts";
+import { isWriting } from "@/shared/lib";
 
 /**
  * Cmd/Ctrl + Z takes back the last saved change; Cmd/Ctrl + Shift + Z (or Ctrl + Y) does it again. Not while writing: there they are the

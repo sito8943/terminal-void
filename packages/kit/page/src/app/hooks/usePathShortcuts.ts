@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { isWriting } from "@/shared/lib";
 
 interface Shortcuts {
   back: () => void;
@@ -7,9 +8,6 @@ interface Shortcuts {
   /** Cmd/Ctrl + P. */
   focusPath: () => void;
 }
-
-/** Whether a key goes to what is being written. */
-export const isWriting = (target: EventTarget | null): boolean => target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
 
 /** Alt + ← → ↑ move through the places (not while writing: there they are the text's), and Cmd/Ctrl + P writes the address. */
 export function usePathShortcuts(shortcuts: Shortcuts): void {

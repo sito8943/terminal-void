@@ -1,10 +1,9 @@
 import { faPlus } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { IconButton, Tooltip } from "@sito/ui";
-import { SelectField } from "@/shared/components";
+import { SelectField, UndoTools } from "@/shared/components";
 import { WORDS } from "@/lang";
 import { FIT } from "./constants";
-import { UndoTools } from "./UndoTools";
 import { ZoomTools } from "./ZoomTools";
 
 interface ToolbarProps {
