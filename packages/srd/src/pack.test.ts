@@ -88,6 +88,12 @@ describe("the pack", () => {
     for (const { text } of PACK.enemies) expect(text).toMatchObject({ description: expect.stringMatching(/^[A-Z].*It fights with .+\.$/) });
   });
 
+  it("gives damage and enemy types a name and what they are", () => {
+    expect(PACK.damageTypes.find(({ id }) => id === "fire")?.text).toEqual({ name: "Fire", description: "Flames, unbearable heat." });
+    expect(PACK.enemyTypes.find(({ id }) => id === "undead")?.text).toEqual({ name: "Undead", description: "The dead, risen again. They never sleep." });
+    for (const { text } of [...PACK.damageTypes, ...PACK.enemyTypes]) expect(text).toMatchObject({ description: expect.stringMatching(/\.$/) });
+  });
+
   it("brings battle lines for conditions", () => {
     for (const { text } of PACK.conditions) expect(text).toMatchObject({ gain: expect.stringContaining("{target}"), resist: expect.stringContaining("{target}"), end: expect.stringContaining("{target}"), stays: expect.stringContaining("{target}") });
   });

@@ -363,7 +363,10 @@ export function addSubrace(data: GameTables, texts: readonly TextRow[], race: st
 export const takenIds = (data: GameTables, table: ThingTable): string[] => [...idsOf(data[table]), ...(table === "enemies" ? idsOf(inGame(data, "renamedEnemies")) : [])];
 
 /** What each table says besides the name: the others are only a name in the texts. */
-export const TEXT_PARTS: Partial<Record<ThingTable, readonly string[]>> = { enemies: ["description"], items: ["description"], stats: ["short", "description"], conditions: ["description"], skills: ["description", "used"], spells: ["description", "used"] };
+export const TEXT_PARTS: Partial<Record<ThingTable, readonly string[]>> = { enemies: ["description"], damageTypes: ["description"], enemyTypes: ["description"], items: ["description"], stats: ["short", "description"], conditions: ["description"], skills: ["description", "used"], spells: ["description", "used"] };
+
+/** Tables whose texts can be a name alone, until something else is said. */
+const NAME_ALONE: readonly ThingTable[] = ["enemies", "damageTypes", "enemyTypes"];
 
 export function addThing(data: GameTables, texts: readonly TextRow[], { table, id, names, like, type = "weapon", area, shorts = {} }: NewThing): Edit[] {
   // One of each is special; a copy isn't.
@@ -371,14 +374,14 @@ export function addThing(data: GameTables, texts: readonly TextRow[], { table, i
   const plain = table === "spells" ? { ...(first !== undefined && { classes: { [first]: 1 } }), ...PLAIN.spells } : PLAIN[table === "items" ? type : table];
   const { boss: _, drops: __, ...numbers } = { ...(like === undefined ? plain : thingAt(data, table, like)) } as EnemyData;
   const row = table === "scenarios" ? { ...numbers, area } : numbers;
-  // What it says besides its name. An enemy with nothing else is only its name.
+  // What it says besides its name. An enemy or a type with nothing else is only its name.
   const others = TEXT_PARTS[table] ?? [];
   const lines = like === undefined ? [] : others.flatMap((part) => texts.filter(({ path }) => path.join("\n") === ["content", table, like, part].join("\n")).map(({ values }) => [part, values] as const));
   const words = Object.entries(names).flatMap(([lang, written]): Edit[] => {
     const name = written.trim();
     if (!name) return [];
     const said = [...lines.flatMap(([part, values]) => (values[lang] ? [[part, values[lang]]] : [])), ...(shorts[lang]?.trim() ? [["short", shorts[lang].trim()]] : [])];
-    return [{ file: textsFile(lang), path: ["content", table, id], value: others.length > 0 && !(table === "enemies" && said.length === 0) ? { name, ...Object.fromEntries(said) } : name, was: null }];
+    return [{ file: textsFile(lang), path: ["content", table, id], value: others.length > 0 && !(NAME_ALONE.includes(table) && said.length === 0) ? { name, ...Object.fromEntries(said) } : name, was: null }];
   });
   const weapon = (like === undefined ? undefined : inGame(data, "starterWeapons", like)) ?? itemsOf(data, "weapon")[0];
   const starter = table === "classes" && weapon !== undefined ? [gameEdit(data, ["starterWeapons", id], weapon)] : [];

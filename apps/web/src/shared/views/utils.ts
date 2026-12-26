@@ -2,7 +2,7 @@ import {
   diceAverage, entryOf, formatDice, nameOf,
   type Action, type BattlePhase, type Character, type Dice, type Enemy, type GameState, type Message, type ShopOffer, type Weapon,
 } from "@terminal-void/engine";
-import { enemyDescription, featureTexts, resolveName, type Locale } from "@/lang";
+import { enemyDescription, featureTexts, nameOfText, resolveName, type Locale } from "@/lang";
 import { range } from "@/lang/format";
 import { armorClass, canUseItem, checkChance, dataOf, featureChecks, featureHere, featureHurtMax, genderOf, isCaster, maxHp, maxMp, raceOf, spellDice } from "@/shared/lib/engine";
 import { GAME, LOOK } from "@/shared/lib/game";
@@ -50,7 +50,7 @@ export const diceWithRange = (d: Dice): string =>
   d.count === 0 ? formatDice(d) : `${formatDice(d)} (${range(d.count + d.bonus, d.count * d.sides + d.bonus)})`;
 
 /** The name of a damage type in the game's texts, in lower case to go after dice ("slashing"); undefined without one. */
-export const damageTypeName = (t: Locale, id?: string): string | undefined => (id === undefined ? undefined : entryOf(t.content.damageTypes ?? {}, id)?.toLowerCase());
+export const damageTypeName = (t: Locale, id?: string): string | undefined => (id === undefined ? undefined : nameOfText(entryOf(t.content.damageTypes ?? {}, id))?.toLowerCase());
 
 /** "1d10 (1–10) slashing, +1 magic, crit 18+" — damage dice and its type, plus the weapon's bonuses, if any. */
 export const weaponStats = (t: Locale, w: Weapon): string =>

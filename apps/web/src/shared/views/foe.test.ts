@@ -4,7 +4,7 @@ import { LOCALES, type Locale } from "@/lang";
 import { formatMessage } from "@/lang/utils";
 import { DEFAULT_SETTINGS } from "@/shared/lib/settings";
 import { createEnemy } from "@/shared/lib/engine";
-import { toFoe } from "./utils";
+import { damageTypeName, toFoe } from "./utils";
 
 it("an enemy's texts can be its name alone, or a name with what players read about it", () => {
   const en = LOCALES.en;
@@ -24,4 +24,11 @@ it("an enemy's attack says its hits with the game's line when it has one, else t
   expect(formatMessage(withLine, hit("bite"), hidden)).toBe("Wolf bites Ada: 5 damage.");
   expect(formatMessage(en, { ...hit("bite"), key: "battle.crit" }, hidden)).toBe("Critical hit! Wolf hits Ada with its Bite for 5 damage.");
   expect(formatMessage(withLine, { ...hit("bite"), key: "battle.crit" }, hidden)).toBe("Critical hit! Wolf bites Ada: 5 damage.");
+});
+
+it("a damage type's name is the same alone or beside what it is", () => {
+  const en = LOCALES.en;
+  const withAbout = { ...en, content: { ...en.content, damageTypes: { slashing: { name: "Slashing", description: "Claws, cutting objects." } } } } as Locale;
+  expect(damageTypeName(withAbout, "slashing")).toBe("slashing");
+  expect(damageTypeName({ ...en, content: { ...en.content, damageTypes: { slashing: "Slashing" } } } as Locale, "slashing")).toBe("slashing");
 });

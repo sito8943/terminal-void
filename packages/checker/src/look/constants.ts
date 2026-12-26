@@ -21,8 +21,8 @@ export const LOOK_RULES: readonly Rule<Subject>[] = [
 /** By table of the game's data: what each of its ids needs in `content`. */
 export const CONTENT: Readonly<Record<string, Field | Record<string, Field>>> = {
   enemies: "named",
-  damageTypes: "text",
-  enemyTypes: "text",
+  damageTypes: "named",
+  enemyTypes: "named",
   conditions: { name: "text", description: "text" },
   stats: { name: "text", short: "text" },
   classes: "text",

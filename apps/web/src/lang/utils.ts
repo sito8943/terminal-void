@@ -7,6 +7,10 @@ import type { LangCode, Locale, MessageExtra } from "./types";
 
 const lookup = (table: Record<string, string>, id: string): string => table[id] ?? id;
 
+/** The name in a text that is a name alone or `{ name, … }`. */
+export const nameOfText = (text: unknown): string | undefined =>
+  typeof text === "string" ? text : typeof text === "object" && text !== null && "name" in text && typeof text.name === "string" ? text.name : undefined;
+
 /** An enemy's texts: its name alone, or with what players read about it. */
 const enemyTexts = (t: Locale, id: string): { name?: string; description?: string } => {
   const texts: unknown = entryOf(t.content.enemies, id);
@@ -55,9 +59,9 @@ export function resolveName(t: Locale, name: Name): string {
     case "feature":
       return featureTexts(t.content.features, name)?.name ?? name.id;
     case "damageType":
-      return lookup(t.content.damageTypes ?? {}, name.id);
+      return nameOfText(entryOf(t.content.damageTypes ?? {}, name.id)) ?? name.id;
     case "enemyType":
-      return lookup(t.content.enemyTypes ?? {}, name.id);
+      return nameOfText(entryOf(t.content.enemyTypes ?? {}, name.id)) ?? name.id;
     case "attack":
       return attackTexts(t, name.id).name ?? name.id;
   }

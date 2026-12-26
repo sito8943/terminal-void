@@ -83,10 +83,10 @@ export interface ContentTexts {
   races?: Record<string, string>;
   /** Only in games with genders. */
   genders?: Record<string, string>;
-  /** Only in games with damage types. */
-  damageTypes?: Record<string, string>;
-  /** Only in games with enemy types. */
-  enemyTypes?: Record<string, string>;
+  /** Only in games with damage types: a name, or a name and what it is. */
+  damageTypes?: Record<string, string | NamedTexts>;
+  /** Only in games with enemy types: a name, or a name and what it is. */
+  enemyTypes?: Record<string, string | NamedTexts>;
   /** Only in games with a `conditions` table. */
   conditions?: Record<string, ConditionTexts>;
   /** Only in games with stats: the name, its short form ("Strength", "STR") and what it is for, for the studio. */

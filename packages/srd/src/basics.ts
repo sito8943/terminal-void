@@ -26,7 +26,15 @@ export const statOf = ({ index, name, full_name, description }: AbilityScore): E
   tags: {},
 });
 
-export const damageTypeOf = ({ index, name, description }: DamageType): Entry => ({ id: idOf(index), row: {}, text: name, brief: joined(description) || `${name} damage.`, needs: [], cut: [], tags: {} });
+export const damageTypeOf = ({ index, name, description }: DamageType): Entry => ({
+  id: idOf(index),
+  row: {},
+  text: joined(description) ? { name, description: `${joined(description).replace(/\.$/, "")}.` } : name,
+  brief: joined(description) || `${name} damage.`,
+  needs: [],
+  cut: [],
+  tags: {},
+});
 
 /** The SRD's creature types, swarms in with what they are made of. */
 export const CREATURE_TYPES = ["aberration", "beast", "celestial", "construct", "dragon", "elemental", "fey", "fiend", "giant", "humanoid", "monstrosity", "ooze", "plant", "undead"];
@@ -37,11 +45,29 @@ export const creatureTypeOf = (type: string): string => {
   return found ?? "beast";
 };
 
+/** What each creature type is, in a line. */
+const CREATURE_WORDS: Readonly<Record<string, string>> = {
+  aberration: "Alien minds and bodies from beyond the world.",
+  beast: "Animals, natural or giant.",
+  celestial: "Beings of the upper planes.",
+  construct: "Things made, not born: golems, animated objects.",
+  dragon: "Great scaled reptiles of old magic.",
+  elemental: "Living fire, water, air or earth.",
+  fey: "Creatures of magic tied to nature and the wild.",
+  fiend: "Creatures of the lower planes.",
+  giant: "Huge folk, like people but far larger.",
+  humanoid: "People: humans, goblins, orcs and their kin.",
+  monstrosity: "Monsters that are neither beasts nor anything else.",
+  ooze: "Shapeless, creeping masses.",
+  plant: "Plants and fungi that move and fight.",
+  undead: "The dead, risen again.",
+};
+
 /** The SRD gives types no defenses; the undead and constructs don't sleep. */
 export const enemyTypeOf = (id: string): Entry => ({
   id,
   row: id === "undead" || id === "construct" ? { sleepless: true } : {},
-  text: id.charAt(0).toUpperCase() + id.slice(1),
+  text: { name: id.charAt(0).toUpperCase() + id.slice(1), description: `${CREATURE_WORDS[id] ?? ""}${id === "undead" || id === "construct" ? " They never sleep." : ""}`.trim() },
   brief: `${id.charAt(0).toUpperCase() + id.slice(1)}: one of the SRD's creature types. The SRD gives a type no defenses of its own: each monster says its own.${id === "undead" || id === "construct" ? " These don't sleep." : ""}`,
   needs: [],
   cut: [],
