@@ -62,6 +62,14 @@ it("changes only what the studio edits", async () => {
   expect(await status({ file: "texts/es.json", path: ["story", "a"], value: "x" })).toBe(404);
 });
 
+it("changes the dice of the rules, each one whole", async () => {
+  put("data/rules.json", '{\n  "exploreTable": [["battle", 15], ["nothing", 20]],\n  "critRoll": 20\n}\n');
+  const table = { file: "data/rules.json", path: ["exploreTable"], value: [["battle", 12], ["nothing", 20]], was: [["battle", 15], ["nothing", 20]] };
+  expect(await status({ ...table, path: ["exploreTable", "0"] })).toBe(400);
+  await applyEdits(folder, [table, { file: "data/rules.json", path: ["critRoll"], value: 19, was: 20 }]);
+  expect(read("data/rules.json")).toBe('{\n  "exploreTable": [["battle", 12], ["nothing", 20]],\n  "critRoll": 19\n}\n');
+});
+
 it("doesn't touch a broken file", async () => {
   put("texts/en.json", "{,");
   expect(await status({ file: "texts/en.json", path: ["story", "a"], value: "x" })).toBe(422);

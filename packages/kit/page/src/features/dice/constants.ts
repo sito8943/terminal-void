@@ -1,0 +1,18 @@
+import type { RuleLimits } from "./types";
+
+export const D20 = 20;
+
+export const ATTACK_RULES: readonly RuleLimits[] = [
+  { id: "critRoll", min: 2, max: D20, chance: "from" },
+  { id: "fumbleRoll", min: 0, max: D20 - 1, chance: "upTo" },
+];
+export const TARGET_RULES: readonly RuleLimits[] = [
+  { id: "fleeTarget", min: 1, max: D20, chance: "from" },
+  { id: "spellDcBase", min: 0, max: 30 },
+];
+export const REST_RULES: readonly RuleLimits[] = [
+  { id: "restAmbushBase", min: 0, max: D20, chance: "upTo" },
+  { id: "restAmbushCap", min: 0, max: D20, chance: "upTo" },
+  { id: "restPerfectRoll", min: 1, max: D20, chance: "exactly" },
+  { id: "restManaSides", min: 1, max: 100 },
+];
