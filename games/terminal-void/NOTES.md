@@ -54,6 +54,8 @@ HP, AC, attack bonuses, damage dice and XP. What the SRD doesn't have, or we cha
 - `drops` are ours: potions at 10–25% from the common ones, an axe at 5% from the orc, and the best weapon of the shop for the hero's
   class at 20% from the troll. The slime and the wolf carry nothing.
 - `troll` in the Kernel Abyss: most heroes alone should flee or sneak past it.
+- The Wight is a gate: the Swap Barrows open only from its room. `wandering_wight` is the same monster without the boss's
+  summon and weapons, alone in the barrows.
 
 ## Damage types and enemy types
 

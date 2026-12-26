@@ -1,6 +1,6 @@
 # Area themes
 
-Status: steps 1-3 done; next: step 4.
+Status: done.
 
 Each area gets one kind of enemy, and the Wight guards the way to the undead, whose last boss is the Wraith.
 
@@ -24,4 +24,6 @@ Decisions (2026-12-25):
 2. Done: Worg (Huargo, a monstrosity); the groups of each area by the table above, groups of up to 5 undead. Not done: an escort for the Wraith (a boss room brings only its boss).
 3. Done: 12 more rooms, 4 per scenario, as side rooms off the way (the path to each place stays the same), in en and es.
    Holy weapons in the shop for the undead (not in the plan, asked while playing).
-4. The gate: Swap Barrows opens from the Wight's room, not from `scheduler_wheel`; a generic wight that comes alone.
+4. Done: Swap Barrows opens from the Wight's room (`panic_throne` → `paged_gate`), not from `scheduler_wheel`; fleeing the Wight
+   still goes back to `core_dump`. The Wandering Wight (Tumulario errante) comes alone in the barrows: the Wight's numbers
+   without its summon or its weapons; its picture is a copy of the Wight's, to replace.

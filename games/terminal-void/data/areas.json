@@ -47,6 +47,7 @@
     "groups": [
       { "enemies": ["skeleton", "skeleton", "skeleton", "skeleton"], "weight": 2 },
       { "enemies": ["ghoul", "ghoul"], "weight": 2 },
+      { "enemies": ["wandering_wight"] },
       { "enemies": ["slime", "slime", "slime" ] },
       { "enemies": ["skeleton", "skeleton", "skeleton", "slime", "slime" ] },
       { "enemies": ["ghoul", "ghoul", "ghoul"], "minLevel": 10 },
