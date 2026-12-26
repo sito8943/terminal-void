@@ -71,6 +71,9 @@ export const CONDITIONS: Readonly<Record<string, Mapped>> = {
   },
 };
 
+/** It ends after some turns: its own, or with a save (the engine's limit). */
+const lasts = ({ ends }: Readonly<Record<string, unknown>>): boolean => Array.isArray(ends) && ends.some((end) => end === "save" || typeof end === "object");
+
 /** The ids of what the engine can do. */
 export const CONDITION_IDS: readonly string[] = Object.keys(CONDITIONS);
 
@@ -83,7 +86,8 @@ export function conditionOf({ index, name, description }: Condition): Entry | un
   return {
     id: index,
     row: mapped.row,
-    text: { name, description: mapped.does },
+    // How long it lasts is a blank: the game fills it from the row, so the text can't disagree with it.
+    text: { name, description: lasts(mapped.row) ? `${mapped.does} It lasts {turns} turns at most.` : mapped.does },
     // The SRD's own words, without its bold headings' marks.
     brief: joined(description).replaceAll("**", ""),
     // Its saves name D&D's stats, but bring none: a game without a stats table has its own saves, and STR or DEX failing there does nothing.

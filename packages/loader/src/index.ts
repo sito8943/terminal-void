@@ -3,4 +3,4 @@
 
 export { gameFrom } from "./game";
 export { lookFrom, type PictureFiles } from "./look";
-export { blanksAt, STORY_KEYS, wrongBlanks, type WrongBlank } from "./texts";
+export { blankValuesAt, blanksAt, STORY_KEYS, wrongBlanks, type WrongBlank } from "./texts";

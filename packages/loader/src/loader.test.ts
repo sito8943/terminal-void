@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { blanksAt, gameFrom, lookFrom, wrongBlanks } from ".";
+import { blanksAt, blankValuesAt, gameFrom, lookFrom, wrongBlanks } from ".";
 import { parseDice } from "./game";
 import { textsFrom } from "./texts";
 
@@ -207,4 +207,14 @@ it("says which blanks a place has", () => {
   expect(blanksAt(["content", "spells", "ward", "description"], { spells: { ward: { cost: 2, shield: { ac: 5 } } } })).toEqual(["dice", "cost", "ac"]);
   expect(blanksAt(["words", "ui", "update", "steps"])).toEqual(["hero"]);
   expect(blanksAt(["content", "rooms", "any", "name"])).toEqual([]);
+});
+
+it("a condition's description says how long it lasts and what it hurts with, from its row", () => {
+  const data = { conditions: { asleep: { skipsTurn: true, ends: ["damage", "save", { turns: 3 }] }, poisoned: { ends: ["save"] }, burning: { hurts: { dice: "1d4" }, ends: ["damage"] } } };
+  expect(blankValuesAt(["content", "conditions", "asleep", "description"], data)).toEqual({ turns: 3 });
+  // A save ends it: the engine's limit.
+  expect(blankValuesAt(["content", "conditions", "poisoned", "description"], data)).toEqual({ turns: 10 });
+  expect(blanksAt(["content", "conditions", "burning", "description"], data)).toEqual(["dice"]);
+  const texts = textsFrom({ content: { conditions: { asleep: { description: "Wakes after {turns} turns." } } } }, data) as { content: { conditions: { asleep: { description: string } } } };
+  expect(texts.content.conditions.asleep.description).toBe("Wakes after 3 turns.");
 });

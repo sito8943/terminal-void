@@ -1,4 +1,4 @@
-import { DEFAULT_ADVANTAGE, DEFAULT_DAMAGE } from "@terminal-void/engine";
+import { CONDITION_TURNS, DEFAULT_ADVANTAGE, DEFAULT_DAMAGE } from "@terminal-void/engine";
 import type { StoryKey } from "@terminal-void/look";
 import { isObj, mapValues, obj, type Obj } from "./data";
 
@@ -122,6 +122,14 @@ const weakTimes = (data: Obj): unknown => (obj(data.rules).damage === undefined 
 /** `weak` is only for the items that do damage. */
 const itemNumbers = (item: Obj, data: Obj): Obj => ({ hp: obj(item.effect).hp, mp: obj(item.effect).mp, damage: item.damage, weak: item.damage === undefined ? undefined : weakTimes(data) });
 
+/** How many of its turns a condition lasts at most (its own `turns`, else the engine's limit for one a save ends), and the dice it hurts with. */
+function conditionNumbers({ ends, hurts }: Obj): Obj {
+  const all = Array.isArray(ends) ? ends : [];
+  const turns = all.flatMap((end) => (isObj(end) && typeof end.turns === "number" ? [end.turns] : []));
+  const dice = obj(hurts).dice;
+  return { turns: turns.length > 0 ? Math.min(...turns) : all.includes("save") ? CONDITION_TURNS : undefined, dice: typeof dice === "string" ? dice : undefined };
+}
+
 /** The game has one line for its reactions: it says the cost of the first reaction spell. */
 const reactionNumbers = (data: Obj): Obj => ({ cost: Object.values(obj(data.spells)).map(obj).find(({ reaction }) => reaction === true)?.cost });
 
@@ -130,6 +138,7 @@ const NUMBERS: readonly { at: readonly string[]; blanks: readonly string[]; from
   { at: ["content", "spells", "*", "description"], blanks: ["hits", "targets", "cost", "ac", "summons", "drain"], from: (data, id) => spellNumbers(rowOf(data, "spells", id)) },
   { at: ["content", "skills", "*", "description"], blanks: ["dice", "roll", "target", "count", "summons", "takes", "every", "uses", "below", "saves", "advantage", "disadvantage"], from: (data, id, said) => skillNumbers(rowOf(data, "skills", id), said) },
   { at: ["content", "items", "*", "description"], blanks: ["hp", "mp", "damage", "weak"], from: (data, id) => itemNumbers(rowOf(data, "items", id), data) },
+  { at: ["content", "conditions", "*", "description"], blanks: ["turns", "dice"], from: (data, id) => conditionNumbers(rowOf(data, "conditions", id)) },
   { at: ["words", "ui", "lines", "reactionsDetail"], blanks: ["cost"], from: reactionNumbers },
   { at: ["words", "rolls", "*"], blanks: ["dice", "bonus"], from: advantageNumbers },
 ];
@@ -190,6 +199,9 @@ export function textsFrom(texts: unknown, data: Obj, lang = "en"): unknown {
     return (hero: string | null) => steps.filter((step: unknown): step is string => typeof step === "string" && (hero !== null || !names(step).includes("hero"))).map((step) => fill(step, { hero }));
   });
 }
+
+/** What the numbers this line can say are now, by blank: `{ turns: 3 }`. The maker sees them beside the text. */
+export const blankValuesAt = (path: readonly string[], data: Obj, said: Said = ANY_LANGUAGE): Obj => numbersAt(path, data, said);
 
 /**
  * What the game can fill in at this place of the texts. Without `data`, also the numbers that its thing may not have.
