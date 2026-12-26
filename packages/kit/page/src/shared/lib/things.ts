@@ -6,7 +6,7 @@ import type { StatData, AreaData, ClassData, DamageTypeData, Defense, DefensesDa
 /** What the studio has a form for, besides rooms. */
 export const THING_TABLES: readonly ThingTable[] = ["areas", "scenarios", "enemies", "skills", "spells", "items", "classes", "races", "stats", "damageTypes", "enemyTypes"];
 /** Games may not have these files: a missing one is an empty table, and the first row creates it. */
-export const OPTIONAL_TABLES: readonly ThingTable[] = ["stats", "damageTypes", "enemyTypes"];
+export const OPTIONAL_TABLES: readonly ThingTable[] = ["stats", "damageTypes", "enemyTypes", "races"];
 
 interface Rows {
   areas: AreaData;
