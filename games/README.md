@@ -459,7 +459,11 @@ A game offers the languages it has a file for, among the ones the app knows (`te
 | `words` | The app's texts that name this world: the title, the questions before a new hero, the update |
 
 An enemy's text is its name (`"goblin": "Goblin"`), or its name and what players read about it in battle when they tap its name:
-`"goblin": { "name": "Goblin", "description": "Small fey. It fights with Scimitar or Shortbow." }`.
+`"goblin": { "name": "Goblin", "description": "Small fey. It fights with Scimitar or Shortbow." }`. Damage types and enemy types
+can say what they are the same way (`"fire": { "name": "Fire", "description": "Flames, unbearable heat." }`); the studio shows it.
+
+What comes from D&D in the studio brings these texts: descriptions, the battle lines of conditions, the hit line of each attack.
+They are plain, made from what each thing does: rewrite them in your game's voice.
 
 Some lines have blanks the game fills: `"The {enemy} rises!"`. Each one can use these:
 
