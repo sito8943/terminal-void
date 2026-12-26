@@ -1,6 +1,7 @@
 // The studio's page on a game's folder, in the desktop app: no server, the reading and editing run here.
 import { onWorkspaceChange, unwatchWorkspace, watchWorkspace } from "@sito/plugin-workspace";
 import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
+import { openUrl } from "@tauri-apps/plugin-opener";
 import { applyEdits, EditError, readProject, readStudio, STUDIO_FILE, type GameFolder } from "@terminal-void/project";
 import { ICONS } from "@terminal-void/web/icons";
 import type { ReadProject, Result, StudioBackend } from "@/shared/lib";
@@ -95,5 +96,7 @@ export async function tauriBackend(root: string): Promise<StudioBackend> {
     setPicture: pictures.setPicture,
     // The window starts again, at the start: the recent games and the folder dialog.
     leave: () => window.location.reload(),
+    // A webview opens nothing by itself: the system's browser does.
+    openLink: (url: string) => void openUrl(url),
   };
 }

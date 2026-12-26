@@ -15,6 +15,7 @@ export interface AbilityScore {
 export interface DamageType {
   index: string;
   name: string;
+  description?: string | string[];
 }
 
 export interface Equipment {
@@ -43,7 +44,9 @@ export interface Action {
 export interface Monster {
   index: string;
   name: string;
+  size?: string;
   type: string;
+  image?: string;
   armor_class: { value: number }[];
   hit_points: number;
   strength: number;

@@ -341,6 +341,8 @@ export interface StudioBackend {
   onFilesChanged: (listener: () => void) => () => void;
   /** Puts `file` as the picture of a thing (`kind`: areas, enemies…), or takes it away with `null`. Never throws. Missing where pictures can't be written. */
   setPicture?: (kind: string, id: string, file: File | null) => Promise<Result>;
+  /** Opens a web page outside the studio (the browser's tab, or the system's browser). */
+  openLink: (url: string) => void;
   /** Closes this game, to pick another. Missing where the studio is of one game only. */
   leave?: () => void;
 }

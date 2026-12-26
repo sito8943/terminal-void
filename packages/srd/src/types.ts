@@ -27,6 +27,10 @@ export interface Entry {
   /** The names of its attacks, for `content.attacks`. */
   attacks?: Readonly<Record<string, string>>;
   needs: readonly Need[];
+  /** What it is, in a few English lines, for the picker. */
+  brief: string;
+  /** A picture of it on the web (dnd5eapi.co), only to show in the picker: it is never copied into the game. */
+  picture?: string;
   /** What the SRD has that this engine can't do, said plainly. */
   cut: readonly string[];
   tags: Tags;

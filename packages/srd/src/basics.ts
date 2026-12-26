@@ -13,21 +13,20 @@ export const diceOf = (text: string): string => {
   return value > 1 ? `1d1+${value - 1}` : "1d1";
 };
 
-const firstSentence = (text: string | string[] | undefined): string => {
-  const all = Array.isArray(text) ? text.join(" ") : (text ?? "");
-  return (all.split(/(?<=\.)\s/)[0] ?? "").trim();
-};
+const joined = (text: string | string[] | undefined): string => (Array.isArray(text) ? text.join(" ") : (text ?? "")).trim();
+const firstSentence = (text: string | string[] | undefined): string => (joined(text).split(/(?<=\.)\s/)[0] ?? "").trim();
 
 export const statOf = ({ index, name, full_name, description }: AbilityScore): Entry => ({
   id: index,
   row: {},
   text: { name: full_name, short: name, description: firstSentence(description) },
+  brief: joined(description),
   needs: [],
   cut: [],
   tags: {},
 });
 
-export const damageTypeOf = ({ index, name }: DamageType): Entry => ({ id: idOf(index), row: {}, text: name, needs: [], cut: [], tags: {} });
+export const damageTypeOf = ({ index, name, description }: DamageType): Entry => ({ id: idOf(index), row: {}, text: name, brief: joined(description) || `${name} damage.`, needs: [], cut: [], tags: {} });
 
 /** The SRD's creature types, swarms in with what they are made of. */
 export const CREATURE_TYPES = ["aberration", "beast", "celestial", "construct", "dragon", "elemental", "fey", "fiend", "giant", "humanoid", "monstrosity", "ooze", "plant", "undead"];
@@ -43,6 +42,7 @@ export const enemyTypeOf = (id: string): Entry => ({
   id,
   row: id === "undead" || id === "construct" ? { sleepless: true } : {},
   text: id.charAt(0).toUpperCase() + id.slice(1),
+  brief: `${id.charAt(0).toUpperCase() + id.slice(1)}: one of the SRD's creature types. The SRD gives a type no defenses of its own: each monster says its own.${id === "undead" || id === "construct" ? " These don't sleep." : ""}`,
   needs: [],
   cut: [],
   tags: {},
@@ -61,6 +61,7 @@ export function weaponOf({ index, name, equipment_categories = [], damage, prope
     id: idOf(index),
     row: { type: "weapon", damage: diceOf(damage.damage_dice), damageType, ...(ranged ? { ranged: true } : {}) },
     text: { name },
+    brief: `${kind === "simple-weapons" ? "Simple" : "Martial"} ${ranged ? "ranged" : "melee"} weapon: ${damage.damage_dice} ${damage.damage_type.index} damage.${properties.length > 0 ? ` ${properties.map((property) => property.name ?? property.index).join(", ")}.` : ""}`,
     needs: [{ table: "damageTypes", id: damageType }],
     cut: properties.length > 0 ? [`Properties: ${properties.map((property) => property.name ?? property.index).join(", ")}`] : [],
     tags: { type: kind === "simple-weapons" ? "simple" : "martial" },
@@ -73,6 +74,7 @@ export const OTHER_ITEMS: readonly Entry[] = [
     id: "potion_of_healing",
     row: { type: "potion", effect: { hp: "2d4+2" } },
     text: { name: "Potion of Healing", description: "Restores {hp} HP." },
+    brief: "A magic potion: drinking it restores 2d4 + 2 Hit Points.",
     needs: [],
     cut: [],
     tags: { type: "potion" },
@@ -81,6 +83,7 @@ export const OTHER_ITEMS: readonly Entry[] = [
     id: "alchemists_fire",
     row: { type: "throwable", damage: "1d4", damageType: "fire" },
     text: { name: "Alchemist's Fire", description: "throw it at one enemy in battle: {damage} fire damage" },
+    brief: "A flask of sticky fire: thrown, it sets the target burning for 1d4 fire damage.",
     needs: [{ table: "damageTypes", id: "fire" }],
     cut: ["It burns only once, not each turn"],
     tags: { type: "throwable" },
@@ -89,6 +92,7 @@ export const OTHER_ITEMS: readonly Entry[] = [
     id: "holy_water",
     row: { type: "throwable", damage: "2d8", damageType: "radiant" },
     text: { name: "Holy Water", description: "throw it at one enemy in battle: {damage} radiant damage" },
+    brief: "A flask of blessed water: thrown at a fiend or an undead, it deals 2d8 radiant damage.",
     needs: [{ table: "damageTypes", id: "radiant" }],
     cut: ["It hurts every enemy, not only fiends and the undead"],
     tags: { type: "throwable" },
@@ -101,6 +105,7 @@ export const MONSTER_SKILLS: readonly Entry[] = [
     id: "pack_tactics",
     row: { target: "self", cost: "passive", effects: [{ do: "packTactics" }] },
     text: { name: "Pack Tactics", description: "by itself: it attacks with {advantage} while another of its pack still stands" },
+    brief: "A monster's trait: it has Advantage on its attacks while an ally is near the target.",
     needs: [],
     cut: [],
     tags: {},

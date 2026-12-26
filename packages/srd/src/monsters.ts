@@ -56,6 +56,9 @@ function attackOf(action: Action, monster: Monster, cut: string[]) {
   };
 }
 
+/** 1/8, 1/4 and 1/2 as the SRD writes them. */
+export const crText = (cr: number): string => (cr > 0 && cr < 1 ? `1/${Math.round(1 / cr)}` : String(cr));
+
 /** Gold is the game's own: a small share of the XP. */
 const goldOf = (xp: number) => Math.max(1, Math.round(xp / 15));
 
@@ -139,10 +142,17 @@ export function enemyOf(monster: Monster): Entry | undefined {
   ];
   const dropped = monster.condition_immunities.length - immunities.length;
   if (dropped > 0) cut.push(`Immune to ${monster.condition_immunities.map(({ index }) => index).filter((index) => !(immunities as string[]).includes(index)).join(", ")}`);
+  const brief = [
+    `${monster.size ?? ""} ${monster.type}, challenge ${crText(monster.challenge_rating)} (${monster.xp} XP).`.trim(),
+    `AC ${row.ac}, ${monster.hit_points} HP.`,
+    `Attacks${row.attack.count > 1 ? ` (${row.attack.count} a turn)` : ""}: ${attacks.map(({ label, attack }) => `${label} +${attack.bonus} (${attack.damage} ${attack.damageType})`).join(", ")}.`,
+  ].join(" ");
   return {
     id: idOf(monster.index),
     row,
     text: monster.name,
+    brief,
+    ...(monster.image ? { picture: `https://www.dnd5eapi.co${monster.image}` } : {}),
     attacks: Object.fromEntries(attacks.map(({ name, label }) => [name, label])),
     needs,
     cut,
