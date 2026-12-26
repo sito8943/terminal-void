@@ -992,20 +992,23 @@
 }
 .srd__list {
   display: grid;
+  /* One column that never grows past the dialog: long names cut, nothing scrolls sideways. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sito-ui-space-1);
   max-height: min(50vh, 28rem);
   margin: 0;
   padding: 0;
-  overflow-y: auto;
+  overflow: hidden auto;
   list-style: none;
 }
 .srd__list--grid {
-  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 100%), 1fr));
   gap: var(--sito-ui-space-2);
 }
 .srd__entry {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-width: 0;
   column-gap: var(--sito-ui-space-2);
   align-items: center;
   padding: var(--sito-ui-space-2);
