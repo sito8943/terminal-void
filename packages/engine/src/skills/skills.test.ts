@@ -87,6 +87,20 @@ describe("hunter", () => {
     expect(battle(second.state).budget.extra).toBe(false);
   });
 
+  it("Horde Breaker: from level 3, once per turn, one more attack at another enemy, hit or miss", () => {
+    const pair = ["ogre", "ogre"] as EnemyKey[];
+    const r = step(fighting(heroOf("hunter", 5), pair), ATTACK, seq(d(1), d(1), d(1)));
+    expect(keysOf(r)).toEqual(["battle.miss", "battle.skill.second", "battle.miss"]);
+    expect(r.messages[1]).toMatchObject({ params: { skill: { id: "horde_breaker" }, target: { id: "ogre", number: 2 } } });
+    expect(r.messages[2]).toMatchObject({ params: { target: { id: "ogre", number: 2 } } });
+    expect(battle(r.state).budget).toMatchObject({ second: false, attacks: 1 });
+    // Once per turn: the Extra Attack that follows brings no third one
+    expect(keysOf(step(r.state, ATTACK, seq(d(1), d(1))))).not.toContain("battle.skill.second");
+    // Not before level 3, nor with nobody else to hit
+    expect(keysOf(step(fighting(heroOf("hunter", 2), pair), ATTACK, seq(d(2), d(2))))).not.toContain("battle.skill.second");
+    expect(keysOf(step(fighting(heroOf("hunter", 5)), ATTACK, seq(d(2), d(2))))).not.toContain("battle.skill.second");
+  });
+
   it("Multiattack Defense: after a hit, the same enemy attacks with disadvantage", () => {
     expect(params(7)).toMatchObject({ advantage: -1, roll: 3, other: 15 });
     expect(params(6)).toMatchObject({ advantage: 0 });

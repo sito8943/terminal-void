@@ -74,6 +74,8 @@ export interface TurnBudget {
   reaction: boolean;
   /** Extra damage that works once per turn. */
   extra: boolean;
+  /** The once-per-turn attack at another enemy (Horde Breaker); missing in older saves, which means spent. */
+  second?: boolean;
 }
 
 /** Someone with a turn: the hero, or an enemy by position. */

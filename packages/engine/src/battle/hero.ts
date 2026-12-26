@@ -70,18 +70,17 @@ function extraDamages(game: GameData, before: Turn, strike: Strike, rng: Rng): T
   return extraDamage(game, spend(turn, { extra: false }), once, strike, rng);
 }
 
-/** One weapon attack on the enemy at `index`, spending one of the attack action's attacks (or starting one). */
-export function heroAttack(game: GameData, start: Turn, index: number, rng: Rng): Turn {
+/** One weapon attack on the enemy at `index`, already paid for: seeks it if hidden, rolls, and adds the skills' damage. */
+function weaponStrike(game: GameData, start: Turn, index: number, rng: Rng): Turn {
   const enemy = start.enemies[index];
   if (!enemy) return start;
   const before = seek(game, start, index, rng);
-  const { budget, character: c } = before;
-  const paid = budget.attacks > 0 ? { attacks: budget.attacks - 1 } : { actions: budget.actions - 1, attacks: attacksPerAction(game, c) - 1 };
+  const { character: c } = before;
   const prone = conditionAdvantage(before.effects.heroConditions, before.effects.conditions[index] ?? [], c.weapon.ranged === true);
   const advantage = combine(heroAdvantage(before, index), prone);
   const { check, result } = rollAttack(game, rng, attackBonus(game, c), enemy.ac, critRoll(game, c), advantage);
   const names = { attacker: c.name, target: nameOf(enemy) };
-  let turn = revealed(spend(before, paid));
+  let turn = revealed(before);
   if (result === "miss") return say(turn, msg("battle.miss", { ...names, ...check }, "warn"));
 
   const crit = result === "crit";
@@ -92,6 +91,24 @@ export function heroAttack(game: GameData, start: Turn, index: number, rng: Rng)
   turn = say(turn, crit ? msg("battle.crit", params, "warn") : msg("battle.hit", params));
   turn = hurtEnemy(game, turn, index, params.damage, rng, c.weapon.damageType);
   return extraDamages(game, turn, { index, crit, advantage, wounded: enemy.hp < enemy.maxHp }, rng);
+}
+
+/** Once per turn, a skill like Horde Breaker attacks the first other enemy standing too, for free. */
+function secondStrike(game: GameData, turn: Turn, index: number, rng: Rng): Turn {
+  const skill = knownEffects(game, turn.character, "secondTarget")[0];
+  const other = turn.enemies.findIndex((_, i) => i !== index && isStanding(turn.enemies, i));
+  if (!skill || !turn.budget.second || other < 0 || turn.character.hp <= 0) return turn;
+  const target = nameOf(turn.enemies[other]!);
+  const said = say(spend(turn, { second: false }), msg("battle.skill.second", { skill: ref("skill", skill.key), hero: turn.character.name, target }, "good"));
+  return weaponStrike(game, said, other, rng);
+}
+
+/** One weapon attack on the enemy at `index`, spending one of the attack action's attacks (or starting one). */
+export function heroAttack(game: GameData, start: Turn, index: number, rng: Rng): Turn {
+  if (!start.enemies[index]) return start;
+  const { budget, character: c } = start;
+  const paid = budget.attacks > 0 ? { attacks: budget.attacks - 1 } : { actions: budget.actions - 1, attacks: attacksPerAction(game, c) - 1 };
+  return secondStrike(game, weaponStrike(game, spend(start, paid), index, rng), index, rng);
 }
 
 /** The hero pays a skill or a spell with HP (skillError and spellError made sure they have more). */

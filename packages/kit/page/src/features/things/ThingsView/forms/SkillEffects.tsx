@@ -13,7 +13,7 @@ import { CalledEnemies } from "./CalledEnemies";
 type Block = Readonly<Record<string, unknown>>;
 
 /** Every kind of block the engine knows, in the order the menu shows them. */
-const KINDS = ["heal", "extraActions", "markEnemy", "conceal", "aim", "shove", "critFrom", "attacks", "extraDamage", "guardAfterHit", "minimumRoll", "softenHit", "packTactics", "summon"] as const;
+const KINDS = ["heal", "extraActions", "markEnemy", "conceal", "aim", "shove", "critFrom", "attacks", "extraDamage", "guardAfterHit", "secondTarget", "minimumRoll", "softenHit", "packTactics", "summon"] as const;
 const WHEN = ["advantage", "marked", "wounded"] as const;
 const CONDITIONS = ["prone"] as const;
 

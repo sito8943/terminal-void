@@ -38,6 +38,7 @@
       "extra_attack": { "name": "Extra Attack", "description": "by itself: {count} attacks with each attack action" },
       "hunters_mark": { "name": "Hunter's Mark", "description": "bonus action: +{dice} damage with every hit on that enemy, until it falls" },
       "colossus_slayer": { "name": "Colossus Slayer", "description": "by itself, once per turn: +{dice} damage to an enemy already hurt" },
+      "horde_breaker": { "name": "Horde Breaker", "description": "by itself, once per turn: after you attack, one more attack at another enemy" },
       "extra_shot": { "name": "Extra Attack", "description": "by itself: {count} attacks with each attack action" },
       "multiattack_defense": { "name": "Multiattack Defense", "description": "by itself: an enemy that hits you has {disadvantage} on its other attacks that turn" },
       "sneak_attack": { "name": "Sneak Attack", "description": "by itself, once per turn: +{dice} damage when you attack with {advantage}; one more die every {every} levels" },

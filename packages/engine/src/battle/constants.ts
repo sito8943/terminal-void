@@ -11,7 +11,7 @@ export const SLEEP_SAVE = "wis";
 export const MAX_SLEEP = 3;
 
 /** What the hero has at the start of each of their turns. */
-export const FULL_BUDGET: TurnBudget = { actions: 1, attacks: 0, bonus: true, reaction: true, extra: true };
+export const FULL_BUDGET: TurnBudget = { actions: 1, attacks: 0, bonus: true, reaction: true, extra: true, second: true };
 
 /** Which extra damage lands first, by its condition: it matters when only one of them fits in the turn. */
 export const DAMAGE_PRIORITY: readonly DamageCondition[] = ["marked", "advantage", "wounded"];

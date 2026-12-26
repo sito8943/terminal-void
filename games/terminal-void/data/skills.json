@@ -21,6 +21,7 @@
     "cost": "passive",
     "effects": [{ "do": "extraDamage", "dice": "1d8", "when": "wounded", "oncePerTurn": true }]
   },
+  "horde_breaker": { "classes": { "hunter": 3 }, "target": "self", "cost": "passive", "effects": [{ "do": "secondTarget" }] },
   "extra_shot": { "classes": { "hunter": 5 }, "target": "self", "cost": "passive", "effects": [{ "do": "attacks", "count": 2 }] },
   "multiattack_defense": { "classes": { "hunter": 7 }, "target": "self", "cost": "passive", "effects": [{ "do": "guardAfterHit" }] },
   "sneak_attack": {
