@@ -1,7 +1,6 @@
 import type { RaceStats } from "@terminal-void/engine";
-import { raceOf, subracesOf } from "@/shared/lib/engine";
+import { heroRacesOf, playableSubracesOf, raceOf } from "@/shared/lib/engine";
 import { resolveName, type Locale } from "@/lang";
-import { GAME } from "@/shared/lib/game";
 import { SCREENS } from "@/shared/lib/screens";
 import { stepBefore } from "@/shared/lib/session/steps";
 import type { Option, ScreenView } from "@/shared/views/types";
@@ -23,10 +22,10 @@ export function raceView(t: Locale): ScreenView {
     tone: "good",
     lines: [...(t.ui.lines.raceStory ?? [])],
     options: [
-      // Subraces are picked after their race.
-      ...Object.entries(GAME.races ?? {}).filter(([, race]) => race.of === undefined).map<Option>(([raceKey, race]) => ({
+      // Subraces are picked after their race; races only enemies are don't show.
+      ...heroRacesOf().map<Option>((raceKey) => ({
       label: resolveName(t, { ref: "race", id: raceKey }),
-      detail: subracesOf(raceKey).length > 0 ? subracesOf(raceKey).map((one) => resolveName(t, { ref: "race", id: one })).join(", ") : bonusText(t, raceOf(raceKey) ?? race),
+      detail: playableSubracesOf(raceKey).length > 0 ? playableSubracesOf(raceKey).map((one) => resolveName(t, { ref: "race", id: one })).join(", ") : bonusText(t, raceOf(raceKey) ?? { id: raceKey }),
       portrait: portraitOf("races", raceKey),
       effect: { kind: "pickRace", raceKey },
     })),

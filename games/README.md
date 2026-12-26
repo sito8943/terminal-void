@@ -357,6 +357,7 @@ A race adds to the numbers of the class. It can have any of these, or none:
 | `mpRegen` | The same for MP got back (potions, rest, places), 0 or more: `0` is none (`1` if missing) |
 | `spellSaves` | To the hero's saves against enemies' spells |
 | `magicResistance` | `true`: those saves roll with advantage |
+| `playable` | `false`: no hero can be of it, only enemies (missing: playable). Not the `defaultRace` |
 | `conditionImmunities` | Conditions its heroes never get: `prone`, `paralyzed` |
 
 ```json
@@ -371,6 +372,8 @@ nothing. The names go in `content.races` of the texts, the portraits (optional, 
 A race with `"of"` is a subrace of another one: the player picks the race, then which of its subraces (the screen's text is
 `words.ui.lines.subraceStory`). A subrace is its race with its own fields on top: numbers replace the race's, `stats` go by
 stat, the lists add to the race's, and `magicResistance` in either counts. One level only: a subrace's race has no `of`.
+`playable` is each one's own: an unplayable race can have playable subraces (players still pick it, then one of those),
+and a race whose subraces are all unplayable is picked as it is.
 
 ```json
 { "elf": { "initiative": 1, "stats": { "dex": 2 } }, "wood_elf": { "of": "elf", "stats": { "wis": 1 } }, "dark_elf": { "of": "elf", "resists": ["necrotic"] } }

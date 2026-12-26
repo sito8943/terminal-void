@@ -47,11 +47,24 @@ function withParent(races: Readonly<Record<string, RaceStats>>, race: RaceStats)
       return both.length > 0 ? [[key, both]] : [];
     }),
   );
-  return { ...parent, ...race, ...(parent.stats || race.stats ? { stats: { ...parent.stats, ...race.stats } } : {}), ...lists, magicResistance: parent.magicResistance === true || race.magicResistance === true };
+  return { ...parent, ...race, ...(parent.stats || race.stats ? { stats: { ...parent.stats, ...race.stats } } : {}), ...lists, magicResistance: parent.magicResistance === true || race.magicResistance === true, playable: race.playable };
 }
 
 /** The races whose heroes are of another one: those that have subraces. */
 export const subracesOf = ({ races = {} }: GameData, id: string): string[] => Object.keys(races).filter((key) => races[key]?.of === id);
+
+/** Heroes can be of this race: its own row says, a subrace doesn't take it from its race (missing: yes). */
+export const isPlayable = ({ races = {} }: GameData, id: string): boolean => {
+  const race = entryOf(races, id);
+  return race !== undefined && race.playable !== false;
+};
+
+/** The subraces a new hero can pick. While a race has some, heroes are of one of them, not of the race. */
+export const playableSubracesOf = (game: GameData, id: string): string[] => subracesOf(game, id).filter((key) => isPlayable(game, key));
+
+/** The races on the race screen: those without a race above them that are playable or have playable subraces. */
+export const heroRacesOf = (game: GameData): string[] =>
+  Object.keys(game.races ?? {}).filter((key) => game.races?.[key]?.of === undefined && (isPlayable(game, key) || playableSubracesOf(game, key).length > 0));
 
 /** The race with this id (a subrace with its race's row under it), or the game's default one. Undefined in games without races. */
 export const raceOf = (game: GameData, id?: string): RaceStats | undefined => {

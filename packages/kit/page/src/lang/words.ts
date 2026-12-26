@@ -222,6 +222,7 @@ export const WORDS = {
       usedBy: (n: number) => (n === 0 ? "Not used" : `Used by ${n}`),
       sleepless: "Never sleeps",
       isDefault: "Default",
+      notPlayable: "Not playable",
     },
     badges: { boss: "Boss", spells: "Has spells" },
     types: { weapon: "Weapons", potion: "Potions", throwable: "Throwables", other: "Without a type" } satisfies Record<ItemType | "other", string>,
@@ -596,7 +597,7 @@ export const WORDS = {
       of: (race: string) => `A subrace of ${race}. Empty fields are ${race}'s; what you write here replaces it, or adds to it for stats and lists.`,
       isOne: (race: string) => `${race} is its race.`,
       group: (race: string) => `${race}: subraces`,
-      noDefault: "A race with subraces can't be the default: one of them is.",
+      noDefault: "A race with playable subraces can't be the default: one of them is.",
     },
     gender: {
       about: "With genders, players pick one when they make a hero. A language can then name a race or a class another way for each (Humano, Humana), and each can have a picture for each gender.",
@@ -606,6 +607,11 @@ export const WORDS = {
       new: "New gender",
     },
     race: {
+      playable: "Playable",
+      playableHint: "Off: no hero can be of it, only enemies.",
+      playableParent: "Off: heroes can't be it as it is. Its subraces say for themselves: playable ones are still picked.",
+      playableSubrace: (race: string) => `Its own: ${race}'s doesn't count for it.`,
+      notPlayableDefault: "A race that is not playable can't be the default.",
       immuneTo: "Never gets",
       hpPerLevel: "Extra HP per level",
       mpPerLevel: "Extra MP per level",

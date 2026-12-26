@@ -339,6 +339,12 @@ export const setDefault = (data: GameTables, table: ThingTable, id: string): Edi
 
 /** The subraces of a race (Wood Elf of Elf), in the file's order. */
 export const subracesIn = (data: GameTables, race: string): string[] => rowsWith(data.races, (row) => row.of === race);
+
+/** Heroes can be of this race: its own row says, not its race's (missing: yes). */
+export const isPlayable = (data: GameTables, race: string): boolean => thingAt(data, "races", race).playable !== false;
+
+/** The subraces a new hero picks from: while a race has some, heroes are of one of them. */
+export const playableSubracesIn = (data: GameTables, race: string): string[] => subracesIn(data, race).filter((id) => isPlayable(data, id));
 /** The race a subrace is of, if it is one. */
 export const raceAbove = (data: GameTables, race: string): string | undefined => {
   const of = thingAt(data, "races", race).of;

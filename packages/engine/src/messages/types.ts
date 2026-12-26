@@ -95,6 +95,7 @@ export interface MessageParams {
   "error.unknownRace": { race: string };
   /** A race with subraces: the hero is of one of them. */
   "error.pickSubrace": { race: Name };
+  "error.notPlayable": { race: Name };
   "error.unknownGender": { gender: string };
   "error.nameEmpty": None;
   "error.nameShort": { min: number };

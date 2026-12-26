@@ -633,6 +633,31 @@ describe("a made-up game's own building blocks", () => {
         expect(own.step(own.createGame(), { type: "newGame", name: "Ada", classKey: "witch", raceKey: "wood" }, seq()).state.character?.race).toBe("wood");
       });
 
+      it("playable: an unplayable race is not on the race screen; its subraces say for themselves", () => {
+        const own = createEngine({
+          ...TINY, defaultRace: "human",
+          races: {
+            elf: { id: "elf", playable: false },
+            wood: { id: "wood", of: "elf" },
+            drow: { id: "drow", of: "elf", playable: false },
+            orc: { id: "orc", playable: false },
+            dwarf: { id: "dwarf" },
+            gray: { id: "gray", of: "dwarf", playable: false },
+            human: { id: "human" },
+          },
+        });
+        const start = (raceKey: string) => own.step(own.createGame(), { type: "newGame", name: "Ada", classKey: "witch", raceKey }, seq());
+        // Elf has a playable subrace; a dwarf has none, so heroes are dwarves as they are.
+        expect(own.heroRacesOf()).toEqual(["elf", "dwarf", "human"]);
+        expect(own.playableSubracesOf("elf")).toEqual(["wood"]);
+        expect(own.raceOf("wood")).not.toHaveProperty("playable", false);
+        expect(keysOf(start("orc"))).toEqual(["error.notPlayable"]);
+        expect(keysOf(start("drow"))).toEqual(["error.notPlayable"]);
+        expect(keysOf(start("elf"))).toEqual(["error.pickSubrace"]);
+        expect(start("wood").state.character?.race).toBe("wood");
+        expect(start("dwarf").state.character?.race).toBe("dwarf");
+      });
+
       it("MP regen: a share of any MP got back, 1 if missing, 0 none", () => {
         const restored = [{}, { mpRegen: 0.5 }, { mpRegen: 0 }].map((race) => {
           const own = withRace(race);

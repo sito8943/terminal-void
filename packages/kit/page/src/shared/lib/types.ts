@@ -205,6 +205,8 @@ export interface RaceData extends DefensesData {
   healing?: number;
   /** How much of any MP got back the hero gets, 0 or more; 1 if missing. */
   mpRegen?: number;
+  /** False: no hero can be of it, only enemies. A subrace has its own. */
+  playable?: boolean;
   /** Its heroes save against spells with advantage. */
   magicResistance?: boolean;
   /** Added to its heroes' saves against spells. */

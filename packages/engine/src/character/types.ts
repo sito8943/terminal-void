@@ -50,6 +50,8 @@ export interface RaceStats extends Defenses {
   healing?: number;
   /** The same for MP got back (potions, rest, places that give it), 0 or more: 0 is none (1 if missing). */
   mpRegen?: number;
+  /** False: no hero can be of it (a race only enemies are). A subrace has its own: an unplayable race can have playable subraces. */
+  playable?: boolean;
   /** Its heroes save against spells with advantage (D&D's Magic Resistance). */
   magicResistance?: boolean;
   /** Added to its heroes' saves against spells. */

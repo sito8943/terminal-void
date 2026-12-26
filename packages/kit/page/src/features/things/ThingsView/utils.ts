@@ -1,5 +1,5 @@
 import { WORDS } from "@/lang";
-import { blockersOf, challengeOf, enemyGroupsOf, roomsIn, scenariosIn, calledBy, castersOf, dropsOf, enemiesOfType, enemiesWith, hasSpells, inGame, isDefault, raceAbove, subracesIn, savesOf, spellsOf, usersOfDamage, itemsOf, ITEM_TYPES, idsOf, learnersOf, problemsAt, scoresOf, partIn, shortIn, signed, tableOf, thingAt, type GameTables, type Problem, type Project, type SkillData, type ThingTable } from "@/shared/lib";
+import { blockersOf, challengeOf, enemyGroupsOf, roomsIn, scenariosIn, calledBy, castersOf, dropsOf, enemiesOfType, enemiesWith, hasSpells, inGame, isDefault, isPlayable, raceAbove, subracesIn, savesOf, spellsOf, usersOfDamage, itemsOf, ITEM_TYPES, idsOf, learnersOf, problemsAt, scoresOf, partIn, shortIn, signed, tableOf, thingAt, type GameTables, type Problem, type Project, type SkillData, type ThingTable } from "@/shared/lib";
 import type { Portrait, ThingShape } from "./types";
 
 type NameOf = (id: string, table?: string) => string;
@@ -76,7 +76,7 @@ export function factsOf({ editing: { data, texts, lang } }: Project, table: Thin
     races: () => {
       const race = thingAt(data, "races", id);
       const bonuses = Object.entries(scoresOf(data, "races", id)).filter(([, bonus]) => bonus !== 0).map(([stat, bonus]) => `${signed(bonus)} ${shortIn(texts, lang, stat)}`);
-      return [isDefault(data, "races", id) && words.isDefault, ...RACE_STATS.map((stat) => typeof race[stat] === "number" && race[stat] !== 0 && words[stat](race[stat])), race.magicResistance === true && words.magicResistance, bonuses.length > 0 && bonuses.join(", ")];
+      return [isDefault(data, "races", id) && words.isDefault, !isPlayable(data, id) && words.notPlayable, ...RACE_STATS.map((stat) => typeof race[stat] === "number" && race[stat] !== 0 && words[stat](race[stat])), race.magicResistance === true && words.magicResistance, bonuses.length > 0 && bonuses.join(", ")];
     },
     genders: () => [isDefault(data, "genders", id) && words.isDefault],
     stats: () => [partIn(texts, lang, ["content", "stats", id, "description"])],

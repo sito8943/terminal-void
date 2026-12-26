@@ -1,4 +1,4 @@
-import { createCharacter, subracesOf, validateName } from "../character";
+import { createCharacter, isPlayable, playableSubracesOf, validateName } from "../character";
 import { entryOf, type GameData } from "../game-data";
 import { fail, line, msg, ref } from "../messages";
 import type { StepResult } from "../step/types";
@@ -15,8 +15,9 @@ export function newGame(game: GameData, state: GameState, rawName: string, class
   if (error) return fail(state, error);
   if (!entryOf(game.classes, classKey)) return fail(state, msg("error.unknownClass", { class: classKey }, "error"));
   if (raceKey !== undefined && !entryOf(game.races ?? {}, raceKey)) return fail(state, msg("error.unknownRace", { race: raceKey }, "error"));
-  // A race with subraces is picked by one of them.
-  if (raceKey !== undefined && subracesOf(game, raceKey).length > 0) return fail(state, msg("error.pickSubrace", { race: ref("race", raceKey) }, "error"));
+  // A race with playable subraces is picked by one of them; otherwise it has to be playable itself.
+  if (raceKey !== undefined && playableSubracesOf(game, raceKey).length > 0) return fail(state, msg("error.pickSubrace", { race: ref("race", raceKey) }, "error"));
+  if (raceKey !== undefined && !isPlayable(game, raceKey)) return fail(state, msg("error.notPlayable", { race: ref("race", raceKey) }, "error"));
   if (genderKey !== undefined && !entryOf(game.genders ?? {}, genderKey)) return fail(state, msg("error.unknownGender", { gender: genderKey }, "error"));
 
   const character = createCharacter(game, name, classKey, raceKey, genderKey);

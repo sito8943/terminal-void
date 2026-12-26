@@ -16,6 +16,7 @@ export const messages: GenericMessageTexts = {
   "error.unknownClass": ({ class: cls }) => `Unknown class: ${cls}`,
   "error.unknownRace": ({ race }) => `Unknown race: ${race}`,
   "error.pickSubrace": ({ race }) => `Pick which ${race}.`,
+  "error.notPlayable": ({ race }) => `Heroes can't be ${race}.`,
   "error.unknownGender": ({ gender }) => `Unknown gender: ${gender}`,
   "error.nameEmpty": () => "Characters can't have an empty name. Come on, don't be shy!",
   "error.nameShort": ({ min }) => `Too short! Your name needs at least ${min} letters.`,

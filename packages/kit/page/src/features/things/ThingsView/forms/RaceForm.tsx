@@ -8,6 +8,7 @@ import { StatScores } from "./StatScores";
 import { DefenseLists } from "./DefenseLists";
 import { ConditionImmunities } from "./ConditionImmunities";
 import { DefaultSwitch } from "./DefaultSwitch";
+import { PlayableSwitch } from "./PlayableSwitch";
 import { RaceGenders } from "./RaceGenders";
 import { RaceSubraces } from "./RaceSubraces";
 
@@ -16,7 +17,12 @@ import { RaceSubraces } from "./RaceSubraces";
 export function RaceForm({ part, ...props }: PartProps) {
   const words = WORDS.things.race;
   const shows = partShown(part);
-  const overview = shows("overview") && <DefaultSwitch {...props} />;
+  const overview = shows("overview") && (
+    <>
+      <PlayableSwitch {...props} />
+      <DefaultSwitch {...props} />
+    </>
+  );
   const genders = shows("genders") && <RaceGenders {...props} />;
   const subraces = shows("subraces") && <RaceSubraces {...props} />;
   const { id, project, actions } = props;
