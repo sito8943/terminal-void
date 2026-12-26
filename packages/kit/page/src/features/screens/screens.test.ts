@@ -95,3 +95,16 @@ it("a moved screen is kept in columns and rows, next to those moved before, and 
   expect(forward(null)).toBe(true);
   expect(forward({ speed: [5, 1] } as never)).toBe(false);
 });
+
+it("counts, by language, the texts of a screen nobody wrote yet that the checker asks for", async () => {
+  const { missingOf } = await import("./ScreensView/utils");
+  const texts = [row(["story", "camp.made"], "The fire crackles", ""), row(["story", "camp.rest"], "", ""), row(["story", "camp.free"], "", "")];
+  const problems = [
+    { level: "error" as const, where: "texts.es.story.camp.made", message: "missing" },
+    { level: "error" as const, where: "texts.en.story.camp.rest", message: "missing" },
+    { level: "error" as const, where: "texts.es.story.camp.rest", message: "missing" },
+  ];
+  const project = { problems, editing: { langs: ["en", "es"] } } as never;
+  expect(missingOf(project, texts)).toEqual({ en: 1, es: 2 });
+  expect(missingOf({ problems: [], editing: { langs: ["en", "es"] } } as never, texts)).toEqual({});
+});

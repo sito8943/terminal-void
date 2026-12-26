@@ -22,6 +22,8 @@ export type ScreenCard = Node<
     lines: readonly string[];
     /** How many texts it has (a list of lines is one). */
     texts: number;
+    /** By language, its texts nobody wrote yet. */
+    missing: Readonly<Record<string, number>>;
     options: readonly CardOption[];
     about: string | undefined;
     /** The name of its flow, on the first card of each flow. */

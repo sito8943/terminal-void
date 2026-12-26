@@ -70,6 +70,9 @@ export function matches({ path, values }: TextRow, search: string): boolean {
   return [path.join("."), placeOf(path).label, ...Object.values(values).map(toField)].some((text) => text.toLowerCase().includes(wanted));
 }
 
+/** A text nobody wrote yet in a language, of the ones the checker asks for. */
+export const isMissing = ({ problems }: Pick<Project, "problems">, lang: string, row: TextRow): boolean =>
+  toField(row.values[lang]).trim() === "" && problemsOfText(problems, lang, row, "").length > 0;
+
 /** How many texts nobody wrote yet in a language, of the ones the checker asks for. */
-export const missingIn = ({ problems, editing: { texts } }: Project, lang: string): number =>
-  texts.filter((row) => toField(row.values[lang]).trim() === "" && problemsOfText(problems, lang, row, "").length > 0).length;
+export const missingIn = (project: Project, lang: string): number => project.editing.texts.filter((row) => isMissing(project, lang, row)).length;

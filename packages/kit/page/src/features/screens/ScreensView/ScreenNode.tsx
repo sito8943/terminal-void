@@ -19,10 +19,11 @@ const Option = ({ name, show, isWide, icon }: CardOption) => (
 );
 
 /** A screen of the game: all the same size, what does not fit is cut. */
-export const ScreenNode = memo(function ScreenNode({ id, data: { name, look, lines, texts, options, about, flowName, isStart, isNear, isFound }, selected }: NodeProps<ScreenCard>) {
+export const ScreenNode = memo(function ScreenNode({ id, data: { name, look, lines, texts, missing, options, about, flowName, isStart, isNear, isFound }, selected }: NodeProps<ScreenCard>) {
   const { width, height } = SIZES[look];
   const words = WORDS.screens;
   const shown = options.slice(0, SHOWN_OPTIONS);
+  const unwritten = Object.entries(missing);
   return (
     <div className={`screen-card screen-card--${look}${selected ? " screen-card--open" : ""}${isNear ? " screen-card--near" : ""}${isFound ? " screen-card--found" : ""}`} style={{ width, height }}>
       {flowName && <span className="screen-card__flow">{flowName}</span>}
@@ -35,6 +36,11 @@ export const ScreenNode = memo(function ScreenNode({ id, data: { name, look, lin
           </span>
         )}
       </strong>
+      {unwritten.length > 0 && (
+        <span className="screen-card__missing" title={words.missing(unwritten)}>
+          {unwritten.map(([lang, count]) => `${lang} ${count}`).join(" · ")}
+        </span>
+      )}
       {look === "simple" ? (
         <div className="screen-card__body">
           <p>{lines[0] ?? about}</p>
