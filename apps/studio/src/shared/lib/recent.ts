@@ -37,3 +37,24 @@ export function parentOf(path: string): string {
   // `C:\bell`: the drive keeps its separator.
   return /^[A-Za-z]:$/.test(trimmed.slice(0, at)) ? trimmed.slice(0, at + 1) : trimmed.slice(0, at);
 }
+
+/** The game this window has open: a reload opens it again, at the same place. Gone with the window. */
+const OPEN_KEY = "terminal-void-studio:open";
+
+export function readOpen(): string | undefined {
+  try {
+    return sessionStorage.getItem(OPEN_KEY) ?? undefined;
+  } catch {
+    // Storage is blocked: a reload shows the start.
+    return undefined;
+  }
+}
+
+export function keepOpen(root: string | undefined) {
+  try {
+    if (root === undefined) sessionStorage.removeItem(OPEN_KEY);
+    else sessionStorage.setItem(OPEN_KEY, root);
+  } catch {
+    // Storage is blocked: a reload shows the start.
+  }
+}

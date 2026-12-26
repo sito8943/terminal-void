@@ -8,7 +8,8 @@ import { createRoot } from "react-dom/client";
 import { mountStudio } from "@/app/mount";
 import { installDevErrorOverlay } from "@/app/lib/devErrorOverlay";
 import { tauriBackend } from "../shared/lib/backend";
-import { keepRecent } from "../shared/lib/recent";
+import { isGame } from "../shared/lib/game";
+import { keepOpen, keepRecent, readOpen } from "../shared/lib/recent";
 import { Start } from "./Start";
 
 const element = document.getElementById("root");
@@ -21,13 +22,30 @@ installDevErrorOverlay(root);
 async function openGame(folder: string) {
   const backend = await tauriBackend(folder);
   keepRecent(folder);
+  keepOpen(folder);
   start.unmount();
   mountStudio(root, backend);
 }
 
 const start = createRoot(root);
-start.render(
-  <StrictMode>
-    <Start onOpen={openGame} />
-  </StrictMode>,
-);
+const showStart = () =>
+  start.render(
+    <StrictMode>
+      <Start onOpen={openGame} />
+    </StrictMode>,
+  );
+
+/** After a reload, the game that was open, where it was; if it is gone, the start. */
+async function reopen(folder: string) {
+  try {
+    if (await isGame(folder)) return await openGame(folder);
+  } catch {
+    // It can't be read any more: the maker picks it again.
+  }
+  keepOpen(undefined);
+  showStart();
+}
+
+const wasOpen = readOpen();
+if (wasOpen === undefined) showStart();
+else void reopen(wasOpen);
