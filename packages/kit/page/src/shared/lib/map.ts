@@ -82,11 +82,58 @@ function arranged(map: GameMap): Places {
 
 const isPoint = (value: unknown): value is Point => Array.isArray(value) && value.length === 2 && value.every(Number.isFinite);
 
-/** Where each room is: where the maker put it, or a place of its own. */
+/** Around a room, nearest first: under it, right, above, left, then a ring further out. */
+const AROUND: readonly Point[] = [1, 2, 3].flatMap((far) => [
+  [0, far * ROW],
+  [far * COLUMN, 0],
+  [0, -far * ROW],
+  [-far * COLUMN, 0],
+  [far * COLUMN, far * ROW],
+  [-far * COLUMN, far * ROW],
+]);
+
+/** Whether a card at `at` would cover one already there. */
+const isTaken = (places: Record<string, Point>, [x, y]: Point): boolean =>
+  Object.values(places).some(([px, py]) => Math.abs(px - x) < COLUMN && Math.abs(py - y) < ROW);
+
+/** The rooms joined to this one either way. */
+const neighborsOf = (map: GameMap, id: string): string[] => [
+  ...exitsOf(map, id),
+  ...Object.keys(map.rooms).filter((other) => exitsOf(map, other).includes(id)),
+];
+
+/**
+ * Rooms the maker never put anywhere (added outside the studio) go next to a placed room they are joined to, where no card is; those
+ * joined to none go under all of them.
+ */
+function placeTheRest(map: GameMap, saved: Record<string, Point>): Places {
+  const places = { ...saved };
+  const left = Object.keys(map.rooms).filter((id) => !places[id]);
+  for (let moved = true; moved; ) {
+    moved = false;
+    for (const id of left.filter((room) => !places[room])) {
+      const door = neighborsOf(map, id).find((to) => places[to]);
+      const from = door && places[door];
+      if (!from) continue;
+      const spot = AROUND.map(([dx, dy]): Point => [from[0] + dx, from[1] + dy]).find((at) => !isTaken(places, at));
+      places[id] = spot ?? [from[0], from[1] + ROW];
+      moved = true;
+    }
+  }
+  for (const id of left.filter((room) => !places[room])) {
+    places[id] = [0, Math.max(0, ...Object.values(places).map(([, y]) => y)) + ROW];
+  }
+  return places;
+}
+
+/** Where each room is: where the maker put it, next to a room it is joined to, or (with nothing placed yet) a layout of its own. */
 export function placesOf(map: GameMap): Places {
-  const saved = map.places ?? {};
-  const own = arranged(map);
-  return Object.fromEntries(Object.keys(map.rooms).map((id) => [id, isPoint(saved[id]) ? saved[id] : (own[id] ?? [0, 0])]));
+  const saved = Object.fromEntries(Object.entries(map.places ?? {}).filter(([id, at]) => map.rooms[id] && isPoint(at))) as Record<string, Point>;
+  if (Object.keys(saved).length === 0) {
+    const own = arranged(map);
+    return Object.fromEntries(Object.keys(map.rooms).map((id) => [id, own[id] ?? [0, 0]]));
+  }
+  return placeTheRest(map, saved);
 }
 
 /** Where a new room goes: right of the room it comes from, or under all of them when it comes from none. */
