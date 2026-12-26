@@ -17,14 +17,31 @@ export function RaceForm({ part, ...props }: PartProps) {
   const shows = partShown(part);
   const overview = shows("overview") && <DefaultSwitch {...props} />;
   const genders = shows("genders") && <RaceGenders {...props} />;
-  if (!shows("bonuses")) return overview || genders || null;
   const { id, project, actions } = props;
   const { data } = project.editing;
   const { healing, mpRegen } = thingAt(data, "races", id);
+  // Its stats, its numbers, and what it shrugs off: a tab each in its page.
+  const stats = shows("stats") && <StatScores {...props} table="races" />;
+  const defenses = shows("defenses") && (
+    <>
+      <div className="numbers">
+        <NumberIn {...props} path={["spellSaves"]} label={words.spellSaves} hint={words.spellSavesHint} isOptional />
+      </div>
+      <SwitchIn {...props} path={["magicResistance"]} label={words.magicResistance} hint={words.magicResistanceHint} />
+      <ConditionImmunities {...props} table="races" />
+      {idsOf(data.damageTypes).length > 0 && (
+        <FieldGroup label={WORDS.things.enemy.defenses}>
+          <DefenseLists {...props} table="races" />
+        </FieldGroup>
+      )}
+    </>
+  );
+  if (!shows("bonuses")) return overview || genders || stats || defenses || null;
   return (
     <>
       {overview}
       {genders}
+      {stats}
       <div className="numbers">
         {/* Each per level next to its regen, two by two. */}
         <NumberIn {...props} path={["hpPerLevel"]} label={words.hpPerLevel} isOptional />
@@ -56,17 +73,9 @@ export function RaceForm({ part, ...props }: PartProps) {
         <NumberIn {...props} path={["initiative"]} label={words.initiative} hint={words.initiativeHint} isOptional />
         <NumberIn {...props} path={["armor"]} label={words.armor} hint={words.armorHint} isOptional />
         <NumberIn {...props} path={["attackBonus"]} label={words.attackBonus} hint={words.attackBonusHint} isOptional />
-        <NumberIn {...props} path={["spellSaves"]} label={words.spellSaves} hint={words.spellSavesHint} isOptional />
       </div>
-      <SwitchIn {...props} path={["magicResistance"]} label={words.magicResistance} hint={words.magicResistanceHint} />
       <p className="hint">{words.empty}</p>
-      <StatScores {...props} table="races" />
-      <ConditionImmunities {...props} table="races" />
-      {idsOf(data.damageTypes).length > 0 && (
-        <FieldGroup label={WORDS.things.enemy.defenses}>
-          <DefenseLists {...props} table="races" />
-        </FieldGroup>
-      )}
+      {defenses}
     </>
   );
 }

@@ -107,7 +107,7 @@ export const WORDS = {
       areas: { overview: "Overview", groups: "Groups of enemies", scenarios: "Scenarios" },
       enemies: { overview: "Overview", combat: "Combat", defenses: "Type and defenses", powers: "Skills and spells", mechanics: "Mechanics", loot: "Loot", places: "Places" },
       classes: { overview: "Overview", weapon: "Starting weapon", armor: "Armor", saves: "Good saves", skills: "Skills", spells: "Spells" },
-      races: { overview: "Overview", bonuses: "Bonuses", genders: "Genders" },
+      races: { overview: "Overview", stats: "Stats", bonuses: "Bonuses", defenses: "Defenses", genders: "Genders" },
       items: { overview: "Overview", shop: "Shop", drops: "Dropped by" },
       skills: { overview: "Overview", effects: "Effects", classes: "Classes", enemies: "Enemies" },
       spells: { overview: "Overview", effect: "Effect", classes: "Classes", enemies: "Enemies" },
