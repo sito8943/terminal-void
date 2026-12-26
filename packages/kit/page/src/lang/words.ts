@@ -624,7 +624,7 @@ export const WORDS = {
   },
   diceRules: {
     chance: (percent: number) => `${percent}% of the rolls.`,
-    groups: { explore: "Exploring", attacks: "Attacks", targets: "Fleeing and spell saves", rest: "Resting in camp" },
+    groups: { explore: "Exploring", attacks: "Attacks", targets: "Fleeing and spell saves", rest: "Resting in camp", advantage: "Advantage and disadvantage" },
     explore: {
       label: "What exploring finds",
       info: "Each time the hero explores, one d20 says what happens. Each result goes from the roll after the one before it up to its number; the last one takes the rest.",
@@ -632,6 +632,12 @@ export const WORDS = {
       upTo: (event: string) => `${event}, up to`,
       rest: (top: number) => `The rest, up to ${top}`,
       broken: "This table can't be read. Fix it in data/rules.json.",
+    },
+    advantage: {
+      label: "What players read",
+      info: "The rule is the same in every game: roll two d20, and the higher counts with advantage, the lower with disadvantage. Both at once cancel. Skills and conditions give them. These words go where a skill's description says {advantage} or {disadvantage}.",
+      says: { advantage: "Advantage", disadvantage: "Disadvantage" },
+      crit: (percent: number, usual: number) => `Critical hits: ${percent}% of the attacks, instead of ${usual}%.`,
     },
     treasure: "Gold of a treasure",
     rules: {

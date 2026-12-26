@@ -3,6 +3,7 @@ import { useChange } from "@/shared/hooks";
 import { WORDS } from "@/lang";
 import { dataEdit, problemsAt, valueAt, type ViewProps } from "@/shared/lib";
 import { DiceField } from "@/features/things";
+import { AdvantageTexts } from "./components/AdvantageTexts";
 import { ExploreTable } from "./components/ExploreTable";
 import { RuleNumber } from "./components/RuleNumber";
 import { ATTACK_RULES, REST_RULES, TARGET_RULES } from "./constants";
@@ -43,6 +44,9 @@ export function DiceView({ project }: ViewProps) {
           </div>
         </Card>
       ))}
+      <Card title={words.groups.advantage}>
+        <AdvantageTexts project={project} />
+      </Card>
     </div>
   );
 }

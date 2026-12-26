@@ -474,6 +474,10 @@ h2 {
   align-items: start;
   gap: var(--sito-ui-space-4);
 }
+/* For sentences, not numbers. */
+.dice-rules__fields--wide {
+  grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+}
 /* As high as the fields next to it. */
 .dice-rules__rest {
   display: flex;
