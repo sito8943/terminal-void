@@ -302,7 +302,8 @@ type IsBranch<V> = V extends ((...args: never[]) => unknown) | readonly unknown[
 
 /** What every game shares: a `Locale` without what the game's package writes (its words, story and content). */
 export interface GenericLocale {
-  ui: Without<UiTexts, GameWords["ui"]>;
+  // A game may write over some button labels, but the app has all of them.
+  ui: Without<UiTexts, Omit<GameWords["ui"], "options">>;
   feedback: Without<FeedbackTexts, GameWords["feedback"]>;
   messages: Omit<MessageTexts, StoryKey>;
 }

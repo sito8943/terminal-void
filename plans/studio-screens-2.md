@@ -1,6 +1,6 @@
 # Studio screens, part 2
 
-Status: open (steps 1-2 done, step 3 next)
+Status: open (steps 1-3 done, step 4 next)
 
 ## Goal
 
@@ -16,16 +16,18 @@ it say what is still missing, lets the maker name the buttons, arrange the cards
 2. **Better arranging** (done). On the canvas: select several cards (Shift-click, or drag a box with Shift) and move them together; one
    save for all. A minimap (`MiniMap` of `@xyflow/react`) in a corner, hidden on small screens. "Tidy" stays as "Put every screen
    back in its place".
-3. **Button labels as game texts** (step 7 of part 1). Optional overrides, so no game needs new keys:
+3. **Button labels as game texts** (done; step 7 of part 1). Optional overrides, so no game needs new keys:
    - `GameWords.ui.options?: Partial<Record<OptionKey, string>>` in `packages/look`, with the web's keys (`continueGame`,
      `makeCamp`…). `apps/web/src/lang/join.ts` merges them over `ui.options` (test in `join.test.ts`).
-   - The studio maps a look option id to its key (`continue → continueGame`, `camp → makeCamp`, `delete → deleteHero`…); ids
-     whose button text is built (walk, potion) or comes from elsewhere (search, leave, boss) have none.
+   - Each screen lists the keys of its buttons (`labels` in `SCREENS`); the app's labels come from `@terminal-void/web/options`
+     (`apps/web/src/lang/{en,es}/options.ts`, no imports). Buttons whose text is built (walk, potion) or comes from elsewhere
+     (search, leave, boss) have none.
    - In the panel each button with a key gets a field for `words.ui.options.<key>`, with the app's own text as placeholder:
      empty means "the usual one". Writing it creates the key; emptying it takes it out.
    - `isOn`: `words.ui.options.<key>` is on every screen that shows that option. `screens.test.ts`: content texts stay on exactly
      one screen; option labels on at least one.
-   - The checker warns about a key under `words.ui.options` that the game doesn't have (a typo).
+   - Not done: a checker warning for an unknown key under `words.ui.options` (the checker can't see the app's keys; the studio only
+     writes known ones).
 4. **Play from a screen**, in two parts. The studio opens the game with `?screen=<id>`; the web, only when the studio opens it,
    builds a throwaway session there with a fixed seed and **never reads or writes the player's saves**.
    - Plumbing: `StudioBackend.play({ screen })`, `/api/play` passes it on (kit server), and the desktop adds it to `play.html`.

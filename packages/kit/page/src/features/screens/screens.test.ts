@@ -1,9 +1,10 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { OPTION_LABELS } from "@terminal-void/web/options";
 import { describe, expect, it } from "vitest";
 import { OPTION_GROUPS } from "@/lang";
 import { FLOWS, SCREENS } from "./constants";
-import { isOn, screenOf, screensTo } from "./utils";
+import { isOn, LABELS_AT, screenOf, screensTo } from "./utils";
 
 const GAMES = resolve(import.meta.dirname, "../../../../../../games");
 
@@ -19,17 +20,33 @@ function placesIn(game: string, lang: string): string[][] {
   return out;
 }
 
+const isLabel = (path: string[]) => LABELS_AT.every((key, i) => path[i] === key);
+
 describe.each([
   ["terminal-void", "en"],
   ["terminal-void", "es"],
   ["drowned-bell", "en"],
 ])("the texts of %s (%s)", (game, lang) => {
-  it("each one is on exactly one screen", () => {
+  it("each one is on exactly one screen; a button's label, on each screen with that button", () => {
     const places = placesIn(game, lang);
     expect(places.length).toBeGreaterThan(30);
-    const lost = places.filter((path) => SCREENS.filter((screen) => isOn(screen, path)).length !== 1).map((path) => path.join("."));
+    const lost = places.filter((path) => {
+      const on = SCREENS.filter((screen) => isOn(screen, path)).length;
+      return isLabel(path) ? on === 0 : on !== 1;
+    }).map((path) => path.join("."));
     expect(lost).toEqual([]);
   });
+});
+
+it("every button label of the app is on a screen, and only those", () => {
+  const keys = Object.keys(OPTION_LABELS.en);
+  const shown = new Set(SCREENS.flatMap(({ labels = [] }) => labels));
+  expect(keys.filter((key) => !shown.has(key))).toEqual([]);
+  expect([...shown].filter((key) => !keys.includes(key))).toEqual([]);
+  expect(Object.keys(OPTION_LABELS.es).toSorted()).toEqual(keys.toSorted());
+  const home = SCREENS.find(({ id }) => id === "home");
+  expect(home && isOn(home, [...LABELS_AT, "settings"])).toBe(true);
+  expect(home && isOn(home, [...LABELS_AT, "fight"])).toBe(false);
 });
 
 it("every option of the menus is on a screen", () => {

@@ -54,6 +54,7 @@ Things to know:
 - A group of an area shows up in all of the area. To keep it to some places, give it `scenarios` and/or `rooms` (ids of that area's): `{ "enemies": ["troll"], "rooms": ["toll_bridge"] }`.
 - An enemy's attack can have a name, and other attacks it may make instead: each attack of its turn picks one at random. Their names go in `content.attacks` of the texts, shared by every enemy that uses them: `"attack": { "bonus": 4, "damage": "1d6+2", "count": 1, "damageType": "slashing", "name": "scimitar", "or": [{ "name": "shortbow", "damage": "1d6+2", "damageType": "piercing" }] }`, and in `texts/en.json` `"attacks": { "scimitar": "Scimitar", "shortbow": "Shortbow" }`. An attack in `or` without `bonus` uses the first one's.
 - Keep the SRD attribution in the `credits` of `look.json`: the rules come from the SRD, and its license asks for it, word for word.
+- Buttons say what the app says ("Make camp", "Fight"…) unless the game names them in `words.ui.options` of its texts: `"options": { "makeCamp": "Light a fire" }`. The studio writes them on the Screens page, under each screen's "Button labels".
 - Terminal Void has its texts in English and Spanish. For only one, delete the other file in `texts/`.
 - JSON is strict: names between double quotes, and no comma after the last thing of a list. The checker says which file is broken.
 - The Drowned Bell (`games/drowned-bell`) is a much smaller game to look at: one language, no races.

@@ -718,6 +718,8 @@ export const WORDS = {
     minimap: "All the screens, small",
     missing: (counts: readonly (readonly [string, number])[]) => `Texts nobody wrote yet: ${counts.map(([lang, n]) => `${lang} ${n}`).join(", ")}`,
     missingTitle: "Still to write",
+    labels: "Button labels",
+    labelsHint: "Empty: the game says what it always says (shown in grey).",
     missingIn: (lang: string, n: number) => `${lang}: ${count(n, "text")}`,
     writeThem: "Write them",
     reset: "Put every screen back in its place",

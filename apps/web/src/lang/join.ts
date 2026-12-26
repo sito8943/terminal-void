@@ -18,6 +18,7 @@ export const joinLocale = ({ ui, feedback, messages }: GenericLocale, { content,
     update: { ...ui.update, ...words.ui.update },
     terminal: { ...ui.terminal, ...words.ui.terminal },
     lines: { ...ui.lines, ...words.ui.lines },
+    options: { ...ui.options, ...words.ui.options },
   },
 });
 

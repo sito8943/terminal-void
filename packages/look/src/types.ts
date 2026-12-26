@@ -117,6 +117,8 @@ export interface GameWords {
       bossNear: string;
       reactionsDetail: string;
     };
+    /** Button labels the game writes over the app's own, by the app's key (`continueGame`, `makeCamp`…). */
+    options?: Readonly<Record<string, string>>;
   };
   feedback: { updated: () => string };
   /** What the descriptions of skills say for `{advantage}` and `{disadvantage}`. Only in games that use them. */

@@ -11,10 +11,12 @@ interface GameTextFieldProps {
   lang: string;
   mainLang: string | null;
   problems: readonly Problem[];
+  /** What players read while it is empty; "nothing yet" when undefined. */
+  placeholder?: string;
 }
 
 /** It is saved when the maker leaves it, or with Enter. */
-export function GameTextField({ row, label: what, lang, mainLang, problems }: GameTextFieldProps) {
+export function GameTextField({ row, label: what, lang, mainLang, problems, placeholder = WORDS.texts.empty }: GameTextFieldProps) {
   const { text, isList, conflict, write, store, saveMine, keepFile } = useTextField(row, lang);
   const { id, label } = placeOf(row.path);
   const wrong = problemsOfText(problems, lang, row, WORDS.texts.missing);
@@ -42,7 +44,7 @@ export function GameTextField({ row, label: what, lang, mainLang, problems }: Ga
         lang={lang}
         rows={isList ? Math.max(2, text.split("\n").length) : Math.max(1, Math.ceil(text.length / 60))}
         value={text}
-        placeholder={WORDS.texts.empty}
+        placeholder={placeholder}
         onChange={(event) => write(event.target.value)}
         onBlur={() => void store()}
         onKeyDown={onKeyDown}

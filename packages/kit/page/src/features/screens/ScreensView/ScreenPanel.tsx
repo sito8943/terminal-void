@@ -1,15 +1,16 @@
 import { faBolt } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Button } from "@sito/ui";
+import { OPTION_LABELS } from "@terminal-void/web/options";
 import { Fragment, useEffect, useState } from "react";
 import { GameText, Link, SidePanel } from "@/shared/components";
 import { OptionRow } from "@/features/screens/components/OptionRow";
 import type { MenusActions } from "@/features/screens/hooks/useMenus";
 import type { Screen } from "@/features/screens/types";
-import { screensTo } from "@/features/screens/utils";
+import { LABELS_AT, screensTo } from "@/features/screens/utils";
 import { langName, optionName, placeOf, WORDS } from "@/lang";
 import { useStudio } from "@/shared/hooks/useStudio";
-import { addressOf, isMissing, keyOf, type Project, type TextRow } from "@/shared/lib";
+import { addressOf, isMissing, keyOf, rowAt, type Project, type TextRow } from "@/shared/lib";
 import { missingOf, nameOf, rowsOn } from "./utils";
 
 interface ScreenPanelProps {
@@ -18,6 +19,14 @@ interface ScreenPanelProps {
   actions: MenusActions | undefined;
   onClose: () => void;
 }
+
+/** The app's own label of a button, in a language: what players read when the game writes none. */
+const appLabel = (key: string, lang: string | null): string | undefined => {
+  const all: Readonly<Record<string, Readonly<Record<string, string>>>> = OPTION_LABELS;
+  return all[lang ?? ""]?.[key] ?? all.en?.[key];
+};
+
+const isLabel = ({ path }: TextRow) => LABELS_AT.every((key, i) => path[i] === key);
 
 const ToScreen = ({ id }: { id: string }) => <Link href={addressOf("screens", id)}>{nameOf(id)}</Link>;
 
@@ -68,7 +77,8 @@ export function ScreenPanel({ screen, project, actions, onClose }: ScreenPanelPr
     setWanted(keyOf(missingLang, first.path));
   };
   const story = rows.filter(({ path }) => path[0] === "story");
-  const texts = rows.filter(({ path }) => path[0] === "words");
+  const texts = rows.filter((row) => row.path[0] === "words" && !isLabel(row));
+  const labels = (screen.labels ?? []).map((key) => rowAt(rows, [...LABELS_AT, key]));
   const things = rows.filter(({ path }) => path[0] === "content");
   const options = menus ? screen.options.filter((id) => Object.hasOwn(menus.icons, id)) : [];
   const byItself = screen.goes.filter(({ by }) => by === undefined);
@@ -131,6 +141,16 @@ export function ScreenPanel({ screen, project, actions, onClose }: ScreenPanelPr
                 )}
               </div>
             );
+          })}
+        </section>
+      )}
+      {labels.length > 0 && (
+        <section className="screen-panel__part">
+          <h3>{words.labels}</h3>
+          <p className="hint">{words.labelsHint}</p>
+          {labels.map((row) => {
+            const key = row.path.at(-1) ?? "";
+            return <GameText key={key} row={row} label={appLabel(key, "en") ?? key} placeholder={appLabel(key, lang)} />;
           })}
         </section>
       )}
