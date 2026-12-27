@@ -1,6 +1,6 @@
 import { FieldGroup, SelectField } from "@/shared/components";
 import { WORDS } from "@/lang";
-import { idsOf, setSpells, spellsOf, thingAt } from "@/shared/lib";
+import { idsOf, setSpells, spellsOf, thingAt, valueAt } from "@/shared/lib";
 import { NumberIn } from "@/features/things/ThingsView/fields";
 import type { FormProps } from "@/features/things/ThingsView/types";
 import { ThingLinks } from "./UsedBy";
@@ -22,7 +22,7 @@ export function EnemySpells(props: FormProps) {
     <FieldGroup label={words.spells} info={words.spellsHint}>
       <div className="numbers">
         <NumberIn {...props} path={["mp"]} label={words.mp} min={0} isOptional />
-        <NumberIn {...props} path={["spellDc"]} label={words.spellDc} hint={words.spellDcHint} min={0} isOptional />
+        <NumberIn {...props} path={["spellDc"]} label={words.spellDc} hint={words.spellDcHint(valueAt(data.rules, ["spellDcBase"]))} min={0} isOptional />
       </div>
       <ThingLinks groups={[{ label: "", table: "spells", ids: spells, detailOf: costOf }]} project={project} actions={actions} removeLabel={words.uncast} onRemove={(spell) => change(spells.filter((one) => one !== spell))} />
       {others.length > 0 && (
