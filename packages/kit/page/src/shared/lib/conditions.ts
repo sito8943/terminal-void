@@ -10,11 +10,8 @@ export const BUILT_IN_CONDITIONS: Readonly<Record<string, ConditionData>> = {
   asleep: { attacksAgainst: "advantage", skipsTurn: true, ends: ["damage", "save", { turns: 3 }] },
 };
 
-/** The game's conditions, or the built-in ones while it has none of its own. */
-export const conditionsIn = (data: GameTables): string[] => {
-  const own = idsOf(data.conditions);
-  return own.length > 0 ? own : Object.keys(BUILT_IN_CONDITIONS);
-};
+/** The game's conditions; the built-in ones in a game without the table (an empty table has none). */
+export const conditionsIn = (data: GameTables): string[] => (data.conditions === undefined ? Object.keys(BUILT_IN_CONDITIONS) : idsOf(data.conditions));
 
 export const conditionAt = (data: GameTables, id: string): ConditionData => tableOf(tableOf(data.conditions)[id]);
 

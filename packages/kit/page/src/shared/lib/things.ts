@@ -398,9 +398,9 @@ export const BUILT_IN_WORDS: Readonly<Record<string, { name: string; description
   asleep: { name: "Asleep", description: "It loses its turns, and attacks against it are better. Being hurt wakes it; so does a save at each of its turns, or {turns} turns." },
 };
 
-/** The first condition of a game: the built-in ones it had go into its table too, with their numbers, so nothing that used them breaks. */
+/** The first condition of a game without a conditions table: the built-in ones it had go into the table too, with their numbers, so nothing that used them breaks. An empty table has none to keep. */
 function builtInsWith(data: GameTables, table: ThingTable, id: string, names: Readonly<Record<string, string>>): Edit[] {
-  if (table !== "conditions" || idsOf(data.conditions).length > 0) return [];
+  if (table !== "conditions" || data.conditions !== undefined) return [];
   return Object.entries(BUILT_IN_CONDITIONS)
     .filter(([one]) => one !== id)
     .flatMap(([one, row]) => [

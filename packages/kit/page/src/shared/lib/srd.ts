@@ -42,10 +42,10 @@ export function importEdits(project: Project, { entries, attacks }: Import): Edi
   const lang = srdLang(project);
   const text = (place: Path, value: unknown): Edit[] => (lang === undefined ? [] : [{ file: textsFile(lang), path: place, value, was: nowAt(texts, lang, place) }]);
   const credit: Edit[] = credits?.includes(ATTRIBUTION) ? [] : [{ file: LOOK_FILE, path: ["credits"], value: [...(credits ?? []), ATTRIBUTION], was: credits }];
-  // A game's first conditions: the built-in ones come too (the SRD's), so what used them keeps working.
-  const firstConditions = idsOf(data.conditions).length === 0 && entries.some(({ table }) => table === "conditions");
-  // A game with a conditions table needs in it the built-in ones its new spells leave (Sleep: asleep).
-  const hasTable = idsOf(data.conditions).length > 0 || firstConditions;
+  // A game's first conditions table: the built-in ones come too (the SRD's), so what used them keeps working.
+  const firstConditions = data.conditions === undefined && entries.some(({ table }) => table === "conditions");
+  // A game with a conditions table, even an empty one, needs in it the ones its new spells leave (Sleep: asleep) and its new races never get (Elf: asleep).
+  const hasTable = data.conditions !== undefined || firstConditions;
   const left = new Set(
     entries.flatMap(({ table, entry }) => [
       ...(table === "spells" && typeof entry.row.condition === "string" ? [entry.row.condition] : []),
