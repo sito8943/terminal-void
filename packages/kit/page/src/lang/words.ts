@@ -125,6 +125,7 @@ export const WORDS = {
     saving: "Saving",
     discard: "Discard",
     changesTo: (name: string) => `Changes to ${name}`,
+    changesSaved: (name: string) => `Changes to ${name} saved`,
     leave: (name: string) => `The changes to ${name} are not saved. Leave without them?`,
     picture: {
       add: "Add a picture",
@@ -135,6 +136,8 @@ export const WORDS = {
       keep: "Keep it",
       saving: "Saving the picture",
       failed: (why: string) => `The picture could not be saved. ${why}`,
+      saved: "Picture saved",
+      removed: "Picture removed",
     },
     delete: { areas: "Delete the area", scenarios: "Delete the scenario", enemies: "Delete the enemy", skills: "Delete the skill", spells: "Delete the spell", items: "Delete the item", classes: "Delete the class", races: "Delete the race", genders: "Delete the gender", stats: "Delete the stat", damageTypes: "Delete the damage type", enemyTypes: "Delete the enemy type", conditions: "Delete the condition" } satisfies Record<ThingTable, string>,
     search: { areas: "Search the areas", scenarios: "Search the scenarios", enemies: "Search the enemies", skills: "Search the skills", spells: "Search the spells", items: "Search the items", classes: "Search the classes", races: "Search the races", genders: "Search the genders", stats: "Search the stats", damageTypes: "Search the damage types", enemyTypes: "Search the enemy types", conditions: "Search the conditions" } satisfies Record<ThingTable, string>,

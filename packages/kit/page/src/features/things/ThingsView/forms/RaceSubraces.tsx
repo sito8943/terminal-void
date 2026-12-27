@@ -29,7 +29,7 @@ export function RaceSubraces({ id, project, actions }: FormProps) {
     const written = name.trim();
     if (!written || lang === null) return;
     const subrace = idFrom(written, takenIds(data, "races"), WORDS.things.one.races);
-    void change(addSubrace(data, texts, id, subrace, { [lang]: written }), WORDS.added(written));
+    void change(addSubrace(data, texts, id, subrace, { [lang]: written }), WORDS.added(written), { tell: true });
     setName("");
   };
   return (

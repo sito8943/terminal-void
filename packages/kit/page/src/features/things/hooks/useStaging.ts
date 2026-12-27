@@ -60,6 +60,7 @@ export function useStaging(project: Project, name: string) {
     setIsSaving(false);
     // Those made while it was saving still wait.
     if (result.ok) {
+      toast({ color: "success", message: WORDS.things.changesSaved(name) });
       setUndone([]);
       return setKept((all) => all.slice(saving));
     }

@@ -14,7 +14,8 @@ export function usePicture(table: ThingTable, id: string) {
     setBusy(true);
     const result = await setPicture(table, id, file);
     setBusy(false);
-    if (!result.ok) toast({ color: "error", message: WORDS.things.picture.failed(result.error) });
+    const words = WORDS.things.picture;
+    toast(result.ok ? { color: "success", message: file ? words.saved : words.removed } : { color: "error", message: words.failed(result.error) });
   };
   return { canChange: setPicture !== undefined, busy, put: (file: File) => send(file), remove: () => send(null) };
 }
