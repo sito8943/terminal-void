@@ -204,6 +204,8 @@ export interface ClassData {
   armorStatMax?: number;
   /** An id of data/stats.json: weapon attacks, damage and spells. */
   mainStat?: string;
+  /** What its new heroes carry besides the weapon: item id → how many. */
+  startingItems?: Readonly<Record<string, number>>;
   hpPerLevel?: number;
   mpPerLevel?: number;
   /** Ids of data/stats.json ("dex", "con" or "wis" in a game without it). */
@@ -233,6 +235,8 @@ export interface RaceData extends DefensesData {
   spellSaves?: number;
   /** Conditions its heroes never get ("prone", "paralyzed"). */
   conditionImmunities?: readonly string[];
+  /** What its new heroes carry, on top of their class's: item id → how many. */
+  startingItems?: Readonly<Record<string, number>>;
 }
 export type SkillCost = "action" | "bonus" | "free" | "passive" | "reaction";
 export interface SkillData {

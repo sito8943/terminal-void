@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { changedData } from "./data";
 import { withEdit } from "./project";
-import { addSubrace, addThing, isDefault, raceAbove, setDefault, subracesIn, modifierOf, savesIn, savesOf, scoresOf, setScore, signed, challengeOf, roomsWith, roomsWithoutBoss, setBossOf, scenariosOfEnemy, setScenariosOf, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setCalled, setEffect, setSaves, setSpells, castersOf, defensesOf, enemiesOfType, setDefenses, usersOfDamage, shareOf, takenIds, enemiesWith, mechanicsOf, newMechanic, setMechanics, setSummon, spellCallersOf, summonedBy, withCondition, withCost, withPays, withTrigger, withUses, triggerOf } from "./things";
+import { addSubrace, addThing, setStartingItem, startingItemsOf, isDefault, raceAbove, setDefault, subracesIn, modifierOf, savesIn, savesOf, scoresOf, setScore, signed, challengeOf, roomsWith, roomsWithoutBoss, setBossOf, scenariosOfEnemy, setScenariosOf, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setCalled, setEffect, setSaves, setSpells, castersOf, defensesOf, enemiesOfType, setDefenses, usersOfDamage, shareOf, takenIds, enemiesWith, mechanicsOf, newMechanic, setMechanics, setSummon, spellCallersOf, summonedBy, withCondition, withCost, withPays, withTrigger, withUses, triggerOf } from "./things";
 import type { Edit, GameTables, Project, TextRow } from "./types";
 
 const data: GameTables = {
@@ -376,4 +376,16 @@ it("a subrace starts empty under its race, takes the default from it, and its ra
   expect(blockersOf(next, "races", "human")).toEqual([{ why: "subraces", ids: ["highlander"] }]);
   // A race that wasn't the default leaves it where it was.
   expect(after(addSubrace(data, texts, "dwarf", "hill", { en: "Hill Dwarf" })).game?.defaultRace).toBe("human");
+});
+
+describe("starting items", () => {
+  const carrying = { classes: { rogue: { startingItems: { potion: 2 } } }, races: { dwarf: {} } };
+  const carryingAfter = (edit: ReturnType<typeof setStartingItem>) => changedData(carrying, edit);
+
+  it("adds one, changes how many, and takes the table out with the last one", () => {
+    expect(startingItemsOf(carryingAfter(setStartingItem(carrying, "classes", "rogue", "dagger", 1)), "classes", "rogue")).toEqual([["potion", 2], ["dagger", 1]]);
+    expect(startingItemsOf(carryingAfter(setStartingItem(carrying, "classes", "rogue", "potion", 3)), "classes", "rogue")).toEqual([["potion", 3]]);
+    expect(setStartingItem(carrying, "classes", "rogue", "potion", 0)).toMatchObject({ file: "data/classes.json", path: ["rogue", "startingItems"], value: null });
+    expect(setStartingItem(carrying, "races", "dwarf", "potion", 1)).toMatchObject({ file: "data/races.json", path: ["dwarf", "startingItems"], value: { potion: 1 } });
+  });
 });

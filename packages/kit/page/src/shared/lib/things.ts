@@ -537,3 +537,13 @@ export function challengeOf(xp: unknown): string | undefined {
   if (typeof xp !== "number" || !Number.isFinite(xp)) return undefined;
   return XP_BY_CR.findLast(([, least]) => xp >= least)?.[0] ?? "0";
 }
+
+/** What new heroes of a class or a race carry: item id → how many. */
+export const startingItemsOf = (data: GameTables, table: "classes" | "races", id: string): [string, number][] =>
+  Object.entries(tableOf(thingAt(data, table, id).startingItems)).flatMap(([item, count]) => (typeof count === "number" ? [[item, count]] : []));
+
+/** Sets how many of an item new heroes of a class or a race carry: 0 takes it out, and the last one out takes the table. */
+export function setStartingItem(data: GameTables, table: "classes" | "races", id: string, item: string, count: number): Edit {
+  const next = Object.fromEntries([...startingItemsOf(data, table, id).filter(([one]) => one !== item), ...(count > 0 ? [[item, count] as const] : [])]);
+  return dataEdit(data, table, [id, "startingItems"], Object.keys(next).length > 0 ? next : null);
+}
