@@ -4,7 +4,7 @@ import { IconButton } from "@sito/ui";
 import { useStudio } from "@/shared/hooks";
 import { usePlace } from "@/app/hooks/usePlace";
 import { WORDS } from "@/lang";
-import { addressOf, mayLeave, type ViewId } from "@/shared/lib";
+import { addressOf, whenMayLeave, type ViewId } from "@/shared/lib";
 import { Count } from "@/shared/components/Count";
 import { LangPicker } from "./LangPicker";
 import { Link } from "@/shared/components/Link";
@@ -33,7 +33,7 @@ export function Sidebar() {
   return (
     <aside className="sidebar">
       <div className="sidebar__head">
-        {leave && <IconButton aria-label={WORDS.changeGame} title={WORDS.changeGame} type="button" icon={<FontAwesomeIcon icon={faHouse} />} onClick={() => mayLeave() && leave()} />}
+        {leave && <IconButton aria-label={WORDS.changeGame} title={WORDS.changeGame} type="button" icon={<FontAwesomeIcon icon={faHouse} />} onClick={() => whenMayLeave(leave)} />}
         <h1 className="sidebar__name" title={project?.name}>{project?.name}</h1>
       </div>
       <nav className="sidebar__nav" aria-label={WORDS.parts}>

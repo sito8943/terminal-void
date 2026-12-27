@@ -95,3 +95,32 @@ it("the back of the browser asks the guard, and stays where it was if it says no
   goBack();
   expect(window.location.pathname).toBe("/map");
 });
+
+it("an answer that comes later (the desktop app's confirm) waits for it", async () => {
+  goTo("/enemies");
+  let answer = Promise.resolve(false);
+  const stop = guardLeaving(() => answer);
+  goTo("/items");
+  await answer;
+  expect(window.location.pathname).toBe("/enemies");
+  answer = Promise.resolve(true);
+  goTo("/items");
+  await answer;
+  expect(window.location.pathname).toBe("/items");
+  stop();
+});
+
+it("the back of the browser waits for a later answer, and goes only on yes", async () => {
+  goTo("/enemies");
+  let answer = Promise.resolve(false);
+  const stop = guardLeaving(() => answer);
+  goBack();
+  await answer;
+  expect(window.location.pathname).toBe("/enemies");
+  answer = Promise.resolve(true);
+  goBack();
+  await answer;
+  await Promise.resolve();
+  expect(window.location.pathname).toBe("/map");
+  stop();
+});

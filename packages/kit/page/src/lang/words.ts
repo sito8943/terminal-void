@@ -378,7 +378,7 @@ export const WORDS = {
       spellsHint: "It casts one instead of attacking, the first ones first, while it has the MP.",
       mp: "MP",
       spellDc: "Spell difficulty (DC)",
-      spellDcHint: "Empty: 8 + its attack bonus.",
+      spellDcHint: (base: unknown) => (typeof base === "number" ? `Empty: ${base} (base of spell saves, in Dice rules) + its attack bonus.` : "Empty: the base of spell saves (Dice rules) + its attack bonus."),
       mechanics: {
         label: "Mechanics",
         hint: "What it does by itself when something is true, at the start of its turn.",

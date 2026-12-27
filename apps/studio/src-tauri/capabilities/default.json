@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "The studio's window and the one that plays the game: open a game's folder, read and change its files, open the play window, and open D&D Beyond's pages in the browser",
+  "description": "The studio's window and the one that plays the game: open a game's folder, ask before leaving unsaved changes, read and change its files, open the play window, and open D&D Beyond's pages in the browser",
   "windows": [
     "main",
     "play"
@@ -11,6 +11,7 @@
     "core:webview:allow-create-webview-window",
     "core:window:allow-destroy",
     "dialog:allow-open",
+    "dialog:allow-confirm",
     "sito-workspace:default",
     "sito-workspace:allow-write-text-file",
     "sito-workspace:allow-create-file",
