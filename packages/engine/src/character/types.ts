@@ -22,7 +22,12 @@ export interface ClassStats extends Scores {
   mpPerLevel?: number;
   /** The id of `stats` its weapon attacks, damage and spells use; it goes up at `rules.statIncreases`. */
   mainStat?: string;
+  /** What its new heroes carry besides the starter weapon: item id → how many. */
+  startingItems?: StartingItems;
 }
+
+/** Item id → how many a new hero carries. Weapons go with the spare ones, the rest in the bag. */
+export type StartingItems = Readonly<Record<string, number>>;
 
 /** Whether the hero is a man, a woman or what the game has. It changes names and portraits, no numbers. */
 export interface GenderData {
@@ -58,6 +63,8 @@ export interface RaceStats extends Defenses {
   spellSaves?: number;
   /** Conditions its heroes never get (elves: paralyzed, as against a ghoul's Claws in the SRD). */
   conditionImmunities?: readonly Condition[];
+  /** What its new heroes carry, on top of their class's: item id → how many. A subrace's go on top of its race's. */
+  startingItems?: StartingItems;
 }
 
 export interface Character {

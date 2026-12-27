@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { takeDamage, validateName } from ".";
+import { createCharacter as createIn, takeDamage, validateName } from ".";
+import { TERMINAL_VOID } from "../test/terminalVoid";
 import { RULES, applyItem, createCharacter, createEnemy, d, flatPotion, gainXp, heal, seq, xpToNextLevel } from "../test/helpers";
 import type { Character, Potion } from "../types";
 
@@ -34,6 +35,23 @@ describe("createCharacter", () => {
     expect(c.inventory).toHaveLength(2);
     expect(c.level).toBe(1);
     expect(c.gold).toBe(0);
+  });
+
+  it("carries its class's and its race's starting items, on top of the game's potions: weapons with the spare ones", () => {
+    const game = {
+      ...TERMINAL_VOID,
+      classes: { ...TERMINAL_VOID.classes, warrior: { ...TERMINAL_VOID.classes.warrior!, startingItems: { holy_water: 2, war_hammer: 1 } } },
+      races: { ...TERMINAL_VOID.races, dwarf: { ...TERMINAL_VOID.races!.dwarf!, startingItems: { potion: 1 } }, hill: { id: "hill", of: "dwarf", startingItems: { greater_potion: 1 } } },
+    };
+    const c = createIn(game, "Ada", "warrior", "hill");
+    expect(c.inventory.map(({ id }) => id)).toEqual(["potion", "potion", "holy_water", "holy_water", "potion", "greater_potion"]);
+    expect(c.spareWeapons.map(({ id }) => id)).toEqual(["war_hammer"]);
+    expect(c.stats).not.toHaveProperty("startingItems");
+  });
+
+  it("a game without potions for everyone gives none", () => {
+    const { potionItem: _, starterPotions: __, ...game } = TERMINAL_VOID;
+    expect(createIn(game, "Ada", "warrior").inventory).toEqual([]);
   });
 });
 

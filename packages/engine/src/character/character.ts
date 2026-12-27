@@ -7,7 +7,7 @@ import { NAME_MIN_LENGTH, NAME_PATTERN } from "./constants";
 import { rollDice } from "../dice";
 import type { Rng } from "../rng";
 import { maxHp, maxMp, xpToNextLevel } from "../stats";
-import type { Character, Enemy, GenderData, Item, Message, Potion, RaceStats, Weapon } from "../types";
+import type { Character, Enemy, GenderData, Item, Message, Potion, RaceStats, StartingItems, Weapon } from "../types";
 
 /** Returns the first validation error for a character name, or null when valid. */
 export function validateName(name: string): Message | null {
@@ -47,7 +47,8 @@ function withParent(races: Readonly<Record<string, RaceStats>>, race: RaceStats)
       return both.length > 0 ? [[key, both]] : [];
     }),
   );
-  return { ...parent, ...race, ...(parent.stats || race.stats ? { stats: { ...parent.stats, ...race.stats } } : {}), ...lists, magicResistance: parent.magicResistance === true || race.magicResistance === true, playable: race.playable };
+  const items = parent.startingItems || race.startingItems ? { startingItems: { ...parent.startingItems, ...race.startingItems } } : {};
+  return { ...parent, ...race, ...(parent.stats || race.stats ? { stats: { ...parent.stats, ...race.stats } } : {}), ...items, ...lists, magicResistance: parent.magicResistance === true || race.magicResistance === true, playable: race.playable };
 }
 
 /** The races whose heroes are of another one: those that have subraces. */
@@ -77,19 +78,31 @@ export const raceOf = (game: GameData, id?: string): RaceStats | undefined => {
 export const genderOf = ({ genders = {}, defaultGender = "" }: GameData, id?: string): GenderData | undefined =>
   entryOf(genders, id ?? "") ?? entryOf(genders, defaultGender);
 
-/** New level-1 character with full HP/MP, the class starter weapon and starter potions. Without `raceKey` or `genderKey`, the default ones. */
+/** Each item `count` times, made anew. */
+const itemsOf = (game: GameData, items: StartingItems = {}): Item[] => Object.entries(items).flatMap(([key, count]) => Array.from({ length: count }, () => createItem(game, key)));
+
+/** What a new hero carries: the game's potions for everyone (if it has them), then the class's and the race's starting items. */
+function startingItemsOf(game: GameData, classItems: StartingItems | undefined, race: RaceStats | undefined): Item[] {
+  const { potionItem, starterPotions = 0 } = game;
+  const forAll = potionItem === undefined ? [] : Array.from({ length: starterPotions }, () => createPotion(game, potionItem));
+  return [...forAll, ...itemsOf(game, classItems), ...itemsOf(game, race?.startingItems)];
+}
+
+/** New level-1 character with full HP/MP, the class starter weapon and the starting items. Without `raceKey` or `genderKey`, the default ones. */
 export function createCharacter(game: GameData, name: string, classKey: string, raceKey?: string, genderKey?: string): Character {
   const race = raceOf(game, raceKey);
   const gender = genderOf(game, genderKey);
-  const stats = withRace(lookup(game, "classes", classKey), race);
-  return {
+  // What it carries isn't a stat: it stays out of the hero's.
+  const { startingItems, ...cls } = lookup(game, "classes", classKey);
+  const stats = withRace(cls, race);
+  const hero: Character = {
     name,
     ...(race && { race: race.id }),
     ...(gender && { gender: gender.id }),
     stats,
     weapon: createWeapon(game, lookup(game, "starterWeapons", classKey)),
     spareWeapons: [],
-    inventory: Array.from({ length: game.starterPotions }, () => createPotion(game, game.potionItem)),
+    inventory: [],
     level: 1,
     hp: maxHp(game, stats, 1),
     mp: maxMp(game, stats, 1),
@@ -97,6 +110,7 @@ export function createCharacter(game: GameData, name: string, classKey: string, 
     gold: 0,
     defeatedEnemies: [],
   };
+  return startingItemsOf(game, startingItems, race).reduce(receive, hero);
 }
 
 export function createEnemy(game: GameData, key: string): Enemy {
