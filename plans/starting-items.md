@@ -1,6 +1,6 @@
 # Starting items by class and race
 
-Status: open (step 1 done; next: step 2)
+Status: open (steps 1-2 done; next: step 3)
 
 ## Why
 
@@ -26,7 +26,7 @@ without items has an error it can't fix without making a potion first. That came
 ## Steps
 
 1. Engine: types, `createCharacter`, tests (fixed RNG not needed: no rolls).
-2. Loader/checker: `potionItem`/`starterPotions` optional (both or none); `startingItems` ids exist, counts whole ≥ 1; docs (`games/GUIDE.md`, `games/README.md`).
+2. Loader/checker: `potionItem`/`starterPotions` optional (a count above 0 needs its potion); `startingItems` ids exist, counts whole ≥ 1; docs (`games/GUIDE.md`, `games/README.md`).
 3. Studio: "Starting items" on the class and race pages (pick an item, set how many, remove), with undo; the potion page's "new heroes carry" keeps working.
 4. Web: nothing new to show (the bag already shows them); check the new-hero screen and the play script.
 5. Not decided: a starter weapon optional too (heroes fight with fists): touches battle. Only if the user asks.

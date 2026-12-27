@@ -24,6 +24,7 @@ export function unused(game: Obj): Problem[] {
     ...idsOf(game.shopItems),
     ...rowsOf(game.features).flatMap(([, f]) => rewardsOf(f).map((r) => r.item)),
     ...Object.values(obj(game.starterWeapons)),
+    ...(["classes", "races"] as const).flatMap((table) => rowsOf(game[table]).flatMap(([, row]) => Object.keys(obj(row.startingItems)))),
     ...rowsOf(game.enemies).flatMap(([, e]) => dropsOf(e).filter((d) => d.chance !== 0).map((d) => d.item)),
   ];
   const scenarios = rooms.map((r) => r.scenario);
