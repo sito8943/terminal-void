@@ -26,20 +26,41 @@ export function placeIn(path: string): OpenPlace {
   }
 }
 
-/** While set, leaving the place asks it first: false stays. */
-let leaveGuard: (() => boolean) | undefined;
+/** Whether the maker agrees to leave. The desktop app's `window.confirm` answers later. */
+export type LeaveAnswer = boolean | Promise<boolean>;
 
-/** True when nothing holds the maker here, or they agree to leave. */
-export const mayLeave = (): boolean => leaveGuard === undefined || leaveGuard();
+/** While set, leaving the place asks it first: false stays. */
+let leaveGuard: (() => LeaveAnswer) | undefined;
+/** Set while going back the maker already agreed to: the guard isn't asked twice. */
+let agreed = false;
+
+/** Runs `go` when nothing holds the maker here, or once they agree to leave. */
+export function whenMayLeave(go: () => void): void {
+  const answer = leaveGuard === undefined || leaveGuard();
+  if (answer === true) go();
+  else if (answer !== false) void answer.then((yes) => yes && go());
+}
 
 /** Asks `check` before leaving this place, also with the browser's back. Returns how to stop. */
-export function guardLeaving(check: () => boolean): () => void {
+export function guardLeaving(check: () => LeaveAnswer): () => void {
   const here = window.location.pathname;
   leaveGuard = check;
-  // The browser has already gone back: if the maker stays, the place comes back too.
+  // The browser has already gone back: the place comes back, and goes again only if the maker agrees.
   const back = () => {
-    if (window.location.pathname === here || check()) return;
+    if (window.location.pathname === here) return;
+    if (agreed) {
+      agreed = false;
+      return;
+    }
+    const answer = check();
+    if (answer === true) return;
     push(here);
+    if (answer === false) return;
+    void answer.then((yes) => {
+      if (!yes || window.location.pathname !== here) return;
+      agreed = true;
+      window.history.back();
+    });
   };
   window.addEventListener("popstate", back);
   return () => {
@@ -65,8 +86,8 @@ function push(address: string): void {
 
 /** Opens another address without loading the page again. */
 export function goTo(address: string): void {
-  if (address === window.location.pathname || !mayLeave()) return;
-  push(address);
+  if (address === window.location.pathname) return;
+  whenMayLeave(() => push(address));
 }
 
 /** Whether the browser has an entry before / after this one that this page opened. A reload forgets the ones after. */
