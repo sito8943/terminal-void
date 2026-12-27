@@ -42,6 +42,11 @@ describe("conditions in the studio", () => {
     expect(addThing({ ...game, conditions: { poisoned: {} } }, [], { table: "conditions", id: "charmed", names: { en: "Charmed" }, like: undefined })).toHaveLength(2);
   });
 
+  it("an empty table is a game with no conditions: its first one comes alone", () => {
+    expect(conditionsIn({ ...game, conditions: {} })).toEqual([]);
+    expect(where(addThing({ ...game, conditions: {} }, [], { table: "conditions", id: "poisoned", names: { en: "Poisoned" }, like: undefined }))).toEqual(["data/conditions.json poisoned", "texts/en.json content.conditions.poisoned"]);
+  });
+
   it("what uses one, and taking it out of attacks and immunities; a shove keeps it until it leaves another", () => {
     expect(usersOfCondition(game, "prone")).toEqual({ enemies: ["wolf", "wraith"], skills: ["shove"], spells: [], races: [] });
     expect(usersOfCondition(game, "paralyzed")).toEqual({ enemies: ["wraith"], skills: [], spells: [], races: ["elf"] });

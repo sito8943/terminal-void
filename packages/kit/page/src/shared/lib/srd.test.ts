@@ -57,6 +57,13 @@ it("a spell keeps only the classes the game has, and brings the built-in conditi
   expect(edits.find(({ path }) => path.join(".") === "sleep")?.value).not.toHaveProperty("classes.bard");
 });
 
+it("an empty conditions table is a game with none: an elf brings only the condition it never gets", () => {
+  const game = project(null);
+  const empty: Project = { ...game, editing: { ...game.editing, data: { ...game.editing.data, conditions: {} } } };
+  const edits = importEdits(empty, importOf(PACK, haveOf(empty), [{ table: "races", id: "elf" }]));
+  expect(edits.filter(({ file }) => file === "data/conditions.json").map(({ path }) => path.join("."))).toEqual(["asleep"]);
+});
+
 it("a class sets its starter weapon, and the game's first race becomes the one heroes have", () => {
   const game = project([ATTRIBUTION]);
   const edits = importEdits(game, importOf(PACK, haveOf(game), [{ table: "classes", id: "fighter" }, { table: "races", id: "dwarf" }], ["skills second_wind", "skills action_surge", "skills extra_attack"]));
