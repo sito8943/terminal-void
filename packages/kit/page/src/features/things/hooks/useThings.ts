@@ -12,8 +12,8 @@ export function useThings({ editing: { data, texts, langs, lang } }: Project, ta
     /** `what`: the label of the field. */
     run: (id: string, edits: readonly Edit[], what: string) => change(edits, WORDS.changed(what, nameOf(id))),
     set: (id: string, path: Path, value: unknown, what: string) => change([dataEdit(data, table, [id, ...path], value)], WORDS.changed(what, nameOf(id))),
-    add: (thing: Omit<NewThing, "table">) => change(addThing(data, texts, { ...thing, table }), WORDS.added(thing.names[lang ?? ""] || thing.id)),
-    remove: (id: string) => change(removeThing(data, texts, langs, table, id), WORDS.deleted(nameOf(id))),
+    add: (thing: Omit<NewThing, "table">) => change(addThing(data, texts, { ...thing, table }), WORDS.added(thing.names[lang ?? ""] || thing.id), { tell: true }),
+    remove: (id: string) => change(removeThing(data, texts, langs, table, id), WORDS.deleted(nameOf(id)), { tell: true }),
   };
 }
 

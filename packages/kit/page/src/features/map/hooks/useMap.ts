@@ -15,8 +15,8 @@ export function useMap({ editing: { texts, langs, lang } }: Project, map: GameMa
     disconnect: (a: string, b: string) => change(disconnect(map, a, b), WORDS.map.disconnected(nameOf(a), nameOf(b))),
     set: (id: string, key: "scenario" | "feature" | "boss", value: string | null) => change(setInRoom(map, id, key, value), WORDS.changed(WORDS.map.fields[key], nameOf(id))),
     startIn: (id: string) => change(startIn(map, id), WORDS.changed(WORDS.map.start, nameOf(id))),
-    add: (room: NewRoom) => change(addRoom(map, room), WORDS.added(room.names[lang ?? ""] || room.id)),
-    remove: (id: string) => change(removeRoom(map, texts, langs, id), WORDS.deleted(nameOf(id))),
+    add: (room: NewRoom) => change(addRoom(map, room), WORDS.added(room.names[lang ?? ""] || room.id), { tell: true }),
+    remove: (id: string) => change(removeRoom(map, texts, langs, id), WORDS.deleted(nameOf(id)), { tell: true }),
   };
 }
 

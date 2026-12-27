@@ -155,7 +155,7 @@ export function ImportDialog({ project, table, onClose }: ImportDialogProps) {
   const add = async () => {
     if (saving || picked.length === 0) return;
     setSaving(true);
-    const isDone = await change(importEdits(project, imported), words.done(picked.length, needed.length));
+    const isDone = await change(importEdits(project, imported), words.done(picked.length, needed.length), { tell: true });
     setSaving(false);
     if (isDone) onClose();
   };

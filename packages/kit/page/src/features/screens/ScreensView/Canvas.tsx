@@ -118,7 +118,7 @@ export function Canvas({ project, look, selected, found, onLook, onOpen, onWhole
         )}
         {saved !== null && Object.keys(saved).length > 0 && (
           <Tooltip label={words.reset}>
-            <IconButton aria-label={words.reset} icon={<FontAwesomeIcon icon={faTableCellsLarge} />} onClick={() => void change([resetScreens(saved)], words.wasReset)} />
+            <IconButton aria-label={words.reset} icon={<FontAwesomeIcon icon={faTableCellsLarge} />} onClick={() => void change([resetScreens(saved)], words.wasReset, { tell: true })} />
           </Tooltip>
         )}
         <UndoTools />
