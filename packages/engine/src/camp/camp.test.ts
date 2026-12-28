@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ambushMax, createEnemy, d, inBattle, never, seq, step, withHero } from "../test/helpers";
+import { createEngine } from "../engine";
+import { ambushMax, canCampIn, createEnemy, d, inBattle, never, seq, step, TERMINAL_VOID, withHero } from "../test/helpers";
 import type { Character, GameState } from "../types";
 
 const inCamp = (hero: Partial<Character> = {}, turns = 0): GameState => ({
@@ -122,5 +123,28 @@ describe("rest turn", () => {
     const r = step(s0, { type: "rest" }, never);
     expect(r.state).toBe(s0);
     expect(r.messages[0]?.key).toBe("rest.notNeeded");
+  });
+});
+
+describe("rooms where camping is forbidden", () => {
+  const room = Object.keys(TERMINAL_VOID.rooms)[0] ?? "";
+  const game = { ...TERMINAL_VOID, rooms: { ...TERMINAL_VOID.rooms, [room]: { ...TERMINAL_VOID.rooms[room]!, canCamp: false } } };
+  const engine = createEngine(game);
+  const here = { ...withHero(), room };
+
+  it("canCampIn is true unless the room says false", () => {
+    expect(engine.canCampIn(room)).toBe(false);
+    expect(canCampIn(room)).toBe(true);
+    expect(engine.canCampIn("nowhere")).toBe(true);
+  });
+
+  it("makeCamp fails there with an error and leaves the state alone", () => {
+    const r = engine.step(here, { type: "makeCamp" }, never);
+    expect(r.state).toBe(here);
+    expect(r.messages[0]).toMatchObject({ key: "error.noCampHere" });
+  });
+
+  it("makeCamp works in a room without the field", () => {
+    expect(step(here, { type: "makeCamp" }, never).state.phase).toEqual({ kind: "camp", turns: 0 });
   });
 });

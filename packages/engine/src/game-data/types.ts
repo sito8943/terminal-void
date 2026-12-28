@@ -39,6 +39,8 @@ export interface RoomData {
   feature?: string;
   /** Waits here, instead of the explore roll, until the hero defeats it. */
   boss?: string;
+  /** false: the hero can't make camp here. Missing: they can. */
+  canCamp?: boolean;
 }
 
 /**

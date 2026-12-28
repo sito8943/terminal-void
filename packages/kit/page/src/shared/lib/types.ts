@@ -89,6 +89,8 @@ export interface RoomData {
   exits: readonly string[];
   feature?: string;
   boss?: string;
+  /** false: the hero can't make camp here. */
+  canCamp?: boolean;
 }
 
 export type Point = readonly [number, number];

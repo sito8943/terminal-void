@@ -304,6 +304,7 @@ in the area for its level, rests, shops, and tries the Wight at level 8. All for
 - The warrior almost never loses a full game (0.3 defeats, the others 2.7–4).
 - After the best weapon (150 gold, around level 5) there is little to spend gold on.
 - Breaking camp and setting it up again puts the ambush risk back to 15%, so the growing risk can be avoided.
+- A room with `canCamp: false` (optional, default true) forbids making camp: the camp option is hidden there and the typed command fails with `error.noCampHere`.
 - The Skeletons keep fighting after the Wight falls. Is that what we want?
 - The mage beats the Wight too easily: 95% at level 6, when the others win 31–69%. Fireball clears the skeletons.
 - The Troll is much easier for the hunter (70% at level 8) than for the rest.

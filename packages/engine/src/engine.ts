@@ -1,6 +1,6 @@
 // Every function that needs the game's content, with one game already given. Functions that need none are plain exports.
 
-import { ambushMax, rest } from "./camp";
+import { ambushMax, canCampIn, rest } from "./camp";
 import {
   applyItem, createCharacter, createEnemy, createItem, createPotion, createWeapon, gainXp, genderOf, heal, heroRacesOf, isPlayable, playableSubracesOf, raceOf, restoreMp, subracesOf, titlesOf,
 } from "./character";
@@ -19,7 +19,7 @@ import { step } from "./step";
 import { areaOf, arrival, scenarioOf, bossIn, bossNear, groupsIn, guessVisited, isRoomKey, pathTo } from "./world";
 
 const FUNCTIONS = {
-  abilityBonus, armorClass, enemyInitiative, heroInitiative, hpBonus, mainBonus, statScore, statScores, ambushMax, applyItem, enemySave, enemySpellDc, heroSave, areaOf, scenarioOf, arrival, attackBonus, attacksPerAction, bossIn, bossNear, buy, canUseItem, checkBonus,
+  abilityBonus, armorClass, enemyInitiative, heroInitiative, hpBonus, mainBonus, statScore, statScores, ambushMax, applyItem, enemySave, enemySpellDc, heroSave, areaOf, scenarioOf, arrival, attackBonus, attacksPerAction, bossIn, bossNear, buy, canCampIn, canUseItem, checkBonus,
   checkChance, checkFoe, checkTarget, enemyCheck, classSkills, classSpells, createCharacter, createEnemy, createGame, createItem,
   createPotion, createWeapon, critRoll, damageBonus, deserialize, explore, exploreThresholds, featureChecks, featureHere, featureHurtDice, featureHurtMax, fight, gainXp,
   genderOf, groupsIn, guessVisited, heal, isCaster, isRoomKey, maxHp, maxMp, move, newGame, pathTo, proficiency, raceOf, rest, restoreMp, rollCheck, rollEvent, sell,

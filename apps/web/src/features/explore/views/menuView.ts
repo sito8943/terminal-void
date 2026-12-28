@@ -1,7 +1,7 @@
 import { entryOf, type GameState } from "@terminal-void/engine";
 import type { CampOption } from "@terminal-void/look";
 import { resolveName, type Locale } from "@/lang";
-import { areaOf, bossIn, bossNear, dataOf } from "@/shared/lib/engine";
+import { areaOf, bossIn, bossNear, canCampIn, dataOf } from "@/shared/lib/engine";
 import { LOOK } from "@/shared/lib/game";
 import { SCREENS } from "@/shared/lib/screens";
 import type { Option, ScreenView } from "@/shared/views/types";
@@ -26,7 +26,7 @@ export function menuView(t: Locale, game: GameState, campOnly: readonly CampOpti
   const options: Option[] = [
     ...walk,
     ...(feature?.options ?? []),
-    { label: t.ui.options.makeCamp, icon: "camp", effect: { kind: "action", action: { type: "makeCamp" } } },
+    ...(canCampIn(room) ? [{ label: t.ui.options.makeCamp, icon: "camp" as const, effect: { kind: "action" as const, action: { type: "makeCamp" as const } } }] : []),
     { label: t.ui.options.map, icon: "map", effect: { kind: "go", screen: SCREENS.map } },
     { label: t.ui.options.character, icon: "character", effect: { kind: "go", screen: SCREENS.character } },
     { label: t.ui.options.inventory, icon: "inventory", effect: { kind: "go", screen: SCREENS.inventory } },

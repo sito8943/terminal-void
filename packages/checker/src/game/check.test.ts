@@ -136,6 +136,7 @@ describe("checkGame", () => {
     ["a room nobody reaches", { "rooms.cave": { scenario: "damp", exits: [] } }, "rooms.cave", "No way leads here"],
     ["a level with nobody", { "areas.cellar.groups": [{ enemies: ["rat"], maxLevel: 2 }] }, "areas.cellar.groups", "level 3"],
     ["a room boss that is no boss", { "enemies.queen.boss": undefined }, "rooms.throne.boss", "not a boss"],
+    ["a canCamp that is no boolean", { "rooms.hall.canCamp": "no" }, "rooms.hall.canCamp", "false for a room"],
     ["a boss in two rooms", { "rooms.hall.boss": "queen" }, "rooms.throne.boss", "already waits in hall"],
     ["a last boss that is no boss", { "enemies.rat.final": true }, "enemies.rat.final", "boss too"],
     ["two last bosses", { "enemies.queen.final": true, "enemies.rat.final": true, "enemies.rat.boss": true }, "enemies.queen.final", "one ending"],
