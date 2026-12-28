@@ -4,7 +4,7 @@ import { WORDS } from "@/lang";
 import { useStudio } from "@/shared/hooks";
 import type { ThingTable } from "@/shared/lib";
 
-/** Putting or taking away the picture of one thing. `canChange` is false where pictures can't be written; the page shows the new one when its files change. */
+/** Putting or taking away the picture of one thing. `canChange` is false where pictures can't be written; once written, the page reads the game again and shows the new one. */
 export function usePicture(table: ThingTable, id: string) {
   const { setPicture } = useStudio();
   const toast = useToast();
