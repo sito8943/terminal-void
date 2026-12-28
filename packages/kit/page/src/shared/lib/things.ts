@@ -188,20 +188,16 @@ export function defensePercentOf(data: GameTables, table: Defended, id: string, 
 }
 
 /**
- * How much of a hit of this type (or of the types of this group) it really takes, in percent, by its own weak and resists: a
- * type's own entry says over its group's in each list, and the two lists multiply. `with`: the group whose entry counted too.
+ * How much of a hit of this type (or of the types of this group) it really takes, in percent, by its own weak and resists: as the
+ * engine says, the type's own entries (in either list) replace all its group's, and its weak and resists multiply.
  */
-export function takenPercentOf(data: GameTables, table: Defended, id: string, type: string): { percent: number; with?: string } {
+export function takenPercentOf(data: GameTables, table: Defended, id: string, type: string): number {
   const group = groupOf(data, type);
-  const percentIn = (kind: AmountDefense) => {
-    const at = [type, ...(group === undefined ? [] : [group])].find((one) => defensesOf(data, table, id, kind).includes(one));
-    return at === undefined ? undefined : { at, percent: defensePercentOf(data, table, id, kind, at) ?? rulePercentOf(data, kind) };
-  };
-  const weak = percentIn("weak");
-  const resists = percentIn("resists");
-  const percent = Math.round(((100 + (weak?.percent ?? 0)) * (100 - (resists?.percent ?? 0))) / 100);
-  const fromGroup = [weak, resists].some((one) => one !== undefined && one.at === group);
-  return fromGroup && group !== undefined ? { percent, with: group } : { percent };
+  const percentIn = (kind: AmountDefense, one: string) => (defensesOf(data, table, id, kind).includes(one) ? (defensePercentOf(data, table, id, kind, one) ?? rulePercentOf(data, kind)) : undefined);
+  const said = [type, ...(group === undefined ? [] : [group])]
+    .map((one) => ({ weak: percentIn("weak", one), resists: percentIn("resists", one) }))
+    .find(({ weak, resists }) => weak !== undefined || resists !== undefined);
+  return Math.round(((100 + (said?.weak ?? 0)) * (100 - (said?.resists ?? 0))) / 100);
 }
 
 /** These types, each with its percent (`percents`, else what it has, else the rule's). A list while all are the rule's; none: gone from the file. */

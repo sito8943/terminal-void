@@ -27,20 +27,22 @@ export function DefenseLists({ id, project, actions, table }: DefenseListsProps)
         const percentField = (type: string) => {
           if (!isAmount(kind)) return undefined;
           const max = kind === "resists" ? 100 : MOST_WEAK;
+          // Weak 0 is plain damage, over what its group says.
+          const least = kind === "weak" ? 0 : 1;
           const taken = takenPercentOf(data, table, id, type);
           return (
             <>
-            <span className="defense__taken">{words.takes(taken.percent, taken.with && actions.nameOf(taken.with, "damageTypes"))}</span>
+            <span className="defense__taken">{words.takes(taken)}</span>
             <NumberField
               label={words.percent(nameOf(type))}
               isLabelHidden
               data-key={`${kind}.${type}`}
               value={defensePercentOf(data, table, id, kind, type) ?? null}
               placeholder={String(rulePercentOf(data, kind))}
-              min={1}
+              min={least}
               max={max}
               isRequired={false}
-              invalidText={WORDS.number(1, max)}
+              invalidText={WORDS.number(least, max)}
               onCommit={(next) => actions.run(id, setPercent(data, table, id, kind, type, next ?? undefined), words[kind])}
             />
             </>

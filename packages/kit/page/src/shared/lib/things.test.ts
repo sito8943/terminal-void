@@ -319,17 +319,17 @@ it("a group of damage types sorts them, deals none, and lets them go when it goe
   ]);
 });
 
-it("says how much of a type it really takes, with its group's entry in the other list", () => {
+it("says how much of a type it really takes: its own entries replace its group's", () => {
   const fiend: GameTables = {
     damageTypes: { magical: {}, radiant: { of: "magical" }, fire: { of: "magical" }, physical: {}, slashing: { of: "physical" }, dark: {} },
     enemyTypes: { fiend: { weak: { radiant: 150 }, resists: { magical: 35, physical: 10 } } },
   };
-  expect(takenPercentOf(fiend, "enemyTypes", "fiend", "radiant")).toEqual({ percent: 163, with: "magical" });
-  expect(takenPercentOf(fiend, "enemyTypes", "fiend", "fire")).toEqual({ percent: 65, with: "magical" });
-  expect(takenPercentOf(fiend, "enemyTypes", "fiend", "magical")).toEqual({ percent: 65 });
-  expect(takenPercentOf(fiend, "enemyTypes", "fiend", "dark")).toEqual({ percent: 100 });
+  expect(takenPercentOf(fiend, "enemyTypes", "fiend", "radiant")).toBe(250);
+  expect(takenPercentOf(fiend, "enemyTypes", "fiend", "fire")).toBe(65);
+  expect(takenPercentOf(fiend, "enemyTypes", "fiend", "magical")).toBe(65);
+  expect(takenPercentOf(fiend, "enemyTypes", "fiend", "dark")).toBe(100);
   // A list keeps the rule's: double.
-  expect(takenPercentOf({ ...fiend, enemyTypes: { fiend: { weak: ["dark"] } } }, "enemyTypes", "fiend", "dark")).toEqual({ percent: 200 });
+  expect(takenPercentOf({ ...fiend, enemyTypes: { fiend: { weak: ["dark"] } } }, "enemyTypes", "fiend", "dark")).toBe(200);
 });
 
 it("several damage types move into a group at once, those that can", () => {

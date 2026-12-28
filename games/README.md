@@ -233,8 +233,10 @@ Optional. A game without them works as always: nothing is weak to anything.
 
 A type can be in a group, another row that others name with `of` (one level: a group is in none). A group deals no damage
 itself (`check-game` says so when something does): it sorts the types, and `weak`, `resists`, `immune`, `absorbs` and
-`stoppedBy` can name it to cover all its types. A type's own id says over its group's, wherever each is written:
-`"resists": { "physical": 30, "slashing": 50 }` takes half the slashing and 30% less piercing.
+`stoppedBy` can name it to cover all its types. A type's own entry, in `weak` or in `resists`, replaces all its group's:
+`"resists": { "physical": 30, "slashing": 50 }` takes half the slashing and 30% less piercing, and `"weak": { "radiant": 150 }`
+with `"resists": { "magical": 35 }` takes 250% of the radiant. `"weak": { "radiant": 0 }` is plain radiant damage, whatever its
+group says.
 
 ```json
 { "physical": {}, "slashing": { "of": "physical" }, "piercing": { "of": "physical" }, "magical": {}, "fire": { "of": "magical" } }

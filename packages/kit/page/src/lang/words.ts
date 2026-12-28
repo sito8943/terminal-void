@@ -431,10 +431,10 @@ export const WORDS = {
       none: "The game has no damage types yet. Add one in Damage types.",
       percent: (type: string) => `How much, in percent, for ${type}`,
       percentHint: {
-        weak: (rule: number) => `How much more, in percent: 50 takes 150% of the damage, 100 double, 150 two and a half times. Empty: the game's rule (${rule}% more).`,
+        weak: (rule: number) => `How much more, in percent: 50 takes 150% of the damage, 100 double, 150 two and a half times; 0 plain. Empty: the game's rule (${rule}% more). A type's own replaces what its group says.`,
         resists: (rule: number) => `How much less, in percent: 25 takes 75% of the damage, 50 half, 100 none. Empty: the game's rule (${rule}% less).`,
       },
-      takes: (percent: number, group?: string) => `Takes ${percent}%${group === undefined ? "" : `, with ${group}`}`,
+      takes: (percent: number) => `Takes ${percent}%`,
     },
     condition: {
       about: "What a condition does in battle, piece by piece. Without any of its own, a game has Prone, Paralyzed and Asleep; the first one you add brings those along, so nothing that used them breaks.",
