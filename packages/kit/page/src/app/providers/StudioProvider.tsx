@@ -103,9 +103,22 @@ export function StudioProvider({ backend, children }: { backend: StudioBackend; 
     return () => window.removeEventListener("beforeunload", ask);
   }, [hasDrafts]);
 
+  // Its address changes with the file: read again now, not only when the folder's watcher says so (it may miss a folder it never saw).
+  const { setPicture: writePicture } = backend;
+  const setPicture = useMemo<Studio["setPicture"]>(
+    () =>
+      writePicture &&
+      (async (kind, id, file) => {
+        const result = await writePicture(kind, id, file);
+        if (result.ok) await reload();
+        return result;
+      }),
+    [writePicture, reload],
+  );
+
   const value = useMemo<Studio>(
-    () => ({ project, pickLang, loadError, reload: () => void reload(), save, last, undo, next, redo, drafts, changeDraft, play: backend.play, playsInTab: backend.playsInTab, setPicture: backend.setPicture, autoSave, setAutoSave, leave: backend.leave, openLink: backend.openLink }),
-    [project, pickLang, loadError, reload, save, last, undo, next, redo, drafts, changeDraft, backend, autoSave, setAutoSave],
+    () => ({ project, pickLang, loadError, reload: () => void reload(), save, last, undo, next, redo, drafts, changeDraft, play: backend.play, playsInTab: backend.playsInTab, setPicture, autoSave, setAutoSave, leave: backend.leave, openLink: backend.openLink }),
+    [project, pickLang, loadError, reload, save, last, undo, next, redo, drafts, changeDraft, backend, setPicture, autoSave, setAutoSave],
   );
   return <StudioContext value={value}>{children}</StudioContext>;
 }
