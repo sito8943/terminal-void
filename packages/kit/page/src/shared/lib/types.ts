@@ -106,8 +106,10 @@ export type GameTables = Readonly<Record<string, unknown>>;
 
 /** The damage types that hurt it more, less, nothing, or heal it. Ids of data/damageTypes.json. */
 export interface DefensesData {
-  weak?: readonly string[];
-  resists?: readonly string[];
+  /** A list (the game's rule), or how much more in percent by type. */
+  weak?: readonly string[] | Readonly<Record<string, number>>;
+  /** A list (the game's rule), or how much less in percent by type. */
+  resists?: readonly string[] | Readonly<Record<string, number>>;
   immune?: readonly string[];
   absorbs?: readonly string[];
 }

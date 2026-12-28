@@ -3,7 +3,7 @@
 import { raceOf } from "../character";
 import type { GameData } from "../game-data";
 import type { Character, Defenses, Enemy, EnemyType } from "../types";
-import { DEFAULT_DAMAGE } from "./constants";
+import { percentIn, type AmountList } from "./amounts";
 
 /** How a hit was taken, when it wasn't plain damage. */
 export type Defended = "weak" | "resists" | "immune" | "absorbs";
@@ -19,18 +19,19 @@ const defensesOf = (game: GameData, target: Defender): (Defenses | undefined)[] 
 
 /**
  * The damage the enemy or the hero really takes, rounded down; negative when it absorbs it (heals instead).
- * Absorbs beats immune, which beats the rest; weak and resists together cancel out.
+ * Absorbs beats immune, which beats the rest. In weak and resists the closest one says (an enemy's own over its type's),
+ * and the two together multiply: in whole percents, so the rule's double and half still cancel out.
  */
 export function defend(game: GameData, target: Defender, damage: number, damageType?: string): { damage: number; defended?: Defended } {
   if (!damageType) return { damage };
   const defenses = defensesOf(game, target);
-  const lists = (list: keyof Defenses): boolean => defenses.some((own) => own?.[list]?.includes(damageType));
+  const lists = (list: "immune" | "absorbs"): boolean => defenses.some((own) => own?.[list]?.includes(damageType));
   if (lists("absorbs")) return { damage: -damage, defended: "absorbs" };
   if (lists("immune")) return { damage: 0, defended: "immune" };
-  const weak = lists("weak");
-  if (weak === lists("resists")) return { damage };
-  const { weak: more, resists: less } = game.rules.damage ?? DEFAULT_DAMAGE;
-  return weak ? { damage: Math.floor(damage * more), defended: "weak" } : { damage: Math.floor(damage * less), defended: "resists" };
+  const percent = (list: AmountList): number => defenses.map((own) => percentIn(game, list, own?.[list], damageType)).find((one) => one !== undefined) ?? 0;
+  const taken = (100 + percent("weak")) * (100 - percent("resists"));
+  if (taken === 10000) return { damage };
+  return { damage: Math.floor((damage * taken) / 10000), defended: taken > 10000 ? "weak" : "resists" };
 }
 
 /** Never sleeps: by itself or because of its type. */

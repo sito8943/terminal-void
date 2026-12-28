@@ -240,12 +240,21 @@ nobody resists. `check-game` warns about a damage spell without a type. The app 
 
 | Field | What it does |
 |---|---|
-| `weak` | Takes `rules.damage.weak` times the damage |
-| `resists` | Takes `rules.damage.resists` times the damage |
+| `weak` | Takes more: a list, `rules.damage.weak` times the damage; a table, that percent more |
+| `resists` | Takes less: a list, `rules.damage.resists` times the damage; a table, that percent less |
 | `immune` | Takes none |
 | `absorbs` | Heals that much instead |
 
-Weak and resists on the same type cancel out. Absorbs beats immune, which beats the rest. [Races](#races) can have them too, for the hero.
+`weak` and `resists` can say how much by type, in whole percents: `"resists": { "dark": 20 }` takes a fifth less dark damage
+(1 to 100), `"weak": { "fire": 50 }` half again more fire (1 or more). A list keeps the rule's numbers for each of its types.
+
+```json
+"dark_elf": { "of": "elf", "resists": { "dark": 20 } }
+```
+
+When an enemy and its type both say how much for the same type, the enemy's own says; so does a subrace over its race (the other
+types of the race's list keep the rule's numbers). Weak and resists on the same type multiply (150% × 80% = 120%), so the rule's
+double and half cancel out. Absorbs beats immune, which beats the rest. [Races](#races) can have them too, for the hero.
 
 Only in an enemy type:
 
@@ -260,7 +269,7 @@ Only in an enemy: `stoppedBy`, a list of damage types that stop its `regenerates
 "troll": { "type": "giant", "weak": ["fire"], "regenerates": 15, "stoppedBy": ["fire"] }
 ```
 
-`rules.json` can say how much: `"damage": { "weak": 2, "resists": 0.5 }` (D&D's, if missing). `weak` is 1 or more; `resists` from 0 to 1.
+`rules.json` says how much a list does: `"damage": { "weak": 2, "resists": 0.5 }` (D&D's, if missing). `weak` is 1 or more; `resists` from 0 to 1.
 
 In `look.json`, `damageElements` gives each damage type its sound and color (see [Pictures](#pictures-elements-sounds-and-credits)).
 

@@ -428,6 +428,8 @@ export const WORDS = {
       add: "Add a damage type…",
       remove: (type: string) => `Take out ${type}`,
       none: "The game has no damage types yet. Add one in Damage types.",
+      percent: (type: string) => `How much, in percent, for ${type}`,
+      percentHint: { weak: (rule: number) => `% more of it. Empty: the game's rule (${rule}% more).`, resists: (rule: number) => `% less of it. Empty: the game's rule (${rule}% less).` },
     },
     condition: {
       about: "What a condition does in battle, piece by piece. Without any of its own, a game has Prone, Paralyzed and Asleep; the first one you add brings those along, so nothing that used them breaks.",

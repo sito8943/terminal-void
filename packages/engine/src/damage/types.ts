@@ -1,11 +1,14 @@
 import type { Dice } from "../dice/types";
 
-/** Ids of `damageTypes` that hurt more, less, nothing, or heal. Weak and resists on the same type cancel out. */
+/** Ids of `damageTypes`, each with the game's rule (`rules.damage`), or by id how much in percent. */
+export type DefenseAmounts = readonly string[] | Readonly<Record<string, number>>;
+
+/** Ids of `damageTypes` that hurt more, less, nothing, or heal. Weak and resists on the same type multiply. */
 export interface Defenses {
-  /** Takes `rules.damage.weak` times the damage. */
-  weak?: readonly string[];
-  /** Takes `rules.damage.resists` times the damage. */
-  resists?: readonly string[];
+  /** Takes more of it: a list, `rules.damage.weak` times; a table, that percent more (50: half again). */
+  weak?: DefenseAmounts;
+  /** Takes less of it: a list, `rules.damage.resists` times; a table, that percent less (20: a fifth less). */
+  resists?: DefenseAmounts;
   /** Takes none of it. */
   immune?: readonly string[];
   /** Heals that much instead. */

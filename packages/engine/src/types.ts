@@ -4,7 +4,7 @@
 
 export type { BattleEffects, BattleState, Combatant, Condition, ConditionEnd, ConditionHit, ConditionStats, Edge, TurnBudget } from "./battle/types";
 export type { Character, ClassStats, GenderData, RaceStats, StartingItems } from "./character/types";
-export type { AttackSource, DamageSource, DamageTypeData, Defenses } from "./damage/types";
+export type { AttackSource, DamageSource, DamageTypeData, DefenseAmounts, Defenses } from "./damage/types";
 export type { Dice } from "./dice/types";
 export type { Drop, Enemy, EnemyAttack, EnemyAttackOption, EnemyStats, EnemyType, Mechanic, MechanicCondition } from "./enemies/types";
 export type { BattlePhase, GameState, Phase } from "./game/types";

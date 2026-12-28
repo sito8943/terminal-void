@@ -1,4 +1,4 @@
-import { idsOf, isObj, list, num, obj, rowsOf, type Obj } from "../data";
+import { idsOf, isObj, list, num, obj, rowsOf, textsOf, type Obj } from "../data";
 
 export const blocksOf = (skill: Obj): Obj[] => list(skill.effects).map(obj);
 export const rewardsOf = (feature: Obj): Obj[] => list(feature.rewards).map(obj);
@@ -20,3 +20,7 @@ export const savesOf = (game: Obj): readonly string[] => {
   const stats = idsOf(game.stats);
   return stats.length > 0 ? stats : PLAIN_SAVES;
 };
+
+/** The damage types a `weak`, `resists`, `immune` or `absorbs` names: a list, or a table of percents by type (weak and resists). */
+export const defenseIds = (value: unknown, where: string): { where: string; id: unknown }[] =>
+  isObj(value) ? Object.keys(value).map((id) => ({ where: `${where}.${id}`, id })) : textsOf(value, where);
