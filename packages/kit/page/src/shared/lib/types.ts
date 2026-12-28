@@ -38,9 +38,16 @@ export interface ConditionData {
 }
 
 /** From afar (a shortbow: a prone hero is harder to hit), and what its hits may leave. */
+/** Damage of one type on top of a hit: `{ "damage": "1d4", "damageType": "nature" }`. */
+export interface DamagePartData {
+  damage: string;
+  damageType: string;
+}
+
 export interface AttackRiders {
   ranged?: boolean;
   onHit?: OnHitData;
+  extraDamage?: readonly DamagePartData[];
 }
 
 export interface OtherAttack extends AttackRiders {
@@ -195,6 +202,7 @@ export interface ItemData {
   ranged?: boolean;
   spellBonus?: number;
   damageType?: string;
+  extraDamage?: readonly DamagePartData[];
 }
 export interface ClassData {
   hitDie?: number;
@@ -274,6 +282,7 @@ export interface SpellData {
   /** From 0 to 1. */
   drain?: number;
   damageType?: string;
+  extraDamage?: readonly DamagePartData[];
   /** An id of `conditions`. */
   condition?: string;
   /** The old name of `condition` ("asleep"). */

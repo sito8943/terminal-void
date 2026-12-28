@@ -3,7 +3,7 @@ import { BUILT_IN_CONDITIONS, shovesWith, spellsWith, withoutCondition } from ".
 import { changesSomething, dataEdit, GAME, idsOf, listOf, tableOf, textsOf, valueAt } from "./data";
 import { isTable } from "./menus";
 import { textsFile, withoutWords } from "./texts";
-import type { StatData, AreaData, ClassData, ConditionData, DamageTypeData, Defense, DefensesData, DropData, Edit, EnemyData, MechanicCost, MechanicData, MechanicWhen, EnemyTypeData, GameTables, GroupData, ItemData, ItemType, RaceData, ScenarioData, SkillCost, SkillData, SpellData, TextRow, ThingTable } from "./types";
+import type { StatData, AreaData, ClassData, ConditionData, DamagePartData, DamageTypeData, OtherAttack, Defense, DefensesData, DropData, Edit, EnemyData, MechanicCost, MechanicData, MechanicWhen, EnemyTypeData, GameTables, GroupData, ItemData, ItemType, RaceData, ScenarioData, SkillCost, SkillData, SpellData, TextRow, ThingTable } from "./types";
 
 /** What the studio has a form for, besides rooms. */
 export const THING_TABLES: readonly ThingTable[] = ["areas", "scenarios", "enemies", "skills", "spells", "items", "classes", "races", "genders", "stats", "damageTypes", "enemyTypes", "conditions"];
@@ -218,16 +218,32 @@ export interface DamageUsers {
 }
 const KEYS: readonly (Defense | "stoppedBy")[] = [...DEFENSES, "stoppedBy"];
 /** The damage types of an enemy's attacks: its own and those of its `or`. */
-const typesOfAttack = ({ attack }: EnemyData): (string | undefined)[] => [attack?.damageType, ...(attack?.or ?? []).map((one) => one.damageType)];
+/** The damage types of extra damage. */
+const partTypes = (parts: unknown): string[] => (Array.isArray(parts) ? parts.flatMap((part: Partial<DamagePartData>) => part.damageType ?? []) : []);
+const typesOfAttack = ({ attack }: EnemyData): (string | undefined)[] => [attack?.damageType, ...partTypes(attack?.extraDamage), ...(attack?.or ?? []).flatMap((one) => [one.damageType, ...partTypes(one.extraDamage)])];
 export function usersOfDamage(data: GameTables, type: string): DamageUsers {
   const lists = (row: DefensesData) => KEYS.some((key) => listAt(row, key).includes(type));
   return {
-    weapons: rowsWith(data.items, (item) => item.damageType === type),
-    spells: rowsWith(data.spells, (spell) => spell.damageType === type),
+    weapons: rowsWith(data.items, (item) => item.damageType === type || partTypes(item.extraDamage).includes(type)),
+    spells: rowsWith(data.spells, (spell) => spell.damageType === type || partTypes(spell.extraDamage).includes(type)),
     enemies: rowsWith(data.enemies, (enemy) => typesOfAttack(enemy).includes(type) || lists(enemy)),
     enemyTypes: rowsWith(data.enemyTypes, lists),
     races: rowsWith(data.races, lists),
   };
+}
+
+/** One of an enemy's other attacks without a damage type: as its type, and in its extra damage. */
+function attackWithout(one: OtherAttack, type: string): OtherAttack {
+  const { damageType, extraDamage, ...rest } = one;
+  const parts = (extraDamage ?? []).filter((part) => part.damageType !== type);
+  return { ...rest, ...(damageType !== type && damageType !== undefined && { damageType }), ...(parts.length > 0 && { extraDamage: parts }) };
+}
+
+/** Its extra damage without the parts of a type; gone when none is left. */
+function withoutPart(data: GameTables, table: "items" | "spells" | "enemies", path: readonly string[], parts: readonly DamagePartData[] | undefined, type: string): Edit[] {
+  if (!partTypes(parts).includes(type)) return [];
+  const left = (parts ?? []).filter((part) => part.damageType !== type);
+  return [dataEdit(data, table, path, left.length > 0 ? left : null)];
 }
 
 /** Takes it out of everything that uses it: the rest of each list stays. */
@@ -239,12 +255,15 @@ export function withoutDamageType(data: GameTables, type: string): Edit[] {
       return key === "stoppedBy" ? dataEdit(data, table, [id, key], left.length > 0 ? left : null) : dataEdit(data, table, [id, key], defenseValue(data, table, id, key, left));
     }));
   return [
-    ...users.weapons.map((item) => dataEdit(data, "items", [item, "damageType"], null)),
-    ...users.spells.map((spell) => dataEdit(data, "spells", [spell, "damageType"], null)),
+    ...users.weapons.filter((item) => thingAt(data, "items", item).damageType === type).map((item) => dataEdit(data, "items", [item, "damageType"], null)),
+    ...users.spells.filter((spell) => thingAt(data, "spells", spell).damageType === type).map((spell) => dataEdit(data, "spells", [spell, "damageType"], null)),
+    ...users.weapons.flatMap((item) => withoutPart(data, "items", [item, "extraDamage"], thingAt(data, "items", item).extraDamage, type)),
+    ...users.spells.flatMap((spell) => withoutPart(data, "spells", [spell, "extraDamage"], thingAt(data, "spells", spell).extraDamage, type)),
     ...users.enemies.filter((enemy) => tableOf(thingAt(data, "enemies", enemy).attack).damageType === type).map((enemy) => dataEdit(data, "enemies", [enemy, "attack", "damageType"], null)),
+    ...users.enemies.flatMap((enemy) => withoutPart(data, "enemies", [enemy, "attack", "extraDamage"], thingAt(data, "enemies", enemy).attack?.extraDamage, type)),
     ...users.enemies.flatMap((enemy) => {
       const or = thingAt(data, "enemies", enemy).attack?.or ?? [];
-      return or.some((one) => one.damageType === type) ? [dataEdit(data, "enemies", [enemy, "attack", "or"], or.map(({ damageType, ...one }) => (damageType === type ? one : { ...one, damageType })))] : [];
+      return or.some((one) => one.damageType === type || partTypes(one.extraDamage).includes(type)) ? [dataEdit(data, "enemies", [enemy, "attack", "or"], or.map((one) => attackWithout(one, type)))] : [];
     }),
     ...lists("enemies", users.enemies),
     ...lists("enemyTypes", users.enemyTypes),
