@@ -1,7 +1,7 @@
 import { SelectField } from "@/shared/components";
 import { DiceField } from "@/features/things/components/DiceField";
 import { WORDS } from "@/lang";
-import { idsOf, keysWith, thingAt } from "@/shared/lib";
+import { dealtTypesIn, idsOf, keysWith, thingAt } from "@/shared/lib";
 import { NumberIn, SwitchIn } from "@/features/things/ThingsView/fields";
 import type { FormProps } from "@/features/things/ThingsView/types";
 import { optionsOf } from "@/features/things/ThingsView/utils";
@@ -22,8 +22,8 @@ export function WeaponForm(props: FormProps) {
         <NumberIn {...props} path={["crit"]} label={words.crit} hint={words.critHint} min={2} max={20} isOptional />
         <NumberIn {...props} path={["spellBonus"]} label={words.spellBonus} hint={words.spellBonusHint} isOptional />
       </div>
-      {(idsOf(data.damageTypes).length > 0 || damageType !== undefined) && (
-        <SelectField label={dmg.label} data-key="damageType" value={damageType ?? ""} options={[{ value: "", label: dmg.none }, ...optionsOf(idsOf(data.damageTypes), damageType, (one) => actions.nameOf(one, "damageTypes"))]} onChange={(next) => void actions.set(id, ["damageType"], next || null, dmg.label)} />
+      {(dealtTypesIn(data).length > 0 || damageType !== undefined) && (
+        <SelectField label={dmg.label} data-key="damageType" value={damageType ?? ""} options={[{ value: "", label: dmg.none }, ...optionsOf(dealtTypesIn(data), damageType, (one) => actions.nameOf(one, "damageTypes"))]} onChange={(next) => void actions.set(id, ["damageType"], next || null, dmg.label)} />
       )}
       <SelectField
         label={words.users}

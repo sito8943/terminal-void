@@ -1,5 +1,5 @@
 import { WORDS } from "@/lang";
-import { BUILT_IN_WORDS, blockersOf, challengeOf, conditionAt, conditionsIn, type ConditionData, enemyGroupsOf, roomsIn, scenariosIn, calledBy, castersOf, dropsOf, enemiesOfType, enemiesWith, hasSpells, inGame, isDefault, isPlayable, raceAbove, subracesIn, savesOf, spellsOf, usersOfDamage, itemsOf, ITEM_TYPES, idsOf, learnersOf, problemsAt, scoresOf, partIn, shortIn, signed, tableOf, thingAt, type GameTables, type Problem, type Project, type SkillData, type ThingTable } from "@/shared/lib";
+import { BUILT_IN_WORDS, blockersOf, challengeOf, conditionAt, conditionsIn, type ConditionData, enemyGroupsOf, roomsIn, scenariosIn, calledBy, castersOf, dropsOf, enemiesOfType, enemiesWith, hasSpells, inGame, isDefault, isPlayable, raceAbove, subracesIn, savesOf, spellsOf, usersOfDamage, groupOf, typesInGroup, itemsOf, ITEM_TYPES, idsOf, learnersOf, problemsAt, scoresOf, partIn, shortIn, signed, tableOf, thingAt, type GameTables, type Problem, type Project, type SkillData, type ThingTable } from "@/shared/lib";
 import type { Portrait, ThingShape } from "./types";
 
 type NameOf = (id: string, table?: string) => string;
@@ -99,7 +99,9 @@ export function factsOf({ editing: { data, texts, lang } }: Project, table: Thin
     stats: () => [partIn(texts, lang, ["content", "stats", id, "description"])],
     damageTypes: () => {
       const users = usersOfDamage(data, id);
-      return [words.usedBy(Object.values(users).reduce((all, ids) => all + ids.length, 0))];
+      const group = groupOf(data, id);
+      const members = typesInGroup(data, id).length;
+      return [members > 0 && WORDS.things.damageType.groupOf(members), group !== undefined && WORDS.things.damageType.inGroup(nameOf(group, "damageTypes")), words.usedBy(Object.values(users).reduce((all, ids) => all + ids.length, 0))];
     },
     enemyTypes: () => [words.enemiesOfType(enemiesOfType(data, id).length), thingAt(data, "enemyTypes", id).sleepless === true && words.sleepless],
   };
@@ -114,6 +116,11 @@ export function groupsOf({ editing: { data } }: Project, table: ThingTable, name
     // Subraces under their race, after the rest.
     const parents = all.filter((id) => subracesIn(data, id).length > 0);
     return [{ ids: all.filter((id) => raceAbove(data, id) === undefined) }, ...parents.map((parent) => ({ title: WORDS.things.subrace.group(nameOf(parent, "races")), ids: subracesIn(data, parent) }))];
+  }
+  if (table === "damageTypes") {
+    // Types in a group under it, after the rest.
+    const groups = all.filter((id) => typesInGroup(data, id).length > 0);
+    return [{ ids: all.filter((id) => groupOf(data, id) === undefined) }, ...groups.map((group) => ({ title: WORDS.things.damageType.listTitle(nameOf(group, "damageTypes")), ids: typesInGroup(data, group) }))];
   }
   if (table !== "items") return [{ ids: all }];
   const typed = ITEM_TYPES.map((type) => ({ title: WORDS.things.types[type], ids: itemsOf(data, type) }));

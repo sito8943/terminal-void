@@ -249,8 +249,24 @@ export function withoutDamageType(data: GameTables, type: string): Edit[] {
     ...lists("enemies", users.enemies),
     ...lists("enemyTypes", users.enemyTypes),
     ...lists("races", users.races),
+    // Its types stay, out of any group.
+    ...typesInGroup(data, type).map((one) => dataEdit(data, "damageTypes", [one, "of"], null)),
   ];
 }
+
+// Damage groups
+
+/** The types in a group (Physical: slashing, piercing…). */
+export const typesInGroup = (data: GameTables, group: string): string[] => rowsWith(data.damageTypes, (row) => row.of === group);
+
+/** The group a damage type is in, if any. */
+export const groupOf = (data: GameTables, type: string): string | undefined => {
+  const of = thingAt(data, "damageTypes", type).of;
+  return typeof of === "string" ? of : undefined;
+};
+
+/** A group only sorts types: what deals damage picks one of these. */
+export const dealtTypesIn = (data: GameTables): string[] => idsOf(data.damageTypes).filter((type) => typesInGroup(data, type).length === 0);
 
 // Stat scores
 

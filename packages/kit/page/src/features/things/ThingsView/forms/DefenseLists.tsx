@@ -1,6 +1,6 @@
 import { FieldGroup, NumberField, RemovableList, SelectField } from "@/shared/components";
 import { WORDS } from "@/lang";
-import { DEFENSES, defensesOf, idsOf, defensePercentOf, isAmount, rulePercentOf, setDefenses, setPercent, type Defended } from "@/shared/lib";
+import { DEFENSES, defensesOf, idsOf, typesInGroup, defensePercentOf, isAmount, rulePercentOf, setDefenses, setPercent, type Defended } from "@/shared/lib";
 import type { FormProps } from "@/features/things/ThingsView/types";
 
 interface DefenseListsProps extends FormProps {
@@ -15,7 +15,8 @@ export function DefenseLists({ id, project, actions, table }: DefenseListsProps)
   const { data } = project.editing;
   const words = WORDS.things.defenses;
   const types = idsOf(data.damageTypes);
-  const nameOf = (type: string) => actions.nameOf(type, "damageTypes");
+  // A group covers its types: it says so beside its name.
+  const nameOf = (type: string) => (typesInGroup(data, type).length > 0 ? WORDS.things.damageType.asGroup(actions.nameOf(type, "damageTypes")) : actions.nameOf(type, "damageTypes"));
   if (types.length === 0) return <p className="hint">{words.none}</p>;
   return (
     <>

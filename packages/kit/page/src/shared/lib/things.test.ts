@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { changedData } from "./data";
 import { withEdit } from "./project";
-import { addSubrace, addThing, setStartingItem, startingItemsOf, isDefault, raceAbove, setDefault, subracesIn, modifierOf, savesIn, savesOf, scoresOf, setScore, signed, challengeOf, roomsWith, roomsWithoutBoss, setBossOf, scenariosOfEnemy, setScenariosOf, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setCalled, setEffect, setSaves, setSpells, castersOf, defensePercentOf, defensesOf, enemiesOfType, setDefenses, setPercent, withoutDamageType, usersOfDamage, shareOf, takenIds, enemiesWith, mechanicsOf, newMechanic, setMechanics, setSummon, spellCallersOf, summonedBy, withCondition, withCost, withPays, withTrigger, withUses, triggerOf } from "./things";
+import { addSubrace, addThing, setStartingItem, startingItemsOf, isDefault, raceAbove, setDefault, subracesIn, modifierOf, savesIn, savesOf, scoresOf, setScore, signed, challengeOf, roomsWith, roomsWithoutBoss, setBossOf, scenariosOfEnemy, setScenariosOf, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setCalled, setEffect, setSaves, setSpells, castersOf, defensePercentOf, defensesOf, enemiesOfType, setDefenses, setPercent, withoutDamageType, usersOfDamage, dealtTypesIn, groupOf, typesInGroup, shareOf, takenIds, enemiesWith, mechanicsOf, newMechanic, setMechanics, setSummon, spellCallersOf, summonedBy, withCondition, withCost, withPays, withTrigger, withUses, triggerOf } from "./things";
 import type { Edit, GameTables, Project, TextRow } from "./types";
 
 const data: GameTables = {
@@ -306,6 +306,17 @@ it("weak and resists say how much by type: a list while every type has the rule'
   // Adding a type to a table gives it the rule's percent; taking one out keeps the others'.
   expect(edited(setDefenses(twenty as GameTables, "races", "elf", "resists", ["dark", "cold", "fire"])).races.elf.resists).toEqual({ dark: 20, cold: 50, fire: 50 });
   expect(withoutDamageType(twenty as GameTables, "cold").find(({ path }) => path.join(".") === "elf.resists")?.value).toEqual({ dark: 20 });
+});
+
+it("a group of damage types sorts them, deals none, and lets them go when it goes", () => {
+  const grouped: GameTables = { damageTypes: { physical: {}, slashing: { of: "physical" }, piercing: { of: "physical" }, fire: {} } };
+  expect(typesInGroup(grouped, "physical")).toEqual(["slashing", "piercing"]);
+  expect(groupOf(grouped, "slashing")).toBe("physical");
+  expect(dealtTypesIn(grouped)).toEqual(["slashing", "piercing", "fire"]);
+  expect(withoutDamageType(grouped, "physical").map(({ path, value }) => [path.join("."), value])).toEqual([
+    ["slashing.of", null],
+    ["piercing.of", null],
+  ]);
 });
 
 it("the first row of a table the game doesn't have creates it, with its name", () => {

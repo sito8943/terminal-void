@@ -1,6 +1,6 @@
 import { FieldGroup, GameText, NumberField, SelectField, Switch } from "@/shared/components";
 import { WORDS } from "@/lang";
-import { conditionAt, idsOf, rowAt, savesIn, usersOfCondition, type ConditionData, type ConditionEnd, type Edge } from "@/shared/lib";
+import { dealtTypesIn, conditionAt, rowAt, savesIn, usersOfCondition, type ConditionData, type ConditionEnd, type Edge } from "@/shared/lib";
 import { DiceField } from "@/features/things/components/DiceField";
 import type { PartProps } from "@/features/things/ThingsView/types";
 import { partShown, saveName } from "@/features/things/ThingsView/utils";
@@ -43,7 +43,7 @@ function ConditionEffects({ id, project, actions }: PartProps) {
   const turns = ends.find((end): end is { turns: number } => typeof end === "object")?.turns ?? null;
   const setEnds = (next: readonly ConditionEnd[]) => set(["ends"], next.length > 0 ? next : null, words.ends);
   const flagged = ends.filter((end): end is (typeof ENDS)[number] => typeof end === "string");
-  const types = idsOf(data.damageTypes);
+  const types = dealtTypesIn(data);
   return (
     <>
       <FieldGroup label={words.attacksAgainst} info={words.attacksAgainstInfo}>
