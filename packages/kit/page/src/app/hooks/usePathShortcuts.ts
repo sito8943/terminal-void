@@ -9,7 +9,13 @@ interface Shortcuts {
   focusPath: () => void;
 }
 
-/** Alt + ← → ↑ move through the places (not while writing: there they are the text's), and Cmd/Ctrl + P writes the address. */
+/** Something open on top (a dialog, a menu) has its own Escape. */
+const isOnTop = (): boolean => document.querySelector('dialog[open], [role="dialog"], [aria-modal="true"], [role="menu"], [role="listbox"]') !== null;
+
+/**
+ * Alt + ← → ↑ move through the places, and Escape goes up too, out of a page (not while writing: there they are the text's), and
+ * Cmd/Ctrl + P writes the address.
+ */
 export function usePathShortcuts(shortcuts: Shortcuts): void {
   // The listener is added once and reads what is current.
   const current = useRef(shortcuts);
@@ -26,7 +32,12 @@ export function usePathShortcuts(shortcuts: Shortcuts): void {
         current.current.focusPath();
         return;
       }
-      if (!altKey || metaKey || ctrlKey || shiftKey || event.defaultPrevented || isWriting(event.target)) return;
+      if (event.defaultPrevented || isWriting(event.target)) return;
+      if (key === "Escape" && !altKey && !metaKey && !ctrlKey && !shiftKey && !isOnTop()) {
+        current.current.up();
+        return;
+      }
+      if (!altKey || metaKey || ctrlKey || shiftKey) return;
       const run = { ArrowLeft: current.current.back, ArrowRight: current.current.forward, ArrowUp: current.current.up }[key];
       if (!run) return;
       event.preventDefault();
