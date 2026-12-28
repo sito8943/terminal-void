@@ -11,5 +11,7 @@ export interface SaveFile {
   visited?: string[];
   /** Missing in saves made before room features. */
   searched?: string[];
+  /** Missing in saves made before NPCs. */
+  given?: readonly string[];
   log: Message[];
 }

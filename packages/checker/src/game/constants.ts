@@ -12,6 +12,7 @@ import { levels } from "./levels";
 import { map } from "./map";
 import { moves } from "./moves";
 import { names } from "./names";
+import { npcs } from "./npcs";
 import { numbers } from "./numbers";
 import { references } from "./references";
 import { tables } from "./tables";
@@ -27,6 +28,7 @@ export const GAME_RULES: readonly Rule<Obj>[] = [
   { topic: "conditions", find: conditions },
   { topic: "stats", find: stats },
   { topic: "names", find: names },
+  { topic: "NPCs", find: npcs },
   { topic: "skills and spells", find: moves },
   { topic: "map", find: map },
   { topic: "level tables", find: levels },
@@ -43,6 +45,7 @@ export const TABLES: Readonly<Record<TableName | OptionalTable, { noun: string; 
   damageTypes: { noun: "damage type", row: "object", optional: true },
   enemyTypes: { noun: "enemy type", row: "object", optional: true },
   conditions: { noun: "condition", row: "object", hasId: true, optional: true },
+  npcs: { noun: "NPC", row: "object", optional: true },
   starterWeapons: { noun: "starter weapon", row: "string" },
   spells: { noun: "spell", row: "object", hasId: true },
   skills: { noun: "skill", row: "object", hasId: true },

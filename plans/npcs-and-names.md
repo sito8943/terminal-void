@@ -1,6 +1,6 @@
 # Names, NPCs and sparring
 
-Status: open — step 1 done; next step 2 (NPCs standing and talking).
+Status: open — steps 1-2 done; next step 3 (NPC shops).
 
 ## Goal
 
@@ -57,7 +57,7 @@ Three parts that build on each other:
 
 1. **Names** (done): engine (`nameFor`), loader (`names.json` optional), checker (races and genders exist, lists of strings, no empty
    names), studio Names page, docs (GUIDE, README).
-2. **NPCs, standing and talking**: data + texts + pictures, engine (talk action, lines picked with RNG, `gives` once), web
+2. **NPCs, standing and talking** (done; no portrait in the log yet, rooms don't list their NPCs in the studio): data + texts + pictures, engine (talk action, lines picked with RNG, `gives` once), web
    (options, en + es), checker, studio (NPCs page with picture and tabs; an NPC's room picked from the map), docs.
 3. **NPC shops**: `shop` on an NPC; engine and web move the shop to their rooms when some NPC has one; studio Shop tab.
 4. **Sparring**: `spar` on a room, opponent made from race/class/gender/name, battle end by `onLoss`, XP by `xpShare`;

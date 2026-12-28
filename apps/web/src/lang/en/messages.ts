@@ -47,6 +47,7 @@ export const messages: GenericMessageTexts = {
   "error.notEnoughGold": ({ price }) => `Not enough gold. You need ${price} gold.`,
   "error.noExit": () => "You can't walk there from here.",
   "error.noFeature": () => "There is nothing to try here.",
+  "error.noNpc": () => "There is nobody like that here.",
   "error.tooHurt": ({ hp }) => `You're too hurt to try: a failure can cost ${hp} HP.`,
   "error.noTarget": () => "There's no such enemy to attack.",
   "error.reaction": () => "That works by itself, on the enemies' turns.",
@@ -82,6 +83,8 @@ export const messages: GenericMessageTexts = {
   "check.sneak.fail": (p, show) => `${lead(show.check && dice.check(p))}A step too loud: they hear you!`,
   "check.spot.success": (p, show) => `${lead(show.check && dice.check(p))}You notice it just in time: they don't surprise you.`,
   "check.spot.fail": (p, show) => `${lead(show.check && dice.check(p))}You see it too late!`,
+
+  "npc.talk": ({ npc, roll }, _show, { npc: words }) => (words?.lines?.length ? `${npc}: “${words.lines[roll % words.lines.length]}”` : `${npc} has nothing to say.`),
 
   "boss.raises": (p, _show, { skill }) => skill?.used?.(p) ?? "",
 

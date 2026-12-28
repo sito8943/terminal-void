@@ -316,7 +316,14 @@ export interface AreaData {
 export interface ScenarioData {
   area?: string;
 }
-export type ThingTable = "areas" | "scenarios" | "enemies" | "skills" | "spells" | "items" | "classes" | "races" | "genders" | "stats" | "damageTypes" | "enemyTypes" | "conditions";
+export interface NpcData {
+  room?: string;
+  race?: string;
+  gender?: string;
+  class?: string;
+  gives?: readonly unknown[];
+}
+export type ThingTable = "areas" | "scenarios" | "npcs" | "enemies" | "skills" | "spells" | "items" | "classes" | "races" | "genders" | "stats" | "damageTypes" | "enemyTypes" | "conditions";
 
 export interface DataTable {
   name: string;

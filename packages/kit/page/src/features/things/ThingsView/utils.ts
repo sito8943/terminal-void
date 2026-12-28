@@ -11,6 +11,7 @@ export function problemsOfThing({ problems }: Project, table: ThingTable, id: st
   const places: Record<ThingTable, readonly string[]> = {
     areas: [`pictures.areas.${id}`],
     scenarios: [`pictures.scenarios.${id}`],
+    npcs: [`pictures.npcs.${id}`],
     enemies: [`pictures.enemies.${id}`],
     skills: [`pictures.skills.${id}`],
     spells: [`pictures.spells.${id}`],
@@ -61,6 +62,10 @@ export function factsOf({ editing: { data, texts, lang } }: Project, table: Thin
       return [levels && words.levels(...levels), words.groups(enemyGroupsOf(data, id).length), scenarios && words.scenarios(scenarios)];
     },
     scenarios: () => [words.rooms(names(roomsIn(data, id), "rooms"))],
+    npcs: () => {
+      const { room } = thingAt(data, "npcs", id);
+      return [typeof room === "string" && words.standsIn(nameOf(room, "rooms"))];
+    },
     enemies: () => {
       const { hp, ac, attack, type, xpReward } = thingAt(data, "enemies", id);
       const cr = challengeOf(xpReward);
@@ -158,6 +163,13 @@ const PLAIN_SAVE_NAMES: Readonly<Record<string, string>> = WORDS.things.class.sa
 export const optionsOf = (ids: readonly string[], own: unknown, nameOf: (id: string) => string) =>
   (!isText(own) || ids.includes(own) ? ids : [own, ...ids]).map((value) => ({ value, label: nameOf(value) }));
 
+/** The rooms of a game for a select, each with its scenario so that rooms with the same name can be told apart. */
+export const roomOptions = (data: GameTables, rooms: readonly string[], nameOf: NameOf) =>
+  rooms.map((value) => {
+    const scenario = tableOf(tableOf(data.rooms)[value]).scenario;
+    return { value, label: typeof scenario === "string" ? WORDS.things.npc.roomIn(nameOf(value, "rooms"), nameOf(scenario, "scenarios")) : nameOf(value, "rooms") };
+  });
+
 /** Enemies and classes show their picture big, areas across the top; the long tables stay small. */
 /** Whether a form shows this part: all of them without one (the side panel), or the one of its open tab. */
 export const partShown =
@@ -166,9 +178,9 @@ export const partShown =
     part === undefined || part === one;
 
 /** The tables whose rows can have a picture: they open in a page of their own, with its place to drop one. */
-export const PICTURE_TABLES: readonly ThingTable[] = ["areas", "enemies", "classes", "races", "items", "skills", "spells", "damageTypes", "enemyTypes", "conditions", "scenarios"];
+export const PICTURE_TABLES: readonly ThingTable[] = ["areas", "enemies", "classes", "races", "items", "skills", "spells", "damageTypes", "enemyTypes", "conditions", "scenarios", "npcs"];
 
-export const shapeOf = (table: ThingTable): ThingShape => (table === "areas" || table === "scenarios" ? "banner" : table === "enemies" || table === "classes" || table === "races" ? "portrait" : "row");
+export const shapeOf = (table: ThingTable): ThingShape => (table === "areas" || table === "scenarios" ? "banner" : table === "enemies" || table === "classes" || table === "races" || table === "npcs" ? "portrait" : "row");
 
 /** Its pictures: one, and with genders one more for each (warrior_female), as the game shows them. */
 export function portraitsOf({ editing: { data, pictures } }: Project, table: ThingTable, id: string, nameOf: NameOf): Portrait[] {

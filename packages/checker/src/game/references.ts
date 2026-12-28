@@ -7,7 +7,7 @@ import type { Problem } from "../types";
 import { DEFENSES, TABLES } from "./constants";
 import type { OptionalTable, Reference } from "./types";
 import { attacksOf, extraPartsOf } from "./attacks";
-import { blocksOf, defenseIds, dropsOf, learnersOf, mechanicsOf, rewardsOf } from "./utils";
+import { blocksOf, defenseIds, dropsOf, givesOf, learnersOf, mechanicsOf, rewardsOf } from "./utils";
 
 /** Places that name a row of the `to` table. */
 const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) => Reference[] }[] = [
@@ -18,12 +18,15 @@ const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) =>
       ...idsOf(g.starterWeapons).map((id) => ({ where: `starterWeapons.${id}`, id })),
       ...rowsOf(g.items).flatMap(([k, i]) => (i.class === undefined ? [] : [{ where: `items.${k}.class`, id: i.class }])),
       ...rowsOf(g.checks).map(([k, c]) => ({ where: `checks.${k}.expert`, id: c.expert })),
+      ...rowsOf(g.npcs).flatMap(([k, n]) => (n.class === undefined ? [] : [{ where: `npcs.${k}.class`, id: n.class }])),
     ],
   },
   // A game with races says which one older heroes get.
   { to: "races", find: (g) => (g.races === undefined && g.defaultRace === undefined ? [] : [{ where: "defaultRace", id: g.defaultRace }]) },
   // A subrace names its race.
   { to: "races", find: (g) => rowsOf(g.races).flatMap(([k, r]) => (r.of === undefined ? [] : [{ where: `races.${k}.of`, id: r.of }])) },
+  { to: "races", find: (g) => rowsOf(g.npcs).flatMap(([k, n]) => (n.race === undefined ? [] : [{ where: `npcs.${k}.race`, id: n.race }])) },
+  { to: "genders", find: (g) => rowsOf(g.npcs).flatMap(([k, n]) => (n.gender === undefined ? [] : [{ where: `npcs.${k}.gender`, id: n.gender }])) },
   { to: "genders", find: (g) => (g.genders === undefined && g.defaultGender === undefined ? [] : [{ where: "defaultGender", id: g.defaultGender }]) },
   {
     to: "items",
@@ -35,6 +38,7 @@ const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) =>
       ...(g.potionItem === undefined ? [] : [{ where: "potionItem", id: g.potionItem }]),
       ...(["classes", "races"] as const).flatMap((table) => rowsOf(g[table]).flatMap(([k, row]) => Object.keys(obj(row.startingItems)).map((id) => ({ where: `${table}.${k}.startingItems.${id}`, id })))),
       ...rowsOf(g.features).flatMap(([k, f]) => rewardsOf(f).filter((r) => r.do === "loot").map((r) => ({ where: `features.${k}.rewards`, id: r.item }))),
+      ...rowsOf(g.npcs).flatMap(([k, n]) => givesOf(n).filter((r) => r.do === "loot").map((r) => ({ where: `npcs.${k}.gives`, id: r.item }))),
     ],
   },
   {
@@ -99,6 +103,7 @@ const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) =>
       { where: "startRoom", id: g.startRoom },
       ...Object.entries(obj(g.renamedRooms)).map(([k, id]) => ({ where: `renamedRooms.${k}`, id })),
       ...rowsOf(g.rooms).flatMap(([k, r]) => textsOf(r.exits, `rooms.${k}.exits`)),
+      ...rowsOf(g.npcs).map(([k, n]) => ({ where: `npcs.${k}.room`, id: n.room })),
       ...rowsOf(g.areas).flatMap(([k, a]) => list(a.groups).flatMap((group, i) => textsOf(obj(group).rooms, `areas.${k}.groups[${i}].rooms`))),
     ],
   },

@@ -3,7 +3,7 @@ import type { Condition } from "../battle/types";
 import type { Defended } from "../damage/defenses";
 
 /** Content that the UI translates by id. */
-export type RefKind = "enemy" | "spell" | "skill" | "item" | "class" | "race" | "gender" | "area" | "scenario" | "room" | "feature" | "damageType" | "enemyType" | "attack";
+export type RefKind = "enemy" | "spell" | "skill" | "item" | "class" | "race" | "gender" | "area" | "scenario" | "room" | "feature" | "npc" | "damageType" | "enemyType" | "attack";
 
 export interface Ref {
   ref: RefKind;
@@ -115,6 +115,7 @@ export interface MessageParams {
   "error.notEnoughGold": { price: number };
   "error.noExit": None;
   "error.noFeature": None;
+  "error.noNpc": None;
   /** `hp`: what a failed try could cost. */
   "error.tooHurt": { hp: number };
   "error.noTarget": None;
@@ -190,6 +191,9 @@ export interface MessageParams {
   "feature.xp": { feature: Name; xp: number };
   /** All it gives is MP, and it is already full. */
   "feature.manaFull": { feature: Name };
+
+  // NPCs: `roll` picks one of their lines (the UI knows how many there are)
+  "npc.talk": { npc: Name; roll: number };
 
   // battle
   /** One per fighter, in the order of their turns. */

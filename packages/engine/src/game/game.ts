@@ -22,8 +22,9 @@ export function newGame(game: GameData, state: GameState, rawName: string, class
 
   const character = createCharacter(game, name, classKey, raceKey, genderKey);
   const { gender } = character;
+  const { given: _given, ...rest } = state;
   return {
-    state: { ...state, character, phase: { kind: "explore" }, room: game.startRoom, respawn: game.startRoom, visited: [game.startRoom], searched: [] },
+    state: { ...rest, character, phase: { kind: "explore" }, room: game.startRoom, respawn: game.startRoom, visited: [game.startRoom], searched: [] },
     messages: [
       msg("game.welcome", { hero: name, class: { ...ref("class", character.stats.id), ...(gender !== undefined && { gender }) } }, "good"),
       line("game.waiting", "good"),

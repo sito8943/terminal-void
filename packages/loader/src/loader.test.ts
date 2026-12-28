@@ -191,8 +191,13 @@ describe("the saves and the rolls in the texts of skills", () => {
   });
 });
 
+it("npcs are a table of their own, with the dice of what they give", () => {
+  const game = gameFrom({ npcs: { clerk: { room: "hall", gives: [{ do: "loot", item: "potion", itemFrom: 10, gold: "1d6" }] } } });
+  expect(game.npcs).toEqual({ clerk: { room: "hall", gives: [{ do: "loot", item: "potion", itemFrom: 10, gold: { count: 1, sides: 6, bonus: 0 } }] } });
+});
+
 it("joins each picture with what the look says about it", () => {
-  const look = lookFrom({ id: "x", pictures: { enemies: { crab: { height: 0.5 }, ghost: {} } } }, {}, { areas: { bay: "/bay.svg" }, enemies: { crab: "/crab.svg", eel: "/eel.svg" }, races: {}, classes: {}, items: { club: "/club.svg" }, spells: { spark: "/spark.svg" }, scenarios: { cave: "/cave.svg" } }, {});
+  const look = lookFrom({ id: "x", pictures: { enemies: { crab: { height: 0.5 }, ghost: {} } } }, {}, { areas: { bay: "/bay.svg" }, enemies: { crab: "/crab.svg", eel: "/eel.svg" }, races: {}, classes: {}, items: { club: "/club.svg" }, spells: { spark: "/spark.svg" }, scenarios: { cave: "/cave.svg" }, npcs: { clerk: "/clerk.svg" } }, {});
   expect(look.pictures).toEqual({
     areas: { bay: { src: "/bay.svg", focus: "50% 50%" } },
     enemies: { crab: { src: "/crab.svg", height: 0.5 }, ghost: { src: undefined, height: 1 }, eel: { src: "/eel.svg", height: 1 } },
@@ -205,6 +210,7 @@ it("joins each picture with what the look says about it", () => {
     enemyTypes: {},
     conditions: {},
     scenarios: { cave: { src: "/cave.svg", focus: "50% 50%" } },
+    npcs: { clerk: { src: "/clerk.svg" } },
   });
 });
 

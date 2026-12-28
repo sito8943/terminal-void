@@ -12,6 +12,8 @@ export type Action =
   | { type: "sneak" }
   /** Tries what there is in the room with `check`: its `check` or one of its `orChecks` (default: `check`). */
   | { type: "tryFeature"; check?: string }
+  /** Talks to an NPC in the room. */
+  | { type: "talk"; npc: string }
   | { type: "makeCamp" }
   | { type: "rest" }
   | { type: "breakCamp" }

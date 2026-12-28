@@ -48,6 +48,8 @@ export interface HelpTexts {
 export interface MessageExtra {
   /** The room feature the message is about. */
   feature?: AnyFeatureTexts;
+  /** The NPC the message is about: its words. */
+  npc?: { lines?: readonly string[] };
   /** The skill or spell the message is about. */
   skill?: Pick<SkillTexts, "used">;
   /** The condition the message is about: its name (the game's, the app's for prone and paralyzed, or its id) and the game's own lines. */
@@ -61,7 +63,7 @@ export interface MessageExtra {
  * a message that is only a roll returns "" when hidden.
  */
 export type MessageTexts = {
-  [K in MessageKey]: K extends "battle.hit" | "battle.crit" | `feature.${string}` | "boss.raises" | `battle.condition.${string}` | "battle.spell.condition" | "battle.spell.resist" | "error.cantAttack" | "error.cantFlee" | "error.alreadyHas"
+  [K in MessageKey]: K extends "battle.hit" | "battle.crit" | `feature.${string}` | "npc.talk" | "boss.raises" | `battle.condition.${string}` | "battle.spell.condition" | "battle.spell.resist" | "error.cantAttack" | "error.cantFlee" | "error.alreadyHas"
     ? (p: Resolved<MessageParams[K]>, show: DiceVisibility, extra: MessageExtra) => string
     : (p: Resolved<MessageParams[K]>, show: DiceVisibility) => string;
 };
@@ -168,6 +170,15 @@ export interface UiTexts {
     logEmpty: string;
     /** Exit option: walk to a neighbouring room. */
     walkTo: (room: string) => string;
+    /** Option: talk to an NPC in the room. */
+    talkTo: (npc: string) => string;
+    /** What an NPC gives when the game's texts don't say it, by kind of reward. */
+    npcGives: {
+      gold: (npc: string, gold: number, total: number) => string;
+      item: (npc: string, item: string) => string;
+      mana: (npc: string, mp: number) => string;
+      xp: (npc: string, xp: number) => string;
+    };
     attackTarget: (enemy: string) => string;
     /** A skill or spell aimed at an enemy: "Firebolt Goblin 2". */
     useOn: (name: string, enemy: string) => string;

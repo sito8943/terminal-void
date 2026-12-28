@@ -28,6 +28,8 @@ export interface GameState {
   respawn: string;
   /** Rooms whose feature is already used up. */
   searched: string[];
+  /** NPCs that already gave what they give (missing: none). */
+  given?: readonly string[];
   /** Battle log, oldest first, capped at LOG_LIMIT entries. */
   log: Message[];
 }

@@ -100,6 +100,8 @@ export interface ContentTexts {
   scenarios: Record<string, string>;
   rooms: Record<string, { name: string; description: string }>;
   features: Record<string, AnyFeatureTexts>;
+  /** Only in games with `npcs`. Without a `name`, the dictionary names it. `lines`: what it says, one picked each time. */
+  npcs?: Record<string, { name?: string; description?: string; lines?: string[] }>;
 }
 
 // --- Story: engine messages that tell this game's story ---
@@ -236,6 +238,8 @@ export interface GamePictures {
   enemyTypes?: Record<string, SquarePicture>;
   /** Any condition may have one: an icon for it in the studio. */
   conditions?: Record<string, SquarePicture>;
+  /** Any NPC may have one: a portrait, shown when it talks. */
+  npcs?: Record<string, SquarePicture>;
   /** Any scenario may have one: the background while the hero is in one of its rooms, over its area's. */
   scenarios?: Record<string, AreaPicture>;
 }

@@ -17,7 +17,7 @@ Ids are up to you: lowercase letters, numbers and `_`. Dice are written like in 
 | `data/game.json` | The start room, the potions every new hero carries (optional), the starter weapons, the prices of the shop, the titles |
 | `texts/` | One file per language: the names and descriptions of what is in `data/`, the story, and the app's words for this world |
 | `look.json` | Name, colors, icons, credits, and how the menus look |
-| `pictures/` | `areas/`, `enemies/`, `races/`, `classes/` and `items/`: a picture is found by its name, the id of what it shows |
+| `pictures/` | `areas/`, `enemies/`, `races/`, `classes/`, `items/` (and `npcs/`, …): a picture is found by its name, the id of what it shows |
 | `public/` | The font (with its license) and the icon, served as they are |
 
 ## Skills
@@ -473,7 +473,7 @@ Portraits are found by race and gender (`pictures/races/elf_female.webp`), or by
 
 ## Names
 
-Optional. `data/names.json` is a dictionary of names for characters the game makes up (nobody uses it yet: NPCs and sparring will). By
+Optional. `data/names.json` is a dictionary of names for characters the game makes up (NPCs use it; sparring will). By
 race, then by gender, then a list; `any` at each level stands for the rest:
 
 ```json
@@ -483,6 +483,21 @@ race, then by gender, then a list; `any` at each level stands for the rest:
 A name is picked from the race's list for the gender plus the race's `any`. If both are empty, a subrace uses its race's, and then
 `any.<gender>` plus `any.any` do. With none at all there is no name. Keys are ids of `races` and `genders`; names are not translated.
 The studio has a **Names** page for it.
+
+## NPCs
+
+Optional. `data/npcs.json`: people who stand in a room and talk. One row each, in the order they are listed in the room:
+
+```json
+{ "clerk": { "room": "headmaster_s_office", "race": "elf", "gender": "female", "class": "mage", "gives": [{ "do": "xp", "share": 0.1 }] } }
+```
+
+- `room` (needed): where it stands. A room may have several. In it, the menu has one option per NPC: "Talk to <name>" (also typed).
+- `race`, `gender`, `class` (optional): what it is. The race and gender choose its name from [`names`](#names).
+- `gives` (optional): rewards like the ones of a [room feature](#room-features) (`loot`, `mana`, `xp`), given the first time the hero talks to it (the save remembers who gave).
+- Texts: `content.npcs.<id>` = `{ "name"?, "description"?, "lines"? }`. `lines`: what it says, one picked at random each time. Without `name`, the dictionary
+  names it once from its id (so it never changes), else it shows as its race and class, else its id. The words of what it gives are the app's.
+- Picture: `pictures/npcs/<id>.webp`, optional, a square portrait (the web app doesn't show it yet).
 
 ## How a game looks and sounds
 
@@ -556,6 +571,7 @@ Write these blanks, not the numbers: when `data/` changes, the text does too.
 | Class | `pictures/classes/mage.webp`, or `mage_female.webp` in a game with genders | The same. Shown while picking the class and, without portraits of races, on the character sheet |
 | Item | `pictures/items/potion.webp`, `pictures/items/sword.webp` | The same. Shown in the shop and in the bag. Each one is optional |
 | Skill, spell | `pictures/skills/second_wind.webp`, `pictures/spells/fireball.webp` | The same. Shown beside it in the battle menu. Each one is optional |
+| NPC | `pictures/npcs/clerk.webp` | Square portrait. Optional |
 | Damage type, enemy type, condition | `pictures/damageTypes/fire.webp`, `pictures/enemyTypes/undead.webp`, `pictures/conditions/prone.webp` | The same. Only the studio shows them for now. Optional |
 | Element | `"damageElements": { "fire": "fire", "slashing": "force" }` | By damage type: `fire`, `cold`, `force`, `dark`, `lightning` or `holy`. The sound and color of the spells that deal it. A spell with no damage type (or a type with no element) is `force` |
 | Sound | `"sounds": { "hit": [{ "frequency": 190, "durationMs": 25, "gain": 0.12, "waveform": "square", "delayMs": 0, "releaseMs": 60 }] }` | Optional. Replaces a standard sound, on the same volume |

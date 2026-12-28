@@ -5,7 +5,7 @@ import { error, suggestion, warning } from "../report";
 import type { Problem } from "../types";
 import { DEFENSES, RACE_BONUSES } from "./constants";
 import { attacksOf, extraPartsOf } from "./attacks";
-import { blocksOf, dropsOf, mechanicsOf, rewardsOf } from "./utils";
+import { blocksOf, dropsOf, givesOf, mechanicsOf, rewardsOf } from "./utils";
 import type { Reference } from "./types";
 
 const whole = (v: unknown, from: number): boolean => Number.isInteger(v) && (v as number) >= from;
@@ -21,6 +21,7 @@ const diceOf = (game: Obj): { where: string; dice: unknown }[] => [
     blocksOf(s).filter((b) => b.do === "heal" || b.do === "extraDamage").map((b) => ({ where: `skills.${k}.effects`, dice: b.dice })),
   ),
   ...rowsOf(game.features).flatMap(([k, f]) => rewardsOf(f).filter((r) => r.do === "loot").map((r) => ({ where: `features.${k}.rewards`, dice: r.gold }))),
+  ...rowsOf(game.npcs).flatMap(([k, n]) => givesOf(n).filter((r) => r.do === "loot").map((r) => ({ where: `npcs.${k}.gives`, dice: r.gold }))),
   { where: "rules.treasureDice", dice: obj(game.rules).treasureDice },
   ...rowsOf(game.conditions).flatMap(([k, c]) => (obj(c.hurts).dice === undefined ? [] : [{ where: `conditions.${k}.hurts.dice`, dice: obj(c.hurts).dice }])),
 ];
@@ -32,6 +33,7 @@ const facesOf = (game: Obj): Reference[] => [
     ...(f.hurt === undefined ? [] : [{ where: `features.${k}.hurt.sides`, id: obj(f.hurt).sides }]),
     ...rewardsOf(f).filter((r) => r.do === "mana").map((r) => ({ where: `features.${k}.rewards`, id: r.sides })),
   ]),
+  ...rowsOf(game.npcs).flatMap(([k, n]) => givesOf(n).filter((r) => r.do === "mana").map((r) => ({ where: `npcs.${k}.gives`, id: r.sides }))),
   { where: "rules.restManaSides", id: obj(game.rules).restManaSides },
 ];
 
@@ -43,6 +45,7 @@ const sharesOf = (game: Obj): Reference[] => {
     ...rowsOf(game.skills).flatMap(([k, s]) => blocksOf(s).filter((b) => b.do === "softenHit").map((b) => ({ where: `skills.${k}.effects`, id: b.takes }))),
     ...rowsOf(game.spells).flatMap(([k, s]) => (s.drain === undefined ? [] : [{ where: `spells.${k}.drain`, id: s.drain }])),
     ...rowsOf(game.features).flatMap(([k, f]) => rewardsOf(f).filter((r) => r.do === "xp").map((r) => ({ where: `features.${k}.rewards`, id: r.share }))),
+    ...rowsOf(game.npcs).flatMap(([k, n]) => givesOf(n).filter((r) => r.do === "xp").map((r) => ({ where: `npcs.${k}.gives`, id: r.share }))),
     ...rowsOf(game.enemies).flatMap(([k, e]) =>
       mechanicsOf(e).flatMap(([i, m]) => (isObj(m.when) && m.when.hpBelow !== undefined ? [{ where: `enemies.${k}.mechanics[${i}].when.hpBelow`, id: m.when.hpBelow }] : [])),
     ),

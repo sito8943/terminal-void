@@ -1,6 +1,7 @@
 import { idsOf, isObj, list, obj, rowsOf, str, type Obj } from "../data";
 import { error, suggestion, warning } from "../report";
 import type { Problem } from "../types";
+import { nameFor, type GameData } from "@terminal-void/engine";
 import { attackNames } from "../game/attacks";
 import { BY_GENDER, CONTENT, REWARD_WORDS, WEAPON_WORDS } from "./constants";
 import type { Field, Subject } from "./types";
@@ -66,6 +67,21 @@ function byGender(game: Obj, where: string, table: Obj): Problem[] {
   ];
 }
 
+/** An NPC has lines to say, and a name of its own or one from the dictionary. Only warnings: the app copes without. */
+function npcWords(game: Obj, where: string, entries: Obj): Problem[] {
+  return rowsOf(game.npcs).flatMap(([id, npc]) => {
+    const entry = obj(entries[id]);
+    const at = `${where}.${id}`;
+    const lines = list(entry.lines);
+    const named = str(entry.name)?.trim() || nameFor(game as unknown as GameData, str(npc.race), str(npc.gender), () => 0) !== undefined;
+    return [
+      ...(lines.length > 0 ? [] : [warning(`${at}.lines`, "It has nothing to say. Add \"lines\": [\"...\"].")]),
+      ...(entry.lines === undefined ? [] : lines.flatMap((line, i) => (str(line)?.trim() ? [] : [error(`${at}.lines[${i}]`, "A line is some text, not empty.")]))),
+      ...(named ? [] : [warning(`${at}.name`, "It has no name, and the dictionary of names has none for its race and gender. Add a name here or in \"names\".")]),
+    ];
+  });
+}
+
 function language(game: Obj, lang: string, words: Obj): Problem[] {
   const content = obj(words.content);
   const parts = ["content", "story", "words"]
@@ -83,6 +99,7 @@ function language(game: Obj, lang: string, words: Obj): Problem[] {
       ...extra(where, entries, ids, `row of "${table}"`),
     ];
   });
+  const npcEntries = obj(content.npcs);
   const named = attackNames(game);
   const attacks = obj(content.attacks);
   const where = `texts.${lang}.content.attacks`;
@@ -91,6 +108,8 @@ function language(game: Obj, lang: string, words: Obj): Problem[] {
     ...tables,
     ...named.flatMap((name) => fields(`${where}.${name}`, attacks[name], "named")),
     ...extra(where, attacks, named, "enemy's attack"),
+    ...npcWords(game, `texts.${lang}.content.npcs`, npcEntries),
+    ...extra(`texts.${lang}.content.npcs`, npcEntries, idsOf(game.npcs), 'row of "npcs"'),
     ...byGender(game, `texts.${lang}.content.byGender`, obj(content.byGender)),
   ];
 }
