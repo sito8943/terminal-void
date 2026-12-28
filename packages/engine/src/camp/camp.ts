@@ -10,11 +10,17 @@ import type { StepResult } from "../step/types";
 import type { Character, GameState } from "../types";
 import { ambushMax } from "./utils";
 
+/** Whether the hero may make camp in this room: yes, unless the room says `canCamp: false`. */
+export function canCampIn(game: GameData, room: string): boolean {
+  return game.rooms[room]?.canCamp !== false;
+}
+
 /**
  * Sets up camp: from now on the hero can rest as many turns as they dare. The room becomes the
  * hero's respawn point (where they wake up after a defeat).
  */
-export function makeCamp(state: GameState): StepResult {
+export function makeCamp(game: GameData, state: GameState): StepResult {
+  if (!canCampIn(game, state.room)) return { state, messages: [line("error.noCampHere", "error")] };
   return {
     state: { ...state, phase: { kind: "camp", turns: 0 }, respawn: state.room },
     messages: [line("camp.made", "story")],

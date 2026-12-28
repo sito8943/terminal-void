@@ -132,7 +132,14 @@ function scenariosOfEnemies(game: Obj): Problem[] {
   return [...outside, ...never];
 }
 
+/** `canCamp` is false for a room where the hero can't make camp, or left out. */
+function camping(rooms: Obj): Problem[] {
+  return rowsOf(rooms).flatMap(([key, room]) =>
+    room.canCamp === undefined || typeof room.canCamp === "boolean" ? [] : [error(`rooms.${key}.canCamp`, `This is false for a room where the hero can't make camp, or left out. It is ${JSON.stringify(room.canCamp)}.`)],
+  );
+}
+
 export function map(game: Obj): Problem[] {
   const rooms = obj(game.rooms);
-  return [...exits(rooms), ...unreachable(game, rooms), ...empty(game), ...groupPlaces(game), ...bosses(game), ...finalBoss(game), ...scenariosOfEnemies(game)];
+  return [...exits(rooms), ...unreachable(game, rooms), ...empty(game), ...groupPlaces(game), ...camping(rooms), ...bosses(game), ...finalBoss(game), ...scenariosOfEnemies(game)];
 }

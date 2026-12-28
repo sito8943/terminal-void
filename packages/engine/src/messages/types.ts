@@ -105,6 +105,7 @@ export interface MessageParams {
   "error.nameLetters": None;
   "error.noSuchItem": None;
   "error.inCamp": None;
+  "error.noCampHere": None;
   "error.inEncounter": None;
   "error.notCamping": None;
   "error.noSuchWeapon": None;

@@ -168,7 +168,7 @@ const without = (map: GameMap, from: string, to: string): Edit[] =>
 export const disconnect = (map: GameMap, a: string, b: string): Edit[] => [...without(map, a, b), ...without(map, b, a)];
 
 /** `null` takes it out of the room. */
-export const setInRoom = (map: GameMap, id: string, key: "scenario" | "feature" | "boss", value: string | null): Edit[] => [roomEdit(map, id, key, value)];
+export const setInRoom = (map: GameMap, id: string, key: "scenario" | "feature" | "boss" | "canCamp", value: string | boolean | null): Edit[] => [roomEdit(map, id, key, value)];
 
 export const startIn = (map: GameMap, id: string): Edit[] => [{ file: GAME_FILE, path: ["startRoom"], value: id, was: map.startRoom }];
 

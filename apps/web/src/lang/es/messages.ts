@@ -36,6 +36,7 @@ export const messages: GenericMessageTexts = {
   "error.nameShort": ({ min }) => `¡Muy corto! El nombre necesita al menos ${min} letras.`,
   "error.nameLetters": () => "El nombre solo puede tener letras y espacios. ¡Nada de símbolos raros!",
   "error.noSuchItem": () => "Ese objeto no está en tu bolsa.",
+  "error.noCampHere": () => "No puedes acampar aquí.",
   "error.inCamp": () => "Ya has acampado. Recoge el campamento primero.",
   "error.inEncounter": () => "Decide primero: luchar o pasar a escondidas.",
   "error.notCamping": () => "Primero tienes que acampar.",
