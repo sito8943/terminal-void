@@ -13,7 +13,7 @@ import { spellsOf } from "../spells";
 import { armorClass, maxHp } from "../stats";
 import type { Enemy, EnemyAttackOption, Mechanic, MechanicCondition, Skill, SkillEffect } from "../types";
 import { healingOf } from "../damage";
-import { healEnemy, hurtHero } from "./damage";
+import { extraParts, healEnemy, hurtHero } from "./damage";
 import { summon } from "./summon";
 import type { Advantage, Turn } from "./types";
 import { enemySpell, readySpell } from "./enemySpells";
@@ -43,7 +43,7 @@ function chooseAttack({ attack }: Enemy, rng: Rng): Omit<EnemyAttackOption, "nam
 function enemyAttack(game: GameData, before: Turn, index: number, enemy: Enemy, base: Advantage, crit: number, rng: Rng): { turn: Turn; hit: boolean; damageType?: string } {
   let turn = before;
   const c = turn.character;
-  const { bonus, damage: power, damageType, name, ranged, onHit } = chooseAttack(enemy, rng);
+  const { bonus, damage: power, damageType, extraDamage: parts, name, ranged, onHit } = chooseAttack(enemy, rng);
   const { heroConditions, conditions } = turn.effects;
   const advantage = combine(base, conditionAdvantage(game, conditions[index] ?? [], heroConditions, ranged === true));
   const names = { attacker: nameOf(enemy), target: c.name, ...(name !== undefined && { weapon: ref("attack", name) }) };
@@ -72,7 +72,7 @@ function enemyAttack(game: GameData, before: Turn, index: number, enemy: Enemy, 
   const damage = soften ? Math.floor(total * soften.takes) : total;
   const params = { ...names, damage, plus: 0, ...check, dice: formatDice(dice), diceRoll: total };
   const message = result === "crit" ? msg("battle.crit", params, "warn") : msg("battle.hit", params);
-  const hurt = hurtHero(game, say(turn, message), damage, damageType).turn;
+  const hurt = extraParts(game, hurtHero(game, say(turn, message), damage, damageType).turn, "hero", parts, rng, { crit: result === "crit", share: soften?.takes ?? 1 });
   return { turn: onHit ? hitHero(game, hurt, onHit, rng) : hurt, hit: true, damageType };
 }
 

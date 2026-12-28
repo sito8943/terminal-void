@@ -6,12 +6,11 @@ import type { Element, GameEffect, SoundKey } from "./types";
 
 const isEnemy = (name: Name): name is Ref => typeof name !== "string" && name.ref === "enemy";
 
+/** The element the look gives a damage type, if any. */
+const typeElement = (type?: string): Element | undefined => (type === undefined ? undefined : entryOf<Element>(LOOK.damageElements, type));
+
 /** A spell's element comes from its damage type; with none, or none in the look, there is none (the caller falls back to "force"). */
-const elementOf = (spell: Name): Element | undefined => {
-  if (typeof spell === "string") return undefined;
-  const type = entryOf(GAME.spells, spell.id)?.damageType;
-  return type === undefined ? undefined : entryOf<Element>(LOOK.damageElements, type);
-};
+const elementOf = (spell: Name): Element | undefined => (typeof spell === "string" ? undefined : typeElement(entryOf(GAME.spells, spell.id)?.damageType));
 
 /** An attack that lands: on an enemy it flashes, on the hero the screen shakes. */
 const strike = (target: Name, damage: number, sound: SoundKey, critical = false, element?: Element): GameEffect =>
@@ -42,6 +41,11 @@ export function effectOf(message: Message, cast: Element = "force"): GameEffect 
       return strike(message.params.target, message.params.damage, cast, false, cast);
     case "battle.skill.extra":
       return strike(message.params.target, message.params.damage, "hit");
+    case "battle.extra": {
+      const { damageType } = message.params;
+      const element = typeof damageType === "string" ? undefined : typeElement(damageType.id);
+      return strike(message.params.target, message.params.damage, element ?? "hit", false, element);
+    }
     case "battle.spell.condition":
       return strike(message.params.target, 0, "force", false, "force");
     case "battle.spell.shield":
@@ -132,6 +136,7 @@ export function damageOf(message: Message): { target: Ref; damage: number } | nu
     case "battle.spell.burst":
     case "battle.spell.half":
     case "battle.skill.extra":
+    case "battle.extra":
       return isEnemy(message.params.target) ? { target: message.params.target, damage: message.params.damage } : null;
     default:
       return null;

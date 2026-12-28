@@ -12,7 +12,7 @@ import type { StepResult } from "../step/types";
 import type { BattlePhase, Character, Enemy, GameState, Message } from "../types";
 import { cantAttack, cantFlee } from "./conditions";
 import { FULL_BUDGET, NO_EFFECTS } from "./constants";
-import { hurtEnemy } from "./damage";
+import { extraParts, hurtEnemy } from "./damage";
 import { heroAttack, heroSkill, heroSpell } from "./hero";
 import { resolve } from "./outcome";
 import { afterMove, openRound, passTurn, rollInitiative } from "./rounds";
@@ -87,7 +87,7 @@ export function throwItem(game: GameData, state: GameState, c: Character, battle
   const damage = rollDice(rng, item.damage);
   const params = { hero: c.name, item: ref("item", id), target: nameOf(enemy), damage, dice: formatDice(item.damage), diceRoll: damage };
   const thrown = say(spend(openTurn(character, battle), { actions: battle.budget.actions - 1 }), msg("battle.throw", params));
-  return afterMove(game, state, hurtEnemy(game, thrown, aimed, damage, rng, item.damageType), rng);
+  return afterMove(game, state, extraParts(game, hurtEnemy(game, thrown, aimed, damage, rng, item.damageType), aimed, item.extraDamage, rng), rng);
 }
 
 /** Takes the action: a high enough d20 escapes. */

@@ -265,6 +265,8 @@ export interface MessageParams {
   "battle.skill.second": { skill: Name; hero: string; target: Name };
   /** Damage a skill adds to a strike that landed. */
   "battle.skill.extra": { skill: Name; target: Name; damage: number } & DiceRoll & Defense;
+  /** More damage of another type, on top of a hit (a weapon's, a spell's, an attack's `extraDamage`). */
+  "battle.extra": { target: Name; damage: number; damageType: Name } & DiceRoll & Defense;
   /** d20 escapes at `target` or more. */
   "battle.fleeFailed": { roll: number; target: number };
   "battle.flee.1": { roll: number; target: number };
