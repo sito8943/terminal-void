@@ -76,11 +76,12 @@ function enemyAttack(game: GameData, before: Turn, index: number, enemy: Enemy, 
   return { turn: onHit ? hitHero(game, hurt, onHit, rng) : hurt, hit: true, damageType };
 }
 
-/** MP an enemy gets back before acting (its own `regeneratesMp`, else its type's), up to the MP it started with. */
+/** MP an enemy gets back before acting: a share (its own `regeneratesMp`, else its type's) of the MP it started with, 1 at least. */
 function regenerateMp(game: GameData, turn: Turn, index: number, enemy: Enemy): Turn {
-  const amount = enemy.regeneratesMp ?? enemyTypeOf(game, enemy)?.regeneratesMp ?? 0;
+  const share = enemy.regeneratesMp ?? enemyTypeOf(game, enemy)?.regeneratesMp ?? 0;
   const most = enemy.maxMp ?? game.enemies[enemy.id]?.mp ?? 0;
-  const mp = Math.min(amount, most - (enemy.mp ?? 0));
+  if (share <= 0 || most <= 0) return turn;
+  const mp = Math.min(Math.max(Math.floor(most * share), 1), most - (enemy.mp ?? 0));
   if (mp <= 0) return turn;
   const enemies = turn.enemies.map((e, i) => (i === index ? { ...e, mp: (e.mp ?? 0) + mp } : e));
   return say({ ...turn, enemies }, msg("battle.regeneratesMp", { enemy: nameOf(enemy), mp }, "warn"));

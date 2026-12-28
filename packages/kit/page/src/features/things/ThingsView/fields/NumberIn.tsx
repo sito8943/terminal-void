@@ -9,9 +9,11 @@ interface NumberInProps extends ThingFieldProps {
   max?: number;
   /** Nothing written is the same as not saying it. */
   isOptional?: boolean;
+  /** Takes decimals (0.05), not only whole numbers. */
+  isDecimal?: boolean;
 }
 
-export function NumberIn({ id, project, actions, path, label, hint, min = -99, max, isOptional = false }: NumberInProps) {
+export function NumberIn({ id, project, actions, path, label, hint, min = -99, max, isOptional = false, isDecimal = false }: NumberInProps) {
   const value = valueAt(rowOf(project, actions.table, id), path);
   return (
     <NumberField
@@ -22,7 +24,8 @@ export function NumberIn({ id, project, actions, path, label, hint, min = -99, m
       min={min}
       max={max}
       isRequired={!isOptional}
-      invalidText={WORDS.number(min, max)}
+      isDecimal={isDecimal}
+      invalidText={isDecimal && max !== undefined ? WORDS.decimal(min, max) : WORDS.number(min, max)}
       onCommit={(next) => actions.set(id, path, isOptional && next === 0 ? null : next, label)}
     />
   );

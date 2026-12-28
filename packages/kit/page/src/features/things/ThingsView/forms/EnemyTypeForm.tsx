@@ -32,7 +32,7 @@ export function EnemyTypeForm({ part, ...props }: FormProps & { part?: string })
               invalidText={WORDS.decimal(-10, 10)}
               onCommit={(next) => actions.set(id, ["healing"], next, words.healing)}
             />
-            <NumberIn {...props} path={["regeneratesMp"]} label={words.regeneratesMp} hint={words.regeneratesMpHint} min={1} isOptional />
+            <NumberIn {...props} path={["regeneratesMp"]} label={words.regeneratesMp} hint={words.regeneratesMpHint} min={0.01} max={1} isDecimal isOptional />
           </div>
           <SwitchIn {...props} path={["sleepless"]} label={words.sleepless} hint={words.sleeplessHint} />
         </>
