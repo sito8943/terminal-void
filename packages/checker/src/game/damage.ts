@@ -1,7 +1,7 @@
 // Damage types, enemy types and the numbers that go with them.
 
 import { idsOf, isObj, num, obj, rowsOf, str, type Obj } from "../data";
-import { attacksOf } from "./attacks";
+import { attacksOf, extraListsOf, extraPartsOf } from "./attacks";
 import { error, warning } from "../report";
 import type { Problem } from "../types";
 
@@ -24,6 +24,7 @@ function dealtGroups(game: Obj): Problem[] {
     ...rowsOf(game.spells).map(([k, s]) => ({ where: `spells.${k}.damageType`, id: s.damageType })),
     ...attacksOf(game).map(({ where, attack }) => ({ where: `${where}.damageType`, id: attack.damageType })),
     ...rowsOf(game.conditions).map(([k, c]) => ({ where: `conditions.${k}.hurts.damageType`, id: obj(c.hurts).damageType })),
+    ...extraPartsOf(game).map(({ where, part }) => ({ where: `${where}.damageType`, id: part.damageType })),
   ];
   return dealt.flatMap(({ where, id }) => {
     const group = str(id);
@@ -33,8 +34,20 @@ function dealtGroups(game: Obj): Problem[] {
   });
 }
 
+/** Extra damage: a list of parts, each with its dice and its type; on a spell, only one with power uses it. */
+function extras(game: Obj): Problem[] {
+  const shapes = extraListsOf(game).flatMap(({ where, parts }) => {
+    const fine = Array.isArray(parts) && parts.every((part) => isObj(part) && part.damage !== undefined && typeof part.damageType === "string");
+    return fine ? [] : [error(where, `A list of the damage that comes on top of a hit, each with its dice and its type: [{ "damage": "1d4", "damageType": "fire" }].`)];
+  });
+  const unused = rowsOf(game.spells).flatMap(([k, s]) =>
+    s.extraDamage !== undefined && s.power === undefined ? [warning(`spells.${k}.extraDamage`, `Only spells with "power" deal damage: this extra damage never comes. Give the spell "power", or remove it.`)] : [],
+  );
+  return [...shapes, ...unused];
+}
+
 export function damage(game: Obj): Problem[] {
-  const out: Problem[] = [...groups(game), ...dealtGroups(game)];
+  const out: Problem[] = [...groups(game), ...dealtGroups(game), ...extras(game)];
   const typed = idsOf(game.damageTypes).length > 0;
   for (const [key, s] of rowsOf(game.spells)) {
     if ("fire" in s) out.push(error(`spells.${key}.fire`, `"fire" is gone from spells. Give the spell "damageType": "fire" and add "stoppedBy": ["fire"] to the enemies that stop regenerating.`));
