@@ -4,7 +4,7 @@ import { SCREENS } from "@/features/screens/constants";
 import { useMenus } from "@/features/screens/hooks/useMenus";
 import { addressOf, goTo, type Menus, type Project, type ViewProps } from "@/shared/lib";
 import { Canvas } from "./Canvas";
-import { ScreenPanel } from "./ScreenPanel";
+import { ScreenDetail } from "./ScreenDetail";
 import { ScreenSearch } from "./ScreenSearch";
 import type { CardLook } from "./types";
 import { foundIn } from "./utils";
@@ -31,20 +31,13 @@ function Editor({ project, menus, selected }: EditorProps) {
   // look.json may be broken: the texts can still be written.
   const actions = useMenus(menus);
   const screen = SCREENS.find(({ id }) => id === selected);
-  // With a screen open, it closes it and shows what is the same on all of them.
-  const toggleWhole = () => {
-    if (screen) open();
-    setWholeOpen((was) => screen !== undefined || !was);
-  };
+  // A screen open takes the place of the map; the map comes back when it closes.
+  if (screen) return <ScreenDetail key={screen.id} screen={screen} project={project} actions={menus ? actions : undefined} onBack={() => open()} />;
   return (
     <div className="map" style={colorsOf(menus?.colors)}>
       <ScreenSearch search={search} found={found} lang={lang} onSearch={setSearch} onOpen={open} />
-      <Canvas project={project} look={look} selected={selected} found={found} onLook={setLook} onOpen={open} onWhole={menus ? toggleWhole : undefined} />
-      {screen ? (
-        <ScreenPanel key={screen.id} screen={screen} project={project} actions={menus ? actions : undefined} onClose={() => open()} />
-      ) : (
-        menus && isWholeOpen && <WholePanel menus={menus} actions={actions} problems={project.problems} onClose={() => setWholeOpen(false)} />
-      )}
+      <Canvas project={project} look={look} selected={selected} found={found} onLook={setLook} onOpen={open} onWhole={menus ? () => setWholeOpen((was) => !was) : undefined} />
+      {menus && isWholeOpen && <WholePanel menus={menus} actions={actions} problems={project.problems} onClose={() => setWholeOpen(false)} />}
     </div>
   );
 }

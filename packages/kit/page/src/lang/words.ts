@@ -1030,6 +1030,8 @@ export const WORDS = {
     found: (n: number) => `${count(n, "text")} found`,
     noneFound: "No screen has it. Names of enemies, items and rooms are on their own pages.",
     nothing: "Nothing on this screen is written in the game's files yet.",
+    back: "All screens",
+    tabs: { texts: "Texts", options: "Options", leads: "Leads to", things: "Things", of: (name: string) => `Parts of ${name}` },
   },
   menus: {
     broken: "look.json can't be read. The checker says what is wrong.",
