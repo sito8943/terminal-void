@@ -25,7 +25,7 @@ describe("a sparring opponent", () => {
     expect(say(LOCALES.en, start)).toContain("Robin");
     expect(say(LOCALES.en, won)).toContain("+12 XP");
     expect(say(LOCALES.es, won)).toContain("+12 XP");
-    expect(say(LOCALES.es, lost)).toContain("1 PV");
+    expect(say(LOCALES.es, lost)).toContain("descansado de nuevo");
     expect(say(LOCALES.en, { ...won, params: { enemy: "Robin", xp: 0 } })).not.toContain("XP");
   });
 

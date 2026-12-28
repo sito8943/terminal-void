@@ -99,6 +99,13 @@ describe("the spar action", () => {
   const engine = gameWith({});
   const start = { ...withHero(), room: ROOM };
 
+  it("the hero goes in rested: full HP and MP", () => {
+    const tired = { ...withHero({ hp: 1, mp: 0 }), room: ROOM };
+    const hero = engine.step(tired, { type: "spar" }, seq(d(10))).state.character!;
+    expect(hero.hp).toBe(engine.maxHp(hero.stats, hero.level));
+    expect(hero.mp).toBe(engine.maxMp(hero.stats, hero.level));
+  });
+
   it("starts a battle against one made-up opponent, with the usual first turns", () => {
     const r = engine.step(start, { type: "spar" }, seq(d(10)));
     expect(keysOf(r)[0]).toBe("spar.start");
@@ -144,6 +151,7 @@ describe("how it ends", () => {
     expect(r.state.phase).toEqual({ kind: "explore" });
     // Level 1 needs 100 XP (300 × 1/3): a fifth is 20.
     expect(r.state.character).toMatchObject({ xp: 20, gold: 7, defeatedEnemies: [] });
+    expect(r.state.character?.hp).toBe(engine.maxHp(r.state.character!.stats, r.state.character!.level));
     expect(keysOf(r)).toContain("spar.won");
     expect(keysOf(r)).not.toContain("battle.rewards");
     expect(r.messages.find((m) => m.key === "spar.won")?.params).toMatchObject({ xp: 20 });
@@ -167,13 +175,14 @@ describe("how it ends", () => {
     expect(r.messages.find((m) => m.key === "spar.won")?.params).toMatchObject({ xp: 0 });
   });
 
-  it("a loss that keeps everything: the hero stays in the room with 1 HP, gold and items, no respawn", () => {
+  it("a loss that keeps everything: the hero stays in the room, rested, with gold and items, no respawn", () => {
     const engine = gameWith({ onLoss: "keep" });
     const state = { ...sparring(engine, {}, { hp: 1, gold: 40 }), respawn: "prompt_plaza" };
     const r = engine.step(state, { type: "endTurn" }, hit);
     expect(r.state.phase).toEqual({ kind: "explore" });
     expect(r.state.room).toBe(ROOM);
-    expect(r.state.character).toMatchObject({ hp: 1, gold: 40 });
+    expect(r.state.character?.gold).toBe(40);
+    expect(r.state.character?.hp).toBe(engine.maxHp(state.character!.stats, state.character!.level));
     expect(r.state.character?.inventory).toHaveLength(2);
     expect(keysOf(r)).toContain("spar.lost");
     expect(keysOf(r)).not.toContain("battle.defeat.2");

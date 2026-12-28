@@ -97,7 +97,9 @@ export function sparOpponent(game: GameData, hero: Character, room: string, rng:
 export function startSpar(game: GameData, state: GameState, c: Character, rng: Rng): StepResult {
   const rules = sparRules(game, state.room);
   if (!rules) return fail(state, line("error.noSparHere", "error"));
-  const enemy = sparOpponent(game, c, state.room, rng);
+  // A practice fight: the hero goes in rested, with full HP and MP.
+  const ready = { ...c, hp: maxHp(game, c.stats, c.level), mp: maxMp(game, c.stats, c.level) };
+  const enemy = sparOpponent(game, ready, state.room, rng);
   const spar: BattleSpar = { onLoss: rules.onLoss, xpShare: rules.xpShare };
-  return startBattle(game, state, c, [enemy], rng, { intro: [msg("spar.start", { enemy: nameOf(enemy) }, "warn")], spar });
+  return startBattle(game, { ...state, character: ready }, ready, [enemy], rng, { intro: [msg("spar.start", { enemy: nameOf(enemy) }, "warn")], spar });
 }

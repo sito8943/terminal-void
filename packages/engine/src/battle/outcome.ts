@@ -23,7 +23,7 @@ export function resolve(game: GameData, state: GameState, t: Turn): StepResult {
   }
   if (alive(t.enemies).length === 0) return withEnding(t.spar ? sparWon(game, state, t.character, t.enemies, t.spar, t.messages, log) : victory(state, t.character, t.enemies, t.messages, log), beaten);
   if (t.character.hp <= 0) {
-    const lost = t.spar?.onLoss === "keep" ? sparLost(state, t.character, t.enemies, t.messages, log) : defeat(game, state, t.character, alive(t.enemies), t.messages, log);
+    const lost = t.spar?.onLoss === "keep" ? sparLost(game, state, t.character, t.enemies, t.messages, log) : defeat(game, state, t.character, alive(t.enemies), t.messages, log);
     return withEnding(lost, beaten);
   }
   return {
@@ -54,23 +54,27 @@ export function victory(
   return { state: { ...state, character, phase: { kind: "explore" }, log: appendLog(log, entry) }, messages };
 }
 
+/** After a practice fight the hero is rested again: full HP and MP. */
+const rested = (game: GameData, c: Character): Character => ({ ...c, hp: maxHp(game, c.stats, c.level), mp: maxMp(game, c.stats, c.level) });
+
 /** A won sparring fight: a share of the XP to the next level (none at the last one), no gold. */
 function sparWon(game: GameData, state: GameState, c: Character, enemies: Enemy[], { xpShare }: BattleSpar, messages: Message[], log: Message[]): StepResult {
   const need = xpToNextLevel(game, c.level);
   const xp = Number.isFinite(need) ? Math.floor(need * xpShare) : 0;
-  const character = gainXp(game, c, xp);
+  const learned = gainXp(game, c, xp);
+  const character = rested(game, learned);
   const names = namesOf(enemies);
   return {
     state: { ...state, character, phase: { kind: "explore" }, log: appendLog(log, msg("log.sparWon", { hero: c.name, enemy: names, xp })) },
-    messages: [...messages, msg("spar.won", { enemy: names, xp }, "good"), ...levelUpMessages(game, c, character)],
+    messages: [...messages, msg("spar.won", { enemy: names, xp }, "good"), ...levelUpMessages(game, c, learned)],
   };
 }
 
-/** A lost sparring fight that costs nothing: the hero stays in the room with 1 HP, and keeps their gold and items. */
-function sparLost(state: GameState, c: Character, enemies: Enemy[], messages: Message[], log: Message[]): StepResult {
+/** A lost sparring fight that costs nothing: the hero stays in the room, rested, and keeps their gold and items. */
+function sparLost(game: GameData, state: GameState, c: Character, enemies: Enemy[], messages: Message[], log: Message[]): StepResult {
   const names = namesOf(enemies);
   return {
-    state: { ...state, character: { ...c, hp: 1 }, phase: { kind: "explore" }, log: appendLog(log, msg("log.sparLost", { hero: c.name, enemy: names })) },
+    state: { ...state, character: rested(game, c), phase: { kind: "explore" }, log: appendLog(log, msg("log.sparLost", { hero: c.name, enemy: names })) },
     messages: [...messages, msg("spar.lost", { enemy: names }, "warn")],
   };
 }
