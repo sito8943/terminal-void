@@ -290,6 +290,8 @@ export const WORDS = {
       chanceHint: "In each room, next to the other groups that can show up there. Two numbers: it changes from room to room.",
       group: (n: number) => `Group ${n}`,
       newGroup: "Add a group with…",
+      newGroupHere: "Add a group here with…",
+      newGroupIn: (place: string) => `Add a group in ${place} with…`,
       join: "Add an enemy…",
       weight: "How often",
       weightHint: "2 is twice as often as 1, next to the groups that can show up in the same room. Empty: 1.",

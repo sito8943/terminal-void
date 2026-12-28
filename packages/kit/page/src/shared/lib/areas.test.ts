@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { chancesAt, enemyGroupsOf, groupWith, roomsIn, scenariosIn, setGroups } from "./areas";
+import { chancesAt, enemyGroupsOf, groupsByPlace, groupWith, roomsIn, scenariosIn, setGroups } from "./areas";
 import { changedData } from "./data";
 import type { GameTables } from "./types";
 
@@ -52,4 +52,13 @@ it("knows the scenarios of an area and the rooms of a scenario", () => {
   expect(scenariosIn(data, "sewer")).toEqual(["pipes", "drain"]);
   expect(roomsIn(data, "pipes")).toEqual(["gate", "hall"]);
   expect(roomsIn(data, "fog")).toEqual([]);
+});
+
+it("puts together the groups that show up in the same place", () => {
+  const mixed = [{ enemies: ["rat"], scenarios: ["pipes"] }, { enemies: ["bat"] }, { enemies: ["king"], scenarios: ["pipes"] }, { enemies: ["rat"], rooms: ["gate", "hall"] }, { enemies: ["bat"], rooms: ["hall", "gate"] }];
+  expect(groupsByPlace(mixed)).toEqual([
+    { scenarios: ["pipes"], rooms: [], indexes: [0, 2] },
+    { scenarios: [], rooms: [], indexes: [1] },
+    { scenarios: [], rooms: ["gate", "hall"], indexes: [3, 4] },
+  ]);
 });
