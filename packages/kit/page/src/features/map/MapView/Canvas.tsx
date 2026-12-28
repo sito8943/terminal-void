@@ -1,3 +1,4 @@
+import { InfoTip } from "@/shared/components/core";
 import { Background, BackgroundVariant, ConnectionMode, ReactFlow, useNodesState, useReactFlow, useStore, type OnConnectEnd, type OnNodesChange } from "@xyflow/react";
 import { useEffect, useEffectEvent, useMemo, useRef } from "react";
 import type { MapActions } from "@/features/map/hooks/useMap";
@@ -139,7 +140,7 @@ export function Canvas({ project, map, selected, actions, onOpen, onNew, onDelet
           center(id, Math.max(flow.getZoom(), 1));
         }}
       />
-      {selected === undefined && <p className="map__help hint">{WORDS.map.help}</p>}
+      {selected === undefined && <div className="map__help"><InfoTip text={WORDS.map.help} /></div>}
     </div>
   );
 }
