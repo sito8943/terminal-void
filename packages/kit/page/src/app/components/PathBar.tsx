@@ -11,7 +11,7 @@ import { WORDS } from "@/lang";
 import { addressOf, crumbsOf, goBack, goForward, goTo, loadRecent, addressesOf, placeWritten, saveRecent, suggest, typedOf, upFrom, withRecent, type Place } from "@/shared/lib";
 
 const IS_MAC = typeof navigator !== "undefined" && /mac|iphone|ipad/i.test(navigator.platform);
-const KEYS = { back: "Alt+←", forward: "Alt+→", up: "Alt+↑", path: IS_MAC ? "⌘P" : "Ctrl+P" };
+const KEYS = { back: "Alt+←", forward: "Alt+→", up: "Esc, Alt+↑", path: IS_MAC ? "⌘P" : "Ctrl+P" };
 const LIMIT = 10;
 
 const toItem = ({ address, name, typed }: Place): PathItem => ({ key: address, label: name, hint: typed });
