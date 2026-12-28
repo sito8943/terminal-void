@@ -1175,9 +1175,12 @@
   opacity: 0.7;
 }
 
-/* Beside a weak or resists percent: how much of the damage it really takes. */
+/* Beside a type's percent: what its group says, which this one replaces. */
 .defense__taken {
   color: var(--sito-ui-color-text-muted, inherit);
   font-size: 0.875em;
   white-space: nowrap;
+}
+.defense__unit {
+  color: var(--sito-ui-color-text-muted, inherit);
 }

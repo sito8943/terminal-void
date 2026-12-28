@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { changedData } from "./data";
 import { withEdit } from "./project";
-import { addSubrace, addThing, setStartingItem, startingItemsOf, isDefault, raceAbove, setDefault, subracesIn, modifierOf, savesIn, savesOf, scoresOf, setScore, signed, challengeOf, roomsWith, roomsWithoutBoss, setBossOf, scenariosOfEnemy, setScenariosOf, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setCalled, setEffect, setSaves, setSpells, castersOf, defensePercentOf, defensesOf, enemiesOfType, setDefenses, setPercent, withoutDamageType, usersOfDamage, dealtTypesIn, groupOf, groupsFor, takenPercentOf, movableToGroup, moveToGroup, typesInGroup, shareOf, takenIds, enemiesWith, mechanicsOf, newMechanic, setMechanics, setSummon, spellCallersOf, summonedBy, withCondition, withCost, withPays, withTrigger, withUses, triggerOf } from "./things";
+import { addSubrace, addThing, setStartingItem, startingItemsOf, isDefault, raceAbove, setDefault, subracesIn, modifierOf, savesIn, savesOf, scoresOf, setScore, signed, challengeOf, roomsWith, roomsWithoutBoss, setBossOf, scenariosOfEnemy, setScenariosOf, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setCalled, setEffect, setSaves, setSpells, castersOf, defensePercentOf, defensesOf, enemiesOfType, setDefenses, setPercent, withoutDamageType, usersOfDamage, dealtTypesIn, groupOf, groupsFor, setTaken, takenOf, takenTypesOf, movableToGroup, moveToGroup, typesInGroup, shareOf, takenIds, enemiesWith, mechanicsOf, newMechanic, setMechanics, setSummon, spellCallersOf, summonedBy, withCondition, withCost, withPays, withTrigger, withUses, triggerOf } from "./things";
 import type { Edit, GameTables, Project, TextRow } from "./types";
 
 const data: GameTables = {
@@ -319,17 +319,20 @@ it("a group of damage types sorts them, deals none, and lets them go when it goe
   ]);
 });
 
-it("says how much of a type it really takes, with its group's entry in the other list", () => {
-  const fiend: GameTables = {
-    damageTypes: { magical: {}, radiant: { of: "magical" }, fire: { of: "magical" }, physical: {}, slashing: { of: "physical" }, dark: {} },
-    enemyTypes: { fiend: { weak: { radiant: 150 }, resists: { magical: 35, physical: 10 } } },
-  };
-  expect(takenPercentOf(fiend, "enemyTypes", "fiend", "radiant")).toEqual({ percent: 163, with: "magical" });
-  expect(takenPercentOf(fiend, "enemyTypes", "fiend", "fire")).toEqual({ percent: 65, with: "magical" });
-  expect(takenPercentOf(fiend, "enemyTypes", "fiend", "magical")).toEqual({ percent: 65 });
-  expect(takenPercentOf(fiend, "enemyTypes", "fiend", "dark")).toEqual({ percent: 100 });
-  // A list keeps the rule's: double.
-  expect(takenPercentOf({ ...fiend, enemyTypes: { fiend: { weak: ["dark"] } } }, "enemyTypes", "fiend", "dark")).toEqual({ percent: 200 });
+it("weak and resists as one percent taken per type: above 100 weak, below resists, 100 plain", () => {
+  const fiend: GameTables = { rules: { damage: { weak: 2, resists: 0.5 } }, enemyTypes: { fiend: { weak: { radiant: 150 }, resists: ["magical"] } } };
+  const edited = (edits: readonly Edit[]) => edits.reduce(changedData, fiend) as Deep;
+  expect(takenTypesOf(fiend, "enemyTypes", "fiend")).toEqual(["radiant", "magical"]);
+  expect(takenOf(fiend, "enemyTypes", "fiend", "radiant")).toBe(250);
+  expect(takenOf(fiend, "enemyTypes", "fiend", "magical")).toBe(50);
+  expect(takenOf(fiend, "enemyTypes", "fiend", "fire")).toBeUndefined();
+  // Radiant 65: out of weak, into resists, which stops being the rule's list.
+  expect(edited(setTaken(fiend, "enemyTypes", "fiend", "radiant", 65)).enemyTypes.fiend).toEqual({ resists: { magical: 50, radiant: 35 } });
+  // 100: plain, over its group's.
+  expect(edited(setTaken(fiend, "enemyTypes", "fiend", "radiant", 100)).enemyTypes.fiend.weak).toEqual({ radiant: 0 });
+  // The rule's double is a list again; nothing takes it out.
+  expect(edited(setTaken(fiend, "enemyTypes", "fiend", "radiant", 200)).enemyTypes.fiend.weak).toEqual(["radiant"]);
+  expect(edited(setTaken(fiend, "enemyTypes", "fiend", "magical", undefined)).enemyTypes.fiend.resists).toBeUndefined();
 });
 
 it("several damage types move into a group at once, those that can", () => {
