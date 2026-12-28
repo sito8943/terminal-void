@@ -317,6 +317,7 @@
 
 /* A screen in a page of its own: its backgrounds side by side, then its name and tabs. */
 .detail--screen {
+  height: 100%;
   grid-template: "head" auto "body" 1fr / minmax(0, 60rem);
 }
 .detail.detail--screen .detail__head {
