@@ -6,7 +6,7 @@ import type { FormProps } from "@/features/things/ThingsView/types";
 import { NewThingCard } from "@/features/things/ThingsView/NewThingCard";
 import { SavesNow } from "@/features/things/ThingsView/SavesNow";
 import { ThingCard } from "@/features/things/ThingsView/ThingCard";
-import { cardOf, problemsOfThing, shapeOf } from "@/features/things/ThingsView/utils";
+import { cardOf, portraitsOf, problemsOfThing, shapeOf } from "@/features/things/ThingsView/utils";
 import { AddScenarioDialog } from "./AddScenarioDialog";
 import { ScenarioDialog } from "./ScenarioDialog";
 
@@ -29,7 +29,7 @@ export function AreaScenarios({ id, project, actions }: FormProps) {
             id={scenario}
             name={actions.nameOf(scenario, "scenarios")}
             {...cardOf(project, "scenarios", scenario, actions.nameOf)}
-            picture={undefined}
+            picture={portraitsOf(project, "scenarios", scenario, actions.nameOf)[0]?.picture}
             problems={problemsOfThing(project, "scenarios", scenario).length}
             isOpen={false}
             onOpen={() => setEditing(scenario)}

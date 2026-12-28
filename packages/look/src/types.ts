@@ -236,6 +236,8 @@ export interface GamePictures {
   enemyTypes?: Record<string, SquarePicture>;
   /** Any condition may have one: an icon for it in the studio. */
   conditions?: Record<string, SquarePicture>;
+  /** Any scenario may have one: the background while the hero is in one of its rooms, over its area's. */
+  scenarios?: Record<string, AreaPicture>;
 }
 
 /** What a spell is made of: decides its sound and its color. A game gives one to each damage type (`damageElements`); spells with none are "force". */
