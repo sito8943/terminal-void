@@ -1,7 +1,7 @@
 import { NumberField } from "@/shared/components";
 import { WORDS } from "@/lang";
 import { enemiesOfType, thingAt } from "@/shared/lib";
-import { SwitchIn } from "@/features/things/ThingsView/fields";
+import { NumberIn, SwitchIn } from "@/features/things/ThingsView/fields";
 import type { FormProps } from "@/features/things/ThingsView/types";
 import { partShown } from "@/features/things/ThingsView/utils";
 import { DefenseLists } from "./DefenseLists";
@@ -32,6 +32,7 @@ export function EnemyTypeForm({ part, ...props }: FormProps & { part?: string })
               invalidText={WORDS.decimal(-10, 10)}
               onCommit={(next) => actions.set(id, ["healing"], next, words.healing)}
             />
+            <NumberIn {...props} path={["regeneratesMp"]} label={words.regeneratesMp} hint={words.regeneratesMpHint} min={1} isOptional />
           </div>
           <SwitchIn {...props} path={["sleepless"]} label={words.sleepless} hint={words.sleeplessHint} />
         </>

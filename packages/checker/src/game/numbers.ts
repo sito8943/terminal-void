@@ -103,14 +103,18 @@ export function numbers(game: Obj): Problem[] {
     }),
   )];
   const enemies = rowsOf(game.enemies).flatMap(([k, e]) => [
-    ...([["mp", 0], ["spellDc", 0]] as const).flatMap(([name, from]) =>
+    ...([["mp", 0], ["spellDc", 0], ["regeneratesMp", 1]] as const).flatMap(([name, from]) =>
       e[name] === undefined || whole(e[name], from) ? [] : [error(`enemies.${k}.${name}`, `This has to be a whole number, ${from} or more. It is ${String(e[name])}.`)],
     ),
+    ...(e.regeneratesMp !== undefined && e.mp === undefined ? [warning(`enemies.${k}.regeneratesMp`, `It has no MP to get back. Give it "mp", or remove "regeneratesMp".`)] : []),
     // Its caster level comes from its CR now, as in the 2024 Monster Manual.
     ...(e.level === undefined ? [] : [warning(`enemies.${k}.level`, `An enemy has no level any more: it casts at its challenge rating, which comes from its xpReward (1 below CR 1). Remove "level".`)]),
   ]);
+  const typeMp = rowsOf(game.enemyTypes).flatMap(([k, t]) =>
+    t.regeneratesMp === undefined || whole(t.regeneratesMp, 1) ? [] : [error(`enemyTypes.${k}.regeneratesMp`, `This has to be a whole number, 1 or more. It is ${String(t.regeneratesMp)}.`)],
+  );
   const hpCosts = (["skills", "spells"] as const).flatMap((table) =>
     rowsOf(game[table]).flatMap(([k, row]) => (row.hp === undefined || whole(row.hp, 1) ? [] : [error(`${table}.${k}.hp`, `What it costs in HP has to be a whole number, 1 or more. It is ${String(row.hp)}.`)])),
   );
-  return [...advantage(game), ...enemies, ...races, ...dice, ...faces, ...shares, ...hpCosts];
+  return [...advantage(game), ...enemies, ...typeMp, ...races, ...dice, ...faces, ...shares, ...hpCosts];
 }

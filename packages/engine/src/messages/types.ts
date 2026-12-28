@@ -235,6 +235,8 @@ export interface MessageParams {
   /** A condition that hurts (Burning) at the start of its creature's turn. */
   "battle.condition.hurts": { target: Name; condition: Condition; damage: number } & DiceRoll;
   "battle.regenerates": { enemy: Name; hp: number };
+  /** MP an enemy got back at the start of its turn (`regeneratesMp`). */
+  "battle.regeneratesMp": { enemy: Name; mp: number };
   /** A damage type in its `stoppedBy` kept it from regenerating this turn. */
   "battle.burned": { enemy: Name };
   /** After a hit with a damage type, what the enemy really took: more, less, none, or HP back. */

@@ -12,7 +12,7 @@ import { effectDice, knownEffects } from "../skills/utils";
 import { spellsOf } from "../spells";
 import { armorClass, maxHp } from "../stats";
 import type { Enemy, EnemyAttackOption, Mechanic, MechanicCondition, Skill, SkillEffect } from "../types";
-import { healingOf } from "../damage";
+import { enemyTypeOf, healingOf } from "../damage";
 import { extraParts, healEnemy, hurtHero } from "./damage";
 import { summon } from "./summon";
 import type { Advantage, Turn } from "./types";
@@ -74,6 +74,16 @@ function enemyAttack(game: GameData, before: Turn, index: number, enemy: Enemy, 
   const message = result === "crit" ? msg("battle.crit", params, "warn") : msg("battle.hit", params);
   const hurt = extraParts(game, hurtHero(game, say(turn, message), damage, damageType).turn, "hero", parts, rng, { crit: result === "crit", share: soften?.takes ?? 1 });
   return { turn: onHit ? hitHero(game, hurt, onHit, rng) : hurt, hit: true, damageType };
+}
+
+/** MP an enemy gets back before acting (its own `regeneratesMp`, else its type's), up to the MP it started with. */
+function regenerateMp(game: GameData, turn: Turn, index: number, enemy: Enemy): Turn {
+  const amount = enemy.regeneratesMp ?? enemyTypeOf(game, enemy)?.regeneratesMp ?? 0;
+  const most = enemy.maxMp ?? game.enemies[enemy.id]?.mp ?? 0;
+  const mp = Math.min(amount, most - (enemy.mp ?? 0));
+  if (mp <= 0) return turn;
+  const enemies = turn.enemies.map((e, i) => (i === index ? { ...e, mp: (e.mp ?? 0) + mp } : e));
+  return say({ ...turn, enemies }, msg("battle.regeneratesMp", { enemy: nameOf(enemy), mp }, "warn"));
 }
 
 /** Enemies that regenerate recover HP before acting, unless a damage type in their `stoppedBy` hurt them since their last turn. */
@@ -278,7 +288,7 @@ const hides = (skill: Skill): boolean => skill.effects.length > 0 && skill.effec
 export function enemyTurn(game: GameData, before: Turn, index: number, rng: Rng): Turn {
   const enemy = before.enemies[index];
   if (!enemy || enemy.hp <= 0) return before;
-  const turn = regenerate(before, index, enemy);
+  const turn = regenerateMp(game, regenerate(before, index, enemy), index, enemy);
   // Its conditions first: their damage, the ones that end; paralyzed, it loses the turn.
   const started = conditionsAtStart(game, turn, index, rng);
   if (started.skips) return started.turn;

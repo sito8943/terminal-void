@@ -132,6 +132,7 @@ export const messages: GenericMessageTexts = {
   "battle.condition.hurts": (p, show, { condition }) =>
     `${lead(show.damage && rolled(p.dice, p.diceRoll))}${condition?.hurts?.(p) ?? `${p.target} recibe ${p.damage} de daño por estar ${lower(condition?.name ?? p.condition)}.`}`,
   "battle.regenerates": ({ enemy, hp }) => `${enemy} regenera ${hp} PV.`,
+  "battle.regeneratesMp": ({ enemy, mp }) => `${enemy} recupera ${mp} PM.`,
   "battle.burned": ({ enemy }) => `Las heridas de ${enemy} no se cierran este turno.`,
   "battle.weak": ({ enemy, damageType, damage }) => `¡${enemy} es débil al daño de tipo ${damageType.toLowerCase()}: ${damage} de daño!`,
   "battle.resists": ({ enemy, damageType, damage }) => `${enemy} resiste el daño de tipo ${damageType.toLowerCase()}: solo ${damage} de daño.`,

@@ -129,6 +129,8 @@ export interface EnemyTypeData extends DefensesData {
   /** How much of any healing they get; 1 if missing. */
   healing?: number;
   sleepless?: boolean;
+  /** MP its enemies get back each turn. */
+  regeneratesMp?: number;
 }
 /** When a mechanic fires: every field given has to hold. */
 export interface MechanicWhen {
@@ -165,6 +167,8 @@ export interface EnemyData extends DefensesData {
   /** Saves it is good at: its challenge rating adds proficiency to them. */
   saves?: readonly string[];
   regenerates?: number;
+  /** MP it gets back at the start of each turn, up to its `mp`. */
+  regeneratesMp?: number;
   sleepless?: boolean;
   boss?: boolean;
   /** The last boss: beating it ends the story. */
