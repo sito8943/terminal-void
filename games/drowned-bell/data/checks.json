@@ -1,6 +1,6 @@
 {
-  "sneak": { "expert": "lampkeeper", "target": 12, "stat": "dex", "opposedBy": "spot" },
-  "spot": { "expert": "diver", "target": 12, "stat": "wis", "opposedBy": "sneak" },
-  "salvage": { "expert": "diver", "target": 12, "stat": "str" },
-  "kindle": { "expert": "lampkeeper", "target": 12, "stat": "wis" }
+  "sneak": { "target": 12, "stat": "dex", "opposedBy": "spot" },
+  "spot": { "target": 12, "stat": "wis", "opposedBy": "sneak" },
+  "salvage": { "target": 12, "stat": "str" },
+  "kindle": { "target": 12, "stat": "wis" }
 }

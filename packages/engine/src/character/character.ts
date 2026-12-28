@@ -56,7 +56,8 @@ function withParent(game: GameData, races: Readonly<Record<string, RaceStats>>, 
     }),
   );
   const items = parent.startingItems || race.startingItems ? { startingItems: { ...parent.startingItems, ...race.startingItems } } : {};
-  return { ...parent, ...race, ...(parent.stats || race.stats ? { stats: { ...parent.stats, ...race.stats } } : {}), ...items, ...amounts, ...lists, magicResistance: parent.magicResistance === true || race.magicResistance === true, playable: race.playable };
+  const checks = parent.checks || race.checks ? { checks: { ...parent.checks, ...race.checks } } : {};
+  return { ...parent, ...race, ...(parent.stats || race.stats ? { stats: { ...parent.stats, ...race.stats } } : {}), ...items, ...checks, ...amounts, ...lists, magicResistance: parent.magicResistance === true || race.magicResistance === true, playable: race.playable };
 }
 
 /** The races whose heroes are of another one: those that have subraces. */

@@ -239,7 +239,11 @@ export interface ClassData {
   saves?: readonly string[];
   /** Scores 1 to 30 by stat; 10 if missing. */
   stats?: Readonly<Record<string, number>>;
+  /** The checks it is good at, by id of data/checks.json. */
+  checks?: Readonly<Record<string, CheckLevel>>;
 }
+/** How good a class or a race makes its heroes at a check. */
+export type CheckLevel = "proficient" | "expert";
 export interface RaceData extends DefensesData {
   /** It is a subrace of this race. */
   of?: string;
@@ -264,6 +268,8 @@ export interface RaceData extends DefensesData {
   conditionImmunities?: readonly string[];
   /** What its new heroes carry, on top of their class's: item id → how many. */
   startingItems?: Readonly<Record<string, number>>;
+  /** The checks its heroes are good at, on top of their class's: the best of the two counts. */
+  checks?: Readonly<Record<string, CheckLevel>>;
 }
 export type SkillCost = "action" | "bonus" | "free" | "passive" | "reaction";
 export interface SkillData {

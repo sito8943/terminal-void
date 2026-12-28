@@ -22,6 +22,15 @@ describe("the data", () => {
     expect(gameFrom({ stats: { str: {} } }).stats).toEqual({ str: {} });
   });
 
+  it("the old expert of a check becomes the class's own check, unless the class says otherwise", () => {
+    const game = gameFrom({
+      checks: { sneak: { expert: "rogue", target: 12 }, pick: { expert: "rogue", target: 12 }, force: { expert: "ghost", target: 12 } },
+      classes: { rogue: { hitDie: 8, checks: { pick: "proficient" } }, bard: { hitDie: 8 } },
+    });
+    expect(game.classes.rogue?.checks).toEqual({ pick: "proficient", sneak: "expert" });
+    expect(game.classes.bard?.checks).toBeUndefined();
+  });
+
   it("names are optional, and stay text", () => {
     expect(gameFrom({ stats: {} }).names).toBeUndefined();
     const names = { elf: { any: ["Aelin", "2d6"] } };

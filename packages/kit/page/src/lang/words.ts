@@ -792,6 +792,14 @@ export const WORDS = {
       scores: "What it adds to the scores",
       scoresHint: "Whole numbers, from -10 to 10, added to the scores of the class. Empty or 0 adds nothing.",
     },
+    checkLevels: {
+      label: "Checks",
+      classInfo: "What its heroes are good at: proficient adds the proficiency once, expert twice. Their race's counts too; the best of the two wins.",
+      raceInfo: "What its heroes are good at, on top of their class's: the best of the two wins. A subrace's go over its race's, by check.",
+      none: "None",
+      proficient: "Proficient",
+      expert: "Expert",
+    },
     starting: {
       label: "Starting items",
       classInfo: "What its new heroes carry besides the weapon: weapons go with the spare ones, the rest in the bag. Their race's come too.",

@@ -1,7 +1,6 @@
 // What a game is: plain data the engine receives. The rules live in the engine; the content lives in the game's package.
 
 import type { AdvantageRule } from "../battle/types";
-import type { RulesCheck } from "../checks/types";
 import type { StatData, ClassStats, ConditionStats, DamageTypeData, Dice, EnemyStats, EnemyType, GenderData, Item, RaceStats, Skill, Spell } from "../types";
 
 export type EventKind = "surprise" | "battle" | "nothing" | "treasure";
@@ -56,11 +55,13 @@ export interface RoomSpar {
 }
 
 /**
- * A d20 check: succeeds at `target` or more. `expert`: the class that is best at it. `stat`: the id of `stats` whose modifier goes
+ * A d20 check: succeeds at `target` or more. Who is good at it is said by classes and races (`checks` on them). `expert`: the old
+ * way, the one class that is best at it; the loader moves it to that class's `checks`. `stat`: the id of `stats` whose modifier goes
  * on it. `opposedBy`: the check of the enemies that it goes against (sneak: their spot); then the target is 10 + their best bonus.
  */
 export interface CheckData {
-  expert: string;
+  /** The old way: put `checks: { <id>: "expert" }` on the class instead. */
+  expert?: string;
   target: number;
   stat?: string;
   opposedBy?: string;
@@ -141,8 +142,9 @@ export interface GameRules {
   critRoll: number;
   /** Flee: d20 at this or more escapes. */
   fleeTarget: number;
-  /** For checks without a `stat`: what the expert class adds, and every other one. */
+  /** For checks without a `stat`: what an expert adds, a proficient one (`checkBonus` if missing), and every other one. */
   checkExpertBonus?: number;
+  checkProficientBonus?: number;
   checkBonus?: number;
   /** For checks without a `stat`: everyone gets +1 to checks each time they gain this many levels. */
   checkLevelsPerBonus?: number;
@@ -192,7 +194,7 @@ export type ContentTables = { readonly [K in TableName]: Readonly<Record<string,
 /** A whole game. The order of each table is the order the engine lists its rows in. */
 export interface GameData extends ContentTables {
   /** A game may name any check, but has to define the ones the rules ask for. */
-  readonly checks: Readonly<Record<string, CheckData> & Record<RulesCheck, CheckData>>;
+  readonly checks: Readonly<Record<string, CheckData>>;
   /** The stats heroes and enemies have scores in (Strength, Dexterity…), in the order they are shown. */
   readonly stats?: Readonly<Record<string, StatData>>;
   /** Kinds of damage (fire, slashing…). Without them, nothing is weak to anything. */

@@ -75,7 +75,5 @@ export const REWARDS = ["loot", "mana", "xp"];
 /** What a spell rolls besides a save. */
 export const SPELL_ROLLS = ["attack", "none"];
 export const EVENTS = ["surprise", "battle", "nothing", "treasure"];
-/** The checks the rules themselves ask for. */
-export const REQUIRED_CHECKS = ["sneak", "spot"];
 
 

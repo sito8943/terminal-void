@@ -134,7 +134,7 @@ export function newGameFiles({ id, name, prefab = false }: NewGame): Record<stri
     game: { startRoom: "camp", potionItem: "potion", starterPotions: 2, starterWeapons: { adventurer: "short_sword" }, titles: {}, shopItems: { potion: 15 }, sellValues: { short_sword: 5 } },
     rules: RULES,
     stats: STAT_ROWS,
-    classes: { adventurer: { hitDie: 10, armor: [[1, 12]], armorStatMax: 2, saves: ["con"], mainStat: "str", stats: { str: 14, dex: 14, con: 14, int: 10, wis: 12, cha: 10 } } },
+    classes: { adventurer: { hitDie: 10, armor: [[1, 12]], armorStatMax: 2, checks: { sneak: "expert", spot: "expert" }, saves: ["con"], mainStat: "str", stats: { str: 14, dex: 14, con: 14, int: 10, wis: 12, cha: 10 } } },
     spells: {},
     skills: {},
     items: { potion: { type: "potion", effect: { hp: "2d4+2" } }, short_sword: { type: "weapon", class: "adventurer", damage: "1d6", damageType: "piercing" } },
@@ -146,7 +146,7 @@ export function newGameFiles({ id, name, prefab = false }: NewGame): Record<stri
     scenarios: { road: { area: "outskirts" } },
     rooms: { camp: { scenario: "road", exits: ["crossroads"] }, crossroads: { scenario: "road", exits: ["camp"] } },
     features: {},
-    checks: { sneak: { expert: "adventurer", target: 12, stat: "dex", opposedBy: "spot" }, spot: { expert: "adventurer", target: 12, stat: "wis", opposedBy: "sneak" } },
+    checks: { sneak: { target: 12, stat: "dex", opposedBy: "spot" }, spot: { target: 12, stat: "wis", opposedBy: "sneak" } },
   };
   if (!prefab) {
     Object.assign(data, Object.fromEntries(EMPTY_TABLES.map((table) => [table, {}])), {

@@ -19,6 +19,19 @@ function withDice(value: unknown): unknown {
   return mapValues(value, withDice);
 }
 
+/** The old way, `expert` on a check, becomes that class's `checks.<id>: "expert"`, unless the class already says something for that check. */
+function withExperts(game: Obj): Obj {
+  const { checks, classes } = game;
+  if (!isObj(checks) || !isObj(classes)) return game;
+  const moved = Object.entries(checks).reduce<Obj>((all, [id, check]) => {
+    const expert = isObj(check) ? check.expert : undefined;
+    const cls = typeof expert === "string" ? all[expert] : undefined;
+    if (!isObj(cls) || (isObj(cls.checks) && cls.checks[id] !== undefined)) return all;
+    return { ...all, [expert as string]: { ...cls, checks: { ...(isObj(cls.checks) ? cls.checks : {}), [id]: "expert" } } };
+  }, classes);
+  return { ...game, classes: moved };
+}
+
 /** `files`: by name, what each file of `data/` holds. The things of `game.json` go on their own; each other file is a table. */
 export function gameFrom({ game, names, ...tables }: Obj): GameData {
   // An empty stats table is a game without stats, as the checker sees it.
@@ -27,5 +40,5 @@ export function gameFrom({ game, names, ...tables }: Obj): GameData {
     .map(([name, rows]) => [name, WITH_ID.has(name) ? mapValues(rows, (row, id) => (isObj(row) ? { id, ...row } : row)) : rows]);
   // The checker says what is wrong in it.
   // Names stay text, even one that looks like dice ("2d6").
-  return { ...(withDice({ ...(isObj(game) && game), ...Object.fromEntries(all) }) as Obj), ...(names !== undefined && { names }) } as GameData;
+  return { ...withExperts(withDice({ ...(isObj(game) && game), ...Object.fromEntries(all) }) as Obj), ...(names !== undefined && { names }) } as GameData;
 }

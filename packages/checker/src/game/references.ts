@@ -17,7 +17,7 @@ const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) =>
       ...(["spells", "skills"] as const).flatMap((table) => rowsOf(g[table]).flatMap(([k, s]) => learnersOf(s).map(([id]) => ({ where: `${table}.${k}.classes.${id}`, id })))),
       ...idsOf(g.starterWeapons).map((id) => ({ where: `starterWeapons.${id}`, id })),
       ...rowsOf(g.items).flatMap(([k, i]) => (i.class === undefined ? [] : [{ where: `items.${k}.class`, id: i.class }])),
-      ...rowsOf(g.checks).map(([k, c]) => ({ where: `checks.${k}.expert`, id: c.expert })),
+      ...rowsOf(g.checks).flatMap(([k, c]) => (c.expert === undefined ? [] : [{ where: `checks.${k}.expert`, id: c.expert }])),
       ...rowsOf(g.npcs).flatMap(([k, n]) => (n.class === undefined ? [] : [{ where: `npcs.${k}.class`, id: n.class }])),
     ],
   },

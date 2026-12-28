@@ -3,12 +3,12 @@
 import { dice, type GameData } from "@terminal-void/engine";
 import type { GameLook } from "@terminal-void/look";
 
-const check = { expert: "knight", target: 10 };
+const check = { target: 10 };
 
 const GAME: GameData = {
   classes: {
-    knight: { id: "knight", hitDie: 10, initiative: 1, armor: [[1, 16], [3, 17]] },
-    witch: { id: "witch", hitDie: 6, initiative: 2, armor: [[1, 12]] },
+    knight: { id: "knight", checks: { sneak: "expert", spot: "proficient" }, hitDie: 10, initiative: 1, armor: [[1, 16], [3, 17]] },
+    witch: { id: "witch", checks: { pray: "expert" }, hitDie: 6, initiative: 2, armor: [[1, 12]] },
   },
   damageTypes: { fire: {}, slashing: {} },
   enemyTypes: { vermin: { weak: ["fire"] } },
@@ -49,7 +49,7 @@ const GAME: GameData = {
   features: {
     well: { check: "pray", orChecks: ["spot"], hurt: { sides: 2 }, rewards: [{ do: "loot", item: "tonic", itemFrom: 11, gold: dice(2, 6) }, { do: "xp", share: 0.5 }] },
   },
-  checks: { sneak: check, spot: check, pray: { expert: "witch", target: 10 } },
+  checks: { sneak: check, spot: check, pray: check },
   startRoom: "gate",
   potionItem: "tonic",
   starterPotions: 1,
