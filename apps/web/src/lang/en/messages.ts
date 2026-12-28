@@ -44,6 +44,7 @@ export const messages: GenericMessageTexts = {
   "error.sellEquipped": () => "You can't sell the weapon you have equipped.",
   "error.notSellable": () => "The shop doesn't want that weapon.",
   "error.notForSale": () => "The shop doesn't sell that to you.",
+  "error.noShopHere": () => "There is no shop here.",
   "error.notEnoughGold": ({ price }) => `Not enough gold. You need ${price} gold.`,
   "error.noExit": () => "You can't walk there from here.",
   "error.noFeature": () => "There is nothing to try here.",

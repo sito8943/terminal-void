@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createCharacter, createWeapon, never, sellPrice, shopOffers, step, withHero } from "../test/helpers";
+import { createEngine } from "../engine";
+import { createCharacter, createWeapon, never, sellPrice, shopHere, shopOffers, step, TERMINAL_VOID, withHero } from "../test/helpers";
 import type { Character } from "../types";
 
 const keys = (c: Character) => shopOffers(c).map((o) => o.item.id);
@@ -72,5 +73,56 @@ describe("selling weapons", () => {
     const r = step(s0, { type: "sell", id }, never);
     expect(r.state).toBe(s0);
     expect(r.messages[0]?.key).toBe(key);
+  });
+});
+
+const at = (room: string, over: Parameters<typeof withHero>[0] = {}) => ({ ...withHero({ gold: 999, ...over }), room });
+
+describe("shops run by NPCs", () => {
+  const game = createEngine({
+    ...TERMINAL_VOID,
+    npcs: { clerk: { room: "prompt_plaza", shop: ["potion", "axe"] }, monk: { room: "prompt_plaza", shop: ["holy_water"] }, guard: { room: "heap_wastes" } },
+  } as typeof TERMINAL_VOID);
+  const offered = (room: string) => game.shopOffers(game.createCharacter("Ada", "warrior"), room).map((o) => o.item.id);
+
+  it("a game without shop NPCs has a shop everywhere, with everything", () => {
+    expect(shopHere("core_dump")).toBe(true);
+    expect(shopOffers(createCharacter("Ada", "warrior"), "core_dump")).toEqual(shopOffers(createCharacter("Ada", "warrior")));
+    expect(step({ ...withHero({ gold: 999 }), room: "core_dump" }, { type: "buy", key: "potion" }, never).messages[0]?.key).toBe("shop.bought");
+  });
+
+  it("the shop is only in the rooms where a shop NPC stands", () => {
+    expect(game.shopHere("prompt_plaza")).toBe(true);
+    expect(game.shopHere("heap_wastes")).toBe(false);
+    expect(game.shopHere("core_dump")).toBe(false);
+  });
+
+  it("offers what the NPCs of the room sell: several NPCs add up, in the order of the shop's prices", () => {
+    expect(offered("prompt_plaza")).toEqual(["potion", "holy_water", "axe"]);
+    expect(offered("heap_wastes")).toEqual([]);
+  });
+
+  it("still applies the usual rules to what is on the list", () => {
+    const c = game.createCharacter("Ada", "mage");
+    expect(game.shopOffers(c, "prompt_plaza").map((o) => o.item.id)).toEqual(["potion", "holy_water"]);
+  });
+
+  it("buys what the room sells, and refuses the rest", () => {
+    expect(step(at("prompt_plaza"), { type: "buy", key: "potion" }, never).messages[0]?.key).toBe("shop.bought");
+    const other = at("prompt_plaza");
+    const r = game.step(other, { type: "buy", key: "greater_potion" }, never);
+    expect(r.state).toBe(other);
+    expect(r.messages[0]?.key).toBe("error.notForSale");
+    expect(game.step(other, { type: "buy", key: "holy_water" }, never).messages[0]?.key).toBe("shop.bought");
+  });
+
+  it("neither buys nor sells outside a shop room", () => {
+    const away = at("heap_wastes", { spareWeapons: [createWeapon("axe")] });
+    for (const action of [{ type: "buy", key: "potion" }, { type: "sell", id: "axe" }] as const) {
+      const r = game.step(away, action, never);
+      expect(r.state).toBe(away);
+      expect(r.messages[0]?.key).toBe("error.noShopHere");
+    }
+    expect(game.step(at("prompt_plaza", { spareWeapons: [createWeapon("axe")] }), { type: "sell", id: "axe" }, never).messages[0]?.key).toBe("shop.sold");
   });
 });

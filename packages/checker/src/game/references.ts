@@ -39,6 +39,7 @@ const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) =>
       ...(["classes", "races"] as const).flatMap((table) => rowsOf(g[table]).flatMap(([k, row]) => Object.keys(obj(row.startingItems)).map((id) => ({ where: `${table}.${k}.startingItems.${id}`, id })))),
       ...rowsOf(g.features).flatMap(([k, f]) => rewardsOf(f).filter((r) => r.do === "loot").map((r) => ({ where: `features.${k}.rewards`, id: r.item }))),
       ...rowsOf(g.npcs).flatMap(([k, n]) => givesOf(n).filter((r) => r.do === "loot").map((r) => ({ where: `npcs.${k}.gives`, id: r.item }))),
+      ...rowsOf(g.npcs).flatMap(([k, n]) => list(n.shop).flatMap((id, i) => (typeof id === "string" ? [{ where: `npcs.${k}.shop[${i}]`, id }] : []))),
     ],
   },
   {

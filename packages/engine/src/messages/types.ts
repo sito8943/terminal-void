@@ -110,6 +110,7 @@ export interface MessageParams {
   "error.notCamping": None;
   "error.noSuchWeapon": None;
   "error.notForSale": None;
+  "error.noShopHere": None;
   "error.sellEquipped": None;
   "error.notSellable": None;
   "error.notEnoughGold": { price: number };

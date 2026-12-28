@@ -6,9 +6,9 @@ import { backOption, compareWeapon, itemPicture, weaponLabel } from "@/shared/vi
 import type { ScreenView } from "@/shared/views/types";
 
 /** The weapon just bought (the newest in the bag): equip it now or keep it for later. */
-export function boughtView(t: Locale, c: Character): ScreenView {
+export function boughtView(t: Locale, c: Character, room?: string): ScreenView {
   const weapon = c.spareWeapons.at(-1);
-  if (!weapon) return shopView(t, c);
+  if (!weapon) return shopView(t, c, room);
   const { sheet, lines, options } = t.ui;
   return {
     title: t.ui.titles.shop,

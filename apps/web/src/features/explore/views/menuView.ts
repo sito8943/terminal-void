@@ -1,8 +1,8 @@
 import { entryOf, type GameState } from "@terminal-void/engine";
 import type { CampOption } from "@terminal-void/look";
 import { resolveName, type Locale } from "@/lang";
-import { areaOf, bossIn, bossNear, canCampIn, dataOf, npcsIn } from "@/shared/lib/engine";
-import { LOOK } from "@/shared/lib/game";
+import { areaOf, bossIn, bossNear, canCampIn, dataOf, npcsIn, shopHere } from "@/shared/lib/engine";
+import { GAME, LOOK } from "@/shared/lib/game";
 import { SCREENS } from "@/shared/lib/screens";
 import type { Option, ScreenView } from "@/shared/views/types";
 import { featureText, heroLine } from "@/shared/views/utils";
@@ -25,6 +25,11 @@ export function menuView(t: Locale, game: GameState, campOnly: readonly CampOpti
   const talk = npcs.map(
     (id): Option => ({ label: t.ui.lines.talkTo(resolveName(t, { ref: "npc", id })), icon: "heroes", effect: { kind: "action", action: { type: "talk", npc: id } } }),
   );
+  // With NPC shops, the shop is where they are; the first one in the room is who runs it.
+  const trader = npcs.find((id) => GAME.npcs?.[id]?.shop !== undefined);
+  const shop: Option[] = shopHere(room)
+    ? [{ label: trader === undefined ? t.ui.options.shop : t.ui.lines.tradeWith(resolveName(t, { ref: "npc", id: trader })), icon: "shop", effect: { kind: "go", screen: SCREENS.shop } }]
+    : [];
   const feature = featureText(t, game);
   const options: Option[] = [
     ...walk,
@@ -34,7 +39,7 @@ export function menuView(t: Locale, game: GameState, campOnly: readonly CampOpti
     { label: t.ui.options.map, icon: "map", effect: { kind: "go", screen: SCREENS.map } },
     { label: t.ui.options.character, icon: "character", effect: { kind: "go", screen: SCREENS.character } },
     { label: t.ui.options.inventory, icon: "inventory", effect: { kind: "go", screen: SCREENS.inventory } },
-    { label: t.ui.options.shop, icon: "shop", effect: { kind: "go", screen: SCREENS.shop } },
+    ...shop,
     { label: t.ui.options.log, icon: "log", effect: { kind: "go", screen: SCREENS.log } },
     { label: t.ui.options.help, icon: "help", effect: { kind: "help", from: SCREENS.menu } },
     { label: t.ui.options.save, icon: "save", effect: { kind: "save" } },

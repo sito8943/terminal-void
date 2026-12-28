@@ -106,7 +106,7 @@ export const WORDS = {
     broken: (table: string) => `data/${table}.json can't be read. The checker says what is wrong.`,
     /** The tabs of each page, by table: what each part of its form is about. */
     parts: {
-      npcs: { overview: "Overview", lines: "Lines", gives: "Gives" },
+      npcs: { overview: "Overview", lines: "Lines", gives: "Gives", shop: "Shop" },
       areas: { overview: "Overview", groups: "Groups of enemies", scenarios: "Scenarios" },
       enemies: { overview: "Overview", combat: "Combat", defenses: "Type and defenses", powers: "Skills and spells", mechanics: "Mechanics", loot: "Loot", places: "Places" },
       classes: { overview: "Overview", weapon: "Starting gear", armor: "Armor", saves: "Good saves", skills: "Skills", spells: "Spells" },
@@ -296,6 +296,14 @@ export const WORDS = {
       linesAbout: "What they say, one per line: each time heroes talk to them, one is picked.",
       lines: "What they say",
       linesPlaceholder: "Nothing to say yet",
+      shopLabel: "What they sell",
+      shopInfo: "If any person runs a shop, the shop is only where they are.",
+      noShop: "Nothing: they don't run a shop.",
+      shopAdd: "Add an item they sell…",
+      shopHead: "Price",
+      shopPrice: (gold: number) => `${gold} gold`,
+      shopRemove: (item: string) => `Don't sell ${item}`,
+      shopNoPrices: "No item has a price yet. Give a price to an item (its Shop tab) first.",
       givesInfo: "Given once, the first time heroes talk to them.",
       noGives: "Nothing: they only talk.",
       gives: "What they give",

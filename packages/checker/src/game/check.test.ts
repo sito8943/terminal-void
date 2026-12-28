@@ -42,6 +42,14 @@ describe("checkGame", () => {
     expectOne({ npcs: { clerk: "gate" } }, "error", "npcs.clerk", "must be an object");
   });
 
+  it("checks NPC shops: items that exist and have a price, and prices nobody can reach", () => {
+    expect(found({ npcs: { clerk: { room: "gate", shop: ["tonic", "flask"] } } })).toEqual([]);
+    expectOne({ npcs: { clerk: { room: "gate", shop: ["tonic"] } } }, "warning", "shopItems.flask", "can never be bought");
+    expectOne({ npcs: { clerk: { room: "gate", shop: ["tonic", "flask", "tonik"] } } }, "error", "npcs.clerk.shop[2]", 'Did you mean "tonic"');
+    expectOne({ npcs: { clerk: { room: "gate", shop: ["tonic", "flask", "club"] } } }, "error", "npcs.clerk.shop[2]", "no price");
+    expectOne({ npcs: { clerk: { room: "gate", shop: "tonic" } } }, "error", "npcs.clerk.shop", "list of item ids");
+  });
+
   it("knows conditions: an attack's onHit, ranged attacks and the shove block", () => {
     const bite = { condition: "prone", save: "con", dc: 11 };
     const shove = [{ do: "shove", condition: "prone", stat: "str", saves: ["con", "dex"] }];

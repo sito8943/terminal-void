@@ -19,10 +19,27 @@ function isWorse(game: GameData, price: number, weapon: Weapon, owned: Weapon): 
   return entryOf(game.items, owned.id) !== undefined && isAsGood(owned, weapon);
 }
 
-/** What the shop sells to this character: potions, and the weapons of its class that aren't worse than one it owns. */
-export function shopOffers(game: GameData, c: Character): ShopOffer[] {
+const shopNpcs = (game: GameData) => Object.values(game.npcs ?? {}).filter((npc) => npc.shop !== undefined);
+
+/** Whether there is a shop in a room: everywhere if no NPC in the game has a shop, else only where one stands. */
+export function shopHere(game: GameData, room: string): boolean {
+  const shops = shopNpcs(game);
+  return shops.length === 0 || shops.some((npc) => npc.room === room);
+}
+
+/** The item ids the shops of a room sell (the union of its NPCs' lists), or undefined if the whole `shopItems` is sold. */
+function soldIn(game: GameData, room: string | undefined): ReadonlySet<string> | undefined {
+  const shops = shopNpcs(game);
+  if (room === undefined || shops.length === 0) return undefined;
+  return new Set(shops.filter((npc) => npc.room === room).flatMap((npc) => npc.shop ?? []));
+}
+
+/** What the shop sells to this character: potions, and the weapons of its class that aren't worse than one it owns. In a room, only what its shop NPCs sell (without a room: everything). */
+export function shopOffers(game: GameData, c: Character, room?: string): ShopOffer[] {
   const owned = [c.weapon, ...c.spareWeapons];
+  const sold = soldIn(game, room);
   return Object.entries(game.shopItems).flatMap(([key, price]) => {
+    if (sold && !sold.has(key)) return [];
     const item = createItem(game, key);
     // Same price is fine: older saves may have a mage with a war hammer, who can still get a void staff.
     const isWanted = canReceive(c, item) && !(item.type === "weapon" && owned.some((w) => isWorse(game, price, item, w)));
