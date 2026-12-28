@@ -6,6 +6,7 @@ import { CLOSE_ICON, ConfirmDialog, FieldGroup, GameText } from "@/shared/compon
 import type { ThingActions } from "@/features/things/hooks/useThings";
 import { WORDS } from "@/lang";
 import { beforeAt, mapOf, moveRoom, nameIn, removeRoom, roomsIn, rowAt, type Project } from "@/shared/lib";
+import { PictureWell } from "@/features/things/ThingsView/PictureWell";
 import { AddRoomDialog } from "./AddRoomDialog";
 import { RoomDialog } from "./RoomDialog";
 import { RoomRows } from "./RoomRows";
@@ -22,7 +23,7 @@ interface ScenarioDialogProps {
 /** What shows in place of the scenario: one dialog at a time, and back to the scenario after. */
 type View = { kind: "scenario" } | { kind: "room"; room: string } | { kind: "add" } | { kind: "delete"; room: string };
 
-/** One scenario of an area, without leaving the area: its name, which changes at once, and its rooms, each one open in turn. */
+/** One scenario of an area, without leaving the area: its background, its name, which changes at once, and its rooms, each one open in turn. */
 export function ScenarioDialog({ scenario, area, project, actions, onClose }: ScenarioDialogProps) {
   const { data, texts, langs, lang } = project.editing;
   const words = WORDS.things.scenario;
@@ -59,6 +60,10 @@ export function ScenarioDialog({ scenario, area, project, actions, onClose }: Sc
   return (
     <Dialog open title={actions.nameOf(scenario, "scenarios")} closeLabel={WORDS.close} closeIcon={CLOSE_ICON} onClose={onClose}>
       <div className="form">
+        {/* Its background in the game, over the area's: wide, as on its own page. */}
+        <div className="detail--banner">
+          <PictureWell table="scenarios" pictureId={scenario} name={actions.nameOf(scenario, "scenarios")} picture={project.editing.pictures.scenarios?.[scenario]} />
+        </div>
         <GameText row={rowAt(texts, ["content", "scenarios", scenario])} label={WORDS.map.fields.name} />
         <FieldGroup label={words.rooms}>
           {rooms.length === 0 && <p className="hint">{words.noRoomsYet}</p>}

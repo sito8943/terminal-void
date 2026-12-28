@@ -4,6 +4,9 @@ import type { Character, GameState, Message } from "../types";
 
 export const isRoomKey = (game: GameData, v: unknown): v is string => typeof v === "string" && entryOf(game.rooms, v) !== undefined;
 
+/** The scenario a room belongs to. */
+export const scenarioOf = (game: GameData, room: string): string => lookup(game, "rooms", room).scenario;
+
 export const areaOf = (game: GameData, room: string): string =>
   lookup(game, "scenarios", lookup(game, "rooms", room).scenario).area;
 

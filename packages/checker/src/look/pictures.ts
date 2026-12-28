@@ -51,6 +51,7 @@ export function pictures({ game, look }: Subject): Problem[] {
     { where: "pictures.damageTypes", entries: obj(all.damageTypes), ids: idsOf(game.damageTypes) },
     { where: "pictures.enemyTypes", entries: obj(all.enemyTypes), ids: idsOf(game.enemyTypes) },
     { where: "pictures.conditions", entries: obj(all.conditions), ids: conditionsIn(game) },
+    { where: "pictures.scenarios", entries: obj(all.scenarios), ids: idsOf(game.scenarios) },
     { where: "damageElements", entries: elements, ids: idsOf(game.damageTypes) },
   ].flatMap(({ where, entries, ids }) =>
     Object.keys(entries)

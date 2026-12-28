@@ -10,7 +10,7 @@ export const rowOf = ({ editing }: Project, table: ThingTable, id: string): Read
 export function problemsOfThing({ problems }: Project, table: ThingTable, id: string): Problem[] {
   const places: Record<ThingTable, readonly string[]> = {
     areas: [`pictures.areas.${id}`],
-    scenarios: [],
+    scenarios: [`pictures.scenarios.${id}`],
     enemies: [`pictures.enemies.${id}`],
     skills: [`pictures.skills.${id}`],
     spells: [`pictures.spells.${id}`],
@@ -166,9 +166,9 @@ export const partShown =
     part === undefined || part === one;
 
 /** The tables whose rows can have a picture: they open in a page of their own, with its place to drop one. */
-export const PICTURE_TABLES: readonly ThingTable[] = ["areas", "enemies", "classes", "races", "items", "skills", "spells", "damageTypes", "enemyTypes", "conditions"];
+export const PICTURE_TABLES: readonly ThingTable[] = ["areas", "enemies", "classes", "races", "items", "skills", "spells", "damageTypes", "enemyTypes", "conditions", "scenarios"];
 
-export const shapeOf = (table: ThingTable): ThingShape => (table === "areas" ? "banner" : table === "enemies" || table === "classes" || table === "races" ? "portrait" : "row");
+export const shapeOf = (table: ThingTable): ThingShape => (table === "areas" || table === "scenarios" ? "banner" : table === "enemies" || table === "classes" || table === "races" ? "portrait" : "row");
 
 /** Its pictures: one, and with genders one more for each (warrior_female), as the game shows them. */
 export function portraitsOf({ editing: { data, pictures } }: Project, table: ThingTable, id: string, nameOf: NameOf): Portrait[] {

@@ -9,7 +9,7 @@ import { UpdateDialog, useAppUpdate } from "@/features/update";
 import { ScreenPanel } from "@/shared/components";
 import { useOptionCursor, useTypewriter } from "@/shared/hooks";
 import { haveArrived } from "@/shared/lib/effects";
-import { areaOf } from "@/shared/lib/engine";
+import { areaOf, scenarioOf } from "@/shared/lib/engine";
 import { besideInRow } from "@/shared/lib/icons";
 import { TEXT_SPEEDS } from "@/shared/lib/settings";
 import { hasFinePointer, parseMarked, renderLine } from "@/shared/lib/utils";
@@ -138,7 +138,7 @@ export function TerminalLayout() {
     // The effects move the inner box; the outer one hides what would stick out.
     <div className="h-dvh overflow-hidden">
       <div ref={screenRef} className="relative isolate h-full">
-        <AreaBackground area={areaOf(game.room)} />
+        <AreaBackground area={areaOf(game.room)} scenario={scenarioOf(game.room)} />
         <main ref={columnRef} className="mx-auto flex h-dvh max-w-[80ch] flex-col bg-bg/80 px-4 pt-4" onClick={refocus}>
           {foes && <EnemyScene foes={foes} damage={damage} />}
           <div ref={historyRef} className={map ? "hidden" : "min-h-0 flex-1 overflow-y-auto"}>
