@@ -47,4 +47,10 @@ describe("how much weak and resists change a damage type", () => {
     expect(hit(grouped(withDefenses({ absorbs: ["magical"] })), 10)).toEqual({ damage: -10, defended: "absorbs" });
     expect(hit(withDefenses({ resists: { magical: 30 } }), 10)).toEqual({ damage: 10 });
   });
+
+  it("a type's own weak replaces its group's resists, and weak 0 is plain damage", () => {
+    expect(hit(grouped(withDefenses({ weak: { dark: 150 }, resists: { magical: 35 } })), 10)).toEqual({ damage: 25, defended: "weak" });
+    expect(hit(grouped(withDefenses({ weak: { dark: 0 }, resists: { magical: 35 } })), 10)).toEqual({ damage: 10 });
+    expect(hit(grouped(withDefenses({ weak: { magical: 50 } }, { resists: { dark: 20 } })), 10)).toEqual({ damage: 8, defended: "resists" });
+  });
 });

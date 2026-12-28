@@ -78,7 +78,7 @@ export function damage(game: Obj): Problem[] {
         for (const [id, percent] of Object.entries(value)) {
           const isWhole = typeof percent === "number" && Number.isInteger(percent);
           if (name === "resists" && !(isWhole && percent >= 1 && percent <= 100)) out.push(error(`${where}.${id}`, `How much less of it, in percent: a whole number from 1 to 100 (20 is a fifth less; 100, none: or put it in "immune"). It is ${JSON.stringify(percent)}.`));
-          if (name === "weak" && !(isWhole && percent >= 1)) out.push(error(`${where}.${id}`, `How much more of it, in percent: a whole number, 1 or more (50 is half again; 100, double). It is ${JSON.stringify(percent)}.`));
+          if (name === "weak" && !(isWhole && percent >= 0)) out.push(error(`${where}.${id}`, `How much more of it, in percent: a whole number, 0 or more (50 is half again; 100, double; 0, plain damage, over what its group says). It is ${JSON.stringify(percent)}.`));
         }
       }
     }

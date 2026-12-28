@@ -1,6 +1,6 @@
 import { FieldGroup, NumberField, RemovableList, SelectField } from "@/shared/components";
 import { WORDS } from "@/lang";
-import { DEFENSES, defensesOf, idsOf, typesInGroup, defensePercentOf, isAmount, rulePercentOf, setDefenses, setPercent, type Defended } from "@/shared/lib";
+import { DEFENSES, defensesOf, idsOf, takenPercentOf, typesInGroup, defensePercentOf, isAmount, rulePercentOf, setDefenses, setPercent, type Defended } from "@/shared/lib";
 import type { FormProps } from "@/features/things/ThingsView/types";
 
 interface DefenseListsProps extends FormProps {
@@ -27,19 +27,25 @@ export function DefenseLists({ id, project, actions, table }: DefenseListsProps)
         const percentField = (type: string) => {
           if (!isAmount(kind)) return undefined;
           const max = kind === "resists" ? 100 : MOST_WEAK;
+          // Weak 0 is plain damage, over what its group says.
+          const least = kind === "weak" ? 0 : 1;
+          const taken = takenPercentOf(data, table, id, type);
           return (
+            <>
+            <span className="defense__taken">{words.takes(taken)}</span>
             <NumberField
               label={words.percent(nameOf(type))}
               isLabelHidden
               data-key={`${kind}.${type}`}
               value={defensePercentOf(data, table, id, kind, type) ?? null}
               placeholder={String(rulePercentOf(data, kind))}
-              min={1}
+              min={least}
               max={max}
               isRequired={false}
-              invalidText={WORDS.number(1, max)}
+              invalidText={WORDS.number(least, max)}
               onCommit={(next) => actions.run(id, setPercent(data, table, id, kind, type, next ?? undefined), words[kind])}
             />
+            </>
           );
         };
         return (

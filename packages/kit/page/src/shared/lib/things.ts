@@ -187,6 +187,19 @@ export function defensePercentOf(data: GameTables, table: Defended, id: string, 
   return typeof percent === "number" ? percent : undefined;
 }
 
+/**
+ * How much of a hit of this type (or of the types of this group) it really takes, in percent, by its own weak and resists: as the
+ * engine says, the type's own entries (in either list) replace all its group's, and its weak and resists multiply.
+ */
+export function takenPercentOf(data: GameTables, table: Defended, id: string, type: string): number {
+  const group = groupOf(data, type);
+  const percentIn = (kind: AmountDefense, one: string) => (defensesOf(data, table, id, kind).includes(one) ? (defensePercentOf(data, table, id, kind, one) ?? rulePercentOf(data, kind)) : undefined);
+  const said = [type, ...(group === undefined ? [] : [group])]
+    .map((one) => ({ weak: percentIn("weak", one), resists: percentIn("resists", one) }))
+    .find(({ weak, resists }) => weak !== undefined || resists !== undefined);
+  return Math.round(((100 + (said?.weak ?? 0)) * (100 - (said?.resists ?? 0))) / 100);
+}
+
 /** These types, each with its percent (`percents`, else what it has, else the rule's). A list while all are the rule's; none: gone from the file. */
 function defenseValue(data: GameTables, table: Defended, id: string, kind: Defense, types: readonly string[], percents: Readonly<Record<string, number | undefined>> = {}): unknown {
   if (types.length === 0) return null;

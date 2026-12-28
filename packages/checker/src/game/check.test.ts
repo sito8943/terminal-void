@@ -228,7 +228,7 @@ describe("checkGame", () => {
     ["an unknown damage type in a list of an enemy", { "enemies.rat.weak": ["fyre"] }, "enemies.rat.weak", 'Did you mean "fire"'],
     ["an unknown damage type in a table of an enemy", { "enemies.rat.resists": { fyre: 20 } }, "enemies.rat.resists.fyre", 'Did you mean "fire"'],
     ["a resisted percent above 100", { "enemies.rat.resists": { fire: 120 } }, "enemies.rat.resists.fire", "from 1 to 100"],
-    ["a weak percent that isn't whole", { "enemyTypes.vermin.weak": { fire: 0.5 } }, "enemyTypes.vermin.weak.fire", "1 or more"],
+    ["a weak percent that isn't whole", { "enemyTypes.vermin.weak": { fire: 0.5 } }, "enemyTypes.vermin.weak.fire", "0 or more"],
     ["immune as a table", { "enemyTypes.vermin.immune": { fire: 100 } }, "enemyTypes.vermin.immune", "A list of damage type ids"],
     ["an unknown damage type in stoppedBy", { "enemies.rat.regenerates": 2, "enemies.rat.stoppedBy": ["fyre"] }, "enemies.rat.stoppedBy", 'Did you mean "fire"'],
     ["an unknown damage type in a list of a type", { "enemyTypes.vermin.immune": ["posion"] }, "enemyTypes.vermin.immune", 'no damage type "posion"'],
@@ -301,7 +301,7 @@ describe("checkGame", () => {
 
   it("accepts a race with defenses and healing", () => {
     expect(found({ races: { elf: { id: "elf", armor: 1, weak: ["fire"], resists: ["slashing"], immune: [], healing: 0.5 } }, defaultRace: "elf" })).toEqual([]);
-    expect(found({ races: { elf: { id: "elf", weak: { fire: 50 }, resists: { slashing: 20 } } }, defaultRace: "elf" })).toEqual([]);
+    expect(found({ races: { elf: { id: "elf", weak: { fire: 50, slashing: 0 }, resists: { slashing: 20 } } }, defaultRace: "elf" })).toEqual([]);
   });
 
   it("knows the scenarios of enemies: an unknown one, and a group no scenario takes", () => {
