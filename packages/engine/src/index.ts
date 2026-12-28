@@ -19,6 +19,7 @@ export { npcName, npcsIn } from "./npcs";
 export { canUseItem } from "./inventory";
 export type * from "./inventory";
 export * from "./shop";
+export { SPAR_DEFAULTS, sparOpponent, sparRules } from "./spar";
 export * from "./spells";
 export * from "./skills";
 export { CONDITION_TURNS, DEFAULT_ADVANTAGE, FULL_BUDGET, NO_EFFECTS } from "./battle";

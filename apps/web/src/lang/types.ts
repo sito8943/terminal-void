@@ -105,7 +105,7 @@ export interface UiTexts {
   >;
   options: Record<
     | "continueGame" | "startGame" | "newGame" | "newHero" | "heroes" | "deleteHero" | "confirmYes" | "confirmNo" | "back"
-    | "makeCamp" | "breakCamp" | "rest" | "map" | "character" | "inventory" | "shop" | "log" | "save" | "mainMenu" | "credits" | "attack" | "skills" | "spells" | "flee" | "endTurn" | "reactionsOff" | "reactionsOn" | "equipYes" | "equipNo" | "fight" | "sneak" | "settings" | "help",
+    | "makeCamp" | "breakCamp" | "rest" | "map" | "character" | "inventory" | "shop" | "log" | "save" | "mainMenu" | "credits" | "attack" | "skills" | "spells" | "flee" | "endTurn" | "reactionsOff" | "reactionsOn" | "equipYes" | "equipNo" | "fight" | "sneak" | "spar" | "settings" | "help",
     string
   >;
   /** Settings screen: every option says its value, so labels must fit in a narrow phone (settingsView.test.ts checks it). */

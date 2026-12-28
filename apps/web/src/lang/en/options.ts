@@ -33,5 +33,6 @@ export const options = {
   equipNo: "Keep it in the bag",
   fight: "Fight",
   sneak: "Sneak past",
+  spar: "Spar",
   settings: "Settings",
 };

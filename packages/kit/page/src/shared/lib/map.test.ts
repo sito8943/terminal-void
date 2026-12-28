@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { changedData } from "./data";
 import { idFrom } from "./ids";
-import { addRoom, areConnected, beforeAt, connect, disconnect, mapOf, moveRoom, moveRooms, placesOf, removeRoom, setInRoom, startIn, STUDIO_FILE } from "./map";
+import { sparWith, addRoom, areConnected, beforeAt, connect, disconnect, mapOf, moveRoom, moveRooms, placesOf, removeRoom, setInRoom, startIn, STUDIO_FILE } from "./map";
 import type { Edit, Editing, GameMap, Places, TextRow } from "./types";
 
 const data = {
@@ -94,6 +94,17 @@ it("takes a room out with everything about it, and puts it back", () => {
 it("changes what is in a room, and where heroes start", () => {
   expect(after(setInRoom(map, "end", "boss", null)).rooms.end).toEqual({ scenario: "deep", exits: ["stair"] });
   expect(after(startIn(map, "hall")).startRoom).toBe("hall");
+});
+
+it("turns sparring on and off in a room, leaving out what says the default", () => {
+  expect(after(setInRoom(map, "gate", "spar", {})).rooms.gate).toEqual({ scenario: "yard", exits: ["hall"], spar: {} });
+  const on = after(setInRoom(map, "gate", "spar", { onLoss: "respawn" }));
+  expect(after(setInRoom(on, "gate", "spar", null)).rooms.gate).toEqual({ scenario: "yard", exits: ["hall"] });
+  expect(sparWith({}, "levels", [-1, 1])).toEqual({ levels: [-1, 1] });
+  expect(sparWith({ levels: [-1, 1], onLoss: "respawn" }, "levels", [0, 0])).toEqual({ onLoss: "respawn" });
+  expect(sparWith({ onLoss: "respawn" }, "onLoss", "keep")).toEqual({});
+  expect(sparWith({}, "xpShare", 0.1)).toEqual({});
+  expect(sparWith({ xpShare: 0.5 }, "xpShare", 0.25)).toEqual({ xpShare: 0.25 });
 });
 
 it("makes ids from names", () => {

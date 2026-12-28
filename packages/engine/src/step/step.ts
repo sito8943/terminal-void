@@ -12,6 +12,7 @@ import { breakCamp, makeCamp, rest } from "../camp";
 import { fail, line } from "../messages";
 import type { Rng } from "../rng";
 import { buy, sell } from "../shop";
+import { startSpar } from "../spar";
 import type { GameState } from "../types";
 import type { Action, StepResult } from "./types";
 
@@ -80,6 +81,8 @@ export function step(game: GameData, state: GameState, action: Action, rng: Rng)
       return tryFeature(game, state, c, rng, action.check);
     case "talk":
       return talk(game, state, c, rng, action.npc);
+    case "spar":
+      return startSpar(game, state, c, rng);
     case "makeCamp":
       return makeCamp(game, state);
     case "useItem":

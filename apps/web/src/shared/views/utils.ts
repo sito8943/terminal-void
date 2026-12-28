@@ -120,14 +120,24 @@ export function heroLine(t: Locale, c: Character): string {
   return isCaster(c) ? `${line}   ${sheet.mp(c.mp, maxMp(c.stats, c.level)).replace(" ", "\u00a0")}` : line;
 }
 
-export const toFoe = (t: Locale, enemy: Enemy, ...notes: (string | false)[]): Foe => ({
-  enemy,
-  name: resolveName(t, nameOf(enemy)),
-  ...(enemyDescription(t, enemy.id) && { description: enemyDescription(t, enemy.id) }),
-  hp: t.ui.sheet.foeHp(enemy.hp, enemy.maxHp),
-  ac: t.ui.sheet.ac(enemy.ac),
-  notes: notes.filter((note) => note !== false),
-});
+/** What players read about a foe: the game's words for an enemy; for a sparring opponent, who it is ("Elf Mage, level 3"). */
+function foeDescription(t: Locale, { id, hero }: Enemy): string | undefined {
+  if (!hero) return enemyDescription(t, id);
+  const { race, gender } = hero;
+  return t.ui.sheet.hero(race && resolveName(t, { ref: "race", id: race, gender }), resolveName(t, { ref: "class", id: hero.class, gender }), hero.level);
+}
+
+export const toFoe = (t: Locale, enemy: Enemy, ...notes: (string | false)[]): Foe => {
+  const description = foeDescription(t, enemy);
+  return {
+    enemy,
+    name: resolveName(t, nameOf(enemy)),
+    ...(description !== undefined && { description }),
+    hp: t.ui.sheet.foeHp(enemy.hp, enemy.maxHp),
+    ac: t.ui.sheet.ac(enemy.ac),
+    notes: notes.filter((note) => note !== false),
+  };
+};
 
 /** "Goblin 2  HP 10/10   Armor 15   (marked)". */
 export const foeLine = ({ name, hp, ac, notes }: Foe): string => tag(`${name}  ${hp}   ${ac}`, ...notes);

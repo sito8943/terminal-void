@@ -49,6 +49,7 @@ export const messages: GenericMessageTexts = {
   "error.noExit": () => "You can't walk there from here.",
   "error.noFeature": () => "There is nothing to try here.",
   "error.noNpc": () => "There is nobody like that here.",
+  "error.noSparHere": () => "There is nobody to spar with here.",
   "error.tooHurt": ({ hp }) => `You're too hurt to try: a failure can cost ${hp} HP.`,
   "error.noTarget": () => "There's no such enemy to attack.",
   "error.reaction": () => "That works by itself, on the enemies' turns.",
@@ -86,6 +87,10 @@ export const messages: GenericMessageTexts = {
   "check.spot.fail": (p, show) => `${lead(show.check && dice.check(p))}You see it too late!`,
 
   "npc.talk": ({ npc, roll }, _show, { npc: words }) => (words?.lines?.length ? `${npc}: “${words.lines[roll % words.lines.length]}”` : `${npc} has nothing to say.`),
+
+  "spar.start": ({ enemy }) => `You square up to ${enemy} for a practice fight, rested and ready.`,
+  "spar.won": ({ enemy, xp }) => `${enemy} yields: you win the bout${xp > 0 ? ` and learn from it (+${xp} XP)` : ""}.`,
+  "spar.lost": ({ enemy }) => `${enemy} wins the bout. You catch your breath, rested again, and keep everything you had.`,
 
   "boss.raises": (p, _show, { skill }) => skill?.used?.(p) ?? "",
 
@@ -180,6 +185,8 @@ export const messages: GenericMessageTexts = {
   "log.fleeFailed": ({ hero, enemy }) => `${hero} failed to flee from ${enemy}`,
   "log.fled": ({ hero, enemy }) => `${hero} fled from ${enemy}`,
   "log.victory": ({ hero, enemy, xp, gold }) => `${hero} defeated ${enemy} (+${xp} XP, +${gold} gold)`,
+  "log.sparWon": ({ hero, enemy, xp }) => `${hero} won a sparring bout against ${enemy} (+${xp} XP)`,
+  "log.sparLost": ({ hero, enemy }) => `${hero} lost a sparring bout against ${enemy}`,
   "log.defeat": ({ hero, enemy, gold }) => `${hero} was defeated by ${enemy}${gold ? ` (-${gold} gold)` : ""}`,
 
   "camp.broken": ({ turns }) => `You pack up your camp after ${turns} rest${turns === 1 ? "" : "s"} and move on.`,

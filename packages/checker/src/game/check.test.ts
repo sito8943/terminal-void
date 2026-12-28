@@ -42,6 +42,20 @@ describe("checkGame", () => {
     expectOne({ npcs: { clerk: "gate" } }, "error", "npcs.clerk", "must be an object");
   });
 
+  it("checks sparring: levels, what a loss costs, the XP share, and that the game has classes", () => {
+    expect(found({ "rooms.gate.spar": {} })).toEqual([]);
+    expect(found({ "rooms.gate.spar": { levels: [-1, 2], onLoss: "respawn", xpShare: 0.5 } })).toEqual([]);
+    expectOne({ "rooms.gate.spar": "yes" }, "error", "rooms.gate.spar", "an object");
+    expectOne({ "rooms.gate.spar": { levels: [2, 1] } }, "error", "rooms.gate.spar.levels", "two whole numbers");
+    expectOne({ "rooms.gate.spar": { levels: [1] } }, "error", "rooms.gate.spar.levels", "two whole numbers");
+    expectOne({ "rooms.gate.spar": { levels: [0, 1.5] } }, "error", "rooms.gate.spar.levels", "two whole numbers");
+    expectOne({ "rooms.gate.spar": { onLoss: "keeep" } }, "error", "rooms.gate.spar.onLoss", 'Did you mean "keep"');
+    expectOne({ "rooms.gate.spar": { xpShare: 2 } }, "error", "rooms.gate.spar.xpShare", "from 0 to 1");
+    expectOne({ "rooms.gate.spar": { xpShare: "half" } }, "error", "rooms.gate.spar.xpShare", "from 0 to 1");
+    expectOne({ classes: {}, "rooms.gate.spar": {} }, "error", "rooms.gate.spar", "has none");
+    expectOne({ "rooms.gate.spar": { level: [0, 0] } }, "warning", "rooms.gate.spar.level", 'Did you mean "levels"');
+  });
+
   it("checks NPC shops: items that exist and have a price, and prices nobody can reach", () => {
     expect(found({ npcs: { clerk: { room: "gate", shop: ["tonic", "flask"] } } })).toEqual([]);
     expectOne({ npcs: { clerk: { room: "gate", shop: ["tonic"] } } }, "warning", "shopItems.flask", "can never be bought");

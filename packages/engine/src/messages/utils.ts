@@ -12,9 +12,13 @@ export function line<K extends MessageKey>(key: K, tone: Tone = "info"): Message
 
 export const ref = (kind: RefKind, id: string): Ref => ({ ref: kind, id });
 
-/** How a fighter is named in messages: the hero by name, enemies by translatable id (and number in groups). */
+/**
+ * How a fighter is named in messages: the hero by name, enemies by translatable id (and number in groups). A sparring opponent
+ * by its own name, or, with none, by what it is (a `fighter` ref: race and class).
+ */
 export const nameOf = (f: Character | Enemy): string | Ref => {
   if ("name" in f) return f.name;
+  if (f.hero) return f.hero.name ?? { ...ref("fighter", f.hero.class), ...(f.hero.race && { race: f.hero.race }), ...(f.hero.gender && { gender: f.hero.gender }) };
   return f.number === undefined ? ref("enemy", f.id) : { ...ref("enemy", f.id), number: f.number };
 };
 

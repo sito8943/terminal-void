@@ -3,10 +3,12 @@
 import { lookup, type GameData } from "../game-data";
 import { appendLog } from "../log";
 import { line, msg, namesOf, ref } from "../messages";
-import { maxHp, maxMp } from "../stats";
+import { gainXp } from "../character";
+import { levelUpMessages } from "../progress";
+import { maxHp, maxMp, xpToNextLevel } from "../stats";
 import type { StepResult } from "../step/types";
 import type { Character, Enemy, GameState, Message } from "../types";
-import type { Turn } from "./types";
+import type { BattleSpar, Turn } from "./types";
 import { alive } from "./utils";
 
 /** Ends the step: escape, victory, defeat, or the battle goes on. Rewards were already given as each enemy fell (damage.ts). */
@@ -19,10 +21,13 @@ export function resolve(game: GameData, state: GameState, t: Turn): StepResult {
     const back = room === state.room ? [] : [msg("move.room", { room: ref("room", room) }, "story")];
     return withEnding({ state: { ...state, character: t.character, phase: { kind: "explore" }, room, log }, messages: [...t.messages, ...back] }, beaten);
   }
-  if (alive(t.enemies).length === 0) return withEnding(victory(state, t.character, t.enemies, t.messages, log), beaten);
-  if (t.character.hp <= 0) return withEnding(defeat(game, state, t.character, alive(t.enemies), t.messages, log), beaten);
+  if (alive(t.enemies).length === 0) return withEnding(t.spar ? sparWon(game, state, t.character, t.enemies, t.spar, t.messages, log) : victory(state, t.character, t.enemies, t.messages, log), beaten);
+  if (t.character.hp <= 0) {
+    const lost = t.spar?.onLoss === "keep" ? sparLost(game, state, t.character, t.enemies, t.messages, log) : defeat(game, state, t.character, alive(t.enemies), t.messages, log);
+    return withEnding(lost, beaten);
+  }
   return {
-    state: { ...state, character: t.character, phase: { kind: "battle", enemies: t.enemies, order: t.order, budget: t.budget, effects: t.effects }, log },
+    state: { ...state, character: t.character, phase: { kind: "battle", enemies: t.enemies, order: t.order, budget: t.budget, effects: t.effects, ...(t.spar && { spar: t.spar }) }, log },
     messages: t.messages,
   };
 }
@@ -47,6 +52,31 @@ export function victory(
   const gold = enemies.reduce((sum, e) => sum + e.goldReward, 0);
   const entry = msg("log.victory", { hero: character.name, enemy: namesOf(enemies), xp, gold });
   return { state: { ...state, character, phase: { kind: "explore" }, log: appendLog(log, entry) }, messages };
+}
+
+/** After a practice fight the hero is rested again: full HP and MP. */
+const rested = (game: GameData, c: Character): Character => ({ ...c, hp: maxHp(game, c.stats, c.level), mp: maxMp(game, c.stats, c.level) });
+
+/** A won sparring fight: a share of the XP to the next level (none at the last one), no gold. */
+function sparWon(game: GameData, state: GameState, c: Character, enemies: Enemy[], { xpShare }: BattleSpar, messages: Message[], log: Message[]): StepResult {
+  const need = xpToNextLevel(game, c.level);
+  const xp = Number.isFinite(need) ? Math.floor(need * xpShare) : 0;
+  const learned = gainXp(game, c, xp);
+  const character = rested(game, learned);
+  const names = namesOf(enemies);
+  return {
+    state: { ...state, character, phase: { kind: "explore" }, log: appendLog(log, msg("log.sparWon", { hero: c.name, enemy: names, xp })) },
+    messages: [...messages, msg("spar.won", { enemy: names, xp }, "good"), ...levelUpMessages(game, c, learned)],
+  };
+}
+
+/** A lost sparring fight that costs nothing: the hero stays in the room, rested, and keeps their gold and items. */
+function sparLost(game: GameData, state: GameState, c: Character, enemies: Enemy[], messages: Message[], log: Message[]): StepResult {
+  const names = namesOf(enemies);
+  return {
+    state: { ...state, character: rested(game, c), phase: { kind: "explore" }, log: appendLog(log, msg("log.sparLost", { hero: c.name, enemy: names })) },
+    messages: [...messages, msg("spar.lost", { enemy: names }, "warn")],
+  };
 }
 
 /** `enemies`: the ones still standing. Wake up at the respawn room (last camp, else the start room) with full HP and MP but lose part of the gold, then back to exploring. */

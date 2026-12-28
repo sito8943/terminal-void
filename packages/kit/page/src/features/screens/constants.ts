@@ -35,7 +35,7 @@ export const SCREENS: readonly Screen[] = [
     flow: "adventure",
     at: [7, 1],
     texts: ["story.game.", "story.explore.nothing.", "words.ui.lines.bossNear", "content.features."],
-    labels: ["makeCamp", "map", "character", "inventory", "shop", "log", "help", "save", "mainMenu"],
+    labels: ["spar", "makeCamp", "map", "character", "inventory", "shop", "log", "help", "save", "mainMenu"],
     options: ["walk", "leave", "search", "boss", "camp", "map", "character", "inventory", "shop", "log", "help", "save", "mainMenu"],
     goes: [
       { to: "encounter" },

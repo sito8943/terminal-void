@@ -60,6 +60,8 @@ export function resolveName(t: Locale, name: Name): string {
       return lookup(t.content.scenarios, name.id);
     case "npc":
       return npcLabel(t, name.id);
+    case "fighter":
+      return [name.race && resolveName(t, { ref: "race", id: name.race, gender: name.gender }), resolveName(t, { ref: "class", id: name.id, gender: name.gender })].filter(Boolean).join(" ");
     case "feature":
       return featureTexts(t.content.features, name)?.name ?? name.id;
     case "damageType":

@@ -473,7 +473,7 @@ Portraits are found by race and gender (`pictures/races/elf_female.webp`), or by
 
 ## Names
 
-Optional. `data/names.json` is a dictionary of names for characters the game makes up (NPCs use it; sparring will). By
+Optional. `data/names.json` is a dictionary of names for characters the game makes up (NPCs and sparring opponents use it). By
 race, then by gender, then a list; `any` at each level stands for the rest:
 
 ```json
@@ -499,6 +499,22 @@ Optional. `data/npcs.json`: people who stand in a room and talk. One row each, i
 - Texts: `content.npcs.<id>` = `{ "name"?, "description"?, "lines"? }`. `lines`: what it says, one picked at random each time. Without `name`, the dictionary
   names it once from its id (so it never changes), else it shows as its race and class, else its id. The words of what it gives are the app's.
 - Picture: `pictures/npcs/<id>.webp`, optional, a square portrait (the web app doesn't show it yet).
+
+## Sparring
+
+Optional. A room with `spar` in `rooms.json` lets the hero fight another hero, made up for each fight (the menu shows "Spar", also typed):
+
+```json
+"sparring_arena": { …, "spar": { "levels": [-1, 1], "onLoss": "keep", "xpShare": 0.1 } }
+```
+
+- `levels` (default `[0, 0]`): the opponent's level compared with the hero's, from the lowest to the highest, both included. The result stays between 1 and `rules.maxLevel`.
+- `onLoss` (default `"keep"`): `"keep"` ends the fight at 0 HP, the hero stays in the room and keeps gold and items; `"respawn"` is a normal defeat (wake up at the respawn room, lose part of the gold).
+- The hero goes into a practice fight with full HP and MP, and comes out of it (won or kept) with full HP and MP again.
+- `xpShare` (default 0.1): a win gives this share of the XP the hero needs for their next level (nothing at the last one). No gold, no drops, and it is not a defeated enemy for titles. Fleeing works as in any battle.
+- The opponent is picked with the battle's RNG (the same seed, the same fight): a race a hero could choose (a subrace where the race has some), a class, a gender if the game has them, and a name from [`names`](#names) (without one, the game shows its race and class: "Elf Mage"). It is built like a hero of that level: HP, AC, attack and damage with the class's starter weapon, scores, saves, the race's defenses, and the skills and spells its class knows then that enemies can use (the blocks enemies can use, no reactions like a shield). It needs at least one class (the checker says so).
+- It shows the portrait of its race (and gender) or, without one, of its class, from `pictures/races/` or `pictures/classes/`.
+- The studio has a "Sparring here" switch in the room's panel and dialog, with these fields.
 
 ## How a game looks and sounds
 
