@@ -20,8 +20,8 @@ import type { BattleIntro, Targets } from "./types";
 import { alive, firstAlive, isStanding, openTurn, record, say, show, spend, withEffects } from "./utils";
 
 /** Starts a battle after the intro messages: initiative, and the turns of whoever is faster than the hero. */
-export function startBattle(game: GameData, state: GameState, c: Character, enemies: Enemy[], rng: Rng, { surprised, intro }: BattleIntro): StepResult {
-  const opened = show(openTurn(c, { enemies, order: ["hero"], budget: FULL_BUDGET, effects: NO_EFFECTS }), ...intro);
+export function startBattle(game: GameData, state: GameState, c: Character, enemies: Enemy[], rng: Rng, { surprised, intro, spar }: BattleIntro): StepResult {
+  const opened = show(openTurn(c, { enemies, order: ["hero"], budget: FULL_BUDGET, effects: NO_EFFECTS, ...(spar && { spar }) }), ...intro);
   const started = record(opened, msg("log.started", { hero: c.name, enemy: namesOf(enemies) }));
   return resolve(game, state, openRound(game, rollInitiative(game, started, surprised, rng), rng));
 }

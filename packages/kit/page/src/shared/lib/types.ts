@@ -91,6 +91,17 @@ export interface RoomData {
   boss?: string;
   /** false: the hero can't make camp here. */
   canCamp?: boolean;
+  /** Heroes may spar here (see `sparWith`). */
+  spar?: SparData;
+}
+
+/** How sparring goes in a room; what is left out is the game's default (the engine's `SPAR_DEFAULTS`). */
+export interface SparData {
+  /** The opponent's level compared with the hero's, from and to. */
+  levels?: readonly [number, number];
+  onLoss?: "keep" | "respawn";
+  /** Share of the XP to the next level a win gives. */
+  xpShare?: number;
 }
 
 export type Point = readonly [number, number];

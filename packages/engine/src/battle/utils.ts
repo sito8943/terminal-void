@@ -6,8 +6,8 @@ import { DEFAULT_ADVANTAGE } from "./constants";
 import type { Advantage, AttackOutcome, D20Roll, Turn } from "./types";
 
 /** The battle as the hero's move finds it. */
-export const openTurn = (character: Character, { enemies, order, budget, effects }: Omit<BattlePhase, "kind">): Turn => ({
-  character, enemies, order, budget, effects, messages: [], log: [],
+export const openTurn = (character: Character, { enemies, order, budget, effects, spar }: Omit<BattlePhase, "kind">): Turn => ({
+  character, enemies, order, budget, effects, ...(spar && { spar }), messages: [], log: [],
 });
 
 /** Shows a message and writes it to the battle log. */

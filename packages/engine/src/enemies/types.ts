@@ -121,4 +121,15 @@ export interface Enemy extends EnemyStats {
   maxHp: number;
   /** The MP it started with, the most it gets back (its row's `mp`, if missing: saves from before). */
   maxMp?: number;
+  /** A hero made up for a sparring fight: it has no row in the game's `enemies`, and its `id` is not one. */
+  hero?: SparHero;
+}
+
+/** Who a sparring opponent is. `name` comes from the game's dictionary; without it the UI says its race and class. */
+export interface SparHero {
+  name?: string;
+  race?: string;
+  class: string;
+  gender?: string;
+  level: number;
 }

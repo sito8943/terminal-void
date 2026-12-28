@@ -41,6 +41,18 @@ export interface RoomData {
   boss?: string;
   /** false: the hero can't make camp here. Missing: they can. */
   canCamp?: boolean;
+  /** The hero may spar here: fight another hero, made up for each fight. */
+  spar?: RoomSpar;
+}
+
+/** How sparring goes in a room; what is left out is `SPAR_DEFAULTS`. */
+export interface RoomSpar {
+  /** The opponent's level relative to the hero's, from and to, both included (default: [0, 0], the same level). */
+  levels?: readonly [number, number];
+  /** At 0 HP: `keep` ends the fight, the hero stays here with 1 HP and keeps everything (default); `respawn` is a normal defeat. */
+  onLoss?: "keep" | "respawn";
+  /** Share of the XP the hero needs for their next level that a win gives, from 0 to 1 (default: 0.1). */
+  xpShare?: number;
 }
 
 /**

@@ -1,7 +1,7 @@
 import { dataFile, GAME, idsOf, tableOf, valueAt } from "./data";
 import { isTable } from "./menus";
 import { textsFile, withoutWords } from "./texts";
-import type { Edit, Editing, GameMap, Places, Point, RoomData, TextRow } from "./types";
+import type { Edit, Editing, GameMap, Places, Point, RoomData, SparData, TextRow } from "./types";
 
 const ROOMS_FILE = dataFile("rooms");
 const GAME_FILE = dataFile(GAME);
@@ -168,7 +168,17 @@ const without = (map: GameMap, from: string, to: string): Edit[] =>
 export const disconnect = (map: GameMap, a: string, b: string): Edit[] => [...without(map, a, b), ...without(map, b, a)];
 
 /** `null` takes it out of the room. */
-export const setInRoom = (map: GameMap, id: string, key: "scenario" | "feature" | "boss" | "canCamp", value: string | boolean | null): Edit[] => [roomEdit(map, id, key, value)];
+export const setInRoom = (map: GameMap, id: string, key: "scenario" | "feature" | "boss" | "canCamp" | "spar", value: string | boolean | SparData | null): Edit[] => [roomEdit(map, id, key, value)];
+
+/** What a room's sparring says when it leaves a field out: the same as the engine's `SPAR_DEFAULTS`. */
+export const SPAR_DEFAULTS = { levels: [0, 0], onLoss: "keep", xpShare: 0.1 } as const;
+
+/** The sparring a room has once one of its fields is `value`: a field that says what the default says is left out. */
+export function sparWith<K extends keyof SparData>(spar: SparData, key: K, value: SparData[K]): SparData {
+  const { [key]: _, ...rest } = spar;
+  const isDefault = JSON.stringify(value) === JSON.stringify(SPAR_DEFAULTS[key]);
+  return value === undefined || isDefault ? rest : { ...rest, [key]: value };
+}
 
 export const startIn = (map: GameMap, id: string): Edit[] => [{ file: GAME_FILE, path: ["startRoom"], value: id, was: map.startRoom }];
 

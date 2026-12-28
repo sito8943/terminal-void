@@ -1,14 +1,14 @@
 import { entryOf, type GameState } from "@terminal-void/engine";
 import type { CampOption } from "@terminal-void/look";
 import { resolveName, type Locale } from "@/lang";
-import { areaOf, bossIn, bossNear, canCampIn, dataOf, npcsIn, shopHere } from "@/shared/lib/engine";
+import { areaOf, bossIn, bossNear, canCampIn, dataOf, npcsIn, shopHere, sparRules } from "@/shared/lib/engine";
 import { GAME, LOOK } from "@/shared/lib/game";
 import { SCREENS } from "@/shared/lib/screens";
 import type { Option, ScreenView } from "@/shared/views/types";
 import { featureText, heroLine } from "@/shared/views/utils";
 
-/** Game menu = the room the hero stands in: where it is, what it looks like, its exits, who there is to talk to, what there is to try, then the usual options (less the ones the game keeps for the camp). */
-export function menuView(t: Locale, game: GameState, campOnly: readonly CampOption[] = LOOK.campOnly ?? [], npcs: readonly string[] = npcsIn(game.room)): ScreenView {
+/** Game menu = the room the hero stands in: where it is, what it looks like, its exits, who there is to talk to, a sparring fight where the room has one, what there is to try, then the usual options (less the ones the game keeps for the camp). */
+export function menuView(t: Locale, game: GameState, campOnly: readonly CampOption[] = LOOK.campOnly ?? [], npcs: readonly string[] = npcsIn(game.room), canSpar: boolean = sparRules(game.room) !== undefined): ScreenView {
   const { room, character: c } = game;
   const { scenario, exits } = dataOf("rooms", room);
   const name = resolveName(t, { ref: "room", id: room });
@@ -34,6 +34,7 @@ export function menuView(t: Locale, game: GameState, campOnly: readonly CampOpti
   const options: Option[] = [
     ...walk,
     ...talk,
+    ...(canSpar ? [{ label: t.ui.options.spar, icon: "attack" as const, effect: { kind: "action" as const, action: { type: "spar" as const } } }] : []),
     ...(feature?.options ?? []),
     ...(canCampIn(room) ? [{ label: t.ui.options.makeCamp, icon: "camp" as const, effect: { kind: "action" as const, action: { type: "makeCamp" as const } } }] : []),
     { label: t.ui.options.map, icon: "map", effect: { kind: "go", screen: SCREENS.map } },

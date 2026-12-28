@@ -1,5 +1,5 @@
-import { list, obj, rowsOf, str, type Obj } from "../data";
-import { error, warning } from "../report";
+import { isObj, list, num, obj, rowsOf, str, type Obj } from "../data";
+import { error, suggestion, warning } from "../report";
 import type { Problem } from "../types";
 
 /** Exits go both ways and lead somewhere else. */
@@ -115,7 +115,32 @@ function camping(rooms: Obj): Problem[] {
   );
 }
 
+const whole = (v: unknown): boolean => num(v) !== undefined && Number.isInteger(v);
+const SPAR_FIELDS = ["levels", "onLoss", "xpShare"];
+const SPAR_LOSSES = ["keep", "respawn"];
+
+/** `spar`: the opponent's levels (two whole numbers, from the lower), what a loss costs, and the XP share (checked with the other shares). Needs classes to make the opponent from. */
+function sparring(game: Obj): Problem[] {
+  const hasClasses = rowsOf(game.classes).length > 0;
+  return rowsOf(game.rooms).flatMap(([key, room]) => {
+    if (room.spar === undefined) return [];
+    const where = `rooms.${key}.spar`;
+    if (!isObj(room.spar)) return [error(where, `This is an object: { "levels": [0, 0], "onLoss": "keep", "xpShare": 0.1 }, each one optional. It is ${JSON.stringify(room.spar)}.`)];
+    const { levels, onLoss } = room.spar;
+    const [from, to] = list(levels);
+    const problems: Problem[] = [];
+    if (!hasClasses) problems.push(error(where, "The opponent is made from the game's classes, and it has none. Remove spar, or add a class."));
+    if (levels !== undefined && !(Array.isArray(levels) && levels.length === 2 && whole(from) && whole(to) && (from as number) <= (to as number))) {
+      problems.push(error(`${where}.levels`, `This is two whole numbers, the lowest and the highest level of the opponent compared with the hero's: [-1, 1]. It is ${JSON.stringify(levels)}.`));
+    }
+    if (onLoss !== undefined && !SPAR_LOSSES.includes(str(onLoss) ?? "")) {
+      problems.push(error(`${where}.onLoss`, `There is no loss "${String(onLoss)}". ${suggestion(String(onLoss), SPAR_LOSSES)}`));
+    }
+    return [...problems, ...Object.keys(room.spar).filter((field) => !SPAR_FIELDS.includes(field)).map((field) => warning(`${where}.${field}`, `Sparring has no "${field}". ${suggestion(field, SPAR_FIELDS)}`))];
+  });
+}
+
 export function map(game: Obj): Problem[] {
   const rooms = obj(game.rooms);
-  return [...exits(rooms), ...unreachable(game, rooms), ...groupPlaces(game), ...camping(rooms), ...bosses(game), ...finalBoss(game), ...scenariosOfEnemies(game)];
+  return [...exits(rooms), ...unreachable(game, rooms), ...groupPlaces(game), ...camping(rooms), ...sparring(game), ...bosses(game), ...finalBoss(game), ...scenariosOfEnemies(game)];
 }

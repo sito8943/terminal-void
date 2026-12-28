@@ -11,7 +11,7 @@ export * from "./terminalVoid";
 export const {
   applyItem, ambushMax, areaOf, armorClass, attackBonus, bossNear, canCampIn, checkBonus, checkChance, checkFoe, checkTarget, createCharacter, createEnemy, createGame,
   scenarioOf, createWeapon, damageBonus, deserialize, featureChecks, featureHere, gainXp, groupsIn, heal, heroInitiative, isCaster, maxHp, maxMp, nameFor, newGame, npcName, npcsIn, pathTo, raceOf, rollCheck,
-  rollEvent, sellPrice, shopHere, shopOffers, skillDice, skillsOf, spellDc, spellDice, spellsOf, step, titlesOf, xpToNextLevel,
+  rollEvent, sellPrice, shopHere, shopOffers, skillDice, skillsOf, sparOpponent, sparRules, spellDc, spellDice, spellsOf, step, titlesOf, xpToNextLevel,
 } = createEngine(TERMINAL_VOID);
 export const { createGroup, spawnGroup } = bindGame(TERMINAL_VOID, { createGroup: createGroupOf, spawnGroup: spawnGroupOf });
 

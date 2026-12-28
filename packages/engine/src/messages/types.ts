@@ -3,7 +3,7 @@ import type { Condition } from "../battle/types";
 import type { Defended } from "../damage/defenses";
 
 /** Content that the UI translates by id. */
-export type RefKind = "enemy" | "spell" | "skill" | "item" | "class" | "race" | "gender" | "area" | "scenario" | "room" | "feature" | "npc" | "damageType" | "enemyType" | "attack";
+export type RefKind = "enemy" | "spell" | "skill" | "item" | "class" | "race" | "gender" | "area" | "scenario" | "room" | "feature" | "npc" | "fighter" | "damageType" | "enemyType" | "attack";
 
 export interface Ref {
   ref: RefKind;
@@ -12,6 +12,8 @@ export interface Ref {
   number?: number;
   /** Of the hero whose class it is: in some languages its name changes ("Mago", "Maga"). */
   gender?: string;
+  /** `fighter` only: its race, so it reads "Elf Wizard" (`id` is its class). */
+  race?: string;
 }
 
 /** A name in a message: the player's own name (string) or translatable content (Ref). */
@@ -117,6 +119,7 @@ export interface MessageParams {
   "error.noExit": None;
   "error.noFeature": None;
   "error.noNpc": None;
+  "error.noSparHere": None;
   /** `hp`: what a failed try could cost. */
   "error.tooHurt": { hp: number };
   "error.noTarget": None;
@@ -195,6 +198,13 @@ export interface MessageParams {
 
   // NPCs: `roll` picks one of their lines (the UI knows how many there are)
   "npc.talk": { npc: Name; roll: number };
+
+  // sparring: a fight against another hero, made up for it
+  "spar.start": { enemy: Name };
+  /** `xp`: what the win gave (0 at the last level). */
+  "spar.won": { enemy: Names; xp: number };
+  /** The hero keeps everything and stands up in the same room with 1 HP. */
+  "spar.lost": { enemy: Names };
 
   // battle
   /** One per fighter, in the order of their turns. */
@@ -295,6 +305,8 @@ export interface MessageParams {
   "log.fled": { hero: string; enemy: Names };
   "log.victory": { hero: string; enemy: Names; xp: number; gold: number };
   "log.defeat": { hero: string; enemy: Names; gold: number };
+  "log.sparWon": { hero: string; enemy: Names; xp: number };
+  "log.sparLost": { hero: string; enemy: Names };
 
   // camp & rest
   "camp.made": None;

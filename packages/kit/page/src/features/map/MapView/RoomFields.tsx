@@ -1,15 +1,16 @@
 import { FieldGroup, GameText, ProblemNote, RemovableList, SelectField } from "@/shared/components";
 import { Switch } from "@/shared/components/core";
 import { WORDS } from "@/lang";
-import { exitsOf, nameIn, problemsAt, rowAt, type GameMap, type Project } from "@/shared/lib";
+import { exitsOf, nameIn, problemsAt, rowAt, type GameMap, type Project, type SparData } from "@/shared/lib";
 import { ScenarioPicker } from "./ScenarioPicker";
+import { SparFields } from "./SparFields";
 import { withOwn } from "./utils";
 
 export interface RoomFieldsProps {
   id: string;
   project: Project;
   map: GameMap;
-  onSet: (key: "scenario" | "feature" | "boss" | "canCamp", value: string | boolean | null) => void;
+  onSet: (key: "scenario" | "feature" | "boss" | "canCamp" | "spar", value: string | boolean | SparData | null) => void;
   onConnect: (to: string) => void;
   onDisconnect: (to: string) => void;
 }
@@ -54,6 +55,8 @@ export function RoomFields({ id, project, map, onSet, onConnect, onDisconnect }:
         onChange={(boss) => onSet("boss", boss || null)}
       />
       <Switch label={words.canCamp} data-key="canCamp" isOn={room.canCamp !== false} onChange={(can) => onSet("canCamp", can ? null : false)} />
+      <Switch label={words.spar.on} data-key="spar" isOn={room.spar !== undefined} onChange={(on) => onSet("spar", on ? {} : null)} />
+      {room.spar !== undefined && <SparFields spar={room.spar} onChange={(spar) => onSet("spar", spar)} />}
       <FieldGroup label={words.fields.paths}>
         {exits.length === 0 && <p className="hint">{words.noPaths}</p>}
         <RemovableList items={exits.map((to) => ({ id: to, name: roomName(to) }))} removeLabel={words.removePath} onRemove={(to) => onDisconnect(to)} />

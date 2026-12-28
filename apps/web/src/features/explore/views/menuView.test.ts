@@ -81,4 +81,13 @@ describe("menuView", () => {
     expect(menuView(LOCALES.es, at("edge_of_void"), [], ["clerk"]).options.some((o) => o.label === "Hablar con clerk")).toBe(true);
     expect(menuView(withNpcs, at("edge_of_void")).options.some((o) => o.label.startsWith("Talk"))).toBe(false);
   });
+
+  it("offers sparring where the room has it, after who there is to talk to; typed 'spar' (en) or 'entrenar' (es) does it", () => {
+    const game = at("edge_of_void");
+    expect(menuView(LOCALES.en, game, [], [], false).options.map((o) => o.label)).not.toContain("Spar");
+    const en = menuView(LOCALES.en, game, [], [], true);
+    expect(en.options.map((o) => o.label).slice(0, 3)).toEqual([expect.stringMatching(/^Walk/), "Spar", "Make camp"]);
+    expect(matchCommand(en, "spar")).toMatchObject({ icon: "attack", effect: { kind: "action", action: { type: "spar" } } });
+    expect(matchCommand(menuView(LOCALES.es, game, [], [], true), "entrenar")).toMatchObject({ label: "Entrenar combate", effect: { action: { type: "spar" } } });
+  });
 });

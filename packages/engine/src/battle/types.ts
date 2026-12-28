@@ -118,6 +118,14 @@ export interface BattleState {
   order: Combatant[];
   budget: TurnBudget;
   effects: BattleEffects;
+  /** A sparring fight: how it ends (missing: a real battle). */
+  spar?: BattleSpar;
+}
+
+/** What a sparring fight needs to end: the room's rules, defaults filled in. */
+export interface BattleSpar {
+  onLoss: "keep" | "respawn";
+  xpShare: number;
 }
 
 /** The battle while a move resolves. */
@@ -158,6 +166,8 @@ export interface BattleIntro {
   /** Who rolls initiative with disadvantage. */
   surprised?: "hero" | "enemies";
   intro: Message[];
+  /** A sparring fight. */
+  spar?: BattleSpar;
 }
 
 /** A weapon hit that landed, as the extra damage sees it. */

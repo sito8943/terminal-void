@@ -49,6 +49,7 @@ export const messages: GenericMessageTexts = {
   "error.noExit": () => "No puedes ir allí desde aquí.",
   "error.noFeature": () => "Aquí no hay nada que intentar.",
   "error.noNpc": () => "Aquí no hay nadie así.",
+  "error.noSparHere": () => "Aquí no hay con quién entrenar.",
   "error.tooHurt": ({ hp }) => `Tienes demasiadas heridas para intentarlo: un fallo puede costarte ${hp} PV.`,
   "error.noTarget": () => "No hay ningún enemigo así al que atacar.",
   "error.reaction": () => "Eso funciona solo, en el turno de los enemigos.",
@@ -86,6 +87,10 @@ export const messages: GenericMessageTexts = {
   "check.spot.fail": (p, show) => `${lead(show.check && dice.check(p))}¡Lo ves demasiado tarde!`,
 
   "npc.talk": ({ npc, roll }, _show, { npc: words }) => (words?.lines?.length ? `${npc}: “${words.lines[roll % words.lines.length]}”` : `${npc} no tiene nada que decir.`),
+
+  "spar.start": ({ enemy }) => `Te pones en guardia ante ${enemy} para un combate de entrenamiento.`,
+  "spar.won": ({ enemy, xp }) => `${enemy} se rinde: ganas el combate${xp > 0 ? ` y aprendes de él (+${xp} XP)` : ""}.`,
+  "spar.lost": ({ enemy }) => `${enemy} gana el combate. Te levantas magullado (1 PV) y conservas todo lo que tenías.`,
 
   "boss.raises": (p, _show, { skill }) => skill?.used?.(p) ?? "",
 
@@ -180,6 +185,8 @@ export const messages: GenericMessageTexts = {
   "log.fleeFailed": ({ hero, enemy }) => `${hero} no pudo huir de ${enemy}`,
   "log.fled": ({ hero, enemy }) => `${hero} huyó de ${enemy}`,
   "log.victory": ({ hero, enemy, xp, gold }) => `${hero} derrotó a ${enemy} (+${xp} XP, +${gold} de oro)`,
+  "log.sparWon": ({ hero, enemy, xp }) => `${hero} ganó un combate de entrenamiento contra ${enemy} (+${xp} XP)`,
+  "log.sparLost": ({ hero, enemy }) => `${hero} perdió un combate de entrenamiento contra ${enemy}`,
   "log.defeat": ({ hero, enemy, gold }) => `${enemy} derrotó a ${hero}${gold ? ` (-${gold} de oro)` : ""}`,
 
   "camp.broken": ({ turns }) => `Recoges el campamento tras ${turns} descanso${turns === 1 ? "" : "s"} y sigues adelante.`,

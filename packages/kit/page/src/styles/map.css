@@ -227,3 +227,11 @@
     transition: none;
   }
 }
+
+.spar__levels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sito-ui-space-1);
+  color: var(--sito-ui-color-text-muted);
+}

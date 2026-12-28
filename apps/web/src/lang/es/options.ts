@@ -32,6 +32,7 @@ export const options = {
   equipYes: "Equipar ahora",
   equipNo: "Dejarla en la bolsa",
   fight: "Luchar",
+  spar: "Entrenar combate",
   sneak: "Pasar a escondidas",
   settings: "Ajustes",
 };

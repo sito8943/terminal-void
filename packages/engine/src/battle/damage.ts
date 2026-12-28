@@ -117,6 +117,8 @@ const dropMessage = (enemy: Enemy, { id, type }: Item): Message =>
 
 /** XP, gold, what it drops and, for a boss, the title. Theirs to keep even if the hero then loses or flees. */
 function reward(game: GameData, turn: Turn, enemy: Enemy, rng: Rng): Turn {
+  // A sparring opponent gives nothing of its own (the battle's end gives the XP) and is not a defeated enemy.
+  if (enemy.hero) return turn;
   const { xpReward: xp, goldReward: gold } = enemy;
   const before = turn.character;
   const leveled = gainXp(game, before, xp);

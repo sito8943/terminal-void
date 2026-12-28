@@ -14,6 +14,8 @@ export type Action =
   | { type: "tryFeature"; check?: string }
   /** Talks to an NPC in the room. */
   | { type: "talk"; npc: string }
+  /** Fights a hero made up for it, in a room with `spar`. */
+  | { type: "spar" }
   | { type: "makeCamp" }
   | { type: "rest" }
   | { type: "breakCamp" }
