@@ -6,7 +6,7 @@ import type { Scores } from "../stats/types";
 interface EnemyTraits extends Defenses {
   /** Never sleeps: the `asleep` status doesn't work on it. */
   sleepless?: boolean;
-  /** MP it recovers at the start of each of its turns, up to the MP it started with (an enemy's own over its type's). */
+  /** Share of the MP it started with that it gets back at the start of each of its turns: 0.05 is 5%, 1 at least (an enemy's own over its type's). */
   regeneratesMp?: number;
 }
 

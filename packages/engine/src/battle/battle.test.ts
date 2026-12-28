@@ -144,19 +144,19 @@ describe("enemies' turns", () => {
     expect(step(burned.state, END, seq(d(2))).messages[0]?.key).toBe("battle.regenerates");
   });
 
-  it("an enemy gets MP back each turn, up to what it started with", () => {
+  it("an enemy gets a share of its MP back each turn, up to what it started with", () => {
     const s0 = inBattle("troll");
     const phase = battle(s0);
-    const withMp = (mp: number): GameState => ({ ...s0, phase: { ...phase, enemies: [{ ...phase.enemies[0]!, mp, maxMp: 10, regeneratesMp: 3 }] } });
+    const withMp = (mp: number): GameState => ({ ...s0, phase: { ...phase, enemies: [{ ...phase.enemies[0]!, mp, maxMp: 10, regeneratesMp: 0.3 }] } });
     const back = step(withMp(5), END, seq(d(2)));
     expect(back.messages[0]).toMatchObject({ key: "battle.regeneratesMp", params: { mp: 3 } });
     expect(battle(back.state).enemies[0]?.mp).toBe(8);
     expect(step(withMp(9), END, seq(d(2))).messages[0]).toMatchObject({ params: { mp: 1 } });
     expect(keysOf(step(withMp(10), END, seq(d(2))))).not.toContain("battle.regeneratesMp");
-    // Its type's, when it has none of its own.
-    const typed = { ...TERMINAL_VOID, enemyTypes: { ...TERMINAL_VOID.enemyTypes, giant: { regeneratesMp: 2 } } };
+    // Its type's, when it has none of its own: 5% of 10 is 1 at least.
+    const typed = { ...TERMINAL_VOID, enemyTypes: { ...TERMINAL_VOID.enemyTypes, giant: { regeneratesMp: 0.05 } } };
     const giant: GameState = { ...s0, phase: { ...phase, enemies: [{ ...phase.enemies[0]!, type: "giant", mp: 0, maxMp: 10 }] } };
-    expect(createEngine(typed).step(giant, END, seq(d(2))).messages[0]).toMatchObject({ key: "battle.regeneratesMp", params: { mp: 2 } });
+    expect(createEngine(typed).step(giant, END, seq(d(2))).messages[0]).toMatchObject({ key: "battle.regeneratesMp", params: { mp: 1 } });
   });
 });
 

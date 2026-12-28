@@ -284,7 +284,7 @@ Only in an enemy type:
 |---|---|
 | `healing` | How much of any healing its enemies get: `0.5` is half, `-1` makes healing hurt them (`1` if missing). It counts for the enemy's own heals and for drain |
 | `sleepless` | Its enemies never fall asleep (an enemy can say it too) |
-| `regeneratesMp` | MP its enemies get back at the start of each of their turns, up to the `mp` they started with (an enemy can say it too, and its own replaces it) |
+| `regeneratesMp` | Share of the `mp` they started with that its enemies get back at the start of each of their turns: `0.05` is 5%, 1 MP at least (an enemy can say it too, and its own replaces it) |
 
 Only in an enemy: `stoppedBy`, a list of damage types that stop its `regenerates` for its next turn (it was `fire: true` on spells):
 
