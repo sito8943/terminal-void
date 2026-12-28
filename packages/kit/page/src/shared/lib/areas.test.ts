@@ -11,10 +11,32 @@ const data: GameTables = {
 const groups = enemyGroupsOf(data, "sewer");
 
 it("the chance of each group depends on the level of the hero", () => {
-  expect(chancesAt(groups, 1)).toEqual([0.75, 0.25, null]);
-  expect(chancesAt(groups, 2)).toEqual([0.6, 0.2, 0.2]);
-  expect(chancesAt(groups, 3)).toEqual([null, 0.5, 0.5]);
-  expect(chancesAt([], 1)).toEqual([]);
+  const at = (level: number) => chancesAt(data, "sewer", groups, level).map((chance) => chance && chance.high);
+  expect(at(1)).toEqual([0.75, 0.25, null]);
+  expect(at(2)).toEqual([0.6, 0.2, 0.2]);
+  expect(at(3)).toEqual([null, 0.5, 0.5]);
+  expect(chancesAt(data, "sewer", [], 1)).toEqual([]);
+});
+
+it("groups in different places don't share their chances", () => {
+  const apart = [{ enemies: ["rat"], scenarios: ["pipes"] }, { enemies: ["bat"], rooms: ["gate"] }, { enemies: ["king"], rooms: ["hall"], weight: 3 }];
+  expect(chancesAt(data, "sewer", apart, 1)).toEqual([
+    { low: 0.25, high: 0.5 },
+    { low: 0.5, high: 0.5 },
+    { low: 0.75, high: 0.75 },
+  ]);
+});
+
+it("a group whose enemy can't come there doesn't show up there", () => {
+  const picky: GameTables = { ...data, enemies: { bat: { scenarios: ["drain"] } } };
+  expect(chancesAt(picky, "sewer", [{ enemies: ["rat"] }, { enemies: ["bat"] }], 1)).toEqual([{ low: 1, high: 1 }, null]);
+});
+
+it("an area with no rooms rolls over all of its groups", () => {
+  expect(chancesAt(data, "moor", [{ enemies: ["rat"] }, { enemies: ["bat"] }], 1)).toEqual([
+    { low: 0.5, high: 0.5 },
+    { low: 0.5, high: 0.5 },
+  ]);
 });
 
 it("changes a group and leaves the rest as it was", () => {
