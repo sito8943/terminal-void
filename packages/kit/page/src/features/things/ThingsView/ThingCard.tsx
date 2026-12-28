@@ -1,4 +1,7 @@
+import { faCircleCheck } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Count, Link } from "@/shared/components";
+import { WORDS } from "@/lang";
 import { addressOf, type ThingTable } from "@/shared/lib";
 import { BossMark } from "./BossMark";
 import { PICTURE_TABLES } from "./utils";
@@ -18,14 +21,16 @@ interface ThingCardProps {
   isOpen: boolean;
   /** Given, a click calls it instead of opening its page. */
   onOpen?: () => void;
+  /** Picked to do something to several at once; undefined when nothing is being picked. */
+  isPicked?: boolean;
 }
 
-export function ThingCard({ table, shape, id, name, facts, badges, isBoss, picture, problems, isOpen, onOpen }: ThingCardProps) {
+export function ThingCard({ table, shape, id, name, facts, badges, isBoss, picture, problems, isOpen, onOpen, isPicked }: ThingCardProps) {
   // Things that can have a picture keep its place, with the first letter until there is one; other rows show none.
   const hasPlace = shape !== "row" || picture !== undefined || PICTURE_TABLES.includes(table);
   return (
     <Link
-      className={`thing thing--${shape}`}
+      className={`thing thing--${shape}${isPicked ? " thing--picked" : ""}`}
       href={addressOf(table, id)}
       aria-current={isOpen ? "true" : undefined}
       data-id={id}
@@ -41,6 +46,7 @@ export function ThingCard({ table, shape, id, name, facts, badges, isBoss, pictu
     >
       <span className="thing__head">
         <strong className="thing__name">
+          {isPicked && <FontAwesomeIcon className="thing__pick" icon={faCircleCheck} aria-label={WORDS.things.picked} />}
           {name}
           <Count of={problems} />
         </strong>

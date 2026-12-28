@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { changedData } from "./data";
 import { withEdit } from "./project";
-import { addSubrace, addThing, setStartingItem, startingItemsOf, isDefault, raceAbove, setDefault, subracesIn, modifierOf, savesIn, savesOf, scoresOf, setScore, signed, challengeOf, roomsWith, roomsWithoutBoss, setBossOf, scenariosOfEnemy, setScenariosOf, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setCalled, setEffect, setSaves, setSpells, castersOf, defensePercentOf, defensesOf, enemiesOfType, setDefenses, setPercent, withoutDamageType, usersOfDamage, dealtTypesIn, groupOf, typesInGroup, shareOf, takenIds, enemiesWith, mechanicsOf, newMechanic, setMechanics, setSummon, spellCallersOf, summonedBy, withCondition, withCost, withPays, withTrigger, withUses, triggerOf } from "./things";
+import { addSubrace, addThing, setStartingItem, startingItemsOf, isDefault, raceAbove, setDefault, subracesIn, modifierOf, savesIn, savesOf, scoresOf, setScore, signed, challengeOf, roomsWith, roomsWithoutBoss, setBossOf, scenariosOfEnemy, setScenariosOf, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setCalled, setEffect, setSaves, setSpells, castersOf, defensePercentOf, defensesOf, enemiesOfType, setDefenses, setPercent, withoutDamageType, usersOfDamage, dealtTypesIn, groupOf, groupsFor, movableToGroup, moveToGroup, typesInGroup, shareOf, takenIds, enemiesWith, mechanicsOf, newMechanic, setMechanics, setSummon, spellCallersOf, summonedBy, withCondition, withCost, withPays, withTrigger, withUses, triggerOf } from "./things";
 import type { Edit, GameTables, Project, TextRow } from "./types";
 
 const data: GameTables = {
@@ -317,6 +317,18 @@ it("a group of damage types sorts them, deals none, and lets them go when it goe
     ["slashing.of", null],
     ["piercing.of", null],
   ]);
+});
+
+it("several damage types move into a group at once, those that can", () => {
+  const grouped: GameTables = { damageTypes: { physical: {}, slashing: { of: "physical" }, piercing: {}, magical: {}, fire: { of: "magical" }, cold: {} } };
+  // A group can't go into one, nor into itself; one already there stays.
+  expect(movableToGroup(grouped, ["slashing", "piercing", "magical", "physical"], "physical")).toEqual(["piercing"]);
+  expect(groupsFor(grouped, ["piercing", "cold"])).toEqual(["physical", "magical"]);
+  expect(moveToGroup(grouped, ["piercing", "cold", "fire"], "magical").map(({ path, value }) => [path.join("."), value])).toEqual([
+    ["piercing.of", "magical"],
+    ["cold.of", "magical"],
+  ]);
+  expect(moveToGroup(grouped, ["slashing", "piercing"], null).map(({ path, value }) => [path.join("."), value])).toEqual([["slashing.of", null]]);
 });
 
 it("extra damage counts as using its type, and loses only that part when the type goes", () => {
