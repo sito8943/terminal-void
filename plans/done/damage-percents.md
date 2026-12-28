@@ -1,6 +1,6 @@
 # How much a race or an enemy resists, by damage type
 
-Status: open (steps 1-2 done; next: step 3)
+Status: done
 
 ## Why
 
@@ -28,4 +28,4 @@ A maker wants a Dark Elf that takes 20% less dark damage, or a troll 50% more fr
 1. Engine: types, `defend`, the subrace merge, the race card in the web; tests.
 2. Checker: shape, damage types that exist, percents; docs (`games/README.md`).
 3. Studio: a % next to each weak or resisted type (empty: the game's rule), with undo.
-4. Check in play; the D&D importer keeps writing lists (its monsters keep half).
+4. Checked by tests (engine `damage/defenses.test.ts`, studio `things.test.ts`, the race card); the D&D importer keeps writing lists (its monsters keep half).
