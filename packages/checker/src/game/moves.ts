@@ -4,7 +4,7 @@ import { error, suggestion, warning } from "../report";
 import type { Problem } from "../types";
 import { ENEMY_BLOCKS, REWARDS, SKILL_BLOCKS, SKILL_COSTS, SPELL_ROLLS } from "./constants";
 import { namedCondition } from "./conditions";
-import { blocksOf, learnersOf, maxLevelOf, mechanicsOf, rewardsOf, savesOf } from "./utils";
+import { blocksOf, givesOf, learnersOf, maxLevelOf, mechanicsOf, rewardsOf, savesOf } from "./utils";
 
 const PASSIVE_BLOCKS: ReadonlySet<unknown> = PASSIVE;
 
@@ -196,6 +196,7 @@ export function moves(game: Obj): Problem[] {
     ...rowsOf(game.skills).flatMap(([key, row]) => skill(game, key, row, enemyKnows.has(key))),
     ...rowsOf(game.spells).flatMap(([key, row]) => spell(game, key, row, savesOf(game))),
     ...rowsOf(game.features).flatMap(([key, f]) => rewardsOf(f).flatMap((r, i) => unknown(`features.${key}.rewards[${i}].do`, "reward", r.do, REWARDS))),
+    ...rowsOf(game.npcs).flatMap(([key, n]) => givesOf(n).flatMap((r, i) => unknown(`npcs.${key}.gives[${i}].do`, "reward", r.do, REWARDS))),
     ...enemySpells(game),
     ...mechanics(game),
     ...late,

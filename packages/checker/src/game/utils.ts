@@ -2,6 +2,8 @@ import { idsOf, isObj, list, num, obj, rowsOf, textsOf, type Obj } from "../data
 
 export const blocksOf = (skill: Obj): Obj[] => list(skill.effects).map(obj);
 export const rewardsOf = (feature: Obj): Obj[] => list(feature.rewards).map(obj);
+/** What an NPC gives: rewards like a feature's. */
+export const givesOf = (npc: Obj): Obj[] => list(npc.gives).map(obj);
 export const dropsOf = (enemy: Obj): Obj[] => list(enemy.drops).map(obj);
 /** The mechanics of an enemy that are objects, each with its place in the list. */
 export const mechanicsOf = (enemy: Obj): [number, Obj][] => list(enemy.mechanics).flatMap((m, i) => (isObj(m) ? [[i, m] as [number, Obj]] : []));

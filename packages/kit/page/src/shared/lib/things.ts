@@ -3,16 +3,17 @@ import { BUILT_IN_CONDITIONS, shovesWith, spellsWith, withoutCondition } from ".
 import { changesSomething, dataEdit, GAME, idsOf, listOf, tableOf, textsOf, valueAt } from "./data";
 import { isTable } from "./menus";
 import { textsFile, withoutWords } from "./texts";
-import type { StatData, AreaData, ClassData, ConditionData, DamagePartData, DamageTypeData, OtherAttack, Defense, DefensesData, DropData, Edit, EnemyData, MechanicCost, MechanicData, MechanicWhen, EnemyTypeData, GameTables, GroupData, ItemData, ItemType, RaceData, ScenarioData, SkillCost, SkillData, SpellData, TextRow, ThingTable } from "./types";
+import type { StatData, AreaData, ClassData, ConditionData, DamagePartData, DamageTypeData, OtherAttack, Defense, DefensesData, DropData, Edit, EnemyData, MechanicCost, MechanicData, MechanicWhen, EnemyTypeData, GameTables, GroupData, ItemData, ItemType, NpcData, RaceData, ScenarioData, SkillCost, SkillData, SpellData, TextRow, ThingTable } from "./types";
 
 /** What the studio has a form for, besides rooms. */
-export const THING_TABLES: readonly ThingTable[] = ["areas", "scenarios", "enemies", "skills", "spells", "items", "classes", "races", "genders", "stats", "damageTypes", "enemyTypes", "conditions"];
+export const THING_TABLES: readonly ThingTable[] = ["areas", "scenarios", "npcs", "enemies", "skills", "spells", "items", "classes", "races", "genders", "stats", "damageTypes", "enemyTypes", "conditions"];
 /** Games may not have these files: a missing one is an empty table, and the first row creates it. */
-export const OPTIONAL_TABLES: readonly ThingTable[] = ["stats", "damageTypes", "enemyTypes", "races", "genders", "conditions"];
+export const OPTIONAL_TABLES: readonly ThingTable[] = ["stats", "damageTypes", "enemyTypes", "races", "genders", "conditions", "npcs"];
 
 interface Rows {
   areas: AreaData;
   scenarios: ScenarioData;
+  npcs: NpcData;
   enemies: EnemyData;
   skills: SkillData;
   spells: SpellData;
@@ -46,6 +47,14 @@ export const roomsWith = (data: GameTables, boss: string): string[] => idsOf(dat
 export const roomsWithoutBoss = (data: GameTables): string[] => idsOf(data.rooms).filter((room) => valueAt(data.rooms, [room, "boss"]) === undefined);
 /** Puts the boss in that room, or (with `null`) takes the room's boss away. */
 export const setBossOf = (data: GameTables, room: string, boss: string | null): Edit[] => [dataEdit(data, "rooms", [room, "boss"], boss)];
+
+// People
+
+/** What a person gives the first time heroes talk to them: the rewards of a feature, as the file has them. */
+export const givesOf = (data: GameTables, npc: string): readonly Readonly<Record<string, unknown>>[] => listOf(thingAt(data, "npcs", npc).gives).map(tableOf);
+export const setGives = (data: GameTables, npc: string, gives: readonly Readonly<Record<string, unknown>>[]): Edit[] => [dataEdit(data, "npcs", [npc, "gives"], gives.length > 0 ? gives : null)];
+/** The people standing in a room. */
+export const npcsIn = (data: GameTables, room: string): string[] => rowsWith(data.npcs, (row) => row.room === room);
 
 // Skills
 
@@ -393,6 +402,7 @@ export function setEffect(data: GameTables, texts: readonly TextRow[], id: strin
 const PLAIN = {
   areas: { levels: [1, 3], groups: [] },
   scenarios: {},
+  npcs: {},
   enemies: { hp: 8, ac: 12, initiative: 0, attack: { bonus: 3, damage: "1d6", count: 1 }, xpReward: 25, goldReward: 3 },
   skills: { cost: "bonus", effects: [{ do: "heal", dice: "1d6" }] },
   spells: { target: "enemy", cost: 2, roll: "attack", power: "1d8" },
@@ -419,6 +429,8 @@ export interface NewThing {
   type?: ItemType | undefined;
   /** Where a scenario is. */
   area?: string | undefined;
+  /** Where a person stands. */
+  room?: string | undefined;
   /** The short names of an stat, by language. */
   shorts?: Readonly<Record<string, string>> | undefined;
 }
@@ -461,17 +473,17 @@ export function addSubrace(data: GameTables, texts: readonly TextRow[], race: st
 export const takenIds = (data: GameTables, table: ThingTable): string[] => [...idsOf(data[table]), ...(table === "enemies" ? idsOf(inGame(data, "renamedEnemies")) : [])];
 
 /** What each table says besides the name: the others are only a name in the texts. */
-export const TEXT_PARTS: Partial<Record<ThingTable, readonly string[]>> = { enemies: ["description"], damageTypes: ["description"], enemyTypes: ["description"], items: ["description"], stats: ["short", "description"], conditions: ["description"], skills: ["description", "used"], spells: ["description", "used"] };
+export const TEXT_PARTS: Partial<Record<ThingTable, readonly string[]>> = { enemies: ["description"], damageTypes: ["description"], enemyTypes: ["description"], items: ["description"], stats: ["short", "description"], conditions: ["description"], npcs: ["description"], skills: ["description", "used"], spells: ["description", "used"] };
 
 /** Tables whose texts can be a name alone, until something else is said. */
 const NAME_ALONE: readonly ThingTable[] = ["enemies", "damageTypes", "enemyTypes"];
 
-export function addThing(data: GameTables, texts: readonly TextRow[], { table, id, names, like, type = "weapon", area, shorts = {} }: NewThing): Edit[] {
+export function addThing(data: GameTables, texts: readonly TextRow[], { table, id, names, like, type = "weapon", area, room, shorts = {} }: NewThing): Edit[] {
   // One of each is special; a copy isn't.
   const first = idsOf(data.classes)[0];
   const plain = table === "spells" ? { ...(first !== undefined && { classes: { [first]: 1 } }), ...PLAIN.spells } : PLAIN[table === "items" ? type : table];
   const { boss: _, drops: __, ...numbers } = { ...(like === undefined ? plain : thingAt(data, table, like)) } as EnemyData;
-  const row = table === "scenarios" ? { ...numbers, area } : numbers;
+  const row = table === "scenarios" ? { ...numbers, area } : table === "npcs" ? { ...numbers, room } : numbers;
   // What it says besides its name. An enemy or a type with nothing else is only its name.
   const others = TEXT_PARTS[table] ?? [];
   const lines = like === undefined ? [] : others.flatMap((part) => texts.filter(({ path }) => path.join("\n") === ["content", table, like, part].join("\n")).map(({ values }) => [part, values] as const));
@@ -542,6 +554,7 @@ export function blockersOf(data: GameTables, table: ThingTable, id: string): Blo
   const found: Record<ThingTable, () => Blocker[]> = {
     areas: () => [{ why: "scenarios", ids: scenariosIn(data, id) }],
     scenarios: () => [{ why: "rooms", ids: roomsIn(data, id) }],
+    npcs: () => [],
     enemies: () => [],
     skills: () => [],
     spells: () => [],
@@ -577,6 +590,7 @@ export function removeThing(data: GameTables, texts: readonly TextRow[], langs: 
   const own: Record<ThingTable, () => Edit[]> = {
     areas: () => [],
     scenarios: () => enemiesIn(data, id).flatMap((enemy) => setScenariosOf(data, enemy, scenariosOfEnemy(data, enemy).filter((one) => one !== id))),
+    npcs: () => [],
     enemies: () => {
       const titles = keysWith(data, "titles", id);
       return [

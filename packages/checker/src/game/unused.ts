@@ -3,7 +3,7 @@
 import { idsOf, list, num, obj, rowsOf, type Obj } from "../data";
 import { warning } from "../report";
 import type { Problem } from "../types";
-import { blocksOf, dropsOf, learnersOf, mechanicsOf, rewardsOf } from "./utils";
+import { blocksOf, dropsOf, givesOf, learnersOf, mechanicsOf, rewardsOf } from "./utils";
 
 /** Rows of `table` whose id is in none of `used`. */
 const left = (game: Obj, table: string, used: unknown[], message: string): Problem[] => {
@@ -23,6 +23,7 @@ export function unused(game: Obj): Problem[] {
     ...((num(game.starterPotions) ?? 0) > 0 ? [game.potionItem] : []),
     ...idsOf(game.shopItems),
     ...rowsOf(game.features).flatMap(([, f]) => rewardsOf(f).map((r) => r.item)),
+    ...rowsOf(game.npcs).flatMap(([, n]) => givesOf(n).map((r) => r.item)),
     ...Object.values(obj(game.starterWeapons)),
     ...(["classes", "races"] as const).flatMap((table) => rowsOf(game[table]).flatMap(([, row]) => Object.keys(obj(row.startingItems)))),
     ...rowsOf(game.enemies).flatMap(([, e]) => dropsOf(e).filter((d) => d.chance !== 0).map((d) => d.item)),

@@ -34,6 +34,20 @@ describe("checkLook", () => {
     expect(check(changes)).toContainEqual({ level: "error", where, message: expect.any(String) });
   });
 
+  it("NPCs: warns without lines or a name, and about texts and pictures of unknown ones", () => {
+    const data = { npcs: { clerk: { room: "gate" } } };
+    const mine = (changes: Record<string, unknown>) => check(changes, data).filter(({ where }) => where.includes("npcs"));
+    const words = { name: "Mara", lines: ["Hello."] };
+    expect(mine({ "texts.en.content.npcs": { clerk: words } })).toEqual([]);
+    expect(mine({ "texts.en.content.npcs": { clerk: { name: "Mara" } } })).toEqual([{ level: "warning", where: "texts.en.content.npcs.clerk.lines", message: expect.any(String) }]);
+    expect(mine({ "texts.en.content.npcs": { clerk: { lines: ["Hi"] } } })).toEqual([{ level: "warning", where: "texts.en.content.npcs.clerk.name", message: expect.any(String) }]);
+    expect(mine({ "texts.en.content.npcs": { clerk: { lines: ["Hi", " "] , name: "M"} } })).toContainEqual({ level: "error", where: "texts.en.content.npcs.clerk.lines[1]", message: expect.any(String) });
+    expect(mine({ "texts.en.content.npcs": { clerk: words, ghost: words }, "pictures.npcs": { ghost: { src: "x.webp" } } }).map((p) => p.where)).toEqual(["texts.en.content.npcs.ghost", "pictures.npcs.ghost"]);
+    // The dictionary can name it
+    const dictionary = { ...data, names: { any: { any: ["Sam"] } } };
+    expect(checkLook(game(dictionary), look({ "texts.en.content.npcs": { clerk: { lines: ["Hi"] } } })).filter(({ where }) => where.endsWith("clerk.name"))).toEqual([]);
+  });
+
   it("asks for the name and the short name of each stat", () => {
     const data = { stats: { str: {} } };
     expect(check({}, data)).toContainEqual({ level: "error", where: "texts.en.content.stats.str", message: expect.any(String) });

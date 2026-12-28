@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { changedData } from "./data";
 import { withEdit } from "./project";
-import { addSubrace, addThing, setStartingItem, startingItemsOf, isDefault, raceAbove, setDefault, subracesIn, modifierOf, savesIn, savesOf, scoresOf, setScore, signed, challengeOf, roomsWith, roomsWithoutBoss, setBossOf, scenariosOfEnemy, setScenariosOf, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setCalled, setEffect, setSaves, setSpells, castersOf, defensePercentOf, defensesOf, enemiesOfType, setDefenses, setPercent, withoutDamageType, usersOfDamage, dealtTypesIn, groupOf, groupsFor, takenPercentOf, movableToGroup, moveToGroup, typesInGroup, shareOf, takenIds, enemiesWith, mechanicsOf, newMechanic, setMechanics, setSummon, spellCallersOf, summonedBy, withCondition, withCost, withPays, withTrigger, withUses, triggerOf } from "./things";
+import { addSubrace, addThing, givesOf, npcsIn, setGives, setStartingItem, startingItemsOf, isDefault, raceAbove, setDefault, subracesIn, modifierOf, savesIn, savesOf, scoresOf, setScore, signed, challengeOf, roomsWith, roomsWithoutBoss, setBossOf, scenariosOfEnemy, setScenariosOf, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setCalled, setEffect, setSaves, setSpells, castersOf, defensePercentOf, defensesOf, enemiesOfType, setDefenses, setPercent, withoutDamageType, usersOfDamage, dealtTypesIn, groupOf, groupsFor, takenPercentOf, movableToGroup, moveToGroup, typesInGroup, shareOf, takenIds, enemiesWith, mechanicsOf, newMechanic, setMechanics, setSummon, spellCallersOf, summonedBy, withCondition, withCost, withPays, withTrigger, withUses, triggerOf } from "./things";
 import type { Edit, GameTables, Project, TextRow } from "./types";
 
 const data: GameTables = {
@@ -118,6 +118,16 @@ it("areas and scenarios: a new one, and the one in use stays", () => {
   expect(blockersOf(world, "scenarios", "pipes")).toEqual([{ why: "rooms", ids: ["gate"] }]);
   expect(blockersOf(world, "scenarios", "fog")).toEqual([]);
   expect(next(removeThing(world, texts, langs, "scenarios", "fog")).scenarios).toEqual({ pipes: { area: "sewer" } });
+});
+
+it("people: a new one stands in a room, and gives what is written", () => {
+  const world = { ...data, rooms: { gate: { scenario: "pipes" } }, npcs: { ada: { room: "gate", gives: [{ do: "mana", sides: 4 }] } } };
+  const next = (edits: readonly Edit[]) => edits.reduce(changedData, world as GameTables) as Deep;
+  expect(next(addThing(world, texts, { table: "npcs", id: "bo", names: { en: "Bo" }, like: undefined, room: "gate" })).npcs.bo).toEqual({ room: "gate" });
+  expect(npcsIn(world, "gate")).toEqual(["ada"]);
+  expect(givesOf(world, "ada")).toEqual([{ do: "mana", sides: 4 }]);
+  expect(next(setGives(world, "ada", [])).npcs.ada).toEqual({ room: "gate" });
+  expect(next(removeThing(world, texts, langs, "npcs", "ada")).npcs).toEqual({});
 });
 
 it("enemies come to some scenarios, and a deleted scenario leaves their lists", () => {

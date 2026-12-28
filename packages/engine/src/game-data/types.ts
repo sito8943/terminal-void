@@ -67,6 +67,17 @@ export type FeatureReward = (
   only?: "casters" | "others";
 };
 
+/** Someone who stands in a room: talks, and may give something once. */
+export interface NpcData {
+  room: string;
+  /** What it is, for its name from the dictionary and for its words. */
+  race?: string;
+  gender?: string;
+  class?: string;
+  /** What it gives the first time the hero talks to it, like a feature's rewards. */
+  gives?: readonly FeatureReward[];
+}
+
 /** Something to try in a room: a check, what a failure costs and what success gives. */
 export interface FeatureData {
   check: string;
@@ -184,6 +195,8 @@ export interface GameData extends ContentTables {
   readonly genders?: Readonly<Record<string, GenderData>>;
   /** Names for made-up characters: race id (or `any`) → gender id (or `any`) → names. Names are not translated. */
   readonly names?: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>>;
+  /** People who stand in rooms, by id, in the order the game lists them. */
+  readonly npcs?: Readonly<Record<string, NpcData>>;
   /** The gender of heroes that have none: the ones saved before the game had genders. Needed with `genders`. */
   readonly defaultGender?: string;
   /** Where new heroes start, and where defeated heroes wake up until they make camp somewhere. */

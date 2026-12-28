@@ -10,7 +10,7 @@ import { fromPythonSave, isNum, isObject, parseCharacter, parseLog, rescale, roo
 
 export function serialize(state: GameState): string {
   if (!state.character) throw new Error("Nothing to save: no character.");
-  const save: SaveFile = { version: SAVE_VERSION, character: state.character, room: state.room, respawn: state.respawn, visited: state.visited, searched: state.searched, log: state.log };
+  const save: SaveFile = { version: SAVE_VERSION, character: state.character, room: state.room, respawn: state.respawn, visited: state.visited, searched: state.searched, given: state.given ?? [], log: state.log };
   return JSON.stringify(save);
 }
 
@@ -40,7 +40,9 @@ export function deserialize(game: GameData, text: string): GameState | null {
   const room = roomOf(data.room);
   const respawn = roomOf(data.respawn);
   const roomsIn = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.map((r) => roomRef(game, r)).filter((r): r is string => isRoomKey(game, r)))] : []);
-  const loadedState = { character, phase: { kind: "explore" as const }, room, respawn, searched: roomsIn(data.searched), log };
+  const npcsIn = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.filter((id): id is string => typeof id === "string" && Object.hasOwn(game.npcs ?? {}, id)))] : []);
+  const given = npcsIn(data.given);
+  const loadedState = { character, phase: { kind: "explore" as const }, room, respawn, searched: roomsIn(data.searched), log, ...(given.length > 0 && { given }) };
   // The room the hero stands in always counts.
   const visited = Array.isArray(data.visited) ? [...new Set([...roomsIn(data.visited), room])] : guessVisited(game, loadedState);
   return { ...loadedState, visited };

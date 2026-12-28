@@ -1,9 +1,11 @@
 import type { AttackTexts } from "@terminal-void/look";
 import { entryOf, type Defense, type Message, type Name, type Names } from "@terminal-void/engine";
+import { npcName } from "@/shared/lib/engine";
+import { GAME } from "@/shared/lib/game";
 import type { DiceVisibility } from "@/shared/lib/settings";
 import { DEFAULT_LANG, LANGS } from "./constants";
 import { featureTexts } from "./features";
-import type { LangCode, Locale, MessageExtra } from "./types";
+import type { AnyFeatureTexts, LangCode, Locale, MessageExtra } from "./types";
 
 const lookup = (table: Record<string, string>, id: string): string => table[id] ?? id;
 
@@ -56,6 +58,8 @@ export function resolveName(t: Locale, name: Name): string {
       return lookup(t.content.areas, name.id);
     case "scenario":
       return lookup(t.content.scenarios, name.id);
+    case "npc":
+      return npcLabel(t, name.id);
     case "feature":
       return featureTexts(t.content.features, name)?.name ?? name.id;
     case "damageType":
@@ -67,6 +71,16 @@ export function resolveName(t: Locale, name: Name): string {
   }
 }
 
+/** An NPC's words in a language: its name, description and lines. */
+export const npcTexts = (t: Locale, id: string): { name?: string; description?: string; lines?: string[] } => entryOf(t.content.npcs ?? {}, id) ?? {};
+
+/** What an NPC is called: its name in the texts, else the one the dictionary gave it, else what it is ("Elf Wizard"), else its id. */
+function npcLabel(t: Locale, id: string): string {
+  const { race, class: job } = entryOf(GAME.npcs ?? {}, id) ?? {};
+  const kind = [race && resolveName(t, { ref: "race", id: race }), job && resolveName(t, { ref: "class", id: job })].filter(Boolean).join(" ");
+  return npcTexts(t, id).name || npcName(id) || kind || id;
+}
+
 /** One name, or a group of them joined ("Goblin 1 and Wolf"). */
 export const resolveNames = (t: Locale, names: Names): string =>
   Array.isArray(names) ? t.ui.lines.list(names.map((n) => resolveName(t, n))) : resolveName(t, names);
@@ -74,12 +88,24 @@ export const resolveNames = (t: Locale, names: Names): string =>
 /** A condition's name: the game's, else the app's for the built-in ones, else its id. */
 export const conditionName = (t: Locale, id: string): string => t.content.conditions?.[id]?.name ?? t.ui.sheet.conditions[id] ?? id;
 
+/** What an NPC says when it gives something, in the app's own words: it has no feature texts. */
+const npcRewardTexts = (t: Locale, npc: string): AnyFeatureTexts => {
+  const { npcGives } = t.ui.lines;
+  return {
+    name: npc, here: "", option: "", detail: () => "", success: "", fail: () => "",
+    loot: { gold: (gold, total) => npcGives.gold(npc, gold, total), item: (item) => npcGives.item(npc, item) },
+    mana: { gained: (mp) => npcGives.mana(npc, mp), full: "" },
+    xp: { gained: (xp) => npcGives.xp(npc, xp) },
+  };
+};
+
 const extraOf = (t: Locale, params: object): MessageExtra => {
-  const { feature, skill, condition, weapon } = params as { feature?: Name; skill?: Name; condition?: unknown; weapon?: Name };
+  const { feature, skill, condition, weapon, npc } = params as { feature?: Name; skill?: Name; condition?: unknown; weapon?: Name; npc?: Name };
   return {
     attack: typeof weapon === "object" && weapon.ref === "attack" ? attackTexts(t, weapon.id) : undefined,
     condition: typeof condition === "string" ? { ...t.content.conditions?.[condition], name: conditionName(t, condition) } : undefined,
-    feature: feature === undefined ? undefined : featureTexts(t.content.features, feature),
+    feature: feature === undefined ? undefined : typeof feature === "object" && feature.ref === "npc" ? npcRewardTexts(t, npcLabel(t, feature.id)) : featureTexts(t.content.features, feature),
+    npc: typeof npc === "object" && npc.ref === "npc" ? { lines: npcTexts(t, npc.id).lines } : undefined,
     skill: typeof skill !== "object" ? undefined : skill.ref === "spell" ? t.content.spells[skill.id] : skill.ref === "skill" ? (t.content.skills[skill.id] ?? t.content.spells[skill.id]) : undefined,
   };
 };

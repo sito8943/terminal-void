@@ -4,13 +4,13 @@ import { fromField, isSame, keyOf, textEdit, toField, type TextRow, type TextVal
 import { useStudio } from "./useStudio";
 
 /** One text in one language: what is written in its field, and saving it. */
-export function useTextField({ path, values }: TextRow, lang: string) {
+export function useTextField({ path, values }: TextRow, lang: string, forceList = false) {
   const { project, drafts, changeDraft, save } = useStudio();
   const toast = useToast();
   const key = keyOf(lang, path);
   const draft = drafts[key];
   const saved = values[lang] ?? null;
-  const isList = Object.values(values).some(Array.isArray);
+  const isList = forceList || Object.values(values).some(Array.isArray);
   const { id, label } = placeOf(path);
 
   const send = async (text: string, was: TextValue | null) => {

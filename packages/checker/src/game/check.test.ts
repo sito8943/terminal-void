@@ -27,6 +27,21 @@ describe("checkGame", () => {
     expectOne({ ...set, names: ["x"] }, "error", "names", "by race");
   });
 
+  it("checks NPCs: their room, race, gender, class and what they give", () => {
+    const gives = [{ do: "loot", item: "tonic", itemFrom: 10, gold: { count: 1, sides: 6, bonus: 0 } }, { do: "xp", share: 0.25 }];
+    expect(found({ npcs: { clerk: { room: "gate", class: "knight", gives } } })).toEqual([]);
+    expectOne({ npcs: { clerk: { room: "gat" } } }, "error", "npcs.clerk.room", 'Did you mean "gate"');
+    expectOne({ npcs: { clerk: {} } }, "error", "npcs.clerk.room", "needs the id of a room");
+    expectOne({ npcs: { clerk: { room: "gate", class: "wizard" } } }, "error", "npcs.clerk.class", 'There is no class "wizard"');
+    expectOne({ npcs: { clerk: { room: "gate", race: "elf" } } }, "error", "npcs.clerk.race", 'There is no race "elf"');
+    expectOne({ npcs: { clerk: { room: "gate", gender: "female" } } }, "error", "npcs.clerk.gender", 'There is no gender "female"');
+    expectOne({ npcs: { clerk: { room: "gate", gives: [{ do: "loot", item: "nope", itemFrom: 10, gold: { count: 1, sides: 6, bonus: 0 } }] } } }, "error", "npcs.clerk.gives", 'There is no item "nope"');
+    expectOne({ npcs: { clerk: { room: "gate", gives: [{ do: "xp", share: 4 }] } } }, "error", "npcs.clerk.gives", "share");
+    expectOne({ npcs: { clerk: { room: "gate", gives: [{ do: "fly" }] } } }, "error", "npcs.clerk.gives[0].do", 'There is no reward "fly"');
+    expectOne({ npcs: { clerk: { room: "gate", gives: "tonic" } } }, "error", "npcs.clerk.gives", "list of rewards");
+    expectOne({ npcs: { clerk: "gate" } }, "error", "npcs.clerk", "must be an object");
+  });
+
   it("knows conditions: an attack's onHit, ranged attacks and the shove block", () => {
     const bite = { condition: "prone", save: "con", dc: 11 };
     const shove = [{ do: "shove", condition: "prone", stat: "str", saves: ["con", "dex"] }];

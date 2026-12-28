@@ -72,4 +72,13 @@ describe("menuView", () => {
     expect(plain.lines[2]).toMatch(/HP \d+\/\d+ .*Armor/);
     expect(matchCommand(plain, "force")).toBeUndefined();
   });
+
+  it("one option per NPC in the room, with its name, and a typed command that finds it", () => {
+    const withNpcs = { ...LOCALES.en, content: { ...LOCALES.en.content, npcs: { clerk: { name: "Mara" } } } };
+    const view = menuView(withNpcs, at("edge_of_void"), [], ["clerk", "guard"]);
+    expect(view.options.map((o) => o.label).slice(0, 3)).toEqual([expect.stringMatching(/^Walk to/), "Talk to Mara", "Talk to guard"]);
+    expect(matchCommand(view, "talk to mara")).toMatchObject({ icon: "heroes", effect: { kind: "action", action: { type: "talk", npc: "clerk" } } });
+    expect(menuView(LOCALES.es, at("edge_of_void"), [], ["clerk"]).options.some((o) => o.label === "Hablar con clerk")).toBe(true);
+    expect(menuView(withNpcs, at("edge_of_void")).options.some((o) => o.label.startsWith("Talk"))).toBe(false);
+  });
 });

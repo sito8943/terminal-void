@@ -14,11 +14,13 @@ interface GameTextFieldProps {
   problems: readonly Problem[];
   /** What players read while it is empty; "nothing yet" when undefined. */
   placeholder?: string;
+  /** It is a list of lines even before it has any. */
+  isListed?: boolean;
 }
 
 /** It is saved when the maker leaves it, or with Enter. */
-export function GameTextField({ row, label: what, lang, mainLang, problems, placeholder = WORDS.texts.empty }: GameTextFieldProps) {
-  const { text, isList, conflict, write, store, saveMine, keepFile } = useTextField(row, lang);
+export function GameTextField({ row, label: what, lang, mainLang, problems, placeholder = WORDS.texts.empty, isListed = false }: GameTextFieldProps) {
+  const { text, isList, conflict, write, store, saveMine, keepFile } = useTextField(row, lang, isListed);
   const { project } = useStudio();
   // What each number blank says now, from the game's data: the maker writes {turns}, not 3.
   const data = project?.editing.data;

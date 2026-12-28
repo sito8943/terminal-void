@@ -5,6 +5,7 @@ import { attack, battlePotion, cast, endTurn, flee, throwItem, toggleReactions, 
 import { fight, move, sneak } from "../explore";
 import { tryFeature } from "../features";
 import { newGame } from "../game";
+import { talk } from "../npcs";
 import type { GameData } from "../game-data";
 import { equip, useItem } from "../inventory";
 import { breakCamp, makeCamp, rest } from "../camp";
@@ -77,6 +78,8 @@ export function step(game: GameData, state: GameState, action: Action, rng: Rng)
       return move(game, state, c, action.to, rng);
     case "tryFeature":
       return tryFeature(game, state, c, rng, action.check);
+    case "talk":
+      return talk(game, state, c, rng, action.npc);
     case "makeCamp":
       return makeCamp(game, state);
     case "useItem":

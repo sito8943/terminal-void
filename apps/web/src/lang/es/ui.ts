@@ -83,6 +83,13 @@ export const ui: GenericUiTexts = {
     equipNow: "¿La equipas ahora?",
     logEmpty: "El registro está vacío.",
     walkTo: (room) => `Ir a ${room}`,
+    talkTo: (npc) => `Hablar con ${npc}`,
+    npcGives: {
+      gold: (npc, gold, total) => `${npc} te da ${gold} de oro (tienes ${total}).`,
+      item: (npc, item) => `${npc} te da ${item}.`,
+      mana: (npc, mp) => `${npc} te devuelve ${mp} PM.`,
+      xp: (npc, xp) => `${npc} te enseña algo: +${xp} XP.`,
+    },
     attackTarget: (enemy) => `Atacar a ${enemy}`,
     useOn: (name, enemy) => `${name} a ${enemy}`,
     attackWho: "¿A qué enemigo atacas?",
