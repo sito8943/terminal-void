@@ -85,6 +85,20 @@
 .thing[aria-current] {
   box-shadow: 0 0 0 1px var(--studio-accent);
 }
+/* Picked to move with others: marked as the open one is, with a check before its name. */
+.thing--picked {
+  border-color: var(--studio-accent);
+  box-shadow: 0 0 0 1px var(--studio-accent);
+}
+.thing__pick {
+  margin-inline-end: var(--sito-ui-space-1);
+  color: var(--studio-accent);
+}
+.things__picking {
+  flex: 1;
+  margin: 0;
+  color: var(--sito-ui-color-text-muted, inherit);
+}
 .thing__head {
   grid-area: head;
   display: flex;

@@ -1,13 +1,14 @@
-import { faDiceD20, faPlus } from "@fortawesome/free-solid-svg-icons";
+import { faCheck, faDiceD20, faLayerGroup, faPlus, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { Button, EmptyState, NoResults } from "@sito/ui";
-import { useState } from "react";
+import { Button, EmptyState, IconButton, NoResults, Tooltip } from "@sito/ui";
+import { useEffect, useState } from "react";
 import { SearchField } from "@/shared/components";
 import { useThings } from "@/features/things/hooks/useThings";
 import { WORDS } from "@/lang";
 import { addressOf, goTo, idsOf, isSrdTable, isTable, OPTIONAL_TABLES, type ThingTable, type ViewProps } from "@/shared/lib";
 import { DeleteThingDialog } from "./DeleteThingDialog";
 import { ImportDialog } from "./ImportDialog";
+import { MoveToGroupDialog } from "./MoveToGroupDialog";
 import { NewThingDialog } from "./NewThingDialog";
 import { NewThingCard } from "./NewThingCard";
 import { ThingCard } from "./ThingCard";
@@ -23,7 +24,19 @@ export function ThingsView({ project, view, item }: ViewProps) {
   const [isAdding, setIsAdding] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
   const [deleting, setDeleting] = useState<string>();
+  // Damage types picked to move into a group; undefined when not picking.
+  const [picked, setPicked] = useState<readonly string[]>();
+  const [isMoving, setIsMoving] = useState(false);
+  const isPicking = picked !== undefined;
+  // Escape stops picking.
+  useEffect(() => {
+    if (!isPicking) return;
+    const onKeyDown = (event: KeyboardEvent) => event.key === "Escape" && !event.defaultPrevented && document.querySelector('[role="dialog"]') === null && setPicked(undefined);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isPicking]);
   const words = WORDS.things;
+  const move = words.damageType.move;
   const { data } = project.editing;
   if (!isTable(data[table]) && !(data[table] === undefined && OPTIONAL_TABLES.includes(table))) return <EmptyState title={words.broken(table)} />;
 
@@ -34,7 +47,7 @@ export function ThingsView({ project, view, item }: ViewProps) {
   const selected = item !== undefined && ids.includes(item) ? item : undefined;
   const shape = shapeOf(table);
   // Without a search, the empty card to add one comes after the last of them: alone, when there are none yet.
-  const newCard = wanted === "" && <NewThingCard label={words.new[table]} shape={shape} onClick={() => setIsAdding(true)} />;
+  const newCard = wanted === "" && !isPicking && <NewThingCard label={words.new[table]} shape={shape} onClick={() => setIsAdding(true)} />;
   const open = (id?: string) => goTo(addressOf(table, id));
   const remove = async () => {
     if (deleting === undefined) return;
@@ -60,16 +73,37 @@ export function ThingsView({ project, view, item }: ViewProps) {
       ) : (
         <div className="things__list">
           <div className="things__bar">
-            <SearchField label={words.search[table]} value={search} onChange={setSearch} />
-            <Button variant="submit" color="primary" type="button" onClick={() => setIsAdding(true)}>
-              <FontAwesomeIcon icon={faPlus} />
-              {words.new[table]}
-            </Button>
-            {isSrdTable(table) && (
-              <Button variant="outlined" color="primary" type="button" onClick={() => setIsImporting(true)}>
-                <FontAwesomeIcon icon={faDiceD20} />
-                {words.srd.button}
-              </Button>
+            {isPicking ? (
+              <>
+                <p className="things__picking" aria-live="polite">
+                  {move.picking(picked.length)}
+                </p>
+                <Tooltip label={move.cancel}>
+                  <IconButton aria-label={move.cancel} color="error" type="button" icon={<FontAwesomeIcon icon={faXmark} />} onClick={() => setPicked(undefined)} />
+                </Tooltip>
+                <Tooltip label={move.confirm}>
+                  <IconButton aria-label={move.confirm} color="primary" variant="submit" type="button" disabled={picked.length === 0} icon={<FontAwesomeIcon icon={faCheck} />} onClick={() => setIsMoving(true)} />
+                </Tooltip>
+              </>
+            ) : (
+              <>
+                <SearchField label={words.search[table]} value={search} onChange={setSearch} />
+                <Tooltip label={words.new[table]}>
+                  <IconButton aria-label={words.new[table]} color="primary" variant="submit" type="button" icon={<FontAwesomeIcon icon={faPlus} />} onClick={() => setIsAdding(true)} />
+                </Tooltip>
+                {table === "damageTypes" && ids.length > 1 && (
+                  <Button variant="outlined" color="primary" type="button" onClick={() => setPicked([])}>
+                    <FontAwesomeIcon icon={faLayerGroup} />
+                    {move.button}
+                  </Button>
+                )}
+                {isSrdTable(table) && (
+                  <Button variant="outlined" color="primary" type="button" onClick={() => setIsImporting(true)}>
+                    <FontAwesomeIcon icon={faDiceD20} />
+                    {words.srd.button}
+                  </Button>
+                )}
+              </>
             )}
           </div>
           {found.length === 0 && wanted !== "" && <NoResults message={words.noResults(search.trim())} clearLabel={WORDS.texts.clear} onClear={() => setSearch("")} />}
@@ -89,6 +123,8 @@ export function ThingsView({ project, view, item }: ViewProps) {
                     picture={portraitsOf(project, table, id, actions.nameOf).find((one) => one.picture)?.picture}
                     problems={problemsOfThing(project, table, id).length}
                     isOpen={id === selected}
+                    isPicked={isPicking ? picked.includes(id) : undefined}
+                    onOpen={isPicking ? () => setPicked(picked.includes(id) ? picked.filter((one) => one !== id) : [...picked, id]) : undefined}
                   />
                 ))}
                 {at === found.length - 1 && newCard}
@@ -108,6 +144,18 @@ export function ThingsView({ project, view, item }: ViewProps) {
             setIsAdding(false);
             setSearch("");
             open(id);
+          }}
+        />
+      )}
+      {isMoving && picked !== undefined && (
+        <MoveToGroupDialog
+          project={project}
+          actions={actions}
+          types={picked}
+          onClose={() => setIsMoving(false)}
+          onMoved={() => {
+            setIsMoving(false);
+            setPicked(undefined);
           }}
         />
       )}

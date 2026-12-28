@@ -284,6 +284,20 @@ export const groupOf = (data: GameTables, type: string): string | undefined => {
   return typeof of === "string" ? of : undefined;
 };
 
+/**
+ * Which of these damage types can go into `group` (null: out of any group): not one with types in it (a group is in none), not
+ * the group itself, nor one already there.
+ */
+export const movableToGroup = (data: GameTables, types: readonly string[], group: string | null): string[] =>
+  types.filter((type) => type !== group && typesInGroup(data, type).length === 0 && (groupOf(data, type) ?? null) !== group);
+
+/** The groups these types can go into: the other types that are in no group themselves. */
+export const groupsFor = (data: GameTables, types: readonly string[]): string[] => idsOf(data.damageTypes).filter((type) => !types.includes(type) && groupOf(data, type) === undefined);
+
+/** Puts the types that can go into `group`, or out of any group with null. */
+export const moveToGroup = (data: GameTables, types: readonly string[], group: string | null): Edit[] =>
+  movableToGroup(data, types, group).map((type) => dataEdit(data, "damageTypes", [type, "of"], group));
+
 /** A group only sorts types: what deals damage picks one of these. */
 export const dealtTypesIn = (data: GameTables): string[] => idsOf(data.damageTypes).filter((type) => typesInGroup(data, type).length === 0);
 
