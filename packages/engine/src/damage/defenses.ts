@@ -5,6 +5,12 @@ import type { GameData } from "../game-data";
 import type { Character, Defenses, Enemy, EnemyType } from "../types";
 import { percentIn, type AmountList } from "./amounts";
 
+/** The type, then its group if it has one: what a defense can name to cover it. */
+export const typeAndGroup = (game: Pick<GameData, "damageTypes">, damageType: string): string[] => {
+  const group = game.damageTypes?.[damageType]?.of;
+  return group === undefined ? [damageType] : [damageType, group];
+};
+
 /** How a hit was taken, when it wasn't plain damage. */
 export type Defended = "weak" | "resists" | "immune" | "absorbs";
 
@@ -19,16 +25,18 @@ const defensesOf = (game: GameData, target: Defender): (Defenses | undefined)[] 
 
 /**
  * The damage the enemy or the hero really takes, rounded down; negative when it absorbs it (heals instead).
- * Absorbs beats immune, which beats the rest. In weak and resists the closest one says (an enemy's own over its type's),
- * and the two together multiply: in whole percents, so the rule's double and half still cancel out.
+ * Absorbs beats immune, which beats the rest; a group in any of them covers its types. In weak and resists the type's own id
+ * says over its group's, then the closest one (an enemy's own over its type's), and the two together multiply: in whole
+ * percents, so the rule's double and half still cancel out.
  */
 export function defend(game: GameData, target: Defender, damage: number, damageType?: string): { damage: number; defended?: Defended } {
   if (!damageType) return { damage };
   const defenses = defensesOf(game, target);
-  const lists = (list: "immune" | "absorbs"): boolean => defenses.some((own) => own?.[list]?.includes(damageType));
+  const ids = typeAndGroup(game, damageType);
+  const lists = (list: "immune" | "absorbs"): boolean => defenses.some((own) => ids.some((id) => own?.[list]?.includes(id)));
   if (lists("absorbs")) return { damage: -damage, defended: "absorbs" };
   if (lists("immune")) return { damage: 0, defended: "immune" };
-  const percent = (list: AmountList): number => defenses.map((own) => percentIn(game, list, own?.[list], damageType)).find((one) => one !== undefined) ?? 0;
+  const percent = (list: AmountList): number => ids.flatMap((id) => defenses.map((own) => percentIn(game, list, own?.[list], id))).find((one) => one !== undefined) ?? 0;
   const taken = (100 + percent("weak")) * (100 - percent("resists"));
   if (taken === 10000) return { damage };
   return { damage: Math.floor((damage * taken) / 10000), defended: taken > 10000 ? "weak" : "resists" };

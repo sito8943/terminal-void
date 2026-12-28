@@ -37,4 +37,13 @@ describe("how much weak and resists change a damage type", () => {
     expect(defend(game, hero, 10, "dark")).toEqual({ damage: 8, defended: "resists" });
     expect(defend(game, hero, 10, "cold")).toEqual({ damage: 5, defended: "resists" });
   });
+
+  it("a group covers its types; a type's own id says over its group's, wherever it is", () => {
+    const grouped = (game: GameData): GameData => ({ ...game, damageTypes: { ...game.damageTypes, magical: {}, dark: { of: "magical" } } });
+    expect(hit(grouped(withDefenses({ resists: { magical: 30 } })), 10)).toEqual({ damage: 7, defended: "resists" });
+    expect(hit(grouped(withDefenses({ resists: { magical: 30 } }, { resists: { dark: 50 } })), 10)).toEqual({ damage: 5, defended: "resists" });
+    expect(hit(grouped(withDefenses({ immune: ["magical"] })), 10)).toEqual({ damage: 0, defended: "immune" });
+    expect(hit(grouped(withDefenses({ absorbs: ["magical"] })), 10)).toEqual({ damage: -10, defended: "absorbs" });
+    expect(hit(withDefenses({ resists: { magical: 30 } }), 10)).toEqual({ damage: 10 });
+  });
 });

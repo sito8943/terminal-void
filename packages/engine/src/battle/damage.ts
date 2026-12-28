@@ -1,7 +1,7 @@
 // Hurting enemies and the hero, and what the hero earns the moment an enemy falls.
 
 import { addDefeated, gainXp, takeDamage } from "../character";
-import { defend, healingOf, type Defended } from "../damage";
+import { defend, healingOf, typeAndGroup, type Defended } from "../damage";
 import type { GameData } from "../game-data";
 import { line, msg, nameOf, ref } from "../messages";
 import { levelUpMessages } from "../progress";
@@ -47,7 +47,7 @@ export function hurtEnemy(game: GameData, before: Turn, index: number, rolled: n
   const taken = defend(game, enemy, rolled, damageType);
   const { damage } = taken;
   let turn = sayDefended(before, nameOf(enemy), rolled, taken, ENEMY_TONE, damageType);
-  if (damageType && enemy.regenerates && enemy.stoppedBy?.includes(damageType)) turn = withEffects(turn, { burned: { ...turn.effects.burned, [index]: true } });
+  if (damageType && enemy.regenerates && typeAndGroup(game, damageType).some((id) => enemy.stoppedBy?.includes(id))) turn = withEffects(turn, { burned: { ...turn.effects.burned, [index]: true } });
   if (damage < 0) return { ...turn, enemies: turn.enemies.map((e, i) => (i === index ? { ...e, hp: Math.min(e.hp - damage, e.maxHp) } : e)) };
   if (damage === 0) return turn;
   const hurt = { ...enemy, hp: Math.max(enemy.hp - damage, 0) };
