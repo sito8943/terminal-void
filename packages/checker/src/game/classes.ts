@@ -1,10 +1,9 @@
-import { idsOf, list, obj, rowsOf, str, type Obj } from "../data";
+import { idsOf, isObj, list, obj, rowsOf, str, type Obj } from "../data";
 import { error, suggestion, warning } from "../report";
 import type { Problem } from "../types";
-import { REQUIRED_CHECKS } from "./constants";
 import { savesOf } from "./utils";
 
-/** Each class can fight from the start, and the checks the rules ask for exist. */
+/** Each class can fight from the start; what classes and races say about checks is right. */
 export function classes(game: Obj): Problem[] {
   const spells = rowsOf(game.spells).map(([, s]) => s);
   const perClass = idsOf(game.classes).flatMap((key) => {
@@ -23,8 +22,29 @@ export function classes(game: Obj): Problem[] {
     }
     return out;
   });
-  const checks = REQUIRED_CHECKS.filter((id) => obj(game.checks)[id] === undefined).map((id) =>
-    error(`checks.${id}`, `The rules need a check called "${id}". Add "${id}: { expert: <class id>, target: <number> }" to "checks".`),
-  );
-  return [...perClass, ...checks];
+  return [...perClass, ...proficiencies(game), ...oldExperts(game)];
 }
+
+const LEVELS = ["proficient", "expert"];
+
+/** What classes and races say about checks: existing ones, and proficient or expert. */
+function proficiencies(game: Obj): Problem[] {
+  const ids = idsOf(game.checks);
+  return (["classes", "races"] as const).flatMap((table) =>
+    rowsOf(game[table]).flatMap(([k, row]) => {
+      if (row.checks === undefined) return [];
+      const where = `${table}.${k}.checks`;
+      if (!isObj(row.checks)) return [error(where, `This has to be a table of levels by check, like { "${ids[0] ?? "sneak"}": "expert" }.`)];
+      return Object.entries(row.checks).flatMap(([id, level]) => [
+        ...(ids.includes(id) ? [] : [error(`${where}.${id}`, `There is no check "${id}". ${suggestion(id, ids)}`)]),
+        ...(LEVELS.includes(str(level) ?? "") ? [] : [error(`${where}.${id}`, `A level is "proficient" or "expert". It is ${JSON.stringify(level)}.`)]),
+      ]);
+    }),
+  );
+}
+
+/** A check's own `expert` still works, but it belongs on the class now. */
+const oldExperts = (game: Obj): Problem[] =>
+  rowsOf(game.checks).flatMap(([id, check]) =>
+    check.expert === undefined ? [] : [warning(`checks.${id}.expert`, `Old way: put "checks": { "${id}": "expert" } on the class ${String(check.expert)} instead.`)],
+  );

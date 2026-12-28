@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { changedData } from "./data";
 import { withEdit } from "./project";
-import { addSubrace, addThing, givesOf, npcsIn, setGives, setStartingItem, startingItemsOf, isDefault, raceAbove, setDefault, subracesIn, modifierOf, savesIn, savesOf, scoresOf, setScore, signed, challengeOf, roomsWith, roomsWithoutBoss, setBossOf, scenariosOfEnemy, setScenariosOf, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setCalled, setEffect, setSaves, setSpells, castersOf, defensePercentOf, defensesOf, enemiesOfType, setDefenses, setPercent, withoutDamageType, usersOfDamage, dealtTypesIn, groupOf, groupsFor, takenPercentOf, movableToGroup, moveToGroup, typesInGroup, shareOf, takenIds, enemiesWith, mechanicsOf, newMechanic, setMechanics, setSummon, spellCallersOf, summonedBy, withCondition, withCost, withPays, withTrigger, withUses, triggerOf } from "./things";
+import { addSubrace, addThing, checkLevelsOf, setCheckLevel, givesOf, npcsIn, setGives, setStartingItem, startingItemsOf, isDefault, raceAbove, setDefault, subracesIn, modifierOf, savesIn, savesOf, scoresOf, setScore, signed, challengeOf, roomsWith, roomsWithoutBoss, setBossOf, scenariosOfEnemy, setScenariosOf, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setCalled, setEffect, setSaves, setSpells, castersOf, defensePercentOf, defensesOf, enemiesOfType, setDefenses, setPercent, withoutDamageType, usersOfDamage, dealtTypesIn, groupOf, groupsFor, takenPercentOf, movableToGroup, moveToGroup, typesInGroup, shareOf, takenIds, enemiesWith, mechanicsOf, newMechanic, setMechanics, setSummon, spellCallersOf, summonedBy, withCondition, withCost, withPays, withTrigger, withUses, triggerOf } from "./things";
 import type { Edit, GameTables, Project, TextRow } from "./types";
 
 const data: GameTables = {
@@ -463,5 +463,19 @@ describe("starting items", () => {
     expect(startingItemsOf(carryingAfter(setStartingItem(carrying, "classes", "rogue", "potion", 3)), "classes", "rogue")).toEqual([["potion", 3]]);
     expect(setStartingItem(carrying, "classes", "rogue", "potion", 0)).toMatchObject({ file: "data/classes.json", path: ["rogue", "startingItems"], value: null });
     expect(setStartingItem(carrying, "races", "dwarf", "potion", 1)).toMatchObject({ file: "data/races.json", path: ["dwarf", "startingItems"], value: { potion: 1 } });
+  });
+});
+
+describe("check levels", () => {
+  const skilled = { classes: { rogue: { checks: { sneak: "expert", pick: "proficient" } } }, races: { dwarf: {} } };
+
+  it("sets one, changes it, and takes the table out with the last one", () => {
+    expect(checkLevelsOf(skilled, "classes", "rogue")).toEqual({ sneak: "expert", pick: "proficient" });
+    expect(setCheckLevel(skilled, "classes", "rogue", "spot", "proficient")).toMatchObject({ file: "data/classes.json", path: ["rogue", "checks"], value: { sneak: "expert", pick: "proficient", spot: "proficient" } });
+    expect(setCheckLevel(skilled, "classes", "rogue", "sneak", "proficient")).toMatchObject({ value: { pick: "proficient", sneak: "proficient" } });
+    expect(setCheckLevel(skilled, "classes", "rogue", "sneak", "none")).toMatchObject({ value: { pick: "proficient" } });
+    const last = { classes: { rogue: { checks: { sneak: "expert" } } } };
+    expect(setCheckLevel(last, "classes", "rogue", "sneak", "none")).toMatchObject({ path: ["rogue", "checks"], value: null });
+    expect(setCheckLevel(skilled, "races", "dwarf", "spot", "expert")).toMatchObject({ file: "data/races.json", path: ["dwarf", "checks"], value: { spot: "expert" } });
   });
 });

@@ -122,9 +122,13 @@ name in the texts (`content.stats.str = { "name": "Strength", "short": "STR" }`)
   each level's HP (and resting) and on initiative. A class's `armorStatMax` caps what goes on AC (heavy armor: 0, medium: 2), and
   its `armor` is the armor before it (leather 11, Mage Armor 13). An enemy without `initiative` uses its DEX.
 - A game without `statFor.hp` gives every hero `rules.conBonus` instead.
-- A check's `stat` (`checks.json`: sneak `"dex"`, spot `"wis"`…) puts its modifier on the hero's roll, and the class that is its
-  `expert` adds twice its proficiency. A check without a stat uses `rules.checkBonus` and `checkExpertBonus` (+1 every
-  `checkLevelsPerBonus` levels).
+- A check's `stat` (`checks.json`: sneak `"dex"`, spot `"wis"`…) puts its modifier on the hero's roll. Who is good at it is said by
+  classes and races: `"checks": { "sneak": "expert", "pick": "proficient" }` on a class or a race (a subrace's go over its race's, by
+  check). Proficient adds the proficiency once, expert twice; the best of the hero's class and race counts. A check without a stat
+  uses `rules.checkBonus`, `checkProficientBonus` (`checkBonus` if missing) and `checkExpertBonus` (+1 every `checkLevelsPerBonus`
+  levels). The old `expert` on a check (the one class that is best at it) still works, and the checker warns to move it to the class.
+  `sneak` and `spot` are optional: without `sneak` there is no "Sneak past" when meeting enemies; without `spot` an ambush is never a
+  surprise.
 - A check's `opposedBy` (sneak: `"spot"`) makes it go against the enemies there: 10 + the best of their bonuses in that check,
   their own `checks` (a goblin's `{ "sneak": 6 }`) or their score in its stat. Sneaking past, hiding in battle and spotting an
   ambush work this way; with no enemies it is the check's `target`.

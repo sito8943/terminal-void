@@ -50,7 +50,7 @@ what they are.
 
 Things to know:
 
-- Keep the checks `sneak` and `spot`: the rules ask for them.
+- `sneak` and `spot` are optional checks: without them there is no sneaking past, and ambushes are never a surprise. Say who is good at a check with `"checks": { "<id>": "proficient" | "expert" }` on classes and races.
 - A room with `"canCamp": false` doesn't let the hero make camp there (the option isn't offered; typing it says so). Left out, they can.
 - A room with `"spar": {}` lets the hero fight a made-up hero there (the "Spar" option). `levels`, `onLoss` and `xpShare` change it: [README](README.md#sparring).
 - A group of an area shows up in all of the area. To keep it to some places, give it `scenarios` and/or `rooms` (ids of that area's): `{ "enemies": ["troll"], "rooms": ["toll_bridge"] }`.
@@ -116,8 +116,7 @@ The studio's pages of stats, damage types, enemy types, conditions, items, enemi
   voice; other languages show as missing in the checker.
 - **Credits**: the first import adds the SRD's sentence to `look.json`. Keep it.
 - A class's starter weapon goes in `game.json` (`starterWeapons`) if the class has none; the first race becomes `defaultRace`.
-- Hide (the rogue's) needs a `sneak` check, and the rules need `sneak` and `spot` anyway: a game from nothing must add them in
-  `data/checks.json`.
+- Hide (the rogue's) needs a `sneak` check; a game from nothing adds it in `data/checks.json` only if it wants one.
 
 To try the tools of this repo on a game folder somewhere else (it needs its own `node_modules`):
 `GAME_DIR=/path/to/game pnpm dev` (also `build`, `play` and `check-game`).

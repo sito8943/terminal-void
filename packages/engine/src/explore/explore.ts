@@ -1,6 +1,6 @@
 import { ambush, spawnGroup, startBattle } from "../battle";
 import { createEnemy } from "../character";
-import { rollCheck } from "../checks";
+import { hasCheck, rollCheck } from "../checks";
 import { formatDice, rollDice } from "../dice";
 import { lookup, type GameData } from "../game-data";
 import { fail, line, msg, nameOf, namesOf } from "../messages";
@@ -74,6 +74,7 @@ export const fight = (game: GameData, state: GameState, c: Character, enemies: E
 
 /** Skill check to walk past them. Success: no battle and no rewards. Failure: the hero is surprised. */
 export function sneak(game: GameData, state: GameState, c: Character, enemies: Enemy[], rng: Rng): StepResult {
+  if (!hasCheck(game, "sneak")) return fail(state, line("error.noSneak", "error"));
   const { success, ...check } = rollCheck(game, c, "sneak", rng, enemies);
   if (success) return { state: { ...state, phase: { kind: "explore" } }, messages: [msg("check.sneak.success", check, "good")] };
   return startBattle(game, state, c, enemies, rng, { surprised: "hero", intro: [msg("check.sneak.fail", check, "bad")] });

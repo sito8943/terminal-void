@@ -1,4 +1,5 @@
 import type { Message, MessageKey } from "@terminal-void/engine";
+import { hasCheck } from "@/shared/lib/engine";
 import { SCREENS } from "@/shared/lib/screens";
 import type { Session, Turn } from "@/shared/lib/session";
 import { BASIC_TIPS, TIP_IDS } from "./constants";
@@ -16,7 +17,8 @@ function applies(tip: TipId, before: Session, after: Session, messages: readonly
     case "turn":
       return said("battle.turn");
     case "encounter":
-      return after.game.phase.kind === "encounter";
+      // It tells about sneaking past: a game without that check has nothing to say here.
+      return after.game.phase.kind === "encounter" && hasCheck("sneak");
     case "armor":
       return said(...ATTACKS);
     case "magic":

@@ -1,7 +1,7 @@
 // What enemies do on their turns, and the hero's automatic reactions to it.
 
 import { casterLevel } from "../challenge";
-import { checkBonus, enemyCheck } from "../checks";
+import { checkBonus, enemyCheck, hasCheck } from "../checks";
 import { PASSIVE_BASE } from "../checks/constants";
 import { critDice, d20, formatDice, rollDice } from "../dice";
 import { lookup, type GameData } from "../game-data";
@@ -146,7 +146,8 @@ function enemyHeal(game: GameData, turn: Turn, index: number, skill: string, eff
 /** Nimble Escape: its check (sneak) against the effect's `target` (D&D's Hide: 15), or else 10 + the hero's opposing one (spot). */
 function enemyConceal(game: GameData, turn: Turn, index: number, effect: EffectOf<"conceal">, rng: Rng): Turn {
   const enemy = turn.enemies[index];
-  if (!enemy) return turn;
+  // A skill of a check the game doesn't have does nothing (the checker says so).
+  if (!enemy || !hasCheck(game, effect.check)) return turn;
   const { opposedBy, target: plain } = lookup(game, "checks", effect.check);
   const against = opposedBy === undefined ? plain : PASSIVE_BASE + checkBonus(game, turn.character, opposedBy);
   const d = rollD20(game, rng, checkEdge(game, turn.effects.conditions[index] ?? []));

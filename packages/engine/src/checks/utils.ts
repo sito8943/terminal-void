@@ -1,4 +1,5 @@
-import { lookup, type GameData } from "../game-data";
+import { raceOf } from "../character";
+import { entryOf, lookup, type GameData } from "../game-data";
 import type { Advantage } from "../battle/types";
 import { rollD20 } from "../battle/utils";
 import { d20 } from "../dice";
@@ -7,34 +8,48 @@ import type { Rng } from "../rng";
 import { proficiency, statModifier, statScore } from "../stats";
 import type { Character, Enemy } from "../types";
 import { PASSIVE_BASE } from "./constants";
-import type { CheckRoll } from "./types";
+import type { CheckLevel, CheckRoll } from "./types";
 
-/** The expert class adds its proficiency twice, like D&D's Expertise. */
-const EXPERTISE = 2;
+/** Expertise adds the proficiency twice, like D&D's; being proficient adds it once. */
+const TIMES = { proficient: 1, expert: 2 } as const;
+
+/** Whether the game has this check: a game may have no sneak or no spot. */
+export const hasCheck = (game: GameData, key: string): boolean => entryOf(game.checks, key) !== undefined;
 
 /**
- * What the hero adds to the d20. With a `stat`: its modifier, plus twice the proficiency in the class's best check. Without one:
- * `rules.checkExpertBonus` or `checkBonus`, and +1 every few levels.
+ * How good the hero is at a check: the best of their class's and race's `checks` (expert > proficient), or undefined.
+ * The old `expert` on the check itself still counts for its class.
+ */
+export function checkLevel(game: GameData, c: Character, key: string): CheckLevel | undefined {
+  const own = c.stats.checks?.[key] ?? (entryOf(game.checks, key)?.expert === c.stats.id ? "expert" : undefined);
+  const race = raceOf(game, c.race)?.checks?.[key];
+  return own === "expert" || race === "expert" ? "expert" : own ?? race;
+}
+
+/**
+ * What the hero adds to the d20. With a `stat`: its modifier, plus the proficiency once (proficient) or twice (expert). Without
+ * one: `rules.checkExpertBonus`, `checkProficientBonus` (or `checkBonus`) or `checkBonus`, and +1 every few levels.
  */
 export function checkBonus(game: GameData, c: Character, key: string): number {
-  const { expert, stat } = lookup(game, "checks", key);
-  const isExpert = expert === c.stats.id;
-  if (game.stats && stat !== undefined) return statModifier(statScore(game, c, stat)) + (isExpert ? EXPERTISE * proficiency(game, c.level) : 0);
-  const { checkExpertBonus = 0, checkBonus: plain = 0, checkLevelsPerBonus } = game.rules;
-  return (isExpert ? checkExpertBonus : plain) + (checkLevelsPerBonus ? Math.floor(c.level / checkLevelsPerBonus) : 0);
+  const { stat } = lookup(game, "checks", key);
+  const level = checkLevel(game, c, key);
+  if (game.stats && stat !== undefined) return statModifier(statScore(game, c, stat)) + (level ? TIMES[level] * proficiency(game, c.level) : 0);
+  const { checkExpertBonus = 0, checkBonus: plain = 0, checkProficientBonus = plain, checkLevelsPerBonus } = game.rules;
+  const levelBonus = checkLevelsPerBonus ? Math.floor(c.level / checkLevelsPerBonus) : 0;
+  return (level === "expert" ? checkExpertBonus : level === "proficient" ? checkProficientBonus : plain) + levelBonus;
 }
 
 /** An enemy's bonus in a check: its own, or the modifier of the check's stat; undefined if the game has neither. */
 export function enemyCheck(game: GameData, e: Enemy, key: string): number | undefined {
   const own = e.checks?.[key];
   if (own !== undefined) return own;
-  const { stat } = lookup(game, "checks", key);
+  const stat = entryOf(game.checks, key)?.stat;
   return game.stats && stat !== undefined ? statModifier(e.stats?.[stat] ?? PASSIVE_BASE) : undefined;
 }
 
 /** Which of the enemies the check goes against: the one with the best bonus in its `opposedBy`, or undefined (the plain target). */
 export function checkFoe(game: GameData, key: string, enemies: readonly Enemy[] = []): number | undefined {
-  const { opposedBy } = lookup(game, "checks", key);
+  const opposedBy = entryOf(game.checks, key)?.opposedBy;
   if (opposedBy === undefined) return undefined;
   return enemies.reduce<number | undefined>((best, e, i) => {
     const bonus = enemyCheck(game, e, opposedBy);
@@ -51,9 +66,9 @@ export function checkTarget(game: GameData, key: string, enemies: readonly Enemy
   return bonus === undefined ? check.target : PASSIVE_BASE + bonus;
 }
 
-/** Lowest d20 that counts: some skills never roll low in the class's best check. */
+/** Lowest d20 that counts: some skills never roll low in a check the hero is proficient or expert in. */
 const lowestRoll = (game: GameData, c: Character, key: string): number =>
-  lookup(game, "checks", key).expert === c.stats.id ? Math.max(1, ...knownEffects(game, c, "minimumRoll").map(({ effect }) => effect.roll)) : 1;
+  checkLevel(game, c, key) !== undefined ? Math.max(1, ...knownEffects(game, c, "minimumRoll").map(({ effect }) => effect.roll)) : 1;
 
 /** Chance of success, 0–1, against these enemies if the check is opposed. */
 export function checkChance(game: GameData, c: Character, key: string, enemies: readonly Enemy[] = []): number {

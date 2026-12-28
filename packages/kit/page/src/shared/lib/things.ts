@@ -3,7 +3,7 @@ import { BUILT_IN_CONDITIONS, shovesWith, spellsWith, withoutCondition } from ".
 import { changesSomething, dataEdit, GAME, idsOf, listOf, tableOf, textsOf, valueAt } from "./data";
 import { isTable } from "./menus";
 import { textsFile, withoutWords } from "./texts";
-import type { StatData, AreaData, ClassData, ConditionData, DamagePartData, DamageTypeData, OtherAttack, Defense, DefensesData, DropData, Edit, EnemyData, MechanicCost, MechanicData, MechanicWhen, EnemyTypeData, GameTables, GroupData, ItemData, ItemType, NpcData, RaceData, ScenarioData, SkillCost, SkillData, SpellData, TextRow, ThingTable } from "./types";
+import type { CheckLevel, StatData, AreaData, ClassData, ConditionData, DamagePartData, DamageTypeData, OtherAttack, Defense, DefensesData, DropData, Edit, EnemyData, MechanicCost, MechanicData, MechanicWhen, EnemyTypeData, GameTables, GroupData, ItemData, ItemType, NpcData, RaceData, ScenarioData, SkillCost, SkillData, SpellData, TextRow, ThingTable } from "./types";
 
 /** What the studio has a form for, besides rooms. */
 export const THING_TABLES: readonly ThingTable[] = ["areas", "scenarios", "npcs", "enemies", "skills", "spells", "items", "classes", "races", "genders", "stats", "damageTypes", "enemyTypes", "conditions"];
@@ -652,6 +652,17 @@ const XP_BY_CR: readonly (readonly [string, number])[] = [
 export function challengeOf(xp: unknown): string | undefined {
   if (typeof xp !== "number" || !Number.isFinite(xp)) return undefined;
   return XP_BY_CR.findLast(([, least]) => xp >= least)?.[0] ?? "0";
+}
+
+/** The checks a class or a race is good at: check id → level (anything else is left out). */
+export const checkLevelsOf = (data: GameTables, table: "classes" | "races", id: string): Record<string, CheckLevel> =>
+  Object.fromEntries(Object.entries(tableOf(thingAt(data, table, id).checks)).flatMap(([check, level]) => (level === "proficient" || level === "expert" ? [[check, level]] : [])));
+
+/** Sets how good a class or a race is at a check; none takes it out, and the last one out takes the table. */
+export function setCheckLevel(data: GameTables, table: "classes" | "races", id: string, check: string, level: CheckLevel | "none"): Edit {
+  const { [check]: _old, ...others } = checkLevelsOf(data, table, id);
+  const next = level === "none" ? others : { ...others, [check]: level };
+  return dataEdit(data, table, [id, "checks"], Object.keys(next).length > 0 ? next : null);
 }
 
 /** What new heroes of a class or a race carry: item id → how many. */

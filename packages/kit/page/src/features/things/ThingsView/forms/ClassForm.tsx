@@ -10,6 +10,7 @@ import { ClassSaves } from "./ClassSaves";
 import { ClassWeapon } from "./ClassWeapon";
 import { ClassMoves } from "./ClassMoves";
 import { StartingItems } from "./StartingItems";
+import { CheckLevels } from "./CheckLevels";
 
 const HIT_DICE = ["4", "6", "8", "10", "12"];
 
@@ -42,6 +43,7 @@ export function ClassForm({ part, ...props }: PartProps) {
             <NumberIn {...props} path={["hpPerLevel"]} label={words.hpPerLevel} isOptional />
           </div>
           <StatScores {...props} table="classes" />
+          <CheckLevels {...props} table="classes" />
         </>
       )}
       {shows("weapon") && (

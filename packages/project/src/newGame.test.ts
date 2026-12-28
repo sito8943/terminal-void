@@ -20,7 +20,7 @@ describe("a new game", () => {
     // An empty stats table is a game without stats: until it has some, "statFor" waits.
     expect(data?.stats).toBeUndefined();
     for (const table of ["classes", "items", "enemies", "rooms", "damageTypes"] as const) expect(data?.[table]).toEqual({});
-    expect(problems.map(({ where }) => where).toSorted()).toEqual(["checks.sneak", "checks.spot", "startRoom"]);
+    expect(problems.map(({ where }) => where).toSorted()).toEqual(["startRoom"]);
   });
 
   it("keeps any name as it is written", async () => {

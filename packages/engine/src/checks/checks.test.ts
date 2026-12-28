@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { createEngine } from "../engine";
 import { checkBonus as checkBonusOf } from "./utils";
 import { TERMINAL_VOID, checkBonus, checkChance, checkFoe, checkTarget, createCharacter, createEnemy, d, rollCheck, seq } from "../test/helpers";
 
@@ -52,5 +53,60 @@ describe("skill checks", () => {
   it("succeeds when d20 + bonus reaches the target", () => {
     expect(rollCheck(warrior, "sneak", seq(d(12)))).toEqual({ roll: 12, bonus: 1, target: 13, success: true });
     expect(rollCheck(warrior, "sneak", seq(d(11))).success).toBe(false);
+  });
+});
+
+const withChecks = (classes: Record<string, unknown>, races: Record<string, unknown> = {}) => {
+  const game = {
+    ...TERMINAL_VOID,
+    classes: Object.fromEntries(Object.entries(TERMINAL_VOID.classes).map(([id, row]) => [id, { ...row, checks: undefined, ...(classes[id] as object) }])),
+    races: Object.fromEntries(Object.entries(TERMINAL_VOID.races ?? {}).map(([id, row]) => [id, { ...row, ...(races[id] as object) }])),
+  };
+  return { game: game as typeof TERMINAL_VOID, ...createEngine(game as typeof TERMINAL_VOID) };
+};
+
+const warriorOf = (engine: ReturnType<typeof createEngine>, raceKey = "human") => engine.createCharacter("Ada", "warrior", raceKey);
+
+describe("proficiency from classes and races", () => {
+  it("proficient adds the proficiency once, expert twice; the best of class and race counts", () => {
+    // Warrior: DEX 12 (+1), proficiency +2 at level 1.
+    const none = withChecks({});
+    const proficient = withChecks({ warrior: { checks: { sneak: "proficient" } } });
+    const expert = withChecks({ warrior: { checks: { sneak: "expert" } } });
+    const race = withChecks({}, { dwarf: { checks: { sneak: "proficient" } } });
+    const both = withChecks({ warrior: { checks: { sneak: "proficient" } } }, { dwarf: { checks: { sneak: "expert" } } });
+    expect(warriorOf(none).stats.checks).toBeUndefined();
+    expect([none, proficient, expert].map((e) => e.checkBonus(warriorOf(e), "sneak"))).toEqual([1, 3, 5]);
+    expect(race.checkBonus(warriorOf(race, "dwarf"), "sneak")).toBe(3);
+    expect(race.checkBonus(warriorOf(race, "elf"), "sneak")).toBe(2); // the elf: DEX +2, no proficiency
+    expect(both.checkBonus(warriorOf(both, "dwarf"), "sneak")).toBe(5);
+  });
+
+  it("a subrace's checks merge over its race's, by check", () => {
+    const { game } = withChecks({}, { dwarf: { checks: { sneak: "proficient", spot: "proficient" } }, elf: { of: "dwarf", checks: { spot: "expert" } } });
+    expect(createEngine(game).raceOf("elf")?.checks).toEqual({ sneak: "proficient", spot: "expert" });
+  });
+
+  it("a proficient hero without stats gets checkProficientBonus, or checkBonus if the game has none", () => {
+    const rules = { ...TERMINAL_VOID.rules, checkExpertBonus: 6, checkBonus: 1, checkProficientBonus: 3 };
+    const plain = { ...TERMINAL_VOID, stats: undefined, rules };
+    const proficient = { ...warrior, stats: { ...warrior.stats, checks: { sneak: "proficient" as const } } };
+    expect(checkBonusOf(plain, proficient, "sneak")).toBe(3);
+    expect(checkBonusOf({ ...plain, rules: { ...rules, checkProficientBonus: undefined } }, proficient, "sneak")).toBe(1);
+  });
+
+  it("the old expert of a check still works, unless the class says something else", () => {
+    const old = { ...TERMINAL_VOID, checks: { ...TERMINAL_VOID.checks, sneak: { target: 13, stat: "dex", opposedBy: "spot", expert: "warrior" } } };
+    const bare = { ...warrior, stats: { ...warrior.stats, checks: undefined } };
+    expect(checkBonusOf(old, bare, "sneak")).toBe(5);
+    expect(checkBonusOf(old, { ...bare, stats: { ...bare.stats, checks: { sneak: "proficient" } } }, "sneak")).toBe(3);
+  });
+
+  it("Reliable Talent works on the checks the hero is proficient in, not on the others", () => {
+    const proficient = withChecks({ warrior: { checks: { force: "proficient" } } }, {});
+    const level7 = { ...proficient.createCharacter("Ada", "warrior"), level: 7 };
+    expect(proficient.rollCheck(level7, "force", seq(d(1))).roll).toBe(1);
+    const rogueHero = withChecks({ rogue: { checks: { force: "proficient" } } });
+    expect(rogueHero.rollCheck({ ...rogueHero.createCharacter("Ada", "rogue"), level: 7 }, "force", seq(d(1))).roll).toBe(10);
   });
 });

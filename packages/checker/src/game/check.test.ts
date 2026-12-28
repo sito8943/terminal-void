@@ -119,6 +119,15 @@ describe("checkGame", () => {
     expectOne({ "classes.knight.startingItems": { tonic: 0 } }, "error", "classes.knight.startingItems.tonic", "1 or more");
     expectOne({ "classes.knight.startingItems": { amulet: 1 } }, "error", "classes.knight.startingItems.amulet", 'There is no item "amulet"');
     expectOne({ "classes.knight.startingItems": ["tonic"] }, "error", "classes.knight.startingItems", "a table of item ids");
+    // A game may have neither sneak nor spot.
+    expect(found({ "checks.sneak": undefined, "checks.spot": undefined, "classes.knight.checks": undefined, "features.well.orChecks": undefined })).toEqual([]);
+    expect(found({ races: { dwarf: { id: "dwarf", checks: { pray: "proficient" } } }, defaultRace: "dwarf" })).toEqual([]);
+    expect(checkGame(game({ "checks.pray": { expert: "witch", target: 10 } }))).toContainEqual({
+      level: "warning",
+      where: "checks.pray.expert",
+      message: 'Old way: put "checks": { "pray": "expert" } on the class witch instead.',
+    });
+    expectOne({ "checks.pray": { expert: "wich", target: 10 } }, "error", "checks.pray.expert", 'Did you mean "witch"');
     const checks = { "checks.sneak.stat": "dex", "checks.sneak.opposedBy": "spot", "enemies.rat.checks": { sneak: 2 } };
     expect(found({ stats, ...main, ...checks })).toEqual([]);
     expectOne({ stats, ...main, ...checks, "checks.sneak.stat": "luck" }, "error", "checks.sneak.stat", 'There is no stat "luck"');
@@ -179,7 +188,9 @@ describe("checkGame", () => {
     ["an unknown check", { "features.well.check": "prey" }, "features.well.check", 'Did you mean "pray"'],
     ["an unknown other check", { "features.well.orChecks": ["prey"] }, "features.well.orChecks", 'Did you mean "pray"'],
     ["a class without a starter weapon", { "starterWeapons.knight": undefined }, "starterWeapons.knight", "no starter weapon"],
-    ["a missing required check", { "checks.spot": undefined }, "checks.spot", 'need a check called "spot"'],
+    ["a check of a class that doesn't exist", { "classes.knight.checks": { sneek: "expert" } }, "classes.knight.checks.sneek", 'Did you mean "sneak"'],
+    ["a check of a race that doesn't exist", { races: { dwarf: { id: "dwarf", checks: { prey: "expert" } } }, defaultRace: "dwarf" }, "races.dwarf.checks.prey", 'Did you mean "pray"'],
+    ["a check level that is no level", { "classes.knight.checks": { sneak: "master" } }, "classes.knight.checks.sneak", '"proficient" or "expert"'],
     ["a one-way exit", { "rooms.gate.exits": [] }, "rooms.hall.exits", "no way back"],
     ["a room that leads to itself", { "rooms.gate.exits": ["hall", "gate"] }, "rooms.gate.exits", "leads to itself"],
     ["a room nobody reaches", { "rooms.cave": { scenario: "damp", exits: [] } }, "rooms.cave", "No way leads here"],

@@ -12,6 +12,7 @@ import { PlayableSwitch } from "./PlayableSwitch";
 import { RaceGenders } from "./RaceGenders";
 import { RaceSubraces } from "./RaceSubraces";
 import { StartingItems } from "./StartingItems";
+import { CheckLevels } from "./CheckLevels";
 
 /** What a race adds, what damage types do to it (only in games that have them) and how well healing works on it. */
 
@@ -86,6 +87,7 @@ export function RaceForm({ part, ...props }: PartProps) {
         <NumberIn {...props} path={["attackBonus"]} label={words.attackBonus} hint={words.attackBonusHint} isOptional />
       </div>
       <p className="hint">{words.empty}</p>
+      <CheckLevels {...props} table="races" />
       {defenses}
       {items}
     </>

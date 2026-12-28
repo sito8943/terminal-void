@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Rng } from "../rng";
+import { createEngine } from "../engine";
 import { type Action } from "../step";
-import { type RoomKey, createCharacter, createGame, d, never, rollEvent, seq, step, withHero } from "../test/helpers";
+import { type RoomKey, TERMINAL_VOID, createCharacter, createEnemy, createGame, d, never, rollEvent, seq, step, withHero } from "../test/helpers";
 import type { Character, GameState } from "../types";
 
 const metIn = (room: RoomKey, to: RoomKey, level: number, pick: number) => {
@@ -150,6 +151,25 @@ describe("encounter", () => {
     const r = step(withHero(), WALK, seq(d(1), 0.7, d(7), d(12), d(4)));
     expect(r.messages[4]?.key).toBe("check.spot.success");
     expect(r.messages[5]?.params).toMatchObject({ roll: 12, advantage: 0 });
+  });
+});
+
+describe("a game without sneak and spot", () => {
+  const { sneak: _sneak, spot: _spot, ...checks } = TERMINAL_VOID.checks;
+  const bare = createEngine({ ...TERMINAL_VOID, checks });
+
+  it("an ambush is never a surprise: no roll, a plain battle", () => {
+    const r = bare.step(withHero(), WALK, seq(d(1), 0.7, d(7), d(12), d(4)));
+    expect(r.state.phase.kind).toBe("battle");
+    expect(keys(r).some((key) => key.startsWith("check."))).toBe(false);
+  });
+
+  it("there is no sneaking past an encounter: the action fails and the encounter stays", () => {
+    const state: GameState = { ...withHero(), phase: { kind: "encounter", enemies: [createEnemy("goblin")] } };
+    const r = bare.step(state, { type: "sneak" }, never);
+    expect(r.state).toBe(state);
+    expect(keys(r)).toEqual(["error.noSneak"]);
+    expect(bare.step(state, { type: "fight" }, seq(d(10), d(10), d(10), d(10))).state.phase.kind).toBe("battle");
   });
 });
 

@@ -1,6 +1,6 @@
 // The player's moves in battle. Each one checks that it is possible, pays for it and leaves the rest of the turn open.
 
-import { rollCheck } from "../checks";
+import { hasCheck, rollCheck } from "../checks";
 import { d20, formatDice, rollDice } from "../dice";
 import { lookup, type GameData } from "../game-data";
 import { canUseItem, drink, itemWasted, potionMessage } from "../inventory/utils";
@@ -26,8 +26,10 @@ export function startBattle(game: GameData, state: GameState, c: Character, enem
   return resolve(game, state, openRound(game, rollInitiative(game, started, surprised, rng), rng));
 }
 
-/** An ambush: the hero may spot it in time (skill check); if not, they are surprised. */
+/** An ambush: the hero may spot it in time (skill check); if not, they are surprised. Without a spot check, it is a plain battle. */
 export function ambush(game: GameData, state: GameState, c: Character, enemies: Enemy[], rng: Rng, intro: Message[]): StepResult {
+  // A game without a spot check has no surprises.
+  if (!hasCheck(game, "spot")) return startBattle(game, state, c, enemies, rng, { intro });
   const { success, ...check } = rollCheck(game, c, "spot", rng, enemies);
   const spotted = success ? msg("check.spot.success", check, "good") : msg("check.spot.fail", check, "bad");
   return startBattle(game, state, c, enemies, rng, { ...(!success && { surprised: "hero" }), intro: [...intro, spotted] });

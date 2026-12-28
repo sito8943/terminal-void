@@ -1,3 +1,4 @@
+import type { CheckLevel } from "../checks/types";
 import type { Condition } from "../battle/types";
 import type { Defenses } from "../damage/types";
 import type { BagItem, Weapon } from "../inventory/types";
@@ -24,6 +25,8 @@ export interface ClassStats extends Scores {
   mainStat?: string;
   /** What its new heroes carry besides the starter weapon: item id → how many. */
   startingItems?: StartingItems;
+  /** The checks it is good at, by id of `checks`: proficient adds the proficiency once, expert twice. */
+  checks?: Readonly<Record<string, CheckLevel>>;
 }
 
 /** Item id → how many a new hero carries. Weapons go with the spare ones, the rest in the bag. */
@@ -65,6 +68,8 @@ export interface RaceStats extends Defenses {
   conditionImmunities?: readonly Condition[];
   /** What its new heroes carry, on top of their class's: item id → how many. A subrace's go on top of its race's. */
   startingItems?: StartingItems;
+  /** Its heroes' checks, on top of their class's: the best of the two counts. A subrace's go over its race's, by check. */
+  checks?: Readonly<Record<string, CheckLevel>>;
 }
 
 export interface Character {

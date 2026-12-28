@@ -1,7 +1,7 @@
 // What the hero does: weapon attacks, class features and spells. Costs are paid here; battle.ts checks them first.
 
 import { heal } from "../character";
-import { rollCheck } from "../checks";
+import { hasCheck, rollCheck } from "../checks";
 import { defend, isConditionImmune } from "../damage";
 import { critDice, formatDice, rollDice } from "../dice";
 import { lookup, type GameData } from "../game-data";
@@ -25,7 +25,7 @@ const heroAdvantage = ({ effects }: Turn, index: number): Advantage => combine(e
 function seek(game: GameData, turn: Turn, index: number, rng: Rng): Turn {
   const total = turn.effects.enemyHidden[index] ?? 0;
   const enemy = turn.enemies[index];
-  if (total <= 0 || !enemy) return turn;
+  if (total <= 0 || !enemy || !hasCheck(game, "spot")) return turn;
   const { success, ...check } = rollCheck(game, turn.character, "spot", rng, [], total, checkEdge(game, turn.effects.heroConditions));
   if (!success) return turn;
   return say(withEffects(turn, { enemyHidden: { ...turn.effects.enemyHidden, [index]: 0 } }), msg("battle.foundEnemy", { enemy: nameOf(enemy), ...check }, "good"));
@@ -155,6 +155,7 @@ function healSkill(game: GameData, turn: Turn, key: string, effect: EffectOf<"he
 }
 
 function conceal(game: GameData, turn: Turn, effect: EffectOf<"conceal">, rng: Rng): Turn {
+  if (!hasCheck(game, effect.check)) return turn;
   const hero = turn.character.name;
   const { success, ...check } = rollCheck(game, turn.character, effect.check, rng, alive(turn.enemies), effect.target, checkEdge(game, turn.effects.heroConditions));
   if (!success) return say(turn, msg("battle.skill.hideFail", { hero, ...check }, "warn"));
