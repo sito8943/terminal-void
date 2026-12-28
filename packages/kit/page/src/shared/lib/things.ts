@@ -187,31 +187,21 @@ export function defensePercentOf(data: GameTables, table: Defended, id: string, 
   return typeof percent === "number" ? percent : undefined;
 }
 
-// Damage taken: weak and resists as one percent per type, as the maker sees them.
-
-/** The types and groups with a weak or a resists of their own. */
-export const takenTypesOf = (data: GameTables, table: Defended, id: string): string[] => [...new Set([...defensesOf(data, table, id, "weak"), ...defensesOf(data, table, id, "resists")])];
-
-/** How much of the damage of a type or a group it takes, in percent (250 weak, 50 resists, 100 plain); undefined when it says nothing. */
-export function takenOf(data: GameTables, table: Defended, id: string, type: string): number | undefined {
-  const percentIn = (kind: AmountDefense) => (defensesOf(data, table, id, kind).includes(type) ? (defensePercentOf(data, table, id, kind, type) ?? rulePercentOf(data, kind)) : undefined);
+/**
+ * How much of a hit of this type (or of the types of this group) it really takes, in percent, by its own weak and resists: a
+ * type's own entry says over its group's in each list, and the two lists multiply. `with`: the group whose entry counted too.
+ */
+export function takenPercentOf(data: GameTables, table: Defended, id: string, type: string): { percent: number; with?: string } {
+  const group = groupOf(data, type);
+  const percentIn = (kind: AmountDefense) => {
+    const at = [type, ...(group === undefined ? [] : [group])].find((one) => defensesOf(data, table, id, kind).includes(one));
+    return at === undefined ? undefined : { at, percent: defensePercentOf(data, table, id, kind, at) ?? rulePercentOf(data, kind) };
+  };
   const weak = percentIn("weak");
   const resists = percentIn("resists");
-  if (weak === undefined && resists === undefined) return undefined;
-  return Math.round(((100 + (weak ?? 0)) * (100 - (resists ?? 0))) / 100);
-}
-
-/**
- * Says how much of a type it takes: above 100 in `weak`, below in `resists`, 100 as weak 0 (plain, over its group's); undefined
- * takes it out of both.
- */
-export function setTaken(data: GameTables, table: Defended, id: string, type: string, taken: number | undefined): Edit[] {
-  const kind: AmountDefense | undefined = taken === undefined ? undefined : taken < 100 ? "resists" : "weak";
-  return (["weak", "resists"] as const).map((one) => {
-    const others = defensesOf(data, table, id, one).filter((other) => other !== type);
-    if (one !== kind || taken === undefined) return dataEdit(data, table, [id, one], defenseValue(data, table, id, one, others));
-    return dataEdit(data, table, [id, one], defenseValue(data, table, id, one, [...others, type], { [type]: one === "weak" ? taken - 100 : 100 - taken }));
-  });
+  const percent = Math.round(((100 + (weak?.percent ?? 0)) * (100 - (resists?.percent ?? 0))) / 100);
+  const fromGroup = [weak, resists].some((one) => one !== undefined && one.at === group);
+  return fromGroup && group !== undefined ? { percent, with: group } : { percent };
 }
 
 /** These types, each with its percent (`percents`, else what it has, else the rule's). A list while all are the rule's; none: gone from the file. */
