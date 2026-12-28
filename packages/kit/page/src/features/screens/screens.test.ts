@@ -23,6 +23,12 @@ function placesIn(game: string, lang: string): string[][] {
 
 const isLabel = (path: string[]) => LABELS_AT.every((key, i) => path[i] === key);
 
+it("each screen of the app has its background picture in exactly one screen of the map", () => {
+  const source = readFileSync(resolve(import.meta.dirname, "../../../../../look/src/screens.ts"), "utf8");
+  const ids = [...source.matchAll(/"(\w+)"/g)].map((m) => m[1]);
+  expect(SCREENS.flatMap((s) => s.backgrounds).toSorted()).toEqual(ids.toSorted());
+});
+
 describe.each([
   ["terminal-void", "en"],
   ["terminal-void", "es"],
