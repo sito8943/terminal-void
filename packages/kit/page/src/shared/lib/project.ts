@@ -21,7 +21,9 @@ const leavesOf = (path: Path, value: unknown): (readonly [Path, unknown])[] =>
 function changedTexts(rows: TextRow[], langs: readonly string[], lang: string, path: Path, value: unknown): TextRow[] {
   const leaves = leavesOf(path, value).filter(([, text]) => text !== null);
   const textAt = (place: Path) => (leaves.find(([leaf]) => isSame(leaf, place))?.[1] ?? null) as TextValue | null;
-  const changed = rows.map((row) => (isInside(row.path, path) ? { ...row, values: { ...row.values, [lang]: textAt(row.path) } } : row));
+  // A name alone that becomes { name, description } is its parts now: the whole one goes, unless another language still says it so.
+  const isGone = (row: TextRow) => isTable(value) && isSame(row.path, path) && Object.values(row.values).every((one) => one === null);
+  const changed = rows.map((row) => (isInside(row.path, path) ? { ...row, values: { ...row.values, [lang]: textAt(row.path) } } : row)).filter((row) => !isGone(row));
   const added = leaves.filter(([leaf]) => !rows.some((row) => isSame(row.path, leaf)));
   const nobody = Object.fromEntries(langs.map((name) => [name, null]));
   return [...changed, ...added.map(([leaf]) => ({ path: leaf, blanks: [], values: { ...nobody, [lang]: textAt(leaf) } }))];
