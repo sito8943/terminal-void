@@ -169,7 +169,6 @@ describe("checkGame", () => {
     ["a one-way exit", { "rooms.gate.exits": [] }, "rooms.hall.exits", "no way back"],
     ["a room that leads to itself", { "rooms.gate.exits": ["hall", "gate"] }, "rooms.gate.exits", "leads to itself"],
     ["a room nobody reaches", { "rooms.cave": { scenario: "damp", exits: [] } }, "rooms.cave", "No way leads here"],
-    ["a level with nobody", { "areas.cellar.groups": [{ enemies: ["rat"], maxLevel: 2 }] }, "areas.cellar.groups", "level 3"],
     ["a room boss that is no boss", { "enemies.queen.boss": undefined }, "rooms.throne.boss", "not a boss"],
     ["a canCamp that is no boolean", { "rooms.hall.canCamp": "no" }, "rooms.hall.canCamp", "false for a room"],
     ["a boss in two rooms", { "rooms.hall.boss": "queen" }, "rooms.throne.boss", "already waits in hall"],
@@ -349,12 +348,14 @@ describe("checkGame", () => {
     expect(checkGame(game({ ...apart, "areas.cellar.groups": [{ enemies: ["rat"] }, { enemies: ["mole"] }, { enemies: ["rat", "mole"] }] })).map((p) => p.where)).toContain("areas.cellar.groups[2]");
   });
 
-  it("knows the places of a group: of its area, and a room nobody comes to at some levels", () => {
+  it("knows the places of a group, and lets a room or an area have no monsters", () => {
     const dry = { "scenarios.dry": { area: "cellar" }, "rooms.gate.scenario": "dry" };
     // Both scenarios have somebody at every level.
     expect(found({ ...dry, "areas.cellar.groups": [{ enemies: ["rat"], scenarios: ["dry"] }, { enemies: ["rat", "rat"], scenarios: ["damp"] }] })).toEqual([]);
     expect(found({ ...dry, "areas.cellar.groups": [{ enemies: ["rat"], rooms: ["gate"] }, { enemies: ["rat", "rat"], scenarios: ["damp"] }] })).toEqual([]);
-    expectOne({ ...dry, "areas.cellar.groups": [{ enemies: ["rat"], scenarios: ["dry"] }, { enemies: ["rat", "rat"], scenarios: ["damp"], minLevel: 2 }] }, "warning", "areas.cellar.groups", /In "hall", nobody shows up for a hero of level 1: walking there is always calm/);
+    // A room nobody comes to at some levels, or an area without monsters, is calm: that is fine.
+    expect(found({ ...dry, "areas.cellar.groups": [{ enemies: ["rat"], scenarios: ["dry"] }, { enemies: ["rat", "rat"], scenarios: ["damp"], minLevel: 2 }] })).toEqual([]);
+    expect(found({ "areas.cellar.groups": [] }).filter((p) => p.includes(" areas."))).toEqual([]);
     expectOne({ "areas.cellar.groups": [{ enemies: ["rat"], scenarios: ["dmp"] }] }, "error", "areas.cellar.groups[0].scenarios", 'Did you mean "damp"');
     expectOne({ "areas.cellar.groups": [{ enemies: ["rat"], rooms: ["gat"] }] }, "error", "areas.cellar.groups[0].rooms", 'Did you mean "gate"');
     const roof = { "areas.roof": { levels: [1, 3], groups: [{ enemies: ["rat"] }] }, "scenarios.top": { area: "roof" }, "rooms.throne.scenario": "top" };

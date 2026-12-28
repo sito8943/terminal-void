@@ -1,7 +1,6 @@
-import { list, num, obj, rowsOf, str, type Obj } from "../data";
+import { list, obj, rowsOf, str, type Obj } from "../data";
 import { error, warning } from "../report";
 import type { Problem } from "../types";
-import { maxLevelOf } from "./utils";
 
 /** Exits go both ways and lead somewhere else. */
 function exits(rooms: Obj): Problem[] {
@@ -33,29 +32,6 @@ function unreachable(game: Obj, rooms: Obj): Problem[] {
 /** The places a group names: ids of scenarios and rooms. */
 const placesOf = (group: Obj) => ({ scenarios: list(group.scenarios).filter((s): s is string => typeof s === "string"), rooms: list(group.rooms).filter((r): r is string => typeof r === "string") });
 const isPlaced = (group: Obj) => placesOf(group).scenarios.length > 0 || placesOf(group).rooms.length > 0;
-/** Whether a group shows up in a room of its area: it names no place, or the room or its scenario. */
-const showsIn = (group: Obj, room: string, scenario: unknown) => !isPlaced(group) || placesOf(group).scenarios.includes(String(scenario)) || placesOf(group).rooms.includes(room);
-
-/** At every level of the hero somebody can show up in each area; where groups name places, a room nobody comes to at some levels is said too. */
-function empty(game: Obj): Problem[] {
-  const maxLevel = maxLevelOf(game);
-  if (maxLevel === undefined || maxLevel > 1000) return [];
-  const levels = Array.from({ length: maxLevel }, (_, i) => i + 1);
-  const fits = (g: Obj, level: number) => level >= (num(g.minLevel) ?? 1) && level <= (num(g.maxLevel) ?? maxLevel);
-  return rowsOf(game.areas).flatMap(([key, area]) => {
-    const groups = list(area.groups).map(obj).filter((g) => list(g.enemies).length > 0);
-    const alone = levels.filter((level) => !groups.some((g) => fits(g, level)));
-    if (alone.length > 0) return [error(`areas.${key}.groups`, `Nobody can show up for a hero of level ${alone.join(", ")}. Add a group for it, or widen "minLevel" and "maxLevel".`)];
-    if (!groups.some(isPlaced)) return [];
-    const scenarios = new Set(rowsOf(game.scenarios).filter(([, s]) => s.area === key).map(([k]) => k));
-    return rowsOf(game.rooms)
-      .filter(([, room]) => scenarios.has(String(room.scenario)))
-      .flatMap(([room, { scenario }]) => {
-        const calm = levels.filter((level) => !groups.some((g) => fits(g, level) && showsIn(g, room, scenario)));
-        return calm.length === 0 ? [] : [warning(`areas.${key}.groups`, `In "${room}", nobody shows up for a hero of level ${calm.join(", ")}: walking there is always calm. Add a group for it, or name that room or its scenario in one.`)];
-      });
-  });
-}
 
 const scenarioOf = (game: Obj, room: string) => obj(obj(game.rooms)[room]).scenario;
 const areaOf = (game: Obj, scenario: unknown) => obj(obj(game.scenarios)[String(scenario)]).area;
@@ -141,5 +117,5 @@ function camping(rooms: Obj): Problem[] {
 
 export function map(game: Obj): Problem[] {
   const rooms = obj(game.rooms);
-  return [...exits(rooms), ...unreachable(game, rooms), ...empty(game), ...groupPlaces(game), ...camping(rooms), ...bosses(game), ...finalBoss(game), ...scenariosOfEnemies(game)];
+  return [...exits(rooms), ...unreachable(game, rooms), ...groupPlaces(game), ...camping(rooms), ...bosses(game), ...finalBoss(game), ...scenariosOfEnemies(game)];
 }

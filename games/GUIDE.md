@@ -130,8 +130,6 @@ To try the tools of this repo on a game folder somewhere else (it needs its own 
 | `rooms.old_quay.exits: There is no room "eel_stret". Did you mean "eel_street"?` | Fix the id |
 | `rooms.eel_street.exits: The way to "wreck_yard" has no way back.` | Add `eel_street` to the exits of `wreck_yard` |
 | `rooms.cellar: No way leads here from "old_quay".` | Add an exit to it, and one back |
-| `areas.bell_trench.groups: Nobody can show up for a hero of level 5.` | Add a group, or widen `minLevel` / `maxLevel` |
-| `areas.bell_trench.groups: In "wreck_yard", nobody shows up for a hero of level 5: walking there is always calm.` | Fine if you want it calm; otherwise name that room or its scenario in a group |
 | `starterWeapons.diver: The class "diver" has no starter weapon.` | Add it to `starterWeapons` |
 | `defaultRace: This needs the id of a race.` | Say which race older heroes get, or remove `races` |
 | `skills.x.effects: The player uses it, but it has no block to use.` | Add a block, or set `cost: "passive"` |
