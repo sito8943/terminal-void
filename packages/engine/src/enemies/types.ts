@@ -6,6 +6,8 @@ import type { Scores } from "../stats/types";
 interface EnemyTraits extends Defenses {
   /** Never sleeps: the `asleep` status doesn't work on it. */
   sleepless?: boolean;
+  /** MP it recovers at the start of each of its turns, up to the MP it started with (an enemy's own over its type's). */
+  regeneratesMp?: number;
 }
 
 /** A kind of enemy (undead, beast…): the defenses and traits its enemies share, on top of their own. */
@@ -117,4 +119,6 @@ export interface Enemy extends EnemyStats {
   number?: number;
   /** HP left; `hp` changes, `maxHp` doesn't. */
   maxHp: number;
+  /** The MP it started with, the most it gets back (its row's `mp`, if missing: saves from before). */
+  maxMp?: number;
 }

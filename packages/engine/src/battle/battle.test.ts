@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { FULL_BUDGET, NO_EFFECTS } from ".";
 import { dice } from "../dice";
-import { d, heroOf, inBattle, keysOf, never, seq, step, withHero } from "../test/helpers";
+import { createEngine } from "../engine";
+import { d, heroOf, inBattle, keysOf, never, seq, step, TERMINAL_VOID, withHero } from "../test/helpers";
 import type { BattlePhase, GameState } from "../types";
 
 const ATTACK = { type: "attack" } as const;
@@ -141,6 +142,21 @@ describe("enemies' turns", () => {
     expect(burned.messages[0]?.key).toBe("battle.burned");
     expect(battle(burned.state).enemies[0]?.hp).toBe(50);
     expect(step(burned.state, END, seq(d(2))).messages[0]?.key).toBe("battle.regenerates");
+  });
+
+  it("an enemy gets MP back each turn, up to what it started with", () => {
+    const s0 = inBattle("troll");
+    const phase = battle(s0);
+    const withMp = (mp: number): GameState => ({ ...s0, phase: { ...phase, enemies: [{ ...phase.enemies[0]!, mp, maxMp: 10, regeneratesMp: 3 }] } });
+    const back = step(withMp(5), END, seq(d(2)));
+    expect(back.messages[0]).toMatchObject({ key: "battle.regeneratesMp", params: { mp: 3 } });
+    expect(battle(back.state).enemies[0]?.mp).toBe(8);
+    expect(step(withMp(9), END, seq(d(2))).messages[0]).toMatchObject({ params: { mp: 1 } });
+    expect(keysOf(step(withMp(10), END, seq(d(2))))).not.toContain("battle.regeneratesMp");
+    // Its type's, when it has none of its own.
+    const typed = { ...TERMINAL_VOID, enemyTypes: { ...TERMINAL_VOID.enemyTypes, giant: { regeneratesMp: 2 } } };
+    const giant: GameState = { ...s0, phase: { ...phase, enemies: [{ ...phase.enemies[0]!, type: "giant", mp: 0, maxMp: 10 }] } };
+    expect(createEngine(typed).step(giant, END, seq(d(2))).messages[0]).toMatchObject({ key: "battle.regeneratesMp", params: { mp: 2 } });
   });
 });
 
