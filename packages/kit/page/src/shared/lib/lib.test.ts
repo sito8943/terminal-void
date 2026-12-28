@@ -85,3 +85,17 @@ it("writes a description under an enemy that has only a name, keeping the name",
   expect(nameRowAt(named, ["content", "enemies", "rat"]).values).toEqual({ en: "Rat" });
   expect(nameRowAt([], ["content", "enemies", "rat"]).path).toEqual(["content", "enemies", "rat", "name"]);
 });
+
+it("shows the name of a new enemy after its description is written, before the files are read again", () => {
+  const named: TextRow[] = [{ path: ["content", "enemies", "rat"], blanks: [], values: { en: "Rat" } }];
+  const project: Project = { name: "x", tables: [], settings: [], rules: [], problems: [], editing: { langs: ["en"], mainLang: "en", lang: "en", texts: named, menus: null, data: {}, places: null, screenPlaces: null, credits: null, pictures: {} } };
+  const shown = withEdit(project, textEdit(named, "en", ["content", "enemies", "rat", "description"], "Small.", null)).editing.texts;
+  const place = ["content", "enemies", "rat"];
+  expect(nameRowAt(shown, place).values).toEqual({ en: "Rat" });
+  // So writing the name again writes only the name, not over the description.
+  expect(textEdit(shown, "en", nameRowAt(shown, place).path, "Big rat", "Rat").path).toEqual([...place, "name"]);
+  // Another language that still says only a name keeps it.
+  const both: TextRow[] = [{ path: place, blanks: [], values: { en: "Rat", es: "Rata" } }];
+  const mixed = withEdit({ ...project, editing: { ...project.editing, langs: ["en", "es"], texts: both } }, textEdit(both, "en", [...place, "description"], "Small.", null)).editing.texts;
+  expect(mixed.find((row) => row.path.length === 3)?.values).toEqual({ en: null, es: "Rata" });
+});
