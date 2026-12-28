@@ -31,7 +31,7 @@ export const WORDS = {
   understood: "OK",
   notices: "Notices",
   parts: "Parts of the studio",
-  views: { map: "Map", areas: "Areas", scenarios: "Scenarios", enemies: "Enemies", skills: "Skills", spells: "Spells", items: "Items", classes: "Classes", races: "Races", genders: "Genders", stats: "Stats", damageTypes: "Damage types", enemyTypes: "Enemy types", conditions: "Conditions", screens: "Screens", dice: "Dice rules", data: "All the data", checker: "Checker", settings: "Settings" } satisfies Record<ViewId, string>,
+  views: { map: "Map", areas: "Areas", scenarios: "Scenarios", enemies: "Enemies", skills: "Skills", spells: "Spells", items: "Items", classes: "Classes", races: "Races", genders: "Genders", stats: "Stats", damageTypes: "Damage types", enemyTypes: "Enemy types", conditions: "Conditions", names: "Names", screens: "Screens", dice: "Dice rules", data: "All the data", checker: "Checker", settings: "Settings" } satisfies Record<ViewId, string>,
   groups: { world: "World", player: "Player", abilities: "Abilities", game: "Game" },
   open: "Open the game",
   opening: "Starting the game",
@@ -818,6 +818,16 @@ export const WORDS = {
   dice: {
     range: (low: number, high: number) => `Rolls ${low} to ${high}.`,
     wrong: "Write dice like 1d6 or 2d4+2: how many, d, how many sides, and what is added.",
+  },
+  names: {
+    add: "Add a name",
+    remove: (name: string) => `Remove ${name}`,
+    removed: "Removed a name",
+    any: { races: "Any race", genders: "Any gender" },
+    info: {
+      gender: (gender: string) => `Names for ${gender} characters of this race. Characters of any gender of the race can get the ones under Any gender too.`,
+      any: "Names for any gender of this race. In Any race, names for anyone: the ones a race without names of its own uses.",
+    },
   },
   diceRules: {
     chance: (percent: number) => `${percent}% of the rolls.`,

@@ -11,6 +11,7 @@ import { items } from "./items";
 import { levels } from "./levels";
 import { map } from "./map";
 import { moves } from "./moves";
+import { names } from "./names";
 import { numbers } from "./numbers";
 import { references } from "./references";
 import { tables } from "./tables";
@@ -25,6 +26,7 @@ export const GAME_RULES: readonly Rule<Obj>[] = [
   { topic: "attacks", find: attacks },
   { topic: "conditions", find: conditions },
   { topic: "stats", find: stats },
+  { topic: "names", find: names },
   { topic: "skills and spells", find: moves },
   { topic: "map", find: map },
   { topic: "level tables", find: levels },

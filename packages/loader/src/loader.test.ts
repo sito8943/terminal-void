@@ -22,6 +22,12 @@ describe("the data", () => {
     expect(gameFrom({ stats: { str: {} } }).stats).toEqual({ str: {} });
   });
 
+  it("names are optional, and stay text", () => {
+    expect(gameFrom({ stats: {} }).names).toBeUndefined();
+    const names = { elf: { any: ["Aelin", "2d6"] } };
+    expect(gameFrom({ names }).names).toEqual(names);
+  });
+
   it("conditions carry their id, and the dice of what hurts", () => {
     const game = gameFrom({ conditions: { burning: { hurts: { dice: "1d4", damageType: "fire" }, ends: ["save"] } } });
     expect(game.conditions).toEqual({ burning: { id: "burning", hurts: { dice: { count: 1, sides: 4, bonus: 0 }, damageType: "fire" }, ends: ["save"] } });

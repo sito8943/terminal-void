@@ -1,0 +1,1 @@
+export { NamesView } from "./NamesView";

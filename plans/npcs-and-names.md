@@ -1,6 +1,6 @@
 # Names, NPCs and sparring
 
-Status: open — decisions to confirm before step 1.
+Status: open — step 1 done; next step 2 (NPCs standing and talking).
 
 ## Goal
 
@@ -55,7 +55,7 @@ Three parts that build on each other:
 
 ## Steps
 
-1. **Names**: engine (`nameFor`), loader (`names.json` optional), checker (races and genders exist, lists of strings, no empty
+1. **Names** (done): engine (`nameFor`), loader (`names.json` optional), checker (races and genders exist, lists of strings, no empty
    names), studio Names page, docs (GUIDE, README).
 2. **NPCs, standing and talking**: data + texts + pictures, engine (talk action, lines picked with RNG, `gives` once), web
    (options, en + es), checker, studio (NPCs page with picture and tabs; an NPC's room picked from the map), docs.
