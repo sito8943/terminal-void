@@ -493,6 +493,11 @@ export const WORDS = {
       inGroup: (group: string) => `In ${group}`,
       groupOf: (types: number) => `Group of ${types}`,
       asGroup: (name: string) => `${name} (group)`,
+      extra: "Extra damage",
+      extraHint: "Optional. More damage of other types with each hit, each against its own defenses: a sword's 1d4 of nature besides its slashing.",
+      extraDice: (type: string) => `Dice of ${type}`,
+      extraAdd: "Add a damage type",
+      extraRemove: (type: string) => `Remove ${type}`,
     },
     enemyType: {
       healing: "HP Regen",

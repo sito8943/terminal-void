@@ -1,6 +1,7 @@
 import { SelectField } from "@/shared/components";
 import { DiceField } from "@/features/things/components/DiceField";
 import { WORDS } from "@/lang";
+import { ExtraDamage } from "./ExtraDamage";
 import { dealtTypesIn, idsOf, keysWith, thingAt } from "@/shared/lib";
 import { NumberIn, SwitchIn } from "@/features/things/ThingsView/fields";
 import type { FormProps } from "@/features/things/ThingsView/types";
@@ -11,7 +12,7 @@ export function WeaponForm(props: FormProps) {
   const { data } = project.editing;
   const words = WORDS.things.weapon;
   const dmg = WORDS.things.damageType;
-  const { damage, class: user, damageType } = thingAt(data, "items", id);
+  const { damage, class: user, damageType, extraDamage } = thingAt(data, "items", id);
   const classOf = (one: string) => actions.nameOf(one, "classes");
   const starters = keysWith(data, "starterWeapons", id).map(classOf).join(", ");
   return (
@@ -25,6 +26,7 @@ export function WeaponForm(props: FormProps) {
       {(dealtTypesIn(data).length > 0 || damageType !== undefined) && (
         <SelectField label={dmg.label} data-key="damageType" value={damageType ?? ""} options={[{ value: "", label: dmg.none }, ...optionsOf(dealtTypesIn(data), damageType, (one) => actions.nameOf(one, "damageTypes"))]} onChange={(next) => void actions.set(id, ["damageType"], next || null, dmg.label)} />
       )}
+      <ExtraDamage data={data} parts={extraDamage} nameOf={(type) => actions.nameOf(type, "damageTypes")} dataKey="extraDamage" onChange={(next) => void actions.set(id, ["extraDamage"], next, dmg.extra)} />
       <SelectField
         label={words.users}
         hint={user && words.usersHint}

@@ -1,6 +1,7 @@
 import { FieldGroup, NumberField, SelectField } from "@/shared/components";
 import { DiceField } from "@/features/things/components/DiceField";
 import { WORDS } from "@/lang";
+import { ExtraDamage } from "./ExtraDamage";
 import { dealtTypesIn, castersOf, dataEdit, learnersOf, percentOf, savesIn, setSummon, shareOf, summonedBy, thingAt } from "@/shared/lib";
 import { NumberIn, SwitchIn } from "@/features/things/ThingsView/fields";
 import type { PartProps } from "@/features/things/ThingsView/types";
@@ -18,7 +19,7 @@ export function SpellForm({ part, ...props }: PartProps) {
   const { data } = project.editing;
   const words = WORDS.things.spell;
   const dmg = WORDS.things.damageType;
-  const { roll, target, power, drain, shield, condition = thingAt(data, "spells", id).status, damageType } = thingAt(data, "spells", id);
+  const { roll, target, power, drain, shield, condition = thingAt(data, "spells", id).status, damageType, extraDamage } = thingAt(data, "spells", id);
   const casters = castersOf(data, id);
   const called = summonedBy(data, id);
   const aims = target !== "self";
@@ -59,6 +60,7 @@ export function SpellForm({ part, ...props }: PartProps) {
             )}
             {shield !== undefined && <NumberIn {...props} path={["shield", "ac"]} label={words.shield} hint={words.shieldHint} min={1} max={20} />}
           </div>
+          {(power !== undefined || extraDamage !== undefined) && <ExtraDamage data={data} parts={extraDamage} nameOf={(type) => actions.nameOf(type, "damageTypes")} dataKey="extraDamage" onChange={(next) => void actions.set(id, ["extraDamage"], next, dmg.extra)} />}
           <FieldGroup label={words.special}>
             <div className="numbers">
               <SwitchIn {...props} path={["cantrip"]} label={words.cantrip} hint={words.cantripHint} />

@@ -208,6 +208,46 @@ describe("a made-up game's own building blocks", () => {
     expect(third.state.character?.hp).toBe(14 - 2);
   });
 
+  describe("extra damage of another type", () => {
+    const nature = [{ damage: dice(1, 4), damageType: "nature" }];
+    const typed: GameData = {
+      ...TINY,
+      damageTypes: { slashing: {}, nature: {} },
+      items: { ...TINY.items, club: { id: "club", type: "weapon", damage: dice(0, 0, 20), damageType: "slashing", extraDamage: nature } },
+      spells: { ...TINY.spells, storm: { id: "storm", classes: { witch: 1 }, target: "enemy", cost: 0, roll: "dex", power: flat(10), extraDamage: nature } },
+      enemies: { ...TINY.enemies, tank: { ...TINY.enemies.tank!, resists: ["nature"], attack: { ...TINY.enemies.tank!.attack, extraDamage: nature } } },
+    };
+    const own = createEngine(typed);
+    const facingOwn = (character: Character): GameState => ({ ...at(character), phase: { kind: "battle", enemies: [own.createEnemy("tank")], order: ["hero", 0], budget: FULL_BUDGET, effects: NO_EFFECTS } });
+
+    it("a weapon's comes with each hit, twice the dice on a critical, against the defenses of its own type", () => {
+      const hit = own.step(facingOwn(own.createCharacter("Ada", "knight")), { type: "attack" }, seq(d(15)));
+      expect(keysOf(hit)).toEqual(["battle.hit", "battle.extra"]);
+      // 1d4 rolls 3; the tank resists nature: 1.
+      expect(hit.messages[1]).toMatchObject({ params: { damageType: { ref: "damageType", id: "nature" }, diceRoll: 3, damage: 1, defense: "resists" } });
+      expect(battle(hit.state).enemies[0]?.hp).toBe(200 - 23 - 1);
+      const crit = own.step(facingOwn(own.createCharacter("Ada", "knight")), { type: "attack" }, seq(d(20)));
+      expect(crit.messages[1]).toMatchObject({ params: { dice: "2d4", diceRoll: 8, damage: 4 } });
+    });
+
+    it("an enemy's attack brings its own, softened as its hit is", () => {
+      const witch = own.step(facingOwn({ ...own.createCharacter("Ada", "witch"), hp: 50 }), { type: "endTurn" }, seq(d(15)));
+      expect(keysOf(witch)).toEqual(["battle.hit", "battle.extra", "battle.turn"]);
+      expect(witch.state.character?.hp).toBe(50 - 8 - 3);
+      // The knight's brace takes a quarter of each: of the 3, nothing.
+      const knight = own.step(facingOwn(own.createCharacter("Ada", "knight")), { type: "endTurn" }, seq(d(15)));
+      expect(keysOf(knight)).toEqual(["battle.skill.dodge", "battle.hit", "battle.turn"]);
+      expect(knight.state.character?.hp).toBe(14 - 2);
+    });
+
+    it("a spell's, halved with the rest on a save", () => {
+      const r = own.step(facingOwn(own.createCharacter("Ada", "witch")), { type: "cast", spell: "storm" }, seq(d(15)));
+      expect(keysOf(r).slice(0, 3)).toEqual(["battle.spell.cast", "battle.spell.half", "battle.extra"]);
+      // Half of 3, then the tank resists nature: nothing.
+      expect(r.messages[2]).toMatchObject({ params: { diceRoll: 3, damage: 0, defense: "resists" } });
+    });
+  });
+
   it("a sleep-like spell, and enemies immune to it", () => {
     const cast = { type: "cast", spell: "lullaby" } as const;
     const r = engine.step(facing(hero("witch"), "tank"), cast, seq(d(2)));

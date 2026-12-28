@@ -2,6 +2,7 @@ import { NumberField, SelectField, Switch } from "@/shared/components";
 import { WORDS } from "@/lang";
 import { savesIn, type AttackRiders as Riders, type GameTables, type OnHitData } from "@/shared/lib";
 import { conditionOptions, saveName } from "@/features/things/ThingsView/utils";
+import { ExtraDamage } from "./ExtraDamage";
 /** A new on-hit starts as the wolf's Bite. */
 const FIRST_HIT = { save: "str", dc: 11 };
 
@@ -15,13 +16,14 @@ interface AttackRidersProps {
   onChange: (change: Riders) => Promise<unknown>;
 }
 
-/** Whether an attack is from afar, and the condition its hits may leave (the wolf's Bite: prone, unless a STR save reaches 11). */
+/** Whether an attack is from afar, the condition its hits may leave (the wolf's Bite: prone, unless a STR save reaches 11), and its extra damage. */
 export function AttackRiders({ data, nameOf, attack, dataKey, onChange }: AttackRidersProps) {
   const words = WORDS.things.enemy;
   const { onHit } = attack;
   const saves = savesIn(data);
   const setHit = (change: OnHitData) => onChange({ onHit: { ...onHit, ...change } });
   return (
+    <>
     <div className="attack__fields">
         <Switch label={words.ranged} data-key={`${dataKey}.ranged`} isOn={attack.ranged === true} onChange={(next) => void onChange({ ranged: next || undefined })} />
         <SelectField
@@ -51,5 +53,7 @@ export function AttackRiders({ data, nameOf, attack, dataKey, onChange }: Attack
           </>
         )}
     </div>
+    <ExtraDamage data={data} parts={attack.extraDamage} nameOf={(type) => nameOf(type, "damageTypes")} dataKey={`${dataKey}.extraDamage`} onChange={(next) => void onChange({ extraDamage: next ?? undefined })} />
+    </>
   );
 }

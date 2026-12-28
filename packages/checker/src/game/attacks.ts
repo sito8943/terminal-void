@@ -15,6 +15,18 @@ export const attacksOf = (game: Obj): { where: string; attack: Obj }[] =>
   });
 
 /** The names of the attacks, each once: keys of `content.attacks` in the texts. */
+/** Everything with extra damage (weapons, throwables, spells, attacks): where its list is, and the list as written. */
+export const extraListsOf = (game: Obj): { where: string; parts: unknown }[] =>
+  [
+    ...rowsOf(game.items).map(([k, i]) => ({ where: `items.${k}.extraDamage`, parts: i.extraDamage })),
+    ...rowsOf(game.spells).map(([k, s]) => ({ where: `spells.${k}.extraDamage`, parts: s.extraDamage })),
+    ...attacksOf(game).map(({ where, attack }) => ({ where: `${where}.extraDamage`, parts: attack.extraDamage })),
+  ].filter(({ parts }) => parts !== undefined);
+
+/** Each part of extra damage that is a table, with where it is. */
+export const extraPartsOf = (game: Obj): { where: string; part: Obj }[] =>
+  extraListsOf(game).flatMap(({ where, parts }) => (Array.isArray(parts) ? parts.flatMap((part, i) => (isObj(part) ? [{ where: `${where}[${i}]`, part }] : [])) : []));
+
 export const attackNames = (game: Obj): string[] => [...new Set(attacksOf(game).flatMap(({ attack }) => str(attack.name) ?? []))];
 
 /** What a hit may leave: a condition the engine knows, a save of the game, and a whole DC. */

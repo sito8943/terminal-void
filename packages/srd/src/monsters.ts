@@ -34,7 +34,11 @@ function attackOf(action: Action, monster: Monster, cut: string[]) {
   const [first, ...more] = damage;
   if (action.attack_bonus === undefined || !first?.damage_type) return undefined;
   const name = idOf(action.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""));
-  if (more.length > 0) cut.push(`${action.name}: the extra ${more.map(({ damage_dice, damage_type }) => `${damage_dice}${damage_type ? ` ${damage_type.index}` : ""}`).join(", ")}`);
+  // "plus 2d6 Fire damage" of another type comes as extra damage; the rest (two hands, other forms) is said.
+  const isPlus = (type?: { index: string }) => type !== undefined && type.index !== first.damage_type?.index && new RegExp(`plus [^.]*${type.index} damage`, "i").test(action.desc);
+  const extraDamage = more.flatMap(({ damage_dice, damage_type }) => (isPlus(damage_type) && damage_type ? [{ damage: diceOf(damage_dice), damageType: idOf(damage_type.index) }] : []));
+  const left = more.filter(({ damage_type }) => !isPlus(damage_type));
+  if (left.length > 0) cut.push(`${action.name}: the extra ${left.map(({ damage_dice, damage_type }) => `${damage_dice}${damage_type ? ` ${damage_type.index}` : ""}`).join(", ")}`);
   // The first condition it leaves that the engine can do; others are said.
   const named = [...action.desc.matchAll(/has the (\w+) condition/gi)].map(([, word]) => word?.toLowerCase() ?? "");
   const condition = named.find((one) => CONDITION_IDS.includes(one));
@@ -50,6 +54,7 @@ function attackOf(action: Action, monster: Monster, cut: string[]) {
       bonus: action.attack_bonus,
       damage: diceOf(first.damage_dice),
       damageType: idOf(first.damage_type.index),
+      ...(extraDamage.length > 0 ? { extraDamage } : {}),
       name,
       ...(/^Ranged Attack Roll/i.test(action.desc) ? { ranged: true } : {}),
       ...(condition ? { onHit: { condition, save, dc } } : {}),
@@ -139,7 +144,7 @@ export function enemyOf(monster: Monster): Entry | undefined {
     resists: plain(monster.damage_resistances, "Resists"),
     immune: plain(monster.damage_immunities, "Immune"),
   };
-  const attackTypes = new Set(attacks.map(({ damageType }) => damageType));
+  const attackTypes = new Set(attacks.flatMap(({ damageType, attack }) => [damageType, ...(attack.extraDamage ?? []).map((part) => part.damageType)]));
   const damageTypes = new Set([...attackTypes, ...defenses.weak, ...defenses.resists, ...defenses.immune, ...(stoppedBy ?? [])]);
 
   const row = {
@@ -178,7 +183,7 @@ export function enemyOf(monster: Monster): Entry | undefined {
   const brief = [
     `${monster.size ?? ""} ${monster.type}, challenge ${crText(monster.challenge_rating)} (${monster.xp} XP).`.trim(),
     `AC ${row.ac}, ${monster.hit_points} HP.`,
-    `Attacks${row.attack.count > 1 ? ` (${row.attack.count} a turn)` : ""}: ${attacks.map(({ label, attack }) => `${label} +${attack.bonus} (${attack.damage} ${attack.damageType})`).join(", ")}.`,
+    `Attacks${row.attack.count > 1 ? ` (${row.attack.count} a turn)` : ""}: ${attacks.map(({ label, attack }) => `${label} +${attack.bonus} (${attack.damage} ${attack.damageType}${(attack.extraDamage ?? []).map((part) => ` + ${part.damage} ${part.damageType}`).join("")})`).join(", ")}.`,
   ].join(" ");
   return {
     id: idOf(monster.index),

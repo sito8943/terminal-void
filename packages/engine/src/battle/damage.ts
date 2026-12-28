@@ -1,7 +1,8 @@
 // Hurting enemies and the hero, and what the hero earns the moment an enemy falls.
 
 import { addDefeated, gainXp, takeDamage } from "../character";
-import { defend, healingOf, typeAndGroup, type Defended } from "../damage";
+import { defend, healingOf, typeAndGroup, type DamagePart, type Defended } from "../damage";
+import { critDice, formatDice, rollDice } from "../dice";
 import type { GameData } from "../game-data";
 import { line, msg, nameOf, ref } from "../messages";
 import { levelUpMessages } from "../progress";
@@ -35,6 +36,29 @@ function sayDefended(turn: Turn, target: Name, rolled: number, { damage, defende
   const amended = { ...hit, params: { ...hit.params, ...defense } } as Message;
   const swap = (lines: readonly Message[]) => [...lines.slice(0, -1), amended];
   return { ...turn, messages: swap(turn.messages), log: turn.log.at(-1) === hit ? swap(turn.log) : turn.log };
+}
+
+/** How an extra part is rolled: twice its dice on a critical; `share` of it for a save's half or a softened blow. */
+export interface PartRoll {
+  crit?: boolean;
+  share?: number;
+}
+
+/**
+ * The extra damage of a hit that landed on the hero or the enemy at an index: each part rolled and said, then taken against the
+ * defenses of its own type. Nothing more once the target is down.
+ */
+export function extraParts(game: GameData, before: Turn, who: "hero" | number, parts: readonly DamagePart[] | undefined, rng: Rng, { crit = false, share = 1 }: PartRoll = {}): Turn {
+  return (parts ?? []).reduce((turn, { damage: power, damageType }) => {
+    const target = who === "hero" ? turn.character : turn.enemies[who];
+    if (!target || target.hp <= 0) return turn;
+    const dice = crit ? critDice(power) : power;
+    const diceRoll = rollDice(rng, dice);
+    const damage = Math.floor(diceRoll * share);
+    if (damage <= 0) return turn;
+    const said = say(turn, msg("battle.extra", { target: nameOf(target), damage, damageType: ref("damageType", damageType), dice: formatDice(dice), diceRoll }, who === "hero" ? "bad" : "info"));
+    return who === "hero" ? hurtHero(game, said, damage, damageType).turn : hurtEnemy(game, said, who, damage, rng, damageType);
+  }, before);
 }
 
 /**

@@ -1,4 +1,5 @@
 import type { Condition } from "../battle/types";
+import type { DamagePart } from "../damage/types";
 import type { Dice } from "../dice/types";
 import type { Learnable } from "../skills/types";
 import type { SaveKey } from "../stats/types";
@@ -23,6 +24,8 @@ export interface Spell extends Learnable {
   drain?: number;
   /** An id of `damageTypes`, for spells with `power`. */
   damageType?: string;
+  /** For spells with `power`: more damage of other types with each hit (halved too on a save). */
+  extraDamage?: readonly DamagePart[];
   /** An id of `conditions`: puts it on the ones that fail their save instead of doing damage (needs a save `roll`); the same save ends it. `sleepless` ones are immune to `asleep`. */
   condition?: Condition;
   /** The old name of `condition`, for games written before conditions were data. */

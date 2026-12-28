@@ -14,7 +14,7 @@ import { attackBonus, damageBonus, spellAttack, spellDc } from "../stats";
 import type { DamageCondition, SkillEffect } from "../types";
 import { checkEdge, combine, conditionAdvantage, conditionSave, isHeldUpClose, shove, withCondition } from "./conditions";
 import { DAMAGE_PRIORITY } from "./constants";
-import { hurtEnemy } from "./damage";
+import { extraParts, hurtEnemy, type PartRoll } from "./damage";
 import type { Advantage, Strike, Targets, Turn } from "./types";
 import { alive, firstAlive, isStanding, rollAttack, say, spend, withEffects } from "./utils";
 
@@ -92,7 +92,7 @@ function weaponStrike(game: GameData, start: Turn, index: number, rng: Rng): Tur
   const plus = damageBonus(game, c);
   const params = { ...names, damage: diceRoll + plus, plus, ...check, dice: formatDice(dice), diceRoll };
   turn = say(turn, crit ? msg("battle.crit", params, "warn") : msg("battle.hit", params));
-  turn = hurtEnemy(game, turn, index, params.damage, rng, c.weapon.damageType);
+  turn = extraParts(game, hurtEnemy(game, turn, index, params.damage, rng, c.weapon.damageType), index, c.weapon.extraDamage, rng, { crit });
   return extraDamages(game, turn, { index, crit, advantage, wounded: enemy.hp < enemy.maxHp }, rng);
 }
 
@@ -172,12 +172,16 @@ export function heroSkill(game: GameData, before: Turn, key: string, index: numb
   return useful.reduce((turn, effect) => useEffect(game, turn, key, effect, index, rng), paid);
 }
 
-/** Damage of a spell to the enemy at `index`, once it is rolled, with its damage type. Drains heal the hero from what the enemy really lost. */
-function spellDamage(game: GameData, turn: Turn, key: string, index: number, rolled: number, rng: Rng): Turn {
-  const { damageType, drain } = lookup(game, "spells", key);
+/**
+ * Damage of a spell to the enemy at `index`, once it is rolled, with its damage type, then its extra damage rolled as `parts` say.
+ * Drains heal the hero from what the enemy really lost to the spell's own type.
+ */
+function spellDamage(game: GameData, turn: Turn, key: string, index: number, rolled: number, rng: Rng, parts: PartRoll = {}): Turn {
+  const { damageType, drain, extraDamage: extra } = lookup(game, "spells", key);
   const enemy = turn.enemies[index];
   if (!enemy) return turn;
-  const next = hurtEnemy(game, turn, index, rolled, rng, damageType);
+  const hurt = hurtEnemy(game, turn, index, rolled, rng, damageType);
+  const next = extraParts(game, hurt, index, extra, rng, parts);
   if (!drain) return next;
   const dealt = Math.min(Math.max(defend(game, enemy, rolled, damageType).damage, 0), enemy.hp);
   const character = heal(game, next.character, Math.floor(dealt * drain));
@@ -204,7 +208,7 @@ function spellHit(game: GameData, before: Turn, key: string, index: number, rng:
   const dice = result === "crit" ? critDice(power) : power;
   const damage = rollDice(rng, dice);
   const params = { ...names, damage, ...check, dice: formatDice(dice), diceRoll: damage };
-  return spellDamage(game, say(turn, msg("battle.spell.strike", params, result === "crit" ? "warn" : "info")), key, index, damage, rng);
+  return spellDamage(game, say(turn, msg("battle.spell.strike", params, result === "crit" ? "warn" : "info")), key, index, damage, rng, { crit: result === "crit" });
 }
 
 /** Pays the action and the MP and casts a spell the hero can cast (see spellError). Only spells with several hits use more than one target. */
@@ -251,7 +255,7 @@ export function heroSpell(game: GameData, before: Turn, key: string, targets: Ta
     const { check, saved } = save(i);
     const damage = saved ? Math.floor(diceRoll / 2) : diceRoll;
     const params = { target: nameOf(enemy), damage, ...check, dice: formatDice(power), diceRoll };
-    turn = spellDamage(game, say(turn, saved ? msg("battle.spell.half", params) : msg("battle.spell.burst", params)), key, i, damage, rng);
+    turn = spellDamage(game, say(turn, saved ? msg("battle.spell.half", params) : msg("battle.spell.burst", params)), key, i, damage, rng, { share: saved ? 0.5 : 1 });
   }
   return turn;
 }

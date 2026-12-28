@@ -21,11 +21,20 @@ export interface DamageTypeData {
   readonly of?: string;
 }
 
+/** Damage of one type that comes on top of a hit: a sword's 1d4 of nature besides its slashing. */
+export interface DamagePart {
+  damage: Dice;
+  /** An id of `damageTypes` (a type, not a group). */
+  damageType: string;
+}
+
 /** What does damage: a weapon, something thrown, an enemy's attack. */
 export interface DamageSource {
   damage: Dice;
   /** An id of `damageTypes`. */
   damageType?: string;
+  /** Rolled with every hit (twice the dice on a critical), each part against the defenses of its own type. */
+  extraDamage?: readonly DamagePart[];
 }
 
 /** What is rolled against AC: a weapon or an enemy's attack. */

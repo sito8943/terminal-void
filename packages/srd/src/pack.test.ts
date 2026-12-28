@@ -67,6 +67,20 @@ describe("a monster as an enemy", () => {
     expect(entry?.needs).toContainEqual({ table: "conditions", id: "prone", optional: true });
   });
 
+  it("brings damage of another type on top of a hit as extra damage, and says the rest", () => {
+    const rend = {
+      name: "Rend",
+      desc: "Melee Attack Roll: +11, reach 10 ft. Hit: 13 (2d6 + 6) Slashing damage plus 4 (1d8) Acid damage.",
+      attack_bonus: 11,
+      damage: [{ damage_dice: "2d6+6", damage_type: { index: "slashing" } }, { damage_dice: "1d8", damage_type: { index: "acid" } }],
+    };
+    const ram = { ...bite, name: "Ram", desc: "Melee Attack Roll: +5. Hit: 6 (1d6 + 3) Bludgeoning damage, or 10 (2d6 + 3) if it moved.", damage: [{ damage_dice: "1d6+3", damage_type: { index: "bludgeoning" } }, { damage_dice: "2d6+3", damage_type: { index: "bludgeoning" } }] };
+    const entry = enemyOf(monster({ actions: [rend, ram] }));
+    expect(entry?.row.attack).toMatchObject({ damage: "2d6+6", damageType: "slashing", extraDamage: [{ damage: "1d8", damageType: "acid" }] });
+    expect(entry?.needs).toContainEqual({ table: "damageTypes", id: "acid" });
+    expect(entry?.cut).toContain("Ram: the extra 2d6+3 bludgeoning");
+  });
+
   it("is no enemy without an attack to roll", () => {
     expect(enemyOf(monster({ actions: [] }))).toBeUndefined();
   });

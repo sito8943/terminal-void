@@ -155,6 +155,8 @@ export const messages: GenericMessageTexts = {
   "battle.skill.second": ({ skill, hero, target }) => `${skill}: ${hero} strikes at ${target} too.`,
   "battle.skill.extra": ({ skill, target, damage, dice: d, diceRoll }, show) =>
     `${lead(show.damage && rolled(d, diceRoll))}${skill}: ${damage} extra damage to ${target}.`,
+  "battle.extra": ({ target, damage, damageType, dice: d, diceRoll }, show) =>
+    `${lead(show.damage && rolled(d, diceRoll))}And ${damage} ${damageType.toLowerCase()} damage to ${target}.`,
   "battle.skill.learned": ({ skill }) => `You learned a new skill: ${skill}!`,
   "battle.fleeFailed": (p, show) => `${lead(show.flee && dice.flee(p))}You failed to escape!`,
   "battle.flee.1": (p, show) => `${lead(show.flee && dice.flee(p))}You run as fast as you can...`,

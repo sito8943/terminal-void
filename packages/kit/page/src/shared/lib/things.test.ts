@@ -319,6 +319,22 @@ it("a group of damage types sorts them, deals none, and lets them go when it goe
   ]);
 });
 
+it("extra damage counts as using its type, and loses only that part when the type goes", () => {
+  const nature = { damage: "1d4", damageType: "nature" };
+  const fire = { damage: "1d6", damageType: "fire" };
+  const armed: GameTables = {
+    damageTypes: { nature: {}, fire: {} },
+    items: { sword: { type: "weapon", damage: "1d8", extraDamage: [nature, fire] } },
+    enemies: { wolf: { attack: { damage: "1d6", extraDamage: [nature], or: [{ damage: "1d4", damageType: "fire", extraDamage: [nature] }] } } },
+  };
+  expect(usersOfDamage(armed, "nature")).toMatchObject({ weapons: ["sword"], enemies: ["wolf"] });
+  expect(withoutDamageType(armed, "nature").map(({ path, value }) => [path.join("."), value])).toEqual([
+    ["sword.extraDamage", [fire]],
+    ["wolf.attack.extraDamage", null],
+    ["wolf.attack.or", [{ damage: "1d4", damageType: "fire" }]],
+  ]);
+});
+
 it("the first row of a table the game doesn't have creates it, with its name", () => {
   const edits = addThing({}, texts, { table: "enemyTypes", id: "undead", names: { en: "Undead" }, like: undefined });
   expect((edits.reduce(changedData, {} as GameTables) as Deep).enemyTypes).toEqual({ undead: {} });
