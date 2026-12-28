@@ -64,6 +64,12 @@ describe("checkGame", () => {
     expectOne({ stats, ...main, "rules.conBonus": undefined }, "error", "rules.statFor.hp", "which stat adds to HP");
     expectOne({ "rules.conBonus": undefined }, "error", "rules.conBonus", "CON bonus");
     expectOne({ "classes.knight.armorStatMax": -1 }, "error", "classes.knight.armorStatMax", "0 or more");
+    // What new heroes carry.
+    expect(found({ potionItem: undefined, starterPotions: 0, races: { dwarf: { id: "dwarf" } }, defaultRace: "dwarf", "classes.knight.startingItems": { tonic: 2, club: 1 }, "races.dwarf.startingItems": { tonic: 1 } })).toEqual([]);
+    expectOne({ potionItem: undefined }, "error", "starterPotions", "doesn't say which");
+    expectOne({ "classes.knight.startingItems": { tonic: 0 } }, "error", "classes.knight.startingItems.tonic", "1 or more");
+    expectOne({ "classes.knight.startingItems": { amulet: 1 } }, "error", "classes.knight.startingItems.amulet", 'There is no item "amulet"');
+    expectOne({ "classes.knight.startingItems": ["tonic"] }, "error", "classes.knight.startingItems", "a table of item ids");
     const checks = { "checks.sneak.stat": "dex", "checks.sneak.opposedBy": "spot", "enemies.rat.checks": { sneak: 2 } };
     expect(found({ stats, ...main, ...checks })).toEqual([]);
     expectOne({ stats, ...main, ...checks, "checks.sneak.stat": "luck" }, "error", "checks.sneak.stat", 'There is no stat "luck"');

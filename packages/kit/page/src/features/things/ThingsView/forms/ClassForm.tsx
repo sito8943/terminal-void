@@ -9,6 +9,7 @@ import { ArmorLevels } from "./ArmorLevels";
 import { ClassSaves } from "./ClassSaves";
 import { ClassWeapon } from "./ClassWeapon";
 import { ClassMoves } from "./ClassMoves";
+import { StartingItems } from "./StartingItems";
 
 const HIT_DICE = ["4", "6", "8", "10", "12"];
 
@@ -43,7 +44,12 @@ export function ClassForm({ part, ...props }: PartProps) {
           <StatScores {...props} table="classes" />
         </>
       )}
-      {shows("weapon") && <ClassWeapon {...props} />}
+      {shows("weapon") && (
+        <>
+          <ClassWeapon {...props} />
+          <StartingItems {...props} table="classes" />
+        </>
+      )}
       {shows("armor") && <ArmorLevels {...props} />}
       {shows("saves") && <ClassSaves {...props} />}
       {shows("skills") && <ClassMoves {...props} table="skills" />}

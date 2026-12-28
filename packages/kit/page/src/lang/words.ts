@@ -107,8 +107,8 @@ export const WORDS = {
     parts: {
       areas: { overview: "Overview", groups: "Groups of enemies", scenarios: "Scenarios" },
       enemies: { overview: "Overview", combat: "Combat", defenses: "Type and defenses", powers: "Skills and spells", mechanics: "Mechanics", loot: "Loot", places: "Places" },
-      classes: { overview: "Overview", weapon: "Starting weapon", armor: "Armor", saves: "Good saves", skills: "Skills", spells: "Spells" },
-      races: { overview: "Overview", stats: "Stats", bonuses: "Bonuses", defenses: "Defenses", subraces: "Subraces", genders: "Genders" },
+      classes: { overview: "Overview", weapon: "Starting gear", armor: "Armor", saves: "Good saves", skills: "Skills", spells: "Spells" },
+      races: { overview: "Overview", stats: "Stats", bonuses: "Bonuses", defenses: "Defenses", items: "Starting items", subraces: "Subraces", genders: "Genders" },
       items: { overview: "Overview", shop: "Shop", drops: "Dropped by" },
       skills: { overview: "Overview", effects: "Effects", classes: "Classes", enemies: "Enemies" },
       spells: { overview: "Overview", effect: "Effect", classes: "Classes", enemies: "Enemies" },
@@ -694,6 +694,16 @@ export const WORDS = {
       empty: "Leave a number empty for no bonus. A race with none is the plain one.",
       scores: "What it adds to the scores",
       scoresHint: "Whole numbers, from -10 to 10, added to the scores of the class. Empty or 0 adds nothing.",
+    },
+    starting: {
+      label: "Starting items",
+      classInfo: "What its new heroes carry besides the weapon: weapons go with the spare ones, the rest in the bag. Their race's come too.",
+      raceInfo: "What its new heroes carry, on top of their class's. A subrace's go on top of its race's.",
+      none: "Nothing yet.",
+      add: "Add an item it starts with…",
+      head: "How many",
+      howMany: (item: string) => `How many ${item}`,
+      remove: (item: string) => `Don't start with ${item}`,
     },
     called: {
       add: "Add an enemy it calls…",

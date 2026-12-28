@@ -11,6 +11,7 @@ import { DefaultSwitch } from "./DefaultSwitch";
 import { PlayableSwitch } from "./PlayableSwitch";
 import { RaceGenders } from "./RaceGenders";
 import { RaceSubraces } from "./RaceSubraces";
+import { StartingItems } from "./StartingItems";
 
 /** What a race adds, what damage types do to it (only in games that have them) and how well healing works on it. */
 
@@ -44,7 +45,8 @@ export function RaceForm({ part, ...props }: PartProps) {
       )}
     </>
   );
-  if (!shows("bonuses")) return overview || genders || subraces || stats || defenses || null;
+  const items = shows("items") && <StartingItems {...props} table="races" />;
+  if (!shows("bonuses")) return overview || genders || subraces || stats || defenses || items || null;
   return (
     <>
       {overview}
@@ -85,6 +87,7 @@ export function RaceForm({ part, ...props }: PartProps) {
       </div>
       <p className="hint">{words.empty}</p>
       {defenses}
+      {items}
     </>
   );
 }

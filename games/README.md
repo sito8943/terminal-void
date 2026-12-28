@@ -14,7 +14,7 @@ Ids are up to you: lowercase letters, numbers and `_`. Dice are written like in 
 | Where | What goes there |
 |---|---|
 | `data/` | What exists, one file per table (`items.json`, `enemies.json`, `rooms.json`…), and the numbers of the rules (`rules.json`) |
-| `data/game.json` | The start room, the potion of new heroes, the starter weapons, the prices of the shop, the titles |
+| `data/game.json` | The start room, the potions every new hero carries (optional), the starter weapons, the prices of the shop, the titles |
 | `texts/` | One file per language: the names and descriptions of what is in `data/`, the story, and the app's words for this world |
 | `look.json` | Name, colors, icons, credits, and how the menus look |
 | `pictures/` | `areas/`, `enemies/`, `races/`, `classes/` and `items/`: a picture is found by its name, the id of what it shows |
@@ -207,6 +207,19 @@ In `data/game.json`, `shopItems` has the price of each item on sale, and `sellVa
 A weapon in neither can't be sold. The shop never offers a weapon worse than one the hero has, unless it deals another damage type (a holy one against the
 undead). In the texts, a weapon only needs its `name`.
 
+### What new heroes carry
+
+A new hero holds the starter weapon of their class (`starterWeapons` in `data/game.json`, needed for every class) and carries:
+
+- `starterPotions` of `potionItem` (both in `data/game.json`): the same for every hero. Optional: 0 or missing, none.
+- The `startingItems` of their class and of their race (`data/classes.json`, `data/races.json`): item id → how many, a whole
+  number from 1. A subrace's go on top of its race's (the same item: the subrace's count). Weapons go with the spare ones, the
+  rest in the bag.
+
+```json
+{ "rogue": { "startingItems": { "holy_water": 1, "dagger": 1 } } }
+```
+
 ## Damage types
 
 Optional. A game without them works as always: nothing is weak to anything.
@@ -385,6 +398,7 @@ A race adds to the numbers of the class. It can have any of these, or none:
 | `magicResistance` | `true`: those saves roll with advantage |
 | `playable` | `false`: no hero can be of it, only enemies (missing: playable). Not the `defaultRace` |
 | `conditionImmunities` | Conditions its heroes never get (ids of [`conditions`](#conditions)) |
+| `startingItems` | What its new heroes carry, on top of their class's ([what new heroes carry](#what-new-heroes-carry)) |
 
 ```json
 { "human": {}, "dwarf": { "hpPerLevel": 1 } }

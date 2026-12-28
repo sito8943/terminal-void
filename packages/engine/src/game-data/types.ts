@@ -184,9 +184,9 @@ export interface GameData extends ContentTables {
   readonly defaultGender?: string;
   /** Where new heroes start, and where defeated heroes wake up until they make camp somewhere. */
   readonly startRoom: string;
-  /** The potion new heroes carry. */
-  readonly potionItem: string;
-  readonly starterPotions: number;
+  /** The potion every new hero carries, `starterPotions` of it (none if missing; classes and races can have their own `startingItems`). */
+  readonly potionItem?: string;
+  readonly starterPotions?: number;
   readonly rules: GameRules;
   /** Old enemy id → the one that replaced it, so saves keep their defeated enemies. */
   readonly renamedEnemies?: Readonly<Record<string, string>>;

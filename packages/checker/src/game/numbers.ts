@@ -95,9 +95,9 @@ export function numbers(game: Obj): Problem[] {
       if (name === "of") return subraceOf(game, k, value, where);
       if (name === "playable") return typeof value === "boolean" ? [] : [error(where, `This is true or false: false when no hero can be of this race. It is ${String(value)}.`)];
       if (name === "magicResistance") return typeof value === "boolean" ? [] : [error(where, `This is true or false: its heroes save against spells with advantage. It is ${String(value)}.`)];
-      // Checked with the conditions.
-      if (name === "conditionImmunities") return [];
-      if (!RACE_BONUSES.includes(name)) return [error(where, `A race can't change "${name}". ${suggestion(name, [...RACE_BONUSES, ...DEFENSES, "healing", "mpRegen", "magicResistance", "playable", "conditionImmunities"])}`)];
+      // Checked with the conditions, and with the items.
+      if (name === "conditionImmunities" || name === "startingItems") return [];
+      if (!RACE_BONUSES.includes(name)) return [error(where, `A race can't change "${name}". ${suggestion(name, [...RACE_BONUSES, ...DEFENSES, "healing", "mpRegen", "magicResistance", "playable", "conditionImmunities", "startingItems"])}`)];
       return Number.isInteger(value) ? [] : [error(where, "This bonus must be a whole number.")];
     }),
   )];
