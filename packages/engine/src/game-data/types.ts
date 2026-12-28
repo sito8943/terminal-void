@@ -74,6 +74,8 @@ export interface NpcData {
   race?: string;
   gender?: string;
   class?: string;
+  /** Item ids it sells, at the game's usual prices (`shopItems`). If any NPC has a shop, the shop is only where one stands. */
+  shop?: readonly string[];
   /** What it gives the first time the hero talks to it, like a feature's rewards. */
   gives?: readonly FeatureReward[];
 }

@@ -84,6 +84,7 @@ export const ui: GenericUiTexts = {
     logEmpty: "El registro está vacío.",
     walkTo: (room) => `Ir a ${room}`,
     talkTo: (npc) => `Hablar con ${npc}`,
+    tradeWith: (npc) => `Comerciar con ${npc}`,
     npcGives: {
       gold: (npc, gold, total) => `${npc} te da ${gold} de oro (tienes ${total}).`,
       item: (npc, item) => `${npc} te da ${item}.`,

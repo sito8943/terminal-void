@@ -321,6 +321,7 @@ export interface NpcData {
   race?: string;
   gender?: string;
   class?: string;
+  shop?: readonly string[];
   gives?: readonly unknown[];
 }
 export type ThingTable = "areas" | "scenarios" | "npcs" | "enemies" | "skills" | "spells" | "items" | "classes" | "races" | "genders" | "stats" | "damageTypes" | "enemyTypes" | "conditions";

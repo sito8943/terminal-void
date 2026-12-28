@@ -14,6 +14,7 @@ import { creditsView } from "@/features/history";
 import { diceDetailsView } from "@/features/settings";
 import { encounterView } from "@/features/battle";
 import { genderView, subraceView } from "@/features/hero";
+import { shopHere } from "@/shared/lib/engine";
 import { GAME } from "@/shared/lib/game";
 import { confirmDeleteView, deleteHeroView, heroesView } from "@/features/hero";
 import { helpView } from "@/features/history";
@@ -104,11 +105,11 @@ export function buildView(
     case SCREENS.inventory:
       return c ? inventoryView(t, c) : menuView(t, game);
     case SCREENS.shop:
-      return c ? shopView(t, c) : menuView(t, game);
+      return c && shopHere(game.room) ? shopView(t, c, game.room) : menuView(t, game);
     case SCREENS.map:
       return c ? mapView(t, game, mapArea) : menuView(t, game);
     case SCREENS.bought:
-      return c ? boughtView(t, c) : menuView(t, game);
+      return c ? boughtView(t, c, game.room) : menuView(t, game);
     case SCREENS.menu:
       return menuView(t, game);
   }

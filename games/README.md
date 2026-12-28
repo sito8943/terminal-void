@@ -495,6 +495,7 @@ Optional. `data/npcs.json`: people who stand in a room and talk. One row each, i
 - `room` (needed): where it stands. A room may have several. In it, the menu has one option per NPC: "Talk to <name>" (also typed).
 - `race`, `gender`, `class` (optional): what it is. The race and gender choose its name from [`names`](#names).
 - `gives` (optional): rewards like the ones of a [room feature](#room-features) (`loot`, `mana`, `xp`), given the first time the hero talks to it (the save remembers who gave).
+- `shop` (optional): ids of the items it sells, at the usual prices (each needs one in `shopItems`). If any NPC in the game has a `shop`, the shop is only in the rooms where such an NPC stands (the menu shows "Trade with <name>" there, and buying or selling elsewhere fails); several shop NPCs in a room sell the union of their lists. With none, the shop stays everywhere and sells all of `shopItems`. An item no NPC sells can never be bought (the checker warns).
 - Texts: `content.npcs.<id>` = `{ "name"?, "description"?, "lines"? }`. `lines`: what it says, one picked at random each time. Without `name`, the dictionary
   names it once from its id (so it never changes), else it shows as its race and class, else its id. The words of what it gives are the app's.
 - Picture: `pictures/npcs/<id>.webp`, optional, a square portrait (the web app doesn't show it yet).

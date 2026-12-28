@@ -53,6 +53,10 @@ export const setBossOf = (data: GameTables, room: string, boss: string | null): 
 /** What a person gives the first time heroes talk to them: the rewards of a feature, as the file has them. */
 export const givesOf = (data: GameTables, npc: string): readonly Readonly<Record<string, unknown>>[] => listOf(thingAt(data, "npcs", npc).gives).map(tableOf);
 export const setGives = (data: GameTables, npc: string, gives: readonly Readonly<Record<string, unknown>>[]): Edit[] => [dataEdit(data, "npcs", [npc, "gives"], gives.length > 0 ? gives : null)];
+/** The items a person sells, in the order they were added. */
+export const shopOf = (data: GameTables, npc: string): readonly string[] => textsOf(thingAt(data, "npcs", npc).shop);
+/** Sets what a person sells; with nothing left, they have no shop (and the field goes). */
+export const setShop = (data: GameTables, npc: string, items: readonly string[]): Edit[] => [dataEdit(data, "npcs", [npc, "shop"], items.length > 0 ? items : null)];
 /** The people standing in a room. */
 export const npcsIn = (data: GameTables, room: string): string[] => rowsWith(data.npcs, (row) => row.room === room);
 

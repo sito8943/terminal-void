@@ -4,8 +4,9 @@ import { idsOf, rowAt, thingAt, type NpcData } from "@/shared/lib";
 import type { PartProps } from "@/features/things/ThingsView/types";
 import { optionsOf, partShown, roomOptions } from "@/features/things/ThingsView/utils";
 import { NpcGives } from "./NpcGives";
+import { NpcShop } from "./NpcShop";
 
-/** A person: where they stand and who they are (race, gender and class are optional), what they say and what they give. */
+/** A person: where they stand and who they are (race, gender and class are optional), what they say, what they give and what they sell. */
 export function NpcForm({ part, ...props }: PartProps) {
   const shows = partShown(part);
   return (
@@ -13,6 +14,7 @@ export function NpcForm({ part, ...props }: PartProps) {
       {shows("overview") && <NpcWho {...props} />}
       {shows("lines") && <NpcLines {...props} />}
       {shows("gives") && <NpcGives {...props} />}
+      {shows("shop") && <NpcShop {...props} />}
     </>
   );
 }

@@ -172,6 +172,8 @@ export interface UiTexts {
     walkTo: (room: string) => string;
     /** Option: talk to an NPC in the room. */
     talkTo: (npc: string) => string;
+    /** Option: open the shop of an NPC in the room. */
+    tradeWith: (npc: string) => string;
     /** What an NPC gives when the game's texts don't say it, by kind of reward. */
     npcGives: {
       gold: (npc: string, gold: number, total: number) => string;
