@@ -159,15 +159,17 @@ describe("the pack", () => {
       { table: "enemies", id: "wolf" },
       { table: "enemies", id: "wolf" },
     ]);
-    expect(entries.map(said)).toEqual(["enemyTypes.beast (needed)", "damageTypes.piercing (needed)", "skills.pack_tactics (may stay out)", "conditions.prone (may stay out)", "enemies.wolf"]);
+    expect(entries.map(said)).toEqual(["enemyTypes.beast (needed)", "damageTypes.physical (may stay out)", "damageTypes.piercing (needed)", "skills.pack_tactics (may stay out)", "conditions.prone (may stay out)", "enemies.wolf"]);
     expect(attacks).toEqual({});
   });
 
   it("what an entry can go without stays out when unticked, and the entry stops naming it", () => {
     const have = { ids: { stats: ["str", "dex", "con", "int", "wis", "cha"] }, attacks: [], checks: [] };
-    const { entries, leftOut } = importOf(PACK, have, [{ table: "enemies", id: "wolf" }], ["conditions prone", "skills pack_tactics"]);
+    const { entries, leftOut } = importOf(PACK, have, [{ table: "enemies", id: "wolf" }], ["conditions prone", "skills pack_tactics", "damageTypes physical"]);
     expect(entries.map(({ table, entry: { id } }) => `${table}.${id}`)).toEqual(["enemyTypes.beast", "damageTypes.piercing", "enemies.wolf"]);
-    expect(leftOut.map(({ table, entry: { id } }) => `${table}.${id}`)).toEqual(["skills.pack_tactics", "conditions.prone"]);
+    expect(leftOut.map(({ table, entry: { id } }) => `${table}.${id}`)).toEqual(["damageTypes.physical", "skills.pack_tactics", "conditions.prone"]);
+    // Its damage type comes in no group.
+    expect(entries.find(({ entry: { id } }) => id === "piercing")?.entry.row).toEqual({});
     const wolf = entries.at(-1)?.entry;
     expect(wolf?.row).not.toHaveProperty("skills");
     expect(wolf?.row.attack).not.toHaveProperty("onHit");

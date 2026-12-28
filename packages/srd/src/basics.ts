@@ -26,12 +26,20 @@ export const statOf = ({ index, name, full_name, description }: AbilityScore): E
   tags: {},
 });
 
+/** Not the SRD's: the two groups its damage types go in. Weapons' types are physical, the rest magical. */
+export const DAMAGE_GROUPS: readonly Entry[] = [
+  { id: "physical", row: {}, text: { name: "Physical", description: "Weapons and blows: bludgeoning, piercing, slashing." }, brief: "A group: bludgeoning, piercing, slashing", needs: [], cut: [], tags: {} },
+  { id: "magical", row: {}, text: { name: "Magical", description: "Spells and the elements: every type but bludgeoning, piercing and slashing." }, brief: "A group: every type but the physical ones", needs: [], cut: [], tags: {} },
+];
+const PHYSICAL = ["bludgeoning", "piercing", "slashing"];
+
+/** A damage type in its group (which can be left out). */
 export const damageTypeOf = ({ index, name, description }: DamageType): Entry => ({
   id: idOf(index),
-  row: {},
+  row: { of: PHYSICAL.includes(idOf(index)) ? "physical" : "magical" },
   text: joined(description) ? { name, description: `${joined(description).replace(/\.$/, "")}.` } : name,
   brief: joined(description) || `${name} damage.`,
-  needs: [],
+  needs: [{ table: "damageTypes", id: PHYSICAL.includes(idOf(index)) ? "physical" : "magical", optional: true }],
   cut: [],
   tags: {},
 });

@@ -1,11 +1,40 @@
 // Damage types, enemy types and the numbers that go with them.
 
-import { idsOf, isObj, num, obj, rowsOf, type Obj } from "../data";
+import { idsOf, isObj, num, obj, rowsOf, str, type Obj } from "../data";
+import { attacksOf } from "./attacks";
 import { error, warning } from "../report";
 import type { Problem } from "../types";
 
+/** A damage type's group: another type, with no group itself (one level). Whether it is there at all, references say. */
+function groups(game: Obj): Problem[] {
+  const types = obj(game.damageTypes);
+  return rowsOf(game.damageTypes).flatMap(([key, row]) => {
+    if (row.of === undefined) return [];
+    const where = `damageTypes.${key}.of`;
+    if (row.of === key) return [error(where, "A damage type can't be in a group of itself.")];
+    return obj(types[str(row.of) ?? ""]).of === undefined ? [] : [error(where, `${String(row.of)} is in a group already: a group has none above it.`)];
+  });
+}
+
+/** What deals damage names a type, never a group: a group only sorts its types. */
+function dealtGroups(game: Obj): Problem[] {
+  const groupIds = new Set(rowsOf(game.damageTypes).flatMap(([, row]) => str(row.of) ?? []));
+  const dealt = [
+    ...rowsOf(game.items).map(([k, i]) => ({ where: `items.${k}.damageType`, id: i.damageType })),
+    ...rowsOf(game.spells).map(([k, s]) => ({ where: `spells.${k}.damageType`, id: s.damageType })),
+    ...attacksOf(game).map(({ where, attack }) => ({ where: `${where}.damageType`, id: attack.damageType })),
+    ...rowsOf(game.conditions).map(([k, c]) => ({ where: `conditions.${k}.hurts.damageType`, id: obj(c.hurts).damageType })),
+  ];
+  return dealt.flatMap(({ where, id }) => {
+    const group = str(id);
+    if (group === undefined || !groupIds.has(group)) return [];
+    const types = rowsOf(game.damageTypes).flatMap(([type, row]) => (row.of === group ? [type] : []));
+    return [error(where, `${group} is a group of damage types: it deals no damage itself. Choose one of its types: ${types.join(", ")}.`)];
+  });
+}
+
 export function damage(game: Obj): Problem[] {
-  const out: Problem[] = [];
+  const out: Problem[] = [...groups(game), ...dealtGroups(game)];
   const typed = idsOf(game.damageTypes).length > 0;
   for (const [key, s] of rowsOf(game.spells)) {
     if ("fire" in s) out.push(error(`spells.${key}.fire`, `"fire" is gone from spells. Give the spell "damageType": "fire" and add "stoppedBy": ["fire"] to the enemies that stop regenerating.`));

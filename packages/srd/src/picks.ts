@@ -77,6 +77,11 @@ function without(entry: Entry, gone: readonly Need[]): Entry {
   let row: Row = entry.row;
   if (conditions.length > 0) row = withoutIds({ ...row, ...(row.attack === undefined ? {} : { attack: withoutHit(row.attack, conditions) }) }, "conditionImmunities", conditions);
   if (types.length > 0) row = ["weak", "resists", "immune", "absorbs", "stoppedBy"].reduce((now, key) => withoutIds(now, key, types), row);
+  // A damage type whose group stays out is in none.
+  if (types.includes(String(row.of)) && entry.needs.some((need) => need.table === "damageTypes" && need.id === row.of)) {
+    const { of: _group, ...rest } = row;
+    row = rest;
+  }
   if (ids("skills").length > 0) row = withoutIds(row, "skills", ids("skills"));
   return { ...entry, row, needs: entry.needs.filter((need) => !gone.some((one) => needKey(one) === needKey(need))), cut: [...entry.cut, ...gone.map(({ table, id }) => `Its ${id} (${table}): left out`)] };
 }

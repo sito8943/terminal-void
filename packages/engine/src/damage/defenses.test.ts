@@ -10,6 +10,8 @@ function withDefenses(goblin: Defenses, humanoid: Defenses = {}, races: GameData
   const { goblin: plain, ...enemies } = TERMINAL_VOID.enemies;
   return { ...TERMINAL_VOID, enemies: { ...enemies, goblin: { ...plain!, ...goblin } }, enemyTypes: { ...TERMINAL_VOID.enemyTypes, humanoid: { ...humanoid } }, races };
 }
+/** The game with dark in a Magical group. */
+const grouped = (game: GameData): GameData => ({ ...game, damageTypes: { ...game.damageTypes, magical: {}, dark: { of: "magical" } } });
 const hit = (game: GameData, damage: number) => defend(game, createEnemy(game, "goblin"), damage, "dark");
 
 describe("how much weak and resists change a damage type", () => {
@@ -36,5 +38,13 @@ describe("how much weak and resists change a damage type", () => {
     const hero = createCharacter(game, "Ada", "warrior", "dark_elf");
     expect(defend(game, hero, 10, "dark")).toEqual({ damage: 8, defended: "resists" });
     expect(defend(game, hero, 10, "cold")).toEqual({ damage: 5, defended: "resists" });
+  });
+
+  it("a group covers its types; a type's own id says over its group's, wherever it is", () => {
+    expect(hit(grouped(withDefenses({ resists: { magical: 30 } })), 10)).toEqual({ damage: 7, defended: "resists" });
+    expect(hit(grouped(withDefenses({ resists: { magical: 30 } }, { resists: { dark: 50 } })), 10)).toEqual({ damage: 5, defended: "resists" });
+    expect(hit(grouped(withDefenses({ immune: ["magical"] })), 10)).toEqual({ damage: 0, defended: "immune" });
+    expect(hit(grouped(withDefenses({ absorbs: ["magical"] })), 10)).toEqual({ damage: -10, defended: "absorbs" });
+    expect(hit(withDefenses({ resists: { magical: 30 } }), 10)).toEqual({ damage: 10 });
   });
 });

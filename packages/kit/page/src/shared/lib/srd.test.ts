@@ -34,6 +34,8 @@ it("adds what was picked and what it needs, its English texts, and the SRD's cre
     "texts/en.json content.conditions.asleep",
     "data/enemyTypes.json beast",
     "texts/en.json content.enemyTypes.beast",
+    "data/damageTypes.json physical",
+    "texts/en.json content.damageTypes.physical",
     "data/damageTypes.json piercing",
     "texts/en.json content.damageTypes.piercing",
     "data/skills.json pack_tactics",
@@ -45,7 +47,7 @@ it("adds what was picked and what it needs, its English texts, and the SRD's cre
     "look.json credits",
   ]);
   expect(edits.at(-1)).toMatchObject({ value: ["Made by me", ATTRIBUTION], was: ["Made by me"] });
-  expect(importEdits(project([ATTRIBUTION]), importOf(PACK, haveOf(game), [{ table: "damageTypes", id: "fire" }])).map(({ path }) => path.join("."))).toEqual(["fire", "content.damageTypes.fire"]);
+  expect(importEdits(project([ATTRIBUTION]), importOf(PACK, haveOf(game), [{ table: "damageTypes", id: "fire" }])).map(({ path }) => path.join("."))).toEqual(["magical", "content.damageTypes.magical", "fire", "content.damageTypes.fire"]);
 });
 
 it("a spell keeps only the classes the game has, and brings the built-in condition it leaves when the game has a conditions table", () => {

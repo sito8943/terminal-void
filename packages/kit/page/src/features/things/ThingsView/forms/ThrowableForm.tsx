@@ -1,7 +1,7 @@
 import { SelectField } from "@/shared/components";
 import { DiceField } from "@/features/things/components/DiceField";
 import { WORDS } from "@/lang";
-import { idsOf, thingAt } from "@/shared/lib";
+import { dealtTypesIn, thingAt } from "@/shared/lib";
 import type { FormProps } from "@/features/things/ThingsView/types";
 import { optionsOf } from "@/features/things/ThingsView/utils";
 
@@ -15,8 +15,8 @@ export function ThrowableForm({ id, project, actions }: FormProps) {
     <>
       <DiceField label={words.damage} data-key="damage" isRequired value={damage ?? ""} onCommit={(dice) => actions.set(id, ["damage"], dice, words.damage)} />
       <p className="hint">{words.damageHint}</p>
-      {(idsOf(data.damageTypes).length > 0 || damageType !== undefined) && (
-        <SelectField label={dmg.label} data-key="damageType" value={damageType ?? ""} options={[{ value: "", label: dmg.none }, ...optionsOf(idsOf(data.damageTypes), damageType, (one) => actions.nameOf(one, "damageTypes"))]} onChange={(next) => void actions.set(id, ["damageType"], next || null, dmg.label)} />
+      {(dealtTypesIn(data).length > 0 || damageType !== undefined) && (
+        <SelectField label={dmg.label} data-key="damageType" value={damageType ?? ""} options={[{ value: "", label: dmg.none }, ...optionsOf(dealtTypesIn(data), damageType, (one) => actions.nameOf(one, "damageTypes"))]} onChange={(next) => void actions.set(id, ["damageType"], next || null, dmg.label)} />
       )}
     </>
   );

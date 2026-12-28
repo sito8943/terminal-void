@@ -5,7 +5,7 @@ import { FieldGroup, GameText, NumberField, SelectField, TextField } from "@/sha
 import { useDraft, type Commit } from "@/shared/components/core";
 import { DiceField } from "@/features/things/components/DiceField";
 import { WORDS } from "@/lang";
-import { attackIds, dataEdit, idsOf, nameAttack, nameIn, rowAt, thingAt, type OtherAttack } from "@/shared/lib";
+import { dealtTypesIn, attackIds, dataEdit, nameAttack, nameIn, rowAt, thingAt, type OtherAttack } from "@/shared/lib";
 import { NumberIn } from "@/features/things/ThingsView/fields";
 import type { FormProps } from "@/features/things/ThingsView/types";
 import { optionsOf } from "@/features/things/ThingsView/utils";
@@ -37,7 +37,7 @@ export function EnemyAttacks(props: FormProps) {
   const words = WORDS.things.enemy;
   const attack = thingAt(data, "enemies", id).attack ?? {};
   const others = attack.or ?? [];
-  const types = idsOf(data.damageTypes);
+  const types = dealtTypesIn(data);
   const shown = (name?: string) => (name === undefined ? "" : nameIn(texts, lang, "attacks", name));
   // Shared by every attack with that name: only a named one has it.
   const hitLine = (name?: string) =>

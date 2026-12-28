@@ -15,8 +15,11 @@ export interface Defenses {
   absorbs?: readonly string[];
 }
 
-/** A row of `damageTypes`: only its id and its texts for now. */
-export type DamageTypeData = Readonly<Record<string, never>>;
+/** A row of `damageTypes`: its texts, and the group it is in. */
+export interface DamageTypeData {
+  /** The id of its group (`"physical"`): a row with no `of` that only sorts types and never deals damage. */
+  readonly of?: string;
+}
 
 /** What does damage: a weapon, something thrown, an enemy's attack. */
 export interface DamageSource {

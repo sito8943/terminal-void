@@ -51,6 +51,7 @@ const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) =>
   {
     to: "damageTypes",
     find: (g) => [
+      ...rowsOf(g.damageTypes).flatMap(([k, t]) => (t.of === undefined ? [] : [{ where: `damageTypes.${k}.of`, id: t.of }])),
       ...rowsOf(g.items).flatMap(([k, i]) => (i.damageType === undefined ? [] : [{ where: `items.${k}.damageType`, id: i.damageType }])),
       ...rowsOf(g.spells).flatMap(([k, s]) => (s.damageType === undefined ? [] : [{ where: `spells.${k}.damageType`, id: s.damageType }])),
       ...attacksOf(g).flatMap(({ where, attack }) => (attack.damageType === undefined ? [] : [{ where: `${where}.damageType`, id: attack.damageType }])),

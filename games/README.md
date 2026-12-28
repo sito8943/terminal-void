@@ -224,11 +224,20 @@ A new hero holds the starter weapon of their class (`starterWeapons` in `data/ga
 
 Optional. A game without them works as always: nothing is weak to anything.
 
-`data/damageTypes.json` lists the kinds of damage, one row each. A row is empty for now (`{}`); its name goes in `content.damageTypes.<id>`
-of every language, as a plain text (`"fire": "Fire"`) or with a description (see [Texts](#texts)).
+`data/damageTypes.json` lists the kinds of damage, one row each. A row is empty (`{}`) or says its group; its name goes in
+`content.damageTypes.<id>` of every language, as a plain text (`"fire": "Fire"`) or with a description (see [Texts](#texts)).
 
 ```json
 { "slashing": {}, "fire": {}, "holy": {} }
+```
+
+A type can be in a group, another row that others name with `of` (one level: a group is in none). A group deals no damage
+itself (`check-game` says so when something does): it sorts the types, and `weak`, `resists`, `immune`, `absorbs` and
+`stoppedBy` can name it to cover all its types. A type's own id says over its group's, wherever each is written:
+`"resists": { "physical": 30, "slashing": 50 }` takes half the slashing and 30% less piercing.
+
+```json
+{ "physical": {}, "slashing": { "of": "physical" }, "piercing": { "of": "physical" }, "magical": {}, "fire": { "of": "magical" } }
 ```
 
 Put a `damageType` on what hurts: a weapon (`data/items.json`), a spell with `power` (`data/spells.json`) and an enemy's

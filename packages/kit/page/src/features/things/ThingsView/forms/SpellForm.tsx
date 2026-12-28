@@ -1,7 +1,7 @@
 import { FieldGroup, NumberField, SelectField } from "@/shared/components";
 import { DiceField } from "@/features/things/components/DiceField";
 import { WORDS } from "@/lang";
-import { castersOf, dataEdit, idsOf, learnersOf, percentOf, savesIn, setSummon, shareOf, summonedBy, thingAt } from "@/shared/lib";
+import { dealtTypesIn, castersOf, dataEdit, learnersOf, percentOf, savesIn, setSummon, shareOf, summonedBy, thingAt } from "@/shared/lib";
 import { NumberIn, SwitchIn } from "@/features/things/ThingsView/fields";
 import type { PartProps } from "@/features/things/ThingsView/types";
 import { CalledEnemies } from "./CalledEnemies";
@@ -41,7 +41,7 @@ export function SpellForm({ part, ...props }: PartProps) {
           <div className="numbers">
             <DiceField label={words.power} data-key="power" value={power ?? ""} onCommit={(dice) => actions.set(id, ["power"], dice || null, words.power)} />
             {(power !== undefined || damageType !== undefined) && (
-              <SelectField label={dmg.label} hint={dmg.spellHint} data-key="damageType" value={damageType ?? ""} options={[{ value: "", label: dmg.none }, ...optionsOf(idsOf(data.damageTypes), damageType, (one) => actions.nameOf(one, "damageTypes"))]} onChange={(next) => void actions.set(id, ["damageType"], next || null, dmg.label)} />
+              <SelectField label={dmg.label} hint={dmg.spellHint} data-key="damageType" value={damageType ?? ""} options={[{ value: "", label: dmg.none }, ...optionsOf(dealtTypesIn(data), damageType, (one) => actions.nameOf(one, "damageTypes"))]} onChange={(next) => void actions.set(id, ["damageType"], next || null, dmg.label)} />
             )}
             <NumberIn {...props} path={["hits"]} label={words.hits} hint={words.hitsHint} min={1} max={20} isOptional />
             {target === "enemies" && <NumberIn {...props} path={["maxTargets"]} label={words.maxTargets} hint={words.maxTargetsHint} min={1} max={20} isOptional />}
