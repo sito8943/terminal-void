@@ -15,7 +15,12 @@ function textsIn(value: unknown, path: Path = []): Path[] {
  */
 export function textRows(texts: Record<string, unknown>, wanted: Path[], blanksAt: (path: Path) => unknown) {
   const places = new Map<string, Path>();
-  for (const path of [...Object.values(texts).flatMap((words) => textsIn(words)), ...wanted]) places.set(path.join("\n"), path);
+  // A wanted place a language already fills with a table ({ name, description }) is in its texts, one by one.
+  const isTableIn = (path: Path) => Object.values(texts).some((words) => {
+    const value = valueAt(words, path);
+    return typeof value === "object" && value !== null && !Array.isArray(value);
+  });
+  for (const path of [...Object.values(texts).flatMap((words) => textsIn(words)), ...wanted.filter((place) => !isTableIn(place))]) places.set(path.join("\n"), path);
   const paths = [...places.values()];
   // By part, then table, then id; each in the order it first appears.
   const groups = (list: Path[], depth: number): Path[] => {
