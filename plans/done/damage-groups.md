@@ -1,6 +1,6 @@
 # Damage groups and extra damage
 
-Status: open. Step 1 done; step 2 next.
+Status: done.
 
 ## Goal
 
@@ -27,4 +27,5 @@ more than one type: a sword that deals slashing plus a little nature.
    group as a `damageType`), studio (a Group field on a damage type, types listed under their group, groups not offered as a
    weapon's or spell's type), the SRD importer (bludgeoning, piercing and slashing under Physical, the rest under Magical),
    `games/README.md`.
-2. **Extra damage**: engine, checker, studio, web (the hero's weapon shows it), README.
+2. **Extra damage** (done): engine, checker, studio (weapons, throwables, spells, every enemy attack), web (the battle line, the
+   weapon's and the spell's summary), the SRD importer (a monster's "plus 1d8 acid"), README.

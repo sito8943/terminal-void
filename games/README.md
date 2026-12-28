@@ -244,6 +244,17 @@ Put a `damageType` on what hurts: a weapon (`data/items.json`), a spell with `po
 `attack` (`"attack": { "bonus": 4, "damage": "1d8", "count": 1, "damageType": "slashing" }`). A hit with none is plain damage, which
 nobody resists. `check-game` warns about a damage spell without a type. The app shows the type next to the weapon's and the spell's dice.
 
+A hit can deal more than one type: `extraDamage` on a weapon, a throwable, a spell with `power` or an attack (its `or` ones too)
+lists more damage that comes with it, each part with its dice and a type (not a group).
+
+```json
+"leafblade": { "type": "weapon", "damage": "1d8", "damageType": "slashing", "extraDamage": [{ "damage": "1d4", "damageType": "nature" }] }
+```
+
+Each part is rolled only when the hit lands, twice its dice on a critical, and halved with the rest when a spell's target saves
+or a reaction softens the blow. It meets the defenses of its own type: a foe that resists slashing takes all the nature. The
+battle says each part on a line of its own; the app shows them after the weapon's and the spell's dice ("1d8 slashing + 1d4 nature").
+
 `data/enemyTypes.json` (optional too) lists kinds of enemies (undead, beast…). An enemy says which with `type`; its name goes in
 `content.enemyTypes.<id>`. A type and an enemy can both have these lists of damage type ids (the enemy's own are added to its type's):
 
