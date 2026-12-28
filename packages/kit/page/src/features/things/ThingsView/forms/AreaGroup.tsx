@@ -4,15 +4,15 @@ import { IconButton } from "@sito/ui";
 import { useState } from "react";
 import { NumberField, SelectField, type Option } from "@/shared/components";
 import { WORDS } from "@/lang";
-import { groupIn, groupWith, type GroupData } from "@/shared/lib";
+import { groupIn, groupWith, type Chance, type GroupData } from "@/shared/lib";
 import { GroupPlacesDialog, type GroupPlace } from "./GroupPlacesDialog";
 
 interface AreaGroupProps {
   group: GroupData;
   /** Its place in the list, from 1. */
   number: number;
-  /** From 0 to 1. `null`: it doesn't show up at the level the maker looks at. */
-  chance: number | null;
+  /** Over the rooms where it shows up. `null`: it doesn't show up at the level the maker looks at. */
+  chance: Chance | null;
   maxLevel: number;
   /** The enemies that can join. */
   enemies: readonly Option[];
@@ -42,7 +42,8 @@ export function AreaGroup({ group, number, chance, maxLevel, enemies, nameOf, pl
     const at = members.lastIndexOf(enemy);
     withMembers(members.filter((_, i) => i !== at));
   };
-  const percent = chance === null ? 0 : Math.round(chance * 100);
+  const low = chance === null ? 0 : Math.round(chance.low * 100);
+  const percent = chance === null ? 0 : Math.round(chance.high * 100);
   const where = [...(group.scenarios ?? []).map((one) => placeName(one, "scenarios")), ...(group.rooms ?? []).map((one) => placeName(one, "rooms"))].join(", ");
 
   return (
@@ -78,7 +79,7 @@ export function AreaGroup({ group, number, chance, maxLevel, enemies, nameOf, pl
         <span className="group__bar" aria-hidden="true">
           <span style={{ width: `${percent}%` }} />
         </span>
-        <span className="group__percent">{chance === null ? words.absent : `${percent}%`}</span>
+        <span className="group__percent">{chance === null ? words.absent : low === percent ? `${percent}%` : words.between(low, percent)}</span>
       </div>
       {isPlacing && <GroupPlacesDialog group={group} places={places} nameOf={placeName} onSave={(scenarios, rooms) => void onChange(groupIn(group, scenarios, rooms))} onClose={() => setIsPlacing(false)} />}
       <IconButton size="sm" color="error" aria-label={words.removeGroup} title={words.removeGroup} icon={<FontAwesomeIcon icon={faTrash} />} onClick={onRemove} />

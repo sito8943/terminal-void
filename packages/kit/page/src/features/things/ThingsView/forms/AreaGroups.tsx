@@ -1,6 +1,6 @@
 import { Tooltip } from "@sito/ui";
 import { useState } from "react";
-import { FieldGroup, SelectField } from "@/shared/components";
+import { FieldGroup, InfoTip, SelectField } from "@/shared/components";
 import { WORDS } from "@/lang";
 import { chancesAt, enemyGroupsOf, idsOf, maxLevelOf, roomsIn, scenariosIn, setGroups, thingAt, type GroupData } from "@/shared/lib";
 import type { FormProps } from "@/features/things/ThingsView/types";
@@ -23,7 +23,7 @@ export function AreaGroups({ id, project, actions }: FormProps) {
   const maxLevel = maxLevelOf(data);
   const [level, setLevel] = useState(thingAt(data, "areas", id).levels?.[0] ?? 1);
   const groups = enemyGroupsOf(data, id);
-  const chances = chancesAt(groups, level);
+  const chances = chancesAt(data, id, groups, level);
   const enemyName = (enemy: string) => actions.nameOf(enemy, "enemies");
   // Bosses wait in a room.
   const enemies = idsOf(data.enemies).filter((enemy) => thingAt(data, "enemies", enemy).boss !== true).map((value) => ({ value, label: enemyName(value) }));
@@ -53,7 +53,7 @@ export function AreaGroups({ id, project, actions }: FormProps) {
                 onChange={(next) => setLevel(Number(next))}
               />
             </span>
-            <span />
+            <InfoTip text={words.chanceHint} />
           </div>
           {groups.map((group, index) => (
             <AreaGroup

@@ -17,11 +17,45 @@ export function groupIn(group: GroupData, scenarios: readonly string[], rooms: r
   return { ...others, ...(scenarios.length > 0 ? { scenarios } : {}), ...(rooms.length > 0 ? { rooms } : {}) };
 }
 
-/** For a hero of this level, the chance of each group from 0 to 1. `null`: it doesn't show up. */
-export function chancesAt(groups: readonly GroupData[], level: number): (number | null)[] {
-  const weights = groups.map(({ minLevel = 1, maxLevel = Infinity, weight = 1 }) => (level >= minLevel && level <= maxLevel ? weight : null));
-  const total = weights.reduce<number>((sum, weight) => sum + (weight ?? 0), 0);
-  return weights.map((weight) => (weight === null || total === 0 ? null : weight / total));
+/** The lowest and highest chance of a group, from 0 to 1, over the rooms where it can show up. */
+export interface Chance {
+  low: number;
+  high: number;
+}
+
+/** Whether a group shows up in this room: it names no place, or the room or its scenario. The same as the engine. */
+const placedIn = ({ scenarios = [], rooms = [] }: GroupData, room: string, scenario: string): boolean =>
+  (scenarios.length === 0 && rooms.length === 0) || scenarios.includes(scenario) || rooms.includes(room);
+
+/** Whether all its enemies may come to this scenario: each lists none, or lists this one. */
+const comesTo = (data: GameTables, { enemies = [] }: GroupData, scenario: string): boolean =>
+  enemies.every((enemy) => {
+    const only = listOf(valueAt(data.enemies, [enemy, "scenarios"]));
+    return only.length === 0 || only.includes(scenario);
+  });
+
+const fits = (level: number, { minLevel = 1, maxLevel = Infinity }: GroupData): boolean => level >= minLevel && level <= maxLevel;
+
+/**
+ * For a hero of this level, the chance of each group of the area. As in the game, each room rolls only over the groups
+ * that can show up there, so groups in different places don't share their chances. `null`: it shows up nowhere.
+ * An area with no rooms yet rolls over all of its groups.
+ */
+export function chancesAt(data: GameTables, area: string, groups: readonly GroupData[], level: number): (Chance | null)[] {
+  const rooms = scenariosIn(data, area).flatMap((scenario) => roomsIn(data, scenario).map((room) => ({ room, scenario })));
+  const places = rooms.length > 0 ? rooms : [null];
+  const found: (Chance | null)[] = groups.map(() => null);
+  for (const place of places) {
+    const here = groups.map((group) => fits(level, group) && (place === null || (placedIn(group, place.room, place.scenario) && comesTo(data, group, place.scenario))));
+    const total = groups.reduce((sum, group, i) => sum + (here[i] ? (group.weight ?? 1) : 0), 0);
+    groups.forEach((group, i) => {
+      if (!here[i] || total === 0) return;
+      const chance = (group.weight ?? 1) / total;
+      const was = found[i];
+      found[i] = was ? { low: Math.min(was.low, chance), high: Math.max(was.high, chance) } : { low: chance, high: chance };
+    });
+  }
+  return found;
 }
 
 export const scenariosIn = (data: GameTables, area: string): string[] => idsOf(data.scenarios).filter((id) => valueAt(data.scenarios, [id, "area"]) === area);
