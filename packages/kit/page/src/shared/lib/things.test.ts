@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { changedData } from "./data";
 import { withEdit } from "./project";
-import { addSubrace, addThing, setStartingItem, startingItemsOf, isDefault, raceAbove, setDefault, subracesIn, modifierOf, savesIn, savesOf, scoresOf, setScore, signed, challengeOf, roomsWith, roomsWithoutBoss, setBossOf, scenariosOfEnemy, setScenariosOf, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setCalled, setEffect, setSaves, setSpells, castersOf, defensesOf, enemiesOfType, setDefenses, usersOfDamage, shareOf, takenIds, enemiesWith, mechanicsOf, newMechanic, setMechanics, setSummon, spellCallersOf, summonedBy, withCondition, withCost, withPays, withTrigger, withUses, triggerOf } from "./things";
+import { addSubrace, addThing, setStartingItem, startingItemsOf, isDefault, raceAbove, setDefault, subracesIn, modifierOf, savesIn, savesOf, scoresOf, setScore, signed, challengeOf, roomsWith, roomsWithoutBoss, setBossOf, scenariosOfEnemy, setScenariosOf, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setCalled, setEffect, setSaves, setSpells, castersOf, defensePercentOf, defensesOf, enemiesOfType, setDefenses, setPercent, withoutDamageType, usersOfDamage, shareOf, takenIds, enemiesWith, mechanicsOf, newMechanic, setMechanics, setSummon, spellCallersOf, summonedBy, withCondition, withCost, withPays, withTrigger, withUses, triggerOf } from "./things";
 import type { Edit, GameTables, Project, TextRow } from "./types";
 
 const data: GameTables = {
@@ -292,6 +292,20 @@ it("enemy types: deleting one clears the type of its enemies; lists change on th
   expect(defensesOf(typed, "enemies", "ghoul", "weak")).toEqual(["fire"]);
   expect(edited(setDefenses(typed, "enemies", "ghoul", "weak", [])).enemies.ghoul.weak).toBeUndefined();
   expect(edited(setDefenses(typed, "enemyTypes", "beast", "immune", ["fire"])).enemyTypes.beast.immune).toEqual(["fire"]);
+});
+
+it("weak and resists say how much by type: a list while every type has the rule's percent", () => {
+  const typed: GameTables = { rules: { damage: { weak: 2, resists: 0.5 } }, races: { elf: { resists: ["dark", "cold"] } } };
+  const edited = (edits: readonly Edit[]) => edits.reduce(changedData, typed) as Deep;
+  const twenty = edited(setPercent(typed, "races", "elf", "resists", "dark", 20));
+  expect(twenty.races.elf.resists).toEqual({ dark: 20, cold: 50 });
+  expect(defensePercentOf(twenty as GameTables, "races", "elf", "resists", "dark")).toBe(20);
+  expect(defensesOf(twenty as GameTables, "races", "elf", "resists")).toEqual(["dark", "cold"]);
+  // Back to the rule: a list again.
+  expect(edited([...setPercent(typed, "races", "elf", "resists", "dark", 20), ...setPercent(twenty as GameTables, "races", "elf", "resists", "dark", undefined)]).races.elf.resists).toEqual(["dark", "cold"]);
+  // Adding a type to a table gives it the rule's percent; taking one out keeps the others'.
+  expect(edited(setDefenses(twenty as GameTables, "races", "elf", "resists", ["dark", "cold", "fire"])).races.elf.resists).toEqual({ dark: 20, cold: 50, fire: 50 });
+  expect(withoutDamageType(twenty as GameTables, "cold").find(({ path }) => path.join(".") === "elf.resists")?.value).toEqual({ dark: 20 });
 });
 
 it("the first row of a table the game doesn't have creates it, with its name", () => {

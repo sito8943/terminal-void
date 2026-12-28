@@ -1,6 +1,7 @@
 import { enemyGroupsOf, roomsIn, scenariosIn, setGroups } from "./areas";
 import { BUILT_IN_CONDITIONS, shovesWith, spellsWith, withoutCondition } from "./conditions";
 import { changesSomething, dataEdit, GAME, idsOf, listOf, tableOf, textsOf, valueAt } from "./data";
+import { isTable } from "./menus";
 import { textsFile, withoutWords } from "./texts";
 import type { StatData, AreaData, ClassData, ConditionData, DamageTypeData, Defense, DefensesData, DropData, Edit, EnemyData, MechanicCost, MechanicData, MechanicWhen, EnemyTypeData, GameTables, GroupData, ItemData, ItemType, RaceData, ScenarioData, SkillCost, SkillData, SpellData, TextRow, ThingTable } from "./types";
 
@@ -161,11 +162,46 @@ export const setSkills = (data: GameTables, enemy: string, skills: readonly stri
 export const DEFENSES: readonly Defense[] = ["weak", "resists", "immune", "absorbs"];
 /** The tables whose rows have the four lists. */
 export type Defended = "enemies" | "enemyTypes" | "races";
-const listAt = (row: DefensesData, key: Defense | "stoppedBy"): readonly string[] => textsOf((row as Record<string, unknown>)[key]);
+/** The damage type ids of a list, or of a table of percents by type (weak, resists). */
+const listAt = (row: DefensesData, key: Defense | "stoppedBy"): readonly string[] => {
+  const value = (row as Record<string, unknown>)[key];
+  return isTable(value) ? Object.keys(value) : textsOf(value);
+};
+
+/** The lists that can say how much, by type. */
+export type AmountDefense = "weak" | "resists";
+export const isAmount = (kind: Defense): kind is AmountDefense => kind === "weak" || kind === "resists";
+
+/** What the game's rule (`rules.damage`) gives every type of a list, in percent: weak 2 → 100 more, resists 0.5 → 50 less. */
+export function rulePercentOf(data: GameTables, kind: AmountDefense): number {
+  const { weak, resists } = tableOf(tableOf(data.rules).damage);
+  return Math.round(kind === "weak" ? ((typeof weak === "number" ? weak : 2) - 1) * 100 : (1 - (typeof resists === "number" ? resists : 0.5)) * 100);
+}
 
 export const defensesOf = (data: GameTables, table: Defended, id: string, kind: Defense): readonly string[] => listAt(thingAt(data, table, id), kind);
-/** None: gone from the file. */
-export const setDefenses = (data: GameTables, table: Defended, id: string, kind: Defense, types: readonly string[]): Edit[] => [dataEdit(data, table, [id, kind], types.length > 0 ? types : null)];
+
+/** The percent a weak or resists says for one type; undefined: the game's rule. */
+export function defensePercentOf(data: GameTables, table: Defended, id: string, kind: AmountDefense, type: string): number | undefined {
+  const own = tableOf(thingAt(data, table, id))[kind];
+  const percent = isTable(own) ? own[type] : undefined;
+  return typeof percent === "number" ? percent : undefined;
+}
+
+/** These types, each with its percent (`percents`, else what it has, else the rule's). A list while all are the rule's; none: gone from the file. */
+function defenseValue(data: GameTables, table: Defended, id: string, kind: Defense, types: readonly string[], percents: Readonly<Record<string, number | undefined>> = {}): unknown {
+  if (types.length === 0) return null;
+  if (!isAmount(kind)) return types;
+  const rule = rulePercentOf(data, kind);
+  const each = types.map((type) => [type, type in percents ? (percents[type] ?? rule) : (defensePercentOf(data, table, id, kind, type) ?? rule)] as const);
+  return each.every(([, percent]) => percent === rule) ? types : Object.fromEntries(each);
+}
+
+export const setDefenses = (data: GameTables, table: Defended, id: string, kind: Defense, types: readonly string[]): Edit[] => [dataEdit(data, table, [id, kind], defenseValue(data, table, id, kind, types))];
+
+/** How much one type of a weak or resists: undefined goes back to the game's rule. */
+export const setPercent = (data: GameTables, table: Defended, id: string, kind: AmountDefense, type: string, percent: number | undefined): Edit[] => [
+  dataEdit(data, table, [id, kind], defenseValue(data, table, id, kind, defensesOf(data, table, id, kind), { [type]: percent })),
+];
 export const stoppedByOf = (data: GameTables, enemy: string): readonly string[] => listAt(thingAt(data, "enemies", enemy), "stoppedBy");
 export const setStoppedBy = (data: GameTables, enemy: string, types: readonly string[]): Edit[] => [dataEdit(data, "enemies", [enemy, "stoppedBy"], types.length > 0 ? types : null)];
 
@@ -200,7 +236,7 @@ export function withoutDamageType(data: GameTables, type: string): Edit[] {
   const lists = (table: Defended, ids: readonly string[]) =>
     ids.flatMap((id) => KEYS.filter((key) => listAt(thingAt(data, table, id), key).includes(type)).map((key) => {
       const left = listAt(thingAt(data, table, id), key).filter((one) => one !== type);
-      return dataEdit(data, table, [id, key], left.length > 0 ? left : null);
+      return key === "stoppedBy" ? dataEdit(data, table, [id, key], left.length > 0 ? left : null) : dataEdit(data, table, [id, key], defenseValue(data, table, id, key, left));
     }));
   return [
     ...users.weapons.map((item) => dataEdit(data, "items", [item, "damageType"], null)),

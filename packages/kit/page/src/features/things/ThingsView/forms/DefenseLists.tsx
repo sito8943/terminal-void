@@ -1,13 +1,16 @@
-import { FieldGroup, RemovableList, SelectField } from "@/shared/components";
+import { FieldGroup, NumberField, RemovableList, SelectField } from "@/shared/components";
 import { WORDS } from "@/lang";
-import { DEFENSES, defensesOf, idsOf, setDefenses, type Defended } from "@/shared/lib";
+import { DEFENSES, defensesOf, idsOf, defensePercentOf, isAmount, rulePercentOf, setDefenses, setPercent, type Defended } from "@/shared/lib";
 import type { FormProps } from "@/features/things/ThingsView/types";
 
 interface DefenseListsProps extends FormProps {
   table: Defended;
 }
 
-/** The damage types something is weak to, resists, is immune to or absorbs. */
+/** The most a weak can add, in percent (ten times the damage). */
+const MOST_WEAK = 900;
+
+/** The damage types something is weak to, resists, is immune to or absorbs; for weak and resists, how much (empty: the game's rule). */
 export function DefenseLists({ id, project, actions, table }: DefenseListsProps) {
   const { data } = project.editing;
   const words = WORDS.things.defenses;
@@ -20,10 +23,28 @@ export function DefenseLists({ id, project, actions, table }: DefenseListsProps)
         const own = defensesOf(data, table, id, kind);
         const change = (next: readonly string[]) => void actions.run(id, setDefenses(data, table, id, kind, next), words[kind]);
         const others = types.filter((type) => !own.includes(type));
+        const percentField = (type: string) => {
+          if (!isAmount(kind)) return undefined;
+          const max = kind === "resists" ? 100 : MOST_WEAK;
+          return (
+            <NumberField
+              label={words.percent(nameOf(type))}
+              isLabelHidden
+              data-key={`${kind}.${type}`}
+              value={defensePercentOf(data, table, id, kind, type) ?? null}
+              placeholder={String(rulePercentOf(data, kind))}
+              min={1}
+              max={max}
+              isRequired={false}
+              invalidText={WORDS.number(1, max)}
+              onCommit={(next) => actions.run(id, setPercent(data, table, id, kind, type, next ?? undefined), words[kind])}
+            />
+          );
+        };
         return (
           <FieldGroup key={kind} label={words[kind]}>
-            <p className="hint">{words.hints[kind]}</p>
-            <RemovableList items={own.map((type) => ({ id: type, name: nameOf(type) }))} removeLabel={words.remove} onRemove={(type) => change(own.filter((one) => one !== type))} />
+            <p className="hint">{isAmount(kind) ? words.percentHint[kind](rulePercentOf(data, kind)) : words.hints[kind]}</p>
+            <RemovableList items={own.map((type) => ({ id: type, name: nameOf(type), field: percentField(type) }))} removeLabel={words.remove} onRemove={(type) => change(own.filter((one) => one !== type))} />
             {others.length > 0 && (
               <SelectField
                 label={words.add}
