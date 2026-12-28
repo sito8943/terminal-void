@@ -2,7 +2,7 @@
 // `node scripts/run.mjs scripts/srd.ts`: downloads what the cache lacks, then prints what each table got and what was cut.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { CREATURE_TYPES, damageTypeOf, enemyTypeOf, MONSTER_SKILLS, OTHER_ITEMS, statOf, weaponOf } from "../packages/srd/src/basics";
+import { CREATURE_TYPES, DAMAGE_GROUPS, damageTypeOf, enemyTypeOf, MONSTER_SKILLS, OTHER_ITEMS, statOf, weaponOf } from "../packages/srd/src/basics";
 import { conditionOf } from "../packages/srd/src/conditions";
 import { enemyOf } from "../packages/srd/src/monsters";
 import { spellOf } from "../packages/srd/src/spells";
@@ -32,7 +32,7 @@ const monsters = await read<Monster>("Monsters");
 const enemies = monsters.map(enemyOf);
 const pack = {
   stats: (await read<AbilityScore>("Ability-Scores")).map(statOf),
-  damageTypes: byId((await read<DamageType>("Damage-Types")).map(damageTypeOf)),
+  damageTypes: byId([...DAMAGE_GROUPS, ...(await read<DamageType>("Damage-Types")).map(damageTypeOf)]),
   enemyTypes: CREATURE_TYPES.map(enemyTypeOf),
   conditions: byId((await read<Condition>("Conditions")).flatMap((condition) => conditionOf(condition) ?? [])),
   items: [...byId((await read<Equipment>("Equipment")).flatMap((item) => weaponOf(item) ?? [])), ...OTHER_ITEMS],
