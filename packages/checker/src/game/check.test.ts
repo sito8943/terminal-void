@@ -15,6 +15,18 @@ describe("checkGame", () => {
     expect(found({})).toEqual([]);
   });
 
+  it("checks the names: races and genders that exist, lists of names, a repeated one is a warning", () => {
+    const set = { races: { elf: { id: "elf" } }, genders: { female: { id: "female" } }, defaultRace: "elf", defaultGender: "female" };
+    expect(found({ ...set, names: { elf: { female: ["Aelin"], any: ["Sylas"] }, any: { any: ["Robin"] } } })).toEqual([]);
+    expect(found({})).toEqual([]);
+    expectOne({ ...set, names: { elv: { any: ["A"] } } }, "error", "names.elv", 'Did you mean "elf"');
+    expectOne({ ...set, names: { elf: { femal: ["A"] } } }, "error", "names.elf.femal", 'Did you mean "female"');
+    expectOne({ ...set, names: { elf: { female: "Aelin" } } }, "error", "names.elf.female", "list of names");
+    expectOne({ ...set, names: { elf: { female: ["Aelin", " ", 3] } } }, "error", "names.elf.female[1]", "not empty");
+    expectOne({ ...set, names: { elf: { female: ["Aelin", "Aelin"] } } }, "warning", "names.elf.female[1]", "already in this list");
+    expectOne({ ...set, names: ["x"] }, "error", "names", "by race");
+  });
+
   it("knows conditions: an attack's onHit, ranged attacks and the shove block", () => {
     const bite = { condition: "prone", save: "con", dc: 11 };
     const shove = [{ do: "shove", condition: "prone", stat: "str", saves: ["con", "dex"] }];

@@ -496,3 +496,18 @@ h2 {
   align-items: center;
   min-height: var(--sito-ui-size-button-md);
 }
+
+/* The dictionary of names: a card for each race, a list for each gender. */
+.names .card {
+  display: grid;
+  gap: var(--sito-ui-space-3);
+}
+.names .card__title {
+  margin: 0;
+}
+.names__lists {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+  align-items: start;
+  gap: var(--sito-ui-space-4);
+}

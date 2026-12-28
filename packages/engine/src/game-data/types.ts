@@ -182,6 +182,8 @@ export interface GameData extends ContentTables {
   readonly defaultRace?: string;
   /** Genders to choose from. Without them, the player is never asked. */
   readonly genders?: Readonly<Record<string, GenderData>>;
+  /** Names for made-up characters: race id (or `any`) → gender id (or `any`) → names. Names are not translated. */
+  readonly names?: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>>;
   /** The gender of heroes that have none: the ones saved before the game had genders. Needed with `genders`. */
   readonly defaultGender?: string;
   /** Where new heroes start, and where defeated heroes wake up until they make camp somewhere. */

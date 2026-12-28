@@ -6,6 +6,7 @@ export * from "./data";
 export * from "./ids";
 export * from "./map";
 export * from "./menus";
+export * from "./names";
 export * from "./places";
 export * from "./project";
 export * from "./routes";

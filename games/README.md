@@ -471,6 +471,19 @@ the text of the screen in `words.ui.lines.genderStory`. If classes, races or tit
 
 Portraits are found by race and gender (`pictures/races/elf_female.webp`), or by race if one is enough for all (`pictures/races/elf.webp`).
 
+## Names
+
+Optional. `data/names.json` is a dictionary of names for characters the game makes up (nobody uses it yet: NPCs and sparring will). By
+race, then by gender, then a list; `any` at each level stands for the rest:
+
+```json
+{ "elf": { "female": ["Aelin"], "male": ["Thalion"], "any": ["Sylas"] }, "any": { "any": ["Robin"] } }
+```
+
+A name is picked from the race's list for the gender plus the race's `any`. If both are empty, a subrace uses its race's, and then
+`any.<gender>` plus `any.any` do. With none at all there is no name. Keys are ids of `races` and `genders`; names are not translated.
+The studio has a **Names** page for it.
+
 ## How a game looks and sounds
 
 Everything a player sees or hears that belongs to one game is in `look.json`, `texts/` and `pictures/`. The app has the texts, sounds and

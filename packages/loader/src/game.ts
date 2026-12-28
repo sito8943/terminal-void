@@ -20,11 +20,12 @@ function withDice(value: unknown): unknown {
 }
 
 /** `files`: by name, what each file of `data/` holds. The things of `game.json` go on their own; each other file is a table. */
-export function gameFrom({ game, ...tables }: Obj): GameData {
+export function gameFrom({ game, names, ...tables }: Obj): GameData {
   // An empty stats table is a game without stats, as the checker sees it.
   const all = Object.entries(tables)
     .filter(([name, rows]) => name !== "stats" || !isObj(rows) || Object.keys(rows).length > 0)
     .map(([name, rows]) => [name, WITH_ID.has(name) ? mapValues(rows, (row, id) => (isObj(row) ? { id, ...row } : row)) : rows]);
   // The checker says what is wrong in it.
-  return withDice({ ...(isObj(game) && game), ...Object.fromEntries(all) }) as GameData;
+  // Names stay text, even one that looks like dice ("2d6").
+  return { ...(withDice({ ...(isObj(game) && game), ...Object.fromEntries(all) }) as Obj), ...(names !== undefined && { names }) } as GameData;
 }
