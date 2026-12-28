@@ -5,6 +5,7 @@ import { line, msg } from "../messages/utils";
 import { withRace } from "./utils";
 import { NAME_MIN_LENGTH, NAME_PATTERN } from "./constants";
 import { rollDice } from "../dice";
+import { mergedAmounts } from "../damage/amounts";
 import type { Rng } from "../rng";
 import { maxHp, maxMp, xpToNextLevel } from "../stats";
 import type { Character, Enemy, GenderData, Item, Message, Potion, RaceStats, StartingItems, Weapon } from "../types";
@@ -35,10 +36,10 @@ export const createWeapon = (game: GameData, key: string): Weapon => createTyped
 export const createPotion = (game: GameData, key: string): Potion => createTyped(game, key, "potion");
 
 /** What a subrace adds to its race's lists: both count. */
-const RACE_LISTS = ["weak", "resists", "immune", "absorbs", "conditionImmunities"] as const;
+const RACE_LISTS = ["immune", "absorbs", "conditionImmunities"] as const;
 
 /** A subrace on top of its race: its numbers replace the race's, its stats go by stat, its lists add to the race's. */
-function withParent(races: Readonly<Record<string, RaceStats>>, race: RaceStats): RaceStats {
+function withParent(game: GameData, races: Readonly<Record<string, RaceStats>>, race: RaceStats): RaceStats {
   const parent = race.of === undefined ? undefined : entryOf(races, race.of);
   if (!parent) return race;
   const lists = Object.fromEntries(
@@ -47,8 +48,15 @@ function withParent(races: Readonly<Record<string, RaceStats>>, race: RaceStats)
       return both.length > 0 ? [[key, both]] : [];
     }),
   );
+  // How much: the subrace's percent of a type over its race's.
+  const amounts = Object.fromEntries(
+    (["weak", "resists"] as const).flatMap((list) => {
+      const both = mergedAmounts(game, list, parent[list], race[list]);
+      return both === undefined ? [] : [[list, both]];
+    }),
+  );
   const items = parent.startingItems || race.startingItems ? { startingItems: { ...parent.startingItems, ...race.startingItems } } : {};
-  return { ...parent, ...race, ...(parent.stats || race.stats ? { stats: { ...parent.stats, ...race.stats } } : {}), ...items, ...lists, magicResistance: parent.magicResistance === true || race.magicResistance === true, playable: race.playable };
+  return { ...parent, ...race, ...(parent.stats || race.stats ? { stats: { ...parent.stats, ...race.stats } } : {}), ...items, ...amounts, ...lists, magicResistance: parent.magicResistance === true || race.magicResistance === true, playable: race.playable };
 }
 
 /** The races whose heroes are of another one: those that have subraces. */
@@ -71,7 +79,7 @@ export const heroRacesOf = (game: GameData): string[] =>
 export const raceOf = (game: GameData, id?: string): RaceStats | undefined => {
   const { races = {}, defaultRace = "" } = game;
   const race = entryOf(races, id ?? "") ?? entryOf(races, defaultRace);
-  return race && withParent(races, race);
+  return race && withParent(game, races, race);
 };
 
 /** The gender with this id, or the game's default one. Undefined in games without genders. */
