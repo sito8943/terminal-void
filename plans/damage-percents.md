@@ -1,6 +1,6 @@
 # How much a race or an enemy resists, by damage type
 
-Status: open (step 1 done; next: step 2)
+Status: open (steps 1-2 done; next: step 3)
 
 ## Why
 
