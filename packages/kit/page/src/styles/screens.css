@@ -198,30 +198,15 @@
   opacity: 0.45;
 }
 
-/* The panel of a screen: options one under another. */
+/* The page of a screen: options one under another. */
 .screen-panel__sub {
   margin: 0;
-}
-.screen-panel__part {
-  display: grid;
-  gap: var(--sito-ui-space-3);
-}
-.screen-panel__part h3 {
-  margin: 0;
-  font-size: 0.875rem;
 }
 .screen-panel__option {
   border-bottom: 1px solid var(--sito-ui-color-border);
 }
 .screen-panel__option .option {
-  grid-template-columns: auto minmax(0, 1fr);
   border-bottom: 0;
-}
-.screen-panel__option .option > :nth-child(n + 3) {
-  grid-column: 1 / -1;
-}
-.screen-panel__option > .hint {
-  margin: 0 0 var(--sito-ui-space-2);
 }
 .screen-panel__links {
   display: grid;
@@ -328,4 +313,27 @@
   .screens__minimap {
     display: none;
   }
+}
+
+/* A screen in a page of its own: its backgrounds side by side, then its name and tabs. */
+.detail--screen {
+  grid-template: "head" auto "body" 1fr / minmax(0, 60rem);
+}
+.detail.detail--screen .detail__head {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.detail__backgrounds {
+  display: grid;
+  gap: var(--sito-ui-space-2);
+}
+.detail.detail--screen .detail__portraits {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 22rem));
+}
+.detail.detail--screen .detail__portraits--one {
+  grid-template-columns: minmax(0, 26rem);
+}
+.detail.detail--screen .detail__portraits .detail__picture {
+  padding: 0;
+  font-size: 2rem;
 }
