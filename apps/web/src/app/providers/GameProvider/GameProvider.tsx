@@ -53,6 +53,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const value: GameContextValue = {
     game: session.game,
     view: sessionView(ctx, session),
+    screen: session.screen,
     history,
     // Without a hero there is nothing to lose.
     save: () => !session.game.character || saveManager.save(session.slot, session.game),

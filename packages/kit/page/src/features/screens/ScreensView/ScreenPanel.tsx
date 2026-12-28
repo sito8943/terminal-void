@@ -4,6 +4,7 @@ import { Button } from "@sito/ui";
 import { OPTION_LABELS } from "@terminal-void/web/options";
 import { Fragment, useEffect, useState } from "react";
 import { GameText, Link, SidePanel } from "@/shared/components";
+import { PictureWell } from "@/features/things/ThingsView/PictureWell";
 import { OptionRow } from "@/features/screens/components/OptionRow";
 import type { MenusActions } from "@/features/screens/hooks/useMenus";
 import type { Screen } from "@/features/screens/types";
@@ -121,6 +122,17 @@ export function ScreenPanel({ screen, project, actions, onClose }: ScreenPanelPr
               </li>
             ))}
           </ul>
+        </section>
+      )}
+      {screen.backgrounds.length > 0 && (
+        <section className="screen-panel__part">
+          <h3>{words.backgrounds}</h3>
+          <p className="hint">{words.backgroundsHint}</p>
+          {screen.backgrounds.map((id) => (
+            <div key={id} className="detail--banner">
+              <PictureWell table="screens" pictureId={id} name={words.backgroundNames[id] ?? id} label={words.backgroundNames[id] ?? id} picture={project.editing.pictures.screens?.[id]} />
+            </div>
+          ))}
         </section>
       )}
       <Texts title={words.story} rows={story} />

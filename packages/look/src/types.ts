@@ -242,6 +242,8 @@ export interface GamePictures {
   npcs?: Record<string, SquarePicture>;
   /** Any scenario may have one: the background while the hero is in one of its rooms, over its area's. */
   scenarios?: Record<string, AreaPicture>;
+  /** Any screen of the app may have one (ids in `SCREEN_IDS`): its background; on the menu the place's comes first. */
+  screens?: Record<string, AreaPicture>;
 }
 
 /** What a spell is made of: decides its sound and its color. A game gives one to each damage type (`damageElements`); spells with none are "force". */

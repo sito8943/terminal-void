@@ -3,7 +3,7 @@ import { CommandPrompt } from "@/app/components/CommandPrompt";
 import { useAutoScroll, lastTypedId, useDamageTyped, useLineEffects, useMapSound, useScreenSeq, useSettled, useTypingSound, useVolumeSample } from "@/app/hooks";
 import { useGame } from "@/app/providers";
 import { EnemyScene } from "@/features/battle";
-import { AreaBackground, MapPanel } from "@/features/explore";
+import { Background, MapPanel } from "@/features/explore";
 import { HistoryLog, type HistoryLogLine } from "@/features/history";
 import { UpdateDialog, useAppUpdate } from "@/features/update";
 import { ScreenPanel } from "@/shared/components";
@@ -26,10 +26,10 @@ import { canInterrupt } from "./utils";
  * On touch screens the options are buttons, and the prompt only shows to ask for a name.
  * The map takes the place of the history and the panel.
  * The enemies stand on top of the history, where nothing moves them while the text grows.
- * The picture of the current area is behind everything; the text column darkens it so the text stays readable.
+ * The picture of the screen or of the current place is behind everything; the text column darkens it so the text stays readable.
  */
 export function TerminalLayout() {
-  const { game, view, history, save, choose, submit } = useGame();
+  const { game, view, screen, history, save, choose, submit } = useGame();
   const { t } = useLocale();
   const { settings } = useSettings();
   const { playSound } = useSound();
@@ -138,7 +138,11 @@ export function TerminalLayout() {
     // The effects move the inner box; the outer one hides what would stick out.
     <div className="h-dvh overflow-hidden">
       <div ref={screenRef} className="relative isolate h-full">
-        <AreaBackground area={areaOf(game.room)} scenario={scenarioOf(game.room)} />
+        <Background
+          screen={screen}
+          place={{ area: areaOf(game.room), scenario: scenarioOf(game.room) }}
+          fighting={game.phase.kind === "battle" || game.phase.kind === "encounter"}
+        />
         <main ref={columnRef} className="mx-auto flex h-dvh max-w-[80ch] flex-col bg-bg/80 px-4 pt-4" onClick={refocus}>
           {foes && <EnemyScene foes={foes} damage={damage} />}
           <div ref={historyRef} className={map ? "hidden" : "min-h-0 flex-1 overflow-y-auto"}>

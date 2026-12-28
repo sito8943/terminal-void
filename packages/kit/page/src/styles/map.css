@@ -61,9 +61,7 @@
   position: absolute;
   bottom: var(--sito-ui-space-2);
   left: var(--sito-ui-space-4);
-  right: 7rem;
   margin: 0;
-  pointer-events: none;
 }
 
 .room-card {
@@ -200,9 +198,6 @@
 }
 
 @media (max-width: 62rem) {
-  .map__help {
-    display: none;
-  }
   .toolbar {
     bottom: var(--sito-ui-space-5);
   }

@@ -341,6 +341,9 @@ export interface NpcData {
   shop?: readonly string[];
   gives?: readonly unknown[];
 }
+/** Kinds of pictures: the folders of `pictures/`. Those of things are their tables. */
+export type PictureKind = ThingTable | "screens";
+
 export type ThingTable = "areas" | "scenarios" | "npcs" | "enemies" | "skills" | "spells" | "items" | "classes" | "races" | "genders" | "stats" | "damageTypes" | "enemyTypes" | "conditions";
 
 export interface DataTable {

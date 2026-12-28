@@ -2,10 +2,10 @@ import { useToast } from "@sito/ui";
 import { useState } from "react";
 import { WORDS } from "@/lang";
 import { useStudio } from "@/shared/hooks";
-import type { ThingTable } from "@/shared/lib";
+import type { PictureKind } from "@/shared/lib";
 
 /** Putting or taking away the picture of one thing. `canChange` is false where pictures can't be written; once written, the page reads the game again and shows the new one. */
-export function usePicture(table: ThingTable, id: string) {
+export function usePicture(table: PictureKind, id: string) {
   const { setPicture } = useStudio();
   const toast = useToast();
   const [busy, setBusy] = useState(false);

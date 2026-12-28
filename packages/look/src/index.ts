@@ -1,3 +1,4 @@
-// What a game looks and sounds like: the contract between a game and the app that plays it. Types only.
+// What a game looks and sounds like: the contract between a game and the app that plays it. Types, and the ids of the screens.
 
 export type * from "./types";
+export { SCREEN_IDS } from "./screens";

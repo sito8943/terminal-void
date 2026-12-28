@@ -22,6 +22,8 @@ export interface Screen {
   /** The options of `look.json` it shows. */
   options: readonly string[];
   goes: readonly Way[];
+  /** The screens of the app (ids of `pictures/screens/`) this one stands for: each may have a background picture. */
+  backgrounds: readonly string[];
   /** The parts of the studio where the things it shows are written (their names and descriptions). */
   things?: readonly ViewId[];
 }

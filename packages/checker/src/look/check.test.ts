@@ -135,6 +135,12 @@ describe("checkLook", () => {
     expect(check({ "pictures.scenarios": { dmap: src } }).map((p) => p.where)).toContain("pictures.scenarios.dmap");
   });
 
+  it("any screen of the app may have a picture, and the checker suggests the right id", () => {
+    const src = { src: "p.svg" };
+    expect(check({ "pictures.screens": { shop: src } }).map((p) => p.where)).not.toContain("pictures.screens.shop");
+    expect(check({ "pictures.screens": { shpo: src } }).map((p) => p.where)).toContain("pictures.screens.shpo");
+  });
+
   it("any damage type may have a picture, of one the game has", () => {
     const src = { src: "p.svg" };
     expect(check({ "pictures.damageTypes": { fire: src } }).map((p) => p.where)).not.toContain("pictures.damageTypes.fire");

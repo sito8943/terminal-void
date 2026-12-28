@@ -5,10 +5,11 @@ import { useState, type DragEvent } from "react";
 import { usePicture } from "@/features/things/hooks/usePicture";
 import { PICTURE_ACCEPT } from "@/features/things/lib/pictures";
 import { WORDS } from "@/lang";
-import type { ThingTable } from "@/shared/lib";
+import type { PictureKind } from "@/shared/lib";
 
 interface PictureWellProps {
-  table: ThingTable;
+  /** Which pictures it is one of: a table of things, or the screens. */
+  table: PictureKind;
   /** The id of its file: the thing's, or for a class's portrait the thing's and the gender's. */
   pictureId: string;
   name: string;

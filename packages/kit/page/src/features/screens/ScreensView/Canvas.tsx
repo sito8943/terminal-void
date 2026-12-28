@@ -1,3 +1,4 @@
+import { InfoTip } from "@/shared/components/core";
 import { faList, faMobileScreen, faSliders, faTableCellsLarge } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { IconButton, Tooltip } from "@sito/ui";
@@ -124,7 +125,7 @@ export function Canvas({ project, look, selected, found, onLook, onOpen, onWhole
         <UndoTools />
         <ZoomTools fit={FIT} />
       </div>
-      {selected === undefined && <p className="map__help hint">{words.help}</p>}
+      {selected === undefined && <div className="map__help"><InfoTip text={words.help} /></div>}
     </div>
   );
 }
