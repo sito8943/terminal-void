@@ -1,6 +1,6 @@
 # Damage groups and extra damage
 
-Status: open. Step 1 next.
+Status: open. Step 1 done; step 2 next.
 
 ## Goal
 
@@ -23,7 +23,7 @@ more than one type: a sword that deals slashing plus a little nature.
 
 ## Steps
 
-1. **Groups**: engine (`DamageTypeData.of`, `defend` and `stoppedBy` see groups), checker (`of` exists and has no `of`; no
+1. **Groups** (done): engine (`DamageTypeData.of`, `defend` and `stoppedBy` see groups), checker (`of` exists and has no `of`; no
    group as a `damageType`), studio (a Group field on a damage type, types listed under their group, groups not offered as a
    weapon's or spell's type), the SRD importer (bludgeoning, piercing and slashing under Physical, the rest under Magical),
    `games/README.md`.
