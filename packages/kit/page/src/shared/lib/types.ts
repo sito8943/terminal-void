@@ -272,6 +272,10 @@ export interface RaceData extends DefensesData {
   healing?: number;
   /** How much of any MP got back the hero gets, 0 or more; 1 if missing. */
   mpRegen?: number;
+  /** Share of its max HP back each turn in battle, above 0 up to 1. */
+  regeneratesHp?: number;
+  /** The same for MP. */
+  regeneratesMp?: number;
   /** False: no hero can be of it, only enemies. A subrace has its own. */
   playable?: boolean;
   /** Its heroes save against spells with advantage. */
