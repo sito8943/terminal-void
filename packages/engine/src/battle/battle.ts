@@ -49,8 +49,8 @@ export function attack(game: GameData, state: GameState, c: Character, battle: B
 export function cast(game: GameData, state: GameState, c: Character, battle: BattlePhase, spell: string, target: number | number[] | undefined, rng: Rng): StepResult {
   const [first = firstAlive(battle.enemies), ...rest] = [target ?? []].flat();
   const targets: Targets = [first, ...rest];
-  const { roll } = lookup(game, "spells", spell);
-  const charmed = roll === "attack" || roll === "none" ? cantAttack(game, battle.effects.heroConditions) : undefined;
+  const { roll, heals } = lookup(game, "spells", spell);
+  const charmed = !heals && (roll === "attack" || roll === "none") ? cantAttack(game, battle.effects.heroConditions) : undefined;
   if (charmed !== undefined) return fail(state, msg("error.cantAttack", { condition: charmed }, "warn"));
   const error = targets.map((index) => spellError(game, c, battle, spell, index)).find((e) => e !== null);
   return error ? fail(state, error) : afterMove(game, state, heroSpell(game, openTurn(c, battle), spell, targets, rng), rng);

@@ -95,11 +95,17 @@ function spell(game: Obj, key: string, s: Obj, saves: readonly string[]): Proble
     out.push(error(`${where}.roll`, `A spell with a "condition" needs a save. Set roll to one of: ${saves.join(", ")}.`));
   }
   if (s.shield !== undefined && !s.reaction) out.push(error(`${where}.reaction`, `A "shield" spell is raised by itself. Add reaction: true.`));
-  const useful = s.reaction ? s.shield !== undefined : s.power !== undefined || condition !== undefined || s.summon !== undefined;
+  const useful = s.reaction ? s.shield !== undefined : s.power !== undefined || condition !== undefined || s.summon !== undefined || s.heals !== undefined;
   if (!useful) {
-    const fix = s.reaction ? `A reaction spell only works with "shield".` : `Add "power" (damage) or "condition".`;
+    const fix = s.reaction ? `A reaction spell only works with "shield".` : `Add "power" (damage), "heals" or "condition".`;
     out.push(error(where, `This spell does nothing. ${fix}`));
   }
+  if (s.heals !== undefined) {
+    const others = ["power", "condition", "status", "drain", "summon"].filter((field) => s[field] !== undefined);
+    if (others.length > 0) out.push(error(`${where}.heals`, `A spell that heals does nothing else. Remove ${others.map((field) => `"${field}"`).join(", ")}, or "heals".`));
+    if (s.target !== "self") out.push(error(`${where}.target`, `A spell that heals is cast on its caster. Set target: "self".`));
+  }
+  if (s.bonusAction === true && s.reaction === true) out.push(error(`${where}.bonusAction`, `A reaction takes no bonus action. Keep one of the two.`));
   out.push(...learners(where, s));
   if (s.summon !== undefined) {
     if (list(s.summon).length === 0) out.push(error(`${where}.summon`, `It calls nobody. Add enemy ids to "summon".`));

@@ -39,7 +39,10 @@ export function battleView(
   const attackLabel = attacks > 1 ? lines.usesLeft(options.attack, attacks) : options.attack;
   const attack = single ? actOption(attackLabel, { type: "attack" }, options.attack) : openMenu(attackLabel, { kind: "attack" });
 
-  const castable = budget.actions > 0 ? spellsOf(c).filter((k) => !dataOf("spells", k).reaction) : [];
+  const castable = spellsOf(c).filter((k) => {
+    const { reaction, bonusAction } = dataOf("spells", k);
+    return !reaction && (bonusAction ? budget.bonus : budget.actions > 0);
+  });
   const spells = castable.map((spell) => {
     const name = resolveName(t, { ref: "spell", id: spell });
     const { cost, target, hp } = dataOf("spells", spell);

@@ -5,6 +5,7 @@ import { canUseItem } from "../inventory/utils";
 import { msg, nameOf } from "../messages";
 import type { Rng } from "../rng";
 import { skillError } from "../skills";
+import { spellError } from "../spells";
 import { enemyInitiative, heroInitiative } from "../stats";
 import type { BattlePhase, Combatant, GameState } from "../types";
 import type { StepResult } from "../step/types";
@@ -60,7 +61,8 @@ export function canAct(game: GameData, { character: c, enemies, order, budget, e
   if (budget.actions > 0 || budget.attacks > 0) return true;
   const battle: BattlePhase = { kind: "battle", enemies, order, budget, effects };
   if (budget.bonus && c.inventory.some((i) => i.type === "potion" && canUseItem(game, c, i))) return true;
-  return Object.keys(game.skills).some((k) => skillError(game, c, battle, k, firstAlive(enemies)) === null);
+  const target = firstAlive(enemies);
+  return Object.keys(game.skills).some((k) => skillError(game, c, battle, k, target) === null) || Object.keys(game.spells).some((k) => spellError(game, c, battle, k, target) === null);
 }
 
 /** After a move: the turn passes by itself when nothing is left to do. */

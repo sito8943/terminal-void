@@ -214,14 +214,26 @@ function spellHit(game: GameData, before: Turn, key: string, index: number, rng:
   return spellDamage(game, say(turn, msg("battle.spell.strike", params, result === "crit" ? "warn" : "info")), key, index, damage, rng, { crit: result === "crit" });
 }
 
-/** Pays the action and the MP and casts a spell the hero can cast (see spellError). Only spells with several hits use more than one target. */
+/** A spell that heals its caster. */
+function healSpell(game: GameData, turn: Turn, key: string, rng: Rng): Turn {
+  const c = turn.character;
+  const power = spellDice(game, c, key);
+  if (!power) return turn;
+  const diceRoll = rollDice(rng, power);
+  const character = heal(game, c, diceRoll);
+  const params = { hero: c.name, spell: ref("spell", key), hp: character.hp - c.hp, dice: formatDice(power), diceRoll };
+  return say({ ...turn, character }, msg("battle.spell.heal", params, "good"));
+}
+
+/** Pays the action (or the bonus action) and the MP and casts a spell the hero can cast (see spellError). Only spells with several hits use more than one target. */
 export function heroSpell(game: GameData, before: Turn, key: string, targets: Targets, rng: Rng): Turn {
   const [index] = targets;
   const spell = lookup(game, "spells", key);
-  const { cost, roll, hits = 1, maxTargets, target, hp } = spell;
+  const { cost, roll, hits = 1, maxTargets, target, hp, heals, bonusAction } = spell;
   const condition = spellCondition(spell);
-  let turn = payHp(spend({ ...before, character: { ...before.character, mp: before.character.mp - cost } }, { actions: before.budget.actions - 1 }), hp);
+  let turn = payHp(spend({ ...before, character: { ...before.character, mp: before.character.mp - cost } }, bonusAction ? { bonus: false } : { actions: before.budget.actions - 1 }), hp);
   const c = turn.character;
+  if (heals) return healSpell(game, turn, key, rng);
 
   if (roll === "attack" || roll === "none") {
     for (let n = 0; n < hits && alive(turn.enemies).length > 0; n++) {
