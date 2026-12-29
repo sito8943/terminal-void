@@ -10,7 +10,7 @@ import type { Rng } from "../rng";
 import type { EffectOf, KnownEffect } from "../skills/types";
 import { attacksPerAction, critRoll, effectDice, knownEffects, wasted } from "../skills/utils";
 import { spellCondition, spellDice } from "../spells/utils";
-import { attackBonus, damageBonus, spellAttack, spellDc } from "../stats";
+import { attackBonus, damageBonus, spellAttack, spellDc, statModifier, statScore } from "../stats";
 import type { DamageCondition, SkillEffect } from "../types";
 import { checkEdge, combine, conditionAdvantage, conditionDamage, conditionDefenses, conditionSave, gainCondition, heroHas, isHeldUpClose, shove, withCondition } from "./conditions";
 import { DAMAGE_PRIORITY } from "./constants";
@@ -69,6 +69,17 @@ function extraDamages(game: GameData, before: Turn, strike: Strike, rng: Rng): T
   return extraDamage(game, spend(turn, { extra: false }), once, strike, rng);
 }
 
+/** A weapon attack that missed: a skill like Graze still does some damage. */
+function graze(game: GameData, turn: Turn, index: number, rng: Rng): Turn {
+  const { character: c, enemies } = turn;
+  const enemy = enemies[index];
+  const skill = knownEffects(game, c, "missDamage")[0];
+  const damage = skill ? statModifier(statScore(game, c, skill.effect.stat)) : 0;
+  if (!enemy || !skill || damage <= 0) return turn;
+  const params = { skill: ref("skill", skill.key), hero: c.name, target: nameOf(enemy), damage };
+  return hurtEnemy(game, say(turn, msg("battle.skill.graze", params)), index, damage, rng, c.weapon.damageType);
+}
+
 /** One weapon attack on the enemy at `index`, already paid for: seeks it if hidden, rolls, and adds the skills' damage. */
 function weaponStrike(game: GameData, start: Turn, index: number, rng: Rng): Turn {
   const enemy = start.enemies[index];
@@ -84,7 +95,7 @@ function weaponStrike(game: GameData, start: Turn, index: number, rng: Rng): Tur
   const result = rolled.result === "hit" && isHeldUpClose(game, targetConditions, ranged) ? "crit" : rolled.result;
   const names = { attacker: c.name, target: nameOf(enemy) };
   let turn = revealed(before);
-  if (result === "miss") return say(turn, msg("battle.miss", { ...names, ...check }, "warn"));
+  if (result === "miss") return graze(game, say(turn, msg("battle.miss", { ...names, ...check }, "warn")), index, rng);
 
   const crit = result === "crit";
   const dice = crit ? critDice(c.weapon.damage) : c.weapon.damage;

@@ -40,6 +40,7 @@ export function effectOf(message: Message, cast: Element = "force"): GameEffect 
     case "battle.spell.half":
       return strike(message.params.target, message.params.damage, cast, false, cast);
     case "battle.skill.extra":
+    case "battle.skill.graze":
       return strike(message.params.target, message.params.damage, "hit");
     case "battle.extra": {
       const { damageType } = message.params;
@@ -137,6 +138,7 @@ export function damageOf(message: Message): { target: Ref; damage: number } | nu
     case "battle.spell.burst":
     case "battle.spell.half":
     case "battle.skill.extra":
+    case "battle.skill.graze":
     case "battle.extra":
       return isEnemy(message.params.target) ? { target: message.params.target, damage: message.params.damage } : null;
     default:
