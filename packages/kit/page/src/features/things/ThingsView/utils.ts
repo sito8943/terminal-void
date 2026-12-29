@@ -205,6 +205,7 @@ export function describeBlock(block: Block, nameOf: (id: string) => string): str
     summon: () => words.summon(countedNames(enemies ?? [], nameOf)),
     heal: () => words.heal(dice, perLevel),
     extraActions: () => words.extraActions(count),
+    moreAttacks: () => words.moreAttacks(count),
     markEnemy: () => words.markEnemy,
     conceal: () => words.conceal(check),
     aim: () => words.aim,

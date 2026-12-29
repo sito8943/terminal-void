@@ -626,6 +626,7 @@ export const WORDS = {
       kinds: {
         heal: { label: "Heal", info: "The hero gets back the dice in HP, plus a number for each of their levels." },
         extraActions: { label: "More actions", info: "More actions this turn, like the warrior's Action Surge." },
+        moreAttacks: { label: "More attacks", info: "More weapon attacks this turn, on top of the action (Martial Arts: 1, Flurry of Blows: 2)." },
         markEnemy: { label: "Mark an enemy", info: "Marks the enemy it targets, for extra damage that needs a marked enemy (the hunter's Mark)." },
         conceal: { label: "Hide", info: "A check to hide. A hero who hides: enemies attack with disadvantage, and the hero's next attack has advantage. Before attacking, each enemy looks for them: its spot against the hero's roll, and finding them ends the hiding. An enemy (Nimble Escape) hides after attacking, against 10 + the hero's opposing check: the hero attacks it with disadvantage, and its next attack has advantage." },
         aim: { label: "Aim", info: "Advantage on the hero's next attack this turn." },
@@ -673,6 +674,7 @@ export const WORDS = {
         summon: (names: string) => (names ? `Calls ${names}` : "Calls nobody"),
         heal: (dice: string, perLevel: number | undefined) => `Heals ${dice}${perLevel ? ` + ${perLevel === 1 ? "" : `${perLevel} × `}level` : ""}`,
         extraActions: (n: number) => `${n} more ${n === 1 ? "action" : "actions"} this turn`,
+        moreAttacks: (n: number) => `${n} more ${n === 1 ? "attack" : "attacks"} this turn`,
         markEnemy: "Marks an enemy",
         conceal: (check: string) => `Hides (check: ${check})`,
         aim: "Advantage on the next attack",
