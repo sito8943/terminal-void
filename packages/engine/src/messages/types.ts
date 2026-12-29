@@ -140,6 +140,7 @@ export interface MessageParams {
   "error.alreadyMarked": None;
   /** Aiming with no attack left to use it. */
   "error.nothingToAim": None;
+  "error.noAttackLeft": None;
   "error.notEnoughMana": { cost: number };
   /** A skill or spell that costs HP needs more than that left. */
   "error.notEnoughHp": { cost: number };
@@ -244,6 +245,8 @@ export interface MessageParams {
   /** The enemy skips its turn. */
   /** A condition stays (it failed its save) or not; `bonus` is its save, `dc` what it had to reach. */
   "battle.condition.gain": { target: Name; condition: Condition } & SaveRoll;
+  /** Someone gave it to themselves (Rage). */
+  "battle.condition.start": { target: Name; condition: Condition };
   "battle.condition.resist": { target: Name; condition: Condition } & SaveRoll;
   /** It ends: at the start of its turn (a prone one stands up), by its save (`roll`, `bonus`, `dc`), when hurt, or its turns ran out. */
   "battle.condition.end": { target: Name; condition: Condition } & Partial<SaveRoll>;

@@ -65,6 +65,7 @@ export const messages: GenericMessageTexts = {
   "error.conditionImmune": () => "Es inmune a eso.",
   "error.alreadyMarked": () => "Tu marca está en otro enemigo que sigue en pie.",
   "error.nothingToAim": () => "No te queda ningún ataque que apuntar este turno.",
+  "error.noAttackLeft": () => "No te queda ningún ataque este turno.",
   "error.skillPassive": ({ skill }) => `${skill} actúa por sí sola cuando la necesitas.`,
   "error.unknownSpell": () => "No conoces ese hechizo.",
   "error.notEnoughMana": ({ cost }) => `No tienes suficientes PM: necesitas ${cost}.`,
@@ -134,6 +135,7 @@ export const messages: GenericMessageTexts = {
   "battle.spell.resist": (p, show, { condition }) => `${lead(show.attack && dice.save(p))}${condition?.resist?.(p) ?? `¡${p.target} ${RESIST[p.condition] ?? `evita quedar ${lower(condition?.name ?? p.condition)}`}!`}`,
   "battle.condition.gain": (p, show, { condition }) =>
     `${lead(show.attack && dice.save(p))}${condition?.gain?.(p) ?? `¡${p.target} ${GAIN[p.condition] ?? `queda ${lower(condition?.name ?? p.condition)}`}!`}`,
+  "battle.condition.start": (p, _, { condition }) => condition?.gain?.(p) ?? `¡${p.target} ${GAIN[p.condition] ?? `queda ${lower(condition?.name ?? p.condition)}`}!`,
   "battle.condition.resist": (p, show, { condition }) =>
     `${lead(show.attack && dice.save(p))}${condition?.resist?.(p) ?? `${p.target} ${RESIST[p.condition] ?? `evita quedar ${lower(condition?.name ?? p.condition)}`}.`}`,
   "battle.condition.end": (p, show, { condition }) =>

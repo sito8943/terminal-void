@@ -28,11 +28,11 @@ const defensesOf = (game: GameData, target: Defender): (Defenses | undefined)[] 
  * Absorbs beats immune, which beats the rest; a group in any of them covers its types. In weak and resists, a type's own entry
  * (in either) replaces all its group's: Radiant 150 more is 250% even where Magical is 35 less, and weak 0 is plain damage. In
  * each list the closest one says (an enemy's own over its type's), and the two together multiply: in whole percents, so the
- * rule's double and half still cancel out.
+ * rule's double and half still cancel out. `passing`: defenses it has only for now (its conditions'), closer than all of its own.
  */
-export function defend(game: GameData, target: Defender, damage: number, damageType?: string): { damage: number; defended?: Defended } {
+export function defend(game: GameData, target: Defender, damage: number, damageType?: string, passing: readonly Defenses[] = []): { damage: number; defended?: Defended } {
   if (!damageType) return { damage };
-  const defenses = defensesOf(game, target);
+  const defenses = [...passing, ...defensesOf(game, target)];
   const ids = typeAndGroup(game, damageType);
   const lists = (list: "immune" | "absorbs"): boolean => defenses.some((own) => ids.some((id) => own?.[list]?.includes(id)));
   if (lists("absorbs")) return { damage: -damage, defended: "absorbs" };

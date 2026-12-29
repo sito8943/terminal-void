@@ -1,3 +1,4 @@
+import { isForAttacksNow } from "../battle/conditions";
 import { learnLevel, lookup, type GameData } from "../game-data";
 import { line, msg, ref } from "../messages";
 import { maxHp, weaponCrit } from "../stats";
@@ -63,6 +64,9 @@ export function wasted(game: GameData, c: Character, { budget, effects, enemies 
     case "shove":
       if (enemies[target]?.conditionImmunities?.includes(effect.condition)) return line("error.conditionImmune", "warn");
       return (effects.conditions[target] ?? []).includes(effect.condition) ? line("error.alreadyProne", "warn") : null;
+    case "gainCondition":
+      if (effects.heroConditions.includes(effect.condition)) return msg("error.alreadyHas", { enemy: c.name, condition: effect.condition }, "warn");
+      return budget.actions + budget.attacks <= 0 && isForAttacksNow(game, effect.condition) ? line("error.noAttackLeft", "warn") : null;
     case "aim":
       if (effects.hidden) return line("error.alreadyHidden", "warn");
       return budget.actions + budget.attacks <= 0 ? line("error.nothingToAim", "warn") : null;

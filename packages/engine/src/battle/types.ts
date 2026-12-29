@@ -1,4 +1,5 @@
 import type { Character } from "../character/types";
+import type { Defenses } from "../damage/types";
 import type { Dice } from "../dice/types";
 import type { Enemy } from "../enemies/types";
 import type { Message } from "../messages/types";
@@ -37,6 +38,10 @@ export interface ConditionStats {
   readonly cantFlee?: boolean;
   /** Hits on it from up close are critical. */
   readonly meleeCrits?: boolean;
+  /** Added to the damage of its weapon hits, or its attacks (D&D's Rage: 2). */
+  readonly damageBonus?: number;
+  /** Damage types it takes less of while it lasts, like the `resists` of a race or an enemy (Rage: the physical ones); it goes before theirs, and they don't add up. */
+  readonly resists?: Defenses["resists"];
   /** Damage it takes at the start of each of its turns (not D&D: for a game's Burning or Bleeding). */
   readonly hurts?: { readonly dice: Dice; readonly damageType?: string };
   /** How it ends; none: at the end of the battle. A `save` ends it after CONDITION_TURNS anyway. */

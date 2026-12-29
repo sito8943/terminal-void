@@ -45,12 +45,17 @@ export type SkillEffect =
   | { do: "conceal"; check: string; target?: number }
   /** Advantage on the next attack of this turn. */
   | { do: "aim" }
+  /**
+   * The user gives itself a condition (D&D's Rage and Reckless Attack): no save, and it ends as the condition says. One that only
+   * betters its attacks until its next turn needs an attack left.
+   */
+  | { do: "gainCondition"; condition: Condition }
   /** Passive: attacks are critical hits from this d20 on. */
   | { do: "critFrom"; roll: number }
   /** Passive: attacks in one attack action. */
   | { do: "attacks"; count: number }
-  /** Passive: extra damage on a weapon hit. `oncePerTurn` ones share one use per turn; one more die every `moreDieEvery` levels. */
-  | { do: "extraDamage"; dice: Dice; when: DamageCondition; oncePerTurn?: boolean; moreDieEvery?: number }
+  /** Passive: extra damage on a weapon hit. `while`: only with this condition on the attacker (D&D's Frenzy: raging). `oncePerTurn` ones share one use per turn; one more die every `moreDieEvery` levels. */
+  | { do: "extraDamage"; dice: Dice; when: DamageCondition; while?: Condition; oncePerTurn?: boolean; moreDieEvery?: number }
   /** Passive, once per turn (Horde Breaker): after a weapon attack, one more with the same weapon at another enemy standing. */
   | { do: "secondTarget" }
   /** Passive: an enemy that hits the hero has disadvantage on the rest of its attacks that turn. */
