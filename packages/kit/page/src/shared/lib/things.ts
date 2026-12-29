@@ -3,12 +3,12 @@ import { BUILT_IN_CONDITIONS, shovesWith, spellsWith, withoutCondition } from ".
 import { changesSomething, dataEdit, GAME, idsOf, listOf, tableOf, textsOf, valueAt } from "./data";
 import { isTable } from "./menus";
 import { textsFile, withoutWords } from "./texts";
-import type { CheckLevel, StatData, AreaData, ClassData, ConditionData, DamagePartData, DamageTypeData, OtherAttack, Defense, DefensesData, DropData, Edit, EnemyData, MechanicCost, MechanicData, MechanicWhen, EnemyTypeData, GameTables, GroupData, ItemData, ItemType, NpcData, RaceData, ScenarioData, SkillCost, SkillData, SpellData, TextRow, ThingTable } from "./types";
+import type { CheckData, CheckLevel, StatData, AreaData, ClassData, ConditionData, DamagePartData, DamageTypeData, OtherAttack, Defense, DefensesData, DropData, Edit, EnemyData, MechanicCost, MechanicData, MechanicWhen, EnemyTypeData, GameTables, GroupData, ItemData, ItemType, NpcData, RaceData, ScenarioData, SkillCost, SkillData, SpellData, TextRow, ThingTable } from "./types";
 
 /** What the studio has a form for, besides rooms. */
-export const THING_TABLES: readonly ThingTable[] = ["areas", "scenarios", "npcs", "enemies", "skills", "spells", "items", "classes", "races", "genders", "stats", "damageTypes", "enemyTypes", "conditions"];
+export const THING_TABLES: readonly ThingTable[] = ["areas", "scenarios", "npcs", "enemies", "skills", "spells", "items", "classes", "races", "genders", "stats", "checks", "damageTypes", "enemyTypes", "conditions"];
 /** Games may not have these files: a missing one is an empty table, and the first row creates it. */
-export const OPTIONAL_TABLES: readonly ThingTable[] = ["stats", "damageTypes", "enemyTypes", "races", "genders", "conditions", "npcs"];
+export const OPTIONAL_TABLES: readonly ThingTable[] = ["stats", "checks", "damageTypes", "enemyTypes", "races", "genders", "conditions", "npcs"];
 
 interface Rows {
   areas: AreaData;
@@ -23,6 +23,7 @@ interface Rows {
   /** Only an id: its name is in the texts. */
   genders: Readonly<Record<string, unknown>>;
   stats: StatData;
+  checks: CheckData;
   damageTypes: DamageTypeData;
   enemyTypes: EnemyTypeData;
   conditions: ConditionData;
@@ -360,6 +361,23 @@ export function withoutStat(data: GameTables, stat: string): Edit[] {
   return [...scores, ...saves];
 }
 
+/** The ids of the game's other checks: what one can be opposed by. */
+export const otherChecks = (data: GameTables, check: string): string[] => idsOf(data.checks).filter((one) => one !== check);
+
+/** The lowest and the highest target of a check (a d20 roll). */
+export const CHECK_TARGET = { min: 1, max: 30, plain: 13 } as const;
+
+/** Takes a check out of what names it: the levels of classes and races, the bonuses of enemies, and the checks opposed by it. Skills that roll it stay: the checker flags them. */
+export function withoutCheck(data: GameTables, check: string): Edit[] {
+  const levels = (["classes", "races"] as const).flatMap((table) => idsOf(data[table]).filter((id) => check in tableOf(thingAt(data, table, id).checks)).map((id) => setCheckLevel(data, table, id, check, "none")));
+  const bonuses = idsOf(data.enemies).filter((id) => check in tableOf(thingAt(data, "enemies", id).checks)).map((id) => {
+    const { [check]: _, ...left } = tableOf(thingAt(data, "enemies", id).checks);
+    return dataEdit(data, "enemies", [id, "checks"], Object.keys(left).length > 0 ? left : null);
+  });
+  const opposed = idsOf(data.checks).filter((one) => thingAt(data, "checks", one).opposedBy === check).map((one) => dataEdit(data, "checks", [one, "opposedBy"], null));
+  return [...levels, ...bonuses, ...opposed];
+}
+
 // Where they appear
 
 /** By itself: a group of one. */
@@ -417,6 +435,7 @@ const PLAIN = {
   races: {},
   genders: {},
   stats: {},
+  checks: { target: CHECK_TARGET.plain },
   damageTypes: {},
   enemyTypes: {},
   conditions: {},
@@ -491,7 +510,8 @@ export function addThing(data: GameTables, texts: readonly TextRow[], { table, i
   // What it says besides its name. An enemy or a type with nothing else is only its name.
   const others = TEXT_PARTS[table] ?? [];
   const lines = like === undefined ? [] : others.flatMap((part) => texts.filter(({ path }) => path.join("\n") === ["content", table, like, part].join("\n")).map(({ values }) => [part, values] as const));
-  const words = Object.entries(names).flatMap(([lang, written]): Edit[] => {
+  // A check has no name of its own in the texts: it is its id.
+  const words = Object.entries(table === "checks" ? {} : names).flatMap(([lang, written]): Edit[] => {
     const name = written.trim();
     if (!name) return [];
     const said = [...lines.flatMap(([part, values]) => (values[lang] ? [[part, values[lang]]] : [])), ...(shorts[lang]?.trim() ? [["short", shorts[lang].trim()]] : [])];
@@ -574,6 +594,7 @@ export function blockersOf(data: GameTables, table: ThingTable, id: string): Blo
       { why: "found", ids: rowsWith(data.features, ({ rewards }) => listOf(rewards).some((reward) => tableOf(reward).item === id)) },
     ],
     stats: () => [],
+    checks: () => [],
     // The default one goes last, with the table: another one is the default while some are left.
     races: () => [
       { why: "default", ids: inGame(data, "defaultRace") === id && idsOf(data.races).length > 1 ? [id] : [] },
@@ -622,6 +643,7 @@ export function removeThing(data: GameTables, texts: readonly TextRow[], langs: 
     // The names a language says another way for it, and the default when it was the last one.
     genders: () => [...withoutWords(texts, langs, ["content", "byGender", id]), ...(inGame(data, "defaultGender") === id ? [gameEdit(data, ["defaultGender"], null)] : [])],
     stats: () => withoutStat(data, id),
+    checks: () => withoutCheck(data, id),
     damageTypes: () => withoutDamageType(data, id),
     enemyTypes: () => enemiesOfType(data, id).map((enemy) => dataEdit(data, "enemies", [enemy, "type"], null)),
     conditions: () => withoutCondition(data, id),

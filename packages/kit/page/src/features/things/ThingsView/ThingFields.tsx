@@ -28,7 +28,8 @@ export function ThingFields({ isTabbed = false, ...props }: FormProps & { isTabb
   // A spell says what happens when an enemy uses it only if it calls others.
   const says = (one: string) => one !== "used" || actions.table !== "spells" || summonedBy(project.editing.data, id).length > 0;
   const textParts = ["name", ...(isItem && thingAt(project.editing.data, "items", id).type === "weapon" ? [] : (TEXT_PARTS[actions.table] ?? []).filter(says))];
-  const textGroups = textParts.map((one) => (
+  // A check has no name in the texts: it is its id.
+  const textGroups = (actions.table === "checks" ? [] : textParts).map((one) => (
     <FieldGroup key={one} label={one === "used" ? WORDS.things.skill.used : WORDS.map.fields[one as "name" | "short" | "description"]}>
       <GameText row={!hasParts ? rowAt(texts, place) : one === "name" ? nameRowAt(texts, place) : rowAt(texts, [...place, one])} />
     </FieldGroup>

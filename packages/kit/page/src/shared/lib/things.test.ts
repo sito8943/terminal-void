@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { changedData } from "./data";
 import { withEdit } from "./project";
-import { addSubrace, addThing, checkLevelsOf, setCheckLevel, givesOf, npcsIn, setGives, setStartingItem, startingItemsOf, isDefault, raceAbove, setDefault, subracesIn, modifierOf, savesIn, savesOf, scoresOf, setScore, signed, challengeOf, roomsWith, roomsWithoutBoss, setBossOf, scenariosOfEnemy, setScenariosOf, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setCalled, setEffect, setSaves, setSpells, castersOf, defensePercentOf, defensesOf, enemiesOfType, setDefenses, setPercent, withoutDamageType, usersOfDamage, dealtTypesIn, groupOf, groupsFor, takenPercentOf, movableToGroup, moveToGroup, typesInGroup, shareOf, takenIds, enemiesWith, mechanicsOf, newMechanic, setMechanics, setSummon, spellCallersOf, summonedBy, withCondition, withCost, withPays, withTrigger, withUses, triggerOf } from "./things";
+import { addSubrace, addThing, otherChecks, checkLevelsOf, setCheckLevel, givesOf, npcsIn, setGives, setStartingItem, startingItemsOf, isDefault, raceAbove, setDefault, subracesIn, modifierOf, savesIn, savesOf, scoresOf, setScore, signed, challengeOf, roomsWith, roomsWithoutBoss, setBossOf, scenariosOfEnemy, setScenariosOf, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setCalled, setEffect, setSaves, setSpells, castersOf, defensePercentOf, defensesOf, enemiesOfType, setDefenses, setPercent, withoutDamageType, usersOfDamage, dealtTypesIn, groupOf, groupsFor, takenPercentOf, movableToGroup, moveToGroup, typesInGroup, shareOf, takenIds, enemiesWith, mechanicsOf, newMechanic, setMechanics, setSummon, spellCallersOf, summonedBy, withCondition, withCost, withPays, withTrigger, withUses, triggerOf } from "./things";
 import type { Edit, GameTables, Project, TextRow } from "./types";
 
 const data: GameTables = {
@@ -292,6 +292,26 @@ it("enemy scores are edited like a class's, and deleting an stat cleans scores a
 it("stats: a new one has its name and short name", () => {
   const made = addThing({}, [], { table: "stats", id: "luck", names: { en: "Luck" }, shorts: { en: " LCK " }, like: undefined });
   expect(made.find(({ file }) => file.includes("en"))?.value).toEqual({ name: "Luck", short: "LCK" });
+});
+
+it("checks: a new one is only a target, with no text; deleting one cleans what names it", () => {
+  const made = addThing({}, [], { table: "checks", id: "pick", names: { en: "pick" }, like: undefined });
+  expect(made).toEqual([{ file: "data/checks.json", path: ["pick"], value: { target: 13 }, was: null }]);
+  const checked: GameTables = {
+    checks: { sneak: { target: 13, stat: "dex", opposedBy: "spot" }, spot: { target: 13, opposedBy: "sneak" }, force: { target: 13 } },
+    classes: { rogue: { checks: { sneak: "expert", force: "proficient" } } },
+    races: { elf: { checks: { sneak: "proficient" } } },
+    enemies: { rat: { checks: { sneak: 2 } }, bat: { checks: { sneak: 1, spot: 3 } } },
+  };
+  const edited = (edits: readonly Edit[]) => edits.reduce(changedData, checked) as Deep;
+  expect(otherChecks(checked, "sneak")).toEqual(["spot", "force"]);
+  expect(blockersOf(checked, "checks", "sneak")).toEqual([]);
+  const left = edited(removeThing(checked, [], ["en"], "checks", "sneak"));
+  expect(left.checks).toEqual({ spot: { target: 13 }, force: { target: 13 } });
+  expect(left.classes.rogue).toEqual({ checks: { force: "proficient" } });
+  expect(left.races.elf).toEqual({});
+  expect(left.enemies.rat).toEqual({});
+  expect(left.enemies.bat).toEqual({ checks: { spot: 3 } });
 });
 
 it("enemy types: deleting one clears the type of its enemies; lists change on their own", () => {
