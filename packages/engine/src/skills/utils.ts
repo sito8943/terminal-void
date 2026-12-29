@@ -29,6 +29,8 @@ export function effectDice(effect: SkillEffect, level: number): Dice | null {
       const more = effect.moreDieEvery ? Math.floor((level - 1) / effect.moreDieEvery) : 0;
       return { ...effect.dice, count: effect.dice.count + more };
     }
+    case "cutRoll":
+      return effect.dice;
     default:
       return null;
   }
@@ -47,7 +49,7 @@ export const critRoll = (game: GameData, c: Character): number =>
   Math.min(weaponCrit(game, c), ...knownEffects(game, c, "critFrom").map(({ effect }) => effect.roll));
 
 /** Uses left in this battle; null if there is no limit. */
-export function skillUsesLeft(game: GameData, battle: BattlePhase, key: string): number | null {
+export function skillUsesLeft(game: GameData, battle: Pick<BattlePhase, "effects">, key: string): number | null {
   const { uses } = lookup(game, "skills", key);
   return uses === undefined ? null : uses - (battle.effects.used[key] ?? 0);
 }

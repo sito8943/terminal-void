@@ -111,7 +111,9 @@ export function battleView(
   };
 
   const back = (to: BattleMenu): Option => ({ ...openMenu(options.back, to), icon: "back" });
-  const reaction = spellsOf(c).some((k) => dataOf("spells", k).reaction)
+  // Only for reactions that run out: spells take MP, and skills may have uses.
+  const canSave = spellsOf(c).some((k) => dataOf("spells", k).reaction) || skillsOf(c).some((k) => dataOf("skills", k).cost === "reaction" && dataOf("skills", k).uses !== undefined);
+  const reaction = canSave
     ? [{ ...actOption(effects.reactions ? options.reactionsOff : options.reactionsOn, { type: "toggleReactions" }), detail: lines.reactionsDetail }]
     : [];
   // Written in the usual order, which is what a class without its own gets.

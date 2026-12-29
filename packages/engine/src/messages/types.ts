@@ -280,6 +280,8 @@ export interface MessageParams {
   "battle.skill.mark": { hero: string; target: Name };
   /** A reaction skill, by itself: the hero takes only this `share` of the hit that follows. */
   "battle.skill.dodge": { hero: string; attacker: Name; share: number };
+  /** A reaction skill, by itself: the hero takes `less` off an attack roll that hit; the miss or the hit follows. `left`: its uses left, if it has a limit. */
+  "battle.skill.cut": { hero: string; skill: Name; attacker: Name; less: number; left?: number };
   "battle.reactions.on": None;
   "battle.reactions.off": None;
   "battle.skill.learned": { skill: Name };

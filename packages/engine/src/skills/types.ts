@@ -17,7 +17,7 @@ export interface Skill extends Learnable {
   target?: "enemy" | "self";
   /** What it takes from the turn. `action`: instead of attacking. `passive` and `reaction` work by themselves; nobody picks them. */
   cost: "action" | "bonus" | "free" | "passive" | "reaction";
-  /** Times it can be used in one battle (no limit, if missing). */
+  /** Times it can be used in one battle, reactions too (no limit, if missing). */
   uses?: number;
   /** Only at this share of the user's HP or less (always, if missing). */
   below?: number;
@@ -64,6 +64,8 @@ export type SkillEffect =
   | { do: "minimumRoll"; roll: number }
   /** Reaction, by itself: the hero takes this share of a hit. */
   | { do: "softenHit"; takes: number }
+  /** Reaction, by itself (D&D's Cutting Words): these dice off the attack roll of an enemy that hits, when they could make it miss. Not off a critical hit. */
+  | { do: "cutRoll"; dice: Dice }
   /** Knocks the enemy down (D&D 2024's Shove): it saves with the best of `saves` against 8 + the modifier of `stat` + proficiency. */
   | { do: "shove"; condition: Condition; stat: string; saves: readonly SaveKey[] }
   /** Enemies only (Pack Tactics): advantage on its attacks while another enemy of the battle stands and can act. */
