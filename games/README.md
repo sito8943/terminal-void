@@ -47,6 +47,7 @@ A skill the player uses is only refused if all it does would be wasted (healing 
 | `packTactics` | Passive, enemies only: advantage while another enemy stands and can act | `{ "do": "packTactics" }` |
 | `minimumRoll` | Passive: never roll under this in the checks your class is best at | `{ "do": "minimumRoll", "roll": 10 }` |
 | `softenHit` | Reaction: you take only this share of a hit | `{ "do": "softenHit", "takes": 0.5 }` |
+| `cutRoll` | Reaction: takes the dice off the attack roll of an enemy that hits (weapon or spell), only when that could make it miss; never off a critical hit (Cutting Words) | `{ "do": "cutRoll", "dice": "1d6" }` |
 
 Extra damage lands in this order: `marked`, `advantage`, `wounded`. Of the `oncePerTurn` ones, only the first of those
 lands each turn. `moreDieEvery: 2` adds a die at levels 3, 5, 7…
