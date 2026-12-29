@@ -65,9 +65,11 @@ export function damage(game: Obj): Problem[] {
     if (t.healing !== undefined && num(t.healing) === undefined) out.push(error(`enemyTypes.${key}.healing`, `This has to be a number: 0.5 is half the healing, -1 makes healing hurt. It is ${String(t.healing)}.`));
   }
   // Weak and resists: a list (the rule's numbers) or a table of percents by type; immune and absorbs, lists.
-  for (const table of ["races", "enemies", "enemyTypes"] as const) {
+  for (const table of ["races", "enemies", "enemyTypes", "conditions"] as const) {
+    // A condition only resists.
+    const names = table === "conditions" ? (["resists"] as const) : (["weak", "resists", "immune", "absorbs"] as const);
     for (const [key, row] of rowsOf(game[table])) {
-      for (const name of ["weak", "resists", "immune", "absorbs"] as const) {
+      for (const name of names) {
         const value = row[name];
         const where = `${table}.${key}.${name}`;
         if (value === undefined || Array.isArray(value)) continue;

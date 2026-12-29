@@ -43,6 +43,11 @@ function skill(game: Obj, key: string, s: Obj, enemyHas: boolean): Problem[] {
     if (saves.length === 0 || saves.some((save) => !savesOf(game).includes(str(save) ?? ""))) out.push(error(`${at}.saves`, `The saves the enemy picks the best of: ids like ["str", "dex"]. Use: ${savesOf(game).join(", ")}.`));
     if (str(b.stat) === undefined) out.push(error(`${at}.stat`, `The stat of the DC (8 + its modifier + proficiency): an id like "str".`));
   });
+  blocks.forEach((b, i) => {
+    const at = `${where}.effects[${i}]`;
+    if (b.do === "gainCondition") out.push(...namedCondition(game, `${at}.condition`, b.condition));
+    if (b.do === "extraDamage" && b.while !== undefined) out.push(...namedCondition(game, `${at}.while`, b.while));
+  });
   out.push(...learners(where, s));
   if (s.uses !== undefined && !(Number.isInteger(s.uses) && Number(s.uses) > 0)) out.push(error(`${where}.uses`, "It has to be a whole number, 1 or more. Without a limit, leave it out."));
   const calls = blocks.filter((b) => b.do === "summon");

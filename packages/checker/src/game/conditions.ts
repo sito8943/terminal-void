@@ -11,7 +11,7 @@ const EDGES = ["advantage", "disadvantage"];
 const SWITCHES = ["skipsTurn", "noReactions", "cantAttack", "cantFlee", "meleeCrits"];
 const ENDS = ["ownTurn", "save", "damage"];
 const DND_SAVES = ["str", "dex", "con", "int", "wis", "cha"];
-const PIECES = ["attacksAgainst", "ownAttacks", "checks", "saves", "hurts", "ends", ...SWITCHES];
+const PIECES = ["attacksAgainst", "ownAttacks", "checks", "saves", "damageBonus", "resists", "hurts", "ends", ...SWITCHES];
 
 /** The ids of the game's conditions. */
 export const conditionsIn = (game: Obj): string[] => (game.conditions === undefined ? BUILT_IN : idsOf(game.conditions));
@@ -50,6 +50,11 @@ function piece(game: Obj, where: string, name: string, value: unknown): Problem[
         ...(how === "disadvantage" || how === "fail" ? [] : [error(`${where}.${save}`, `This is "disadvantage" or "fail". It is ${JSON.stringify(how)}.`)]),
       ]);
     }
+    case "damageBonus":
+      return Number.isInteger(value) && value !== 0 ? [] : [error(where, `What it adds to the damage of its attacks: a whole number, not 0. It is ${JSON.stringify(value)}.`)];
+    case "resists":
+      // Its shape is checked with every other defense; its damage types with the references.
+      return [];
     case "hurts": {
       // Its dice are checked with every other dice; its damage type with the references.
       const hurts = obj(value);
