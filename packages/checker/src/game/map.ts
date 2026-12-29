@@ -1,3 +1,4 @@
+import { MAX_GROUP } from "@terminal-void/engine";
 import { isObj, list, num, obj, rowsOf, str, type Obj } from "../data";
 import { error, suggestion, warning } from "../report";
 import type { Problem } from "../types";
@@ -36,13 +37,15 @@ const isPlaced = (group: Obj) => placesOf(group).scenarios.length > 0 || placesO
 const scenarioOf = (game: Obj, room: string) => obj(obj(game.rooms)[room]).scenario;
 const areaOf = (game: Obj, scenario: unknown) => obj(obj(game.scenarios)[String(scenario)]).area;
 
-/** The scenarios and rooms a group names are of its area. */
+/** The scenarios and rooms a group names are of its area, and it has no more enemies than a battle takes. */
 function groupPlaces(game: Obj): Problem[] {
   return rowsOf(game.areas).flatMap(([key, area]) =>
     list(area.groups).flatMap((g, i) => {
       const { scenarios, rooms } = placesOf(obj(g));
       const where = `areas.${key}.groups[${i}]`;
+      const many = list(obj(g).enemies).length;
       return [
+        ...(many > MAX_GROUP ? [error(`${where}.enemies`, `${many} enemies: a group has ${MAX_GROUP} at most. Split it into two groups.`)] : []),
         ...scenarios.filter((s) => obj(game.scenarios)[s] !== undefined && areaOf(game, s) !== key).map((s) => error(`${where}.scenarios`, `"${s}" is not a scenario of this area, so the group never shows up there. Remove it, or name one of this area's.`)),
         ...rooms.filter((r) => obj(game.rooms)[r] !== undefined && areaOf(game, scenarioOf(game, r)) !== key).map((r) => error(`${where}.rooms`, `"${r}" is not a room of this area, so the group never shows up there. Remove it, or name one of this area's.`)),
       ];

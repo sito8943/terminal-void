@@ -11,7 +11,7 @@ import { spellCondition } from "../spells/utils";
 import type { Condition, Dice, Enemy } from "../types";
 import { extraParts, healEnemy, hurtHero, type PartRoll } from "./damage";
 import { combine, conditionAdvantage, heroHas, saveEdge, withCondition } from "./conditions";
-import { summon } from "./summon";
+import { roomFor, summon } from "./summon";
 import type { Turn } from "./types";
 import { rollAttack, rollD20, say } from "./utils";
 
@@ -31,7 +31,7 @@ export function readySpell(game: GameData, turn: Turn, enemy: Enemy): string | u
     const spell = lookup(game, "spells", key);
     const { reaction, target, cost, hp = 0 } = spell;
     const condition = spellCondition(spell);
-    return !reaction && target !== "self" && (enemy.mp ?? 0) >= cost && enemy.hp > hp && !(condition && (heroHas(turn, condition) || heroImmune(game, turn, condition)));
+    return !reaction && target !== "self" && !(spell.summon && roomFor(turn) === 0) && (enemy.mp ?? 0) >= cost && enemy.hp > hp && !(condition && (heroHas(turn, condition) || heroImmune(game, turn, condition)));
   });
 }
 

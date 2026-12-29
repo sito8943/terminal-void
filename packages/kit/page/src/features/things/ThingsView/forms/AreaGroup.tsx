@@ -1,6 +1,7 @@
 import { faLocationDot, faMinus, faPlus, faTrash } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { IconButton } from "@sito/ui";
+import { MAX_GROUP } from "@terminal-void/engine";
 import { useState } from "react";
 import { NumberField, SelectField, type Option } from "@/shared/components";
 import { WORDS } from "@/lang";
@@ -32,6 +33,7 @@ export function AreaGroup({ group, number, chance, maxLevel, enemies, nameOf, pl
   const top = lastLevel ?? maxLevel;
   const bottom = minLevel ?? 1;
   const counted = [...Map.groupBy(members, (enemy) => enemy)].map(([enemy, all]) => ({ enemy, count: all.length }));
+  const isFull = members.length >= MAX_GROUP;
   const withMembers = (next: readonly string[]) => (next.length > 0 ? void onChange({ ...group, enemies: next }) : onRemove());
   // One more goes next to the others like it, so the file reads the same.
   const more = (enemy: string) => {
@@ -56,12 +58,16 @@ export function AreaGroup({ group, number, chance, maxLevel, enemies, nameOf, pl
             <span className="group__count" aria-label={words.howMany(count)}>
               {count}
             </span>
-            <IconButton size="sm" aria-label={words.more(nameOf(enemy))} icon={<FontAwesomeIcon icon={faPlus} />} onClick={() => more(enemy)} />
+            <IconButton size="sm" aria-label={words.more(nameOf(enemy))} title={isFull ? words.full(MAX_GROUP) : undefined} disabled={isFull} icon={<FontAwesomeIcon icon={faPlus} />} onClick={() => more(enemy)} />
           </span>
         ))}
-        <span className="group__join">
-          <SelectField label={words.join} isLabelHidden data-key="join" value="" options={[{ value: "", label: words.join }, ...enemies]} onChange={(enemy) => enemy && more(enemy)} />
-        </span>
+        {isFull ? (
+          <span className="group__full">{words.full(MAX_GROUP)}</span>
+        ) : (
+          <span className="group__join">
+            <SelectField label={words.join} isLabelHidden data-key="join" value="" options={[{ value: "", label: words.join }, ...enemies]} onChange={(enemy) => enemy && more(enemy)} />
+          </span>
+        )}
       </div>
       <button type="button" className={where ? "group__where" : "group__where group__where--whole"} title={where || words.wholeArea} aria-label={`${words.where}: ${where || words.wholeArea}`} onClick={() => setIsPlacing(true)}>
         <FontAwesomeIcon icon={faLocationDot} />

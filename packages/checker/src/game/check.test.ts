@@ -385,6 +385,7 @@ describe("checkGame", () => {
     expectOne({ "areas.cellar.groups": [{ enemies: ["rat"], rooms: ["gat"] }] }, "error", "areas.cellar.groups[0].rooms", 'Did you mean "gate"');
     const roof = { "areas.roof": { levels: [1, 3], groups: [{ enemies: ["rat"] }] }, "scenarios.top": { area: "roof" }, "rooms.throne.scenario": "top" };
     expectOne({ ...roof, "areas.cellar.groups": [{ enemies: ["rat"] }, { enemies: ["rat"], scenarios: ["top"], rooms: ["throne"] }] }, "error", "areas.cellar.groups[1].scenarios", '"top" is not a scenario of this area');
+    expectOne({ ...roof, "areas.cellar.groups": [{ enemies: ["rat", "rat", "rat", "rat", "rat", "rat"] }] }, "error", "areas.cellar.groups[0].enemies", "a group has 5 at most");
     expectOne({ ...roof, "areas.cellar.groups": [{ enemies: ["rat"] }, { enemies: ["rat"], rooms: ["throne"] }] }, "error", "areas.cellar.groups[1].rooms", '"throne" is not a room of this area');
   });
 
