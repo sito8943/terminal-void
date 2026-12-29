@@ -293,6 +293,7 @@ export const WORDS = {
       newGroupHere: "Add a group here with…",
       newGroupIn: (place: string) => `Add a group in ${place} with…`,
       join: "Add an enemy…",
+      full: (most: number) => `Full: ${most} at most`,
       weight: "How often",
       weightHint: "2 is twice as often as 1, next to the groups that can show up in the same room. Empty: 1.",
       removeGroup: "Delete the group",

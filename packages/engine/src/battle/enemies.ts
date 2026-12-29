@@ -14,7 +14,7 @@ import { armorClass, maxHp } from "../stats";
 import type { Enemy, EnemyAttackOption, Mechanic, MechanicCondition, Skill, SkillEffect } from "../types";
 import { enemyTypeOf, healingOf } from "../damage";
 import { extraParts, healEnemy, hurtHero } from "./damage";
-import { summon } from "./summon";
+import { roomFor, summon } from "./summon";
 import type { Advantage, Turn } from "./types";
 import { enemySpell, readySpell } from "./enemySpells";
 import { canReact, cantAttack, checkEdge, combine, conditionAdvantage, hitHero, isHeldUpClose, skipsTurn } from "./conditions";
@@ -125,9 +125,10 @@ const hasAlly = (game: GameData, turn: Turn, index: number): boolean =>
 function isReady(game: GameData, turn: Turn, index: number, enemy: Enemy, budget: EnemyBudget, { id, cost, uses, below, effects, hp = 0 }: Skill): boolean {
   const used = turn.effects.enemyUsed[index]?.[id] ?? 0;
   const paid = cost === "free" || (cost === "bonus" && budget.bonus) || (cost === "action" && budget.actions > 0);
-  // Healing at full HP, or on an enemy whose type heals nothing, would be wasted, and so would hiding when it is hidden: it waits.
+  // Healing at full HP, or on an enemy whose type heals nothing, would be wasted, and so would hiding when it is hidden or calling others to a full battle: it waits.
   const useful = effects.some((effect) => {
     if (effect.do === "heal") return enemy.hp < enemy.maxHp && healingOf(game, enemy) > 0;
+    if (effect.do === "summon") return roomFor(turn) > 0;
     return effect.do !== "conceal" || !turn.effects.enemyHidden[index];
   });
   return paid && useful && enemy.hp > hp && used < (uses ?? Infinity) && enemy.hp <= enemy.maxHp * (below ?? 1);
@@ -255,6 +256,13 @@ function canPay(game: GameData, { turn, budget }: { turn: Turn; budget: EnemyBud
   return skill.cost !== "passive" && skill.cost !== "reaction" && isReady(game, turn, index, enemy, budget, skill);
 }
 
+/** Whether a mechanic would call others to a battle that has no room: it waits for some to fall. */
+function callsToFull(game: GameData, turn: Turn, { cast, use }: Mechanic): boolean {
+  if (roomFor(turn) > 0) return false;
+  if (cast) return lookup(game, "spells", cast).summon !== undefined;
+  return use !== undefined && lookup(game, "skills", use).effects.some((effect) => effect.do === "summon");
+}
+
 /** Each mechanic whose condition holds and has uses left fires, in order, needing nothing; its `cost` comes off the turn. */
 function useMechanics(game: GameData, start: { turn: Turn; budget: EnemyBudget }, index: number, rng: Rng): { turn: Turn; budget: EnemyBudget } {
   const mechanics: readonly Mechanic[] = start.turn.enemies[index]?.mechanics ?? [];
@@ -262,7 +270,7 @@ function useMechanics(game: GameData, start: { turn: Turn; budget: EnemyBudget }
     const enemy = now.turn.enemies[index];
     const key = `mechanic:${n}`;
     const own = now.turn.effects.enemyUsed[index] ?? {};
-    if (!enemy || enemy.hp <= 0 || now.turn.character.hp <= 0 || (own[key] ?? 0) >= (mechanic.uses ?? 1) || !holds(now.turn, index, enemy, mechanic.when)) return now;
+    if (!enemy || enemy.hp <= 0 || now.turn.character.hp <= 0 || (own[key] ?? 0) >= (mechanic.uses ?? 1) || !holds(now.turn, index, enemy, mechanic.when) || callsToFull(game, now.turn, mechanic)) return now;
     if (mechanic.pays && !canPay(game, now, index, enemy, mechanic)) return now;
     const counted = withEffects(now.turn, { enemyUsed: { ...now.turn.effects.enemyUsed, [index]: { ...own, [key]: (own[key] ?? 0) + 1 } } });
     if (mechanic.pays) {

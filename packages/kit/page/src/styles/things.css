@@ -311,6 +311,10 @@
   padding-block: var(--sito-ui-space-1);
   font-size: 0.875rem;
 }
+.group__full {
+  color: var(--sito-ui-color-text-muted);
+  font-size: 0.8125rem;
+}
 .groups__add {
   max-width: 20rem;
 }

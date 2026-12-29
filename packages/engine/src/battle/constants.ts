@@ -10,6 +10,9 @@ export const FULL_BUDGET: TurnBudget = { actions: 1, attacks: 0, bonus: true, re
 /** Which extra damage lands first, by its condition: it matters when only one of them fits in the turn. */
 export const DAMAGE_PRIORITY: readonly DamageCondition[] = ["marked", "advantage", "wounded"];
 
+/** The most enemies that stand in a battle at once: a group has at most this many, and those called come only while there is room. */
+export const MAX_GROUP = 5;
+
 /** A condition that ends with a save ends after this many of its turns at most (D&D: 1 minute). */
 export const CONDITION_TURNS = 10;
 

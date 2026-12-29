@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 import { createEngine } from "../engine";
-import { FULL_BUDGET, NO_EFFECTS } from "../battle";
+import { FULL_BUDGET, MAX_GROUP, NO_EFFECTS } from "../battle";
 import { dice, flat } from "../dice";
 import * as publicApi from "../index";
 import { d, keysOf, never, seq, TERMINAL_VOID } from "../test/helpers";
@@ -320,6 +320,25 @@ describe("a made-up game's own building blocks", () => {
     expect(keysOf(r)).toEqual(["boss.raises", "battle.turn"]);
     expect(battle(r.state).enemies.map((e) => e.id)).toEqual(["queen", "rat", "rat"]);
     expect(keysOf(engine.step(r.state, { type: "endTurn" }, seq(d(2))))).not.toContain("boss.raises");
+  });
+
+  it("those called come only while fewer than five stand", () => {
+    const hurt = facing(hero("knight", { hp: 100 }), "queen");
+    const phase = battle(hurt);
+    const queen = { ...(phase.enemies[0] as (typeof phase.enemies)[number]), hp: 15 };
+    const rat = engine.createEnemy("rat");
+    const withRats = (standing: number, fallen = 0): GameState => ({
+      ...hurt,
+      phase: { ...phase, enemies: [queen, ...Array.from({ length: standing }, () => rat), ...Array.from({ length: fallen }, () => ({ ...rat, hp: 0 }))] },
+    });
+    // Room for one of the two rats.
+    const one = engine.step(withRats(3), { type: "endTurn" }, seq(d(2)));
+    expect(battle(one.state).enemies.filter((e) => e.hp > 0)).toHaveLength(MAX_GROUP);
+    // Full: it waits, and does something else.
+    expect(keysOf(engine.step(withRats(4), { type: "endTurn" }, seq(...Array.from({ length: 20 }, () => d(2)))))).not.toContain("boss.raises");
+    // The fallen don't count.
+    const back = engine.step(withRats(1, 3), { type: "endTurn" }, seq(d(2)));
+    expect(battle(back.state).enemies.filter((e) => e.hp > 0)).toHaveLength(4);
   });
 
   const tank = TINY.enemies.tank as EnemyStats;
