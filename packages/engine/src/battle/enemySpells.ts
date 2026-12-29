@@ -11,6 +11,7 @@ import { spellCondition } from "../spells/utils";
 import type { Condition, Dice, Enemy } from "../types";
 import { extraParts, healEnemy, hurtHero, type PartRoll } from "./damage";
 import { combine, conditionAdvantage, heroHas, saveEdge, withCondition } from "./conditions";
+import { cutRoll } from "./reactions";
 import { roomFor, summon } from "./summon";
 import type { Turn } from "./types";
 import { rollAttack, rollD20, say } from "./utils";
@@ -51,7 +52,8 @@ function spellDamage(game: GameData, before: Turn, index: number, key: string, r
 }
 
 /** One hit of a spell that rolls to attack the hero, or that always hits. */
-function spellHit(game: GameData, before: Turn, index: number, key: string, rng: Rng): Turn {
+function spellHit(game: GameData, start: Turn, index: number, key: string, rng: Rng): Turn {
+  let before = start;
   const enemy = before.enemies[index];
   const power = enemy && enemySpellDice(game, enemy, key);
   if (!enemy || !power) return before;
@@ -62,7 +64,12 @@ function spellHit(game: GameData, before: Turn, index: number, key: string, rng:
     return spellDamage(game, say(before, msg("battle.spell.hit", { ...names, damage, dice: formatDice(power), diceRoll: damage }, "bad")), index, key, damage, rng);
   }
   const conditions = conditionAdvantage(game, before.effects.conditions[index] ?? [], before.effects.heroConditions, true);
-  const { check, result } = rollAttack(game, rng, enemy.attack.bonus, armorClass(game, c) + before.effects.shield, undefined, conditions);
+  let { check, result } = rollAttack(game, rng, enemy.attack.bonus, armorClass(game, c) + before.effects.shield, undefined, conditions);
+  if (result === "hit") {
+    const cut = cutRoll(game, before, enemy, check, rng);
+    ({ turn: before, check } = cut);
+    if (cut.missed) result = "miss";
+  }
   if (result === "miss") return say(before, msg("battle.spell.miss", { ...names, ...check }, "good"));
   const dice = result === "crit" ? critDice(power) : power;
   const damage = rollDice(rng, dice);

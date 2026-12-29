@@ -18,6 +18,7 @@ import { roomFor, summon } from "./summon";
 import type { Advantage, Turn } from "./types";
 import { enemySpell, readySpell } from "./enemySpells";
 import { canReact, cantAttack, checkEdge, combine, conditionAdvantage, conditionDamage, enemyHas, gainCondition, hitHero, isForAttacksNow, isHeldUpClose, skipsTurn } from "./conditions";
+import { cutRoll, react, readyReaction } from "./reactions";
 import { conditionsAtStart } from "./turnStart";
 import { rollAttack, rollD20, say, spend, withEffects } from "./utils";
 
@@ -49,9 +50,9 @@ function enemyAttack(game: GameData, before: Turn, index: number, enemy: Enemy, 
   const names = { attacker: nameOf(enemy), target: c.name, ...(name !== undefined && { weapon: ref("attack", name) }) };
   const ac = armorClass(game, c) + turn.effects.shield;
   const rolled = rollAttack(game, rng, bonus, ac, crit, advantage);
-  const { check } = rolled;
+  let { check } = rolled;
   // Up close, any hit on a paralyzed hero is critical.
-  const result = rolled.result === "hit" && isHeldUpClose(game, heroConditions, ranged === true) ? "crit" : rolled.result;
+  let result = rolled.result === "hit" && isHeldUpClose(game, heroConditions, ranged === true) ? "crit" : rolled.result;
   const shield = result === "hit" ? shieldFor(game, turn, check.roll + bonus, ac) : null;
 
   if (shield) {
@@ -60,16 +61,22 @@ function enemyAttack(game: GameData, before: Turn, index: number, enemy: Enemy, 
     turn = say(turn, msg("battle.spell.shield", { hero: c.name, spell: ref("spell", key), ac: shield.ac, cost }, "good"));
     return { turn: say(turn, msg("battle.miss", { ...names, ...check, ac: ac + shield.ac }, "warn")), hit: false, damageType };
   }
+  if (result === "hit") {
+    const cut = cutRoll(game, turn, enemy, check, rng);
+    ({ turn, check } = cut);
+    if (cut.missed) result = "miss";
+  }
   if (result === "miss") return { turn: say(turn, msg("battle.miss", { ...names, ...check }, "warn")), hit: false, damageType };
 
   const dice = result === "crit" ? critDice(power) : power;
   const diceRoll = rollDice(rng, dice);
   const plus = conditionDamage(game, conditions[index] ?? []);
   const total = Math.max(diceRoll + plus, 0);
-  const soften = canReact(game, turn) ? knownEffects(game, c, "softenHit")[0]?.effect : undefined;
-  if (soften) {
-    const params = { hero: c.name, attacker: nameOf(enemy), share: soften.takes };
-    turn = say(spend(turn, { reaction: false }), msg("battle.skill.dodge", params, "good"));
+  const reaction = readyReaction(game, turn, "softenHit");
+  const soften = reaction?.effect;
+  if (reaction) {
+    const params = { hero: c.name, attacker: nameOf(enemy), share: reaction.effect.takes };
+    turn = say(react(turn, reaction.key), msg("battle.skill.dodge", params, "good"));
   }
   const damage = soften ? Math.floor(total * soften.takes) : total;
   const params = { ...names, damage, plus, ...check, dice: formatDice(dice), diceRoll };

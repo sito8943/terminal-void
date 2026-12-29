@@ -164,8 +164,9 @@ export const messages: GenericMessageTexts = {
   "battle.skill.mark": ({ hero, target }) => `${hero} marca a ${target} como presa.`,
   "battle.skill.dodge": ({ hero, attacker, share }) =>
     `¡Reacción! ${hero} amortigua el golpe de ${attacker}: ${share === 0.5 ? "mitad de daño" : `solo el ${Math.round(share * 100)}% del daño`}.`,
+  "battle.skill.cut": ({ hero, skill, attacker, less, left }) => `¡Reacción! ${hero} usa ${skill}: -${less} a la tirada de ataque de ${attacker}${left === undefined ? "" : ` (quedan ${left})`}.`,
   "battle.reactions.on": () => "Usarás tus reacciones.",
-  "battle.reactions.off": () => "Te guardarás las reacciones, y los PM.",
+  "battle.reactions.off": () => "Te guardarás las reacciones.",
   "battle.skill.second": ({ skill, hero, target }) => `${skill}: ${hero} ataca también a ${target}.`,
   "battle.skill.extra": ({ skill, target, damage, dice: d, diceRoll }, show) =>
     `${lead(show.damage && rolled(d, diceRoll))}${skill}: ${damage} de daño extra a ${target}.`,
