@@ -17,6 +17,10 @@ const raging = (row: object) => ({ conditions: { asleep: { id: "asleep", skipsTu
 const angry = (during: string) => ({ "skills.grit.effects": [{ do: "gainCondition", condition: "prone" }, { do: "extraDamage", dice: { count: 1, sides: 6, bonus: 0 }, when: "advantage", while: during }] });
 /** A skill that lowers an attack roll. */
 const cutting = (more: object, cost = "reaction") => ({ "skills.grit.cost": cost, "skills.grit.effects": [{ do: "cutRoll", dice: { count: 1, sides: 6, bonus: 0 }, ...more }] });
+/** A mark whose damage has its own type, and lands with spells too. */
+const hex = (damageType: string) => ({ "skills.taunt.effects": [{ do: "markEnemy" }, { do: "extraDamage", dice: { count: 1, sides: 6, bonus: 0 }, when: "marked", damageType, spells: true }] });
+/** A skill that heals when an enemy falls. */
+const feeding = (more: object) => ({ "skills.brace.cost": "passive", "skills.brace.effects": [{ do: "healOnKill", ...more }] });
 /** A skill that gives more attacks. */
 const moreAttacks = (count?: number) => ({ "skills.grit.effects": [{ do: "moreAttacks", ...(count !== undefined && { count }) }] });
 
@@ -91,6 +95,25 @@ describe("checkGame", () => {
     expectOne({ ...word, "spells.lullaby.target": "enemy" }, "error", "spells.lullaby.target", 'Set target: "self"');
     expectOne({ ...word, "spells.lullaby.power": { count: 1, sides: 4, bonus: 0 } }, "error", "spells.lullaby.heals", 'Remove "power"');
     expectOne({ "spells.ward.bonusAction": true }, "error", "spells.ward.bonusAction", "Keep one of the two");
+  });
+
+  it("knows extra damage of its own type, on spells too", () => {
+    expect(found(hex("fire"))).toEqual([]);
+    expectOne(hex("fyre"), "error", "skills.taunt.effects[1].damageType", 'Did you mean "fire"');
+  });
+
+  it("knows HP back when an enemy falls", () => {
+    expect(found(feeding({ hp: 3, perLevel: 1 }))).toEqual([]);
+    expectOne(feeding({}), "error", "skills.brace.effects[0].hp", "0 or more");
+    expectOne(feeding({ hp: 3, perLevel: 0.5 }), "error", "skills.brace.effects[0].perLevel", "whole number");
+  });
+
+  it("knows reaction spells that answer a hit with damage", () => {
+    const rebuke = { "spells.ward.shield": undefined, "spells.ward.target": "enemy", "spells.ward.roll": "dex", "spells.ward.power": { count: 2, sides: 10, bonus: 0 }, "spells.ward.damageType": "fire" };
+    expect(found(rebuke)).toEqual([]);
+    expectOne({ ...rebuke, "spells.ward.target": "self" }, "error", "spells.ward.target", 'Set target: "enemy"');
+    expectOne({ ...rebuke, "spells.ward.shield": { ac: 4 } }, "error", "spells.ward.shield", "Keep one of the two");
+    expectOne({ "spells.ward.shield": undefined }, "error", "spells.ward", 'works with "shield"');
   });
 
   it("knows more attacks, and how many", () => {

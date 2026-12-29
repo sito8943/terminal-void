@@ -7,7 +7,7 @@ import type { Problem } from "../types";
 import { DEFENSES, TABLES } from "./constants";
 import type { OptionalTable, Reference } from "./types";
 import { attacksOf, extraPartsOf } from "./attacks";
-import { blocksOf, defenseIds, dropsOf, givesOf, learnersOf, mechanicsOf, rewardsOf } from "./utils";
+import { blocksOf, blockTypesOf, defenseIds, dropsOf, givesOf, learnersOf, mechanicsOf, rewardsOf } from "./utils";
 
 /** Places that name a row of the `to` table. */
 const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) => Reference[] }[] = [
@@ -59,6 +59,7 @@ const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) =>
       ...rowsOf(g.damageTypes).flatMap(([k, t]) => (t.of === undefined ? [] : [{ where: `damageTypes.${k}.of`, id: t.of }])),
       ...rowsOf(g.items).flatMap(([k, i]) => (i.damageType === undefined ? [] : [{ where: `items.${k}.damageType`, id: i.damageType }])),
       ...rowsOf(g.spells).flatMap(([k, s]) => (s.damageType === undefined ? [] : [{ where: `spells.${k}.damageType`, id: s.damageType }])),
+      ...blockTypesOf(g),
       ...attacksOf(g).flatMap(({ where, attack }) => (attack.damageType === undefined ? [] : [{ where: `${where}.damageType`, id: attack.damageType }])),
       ...extraPartsOf(g).flatMap(({ where, part }) => (part.damageType === undefined ? [] : [{ where: `${where}.damageType`, id: part.damageType }])),
       ...rowsOf(g.enemies).flatMap(([k, e]) => [...DEFENSES.flatMap((name) => defenseIds(e[name], `enemies.${k}.${name}`)), ...textsOf(e.stoppedBy, `enemies.${k}.stoppedBy`)]),

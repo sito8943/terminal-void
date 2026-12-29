@@ -1,4 +1,5 @@
 import { idsOf, isObj, list, num, obj, rowsOf, textsOf, type Obj } from "../data";
+import type { Reference } from "./types";
 
 export const blocksOf = (skill: Obj): Obj[] => list(skill.effects).map(obj);
 export const rewardsOf = (feature: Obj): Obj[] => list(feature.rewards).map(obj);
@@ -26,3 +27,7 @@ export const savesOf = (game: Obj): readonly string[] => {
 /** The damage types a `weak`, `resists`, `immune` or `absorbs` names: a list, or a table of percents by type (weak and resists). */
 export const defenseIds = (value: unknown, where: string): { where: string; id: unknown }[] =>
   isObj(value) ? Object.keys(value).map((id) => ({ where: `${where}.${id}`, id })) : textsOf(value, where);
+
+/** The damage types the blocks of the skills name (extra damage of its own type), with where each is. */
+export const blockTypesOf = (game: Obj): Reference[] =>
+  rowsOf(game.skills).flatMap(([k, s]) => blocksOf(s).flatMap((b, i) => (b.damageType === undefined ? [] : [{ where: `skills.${k}.effects[${i}].damageType`, id: b.damageType }])));

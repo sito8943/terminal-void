@@ -46,6 +46,10 @@ function skill(game: Obj, key: string, s: Obj, enemyHas: boolean): Problem[] {
   blocks.forEach((b, i) => {
     const at = `${where}.effects[${i}]`;
     if (b.do === "moreAttacks" && !(Number.isInteger(b.count) && Number(b.count) > 0)) out.push(error(`${at}.count`, "How many more attacks: a whole number, 1 or more."));
+    if (b.do === "healOnKill") {
+      if (!(Number.isInteger(b.hp) && Number(b.hp) >= 0)) out.push(error(`${at}.hp`, "The HP the hero gets back when an enemy falls: a whole number, 0 or more."));
+      if (b.perLevel !== undefined && !(Number.isInteger(b.perLevel) && Number(b.perLevel) >= 0)) out.push(error(`${at}.perLevel`, "More HP for each level of the hero: a whole number, or leave it out."));
+    }
     if (b.do === "missDamage" && str(b.stat) === undefined) out.push(error(`${at}.stat`, `The stat whose modifier a miss still does: an id like "str".`));
     if (b.do === "gainCondition") out.push(...namedCondition(game, `${at}.condition`, b.condition));
     if (b.do === "extraDamage" && b.while !== undefined) out.push(...namedCondition(game, `${at}.while`, b.while));
@@ -97,9 +101,13 @@ function spell(game: Obj, key: string, s: Obj, saves: readonly string[]): Proble
     out.push(error(`${where}.roll`, `A spell with a "condition" needs a save. Set roll to one of: ${saves.join(", ")}.`));
   }
   if (s.shield !== undefined && !s.reaction) out.push(error(`${where}.reaction`, `A "shield" spell is raised by itself. Add reaction: true.`));
-  const useful = s.reaction ? s.shield !== undefined : s.power !== undefined || condition !== undefined || s.summon !== undefined || s.heals !== undefined;
+  if (s.reaction === true && s.power !== undefined) {
+    if (s.shield !== undefined) out.push(error(`${where}.shield`, `A reaction spell is raised with "shield" or answers a hit with "power". Keep one of the two.`));
+    else if (s.target !== "enemy") out.push(error(`${where}.target`, `It answers the enemy that hurt the hero. Set target: "enemy".`));
+  }
+  const useful = s.reaction ? s.shield !== undefined || s.power !== undefined : s.power !== undefined || condition !== undefined || s.summon !== undefined || s.heals !== undefined;
   if (!useful) {
-    const fix = s.reaction ? `A reaction spell only works with "shield".` : `Add "power" (damage), "heals" or "condition".`;
+    const fix = s.reaction ? `A reaction spell works with "shield" (armor against a hit) or "power" (damage to who hurt the hero).` : `Add "power" (damage), "heals" or "condition".`;
     out.push(error(where, `This spell does nothing. ${fix}`));
   }
   if (s.heals !== undefined) {
