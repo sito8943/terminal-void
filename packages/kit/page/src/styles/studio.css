@@ -227,9 +227,13 @@ button.path__crumb:hover {
 /* The page's own buttons, right before the game's. */
 .topbar__slot {
   display: flex;
-  flex: 1;
+  /* Never narrower than its buttons: the address gives way first. */
+  flex: 1 0 auto;
   justify-content: flex-end;
-  min-width: 0;
+}
+.topbar > button,
+.topbar__slot > * {
+  flex: none;
 }
 
 h2 {
