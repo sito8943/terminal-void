@@ -1,17 +1,19 @@
 import { FieldGroup, NumberField, RemovableList, SelectField } from "@/shared/components";
 import { WORDS } from "@/lang";
-import { DEFENSES, defensesOf, idsOf, takenPercentOf, typesInGroup, defensePercentOf, isAmount, rulePercentOf, setDefenses, setPercent, type Defended } from "@/shared/lib";
+import { DEFENSES, type Defense, defensesOf, idsOf, takenPercentOf, typesInGroup, defensePercentOf, isAmount, rulePercentOf, setDefenses, setPercent, type Defended } from "@/shared/lib";
 import type { FormProps } from "@/features/things/ThingsView/types";
 
 interface DefenseListsProps extends FormProps {
   table: Defended;
+  /** Only these lists (all four, if missing): a condition only resists. */
+  kinds?: readonly Defense[];
 }
 
 /** The most a weak can add, in percent (ten times the damage). */
 const MOST_WEAK = 900;
 
 /** The damage types something is weak to, resists, is immune to or absorbs; for weak and resists, how much (empty: the game's rule). */
-export function DefenseLists({ id, project, actions, table }: DefenseListsProps) {
+export function DefenseLists({ id, project, actions, table, kinds = DEFENSES }: DefenseListsProps) {
   const { data } = project.editing;
   const words = WORDS.things.defenses;
   const types = idsOf(data.damageTypes);
@@ -20,7 +22,7 @@ export function DefenseLists({ id, project, actions, table }: DefenseListsProps)
   if (types.length === 0) return <p className="hint">{words.none}</p>;
   return (
     <>
-      {DEFENSES.map((kind) => {
+      {kinds.map((kind) => {
         const own = defensesOf(data, table, id, kind);
         const change = (next: readonly string[]) => void actions.run(id, setDefenses(data, table, id, kind, next), words[kind]);
         const others = types.filter((type) => !own.includes(type));

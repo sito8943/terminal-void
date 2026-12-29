@@ -25,9 +25,9 @@ const immunitiesOf = (data: GameTables, table: Immune, id: string): readonly str
 /** The conditions an enemy's attacks leave: its own and those of its `or`. */
 const ridersOf = ({ attack }: EnemyData): (string | undefined)[] => [attack?.onHit?.condition, ...(attack?.or ?? []).map((one) => one.onHit?.condition)];
 
-/** The skills whose shove leaves it. */
-export const shovesWith = (data: GameTables, id: string): string[] =>
-  idsOf(data.skills).filter((skill) => listOf(rowOf(data, "skills", skill).effects).some((block) => tableOf(block).do === "shove" && tableOf(block).condition === id));
+/** The skills that name it: a shove that leaves it, one that gives it to its user, or extra damage while it is on. */
+export const skillsWith = (data: GameTables, id: string): string[] =>
+  idsOf(data.skills).filter((skill) => listOf(rowOf(data, "skills", skill).effects).some((block) => [tableOf(block).condition, tableOf(block).while].includes(id)));
 
 /** The spells that leave it: their `condition`, or the old `status`. */
 export const spellsWith = (data: GameTables, id: string): string[] =>
@@ -36,7 +36,7 @@ export const spellsWith = (data: GameTables, id: string): string[] =>
     return (condition ?? status) === id;
   });
 
-/** What uses a condition: enemies (their attacks, what they never get), skills (a shove), spells (what they leave), races (what they never get). */
+/** What uses a condition: enemies (their attacks, what they never get), skills (a shove, a condition they give or need), spells (what they leave), races (what they never get). */
 export interface ConditionUsers {
   enemies: string[];
   skills: string[];
@@ -48,13 +48,13 @@ export function usersOfCondition(data: GameTables, id: string): ConditionUsers {
   const immune = (table: Immune) => idsOf(data[table]).filter((one) => immunitiesOf(data, table, one).includes(id));
   return {
     enemies: idsOf(data.enemies).filter((enemy) => ridersOf(rowOf(data, "enemies", enemy) as EnemyData).includes(id) || immunitiesOf(data, "enemies", enemy).includes(id)),
-    skills: shovesWith(data, id),
+    skills: skillsWith(data, id),
     spells: spellsWith(data, id),
     races: immune("races"),
   };
 }
 
-/** Takes it out of what uses it: attacks stop leaving it, and nothing is immune to it. Shoves and spells need it, so they block it instead. */
+/** Takes it out of what uses it: attacks stop leaving it, and nothing is immune to it. Skills and spells need it, so they block it instead. */
 export function withoutCondition(data: GameTables, id: string): Edit[] {
   const immunities = IMMUNE_TABLES.flatMap((table) =>
     idsOf(data[table]).flatMap((one) => {

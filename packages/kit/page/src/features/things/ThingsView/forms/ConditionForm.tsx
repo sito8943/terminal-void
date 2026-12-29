@@ -4,6 +4,7 @@ import { dealtTypesIn, conditionAt, rowAt, savesIn, usersOfCondition, type Condi
 import { DiceField } from "@/features/things/components/DiceField";
 import type { PartProps } from "@/features/things/ThingsView/types";
 import { partShown, saveName } from "@/features/things/ThingsView/utils";
+import { DefenseLists } from "./DefenseLists";
 import { UsedBy } from "./UsedBy";
 
 const SWITCHES = ["skipsTurn", "noReactions", "cantAttack", "cantFlee", "meleeCrits"] as const;
@@ -11,6 +12,10 @@ const ENDS = ["ownTurn", "save", "damage"] as const;
 const LINES = ["gain", "resist", "stays", "end", "hurts"] as const;
 /** What a select says, as the file has it: nothing is normal. */
 const edgeOf = (value: string): Edge | null => (value === "advantage" || value === "disadvantage" ? value : null);
+/** A condition only makes its creature resist. */
+const ITS_DEFENSES = ["resists"] as const;
+/** The most it adds to a hit, or takes away. */
+const MOST_BONUS = 99;
 /** A new damage each turn starts small. */
 const FIRST_HURT = "1d4";
 
@@ -62,6 +67,17 @@ function ConditionEffects({ id, project, actions }: PartProps) {
             <SelectField label={words.anyRange} data-key="attacksAgainst" value={typeof against === "string" ? against : ""} options={edges} onChange={(next) => set(["attacksAgainst"], edgeOf(next), words.attacksAgainst)} />
           )}
           <SelectField label={words.ownAttacks} data-key="ownAttacks" value={condition.ownAttacks ?? ""} options={edges} onChange={(next) => set(["ownAttacks"], edgeOf(next), words.ownAttacks)} />
+          <NumberField
+            label={words.damageBonus}
+            info={words.damageBonusInfo}
+            data-key="damageBonus"
+            value={condition.damageBonus ?? null}
+            min={-MOST_BONUS}
+            max={MOST_BONUS}
+            isRequired={false}
+            invalidText={WORDS.number(-MOST_BONUS, MOST_BONUS)}
+            onCommit={(next) => set(["damageBonus"], next || null, words.damageBonus)}
+          />
         </div>
         <div>
           <Switch label={words.checks} data-key="checks" isOn={condition.checks === "disadvantage"} onChange={(next) => set(["checks"], next ? "disadvantage" : null, words.checks)} />
@@ -93,6 +109,7 @@ function ConditionEffects({ id, project, actions }: PartProps) {
           ))}
         </div>
       </FieldGroup>
+      {types.length > 0 && <DefenseLists id={id} project={project} actions={actions} table="conditions" kinds={ITS_DEFENSES} />}
       <HurtsFields condition={condition} types={types} nameOf={actions.nameOf} onSet={set} />
       <FieldGroup label={words.ends} info={words.endsInfo}>
         <div className="switches">

@@ -32,6 +32,10 @@ export interface ConditionData {
   cantAttack?: boolean;
   cantFlee?: boolean;
   meleeCrits?: boolean;
+  /** Added to the damage of its attacks. */
+  damageBonus?: number;
+  /** Damage types it takes less of while it lasts: a list (the game's rule), or how much by type in percent. */
+  resists?: readonly string[] | Readonly<Record<string, number>>;
   /** Dice as text ("1d4"), and its damage type. */
   hurts?: { dice?: string; damageType?: string };
   ends?: readonly ConditionEnd[];
@@ -294,7 +298,7 @@ export interface SkillData {
   /** From 0 to 1: only at this share of its HP or less. */
   below?: number;
   /** The blocks: `summon` has `enemies`, `heal` has `dice`… Others are only read. */
-  effects?: readonly { do?: string; enemies?: readonly string[]; dice?: string; perLevel?: number; count?: number; check?: string; roll?: number; when?: string; takes?: number; condition?: string; stat?: string; saves?: readonly string[] }[];
+  effects?: readonly { do?: string; enemies?: readonly string[]; dice?: string; perLevel?: number; count?: number; check?: string; roll?: number; when?: string; while?: string; takes?: number; condition?: string; stat?: string; saves?: readonly string[] }[];
 }
 /** "attack", "none", or the id of a save. */
 export type SpellRoll = string;
