@@ -36,6 +36,8 @@ export type SkillEffect =
   | { do: "heal"; dice: Dice; perLevel?: number }
   /** More actions this turn. */
   | { do: "extraActions"; count: number }
+  /** More weapon attacks this turn, on top of the action (D&D's Martial Arts and Flurry of Blows). */
+  | { do: "moreAttacks"; count: number }
   /** Marks one enemy, for the extra damage with the `marked` condition. */
   | { do: "markEnemy" }
   /**

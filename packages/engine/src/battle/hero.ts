@@ -140,6 +140,8 @@ function useEffect(game: GameData, turn: Turn, key: string, effect: SkillEffect,
       return healSkill(game, turn, key, effect, rng);
     case "extraActions":
       return say(spend(turn, { actions: turn.budget.actions + effect.count }), msg("battle.skill.surge", { hero }, "good"));
+    case "moreAttacks":
+      return say(spend(turn, { attacks: turn.budget.attacks + effect.count }), msg("battle.skill.attacks", { hero, skill: ref("skill", key), count: effect.count }, "good"));
     case "markEnemy": {
       const enemy = turn.enemies[index];
       return enemy ? say(withEffects(turn, { marked: index }), msg("battle.skill.mark", { hero, target: nameOf(enemy) }, "good")) : turn;

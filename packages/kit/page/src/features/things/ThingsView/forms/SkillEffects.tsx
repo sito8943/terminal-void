@@ -13,7 +13,7 @@ import { CalledEnemies } from "./CalledEnemies";
 type Block = Readonly<Record<string, unknown>>;
 
 /** Every kind of block the engine knows, in the order the menu shows them. */
-const KINDS = ["heal", "extraActions", "markEnemy", "conceal", "aim", "gainCondition", "shove", "critFrom", "attacks", "extraDamage", "missDamage", "guardAfterHit", "secondTarget", "minimumRoll", "softenHit", "cutRoll", "packTactics", "summon"] as const;
+const KINDS = ["heal", "extraActions", "moreAttacks", "markEnemy", "conceal", "aim", "gainCondition", "shove", "critFrom", "attacks", "extraDamage", "missDamage", "guardAfterHit", "secondTarget", "minimumRoll", "softenHit", "cutRoll", "packTactics", "summon"] as const;
 const WHEN = ["advantage", "marked", "wounded"] as const;
 
 /** What a new block of each kind starts with, so it works at once. */
@@ -21,6 +21,7 @@ function firstOf(kind: string, checks: readonly string[], stats: readonly string
   const first: Record<string, Block> = {
     heal: { dice: "1d8" },
     extraActions: { count: 1 },
+    moreAttacks: { count: 1 },
     conceal: { check: checks[0] ?? "sneak" },
     gainCondition: { condition: conditions[0] ?? "prone" },
     shove: { condition: conditions[0] ?? "prone", stat: stats[0] ?? "str", saves: stats.slice(0, 2) },
@@ -70,6 +71,7 @@ export function SkillEffects({ id, project, actions }: FormProps) {
     const fields: Record<string, () => ReactNode> = {
       heal: () => [dice("dice", words.fields.dice), count("perLevel", words.fields.perLevel, 0, 10, false, words.fields.perLevelInfo)],
       extraActions: () => count("count", words.fields.actions, 1, 5),
+      moreAttacks: () => count("count", words.fields.attacks, 1, 5),
       conceal: () => [
         select("check", words.fields.check, checks.map((check) => ({ value: check, label: actions.nameOf(check, "checks") }))),
         count("target", words.fields.hideTarget, 1, 30, false, words.fields.hideTargetInfo),

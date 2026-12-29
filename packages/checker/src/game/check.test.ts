@@ -17,6 +17,8 @@ const raging = (row: object) => ({ conditions: { asleep: { id: "asleep", skipsTu
 const angry = (during: string) => ({ "skills.grit.effects": [{ do: "gainCondition", condition: "prone" }, { do: "extraDamage", dice: { count: 1, sides: 6, bonus: 0 }, when: "advantage", while: during }] });
 /** A skill that lowers an attack roll. */
 const cutting = (more: object, cost = "reaction") => ({ "skills.grit.cost": cost, "skills.grit.effects": [{ do: "cutRoll", dice: { count: 1, sides: 6, bonus: 0 }, ...more }] });
+/** A skill that gives more attacks. */
+const moreAttacks = (count?: number) => ({ "skills.grit.effects": [{ do: "moreAttacks", ...(count !== undefined && { count }) }] });
 
 describe("checkGame", () => {
   it("finds nothing in a valid game", () => {
@@ -89,6 +91,11 @@ describe("checkGame", () => {
     expectOne({ ...word, "spells.lullaby.target": "enemy" }, "error", "spells.lullaby.target", 'Set target: "self"');
     expectOne({ ...word, "spells.lullaby.power": { count: 1, sides: 4, bonus: 0 } }, "error", "spells.lullaby.heals", 'Remove "power"');
     expectOne({ "spells.ward.bonusAction": true }, "error", "spells.ward.bonusAction", "Keep one of the two");
+  });
+
+  it("knows more attacks, and how many", () => {
+    expect(found(moreAttacks(2))).toEqual([]);
+    expectOne(moreAttacks(), "error", "skills.grit.effects[0].count", "1 or more");
   });
 
   it("knows damage on a miss, and the stat it needs", () => {

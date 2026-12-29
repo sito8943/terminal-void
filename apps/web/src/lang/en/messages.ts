@@ -158,6 +158,7 @@ export const messages: GenericMessageTexts = {
   "battle.skill.heal": ({ hero, skill, hp, dice: d, diceRoll }, show) =>
     `${lead(show.healing && rolled(d, diceRoll))}${hero} uses ${skill} and recovers ${hp} HP.`,
   "battle.skill.surge": ({ hero }) => `${hero} surges with energy: one more action this turn!`,
+  "battle.skill.attacks": ({ hero, skill, count }) => `${hero} uses ${skill}: ${count === 1 ? "one more attack" : `${count} more attacks`} this turn!`,
   "battle.skill.hide": (p, show) => `${lead(show.check && dice.check(p))}${p.hero} melts into the shadows.`,
   "battle.foundEnemy": (p, show) => `${lead(show.check && dice.check(p))}You find ${p.enemy}: it is no longer hidden.`,
   "battle.found": (p, show) => `${lead(show.check && dice.check(p))}${p.hero} finds you: you are no longer hidden.`,

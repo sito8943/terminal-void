@@ -1,4 +1,4 @@
-import { isForAttacksNow } from "../battle/conditions";
+import { cantAttack, isForAttacksNow } from "../battle/conditions";
 import { learnLevel, lookup, type GameData } from "../game-data";
 import { line, msg, ref } from "../messages";
 import { maxHp, weaponCrit } from "../stats";
@@ -69,6 +69,10 @@ export function wasted(game: GameData, c: Character, { budget, effects, enemies 
     case "gainCondition":
       if (effects.heroConditions.includes(effect.condition)) return msg("error.alreadyHas", { enemy: c.name, condition: effect.condition }, "warn");
       return budget.actions + budget.attacks <= 0 && isForAttacksNow(game, effect.condition) ? line("error.noAttackLeft", "warn") : null;
+    case "moreAttacks": {
+      const condition = cantAttack(game, effects.heroConditions);
+      return condition === undefined ? null : msg("error.cantAttack", { condition }, "warn");
+    }
     case "aim":
       if (effects.hidden) return line("error.alreadyHidden", "warn");
       return budget.actions + budget.attacks <= 0 ? line("error.nothingToAim", "warn") : null;
