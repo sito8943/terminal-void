@@ -20,6 +20,7 @@ export function problemsOfThing({ problems }: Project, table: ThingTable, id: st
     races: [`pictures.races.${id}`, "defaultRace"],
     genders: ["defaultGender"],
     stats: [],
+    checks: [],
     damageTypes: [`pictures.damageTypes.${id}`],
     enemyTypes: [`pictures.enemyTypes.${id}`],
     conditions: [`pictures.conditions.${id}`],
@@ -102,6 +103,10 @@ export function factsOf({ editing: { data, texts, lang } }: Project, table: Thin
     genders: () => [isDefault(data, "genders", id) && words.isDefault],
     conditions: () => conditionFacts(conditionAt(data, id)),
     stats: () => [partIn(texts, lang, ["content", "stats", id, "description"])],
+    checks: () => {
+      const { target, stat, opposedBy } = thingAt(data, "checks", id);
+      return [typeof target === "number" && words.target(target), typeof stat === "string" && nameOf(stat, "stats"), typeof opposedBy === "string" && words.opposedBy(nameOf(opposedBy, "checks"))];
+    },
     damageTypes: () => {
       const users = usersOfDamage(data, id);
       const group = groupOf(data, id);

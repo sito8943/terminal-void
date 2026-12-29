@@ -51,7 +51,8 @@ it("changes only what the studio edits", async () => {
   expect(await status({ file: "data/rules.json", path: ["maxLevel"], value: 30 })).toBe(400);
   expect(await status({ file: "data/rules.json", path: ["statFor", "luck"], value: "dex" })).toBe(400);
   expect(await status({ file: "data/rules.json", path: ["statFor", "hp"], value: "str", was: "con" })).toBe(200);
-  for (const file of ["data/checks.json", "../look.json", "texts/../data/items.json", "package.json"]) expect(await status({ file, path: ["a", "b"], value: "x" })).toBe(400);
+  for (const file of ["data/features.json", "../look.json", "texts/../data/items.json", "package.json"]) expect(await status({ file, path: ["a", "b"], value: "x" })).toBe(400);
+  expect(await status({ file: "data/checks.json", path: ["pick"], value: { target: 13 } })).toBe(200);
   expect(await status({ file: "data/game.json", path: ["rules"], value: 1 })).toBe(400);
   expect(await status({ file: "data/items.json", path: ["rum"], value: { type: "potion", effect: { hp: "1d6" } } })).toBe(200);
   expect(await status({ file: "look.json", path: ["id"], value: "y", was: "x" })).toBe(400);

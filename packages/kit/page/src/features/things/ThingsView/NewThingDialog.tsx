@@ -34,6 +34,7 @@ export function NewThingDialog({ project: { editing }, actions, like: open, onCl
   const [like, setLike] = useState(open !== undefined && ids.includes(open) ? open : undefined);
   const [short, setShort] = useState("");
   const isAbility = table === "stats";
+  const isCheck = table === "checks";
   const [saving, setSaving] = useState(false);
   const name = written.trim();
   const isReady = name !== "" && (!isAbility || short.trim() !== "") && !(isScenario && area === undefined) && !(isNpc && room === undefined);
@@ -74,8 +75,8 @@ export function NewThingDialog({ project: { editing }, actions, like: open, onCl
           />
         )}
         <TextField
-          label={WORDS.map.fields.name}
-          hint={lang !== null && langs.length > 1 ? WORDS.langs.onlyIn(langName(lang)) : undefined}
+          label={isCheck ? words.check.idLabel : WORDS.map.fields.name}
+          hint={isCheck ? words.check.idHint : lang !== null && langs.length > 1 ? WORDS.langs.onlyIn(langName(lang)) : undefined}
           lang={lang ?? undefined}
           required
           value={written}

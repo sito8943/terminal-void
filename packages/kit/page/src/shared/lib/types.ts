@@ -138,6 +138,16 @@ export type Defense = "weak" | "resists" | "immune" | "absorbs";
 export type DamageTypeData = Record<string, unknown>;
 /** An stat has no numbers: its name and short name are in the texts. */
 export type StatData = Record<string, unknown>;
+
+/** A d20 check of data/checks.json. `expert` is the old way: the studio leaves it as it is. */
+export interface CheckData {
+  target?: number;
+  /** An id of data/stats.json: its modifier goes on the roll. Without one, the rules' check bonus does. */
+  stat?: string;
+  /** Another check: the enemies roll it against this one. */
+  opposedBy?: string;
+  expert?: string;
+}
 export interface EnemyTypeData extends DefensesData {
   /** How much of any healing they get; 1 if missing. */
   healing?: number;
@@ -344,7 +354,7 @@ export interface NpcData {
 /** Kinds of pictures: the folders of `pictures/`. Those of things are their tables. */
 export type PictureKind = ThingTable | "screens";
 
-export type ThingTable = "areas" | "scenarios" | "npcs" | "enemies" | "skills" | "spells" | "items" | "classes" | "races" | "genders" | "stats" | "damageTypes" | "enemyTypes" | "conditions";
+export type ThingTable = "areas" | "scenarios" | "npcs" | "enemies" | "skills" | "spells" | "items" | "classes" | "races" | "genders" | "stats" | "checks" | "damageTypes" | "enemyTypes" | "conditions";
 
 export interface DataTable {
   name: string;
