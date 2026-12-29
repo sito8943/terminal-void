@@ -77,11 +77,13 @@ A condition like `reckless`, which only betters your attacks until your next tur
 
 Plain fields: `roll` (`attack`, `none`, or a save: an id of `stats`, or `dex`/`con`/`wis` in a game without them), `power`, `hits`, `maxTargets`, `cantrip`, `drain`,
 `cost` (MP), `hp` (HP it costs too: it can't be cast with that much HP or less), and `damageType` (see
-[Damage types](#damage-types)). Two more change what a spell does:
+[Damage types](#damage-types)). `bonusAction: true` makes it take the hero's bonus action, so they can still attack or cast another. Three more
+change what a spell does:
 
 | Field | What it does | Example |
 |---|---|---|
 | `condition` | An id of `conditions`: the ones that fail the save get it instead of damage, and the same save, at each of their turns, ends it. `sleepless` enemies never get `asleep`. (`status` is its old name.) | `{ "roll": "wis", "condition": "asleep" }` |
+| `heals` | Dice of HP the hero gets back, instead of doing damage. Needs `target: "self"`; enemies can't cast it. Refused at full HP | `{ "target": "self", "roll": "none", "heals": "2d4+3", "bonusAction": true }` |
 | `shield` | With `reaction: true`: raised by itself when it turns a hit into a miss | `{ "roll": "none", "reaction": true, "shield": { "ac": 5 } }` |
 
 Spells learn the same way, with `classes`, and a class with a spell has MP. A spell can have no `classes`: only the enemies that list it, in their `spells` or in a
