@@ -128,6 +128,8 @@ export const messages: GenericMessageTexts = {
   "battle.spell.cast": ({ hero, spell }) => `¡${hero} lanza ${spell}!`,
   "battle.spell.burst": (p, show) => `${lead(show.attack && dice.save(p), show.damage && rolled(p.dice, p.diceRoll))}${p.target} recibe ${p.damage} de daño.`,
   "battle.spell.half": (p, show) => `${lead(show.attack && dice.save(p), show.damage && rolled(p.dice, p.diceRoll))}${p.target} resiste y recibe la mitad: ${p.damage} de daño.`,
+  "battle.spell.heal": ({ hero, spell, hp, dice: d, diceRoll }, show) =>
+    `${lead(show.healing && rolled(d, diceRoll))}${hero} lanza ${spell} y recupera ${hp} PV.`,
   "battle.spell.drain": ({ hero, hp }) => `${hero} absorbe vida: +${hp} PV.`,
   "battle.spell.shield": ({ hero, spell, ac, cost }) => `¡Reacción! ${hero} levanta ${spell}: +${ac} de armadura hasta su próximo turno (${cost} PM).`,
   "battle.spell.condition": (p, show, { condition }) =>

@@ -59,6 +59,7 @@ export function effectOf(message: Message, cast: Element = "force"): GameEffect 
     case "battle.potion":
     case "battle.potion.both":
     case "battle.skill.heal":
+    case "battle.spell.heal":
     case "battle.spell.drain":
     case "inventory.used":
     case "inventory.used.both":

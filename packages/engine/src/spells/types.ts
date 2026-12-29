@@ -12,6 +12,8 @@ export interface Spell extends Learnable {
   roll: "attack" | "none" | SaveKey;
   /** Used by itself on an enemy's turn; the rest take the hero's action. */
   reaction?: boolean;
+  /** Takes the hero's bonus action, not the action (D&D's Healing Word). An enemy casts it with its action like any other. */
+  bonusAction?: boolean;
   /** How many times it hits. Each hit can have its own target; if that one has fallen, it goes to the next enemy. */
   hits?: number;
   /** `enemies`: how many at most (default: all). */
@@ -20,6 +22,8 @@ export interface Spell extends Learnable {
   power?: Dice;
   /** Rolls more dice at higher levels (see CANTRIP_LEVELS). */
   cantrip?: boolean;
+  /** HP it gives its caster back, instead of doing damage (Cure Wounds): needs `target: "self"`. Not for enemies yet. */
+  heals?: Dice;
   /** Share of the damage dealt that heals the caster. */
   drain?: number;
   /** An id of `damageTypes`, for spells with `power`. */

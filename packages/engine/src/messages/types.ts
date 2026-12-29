@@ -238,6 +238,8 @@ export interface MessageParams {
   "battle.spell.half": { target: Name; damage: number } & SaveRoll & DiceRoll & Defense;
   /** Follows the hit of a spell that heals the caster with part of the damage. */
   "battle.spell.drain": { hero: Name; hp: number };
+  /** A spell that heals its caster instead of doing damage. */
+  "battle.spell.heal": { hero: string; spell: Name; hp: number } & DiceRoll;
   /** A shield spell, by itself: `ac` is what it adds. */
   "battle.spell.shield": { hero: string; spell: Name; ac: number; cost: number };
   "battle.spell.condition": { hero: Name; target: Name; condition: Condition } & SaveRoll;
