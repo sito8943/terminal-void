@@ -19,7 +19,7 @@ export function SpellForm({ part, ...props }: PartProps) {
   const { data } = project.editing;
   const words = WORDS.things.spell;
   const dmg = WORDS.things.damageType;
-  const { roll, target, power, drain, shield, condition = thingAt(data, "spells", id).status, damageType, extraDamage } = thingAt(data, "spells", id);
+  const { roll, target, power, heals, drain, shield, condition = thingAt(data, "spells", id).status, damageType, extraDamage } = thingAt(data, "spells", id);
   const casters = castersOf(data, id);
   const called = summonedBy(data, id);
   const aims = target !== "self";
@@ -41,6 +41,7 @@ export function SpellForm({ part, ...props }: PartProps) {
           </div>
           <div className="numbers">
             <DiceField label={words.power} data-key="power" value={power ?? ""} onCommit={(dice) => actions.set(id, ["power"], dice || null, words.power)} />
+            {(!aims || heals !== undefined) && <DiceField label={words.heals} data-key="heals" value={heals ?? ""} onCommit={(dice) => actions.set(id, ["heals"], dice || null, words.heals)} />}
             {(power !== undefined || damageType !== undefined) && (
               <SelectField label={dmg.label} hint={dmg.spellHint} data-key="damageType" value={damageType ?? ""} options={[{ value: "", label: dmg.none }, ...optionsOf(dealtTypesIn(data), damageType, (one) => actions.nameOf(one, "damageTypes"))]} onChange={(next) => void actions.set(id, ["damageType"], next || null, dmg.label)} />
             )}
@@ -64,6 +65,7 @@ export function SpellForm({ part, ...props }: PartProps) {
           <FieldGroup label={words.special}>
             <div className="numbers">
               <SwitchIn {...props} path={["cantrip"]} label={words.cantrip} hint={words.cantripHint} />
+              <SwitchIn {...props} path={["bonusAction"]} label={words.bonusAction} hint={words.bonusActionHint} />
               <SwitchIn {...props} path={["reaction"]} label={words.reaction} hint={words.reactionHint} />
               {(condition !== undefined || (roll !== undefined && roll !== "attack" && roll !== "none")) && (
                 <SelectField

@@ -312,10 +312,14 @@ export interface SpellData {
   hp?: number;
   roll?: SpellRoll;
   reaction?: boolean;
+  /** Takes the bonus action, not the action. */
+  bonusAction?: boolean;
   hits?: number;
   maxTargets?: number;
   power?: string;
   cantrip?: boolean;
+  /** Dice of HP it gives its caster, instead of damage. */
+  heals?: string;
   /** From 0 to 1. */
   drain?: number;
   damageType?: string;
