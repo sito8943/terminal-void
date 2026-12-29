@@ -22,7 +22,7 @@ export function sparRules(game: GameData, room: string): (Required<RoomSpar>) | 
 }
 
 /** The blocks an enemy can use (the checker's `ENEMY_BLOCKS`); extra damage only on a wounded target. */
-const ENEMY_BLOCKS: readonly string[] = ["summon", "heal", "extraActions", "attacks", "critFrom", "extraDamage", "packTactics", "conceal"];
+const ENEMY_BLOCKS: readonly string[] = ["summon", "heal", "extraActions", "attacks", "critFrom", "extraDamage", "packTactics", "conceal", "gainCondition"];
 
 const enemyCan = (effect: SkillEffect): boolean => ENEMY_BLOCKS.includes(effect.do) && (effect.do !== "extraDamage" || effect.when === "wounded");
 

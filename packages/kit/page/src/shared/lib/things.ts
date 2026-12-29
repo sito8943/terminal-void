@@ -1,5 +1,5 @@
 import { enemyGroupsOf, roomsIn, scenariosIn, setGroups } from "./areas";
-import { BUILT_IN_CONDITIONS, shovesWith, spellsWith, withoutCondition } from "./conditions";
+import { BUILT_IN_CONDITIONS, skillsWith, spellsWith, withoutCondition } from "./conditions";
 import { changesSomething, dataEdit, GAME, idsOf, listOf, tableOf, textsOf, valueAt } from "./data";
 import { isTable } from "./menus";
 import { textsFile, withoutWords } from "./texts";
@@ -175,7 +175,7 @@ export const setSkills = (data: GameTables, enemy: string, skills: readonly stri
 
 export const DEFENSES: readonly Defense[] = ["weak", "resists", "immune", "absorbs"];
 /** The tables whose rows have the four lists. */
-export type Defended = "enemies" | "enemyTypes" | "races";
+export type Defended = "enemies" | "enemyTypes" | "races" | "conditions";
 /** The damage type ids of a list, or of a table of percents by type (weak, resists). */
 const listAt = (row: DefensesData, key: Defense | "stoppedBy"): readonly string[] => {
   const value = (row as Record<string, unknown>)[key];
@@ -295,6 +295,7 @@ export function withoutDamageType(data: GameTables, type: string): Edit[] {
     ...lists("enemies", users.enemies),
     ...lists("enemyTypes", users.enemyTypes),
     ...lists("races", users.races),
+    ...lists("conditions", idsOf(data.conditions)),
     // Its types stay, out of any group.
     ...typesInGroup(data, type).map((one) => dataEdit(data, "damageTypes", [one, "of"], null)),
   ];
@@ -585,7 +586,7 @@ export function blockersOf(data: GameTables, table: ThingTable, id: string): Blo
     damageTypes: () => [],
     enemyTypes: () => [],
     conditions: () => [
-      { why: "shoves", ids: shovesWith(data, id) },
+      { why: "shoves", ids: skillsWith(data, id) },
       { why: "leaves", ids: spellsWith(data, id) },
     ],
     items: () => [

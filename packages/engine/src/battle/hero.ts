@@ -12,7 +12,7 @@ import { attacksPerAction, critRoll, effectDice, knownEffects, wasted } from "..
 import { spellCondition, spellDice } from "../spells/utils";
 import { attackBonus, damageBonus, spellAttack, spellDc } from "../stats";
 import type { DamageCondition, SkillEffect } from "../types";
-import { checkEdge, combine, conditionAdvantage, conditionSave, isHeldUpClose, shove, withCondition } from "./conditions";
+import { checkEdge, combine, conditionAdvantage, conditionDamage, conditionDefenses, conditionSave, gainCondition, heroHas, isHeldUpClose, shove, withCondition } from "./conditions";
 import { DAMAGE_PRIORITY } from "./constants";
 import { extraParts, hurtEnemy, type PartRoll } from "./damage";
 import type { Advantage, Strike, Targets, Turn } from "./types";
@@ -60,7 +60,7 @@ function applies(turn: Turn, { index, advantage, wounded }: Strike, when: Damage
 /** Everything that lands on top of a weapon hit, in the order of DAMAGE_PRIORITY; only one of the once-per-turn ones. */
 function extraDamages(game: GameData, before: Turn, strike: Strike, rng: Rng): Turn {
   const extras = knownEffects(game, before.character, "extraDamage")
-    .filter(({ effect }) => applies(before, strike, effect.when))
+    .filter(({ effect }) => applies(before, strike, effect.when) && (effect.while === undefined || heroHas(before, effect.while)))
     .toSorted((a, b) => DAMAGE_PRIORITY.indexOf(a.effect.when) - DAMAGE_PRIORITY.indexOf(b.effect.when));
   const always = extras.filter(({ effect }) => !effect.oncePerTurn);
   const turn = always.reduce((t, extra) => extraDamage(game, t, extra, strike, rng), before);
@@ -89,7 +89,7 @@ function weaponStrike(game: GameData, start: Turn, index: number, rng: Rng): Tur
   const crit = result === "crit";
   const dice = crit ? critDice(c.weapon.damage) : c.weapon.damage;
   const diceRoll = rollDice(rng, dice);
-  const plus = damageBonus(game, c);
+  const plus = damageBonus(game, c) + conditionDamage(game, before.effects.heroConditions);
   const params = { ...names, damage: diceRoll + plus, plus, ...check, dice: formatDice(dice), diceRoll };
   turn = say(turn, crit ? msg("battle.crit", params, "warn") : msg("battle.hit", params));
   turn = extraParts(game, hurtEnemy(game, turn, index, params.damage, rng, c.weapon.damageType), index, c.weapon.extraDamage, rng, { crit });
@@ -137,6 +137,8 @@ function useEffect(game: GameData, turn: Turn, key: string, effect: SkillEffect,
       return conceal(game, turn, effect, rng);
     case "shove":
       return shove(game, turn, effect, index, rng);
+    case "gainCondition":
+      return gainCondition(turn, "hero", effect);
     case "aim":
       return say(withEffects(turn, { aiming: true }), msg("battle.skill.aim", { hero }, "good"));
     default:
@@ -184,7 +186,7 @@ function spellDamage(game: GameData, turn: Turn, key: string, index: number, rol
   const hurt = hurtEnemy(game, turn, index, rolled, rng, damageType);
   const next = extraParts(game, hurt, index, extra, rng, parts);
   if (!drain) return next;
-  const dealt = Math.min(Math.max(defend(game, enemy, rolled, damageType).damage, 0), enemy.hp);
+  const dealt = Math.min(Math.max(defend(game, enemy, rolled, damageType, conditionDefenses(game, turn.effects.conditions[index] ?? [])).damage, 0), enemy.hp);
   const character = heal(game, next.character, Math.floor(dealt * drain));
   const hp = character.hp - next.character.hp;
   return hp > 0 ? say({ ...next, character }, msg("battle.spell.drain", { hero: character.name, hp }, "good")) : next;

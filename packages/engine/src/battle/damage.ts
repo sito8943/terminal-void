@@ -9,7 +9,7 @@ import { levelUpMessages } from "../progress";
 import type { Rng } from "../rng";
 import { maxHp } from "../stats";
 import type { Enemy, Item, Message, Name, Tone } from "../types";
-import { endByDamage } from "./conditions";
+import { conditionDefenses, endByDamage } from "./conditions";
 import { collectDrops } from "./drops";
 import type { Turn } from "./types";
 import { say, show, withEffects } from "./utils";
@@ -68,7 +68,7 @@ export function extraParts(game: GameData, before: Turn, who: "hero" | number, p
 export function hurtEnemy(game: GameData, before: Turn, index: number, rolled: number, rng: Rng, damageType?: string): Turn {
   const enemy = before.enemies[index];
   if (!enemy || enemy.hp <= 0 || rolled <= 0) return before;
-  const taken = defend(game, enemy, rolled, damageType);
+  const taken = defend(game, enemy, rolled, damageType, conditionDefenses(game, before.effects.conditions[index] ?? []));
   const { damage } = taken;
   let turn = sayDefended(before, nameOf(enemy), rolled, taken, ENEMY_TONE, damageType);
   if (damageType && enemy.regenerates && typeAndGroup(game, damageType).some((id) => enemy.stoppedBy?.includes(id))) turn = withEffects(turn, { burned: { ...turn.effects.burned, [index]: true } });
@@ -82,13 +82,13 @@ export function hurtEnemy(game: GameData, before: Turn, index: number, rolled: n
 }
 
 /**
- * Takes HP from the hero, after the defenses of their race (and says so), and wakes them up. Returns the HP they lost: 0 when they
+ * Takes HP from the hero, after the defenses of their race and their conditions (and says so), and wakes them up. Returns the HP they lost: 0 when they
  * are immune or absorb it (then it heals them that much, up to their max HP).
  */
 export function hurtHero(game: GameData, before: Turn, rolled: number, damageType?: string): { turn: Turn; lost: number } {
   const c = before.character;
   if (rolled <= 0) return { turn: before, lost: 0 };
-  const taken = defend(game, c, rolled, damageType);
+  const taken = defend(game, c, rolled, damageType, conditionDefenses(game, before.effects.heroConditions));
   const { damage } = taken;
   const turn = sayDefended(before, c.name, rolled, taken, HERO_TONE, damageType);
   if (damage < 0) return { turn: { ...turn, character: { ...c, hp: Math.min(c.hp - damage, maxHp(game, c.stats, c.level)) } }, lost: 0 };

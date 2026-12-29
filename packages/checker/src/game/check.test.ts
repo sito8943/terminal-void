@@ -10,6 +10,12 @@ const expectOne = (changes: Record<string, unknown>, level: Problem["level"], wh
 /** A game whose one race never gets these conditions. */
 const dwarf = (conditionImmunities: unknown) => ({ races: { dwarf: { id: "dwarf", conditionImmunities } }, defaultRace: "dwarf" });
 
+/** A skill that gives its user this condition, and a game with it: `raging`, with these pieces. */
+const rage = (condition: string) => ({ "skills.grit.effects": [{ do: "gainCondition", condition }] });
+const raging = (row: object) => ({ conditions: { asleep: { id: "asleep", skipsTurn: true }, raging: { id: "raging", ...row } }, ...rage("raging") });
+/** Extra damage only while this condition is on. */
+const angry = (during: string) => ({ "skills.grit.effects": [{ do: "gainCondition", condition: "prone" }, { do: "extraDamage", dice: { count: 1, sides: 6, bonus: 0 }, when: "advantage", while: during }] });
+
 describe("checkGame", () => {
   it("finds nothing in a valid game", () => {
     expect(found({})).toEqual([]);
@@ -62,6 +68,16 @@ describe("checkGame", () => {
     expectOne({ npcs: { clerk: { room: "gate", shop: ["tonic", "flask", "tonik"] } } }, "error", "npcs.clerk.shop[2]", 'Did you mean "tonic"');
     expectOne({ npcs: { clerk: { room: "gate", shop: ["tonic", "flask", "club"] } } }, "error", "npcs.clerk.shop[2]", "no price");
     expectOne({ npcs: { clerk: { room: "gate", shop: "tonic" } } }, "error", "npcs.clerk.shop", "list of item ids");
+  });
+
+  it("knows conditions someone gives themselves, and what they add", () => {
+    expect(found(raging({ damageBonus: 2 }))).toEqual([]);
+    expectOne({ ...raging({ damageBonus: 2 }), ...rage("ragin") }, "error", "skills.grit.effects[0].condition", 'Did you mean "raging"');
+    expectOne(raging({ damageBonus: 1.5 }), "error", "conditions.raging.damageBonus", "whole number");
+    expectOne(raging({ resists: ["slashin"] }), "error", "conditions.raging.resists", "Did you mean");
+    expectOne(raging({ resists: "slashing" }), "error", "conditions.raging.resists", "list of damage type ids");
+    expect(found(angry("prone"))).toEqual([]);
+    expectOne(angry("prome"), "error", "skills.grit.effects[1].while", 'Did you mean "prone"');
   });
 
   it("knows conditions: an attack's onHit, ranged attacks and the shove block", () => {

@@ -13,7 +13,7 @@ import { CalledEnemies } from "./CalledEnemies";
 type Block = Readonly<Record<string, unknown>>;
 
 /** Every kind of block the engine knows, in the order the menu shows them. */
-const KINDS = ["heal", "extraActions", "markEnemy", "conceal", "aim", "shove", "critFrom", "attacks", "extraDamage", "guardAfterHit", "secondTarget", "minimumRoll", "softenHit", "packTactics", "summon"] as const;
+const KINDS = ["heal", "extraActions", "markEnemy", "conceal", "aim", "gainCondition", "shove", "critFrom", "attacks", "extraDamage", "guardAfterHit", "secondTarget", "minimumRoll", "softenHit", "packTactics", "summon"] as const;
 const WHEN = ["advantage", "marked", "wounded"] as const;
 
 /** What a new block of each kind starts with, so it works at once. */
@@ -22,6 +22,7 @@ function firstOf(kind: string, checks: readonly string[], stats: readonly string
     heal: { dice: "1d8" },
     extraActions: { count: 1 },
     conceal: { check: checks[0] ?? "sneak" },
+    gainCondition: { condition: conditions[0] ?? "prone" },
     shove: { condition: conditions[0] ?? "prone", stat: stats[0] ?? "str", saves: stats.slice(0, 2) },
     critFrom: { roll: 19 },
     attacks: { count: 2 },
@@ -90,6 +91,15 @@ export function SkillEffects({ id, project, actions }: FormProps) {
       extraDamage: () => [
         dice("dice", words.fields.dice),
         select("when", words.fields.when, WHEN.map((one) => ({ value: one, label: words.when[one] }))),
+        <SelectField
+          key="while"
+          label={words.fields.while}
+          info={words.fields.whileInfo}
+          data-key={key("while")}
+          value={typeof block.while === "string" ? block.while : ""}
+          options={[{ value: "", label: words.fields.whileAny }, ...conditionOptions(data, actions.nameOf)]}
+          onChange={(next) => set("while")(next || null)}
+        />,
         count("moreDieEvery", words.fields.moreDieEvery, 1, 20, false, words.fields.moreDieEveryInfo),
         <div key="oncePerTurn" className="field effect__switch">
           <span className="field__head">
@@ -98,6 +108,7 @@ export function SkillEffects({ id, project, actions }: FormProps) {
           <Switch label={words.fields.oncePerTurn} data-key={key("oncePerTurn")} isOn={block.oncePerTurn === true} onChange={set("oncePerTurn")} />
         </div>,
       ],
+      gainCondition: () => select("condition", words.fields.gains, conditionOptions(data, actions.nameOf)),
       shove: () => [
         select("condition", words.fields.condition, conditionOptions(data, actions.nameOf)),
         select("stat", words.fields.stat, statOptions),

@@ -50,6 +50,9 @@ describe("conditions in the studio", () => {
   it("what uses one, and taking it out of attacks and immunities; a shove keeps it until it leaves another", () => {
     expect(usersOfCondition(game, "prone")).toEqual({ enemies: ["wolf", "wraith"], skills: ["shove"], spells: [], races: [] });
     expect(usersOfCondition(game, "paralyzed")).toEqual({ enemies: ["wraith"], skills: [], spells: [], races: ["elf"] });
+    // A skill that gives it to its user, and one that needs it.
+    const angry: GameTables = { ...game, skills: { rage: { effects: [{ do: "gainCondition", condition: "raging" }] }, frenzy: { effects: [{ do: "extraDamage", dice: "2d6", when: "advantage", while: "raging" }] }, aim: { effects: [{ do: "aim" }] } } };
+    expect(usersOfCondition(angry, "raging").skills).toEqual(["rage", "frenzy"]);
     // A spell of before conditions still leaves Asleep, and keeps it until it leaves another.
     expect(usersOfCondition(game, "asleep").spells).toEqual(["lullaby"]);
     expect(blockersOf(game, "conditions", "asleep")).toEqual([{ why: "leaves", ids: ["lullaby"] }]);

@@ -4,7 +4,7 @@ import { msg, nameOf } from "../messages";
 import type { Rng } from "../rng";
 import type { EffectOf } from "../skills/types";
 import { enemySave, heroSave, proficiency, statModifier, statScore } from "../stats";
-import type { Condition, ConditionHit, ConditionStats, Edge, Name, SaveKey } from "../types";
+import type { Condition, ConditionHit, ConditionStats, Defenses, Edge, Name, SaveKey } from "../types";
 import { BUILT_IN_CONDITIONS } from "./constants";
 import type { Advantage, ConditionSave, Turn } from "./types";
 import { rollD20, say, withEffects } from "./utils";
@@ -47,6 +47,22 @@ export const conditionAdvantage = (game: GameData, attacker: readonly Condition[
 
 /** Up close, a hit on one with `meleeCrits` (paralyzed) is critical. */
 export const isHeldUpClose = (game: GameData, target: readonly Condition[], ranged: boolean): boolean => !ranged && anyOf(game, target, (one) => one.meleeCrits);
+
+/** What its conditions add to the damage of its attacks. */
+export const conditionDamage = (game: GameData, list: readonly Condition[]): number => list.reduce((sum, id) => sum + (conditionOf(game, id).damageBonus ?? 0), 0);
+
+/** The defenses its conditions give while they last. */
+export const conditionDefenses = (game: GameData, list: readonly Condition[]): Defenses[] =>
+  list.flatMap((id) => {
+    const { resists } = conditionOf(game, id);
+    return resists === undefined ? [] : [{ resists }];
+  });
+
+/** A condition that only betters its own attacks, until its next turn (Reckless Attack): with no attack left, it is all cost. */
+export const isForAttacksNow = (game: GameData, id: Condition): boolean => {
+  const { ownAttacks, ends } = conditionOf(game, id);
+  return ownAttacks === "advantage" && ends?.includes("ownTurn") === true;
+};
 
 /** It loses its turns. */
 export const skipsTurn = (game: GameData, list: readonly Condition[]): boolean => anyOf(game, list, (one) => one.skipsTurn);
@@ -120,6 +136,13 @@ export function hitHero(game: GameData, turn: Turn, { condition, save, dc }: Con
   const params = { target: c.name, condition, ...check };
   if (saved) return say(turn, msg("battle.condition.resist", params, "good"));
   return say(withCondition(turn, "hero", condition, true, { save, dc, turns: 0 }), msg("battle.condition.gain", params, "bad"));
+}
+
+/** The hero or an enemy gives itself a condition (Rage): no save, and no use if it has it. */
+export function gainCondition(turn: Turn, who: Holder, { condition }: EffectOf<"gainCondition">): Turn {
+  const target = holderName(turn, who);
+  if (target === undefined || conditionsOn(turn, who).includes(condition)) return turn;
+  return say(withCondition(turn, who, condition, true, { turns: 0 }), msg("battle.condition.start", { target, condition }, who === "hero" ? "good" : "bad"));
 }
 
 /** Conditions that end when their creature is hurt (sleep) end now. */

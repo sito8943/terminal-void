@@ -62,6 +62,7 @@ const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) =>
       ...attacksOf(g).flatMap(({ where, attack }) => (attack.damageType === undefined ? [] : [{ where: `${where}.damageType`, id: attack.damageType }])),
       ...extraPartsOf(g).flatMap(({ where, part }) => (part.damageType === undefined ? [] : [{ where: `${where}.damageType`, id: part.damageType }])),
       ...rowsOf(g.enemies).flatMap(([k, e]) => [...DEFENSES.flatMap((name) => defenseIds(e[name], `enemies.${k}.${name}`)), ...textsOf(e.stoppedBy, `enemies.${k}.stoppedBy`)]),
+      ...rowsOf(g.conditions).flatMap(([k, c]) => defenseIds(c.resists, `conditions.${k}.resists`)),
       ...rowsOf(g.races).flatMap(([k, r]) => DEFENSES.flatMap((name) => defenseIds(r[name], `races.${k}.${name}`))),
       ...rowsOf(g.enemyTypes).flatMap(([k, t]) => DEFENSES.flatMap((name) => defenseIds(t[name], `enemyTypes.${k}.${name}`))),
     ],

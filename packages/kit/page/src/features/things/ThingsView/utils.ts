@@ -37,7 +37,7 @@ export const conditionOptions = (data: GameTables, nameOf: NameOf) => conditions
 /** What a condition does, in short: the pieces it has on. */
 function conditionFacts(condition: ConditionData): string[] {
   const words = WORDS.things.condition;
-  const edges = [condition.attacksAgainst !== undefined && words.attacksAgainst, condition.ownAttacks !== undefined && words.ownAttacks];
+  const edges = [condition.attacksAgainst !== undefined && words.attacksAgainst, condition.ownAttacks !== undefined && words.ownAttacks, condition.damageBonus !== undefined && words.damageBonus, condition.resists !== undefined && WORDS.things.defenses.resists];
   const switches = (["skipsTurn", "cantAttack", "cantFlee", "meleeCrits"] as const).map((key) => condition[key] === true && words[key]);
   const hurts = condition.hurts?.dice !== undefined && WORDS.things.facts.hurtsEach(condition.hurts.dice);
   return [...edges, ...switches, hurts].filter((one): one is string => typeof one === "string");
@@ -200,7 +200,7 @@ type Block = NonNullable<SkillData["effects"]>[number];
 /** One block of a skill in a line: "Heals 1d10 + level". Those with no words yet show their name. */
 export function describeBlock(block: Block, nameOf: (id: string) => string): string {
   const words = WORDS.things.skill.block;
-  const { do: kind = "", enemies, dice = "", perLevel, count = 0, check = "", roll = 0, when = "", takes = 0, condition = "", stat = "", saves = [] } = block;
+  const { do: kind = "", enemies, dice = "", perLevel, count = 0, check = "", roll = 0, when = "", takes = 0, while: during, condition = "", stat = "", saves = [] } = block;
   const lines: Record<string, () => string> = {
     summon: () => words.summon(countedNames(enemies ?? [], nameOf)),
     heal: () => words.heal(dice, perLevel),
@@ -210,7 +210,8 @@ export function describeBlock(block: Block, nameOf: (id: string) => string): str
     aim: () => words.aim,
     critFrom: () => words.critFrom(roll),
     attacks: () => words.attacks(count),
-    extraDamage: () => words.extraDamage(dice, WORDS.things.skill.when[when as keyof typeof WORDS.things.skill.when]?.toLowerCase() ?? when),
+    extraDamage: () => words.extraDamage(dice, WORDS.things.skill.when[when as keyof typeof WORDS.things.skill.when]?.toLowerCase() ?? when, during),
+    gainCondition: () => words.gainCondition(condition),
     guardAfterHit: () => words.guardAfterHit,
     secondTarget: () => words.secondTarget,
     packTactics: () => words.packTactics,

@@ -39,9 +39,10 @@ A skill the player uses is only refused if all it does would be wasted (healing 
 | `markEnemy` | Marks an enemy (the skill's `target` is `"enemy"`) | `{ "do": "markEnemy" }` |
 | `conceal` | A check to hide: advantage for you, disadvantage against you. `target`: a fixed difficulty (D&D's Hide: 15). Each enemy looks for you before attacking: its `spot` against your roll; finding you ends it | `{ "do": "conceal", "check": "sneak", "target": 15 }` |
 | `aim` | Advantage on your next attack this turn | `{ "do": "aim" }` |
+| `gainCondition` | You give yourself one of the [conditions](#conditions), with no save; it lasts what the condition says (Rage, Reckless Attack) | `{ "do": "gainCondition", "condition": "raging" }` |
 | `critFrom` | Passive: critical hit from this d20 on | `{ "do": "critFrom", "roll": 19 }` |
 | `attacks` | Passive: attacks in one attack action | `{ "do": "attacks", "count": 2 }` |
-| `extraDamage` | Passive: extra damage on a weapon hit, `when` is `"marked"`, `"advantage"` or `"wounded"` | `{ "do": "extraDamage", "dice": "1d6", "when": "advantage", "oncePerTurn": true, "moreDieEvery": 2 }` |
+| `extraDamage` | Passive: extra damage on a weapon hit, `when` is `"marked"`, `"advantage"` or `"wounded"`; with `while`, only with that condition on you | `{ "do": "extraDamage", "dice": "1d6", "when": "advantage", "oncePerTurn": true, "moreDieEvery": 2 }` |
 | `guardAfterHit` | Passive: an enemy that hits you has disadvantage on its other attacks that turn | `{ "do": "guardAfterHit" }` |
 | `packTactics` | Passive, enemies only: advantage while another enemy stands and can act | `{ "do": "packTactics" }` |
 | `minimumRoll` | Passive: never roll under this in the checks your class is best at | `{ "do": "minimumRoll", "roll": 10 }` |
@@ -54,6 +55,22 @@ lands each turn. `moreDieEvery: 2` adds a die at levels 3, 5, 7…
 "hunters_mark": { "classes": { "hunter": 1 }, "target": "enemy", "cost": "bonus",
   "effects": [{ "do": "markEnemy" }, { "do": "extraDamage", "dice": "1d6", "when": "marked" }] },
 ```
+
+A condition can be something good, or good and bad at once. D&D's barbarian, in `skills.json` and `conditions.json`:
+
+```json
+"rage": { "classes": { "barbarian": 1 }, "cost": "bonus", "uses": 1, "effects": [{ "do": "gainCondition", "condition": "raging" }] },
+"reckless_attack": { "classes": { "barbarian": 2 }, "cost": "free", "effects": [{ "do": "gainCondition", "condition": "reckless" }] },
+"frenzy": { "classes": { "barbarian": 3 }, "cost": "passive",
+  "effects": [{ "do": "extraDamage", "dice": "2d6", "when": "advantage", "while": "raging", "oncePerTurn": true }] }
+```
+
+```json
+"raging": { "damageBonus": 2, "resists": ["physical"] },
+"reckless": { "ownAttacks": "advantage", "attacksAgainst": "advantage", "ends": ["ownTurn"] }
+```
+
+A condition like `reckless`, which only betters your attacks until your next turn, needs an attack left.
 
 ## Spells
 
@@ -143,6 +160,8 @@ A condition is a set of pieces the engine knows, all optional:
 |---|---|---|
 | `attacksAgainst` | `"advantage"`, `"disadvantage"`, or `{ "melee": …, "ranged": … }` | Prone: `{ "melee": "advantage", "ranged": "disadvantage" }` |
 | `ownAttacks` | `"advantage"` or `"disadvantage"` | Poisoned, Frightened |
+| `damageBonus` | A whole number added to every hit of its weapon, or of its attacks | Raging: `2` |
+| `resists` | Damage types it takes less of while it lasts, like the `resists` of a race: a list, or percents by type. It goes before its own and they don't add up | Raging: `["physical"]` |
 | `checks` | `"disadvantage"`: its sneak, spot and other checks | Poisoned |
 | `saves` | `{ "<stat>": "disadvantage" or "fail" }` | Paralyzed: `{ "str": "fail", "dex": "fail" }` |
 | `skipsTurn` | `true`: it loses its turns (no actions, no reactions) | Paralyzed, Asleep |
@@ -366,7 +385,7 @@ Skills and spells can also be triggered by a condition, with no need of their co
 What enemies can use for now: `summon` (only enemies: these enemies join the battle and act from the next round), `extraActions`,
 `heal` (`perLevel` counts its `level`, 1 if missing) and, as passives on its attacks, `attacks`, `critFrom`, `extraDamage` with
 `wounded` and `packTactics` (only enemies, like the SRD's Pack Tactics: advantage on its attacks while another enemy of the battle
-stands and can act; asleep or paralyzed ones don't count, prone ones do). `conceal` too (the SRD goblin's Nimble Escape): a
+stands and can act; asleep or paralyzed ones don't count, prone ones do). `gainCondition` too, as soon as it doesn't have the condition, and `conceal` (the SRD goblin's Nimble Escape): a
 skill with only `conceal` waits until the enemy has attacked, then it rolls its check against its `target` (or 10 + the hero's
 opposing one); hidden, the hero attacks it with disadvantage and its next attack has advantage. Before attacking it, the hero looks
 for it: their `spot` against its roll; finding it ends the hiding. The checker says which blocks an enemy can't use yet.
