@@ -12,6 +12,7 @@ import type { StepResult } from "../step/types";
 import { FULL_BUDGET } from "./constants";
 import { conditionsAtStart } from "./turnStart";
 import { enemyTurn } from "./enemies";
+import { heroRegenerates } from "./regeneration";
 import { resolve } from "./outcome";
 import type { Advantage, BattleIntro, Turn } from "./types";
 import { firstAlive, goesOn, rollD20, say, show, withEffects } from "./utils";
@@ -38,8 +39,8 @@ const enemyTurns = (game: GameData, turn: Turn, who: readonly Combatant[], rng: 
 function heroTurn(game: GameData, turn: Turn, rng: Rng): Turn {
   const ready = { ...withEffects(turn, { shield: 0, aiming: false }), budget: FULL_BUDGET };
   if (!goesOn(ready)) return ready;
-  // Its conditions: their damage, the ones that end now, the saves. Paralyzed or asleep, the turn is lost.
-  const { turn: started, skips } = conditionsAtStart(game, ready, "hero", rng);
+  // What its race gives back, then its conditions: their damage, the ones that end now, the saves. Paralyzed or asleep, the turn is lost.
+  const { turn: started, skips } = conditionsAtStart(game, heroRegenerates(game, ready), "hero", rng);
   if (started.character.hp <= 0) return started;
   if (skips) return passTurn(game, started, rng);
   return show(started, msg("battle.turn", { hero: turn.character.name }));

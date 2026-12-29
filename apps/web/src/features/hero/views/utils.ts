@@ -20,5 +20,7 @@ export const raceDefenses = (t: Locale, race: RaceStats): string[] => [
     return amounts !== undefined && typesIn(amounts).length > 0 ? [t.ui.sheet.raceDefense[key](namesIn(t, amounts))] : [];
   }),
   ...(race.healing !== undefined && race.healing !== 1 ? [t.ui.sheet.raceHealing(Math.round(race.healing * 100))] : []),
+  ...(race.regeneratesHp ? [t.ui.sheet.raceRegenHp(Math.round(race.regeneratesHp * 100))] : []),
+  ...(race.regeneratesMp ? [t.ui.sheet.raceRegenMp(Math.round(race.regeneratesMp * 100))] : []),
   ...(race.conditionImmunities?.length ? [t.ui.sheet.raceNever(race.conditionImmunities.map((condition) => conditionName(t, condition).toLowerCase()).join(", "))] : []),
 ];

@@ -85,6 +85,8 @@ export function sparOpponent(game: GameData, hero: Character, room: string, rng:
     ...(race?.resists && { resists: race.resists }),
     ...(race?.immune && { immune: race.immune }),
     ...(race?.absorbs && { absorbs: race.absorbs }),
+    ...(race?.regeneratesHp && { regenerates: Math.max(Math.floor(c.hp * race.regeneratesHp), 1) }),
+    ...(race?.regeneratesMp && spells.length > 0 && { regeneratesMp: race.regeneratesMp }),
     ...(race?.conditionImmunities && { conditionImmunities: race.conditionImmunities }),
     ...(skills.length > 0 && { skills }),
     ...(spells.length > 0 && { spells, mp: c.mp, maxMp: c.mp, spellDc: spellDc(game, c) }),
