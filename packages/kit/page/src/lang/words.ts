@@ -639,6 +639,7 @@ export const WORDS = {
         packTactics: { label: "Pack Tactics", info: "Passive, enemies only: advantage on its attacks while another enemy of the battle stands and can act (asleep or paralyzed ones don't count)." },
         minimumRoll: { label: "Lowest roll", info: "Passive: in the checks the hero's class is best at, a lower d20 counts as this (Reliable Talent)." },
         softenHit: { label: "Soften a hit", info: "Reaction: the hero takes only this share of a hit (Uncanny Dodge: 50%)." },
+        cutRoll: { label: "Lower an attack roll", info: "Reaction: takes the dice off the attack roll of an enemy that hits, only when that could make it miss (Cutting Words: 1d6). It does nothing against a critical hit." },
         summon: { label: "Call enemies", info: "Only for enemies: these enemies join the battle and act from the next round." },
       },
       fields: {
@@ -683,6 +684,7 @@ export const WORDS = {
         packTactics: "Advantage while an ally stands",
         minimumRoll: (roll: number) => `Lowest roll counts as ${roll}`,
         softenHit: (takes: number) => `Takes ${Math.round(takes * 100)}% of a hit`,
+        cutRoll: (dice: string) => `Takes ${dice} off an attack roll that hits`,
         shove: (condition: string, stat: string, saves: string) => `Shoves: ${condition} unless a ${saves} save beats 8 + ${stat} + proficiency`,
         other: (name: string) => name,
       },

@@ -217,6 +217,7 @@ export function describeBlock(block: Block, nameOf: (id: string) => string): str
     packTactics: () => words.packTactics,
     minimumRoll: () => words.minimumRoll(roll),
     softenHit: () => words.softenHit(takes),
+    cutRoll: () => words.cutRoll(dice),
     shove: () => words.shove(condition, stat, saves.join("/")),
   };
   return (lines[kind] ?? (() => words.other(kind)))();

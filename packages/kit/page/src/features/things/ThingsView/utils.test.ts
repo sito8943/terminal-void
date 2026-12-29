@@ -21,7 +21,7 @@ it("skills and spells show who has them and what they cost", () => {
   expect(factsOf(project, "skills", "horde", name)).toEqual(["Action", "mage (level 2)"]);
   expect(factsOf(project, "spells", "bolt", name)).toEqual(["mage (level 3)", "4 MP", "fire"]);
   expect(factsOf(project, "spells", "spark", name)).toEqual(["mage (level 1)", "Free"]);
-  expect([describeBlock({ do: "heal", dice: "1d10", perLevel: 1 }, name), describeBlock({ do: "extraActions", count: 1 }, name), describeBlock({ do: "later" }, name)]).toEqual(["Heals 1d10 + level", "1 more action this turn", "later"]);
+  expect([describeBlock({ do: "heal", dice: "1d10", perLevel: 1 }, name), describeBlock({ do: "extraActions", count: 1 }, name), describeBlock({ do: "cutRoll", dice: "1d6" }, name), describeBlock({ do: "later" }, name)]).toEqual(["Heals 1d10 + level", "1 more action this turn", "Takes 1d6 off an attack roll that hits", "later"]);
 });
 
 it("enemies and classes show their spells and good saves", () => {
