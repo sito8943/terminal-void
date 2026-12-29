@@ -43,6 +43,7 @@ A skill the player uses is only refused if all it does would be wasted (healing 
 | `critFrom` | Passive: critical hit from this d20 on | `{ "do": "critFrom", "roll": 19 }` |
 | `attacks` | Passive: attacks in one attack action | `{ "do": "attacks", "count": 2 }` |
 | `extraDamage` | Passive: extra damage on a weapon hit, `when` is `"marked"`, `"advantage"` or `"wounded"`; with `while`, only with that condition on you | `{ "do": "extraDamage", "dice": "1d6", "when": "advantage", "oncePerTurn": true, "moreDieEvery": 2 }` |
+| `missDamage` | Passive: a weapon attack that misses still does your modifier in `stat` as damage, of the weapon's type (D&D's Graze). Needs `stats` | `{ "do": "missDamage", "stat": "str" }` |
 | `guardAfterHit` | Passive: an enemy that hits you has disadvantage on its other attacks that turn | `{ "do": "guardAfterHit" }` |
 | `packTactics` | Passive, enemies only: advantage while another enemy stands and can act | `{ "do": "packTactics" }` |
 | `minimumRoll` | Passive: never roll under this in the checks your class is best at | `{ "do": "minimumRoll", "roll": 10 }` |
