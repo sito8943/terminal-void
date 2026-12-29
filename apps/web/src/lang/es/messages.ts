@@ -131,6 +131,7 @@ export const messages: GenericMessageTexts = {
   "battle.spell.heal": ({ hero, spell, hp, dice: d, diceRoll }, show) =>
     `${lead(show.healing && rolled(d, diceRoll))}${hero} lanza ${spell} y recupera ${hp} PV.`,
   "battle.spell.drain": ({ hero, hp }) => `${hero} absorbe vida: +${hp} PV.`,
+  "battle.spell.answer": ({ hero, spell, cost }) => `¡Reacción! ${hero} responde con ${spell} (${cost} PM).`,
   "battle.spell.shield": ({ hero, spell, ac, cost }) => `¡Reacción! ${hero} levanta ${spell}: +${ac} de armadura hasta su próximo turno (${cost} PM).`,
   "battle.spell.condition": (p, show, { condition }) =>
     `${lead(show.attack && dice.save(p))}${p.condition === "asleep" && !condition?.gain ? `${p.hero} duerme a ${p.target}.` : `El hechizo de ${p.hero} surte efecto. ${condition?.gain?.(p) ?? `¡${p.target} ${GAIN[p.condition] ?? `queda ${lower(condition?.name ?? p.condition)}`}!`}`}`,
@@ -174,6 +175,7 @@ export const messages: GenericMessageTexts = {
   "battle.skill.extra": ({ skill, target, damage, dice: d, diceRoll }, show) =>
     `${lead(show.damage && rolled(d, diceRoll))}${skill}: ${damage} de daño extra a ${target}.`,
   "battle.skill.graze": ({ skill, target, damage }) => `${skill}: el fallo aún hace ${damage} de daño a ${target}.`,
+  "battle.skill.feed": ({ hero, skill, hp }) => `${skill}: ${hero} recupera ${hp} PV.`,
   "battle.extra": ({ target, damage, damageType, dice: d, diceRoll }, show) =>
     `${lead(show.damage && rolled(d, diceRoll))}Y ${damage} de daño de ${damageType.toLowerCase()} a ${target}.`,
   "battle.skill.learned": ({ skill }) => `Aprendes una habilidad nueva: ¡${skill}!`,

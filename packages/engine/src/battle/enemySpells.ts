@@ -10,6 +10,7 @@ import { armorClass, enemySpellDc, heroSave } from "../stats";
 import { spellCondition } from "../spells/utils";
 import type { Condition, Dice, Enemy } from "../types";
 import { extraParts, healEnemy, hurtHero, type PartRoll } from "./damage";
+import { heroAnswer } from "./hero";
 import { combine, conditionAdvantage, heroHas, saveEdge, withCondition } from "./conditions";
 import { cutRoll } from "./reactions";
 import { roomFor, summon } from "./summon";
@@ -77,11 +78,17 @@ function spellHit(game: GameData, start: Turn, index: number, key: string, rng: 
   return spellDamage(game, say(before, msg("battle.spell.strike", params, "bad")), index, key, damage, rng, { crit: result === "crit" });
 }
 
+/** The enemy at `index` casts a spell at the hero (see castAtHero), who may answer it once if it hurt them. */
+export function enemySpell(game: GameData, before: Turn, index: number, key: string, rng: Rng, free = false): Turn {
+  const turn = castAtHero(game, before, index, key, rng, free);
+  return turn.character.hp < before.character.hp ? heroAnswer(game, turn, index, rng) : turn;
+}
+
 /**
  * The enemy at `index` casts a spell at the hero (see readySpell): pays the MP and HP (not when `free`, from a mechanic), then
  * calls others, rolls its hits, or the hero saves.
  */
-export function enemySpell(game: GameData, before: Turn, index: number, key: string, rng: Rng, free = false): Turn {
+function castAtHero(game: GameData, before: Turn, index: number, key: string, rng: Rng, free: boolean): Turn {
   const enemy = before.enemies[index];
   if (!enemy) return before;
   const spell = lookup(game, "spells", key);

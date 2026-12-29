@@ -23,7 +23,7 @@ function helpNumbers(): HelpNumbers {
     advantageDice: "dice" in advantage ? advantage.dice : 1,
     advantageBonus: "bonus" in advantage ? advantage.bonus : 0,
     sureSpells: spells.some((s) => Object.keys(s.classes ?? {}).length > 0 && s.roll === "none" && s.target !== "self"),
-    shieldSpells: spells.some((s) => s.shield),
+    reactionSpells: spells.some((s) => s.reaction),
   };
 }
 

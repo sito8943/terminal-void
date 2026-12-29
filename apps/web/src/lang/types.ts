@@ -34,8 +34,8 @@ export interface HelpNumbers {
   advantageBonus: number;
   /** Some spell never misses. */
   sureSpells: boolean;
-  /** Some spell raises a shield by itself. */
-  shieldSpells: boolean;
+  /** Some spell works by itself on the enemies' turn: a shield, or one that answers a hit. */
+  reactionSpells: boolean;
 }
 
 /** "How to play". */

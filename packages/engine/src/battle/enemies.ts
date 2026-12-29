@@ -14,13 +14,14 @@ import { armorClass, maxHp } from "../stats";
 import type { Enemy, EnemyAttackOption, Mechanic, MechanicCondition, Skill, SkillEffect } from "../types";
 import { enemyTypeOf, healingOf } from "../damage";
 import { extraParts, healEnemy, hurtHero } from "./damage";
+import { heroAnswer } from "./hero";
 import { roomFor, summon } from "./summon";
 import type { Advantage, Turn } from "./types";
 import { enemySpell, readySpell } from "./enemySpells";
 import { canReact, cantAttack, checkEdge, combine, conditionAdvantage, conditionDamage, enemyHas, gainCondition, hitHero, isForAttacksNow, isHeldUpClose, skipsTurn } from "./conditions";
 import { cutRoll, react, readyReaction } from "./reactions";
 import { conditionsAtStart } from "./turnStart";
-import { rollAttack, rollD20, say, spend, withEffects } from "./utils";
+import { isStanding, rollAttack, rollD20, say, spend, withEffects } from "./utils";
 
 /** The first shield spell the hero can raise that turns this hit into a miss, or null. */
 function shieldFor(game: GameData, turn: Turn, total: number, ac: number): { key: string; ac: number; cost: number } | null {
@@ -199,7 +200,7 @@ function useEnemySkill(game: GameData, before: Turn, index: number, budget: Enem
   );
 }
 
-/** Extra damage of its skills on a hit that landed, of the attack's damage type: only on a hero already wounded, for now. */
+/** Extra damage of its skills on a hit that landed, of its own damage type or the attack's: only on a hero already wounded, for now. */
 function extraDamage(game: GameData, before: Turn, index: number, enemy: Enemy, wounded: boolean, budget: EnemyBudget, rng: Rng, damageType?: string): { turn: Turn; budget: EnemyBudget } {
   let turn = before;
   let left = budget;
@@ -210,7 +211,7 @@ function extraDamage(game: GameData, before: Turn, index: number, enemy: Enemy, 
     const damage = rollDice(rng, dice);
     if (effect.oncePerTurn) left = { ...left, extra: false };
     const params = { skill: ref("skill", key), target: turn.character.name, damage, dice: formatDice(dice), diceRoll: damage };
-    turn = hurtHero(game, say(turn, msg("battle.skill.extra", params, "bad")), damage, damageType).turn;
+    turn = hurtHero(game, say(turn, msg("battle.skill.extra", params, "bad")), damage, effect.damageType ?? damageType).turn;
   }
   return { turn, budget: left };
 }
@@ -234,7 +235,8 @@ function attackAction(game: GameData, seeking: Turn, index: number, enemy: Enemy
   const pack = enemyEffects(game, enemy, "packTactics").length > 0;
   let now = { turn: before, budget };
   let wasHit = false;
-  for (let n = 0; n < count && now.turn.character.hp > 0; n++) {
+  // The hero may answer a hit and bring it down: it attacks no more.
+  for (let n = 0; n < count && now.turn.character.hp > 0 && isStanding(now.turn.enemies, index); n++) {
     const c = now.turn.character;
     const wounded = c.hp < maxHp(game, c.stats, c.level);
     const worse = now.turn.effects.hidden || (wary && wasHit);
@@ -245,6 +247,7 @@ function attackAction(game: GameData, seeking: Turn, index: number, enemy: Enemy
     const shown = hiding ? withEffects(now.turn, { enemyHidden: { ...now.turn.effects.enemyHidden, [index]: 0 } }) : now.turn;
     const attack = enemyAttack(game, shown, index, enemy, advantage, crit, rng);
     now = attack.hit ? extraDamage(game, attack.turn, index, enemy, wounded, now.budget, rng, attack.damageType) : { ...now, turn: attack.turn };
+    if (now.turn.character.hp < c.hp) now = { ...now, turn: heroAnswer(game, now.turn, index, rng) };
     wasHit ||= attack.hit;
   }
   return now;
@@ -324,7 +327,7 @@ export function enemyTurn(game: GameData, before: Turn, index: number, rng: Rng)
   };
   useReady(enemySkills(game, enemy).filter((skill) => !hides(skill)));
   // Each action left: a spell it can cast, otherwise its attacks.
-  while (now.budget.actions > 0 && now.turn.character.hp > 0) {
+  while (now.budget.actions > 0 && now.turn.character.hp > 0 && isStanding(now.turn.enemies, index)) {
     const self = now.turn.enemies[index] ?? enemy;
     const spell = readySpell(game, now.turn, self);
     const budget = { ...now.budget, actions: now.budget.actions - 1 };

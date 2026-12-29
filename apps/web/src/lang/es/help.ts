@@ -56,11 +56,11 @@ export const help: HelpTexts = {
     },
     magic: {
       title: "Magia y PM",
-      lines: ({ sureSpells, shieldSpells }) => [
+      lines: ({ sureSpells, reactionSpells }) => [
         "Los hechizos gastan PM (puntos de magia). El precio está junto a cada hechizo. Los que no cuestan nada se pueden usar siempre.",
         "Lanzar un hechizo gasta tu acción.",
         `Algunos hechizos tiran para atacar, como un arma. Con otros el enemigo tira para resistir: entonces recibe la mitad del daño, o nada le afecta.${sureSpells ? " Algunos nunca fallan." : ""}`,
-        ...(shieldSpells ? ["Algunos te protegen solos y gastan PM. En combate puedes desactivar las reacciones para ahorrarlos."] : []),
+        ...(reactionSpells ? ["Algunos funcionan solos en el turno de los enemigos y gastan PM. En combate puedes desactivar las reacciones para ahorrarlos."] : []),
         "Descansar en el campamento devuelve PM.",
       ],
     },
