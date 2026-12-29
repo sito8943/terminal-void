@@ -17,6 +17,7 @@ const diceOf = (game: Obj): { where: string; dice: unknown }[] => [
   ...attacksOf(game).map(({ where, attack }) => ({ where: `${where}.damage`, dice: attack.damage })),
   ...extraPartsOf(game).map(({ where, part }) => ({ where: `${where}.damage`, dice: part.damage })),
   ...rowsOf(game.spells).flatMap(([k, s]) => (s.power === undefined ? [] : [{ where: `spells.${k}.power`, dice: s.power }])),
+  ...rowsOf(game.spells).flatMap(([k, s]) => (s.heals === undefined ? [] : [{ where: `spells.${k}.heals`, dice: s.heals }])),
   ...rowsOf(game.skills).flatMap(([k, s]) =>
     blocksOf(s).filter((b) => b.do === "heal" || b.do === "extraDamage" || b.do === "cutRoll").map((b) => ({ where: `skills.${k}.effects`, dice: b.dice })),
   ),

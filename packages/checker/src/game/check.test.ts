@@ -82,6 +82,15 @@ describe("checkGame", () => {
     expectOne(angry("prome"), "error", "skills.grit.effects[1].while", 'Did you mean "prone"');
   });
 
+  it("knows spells that heal, and the ones of the bonus action", () => {
+    const word = { "spells.lullaby": { id: "lullaby", classes: { witch: 1 }, target: "self", cost: 2, roll: "none", heals: { count: 2, sides: 4, bonus: 3 }, bonusAction: true } };
+    expect(found(word)).toEqual([]);
+    expectOne({ ...word, "spells.lullaby.heals": "lots" }, "error", "spells.lullaby.heals", "dice");
+    expectOne({ ...word, "spells.lullaby.target": "enemy" }, "error", "spells.lullaby.target", 'Set target: "self"');
+    expectOne({ ...word, "spells.lullaby.power": { count: 1, sides: 4, bonus: 0 } }, "error", "spells.lullaby.heals", 'Remove "power"');
+    expectOne({ "spells.ward.bonusAction": true }, "error", "spells.ward.bonusAction", "Keep one of the two");
+  });
+
   it("knows the reaction that lowers an attack roll, and its dice", () => {
     expect(found(cutting({}))).toEqual([]);
     expectOne(cutting({ dice: "a six" }), "error", "skills.grit.effects", "dice");
