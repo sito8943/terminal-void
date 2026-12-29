@@ -283,6 +283,17 @@
   align-items: center;
   gap: var(--sito-ui-space-3);
 }
+.groups__place {
+  display: grid;
+  gap: var(--sito-ui-space-2);
+  margin-top: var(--sito-ui-space-2);
+}
+.groups__place-name {
+  margin: 0;
+  padding-inline: var(--sito-ui-space-1);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
 .groups__head {
   padding-inline: var(--sito-ui-space-3);
   color: var(--sito-ui-color-text-muted);

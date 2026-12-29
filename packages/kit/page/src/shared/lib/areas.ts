@@ -58,5 +58,23 @@ export function chancesAt(data: GameTables, area: string, groups: readonly Group
   return found;
 }
 
+/** Groups that show up in the same place, in the order each place first comes in the file. */
+export interface GroupsInPlace {
+  scenarios: readonly string[];
+  rooms: readonly string[];
+  /** Where each one is in the file. */
+  indexes: readonly number[];
+}
+
+const placeKey = ({ scenarios = [], rooms = [] }: GroupData): string => JSON.stringify([scenarios.toSorted(), rooms.toSorted()]);
+
+/** The groups of an area together by where they show up; the order they have in the file doesn't change. */
+export function groupsByPlace(groups: readonly GroupData[]): GroupsInPlace[] {
+  return [...Map.groupBy(groups.map((group, index) => ({ group, index })), ({ group }) => placeKey(group)).values()].map((all) => {
+    const { scenarios = [], rooms = [] } = all[0]?.group ?? {};
+    return { scenarios, rooms, indexes: all.map(({ index }) => index) };
+  });
+}
+
 export const scenariosIn = (data: GameTables, area: string): string[] => idsOf(data.scenarios).filter((id) => valueAt(data.scenarios, [id, "area"]) === area);
 export const roomsIn = (data: GameTables, scenario: string): string[] => idsOf(data.rooms).filter((id) => valueAt(data.rooms, [id, "scenario"]) === scenario);
