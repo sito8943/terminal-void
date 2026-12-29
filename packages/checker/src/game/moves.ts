@@ -45,6 +45,7 @@ function skill(game: Obj, key: string, s: Obj, enemyHas: boolean): Problem[] {
   });
   blocks.forEach((b, i) => {
     const at = `${where}.effects[${i}]`;
+    if (b.do === "missDamage" && str(b.stat) === undefined) out.push(error(`${at}.stat`, `The stat whose modifier a miss still does: an id like "str".`));
     if (b.do === "gainCondition") out.push(...namedCondition(game, `${at}.condition`, b.condition));
     if (b.do === "extraDamage" && b.while !== undefined) out.push(...namedCondition(game, `${at}.while`, b.while));
   });

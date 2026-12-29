@@ -91,6 +91,10 @@ describe("checkGame", () => {
     expectOne({ "spells.ward.bonusAction": true }, "error", "spells.ward.bonusAction", "Keep one of the two");
   });
 
+  it("knows damage on a miss, and the stat it needs", () => {
+    expectOne({ "skills.flurry.effects": [{ do: "missDamage" }] }, "error", "skills.flurry.effects[0].stat", "whose modifier");
+  });
+
   it("knows the reaction that lowers an attack roll, and its dice", () => {
     expect(found(cutting({}))).toEqual([]);
     expectOne(cutting({ dice: "a six" }), "error", "skills.grit.effects", "dice");
