@@ -36,6 +36,7 @@ A skill the player uses is only refused if all it does would be wasted (healing 
 |---|---|---|
 | `heal` | Heals; `perLevel` adds that much per hero level | `{ "do": "heal", "dice": "1d10", "perLevel": 1 }` |
 | `extraActions` | More actions this turn | `{ "do": "extraActions", "count": 1 }` |
+| `moreAttacks` | More weapon attacks this turn, on top of the action (D&D's Martial Arts and Flurry of Blows) | `{ "do": "moreAttacks", "count": 1 }` |
 | `markEnemy` | Marks an enemy (the skill's `target` is `"enemy"`) | `{ "do": "markEnemy" }` |
 | `conceal` | A check to hide: advantage for you, disadvantage against you. `target`: a fixed difficulty (D&D's Hide: 15). Each enemy looks for you before attacking: its `spot` against your roll; finding you ends it | `{ "do": "conceal", "check": "sneak", "target": 15 }` |
 | `aim` | Advantage on your next attack this turn | `{ "do": "aim" }` |
