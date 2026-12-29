@@ -216,14 +216,16 @@ it("damage types: deleting one takes it off everything that uses it", () => {
     enemies: { ghoul: { type: "undead", attack: { damageType: "cold" }, resists: ["fire"], stoppedBy: ["fire", "cold"] }, rat: { type: "beast" } },
     items: { torch: { type: "weapon", damageType: "fire" }, club: { type: "weapon" } },
     spells: { spark: { damageType: "fire" } },
+    skills: { hex: { effects: [{ do: "markEnemy" }, { do: "extraDamage", dice: "1d6", damageType: "fire" }] } },
     races: { imp: { resists: ["fire", "cold"] }, elf: { initiative: 2 } },
   };
   const edited = (edits: readonly Edit[]) => edits.reduce(changedData, typed) as Deep;
-  expect(usersOfDamage(typed, "fire")).toEqual({ weapons: ["torch"], spells: ["spark"], enemies: ["ghoul"], enemyTypes: ["undead"], races: ["imp"] });
+  expect(usersOfDamage(typed, "fire")).toEqual({ weapons: ["torch"], spells: ["spark"], skills: ["hex"], enemies: ["ghoul"], enemyTypes: ["undead"], races: ["imp"] });
   const gone = edited(removeThing(typed, [], langs, "damageTypes", "fire"));
   expect(gone.damageTypes).toEqual({ cold: {} });
   expect(gone.items.torch).toEqual({ type: "weapon" });
   expect(gone.spells.spark).toEqual({});
+  expect(gone.skills.hex.effects).toEqual([{ do: "markEnemy" }, { do: "extraDamage", dice: "1d6" }]);
   expect(gone.enemyTypes.undead).toEqual({ immune: ["cold"] });
   expect(gone.races).toEqual({ imp: { resists: ["cold"] }, elf: { initiative: 2 } });
   expect(gone.enemies.ghoul).toEqual({ type: "undead", attack: { damageType: "cold" }, stoppedBy: ["cold"] });

@@ -200,7 +200,7 @@ type Block = NonNullable<SkillData["effects"]>[number];
 /** One block of a skill in a line: "Heals 1d10 + level". Those with no words yet show their name. */
 export function describeBlock(block: Block, nameOf: (id: string) => string): string {
   const words = WORDS.things.skill.block;
-  const { do: kind = "", enemies, dice = "", perLevel, count = 0, check = "", roll = 0, when = "", takes = 0, while: during, condition = "", stat = "", saves = [] } = block;
+  const { do: kind = "", enemies, dice = "", perLevel, count = 0, check = "", roll = 0, when = "", takes = 0, while: during, condition = "", stat = "", saves = [], hp = 0, spells = false } = block;
   const lines: Record<string, () => string> = {
     summon: () => words.summon(countedNames(enemies ?? [], nameOf)),
     heal: () => words.heal(dice, perLevel),
@@ -211,9 +211,10 @@ export function describeBlock(block: Block, nameOf: (id: string) => string): str
     aim: () => words.aim,
     critFrom: () => words.critFrom(roll),
     attacks: () => words.attacks(count),
-    extraDamage: () => words.extraDamage(dice, WORDS.things.skill.when[when as keyof typeof WORDS.things.skill.when]?.toLowerCase() ?? when, during),
+    extraDamage: () => words.extraDamage(dice, WORDS.things.skill.when[when as keyof typeof WORDS.things.skill.when]?.toLowerCase() ?? when, during, spells),
     gainCondition: () => words.gainCondition(condition),
     missDamage: () => words.missDamage(stat),
+    healOnKill: () => words.healOnKill(hp, perLevel),
     guardAfterHit: () => words.guardAfterHit,
     secondTarget: () => words.secondTarget,
     packTactics: () => words.packTactics,

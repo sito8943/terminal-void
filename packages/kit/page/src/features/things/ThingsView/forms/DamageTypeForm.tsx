@@ -20,6 +20,7 @@ export function DamageTypeForm({ id, project, actions, part }: FormProps & { par
     { label: words.types, table: "damageTypes", ids: members },
     { label: words.weapons, table: "items", ids: users.weapons },
     { label: words.spells, table: "spells", ids: users.spells },
+    { label: WORDS.views.skills, table: "skills", ids: users.skills },
     { label: words.enemies, table: "enemies", ids: users.enemies },
     { label: words.enemyTypes, table: "enemyTypes", ids: users.enemyTypes },
     { label: WORDS.views.races, table: "races", ids: users.races },

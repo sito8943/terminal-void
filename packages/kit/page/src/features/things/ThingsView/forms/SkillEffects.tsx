@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { FieldGroup, NumberField, SelectField, Switch } from "@/shared/components";
 import { DiceField } from "@/features/things/components/DiceField";
 import { WORDS } from "@/lang";
-import { conditionsIn, dataEdit, idsOf, listOf, percentOf, savesIn, shareOf, tableOf, textsOf } from "@/shared/lib";
+import { conditionsIn, dataEdit, dealtTypesIn, idsOf, listOf, percentOf, savesIn, shareOf, tableOf, textsOf } from "@/shared/lib";
 import type { FormProps } from "@/features/things/ThingsView/types";
 import { conditionOptions, describeBlock, saveName } from "@/features/things/ThingsView/utils";
 import { CalledEnemies } from "./CalledEnemies";
@@ -13,7 +13,7 @@ import { CalledEnemies } from "./CalledEnemies";
 type Block = Readonly<Record<string, unknown>>;
 
 /** Every kind of block the engine knows, in the order the menu shows them. */
-const KINDS = ["heal", "extraActions", "moreAttacks", "markEnemy", "conceal", "aim", "gainCondition", "shove", "critFrom", "attacks", "extraDamage", "missDamage", "guardAfterHit", "secondTarget", "minimumRoll", "softenHit", "cutRoll", "packTactics", "summon"] as const;
+const KINDS = ["heal", "extraActions", "moreAttacks", "markEnemy", "conceal", "aim", "gainCondition", "shove", "critFrom", "attacks", "extraDamage", "missDamage", "healOnKill", "guardAfterHit", "secondTarget", "minimumRoll", "softenHit", "cutRoll", "packTactics", "summon"] as const;
 const WHEN = ["advantage", "marked", "wounded"] as const;
 
 /** What a new block of each kind starts with, so it works at once. */
@@ -29,6 +29,7 @@ function firstOf(kind: string, checks: readonly string[], stats: readonly string
     attacks: { count: 2 },
     extraDamage: { dice: "1d6", when: "advantage" },
     missDamage: { stat: stats[0] ?? "str" },
+    healOnKill: { hp: 3, perLevel: 1 },
     minimumRoll: { roll: 10 },
     softenHit: { takes: 0.5 },
     cutRoll: { dice: "1d6" },
@@ -93,6 +94,7 @@ export function SkillEffects({ id, project, actions }: FormProps) {
         />
       ),
       missDamage: () => select("stat", words.fields.stat, statOptions),
+      healOnKill: () => [count("hp", words.fields.hp, 0, 99), count("perLevel", words.fields.perLevel, 0, 10, false, words.fields.perLevelHp)],
       cutRoll: () => dice("dice", words.fields.dice),
       extraDamage: () => [
         dice("dice", words.fields.dice),
@@ -106,12 +108,27 @@ export function SkillEffects({ id, project, actions }: FormProps) {
           options={[{ value: "", label: words.fields.whileAny }, ...conditionOptions(data, actions.nameOf)]}
           onChange={(next) => set("while")(next || null)}
         />,
+        <SelectField
+          key="damageType"
+          label={WORDS.things.damageType.label}
+          info={words.fields.damageTypeInfo}
+          data-key={key("damageType")}
+          value={typeof block.damageType === "string" ? block.damageType : ""}
+          options={[{ value: "", label: words.fields.hitType }, ...dealtTypesIn(data).map((type) => ({ value: type, label: actions.nameOf(type, "damageTypes") }))]}
+          onChange={(next) => set("damageType")(next || null)}
+        />,
         count("moreDieEvery", words.fields.moreDieEvery, 1, 20, false, words.fields.moreDieEveryInfo),
         <div key="oncePerTurn" className="field effect__switch">
           <span className="field__head">
             <span className="field__label">{words.fields.limit}</span>
           </span>
           <Switch label={words.fields.oncePerTurn} data-key={key("oncePerTurn")} isOn={block.oncePerTurn === true} onChange={set("oncePerTurn")} />
+        </div>,
+        <div key="spells" className="field effect__switch">
+          <span className="field__head">
+            <span className="field__label">{words.fields.alsoOn}</span>
+          </span>
+          <Switch label={words.fields.spells} data-key={key("spells")} isOn={block.spells === true} onChange={set("spells")} />
         </div>,
       ],
       gainCondition: () => select("condition", words.fields.gains, conditionOptions(data, actions.nameOf)),
