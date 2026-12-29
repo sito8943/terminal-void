@@ -43,8 +43,9 @@ A skill the player uses is only refused if all it does would be wasted (healing 
 | `gainCondition` | You give yourself one of the [conditions](#conditions), with no save; it lasts what the condition says (Rage, Reckless Attack) | `{ "do": "gainCondition", "condition": "raging" }` |
 | `critFrom` | Passive: critical hit from this d20 on | `{ "do": "critFrom", "roll": 19 }` |
 | `attacks` | Passive: attacks in one attack action | `{ "do": "attacks", "count": 2 }` |
-| `extraDamage` | Passive: extra damage on a weapon hit, `when` is `"marked"`, `"advantage"` or `"wounded"`; with `while`, only with that condition on you | `{ "do": "extraDamage", "dice": "1d6", "when": "advantage", "oncePerTurn": true, "moreDieEvery": 2 }` |
+| `extraDamage` | Passive: extra damage on a weapon hit, `when` is `"marked"`, `"advantage"` or `"wounded"`; with `while`, only with that condition on you. Of the hit's damage type, or its own `damageType`; with `spells: true` it lands on spells that roll to attack too (D&D's Hex; not for enemies) | `{ "do": "extraDamage", "dice": "1d6", "when": "advantage", "oncePerTurn": true, "moreDieEvery": 2 }` |
 | `missDamage` | Passive: a weapon attack that misses still does your modifier in `stat` as damage, of the weapon's type (D&D's Graze). Needs `stats` | `{ "do": "missDamage", "stat": "str" }` |
+| `healOnKill` | Passive: when an enemy falls, you get back `hp`, plus `perLevel` for each of your levels (D&D's Dark One's Blessing) | `{ "do": "healOnKill", "hp": 3, "perLevel": 1 }` |
 | `guardAfterHit` | Passive: an enemy that hits you has disadvantage on its other attacks that turn | `{ "do": "guardAfterHit" }` |
 | `packTactics` | Passive, enemies only: advantage while another enemy stands and can act | `{ "do": "packTactics" }` |
 | `minimumRoll` | Passive: never roll under this in the checks your class is best at | `{ "do": "minimumRoll", "roll": 10 }` |
@@ -79,7 +80,7 @@ A condition like `reckless`, which only betters your attacks until your next tur
 
 Plain fields: `roll` (`attack`, `none`, or a save: an id of `stats`, or `dex`/`con`/`wis` in a game without them), `power`, `hits`, `maxTargets`, `cantrip`, `drain`,
 `cost` (MP), `hp` (HP it costs too: it can't be cast with that much HP or less), and `damageType` (see
-[Damage types](#damage-types)). `bonusAction: true` makes it take the hero's bonus action, so they can still attack or cast another. Three more
+[Damage types](#damage-types)). `bonusAction: true` makes it take the hero's bonus action, so they can still attack or cast another. Four more
 change what a spell does:
 
 | Field | What it does | Example |
@@ -87,6 +88,7 @@ change what a spell does:
 | `condition` | An id of `conditions`: the ones that fail the save get it instead of damage, and the same save, at each of their turns, ends it. `sleepless` enemies never get `asleep`. (`status` is its old name.) | `{ "roll": "wis", "condition": "asleep" }` |
 | `heals` | Dice of HP the hero gets back, instead of doing damage. Needs `target: "self"`; enemies can't cast it. Refused at full HP | `{ "target": "self", "roll": "none", "heals": "2d4+3", "bonusAction": true }` |
 | `shield` | With `reaction: true`: raised by itself when it turns a hit into a miss | `{ "roll": "none", "reaction": true, "shield": { "ac": 5 } }` |
+| `reaction` | With `power` and no `shield`: cast by itself, once until the hero's next turn, at the enemy that has just hurt them with an attack or a spell (D&D's Hellish Rebuke). Needs `target: "enemy"` | `{ "target": "enemy", "roll": "dex", "power": "2d10", "reaction": true }` |
 
 Spells learn the same way, with `classes`, and a class with a spell has MP. A spell can have no `classes`: only the enemies that list it, in their `spells` or in a
 [mechanic](#mechanics), know it, like a skill without classes. `summon` is the other field only they can use:
@@ -590,7 +592,7 @@ Some lines have blanks the game fills: `"The {enemy} rises!"`. Each one can use 
 | Line | Blanks |
 |---|---|
 | `spells.*.description` | `{dice}`, and from its row: `{hits}`, `{targets}` (its `maxTargets`), `{cost}`, `{ac}` (of its `shield`), `{summons}` (how many join), `{drain}` (a percent) |
-| `skills.*.description` | From its effects: `{dice}`, `{roll}`, `{target}`, `{count}`, `{summons}` (how many join), `{takes}` (a percent), `{every}` (its `moreDieEvery`: levels per extra die). If two effects have one, the first. From its row: `{uses}` (per battle), `{below}` (a percent). `{saves}`: the stats the enemy can save with ("STR or DEX"). `{advantage}`, `{disadvantage}`: what `words.rolls` says they are, written once for all the skills |
+| `skills.*.description` | From its effects: `{dice}`, `{roll}`, `{target}`, `{count}`, `{hp}`, `{summons}` (how many join), `{takes}` (a percent), `{every}` (its `moreDieEvery`: levels per extra die). If two effects have one, the first. From its row: `{uses}` (per battle), `{below}` (a percent). `{saves}`: the stats the enemy can save with ("STR or DEX"). `{advantage}`, `{disadvantage}`: what `words.rolls` says they are, written once for all the skills |
 | `items.*.description` | From its row: `{hp}`, `{mp}` (of its `effect`), `{damage}`, and `{weak}` if it does damage: how many times it hurts what is weak to it (from `rules.json`) |
 | `words.ui.lines.reactionsDetail` | `{cost}`: the MP of the first reaction spell |
 | `features.*.detail` | `{percent}`, `{hp}` (what a failure can cost), `{mana}` (the hero uses magic) |
