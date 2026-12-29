@@ -273,6 +273,8 @@ export interface MessageParams {
   "battle.throw": { hero: Name; item: Name; target: Name; damage: number } & DiceRoll & Defense;
   "battle.skill.heal": { hero: Name; skill: Name; hp: number } & DiceRoll;
   "battle.skill.surge": { hero: Name };
+  /** A skill gives `count` more attacks this turn. */
+  "battle.skill.attacks": { hero: string; skill: Name; count: number };
   "battle.skill.hide": { hero: Name } & CheckRoll;
   "battle.skill.hideFail": { hero: Name } & CheckRoll;
   /** The hero finds a hidden enemy. */
