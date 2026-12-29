@@ -273,6 +273,8 @@
 /* The groups of enemies: one line each, with the same columns. On a phone each line is a card. */
 .groups {
   --group-columns: minmax(0, 1fr) 10rem 9rem 5.5rem 11rem var(--sito-ui-size-button-sm, 2rem);
+  /* The form, not the window, says when a row stacks: the page beside it takes room too. */
+  container-type: inline-size;
   display: grid;
   gap: var(--sito-ui-space-2);
 }
@@ -313,6 +315,7 @@
 }
 .group__full {
   color: var(--sito-ui-color-text-muted);
+  white-space: nowrap;
   font-size: 0.8125rem;
 }
 .groups__add {
@@ -352,6 +355,7 @@
 }
 .group__enemy-name {
   margin-inline-end: var(--sito-ui-space-1);
+  white-space: nowrap;
 }
 .group__count {
   min-width: 1.25ch;
@@ -429,7 +433,7 @@
   color: var(--sito-ui-color-text-muted);
   text-align: end;
 }
-@media (max-width: 48rem) {
+@container (max-width: 58rem) {
   .groups__head {
     display: block;
     padding: 0;
