@@ -310,6 +310,7 @@ describe("checkGame", () => {
     ["a default race that is not playable", { races: { elf: { id: "elf" }, orc: { id: "orc", playable: false } }, defaultRace: "orc" }, "defaultRace", "not playable"],
     ["no playable race", { races: { orc: { id: "orc", playable: false } }, defaultRace: "orc" }, "races", "No race is playable"],
     ["a playable that is not true or false", { races: { elf: { id: "elf", playable: "no" } }, defaultRace: "elf" }, "races.elf.playable", "true or false"],
+    ["a race with 5 for its 5% of HP back each turn", { races: { elf: { id: "elf", regeneratesHp: 5 } }, defaultRace: "elf" }, "races.elf.regeneratesHp", "share of its HP"],
     ["a race with a negative MP regen", { races: { elf: { id: "elf", mpRegen: -1 } }, defaultRace: "elf" }, "races.elf.mpRegen", "0 or more"],
     ["an unknown damage type in a list of a race", { races: { elf: { id: "elf", resists: ["fyre"] } }, defaultRace: "elf" }, "races.elf.resists", 'Did you mean "fire"'],
     ["an unknown damage type of a weapon", { "items.club.damageType": "slashin" }, "items.club.damageType", 'Did you mean "slashing"'],
@@ -393,7 +394,7 @@ describe("checkGame", () => {
   });
 
   it("accepts a race with defenses and healing", () => {
-    expect(found({ races: { elf: { id: "elf", armor: 1, weak: ["fire"], resists: ["slashing"], immune: [], healing: 0.5 } }, defaultRace: "elf" })).toEqual([]);
+    expect(found({ races: { elf: { id: "elf", armor: 1, weak: ["fire"], resists: ["slashing"], immune: [], healing: 0.5, regeneratesHp: 0.05, regeneratesMp: 0.1 } }, defaultRace: "elf" })).toEqual([]);
     expect(found({ races: { elf: { id: "elf", weak: { fire: 50, slashing: 0 }, resists: { slashing: 20 } } }, defaultRace: "elf" })).toEqual([]);
   });
 

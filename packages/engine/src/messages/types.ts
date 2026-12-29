@@ -256,8 +256,9 @@ export interface MessageParams {
   "battle.condition.stays": { target: Name; condition: Condition } & SaveRoll;
   /** A condition that hurts (Burning) at the start of its creature's turn. */
   "battle.condition.hurts": { target: Name; condition: Condition; damage: number } & DiceRoll;
+  /** `enemy`: an enemy, or the hero whose race regenerates (`regeneratesHp`). */
   "battle.regenerates": { enemy: Name; hp: number };
-  /** MP an enemy got back at the start of its turn (`regeneratesMp`). */
+  /** MP an enemy, or the hero, got back at the start of its turn (`regeneratesMp`). */
   "battle.regeneratesMp": { enemy: Name; mp: number };
   /** A damage type in its `stoppedBy` kept it from regenerating this turn. */
   "battle.burned": { enemy: Name };

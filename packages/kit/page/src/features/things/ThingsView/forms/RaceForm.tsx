@@ -55,10 +55,10 @@ export function RaceForm({ part, ...props }: PartProps) {
       {genders}
       {stats}
       <div className="numbers">
-        {/* Each per level next to its regen, two by two. */}
+        {/* Each per level next to how much of any it gets, then what it gets back each turn: two by two. */}
         <NumberIn {...props} path={["hpPerLevel"]} label={words.hpPerLevel} isOptional />
         <NumberField
-          label={WORDS.things.enemyType.healing}
+          label={words.healing}
           data-key="healing"
           value={typeof healing === "number" ? healing : null}
           min={0.01}
@@ -67,7 +67,7 @@ export function RaceForm({ part, ...props }: PartProps) {
           isRequired={false}
           invalidText={WORDS.decimal(0.01, 10)}
           hint={words.healingHint}
-          onCommit={(next) => actions.set(id, ["healing"], next, WORDS.things.enemyType.healing)}
+          onCommit={(next) => actions.set(id, ["healing"], next, words.healing)}
         />
         <NumberIn {...props} path={["mpPerLevel"]} label={words.mpPerLevel} hint={words.mpPerLevelHint} isOptional />
         <NumberField
@@ -82,6 +82,8 @@ export function RaceForm({ part, ...props }: PartProps) {
           invalidText={WORDS.decimal(0, 10)}
           onCommit={(next) => actions.set(id, ["mpRegen"], next, words.mpRegen)}
         />
+        <NumberIn {...props} path={["regeneratesHp"]} label={words.regeneratesHp} hint={words.regeneratesHpHint} min={0.01} max={1} isDecimal isOptional />
+        <NumberIn {...props} path={["regeneratesMp"]} label={words.regeneratesMp} hint={words.regeneratesMpHint} min={0.01} max={1} isDecimal isOptional />
         <NumberIn {...props} path={["initiative"]} label={words.initiative} hint={words.initiativeHint} isOptional />
         <NumberIn {...props} path={["armor"]} label={words.armor} hint={words.armorHint} isOptional />
         <NumberIn {...props} path={["attackBonus"]} label={words.attackBonus} hint={words.attackBonusHint} isOptional />

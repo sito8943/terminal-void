@@ -139,6 +139,8 @@ export const ui: GenericUiTexts = {
     },
     hitHealed: (hp) => `and heals ${hp} HP`,
     raceHealing: (percent) => `${percent}% of any healing`,
+    raceRegenHp: (percent) => `${percent}% of its HP back each turn in battle`,
+    raceRegenMp: (percent) => `${percent}% of its MP back each turn in battle`,
     raceNever: (conditions) => `never ${conditions}`,
     defenses: (list) => `Defenses: ${list}`,
     titles: (list) => `Title: ${list}`,

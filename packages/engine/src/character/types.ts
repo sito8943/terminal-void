@@ -58,6 +58,10 @@ export interface RaceStats extends Defenses {
   healing?: number;
   /** The same for MP got back (potions, rest, places that give it), 0 or more: 0 is none (1 if missing). */
   mpRegen?: number;
+  /** Share of its max HP the hero gets back at the start of each of their turns in battle: 0.05 is 5%, 1 HP at least. `healing` doesn't change it. */
+  regeneratesHp?: number;
+  /** The same for MP, for classes with spells (`mpRegen` doesn't change it). */
+  regeneratesMp?: number;
   /** False: no hero can be of it (a race only enemies are). A subrace has its own: an unplayable race can have playable subraces. */
   playable?: boolean;
   /** Its heroes save against spells with advantage (D&D's Magic Resistance). */

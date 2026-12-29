@@ -452,6 +452,7 @@ A race adds to the numbers of the class. It can have any of these, or none:
 | `weak`, `resists`, `immune`, `absorbs` | Lists of damage type ids, as in an [enemy type](#damage-types): what the attacks and spells of enemies do to the hero |
 | `healing` | How much of any healing the hero gets, above 0: `0.5` is half (`1` if missing) |
 | `mpRegen` | The same for MP got back (potions, rest, places), 0 or more: `0` is none (`1` if missing) |
+| `regeneratesHp`, `regeneratesMp` | Share of their max HP, or MP, that the hero gets back at the start of each of their turns in battle: `0.05` is 5%, 1 at least. `healing` and `mpRegen` don't change it |
 | `spellSaves` | To the hero's saves against enemies' spells |
 | `magicResistance` | `true`: those saves roll with advantage |
 | `playable` | `false`: no hero can be of it, only enemies (missing: playable). Not the `defaultRace` |
