@@ -72,13 +72,13 @@ function subraceOf(game: Obj, id: string, of: unknown, where: string): Problem[]
   return parent.of === undefined ? [] : [error(where, `${String(of)} is a subrace already: a subrace's race has none above it.`)];
 }
 
-/** Heroes can be of this race (missing: yes). */
-/** A share of its MP back each turn: above 0, up to 1. */
-const mpShare = (value: unknown, where: string): Problem[] => {
+/** A share of its MP (or HP) back each turn: above 0, up to 1. */
+const regenShare = (value: unknown, where: string, what = "MP"): Problem[] => {
   const share = num(value);
-  return value === undefined || (share !== undefined && share > 0 && share <= 1) ? [] : [error(where, `The share of its MP it gets back each turn: above 0, up to 1 (0.05 is 5%). It is ${String(value)}.`)];
+  return value === undefined || (share !== undefined && share > 0 && share <= 1) ? [] : [error(where, `The share of its ${what} it gets back each turn: above 0, up to 1 (0.05 is 5%). It is ${String(value)}.`)];
 };
 
+/** Heroes can be of this race (missing: yes). */
 const playable = (race: Obj): boolean => race.playable !== false;
 
 export function numbers(game: Obj): Problem[] {
@@ -104,12 +104,13 @@ export function numbers(game: Obj): Problem[] {
       // Nothing else heals a hero, so a race that healing never helps couldn't be played.
       if (name === "healing") return (num(value) ?? 0) > 0 ? [] : [error(where, `This has to be a number above 0: 0.5 is half the healing. It is ${String(value)}.`)];
       if (name === "mpRegen") return (num(value) ?? -1) >= 0 ? [] : [error(where, `This has to be a number, 0 or more: 0.5 is half the MP got back, 0 none. It is ${String(value)}.`)];
+      if (name === "regeneratesHp" || name === "regeneratesMp") return regenShare(value, where, name === "regeneratesHp" ? "HP" : "MP");
       if (name === "of") return subraceOf(game, k, value, where);
       if (name === "playable") return typeof value === "boolean" ? [] : [error(where, `This is true or false: false when no hero can be of this race. It is ${String(value)}.`)];
       if (name === "magicResistance") return typeof value === "boolean" ? [] : [error(where, `This is true or false: its heroes save against spells with advantage. It is ${String(value)}.`)];
       // Checked with the conditions, and with the items.
       if (name === "conditionImmunities" || name === "startingItems" || name === "checks") return [];
-      if (!RACE_BONUSES.includes(name)) return [error(where, `A race can't change "${name}". ${suggestion(name, [...RACE_BONUSES, ...DEFENSES, "healing", "mpRegen", "magicResistance", "playable", "conditionImmunities", "startingItems", "checks"])}`)];
+      if (!RACE_BONUSES.includes(name)) return [error(where, `A race can't change "${name}". ${suggestion(name, [...RACE_BONUSES, ...DEFENSES, "healing", "mpRegen", "regeneratesHp", "regeneratesMp", "magicResistance", "playable", "conditionImmunities", "startingItems", "checks"])}`)];
       return Number.isInteger(value) ? [] : [error(where, "This bonus must be a whole number.")];
     }),
   )];
@@ -117,12 +118,12 @@ export function numbers(game: Obj): Problem[] {
     ...([["mp", 0], ["spellDc", 0]] as const).flatMap(([name, from]) =>
       e[name] === undefined || whole(e[name], from) ? [] : [error(`enemies.${k}.${name}`, `This has to be a whole number, ${from} or more. It is ${String(e[name])}.`)],
     ),
-    ...mpShare(e.regeneratesMp, `enemies.${k}.regeneratesMp`),
+    ...regenShare(e.regeneratesMp, `enemies.${k}.regeneratesMp`),
     ...(e.regeneratesMp !== undefined && e.mp === undefined ? [warning(`enemies.${k}.regeneratesMp`, `It has no MP to get back. Give it "mp", or remove "regeneratesMp".`)] : []),
     // Its caster level comes from its CR now, as in the 2024 Monster Manual.
     ...(e.level === undefined ? [] : [warning(`enemies.${k}.level`, `An enemy has no level any more: it casts at its challenge rating, which comes from its xpReward (1 below CR 1). Remove "level".`)]),
   ]);
-  const typeMp = rowsOf(game.enemyTypes).flatMap(([k, t]) => mpShare(t.regeneratesMp, `enemyTypes.${k}.regeneratesMp`));
+  const typeMp = rowsOf(game.enemyTypes).flatMap(([k, t]) => regenShare(t.regeneratesMp, `enemyTypes.${k}.regeneratesMp`));
   const hpCosts = (["skills", "spells"] as const).flatMap((table) =>
     rowsOf(game[table]).flatMap(([k, row]) => (row.hp === undefined || whole(row.hp, 1) ? [] : [error(`${table}.${k}.hp`, `What it costs in HP has to be a whole number, 1 or more. It is ${String(row.hp)}.`)])),
   );
