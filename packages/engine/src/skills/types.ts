@@ -56,6 +56,8 @@ export type SkillEffect =
   | { do: "attacks"; count: number }
   /** Passive: extra damage on a weapon hit. `while`: only with this condition on the attacker (D&D's Frenzy: raging). `oncePerTurn` ones share one use per turn; one more die every `moreDieEvery` levels. */
   | { do: "extraDamage"; dice: Dice; when: DamageCondition; while?: Condition; oncePerTurn?: boolean; moreDieEvery?: number }
+  /** Passive (D&D's Graze): a weapon attack that misses still does the modifier of `stat` in damage, of the weapon's type. Nothing if it adds nothing. */
+  | { do: "missDamage"; stat: string }
   /** Passive, once per turn (Horde Breaker): after a weapon attack, one more with the same weapon at another enemy standing. */
   | { do: "secondTarget" }
   /** Passive: an enemy that hits the hero has disadvantage on the rest of its attacks that turn. */

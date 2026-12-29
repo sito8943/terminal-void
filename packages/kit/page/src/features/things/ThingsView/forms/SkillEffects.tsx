@@ -13,7 +13,7 @@ import { CalledEnemies } from "./CalledEnemies";
 type Block = Readonly<Record<string, unknown>>;
 
 /** Every kind of block the engine knows, in the order the menu shows them. */
-const KINDS = ["heal", "extraActions", "markEnemy", "conceal", "aim", "gainCondition", "shove", "critFrom", "attacks", "extraDamage", "guardAfterHit", "secondTarget", "minimumRoll", "softenHit", "cutRoll", "packTactics", "summon"] as const;
+const KINDS = ["heal", "extraActions", "markEnemy", "conceal", "aim", "gainCondition", "shove", "critFrom", "attacks", "extraDamage", "missDamage", "guardAfterHit", "secondTarget", "minimumRoll", "softenHit", "cutRoll", "packTactics", "summon"] as const;
 const WHEN = ["advantage", "marked", "wounded"] as const;
 
 /** What a new block of each kind starts with, so it works at once. */
@@ -27,6 +27,7 @@ function firstOf(kind: string, checks: readonly string[], stats: readonly string
     critFrom: { roll: 19 },
     attacks: { count: 2 },
     extraDamage: { dice: "1d6", when: "advantage" },
+    missDamage: { stat: stats[0] ?? "str" },
     minimumRoll: { roll: 10 },
     softenHit: { takes: 0.5 },
     cutRoll: { dice: "1d6" },
@@ -89,6 +90,7 @@ export function SkillEffects({ id, project, actions }: FormProps) {
           onCommit={(percent) => percent !== null && set("takes")(shareOf(percent))}
         />
       ),
+      missDamage: () => select("stat", words.fields.stat, statOptions),
       cutRoll: () => dice("dice", words.fields.dice),
       extraDamage: () => [
         dice("dice", words.fields.dice),
