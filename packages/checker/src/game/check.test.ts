@@ -15,6 +15,8 @@ const rage = (condition: string) => ({ "skills.grit.effects": [{ do: "gainCondit
 const raging = (row: object) => ({ conditions: { asleep: { id: "asleep", skipsTurn: true }, raging: { id: "raging", ...row } }, ...rage("raging") });
 /** Extra damage only while this condition is on. */
 const angry = (during: string) => ({ "skills.grit.effects": [{ do: "gainCondition", condition: "prone" }, { do: "extraDamage", dice: { count: 1, sides: 6, bonus: 0 }, when: "advantage", while: during }] });
+/** A skill that lowers an attack roll. */
+const cutting = (more: object, cost = "reaction") => ({ "skills.grit.cost": cost, "skills.grit.effects": [{ do: "cutRoll", dice: { count: 1, sides: 6, bonus: 0 }, ...more }] });
 
 describe("checkGame", () => {
   it("finds nothing in a valid game", () => {
@@ -78,6 +80,12 @@ describe("checkGame", () => {
     expectOne(raging({ resists: "slashing" }), "error", "conditions.raging.resists", "list of damage type ids");
     expect(found(angry("prone"))).toEqual([]);
     expectOne(angry("prome"), "error", "skills.grit.effects[1].while", 'Did you mean "prone"');
+  });
+
+  it("knows the reaction that lowers an attack roll, and its dice", () => {
+    expect(found(cutting({}))).toEqual([]);
+    expectOne(cutting({ dice: "a six" }), "error", "skills.grit.effects", "dice");
+    expectOne(cutting({}, "bonus"), "error", "skills.grit.effects", "no block to use");
   });
 
   it("knows conditions: an attack's onHit, ranged attacks and the shove block", () => {
