@@ -52,6 +52,8 @@ export interface Editable {
   data: object;
   /** By kind, then id: the file. */
   pictures: Record<string, Record<string, string>>;
+  /** By id: the file. */
+  songs: Record<string, string>;
   wanted: Path[];
   blanksAt: (path: Path) => unknown;
   icons: unknown;
@@ -88,6 +90,8 @@ export interface GameFiles {
   /** By language. */
   texts: Record<string, unknown>;
   pictures: PictureFiles;
+  /** By id: the song's file, from the game's folder. */
+  songs: Record<string, string>;
   /** Every file of `public/`, from there. */
   publicFiles: string[];
   broken: BrokenFile[];

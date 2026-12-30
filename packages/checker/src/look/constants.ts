@@ -5,6 +5,7 @@ import { blackScreens, campOnly, switches } from "./camp";
 import { colors } from "./colors";
 import { options } from "./options";
 import { pictures } from "./pictures";
+import { songs } from "./songs";
 import { texts } from "./texts";
 import type { Field, Subject } from "./types";
 
@@ -16,6 +17,7 @@ export const LOOK_RULES: readonly Rule<Subject>[] = [
   { topic: "options", find: options },
   { topic: "camp", find: campOnly },
   { topic: "black screens", find: blackScreens },
+  { topic: "songs", find: songs },
   { topic: "switches", find: switches },
 ];
 

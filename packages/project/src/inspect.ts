@@ -35,7 +35,7 @@ export function inspectGame(files: GameFiles, game: WhichGame): Inspection {
   const { broken } = files;
   const data = broken.some(isData) ? {} : made("data", () => gameFrom(files.data));
   // The look needs the texts and look.json. Data that can't be read only leaves its numbers out of the texts.
-  const look = broken.every(isData) ? made("look.json", () => lookFrom(files.look, files.texts, files.pictures as Parameters<typeof lookFrom>[2], files.data)) : {};
+  const look = broken.every(isData) ? made("look.json", () => lookFrom(files.look, files.texts, files.pictures as Parameters<typeof lookFrom>[2], files.data, files.songs)) : {};
   const problems: Problem[] = [
     ...broken.map(({ file, message }): Problem => ({ level: "error", where: file, message })),
     ...[data.problem, look.problem].filter((problem) => problem !== undefined),

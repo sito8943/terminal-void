@@ -11,6 +11,9 @@ export const STUDIO_FILE = "studio.json";
 /** Each has one picture per id, named like it: pictures/enemies/goblin.webp. */
 export const PICTURE_KINDS = ["areas", "enemies", "races", "classes", "items", "skills", "spells", "damageTypes", "enemyTypes", "conditions", "scenarios", "npcs", "screens"];
 export const PICTURE_TYPES = [".webp", ".png", ".svg", ".jpg", ".jpeg", ".gif", ".avif"];
+/** A song is named like its id: songs/tavern.mp3. */
+export const SONGS_FOLDER = "songs";
+export const SONG_TYPES = [".mp3", ".ogg"];
 
 /** `.webp` of `a/b.webp`, `""` without one. */
 export const extensionOf = (file: string) => /\.[^./]*$/.exec(file)?.[0] ?? "";
@@ -46,6 +49,12 @@ async function findPictures(folder: GameFolder): Promise<PictureFiles> {
   return Object.fromEntries(kinds);
 }
 
+/** By id, where each song is. */
+async function findSongs(folder: GameFolder): Promise<Record<string, string>> {
+  const files = (await folder.files(SONGS_FOLDER)).filter((file) => file.split("/").length === 2 && SONG_TYPES.includes(extensionOf(file).toLowerCase()));
+  return Object.fromEntries(files.map((file) => [stem(file), file]));
+}
+
 /** Every file a game is made of. One that is missing or isn't JSON is in `broken`, with what is wrong in it. */
 export async function readGameFiles(folder: GameFolder): Promise<GameFiles> {
   const broken: BrokenFile[] = [];
@@ -70,7 +79,7 @@ export async function readGameFiles(folder: GameFolder): Promise<GameFiles> {
   const data = await byName(DATA_FOLDER);
   const texts = await byName(TEXTS_FOLDER);
   const publicFiles = (await folder.files(PUBLIC_FOLDER)).map((file) => file.slice(PUBLIC_FOLDER.length + 1));
-  return { look: look?.value, data, texts, pictures: await findPictures(folder), publicFiles, broken };
+  return { look: look?.value, data, texts, pictures: await findPictures(folder), songs: await findSongs(folder), publicFiles, broken };
 }
 
 /**

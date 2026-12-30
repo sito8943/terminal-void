@@ -126,6 +126,7 @@ export interface UiTexts {
     sound: (on: boolean) => string;
     sfxVolume: (percent: number) => string;
     uiVolume: (percent: number) => string;
+    musicVolume: (percent: number) => string;
     effects: (on: boolean) => string;
     autoSave: (on: boolean) => string;
     autoSaveDetail: string;

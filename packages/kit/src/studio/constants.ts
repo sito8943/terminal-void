@@ -23,3 +23,8 @@ export const PICTURE_TYPES: Record<string, string> = {
   ".gif": "image/gif",
   ".avif": "image/avif",
 };
+
+export const SONG_TYPES: Record<string, string> = {
+  ".mp3": "audio/mpeg",
+  ".ogg": "audio/ogg",
+};

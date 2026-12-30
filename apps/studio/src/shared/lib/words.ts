@@ -20,4 +20,8 @@ export const WORDS = {
     notPicture: (type: string, types: readonly string[]) => `${type || "A file without a type"} is not a picture: use ${types.join(", ")}.`,
     tooBig: "The picture is bigger than 10 MB.",
   },
+  songs: {
+    notSong: (type: string, types: readonly string[]) => `${type || "A file without a type"} is not a song: use ${types.join(", ")}.`,
+    tooBig: "The song is bigger than 20 MB.",
+  },
 };

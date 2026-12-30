@@ -20,6 +20,7 @@ const project = (credits: string[] | null): Project => ({
     screenPlaces: null,
     credits,
     pictures: {},
+    songs: {},
   },
 });
 

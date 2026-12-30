@@ -4,10 +4,11 @@ import { Button } from "@sito/ui";
 import { OPTION_LABELS } from "@terminal-void/web/options";
 import { Fragment, useEffect, useState } from "react";
 import { FieldGroup, GameText, InfoTip, Link, Switch, Tabs, type Tab } from "@/shared/components";
-import { PictureWell } from "@/features/things/ThingsView/PictureWell";
 import { OptionRow } from "@/features/screens/components/OptionRow";
+import { ScreenBackgrounds } from "@/features/screens/components/ScreenBackgrounds";
+import { SongBox } from "@/features/screens/components/SongBox";
 import type { MenusActions } from "@/features/screens/hooks/useMenus";
-import { SHARED_BACKGROUNDS } from "@/features/screens/constants";
+import { LABELS_OF_OPTION, SHARED_BACKGROUNDS } from "@/features/screens/constants";
 import type { Screen } from "@/features/screens/types";
 import { LABELS_AT, screensTo } from "@/features/screens/utils";
 import { langName, optionName, placeOf, WORDS } from "@/lang";
@@ -27,6 +28,9 @@ const appLabel = (key: string, lang: string | null): string | undefined => {
   const all: Readonly<Record<string, Readonly<Record<string, string>>>> = OPTION_LABELS;
   return all[lang ?? ""]?.[key] ?? all.en?.[key];
 };
+
+/** The labels of an option: its own id, or the ones it has instead. */
+const keysOf = (id: string): readonly string[] => LABELS_OF_OPTION[id] ?? [id];
 
 const isLabel = ({ path }: TextRow) => LABELS_AT.every((key, i) => path[i] === key);
 
@@ -92,6 +96,10 @@ export function ScreenDetail({ screen, project, actions, onBack }: ScreenDetailP
     setWanted(keyOf(missingLang, first.path));
   };
 
+  // An option's label is written in its own row; the labels of no option of the screen stay in a list of their own.
+  const labelsOf = (id: string) => (menus && actions ? keysOf(id).flatMap((key) => labels.filter(({ path }) => path.at(-1) === key)) : []);
+  const inRows = new Set(options.flatMap(labelsOf));
+  const otherLabels = labels.filter((row) => !inRows.has(row));
   const tabs: Tab[] = [];
   if (rows.length > 0 && (story.length > 0 || texts.length > 0 || things.length > 0 || unwritten.length > 0)) {
     tabs.push({
@@ -128,16 +136,36 @@ export function ScreenDetail({ screen, project, actions, onBack }: ScreenDetailP
         <>
           {menus && actions && options.length > 0 && (
             <FieldGroup label={words.options}>
-              {options.map((id) => (
-                <div key={id} className="screen-panel__option">
-                  <OptionRow id={id} name={optionName(id)} menus={menus} usual={actions.usual} problems={project.problems} onOption={actions.setOption} onCamp={actions.setCamp} />
-                </div>
-              ))}
+              {options.map((id) => {
+                const own = labelsOf(id);
+                const now = own[0]?.values[lang ?? ""];
+                return (
+                  <div key={id} className="screen-panel__option">
+                    <OptionRow
+                      id={id}
+                      name={optionName(id)}
+                      menus={menus}
+                      usual={actions.usual}
+                      problems={project.problems}
+                      onOption={actions.setOption}
+                      onCamp={actions.setCamp}
+                      says={typeof now === "string" && now !== "" ? now : appLabel(keysOf(id)[0] ?? id, lang)}
+                      text={
+                        own.length > 0 &&
+                        own.map((row) => {
+                          const key = row.path.at(-1) ?? "";
+                          return <GameText key={key} row={row} placeholder={appLabel(key, lang)} />;
+                        })
+                      }
+                    />
+                  </div>
+                );
+              })}
             </FieldGroup>
           )}
-          {labels.length > 0 && (
+          {otherLabels.length > 0 && (
             <FieldGroup label={words.labels} info={words.labelsHint}>
-              {labels.map((row) => {
+              {otherLabels.map((row) => {
                 const key = row.path.at(-1) ?? "";
                 return <GameText key={key} row={row} label={appLabel(key, "en") ?? key} placeholder={appLabel(key, lang)} />;
               })}
@@ -203,37 +231,14 @@ export function ScreenDetail({ screen, project, actions, onBack }: ScreenDetailP
   }, [current]);
 
   const name = nameOf(screen.id);
+  // A song is of the whole screen: the shared key of its steps when it has one, else every part of it.
+  const shared = screen.backgrounds.filter((id) => SHARED_BACKGROUNDS.includes(id));
+  const songKeys = shared.length > 0 ? shared : screen.backgrounds;
   const subtitle = [words.flows[screen.flow], about].filter(Boolean).join(" · ");
   return (
     <article className="detail detail--banner detail--screen" aria-label={name}>
       <header className="detail__head">
-        {screen.backgrounds.length > 0 && (
-          <div className="detail__backgrounds">
-            <span className="field__head">
-              <span className="field-group__label">{words.backgrounds}</span>
-              <InfoTip text={words.backgroundsHint} />
-            </span>
-            <div className={screen.backgrounds.length > 1 ? "detail__portraits" : "detail__portraits detail__portraits--one"}>
-              {screen.backgrounds.map((id) => {
-                const isShared = SHARED_BACKGROUNDS.includes(id);
-                const isBlack = !isShared && (menus?.blackScreens?.includes(id) ?? false);
-                return (
-                  <div key={id} className="field">
-                    <PictureWell table="screens" pictureId={id} name={words.backgroundNames[id] ?? id} label={words.backgroundNames[id] ?? id} picture={project.editing.pictures.screens?.[id]} />
-                    {isShared && <p className="hint">{words.sharedHint}</p>}
-                    {actions && !isShared && (
-                      <span className="field__head">
-                        <Switch label={words.blackScreen} data-key={`black-${id}`} isOn={isBlack} onChange={(on) => actions.setBlack(id, on)} />
-                        <InfoTip text={words.blackHint} />
-                      </span>
-                    )}
-                    {isBlack && <p className="hint">{words.blackOn}</p>}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
+        {screen.backgrounds.length > 0 && <ScreenBackgrounds backgrounds={screen.backgrounds} project={project} menus={menus} actions={actions} />}
         <div className="detail__heading">
           <Button variant="outlined" type="button" onClick={onBack}>
             <FontAwesomeIcon icon={faArrowLeft} />
@@ -258,6 +263,13 @@ export function ScreenDetail({ screen, project, actions, onBack }: ScreenDetailP
                 </Fragment>
               ))}
             </p>
+          )}
+          {actions && menus && songKeys.length > 0 && (
+            <div className="screen-media__panel screen-song">
+              <div className="screen-media__row">
+                <SongBox screenKey={songKeys[0] ?? ""} name={name} shared={songKeys[0] === "newHero"} songs={menus.songs} files={project.editing.songs} onSong={(_, id) => actions.setPageSong(songKeys, screen.backgrounds, id)} />
+              </div>
+            </div>
           )}
         </div>
       </header>

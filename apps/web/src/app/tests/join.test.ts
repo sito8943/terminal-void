@@ -92,7 +92,7 @@ describe("a game in one language", () => {
   });
 
   it("hides the language option", () => {
-    const view = settingsView(LOCALES.es, { ...DEFAULT_SETTINGS, lang: "es", sound: true, volume: { sfx: 100, ui: 100 }, reducedMotion: false }, offered);
+    const view = settingsView(LOCALES.es, { ...DEFAULT_SETTINGS, lang: "es", sound: true, volume: { sfx: 100, ui: 100, music: 60 }, reducedMotion: false }, offered);
     expect(view.options.map((o) => o.effect)).not.toContainEqual(expect.objectContaining({ change: expect.objectContaining({ key: "lang" }) }));
     expect(view.options[0]?.label).toBe("Velocidad: normal");
   });

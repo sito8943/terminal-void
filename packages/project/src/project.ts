@@ -11,11 +11,11 @@ export interface ProjectOptions extends WhichGame {
   icons: unknown;
   /** What studio.json has: where the maker put the rooms and the screens. */
   studio: unknown;
-  /** The address the page shows a picture from. `file`: from the game's folder. */
+  /** The address the page shows a picture, or plays a song, from. `file`: from the game's folder. */
   pictureUrl: (file: string) => string;
 }
 
-/** What the studio shows (`snapshotOf`) and what it can edit (`editing`), with the pictures' files by kind and id. */
+/** What the studio shows (`snapshotOf`) and what it can edit (`editing`), with the files of the pictures (by kind and id) and of the songs (by id). */
 export async function readProject(folder: GameFolder, { id, external, icons, studio, pictureUrl }: ProjectOptions) {
   const files = await readGameFiles(folder);
   const found = inspectGame(files, { id, external });
@@ -24,6 +24,7 @@ export async function readProject(folder: GameFolder, { id, external, icons, stu
     texts: files.texts,
     data: files.data,
     pictures: files.pictures,
+    songs: files.songs,
     wanted: [...(found.data ? wantedTexts(found.data) : []), ...STORY_KEYS.map((key) => ["story", key])],
     blanksAt: (path: readonly string[]) => blanksAt(path, files.data),
     icons,
@@ -34,5 +35,6 @@ export async function readProject(folder: GameFolder, { id, external, icons, stu
   return {
     project: { ...snapshotOf(found, id), editing: editingOf(editable, studio, pictureUrl) },
     pictures: files.pictures,
+    songs: files.songs,
   };
 }

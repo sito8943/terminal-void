@@ -12,6 +12,9 @@ export const PICTURES_FOLDER = "pictures";
 /** Each has one picture per id, named like it: pictures/enemies/goblin.webp. */
 export const PICTURE_KINDS = ["areas", "enemies", "races", "classes", "items", "skills", "spells", "damageTypes", "enemyTypes", "conditions", "scenarios", "npcs", "screens"];
 export const PICTURE_TYPES = [".webp", ".png", ".svg", ".jpg", ".jpeg", ".gif", ".avif"];
+/** A song is named like its id: songs/tavern.mp3. */
+export const SONGS_FOLDER = "songs";
+export const SONG_TYPES = [".mp3", ".ogg"];
 
 const list = (folder: string): string[] => (existsSync(folder) ? readdirSync(folder).toSorted() : []);
 
@@ -43,3 +46,10 @@ export const findPictures = (dir: string): PictureFiles =>
       return [kind, Object.fromEntries(pictures.map((file) => [file.slice(0, -extname(file).length), join(folder, file)]))];
     }),
   );
+
+/** By id, where each song is. */
+export const findSongs = (dir: string): Record<string, string> => {
+  const folder = join(dir, SONGS_FOLDER);
+  const songs = list(folder).filter((file) => SONG_TYPES.includes(extname(file).toLowerCase()));
+  return Object.fromEntries(songs.map((file) => [file.slice(0, -extname(file).length), join(folder, file)]));
+};

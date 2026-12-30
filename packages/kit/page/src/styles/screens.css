@@ -328,8 +328,205 @@
   display: grid;
   gap: var(--sito-ui-space-2);
 }
+/* On wide pages, the backgrounds beside the name; on narrow ones, above it. */
+.detail.detail--screen .detail__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sito-ui-space-5);
+}
+.detail.detail--screen .detail__backgrounds {
+  flex: 1 1 26rem;
+  min-width: min(100%, 18rem);
+}
+.detail.detail--screen .detail__backgrounds:has(.detail__portraits--one) {
+  flex-grow: 0;
+}
+/* Several pictures: one row that scrolls sideways. */
+.detail.detail--screen .detail__portraits.detail__portraits--strip {
+  grid-auto-columns: minmax(14rem, 17rem);
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  overflow-x: auto;
+  padding-bottom: var(--sito-ui-space-2);
+  scroll-snap-type: x proximity;
+  overscroll-behavior-x: contain;
+}
+.detail__portraits--strip > .screen-media {
+  scroll-snap-align: start;
+}
+.detail.detail--screen .detail__heading {
+  position: sticky;
+  top: var(--sito-ui-space-3);
+  flex: 1 1 20rem;
+  align-self: flex-start;
+  max-width: 30rem;
+  min-width: 0;
+}
+
+/* One background: its picture, then what else the screen has, in one panel. */
+.screen-media {
+  display: grid;
+  gap: var(--sito-ui-space-2);
+  align-content: start;
+}
+.screen-media__panel {
+  display: grid;
+}
+.screen-media__panel.screen-song {
+  border: 1px solid var(--sito-ui-color-border);
+  border-radius: 0.75rem;
+  background: var(--sito-ui-color-surface);
+}
+.screen-media__row {
+  display: grid;
+  gap: var(--sito-ui-space-2);
+}
+.screen-song .screen-media__row {
+  padding: var(--sito-ui-space-3);
+}
+.screen-media__row + .screen-media__row {
+  border-top: 1px solid var(--sito-ui-color-border);
+}
+
+/* The song of a screen: a small player, or a place to drop one. */
+.song {
+  display: grid;
+  gap: var(--sito-ui-space-2);
+}
+.song__player {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sito-ui-space-3);
+  padding: var(--sito-ui-space-2);
+  border: 1px solid var(--sito-ui-color-border);
+  border-radius: 0.5rem;
+  transition: border-color 150ms ease;
+}
+.song__player--over,
+.song__drop--over {
+  border-color: var(--sito-ui-color-primary-default);
+}
+.song__play {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--sito-ui-color-primary-default);
+  color: var(--sito-ui-color-primary-text);
+  cursor: pointer;
+  transition: transform 150ms ease, filter 150ms ease;
+}
+.song__play:hover:not(:disabled) {
+  filter: brightness(1.15);
+  transform: scale(1.05);
+}
+.song__play:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.song__info {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "name clock" "bar bar";
+  align-items: center;
+  gap: var(--sito-ui-space-1) var(--sito-ui-space-2);
+  min-width: 0;
+}
+.song__name {
+  grid-area: name;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.song__clock {
+  grid-area: clock;
+  color: var(--sito-ui-color-text-muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.song__bar {
+  grid-area: bar;
+  width: 100%;
+  height: 0.375rem;
+  margin: 0;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--sito-ui-color-primary-default) var(--song-share, 0%), var(--sito-ui-color-border) var(--song-share, 0%));
+  accent-color: var(--sito-ui-color-primary-default);
+  cursor: pointer;
+  appearance: none;
+}
+.song__bar::-webkit-slider-thumb {
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 50%;
+  background: var(--sito-ui-color-primary-default);
+  appearance: none;
+}
+.song__bar::-moz-range-thumb {
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--sito-ui-color-primary-default);
+}
+.song__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--sito-ui-space-1);
+}
+.song__icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+.song__icon:hover,
+.song__icon:focus-within {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.song__drop {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--sito-ui-space-2);
+  padding: var(--sito-ui-space-4);
+  border: 1px dashed var(--sito-ui-color-border);
+  border-radius: 0.5rem;
+  color: var(--sito-ui-color-text-muted);
+  font-size: 0.875rem;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 150ms ease, color 150ms ease;
+}
+.song__drop:hover,
+.song__drop:focus-within {
+  border-color: var(--sito-ui-color-primary-default);
+  color: inherit;
+}
+.song__drop svg {
+  font-size: 1.25rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .song__player,
+  .song__play,
+  .song__icon,
+  .song__drop {
+    transition: none;
+  }
+  .song__play:hover:not(:disabled) {
+    transform: none;
+  }
+}
 .detail.detail--screen .detail__portraits {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 22rem));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
 }
 .detail.detail--screen .detail__portraits--one {
   grid-template-columns: minmax(0, 26rem);
@@ -337,4 +534,7 @@
 .detail.detail--screen .detail__portraits .detail__picture {
   padding: 0;
   font-size: 2rem;
+}
+.screen-song {
+  margin-top: var(--sito-ui-space-2);
 }

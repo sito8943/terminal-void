@@ -116,9 +116,21 @@ export function StudioProvider({ backend, children }: { backend: StudioBackend; 
     [writePicture, reload],
   );
 
+  const { setSong: writeSong } = backend;
+  const setSong = useMemo<Studio["setSong"]>(
+    () =>
+      writeSong &&
+      (async (id, file) => {
+        const result = await writeSong(id, file);
+        if (result.ok) await reload();
+        return result;
+      }),
+    [writeSong, reload],
+  );
+
   const value = useMemo<Studio>(
-    () => ({ project, pickLang, loadError, reload: () => void reload(), save, last, undo, next, redo, drafts, changeDraft, play: backend.play, playsInTab: backend.playsInTab, setPicture, autoSave, setAutoSave, leave: backend.leave, openLink: backend.openLink }),
-    [project, pickLang, loadError, reload, save, last, undo, next, redo, drafts, changeDraft, backend, setPicture, autoSave, setAutoSave],
+    () => ({ project, pickLang, loadError, reload: () => void reload(), save, last, undo, next, redo, drafts, changeDraft, play: backend.play, playsInTab: backend.playsInTab, setPicture, setSong, autoSave, setAutoSave, leave: backend.leave, openLink: backend.openLink }),
+    [project, pickLang, loadError, reload, save, last, undo, next, redo, drafts, changeDraft, backend, setPicture, setSong, autoSave, setAutoSave],
   );
   return <StudioContext value={value}>{children}</StudioContext>;
 }

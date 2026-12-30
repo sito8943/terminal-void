@@ -41,6 +41,19 @@ async function sendPicture(kind: string, id: string, file: File | null): Promise
   return { ok: false, conflict: false, error };
 }
 
+async function sendSong(id: string, file: File): Promise<Result> {
+  const query = new URLSearchParams({ id, type: typeOf(file.name) });
+  let response: Response;
+  try {
+    response = await fetch(`/api/song?${query}`, { method: "PUT", body: file });
+  } catch {
+    return { ok: false, conflict: false, error: WORDS.notRunning };
+  }
+  if (response.ok) return { ok: true };
+  const { error } = (await response.json()) as { error: string };
+  return { ok: false, conflict: false, error };
+}
+
 /** Calls back each time the game's files change. */
 function onFilesChanged(listener: () => void): () => void {
   const events = new EventSource("/api/events");
@@ -49,4 +62,4 @@ function onFilesChanged(listener: () => void): () => void {
 }
 
 /** The studio of `terminal-void studio`: its Node server, on this computer. */
-export const httpBackend: StudioBackend = { readProject: fetchProject, applyEdits: sendChange, play: startGame, playsInTab: true, openLink: (url) => void window.open(url, "_blank", "noopener"), onFilesChanged, setPicture: sendPicture };
+export const httpBackend: StudioBackend = { readProject: fetchProject, applyEdits: sendChange, play: startGame, playsInTab: true, openLink: (url) => void window.open(url, "_blank", "noopener"), onFilesChanged, setPicture: sendPicture, setSong: sendSong };

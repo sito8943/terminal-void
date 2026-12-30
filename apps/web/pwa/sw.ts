@@ -42,6 +42,20 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+// A player asks for a song in parts (Safari plays nothing without that): the part is cut from the kept copy.
+async function partOf(kept: Response, range: string): Promise<Response> {
+  const [, from = "", to = ""] = /^bytes=(\d*)-(\d*)$/.exec(range) ?? [];
+  if (from === "" && to === "") return kept;
+  const bytes = await kept.arrayBuffer();
+  const start = from === "" ? Math.max(0, bytes.byteLength - Number(to)) : Number(from);
+  const end = from === "" || to === "" ? bytes.byteLength - 1 : Math.min(Number(to), bytes.byteLength - 1);
+  if (start > end) return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${bytes.byteLength}` } });
+  const headers = new Headers(kept.headers);
+  headers.set("Content-Range", `bytes ${start}-${end}/${bytes.byteLength}`);
+  headers.set("Content-Length", String(end - start + 1));
+  return new Response(bytes.slice(start, end + 1), { status: 206, headers });
+}
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
@@ -50,6 +64,10 @@ self.addEventListener("fetch", (event) => {
     caches
       .open(CACHE)
       .then((cache) => cache.match(wanted, { ignoreVary: true }))
-      .then((kept) => kept ?? fetch(request)),
+      .then((kept) => {
+        if (!kept) return fetch(request);
+        const range = request.headers.get("range");
+        return range === null ? kept : partOf(kept, range);
+      }),
   );
 });

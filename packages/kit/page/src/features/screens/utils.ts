@@ -17,3 +17,19 @@ export const screenOf = (path: Path, screens: readonly Screen[] = SCREENS): Scre
 
 /** The screens that lead to one. */
 export const screensTo = (id: string, screens: readonly Screen[] = SCREENS): Screen[] => screens.filter(({ goes }) => goes.some(({ to }) => to === id));
+
+/** The id a song file gets: its name without the type, as letters, digits, "_" and "-". "Main theme.mp3" → "main-theme". */
+export const songId = (file: string): string =>
+  file
+    .replace(/\.[^.]*$/, "")
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9_]+/g, "-")
+    .replace(/^-+|-+$/g, "") || "song";
+
+/** Seconds as m:ss, for a song's clock. */
+export function clockOf(seconds: number): string {
+  const whole = Math.max(0, Math.floor(seconds));
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
+}

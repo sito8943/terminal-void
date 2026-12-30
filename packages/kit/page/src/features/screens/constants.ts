@@ -2,7 +2,13 @@ import type { FlowId, Screen } from "./types";
 
 export const FLOWS: readonly FlowId[] = ["start", "hero", "adventure", "battle", "system"];
 
+/** What the file picker offers for a song. */
+export const SONG_ACCEPT = ".mp3,.ogg,audio/mpeg,audio/ogg";
+
 /** Backgrounds that are a picture shared by several screens of the app, not a screen of its own (`SCREEN_GROUPS` in the look): they can't be black. */
+/** The labels an option's button has, when they aren't just its own id: Continue says Start Game while there is no hero. */
+export const LABELS_OF_OPTION: Readonly<Record<string, readonly string[]>> = { continue: ["continueGame", "startGame"] };
+
 export const SHARED_BACKGROUNDS: readonly string[] = ["newHero"];
 
 /** The screens of the game, in the order the maker meets them. The engine decides where each one goes: the maker can't change it. */

@@ -26,7 +26,7 @@ export function usePreferences(): { preferences: Preferences; isNew: boolean; ch
       ...settings,
       lang,
       sound: soundEnabled,
-      volume: { sfx: volumeOf(channels, "sfx"), ui: volumeOf(channels, "ui") },
+      volume: { sfx: volumeOf(channels, "sfx"), ui: volumeOf(channels, "ui"), music: volumeOf(channels, "music") },
       reducedMotion: prefersReducedMotion(),
     },
     isNew,

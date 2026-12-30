@@ -8,7 +8,7 @@ export interface StudioServerOptions {
   page: string;
   /** What to show. */
   snapshot: () => unknown;
-  /** The file of a picture of the game, if it has it. */
+  /** The file of a picture or a song of the game, if it has it. */
   pictureAt: (address: string) => string | undefined;
   /** The address of the running game. */
   openGame: () => Promise<string>;
@@ -16,6 +16,8 @@ export interface StudioServerOptions {
   edit: (edits: unknown) => Promise<void> | void;
   /** Puts `bytes` as the picture of `id`, or takes it away with `null`; throws an EditError if one of them is not right. */
   setPicture: (kind: string, id: string, type: string, bytes: Buffer | null) => Promise<void>;
+  /** Puts `bytes` as the song `id`; throws an EditError if one of them is not right. */
+  setSong: (id: string, type: string, bytes: Buffer) => Promise<void>;
   port: number;
 }
 

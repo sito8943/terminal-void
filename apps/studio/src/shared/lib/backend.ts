@@ -13,7 +13,7 @@ import { keepOpen } from "./recent";
 import { WORDS } from "./words";
 
 /** What a game is made of: a change anywhere else doesn't read it again. */
-const PARTS = ["look.json", "data", "texts", "pictures", "public", STUDIO_FILE];
+const PARTS = ["look.json", "data", "texts", "pictures", "songs", "public", STUDIO_FILE];
 const SETTLE_MS = 200;
 
 
@@ -95,6 +95,7 @@ export async function tauriBackend(root: string): Promise<StudioBackend> {
     playsInTab: false,
     onFilesChanged: (listener) => watchGame(root, listener),
     setPicture: pictures.setPicture,
+    setSong: pictures.setSong,
     // The window starts again, at the start: the recent games and the folder dialog.
     leave: () => {
       keepOpen(undefined);

@@ -98,7 +98,7 @@ describe("session", () => {
   });
 
   it("settings open from the title, only where there are any, and a change leaves no trace in the history", () => {
-    const preferences: Preferences = { ...DEFAULT_SETTINGS, lang: "en", sound: true, volume: { sfx: 100, ui: 100 }, reducedMotion: false };
+    const preferences: Preferences = { ...DEFAULT_SETTINGS, lang: "en", sound: true, volume: { sfx: 100, ui: 100, music: 60 }, reducedMotion: false };
     const start = createSession(createGame());
     expect(sessionView(ctx, start).options.map((o) => o.label)).not.toContain("Settings");
     const { session } = submitText({ ...ctx, preferences }, start, "settings");
@@ -117,7 +117,7 @@ describe("session", () => {
     const hero = type(createSession(createGame()), "new", "human", "female", "warrior", "Ada").session;
     const goblin = { ...createEnemy("goblin"), hp: 1 };
     const start = (autoSave: boolean) => {
-      const preferences: Preferences = { ...DEFAULT_SETTINGS, autoSave, lang: "en", sound: true, volume: { sfx: 100, ui: 100 }, reducedMotion: false };
+      const preferences: Preferences = { ...DEFAULT_SETTINGS, autoSave, lang: "en", sound: true, volume: { sfx: 100, ui: 100, music: 60 }, reducedMotion: false };
       const fighting = { ...ctx, rng: createRng(1), preferences };
       const saves: { over: boolean; save: number[] }[] = [];
       let session: Session = { ...hero, game: { ...hero.game, phase: { kind: "encounter", enemies: [goblin] } } };
