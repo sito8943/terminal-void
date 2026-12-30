@@ -62,7 +62,7 @@ export function SpellForm({ part, ...props }: PartProps) {
             )}
             {shield !== undefined && <NumberIn {...props} path={["shield", "ac"]} label={words.shield} hint={words.shieldHint} min={1} max={20} />}
           </div>
-          {(power !== undefined || extraDamage !== undefined) && <ExtraDamage data={data} parts={extraDamage} nameOf={(type) => actions.nameOf(type, "damageTypes")} dataKey="extraDamage" onChange={(next) => void actions.set(id, ["extraDamage"], next, dmg.extra)} />}
+          {(power !== undefined || extraDamage !== undefined) && <ExtraDamage data={data} parts={extraDamage} nameOf={(type) => actions.nameOf(type, "damageTypes")} foeName={(type) => actions.nameOf(type, "enemyTypes")} dataKey="extraDamage" onChange={(next) => void actions.set(id, ["extraDamage"], next, dmg.extra)} />}
           <FieldGroup label={words.special}>
             <div className="numbers">
               <SwitchIn {...props} path={["bonusAction"]} label={words.bonusAction} hint={words.bonusActionHint} />

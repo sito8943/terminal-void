@@ -577,6 +577,9 @@ export const WORDS = {
       extraDice: (type: string) => `Dice of ${type}`,
       extraAdd: "Add a damage type",
       extraRemove: (type: string) => `Remove ${type}`,
+      against: (type: string) => `${type}: only against some types of enemy`,
+      againstInfo: "It comes with the hit only when the enemy is of one of these types (Divine Smite: fiends and undead).",
+      againstTypes: "Only against",
       move: {
         button: "Move to group",
         picking: (many: number) => (many === 0 ? "Pick the damage types to move" : `${many} selected`),

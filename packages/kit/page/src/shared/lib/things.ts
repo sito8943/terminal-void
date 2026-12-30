@@ -276,6 +276,27 @@ function withoutPart(data: GameTables, table: "items" | "spells" | "enemies", pa
   return [dataEdit(data, table, path, left.length > 0 ? left : null)];
 }
 
+/** Extra damage without a type of enemy; a part that was only against it goes: with no types left it would come against all. */
+function partsWithoutFoe(parts: readonly DamagePartData[], foe: string): DamagePartData[] {
+  return parts.flatMap((part) => {
+    const left = part.against?.filter((one) => one !== foe);
+    if (left?.length === part.against?.length) return [part];
+    return left && left.length > 0 ? [{ ...part, against: left }] : [];
+  });
+}
+
+/** A deleted type of enemy, out of the enemies and of the extra damage against it. */
+function withoutEnemyType(data: GameTables, foe: string): Edit[] {
+  const aimed = (table: "items" | "spells") =>
+    idsOf(data[table]).flatMap((id) => {
+      const parts: readonly DamagePartData[] = thingAt(data, table, id).extraDamage ?? [];
+      if (!parts.some((part) => part.against?.includes(foe))) return [];
+      const left = partsWithoutFoe(parts, foe);
+      return [dataEdit(data, table, [id, "extraDamage"], left.length > 0 ? left : null)];
+    });
+  return [...enemiesOfType(data, foe).map((enemy) => dataEdit(data, "enemies", [enemy, "type"], null)), ...aimed("items"), ...aimed("spells")];
+}
+
 /** Takes it out of everything that uses it: the rest of each list stays. */
 export function withoutDamageType(data: GameTables, type: string): Edit[] {
   const users = usersOfDamage(data, type);
@@ -653,7 +674,7 @@ export function removeThing(data: GameTables, texts: readonly TextRow[], langs: 
     stats: () => withoutStat(data, id),
     checks: () => withoutCheck(data, id),
     damageTypes: () => withoutDamageType(data, id),
-    enemyTypes: () => enemiesOfType(data, id).map((enemy) => dataEdit(data, "enemies", [enemy, "type"], null)),
+    enemyTypes: () => withoutEnemyType(data, id),
     conditions: () => withoutCondition(data, id),
     classes: () => [
       ...about("starterWeapons", [id]),

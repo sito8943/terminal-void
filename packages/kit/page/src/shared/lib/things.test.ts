@@ -393,6 +393,20 @@ it("extra damage counts as using its type, and loses only that part when the typ
   ]);
 });
 
+it("deleting a type of enemy takes out the extra damage only against it", () => {
+  const holy = { damage: "1d8", damageType: "holy" };
+  const armed: GameTables = {
+    enemyTypes: { undead: {}, fiend: {} },
+    items: { mace: { type: "weapon", extraDamage: [{ ...holy, against: ["undead"] }] }, club: { type: "weapon", extraDamage: [holy] } },
+    spells: { smite: { extraDamage: [{ ...holy, against: ["fiend", "undead"] }] } },
+    enemies: { ghoul: { type: "undead" } },
+  };
+  const gone = removeThing(armed, [], langs, "enemyTypes", "undead").reduce(changedData, armed) as Deep;
+  expect(gone.items).toEqual({ mace: { type: "weapon" }, club: { type: "weapon", extraDamage: [holy] } });
+  expect(gone.spells.smite.extraDamage).toEqual([{ ...holy, against: ["fiend"] }]);
+  expect(gone.enemies.ghoul).toEqual({});
+});
+
 it("the first row of a table the game doesn't have creates it, with its name", () => {
   const edits = addThing({}, texts, { table: "enemyTypes", id: "undead", names: { en: "Undead" }, like: undefined });
   expect((edits.reduce(changedData, {} as GameTables) as Deep).enemyTypes).toEqual({ undead: {} });

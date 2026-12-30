@@ -52,6 +52,8 @@ export interface ConditionData {
 export interface DamagePartData {
   damage: string;
   damageType: string;
+  /** Ids of data/enemyTypes.json: only against them. */
+  against?: readonly string[];
 }
 
 export interface AttackRiders {
