@@ -22,7 +22,7 @@ export type TrialChange =
   | { what: "hp"; who: Who; by: number }
   | { what: "tempHp" | "actions" | "attacks"; who: Who; by: number }
   | { what: "gains" | "loses"; who: Who; condition: string }
-  | { what: "hidden" | "aiming" | "inspired" | "quickened" | "form" | "marked" | "fallen"; who: Who };
+  | { what: "hidden" | "aiming" | "inspired" | "quickened" | "form" | "marked" | "ran" | "fallen"; who: Who };
 
 /** A skill or a spell. */
 export interface Move {
@@ -93,6 +93,7 @@ export function changesOf(before: GameState, after: GameState): TrialChange[] {
     ...turned("quickened", now.budget.quickened, was.budget.quickened),
     ...turned("form", now.effects.form, was.effects.form),
     ...(marked !== null && marked !== was.effects.marked ? [{ what: "marked" as const, who: marked }] : []),
+    ...(now.effects.ran ?? []).filter((who) => !was.effects.ran?.includes(who)).map((who) => ({ what: "ran" as const, who })),
     ...now.enemies.flatMap(({ hp }, who): TrialChange[] => {
       const by = hp - (was.enemies[who]?.hp ?? hp);
       return by === 0 ? [] : [{ what: "hp", who, by }, ...(hp <= 0 ? [{ what: "fallen" as const, who }] : [])];

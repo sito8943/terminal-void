@@ -227,6 +227,8 @@ export function describeBlock(block: BlockData, nameOf: NameOf): string {
     "damage.miss": () => amount,
     "condition.use": inflict,
     "condition.hit": inflict,
+    "runAway.use": () => parts(saved, most),
+    "runAway.hit": () => parts(saved),
     "mark.use": () => parts(dice && `+${dice}${type}`, spells && words.spells),
     "hide.use": () => nameOf(block.check ?? "", "checks"),
     "armor.always": () => parts(base !== undefined && [base, ...stats.map((one) => one.toUpperCase())].join(" + "), ac !== undefined && words.more(ac)),

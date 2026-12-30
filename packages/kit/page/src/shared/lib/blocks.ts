@@ -39,7 +39,7 @@ export const ruleOf = (block: BlockData): EffectRule | undefined => rulesOf(bloc
 export const kindOf = (block: BlockData): string => `${block.do ?? ""}.${momentOf(block)}`;
 
 /** It happens because the damage of the same skill or spell lands. */
-const isLanding = (kind: string, moment: EffectMoment): boolean => moment === "hit" && (kind === "heal" || kind === "condition");
+const isLanding = (kind: string, moment: EffectMoment): boolean => moment === "hit" && ["heal", "condition", "runAway"].includes(kind);
 
 /** When each kind starts to work by itself in this table; the kinds that never do are out. `isReaction`: against a hit, if it can. */
 export function passiveKinds(table: MoveTable, isReaction = false): [EffectKind, EffectMoment][] {
@@ -115,6 +115,7 @@ export function firstBlock(kind: EffectKind, { checks, stats, conditions, enemie
     "damage.miss": { stat: stats[0] ?? "str" },
     "condition.use": { condition, ...save },
     "condition.hit": { condition },
+    "runAway.use": save,
     "mark.use": { dice: "1d6" },
     "hide.use": { check: checks[0] ?? "sneak" },
     "armor.always": { base: 10, stats: own.length > 0 ? own : stats.slice(0, 2) },
