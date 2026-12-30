@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { OPTION_GROUPS } from "@/lang";
 import { FLOWS, SCREENS } from "./constants";
 import { atOf, foundIn, missingOf, moveScreens, resetScreens, waysOf } from "./ScreensView/utils";
-import { isOn, LABELS_AT, screenOf, screensTo } from "./utils";
+import { isOn, LABELS_AT, screenOf, screensFor, screensTo, withNameLast } from "./utils";
 
 const GAMES = resolve(import.meta.dirname, "../../../../../../games");
 
@@ -130,4 +130,34 @@ it("counts, by language, the texts of a screen nobody wrote yet that the checker
   const project = { problems, editing: { langs: ["en", "es"] } } as never;
   expect(missingOf(project, texts)).toEqual({ en: 1, es: 2 });
   expect(missingOf({ problems: [], editing: { langs: ["en", "es"] } } as never, texts)).toEqual({});
+});
+
+const goes = (screens: readonly { id: string; goes: readonly { to: string }[] }[], id: string) => screens.find((screen) => screen.id === id)?.goes.map(({ to }) => to);
+const homeNew = (screens: typeof SCREENS) => screens.find(({ id }) => id === "home")?.goes.find(({ by }) => by === "newGame")?.to;
+const column = (screens: typeof SCREENS, id: string) => screens.find((screen) => screen.id === id)?.at[0];
+
+describe("the name asked last", () => {
+  it("is the screens as they are when off", () => {
+    expect(withNameLast(SCREENS, null)).toBe(SCREENS);
+    expect(screensFor(false)).toBe(SCREENS);
+    expect(homeNew(SCREENS)).toBe("name");
+    expect(goes(SCREENS, "name")).toEqual(["race"]);
+    expect(goes(SCREENS, "class")).toEqual(["explore"]);
+  });
+
+  it("goes Home, race, subrace, gender, class, name, Explore when on", () => {
+    const last = withNameLast(SCREENS, true);
+    expect(homeNew(last)).toBe("race");
+    expect(goes(last, "class")).toEqual(["name"]);
+    expect(goes(last, "name")).toEqual(["explore"]);
+    expect(goes(last, "race")).toEqual(["subrace", "gender"]);
+    expect(["race", "gender", "class", "name"].map((id) => column(last, id))).toEqual([3, 4, 5, 6]);
+    expect(column(last, "subrace")).toBe(3);
+    expect(screensFor(true)).toBe(screensFor(true));
+    // Nothing else moves, and no two share a place.
+    expect(last.filter(({ flow }) => flow !== "hero").map(({ at }) => at)).toEqual(SCREENS.filter(({ flow }) => flow !== "hero").map(({ at }) => at));
+    const places = last.map(({ at }) => at.join());
+    expect(new Set(places).size).toBe(places.length);
+    expect(last.map(({ id }) => id)).toEqual(SCREENS.map(({ id }) => id));
+  });
 });
