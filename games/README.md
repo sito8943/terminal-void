@@ -377,6 +377,8 @@ never have it. `check-game` says so. To meet it again somewhere else, add a new 
 A boss always fights and nobody gets past its room without beating it, so a boss room on the way is a gate. Only the last boss
 (`"final": true`, a boss too, one per game) ends the story: the `boss.intro` and `boss.ending` texts and the title are for it.
 
+A room with `"quiet": true` in `rooms.json` is a place where nothing happens: arriving prints only the arrival lines, with no exploration roll, no fights and no treasure (a boss that waits there still fights). The studio has a "Quiet" switch in the room's panel.
+
 ## Room features
 
 A row of `features`, placed in a room with `feature`. `check` is an id of `checks` (the rules also need `sneak` and `spot`).

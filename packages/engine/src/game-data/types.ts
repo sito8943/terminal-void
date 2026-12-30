@@ -40,6 +40,8 @@ export interface RoomData {
   boss?: string;
   /** false: the hero can't make camp here. Missing: they can. */
   canCamp?: boolean;
+  /** true: nothing happens here: no explore roll, no fights, no treasure. A boss still waits. */
+  quiet?: boolean;
   /** The hero may spar here: fight another hero, made up for each fight. */
   spar?: RoomSpar;
 }

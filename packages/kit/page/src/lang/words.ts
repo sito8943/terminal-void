@@ -86,8 +86,10 @@ export const WORDS = {
     moved: "Rooms moved",
     connected: (a: string, b: string) => `Path from ${a} to ${b}`,
     disconnected: (a: string, b: string) => `Path from ${a} to ${b} removed`,
-    fields: { name: "Name", short: "Short name", description: "Description", scenario: "Scenario", feature: "Something to try", boss: "Boss waiting here", canCamp: "Can camp here", spar: "Sparring", paths: "Paths" },
+    fields: { name: "Name", short: "Short name", description: "Description", scenario: "Scenario", feature: "Something to try", boss: "Boss waiting here", canCamp: "Can camp here", quiet: "Quiet", spar: "Sparring", paths: "Paths" },
     canCamp: "Can camp here",
+    quiet: "Quiet",
+    quietInfo: "Nothing happens here: no exploration roll, no fights, no treasure. A boss still waits.",
     spar: {
       on: "Sparring here",
       levels: "Opponent's level",

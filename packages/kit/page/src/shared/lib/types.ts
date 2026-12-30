@@ -107,6 +107,8 @@ export interface RoomData {
   boss?: string;
   /** false: the hero can't make camp here. */
   canCamp?: boolean;
+  /** true: nothing happens here. */
+  quiet?: boolean;
   /** Heroes may spar here (see `sparWith`). */
   spar?: SparData;
 }
