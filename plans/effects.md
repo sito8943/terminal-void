@@ -1,6 +1,6 @@
 # Effects: one set of pieces for skills and spells
 
-Status: proposed
+Status: in progress
 
 Skills have 27 blocks, many made for one ability, and spells do the same things with other fields (`power`, `heals`, `drain`,
 `marks`, `lingers`...). The target belongs to the whole skill, so Divine Spark needs two skills: one heals, one hurts.
@@ -40,6 +40,25 @@ The player picks Divine Spark, then anyone its effects can be for. Only the effe
 | `summon` | `summon` | `summon` |
 
 Spells keep what is about casting: MP, cantrip, concentration, casting again for free.
+
+## One table of rules
+
+Each effect is defined once, as data: its fields, the values each one takes, which `when` and `to` it allows, and its sentence.
+Everything else reads that table, so nothing can disagree and a new effect or field is written in one place:
+
+- the checker: what is wrong, where, and the values that are right;
+- the studio's builder: only offers what is valid;
+- the sentence that says what the skill does;
+- a list of the rules for an AI, and a JSON schema, so what it writes is checked the same way.
+
+The same data always means the same thing: no free text and no formula is ever interpreted.
+
+## The builder
+
+- An effect reads as a sentence whose words are the controls: "When used, deal [1d8] + [WIS] [radiant] damage to [one enemy]".
+- Optional parts are buttons under it (+ Add per level), so a simple effect stays short.
+- Start from a ready one, or from a grid of the 12 effects.
+- Try it beside the form: the player's button, who can be chosen, and what happens.
 
 ## Steps
 
