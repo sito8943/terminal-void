@@ -1,6 +1,6 @@
 # Class rules without workarounds
 
-Status: in progress
+Status: done
 
 A review of Beyond the World's classes found skills and spells that stood in for a rule the engine didn't have. Each one gets its
 engine piece, general and never tied to a class, and then the game's data says the rule as it is (SRD 5.2.1). Numbers that are a
@@ -38,3 +38,12 @@ balance decision (Rage at 25%, Frenzy at 1d6, Second Wind once) stay.
 2. Web: menus, the hero's line, texts in en and es.
 3. Loader, checker, studio, `games/README.md`.
 4. Beyond the World's data; simulate every class again.
+
+## Left out
+
+- Deflect Attacks sending the hit back, Divine Smite's extra die against fiends and undead, Divine Spark's damage, Shield against
+  Magic Missile, Dissonant Whispers' forced move, Sleep's second save, Mind Spike's concentration.
+- Favored Enemy's free casts (uses are per battle, so they would always be free) and one spell with a slot per turn (only with
+  Quickened Spell).
+- Bardic Inspiration goes to its own bard: there is no party.
+- `packages/srd` still imports lasting spells in the old form.
