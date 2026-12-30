@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { OPTION_GROUPS } from "@/lang";
 import { FLOWS, SCREENS } from "./constants";
 import { atOf, foundIn, missingOf, moveScreens, resetScreens, waysOf } from "./ScreensView/utils";
-import { isOn, LABELS_AT, screenOf, screensTo } from "./utils";
+import { isOn, LABELS_AT, screenOf, screensTo, songId } from "./utils";
 
 const GAMES = resolve(import.meta.dirname, "../../../../../../games");
 
@@ -154,4 +154,10 @@ describe("the new hero screen", () => {
     const columns = [...new Set(SCREENS.map(({ at }) => at[0]))].toSorted((a, b) => a - b);
     expect(columns).toEqual(columns.map((_, i) => i));
   });
+});
+
+it("a song file's id is its name made safe", () => {
+  expect(songId("maintheme.mp3")).toBe("maintheme");
+  expect(songId("Canción del Río (2).MP3")).toBe("cancion-del-rio-2");
+  expect(songId("../.mp3")).toBe("song");
 });

@@ -343,7 +343,7 @@ h2 {
 }
 .option {
   display: grid;
-  grid-template-columns: 13rem 11rem 16rem max-content 1fr;
+  grid-template-columns: 13rem minmax(11rem, 18rem) 16rem max-content 1fr;
   align-items: center;
   gap: var(--sito-ui-space-1) var(--sito-ui-space-4);
   padding-block: var(--sito-ui-space-2);
@@ -351,6 +351,14 @@ h2 {
 }
 .option__note {
   grid-column: 2 / -1;
+}
+.option__text {
+  display: grid;
+  gap: var(--sito-ui-space-1);
+}
+.option__text .game-text textarea {
+  min-height: 2.5rem;
+  resize: none;
 }
 /* In the game's colors, not the studio's. */
 .sample {

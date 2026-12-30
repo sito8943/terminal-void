@@ -37,8 +37,8 @@ export interface Settings {
   seenTips: readonly TipId[];
 }
 
-/** Sound channels with their own volume: the game, and typing and menus. */
-export type VolumeChannel = "sfx" | "ui";
+/** Sound channels with their own volume: the game, typing and menus, and the songs. */
+export type VolumeChannel = "sfx" | "ui" | "music";
 
 /** Everything the settings screen shows. */
 export interface Preferences extends Settings {

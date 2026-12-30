@@ -90,6 +90,8 @@ export interface Menus {
   options: Record<string, unknown> | null;
   campOnly: string[] | null;
   autoSave: boolean | null;
+  /** Screen (or group) → the id of the song that loops on it. */
+  songs: Record<string, string> | null;
   /** Screens with no background picture at all. */
   blackScreens: string[] | null;
   /** Whether a new hero is asked the name after the race, gender and class. */
@@ -485,6 +487,8 @@ export interface Editing {
   screenPlaces: Places | null;
   /** By kind and id, the address of each picture. */
   pictures: Readonly<Record<string, Readonly<Record<string, string>>>>;
+  /** By id, the address of each song. */
+  songs: Readonly<Record<string, string>>;
 }
 
 /** In `value` and `was`, `null` is "nothing there". */
@@ -526,6 +530,8 @@ export interface StudioBackend {
   onFilesChanged: (listener: () => void) => () => void;
   /** Puts `file` as the picture of a thing (`kind`: areas, enemies…), or takes it away with `null`. Never throws. Missing where pictures can't be written. */
   setPicture?: (kind: string, id: string, file: File | null) => Promise<Result>;
+  /** Puts `file` as the song `id`. Never throws. Missing where songs can't be written. */
+  setSong?: (id: string, file: File) => Promise<Result>;
   /** Opens a web page outside the studio (the browser's tab, or the system's browser). */
   openLink: (url: string) => void;
   /** Closes this game, to pick another. Missing where the studio is of one game only. */

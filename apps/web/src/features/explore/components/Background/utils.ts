@@ -1,13 +1,10 @@
 import { entryOf } from "@terminal-void/engine";
-import { SCREEN_GROUPS, type AreaPicture } from "@terminal-void/look";
+import type { AreaPicture } from "@terminal-void/look";
 import { LOOK } from "@/shared/lib/game";
-import { SCREENS } from "@/shared/lib/screens";
+import { groupOf, SCREENS } from "@/shared/lib/screens";
 import type { BackgroundProps } from "./types";
 
 type Chosen = { key: string; picture: AreaPicture };
-
-/** The group a screen's shared picture is of (`newHero` for the steps of a new hero). */
-const groupOf = (screen: string): string | undefined => Object.entries(SCREEN_GROUPS).find(([, members]) => (members as readonly string[]).includes(screen))?.[0];
 
 /**
  * The picture behind the screen. While exploring (the menu) the place comes first, then the menu's own; on any other screen

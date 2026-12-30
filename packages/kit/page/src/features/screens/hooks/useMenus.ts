@@ -28,6 +28,13 @@ export function useMenus(menus: Menus | null) {
       const next = on ? [...list, id] : list;
       void change(["blackScreens"], next.length > 0 ? next : null, menus?.blackScreens ?? null, words.blackScreen);
     },
+    /** The song of a screen or group (`null`: none); the field goes when no screen has one. */
+    /** The song of a whole screen: written on `keys`; every part in `parts` loses its own. `null` takes it away. */
+    setPageSong: (keys: readonly string[], parts: readonly string[], id: string | null) => {
+      const others = Object.fromEntries(Object.entries(menus?.songs ?? {}).filter(([key]) => !keys.includes(key) && !parts.includes(key)));
+      const next = id === null ? others : { ...others, ...Object.fromEntries(keys.map((key) => [key, id])) };
+      void change(["songs"], Object.keys(next).length > 0 ? next : null, menus?.songs ?? null, words.song);
+    },
     /** Whether a new hero is asked the name last; the field goes when it is off. */
     setNameLast: (on: boolean) => void change(["nameLast"], on ? true : null, menus?.nameLast ?? null, words.nameLast),
     setAutoSave: (on: boolean | null) => void change(["autoSave"], on, menus?.autoSave ?? null, words.autoSave),

@@ -3,7 +3,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { createServer, type IncomingHttpHeaders, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { extname, resolve, sep } from "node:path";
-import { PAGE_TYPES, PICTURE_TYPES } from "./constants";
+import { PAGE_TYPES, PICTURE_TYPES, SONG_TYPES } from "./constants";
 import { EditError } from "@terminal-void/project";
 import type { StudioServer, StudioServerOptions } from "./types";
 
@@ -41,12 +41,29 @@ function decoded(path: string) {
   }
 }
 
-export const isPart = (path: string) => extname(path) === "" && !["/api", "/pictures"].some((own) => path === own || path.startsWith(`${own}/`));
+export const isPart = (path: string) => extname(path) === "" && !["/api", "/pictures", "/songs"].some((own) => path === own || path.startsWith(`${own}/`));
 
 /** Much more than any text of a game. */
 const MAX_BODY = 1_000_000;
 /** A big picture, still far from what a game needs. */
 const MAX_PICTURE = 10_000_000;
+/** A long song as an mp3. */
+const MAX_SONG = 20_000_000;
+
+/** A song, or the part of it the player asks for: Safari plays nothing without that. */
+export function sendSong(response: ServerResponse, range: string | undefined, type: string, bytes: Buffer) {
+  const [, from = "", to = ""] = /^bytes=(\d*)-(\d*)$/.exec(range ?? "") ?? [];
+  if (from === "" && to === "") return send(response, 200, type, bytes);
+  // "-500": the last 500 bytes.
+  const start = from === "" ? Math.max(0, bytes.length - Number(to)) : Number(from);
+  const end = from === "" || to === "" ? bytes.length - 1 : Math.min(Number(to), bytes.length - 1);
+  if (start > end) {
+    response.setHeader("Content-Range", `bytes */${bytes.length}`);
+    return send(response, 416, type, "");
+  }
+  response.setHeader("Content-Range", `bytes ${start}-${end}/${bytes.length}`);
+  return send(response, 206, type, bytes.subarray(start, end + 1));
+}
 
 async function bytesOf(request: IncomingMessage, max: number): Promise<Buffer> {
   const chunks: Buffer[] = [];
@@ -68,8 +85,8 @@ export async function bodyOf(request: IncomingMessage): Promise<unknown> {
   }
 }
 
-/** `page`: the folder of the built page. `snapshot()`: what to show. `pictureAt(address)`: the file of a picture of the game, if it has it. `openGame()`: the address of the running game. `edit(edits)`: writes them, or throws an EditError. `setPicture(kind, id, type, bytes)`: puts or (with `null`) takes away a picture. */
-export async function createStudioServer({ page, snapshot, pictureAt, openGame, edit, setPicture, port }: StudioServerOptions): Promise<StudioServer> {
+/** `page`: the folder of the built page. `snapshot()`: what to show. `pictureAt(address)`: the file of a picture or a song of the game, if it has it. `openGame()`: the address of the running game. `edit(edits)`: writes them, or throws an EditError. `setPicture(kind, id, type, bytes)`: puts or (with `null`) takes away a picture. `setSong(id, type, bytes)`: puts a song. */
+export async function createStudioServer({ page, snapshot, pictureAt, openGame, edit, setPicture, setSong, port }: StudioServerOptions): Promise<StudioServer> {
   const listeners = new Set<ServerResponse>();
   // It listens on a port, not on a socket file.
   const portOf = () => (server.address() as AddressInfo).port;
@@ -89,6 +106,11 @@ export async function createStudioServer({ page, snapshot, pictureAt, openGame, 
       await setPicture(asked("kind"), asked("id"), asked("type"), request.method === "PUT" ? await bytesOf(request, MAX_PICTURE) : null);
       return json(response, 200, {});
     }
+    if (request.method === "PUT" && path === "/api/song") {
+      const asked = (name: string) => url.searchParams.get(name) ?? "";
+      await setSong(asked("id"), asked("type"), await bytesOf(request, MAX_SONG));
+      return json(response, 200, {});
+    }
     if (request.method !== "GET") return json(response, 405, { error: "The studio doesn't do that" });
     if (path === "/api/project") return json(response, 200, await snapshot());
     if (path === "/api/events") {
@@ -99,6 +121,8 @@ export async function createStudioServer({ page, snapshot, pictureAt, openGame, 
       return;
     }
     const picture = pictureAt(decoded(path));
+    const songType = picture && SONG_TYPES[extname(picture).toLowerCase()];
+    if (picture && songType) return sendSong(response, request.headers.range, songType, readFileSync(picture));
     // An svg can hold scripts: they never run here.
     if (picture) {
       response.setHeader("Content-Security-Policy", "sandbox");

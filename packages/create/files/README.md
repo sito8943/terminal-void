@@ -21,6 +21,7 @@ pnpm build                                   # the web app, in dist/: put it on 
 | `data/rules.json` | The numbers of the rules |
 | `texts/` | One file per language. For only one, delete the other |
 | `look.json` | Name, colors, icons, credits, and how the menus look |
+| `songs/` | Music of the screens (`songs` in `look.json`) |
 | `pictures/` | Areas, enemies, races, classes and items. Each picture is named like the id of what it shows: `pictures/enemies/goblin.webp` |
 | `public/` | The icon and the font |
 

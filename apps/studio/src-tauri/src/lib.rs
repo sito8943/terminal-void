@@ -4,11 +4,11 @@ use std::path::PathBuf;
 
 use tauri::Manager;
 
-/// Lets the window show a game's pictures and the files of its public/ (icon, font), and nothing else on the disk.
+/// Lets the window show a game's pictures, play its songs, and read the files of its public/ (icon, font), and nothing else on the disk.
 #[tauri::command]
 fn allow_game_files(app: tauri::AppHandle, root: PathBuf) -> Result<(), String> {
     let scope = app.asset_protocol_scope();
-    for folder in ["pictures", "public"] {
+    for folder in ["pictures", "songs", "public"] {
         scope.allow_directory(root.join(folder), true).map_err(|error| error.to_string())?;
     }
     Ok(())

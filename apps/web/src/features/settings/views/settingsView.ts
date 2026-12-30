@@ -1,6 +1,6 @@
 import { LANG_NAMES, LANGS, LOCALES, type LangCode, type Locale } from "@/lang";
 import { SCREENS } from "@/shared/lib/screens";
-import { BATTLE_LOGS, DICE_CATEGORIES, nextOf, nextVolume, TEXT_SPEEDS, VOLUME_STEPS, type Preferences, type SettingChange, type TextSpeed, type VolumeChannel } from "@/shared/lib/settings";
+import { BATTLE_LOGS, DICE_CATEGORIES, HAS_SONGS, nextOf, nextVolume, TEXT_SPEEDS, VOLUME_STEPS, type Preferences, type SettingChange, type TextSpeed, type VolumeChannel } from "@/shared/lib/settings";
 import type { Effect, Option, ScreenView } from "@/shared/views/types";
 import { backOption } from "@/shared/views/utils";
 
@@ -36,6 +36,7 @@ export function settingsView(t: Locale, p: Preferences, langs: readonly LangCode
       { label: texts.sound(p.sound), effect: set({ key: "sound", value: !p.sound }) },
       volume("sfx", texts.sfxVolume(p.volume.sfx)),
       volume("ui", texts.uiVolume(p.volume.ui)),
+      ...(HAS_SONGS ? [volume("music", texts.musicVolume(p.volume.music))] : []),
       {
         label: texts.effects(p.effects && !p.reducedMotion),
         ...(p.reducedMotion && { detail: texts.lessMotion }),

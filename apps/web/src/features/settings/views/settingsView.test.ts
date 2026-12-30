@@ -18,7 +18,7 @@ const started = (enemy: string) => ({ key: "log.started", params: { hero: "Ada",
 
 const fled = (enemy: string) => ({ key: "log.fled", params: { hero: "Ada", enemy }, tone: "info" }) as const;
 
-const base: Preferences = { ...DEFAULT_SETTINGS, lang: "en", sound: true, volume: { sfx: 100, ui: 100 }, reducedMotion: false };
+const base: Preferences = { ...DEFAULT_SETTINGS, lang: "en", sound: true, volume: { sfx: 100, ui: 100, music: 60 }, reducedMotion: false };
 const view = (p: Partial<Preferences> = {}) => settingsView(LOCALES.en, { ...base, ...p });
 const labels = (v: ScreenView) => v.options.map((o) => o.label);
 
@@ -30,7 +30,7 @@ const change = (v: ScreenView, command: string): SettingChange | null => {
 
 describe("settingsView", () => {
   it("shows the value of each setting", () => {
-    expect(labels(view({ textSpeed: "fast", effects: false, volume: { sfx: 60, ui: 0 }, dice: { ...base.dice, attack: false } }))).toEqual([
+    expect(labels(view({ textSpeed: "fast", effects: false, volume: { sfx: 60, ui: 0, music: 60 }, dice: { ...base.dice, attack: false } }))).toEqual([
       "Language: English", "Text speed: fast", "Dice details: 8 of 9", "Battle log: all", "Auto-save: on", "Sound: on",
       "Effects volume: 60%", "Typing and menus: off", "Screen effects: off", "Tips: on", "Back",
     ]);
@@ -66,7 +66,7 @@ it("labels fit in one line on a narrow phone, or their value would be cut off", 
     const numbered = (v: ScreenView) => labels(v).map((label, i) => `[${i + 1}] ${label}`);
     const all = [true, false].flatMap((on) => [
       ...speeds.flatMap((textSpeed) => numbered(settingsView(t, { ...base, textSpeed, sound: on, effects: on, autoSave: on, dice: allDice(on) }))),
-      ...numbered(settingsView(t, { ...base, battleLog: "last", volume: { sfx: 20, ui: 0 }, dice: { ...allDice(on), attack: !on } })),
+      ...numbered(settingsView(t, { ...base, battleLog: "last", volume: { sfx: 20, ui: 0, music: 60 }, dice: { ...allDice(on), attack: !on } })),
       ...numbered(diceDetailsView(t, allDice(on))),
     ]);
     expect(all.filter((label) => label.length > 26)).toEqual([]);

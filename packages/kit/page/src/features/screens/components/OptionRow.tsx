@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { WORDS } from "@/lang";
 import { campList, optionValue, partsOf, problemsAt, type Menus, type OptionParts, type Problem } from "@/shared/lib";
 import { SelectField, Switch } from "@/shared/components/core";
@@ -13,12 +14,16 @@ interface OptionRowProps {
   problems: readonly Problem[];
   onOption: (id: string, value: unknown, label: string) => void;
   onCamp: (list: string[] | null, label: string) => void;
+  /** Where its words are written, in place of its name: the field of its label, when the screen has one. */
+  text?: ReactNode;
+  /** What its button says now, for the sample. */
+  says?: string;
 }
 
 const SHOWS = Object.entries(WORDS.menus.shows).map(([value, label]) => ({ value, label }));
 
 /** An option of the menus, with how it shows and where. */
-export function OptionRow({ id, name, menus, usual, problems, onOption, onCamp }: OptionRowProps) {
+export function OptionRow({ id, name, menus, usual, problems, onOption, onCamp, text, says }: OptionRowProps) {
   const words = WORDS.menus;
   const parts = partsOf(menus.options?.[id]);
   const show = parts.show ?? usual;
@@ -29,8 +34,8 @@ export function OptionRow({ id, name, menus, usual, problems, onOption, onCamp }
 
   return (
     <div className="option">
-      <OptionSample name={name} show={show} icon={parts.icon ?? menus.icons[id] ?? []} />
-      <strong>{name}</strong>
+      <OptionSample name={says || name} show={show} icon={parts.icon ?? menus.icons[id] ?? []} />
+      {text ? <div className="option__text">{text}</div> : <strong>{name}</strong>}
       <SelectField
         label={words.howShows(name)}
         isLabelHidden

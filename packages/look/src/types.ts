@@ -319,6 +319,13 @@ export type GameLook = AppLook & GameLanguages & {
   campOnly?: readonly CampOption[];
   /** Screens of the app (ids in `SCREEN_IDS`) with no background picture at all: neither their own nor the place's. Fights still show the place's. Without it, none. */
   blackScreens?: readonly string[];
+  /**
+   * A song that loops while a screen is open: screen id (`SCREEN_IDS`) or group (`SCREEN_GROUPS`) → song id, the name of a file of `songs/`
+   * (.mp3 or .ogg). A screen's own wins over its group's; one with none is silent, and so are fights. Without it, no music.
+   */
+  songs?: Readonly<Record<string, string>>;
+  /** By id, the address of each file of `songs/`. Not written in look.json: the loader finds them, like the pictures. */
+  songFiles?: Readonly<Record<string, string>>;
   /** Asks the name of a new hero after everything else. Without it, first. */
   nameLast?: boolean;
   /** Whether auto-save starts on. New players are asked about it, with this answer first. Without it, it starts off and nobody is asked. */

@@ -57,15 +57,18 @@ export function snapshotOf({ data, look, problems }: Found, fallbackName: string
   };
 }
 
+/** By id, the address the page gets each file from. */
+const addressed = (files: Record<string, string>, urlOf: (file: string) => string) => Object.fromEntries(Object.entries(files).map(([id, file]) => [id, urlOf(file)]));
+
 /** By kind and id, the address the page shows each picture from. */
 const addressesOf = (pictures: Editable["pictures"], pictureUrl: (file: string) => string) =>
-  Object.fromEntries(Object.entries(pictures).map(([kind, files]) => [kind, Object.fromEntries(Object.entries(files).map(([id, file]) => [id, pictureUrl(file)]))]));
+  Object.fromEntries(Object.entries(pictures).map(([kind, files]) => [kind, addressed(files, pictureUrl)]));
 
 /**
  * What the page can edit: every text, the data as its files have it (a table that can't be read is not there), and how the menus look (`null`
- * if look.json can't be read). `studio`: studio.json, with where the maker put each room and screen. `pictureUrl`: the address of a picture's file.
+ * if look.json can't be read). `studio`: studio.json, with where the maker put each room and screen. `pictureUrl`: the address of a picture's or a song's file.
  */
-export function editingOf({ look, texts, data, pictures, wanted, blanksAt, icons, keepText, campOptions }: Editable, studio: unknown, pictureUrl: (file: string) => string) {
+export function editingOf({ look, texts, data, pictures, songs, wanted, blanksAt, icons, keepText, campOptions }: Editable, studio: unknown, pictureUrl: (file: string) => string) {
   return {
     langs: Object.keys(texts),
     mainLang: valueAt(look, ["defaultLang"]) ?? null,
@@ -74,7 +77,8 @@ export function editingOf({ look, texts, data, pictures, wanted, blanksAt, icons
     credits: isRecord(look) && Array.isArray(look.credits) && look.credits.every((line) => typeof line === "string") ? (look.credits as string[]) : null,
     screenPlaces: isRecord(studio) && isRecord(studio.screens) ? studio.screens : null,
     pictures: addressesOf(pictures, pictureUrl),
+    songs: addressed(songs, pictureUrl),
     texts: textRows(texts, wanted, blanksAt),
-    menus: isRecord(look) ? { options: look.options ?? null, campOnly: look.campOnly ?? null, autoSave: look.autoSave ?? null, blackScreens: Array.isArray(look.blackScreens) ? look.blackScreens : null, nameLast: typeof look.nameLast === "boolean" ? look.nameLast : null, colors: look.colors ?? {}, icons, keepText, campOptions } : null,
+    menus: isRecord(look) ? { options: look.options ?? null, campOnly: look.campOnly ?? null, autoSave: look.autoSave ?? null, blackScreens: Array.isArray(look.blackScreens) ? look.blackScreens : null, songs: isRecord(look.songs) ? look.songs : null, nameLast: typeof look.nameLast === "boolean" ? look.nameLast : null, colors: look.colors ?? {}, icons, keepText, campOptions } : null,
   };
 }

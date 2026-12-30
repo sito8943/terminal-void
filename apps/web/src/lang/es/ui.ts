@@ -50,6 +50,7 @@ export const ui: GenericUiTexts = {
     sound: (on) => `Sonido: ${on ? "sí" : "no"}`,
     sfxVolume: (percent) => `Vol. efectos: ${percent}%`,
     uiVolume: (percent) => `Texto y menús: ${percent ? `${percent}%` : "no"}`,
+    musicVolume: (percent) => `Música: ${percent ? `${percent}%` : "no"}`,
     effects: (on) => `Efectos visuales: ${on ? "sí" : "no"}`,
     autoSave: (on) => `Autoguardado: ${on ? "sí" : "no"}`,
     autoSaveDetail: "Guarda la partida tras cada combate",

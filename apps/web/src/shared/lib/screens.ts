@@ -1,3 +1,8 @@
+import { SCREEN_GROUPS } from "@terminal-void/look";
+
+/** The group a screen shares its picture and its song in (`newHero` for the steps of a new hero). */
+export const groupOf = (screen: string): string | undefined => Object.entries(SCREEN_GROUPS).find(([, members]) => (members as readonly string[]).includes(screen))?.[0];
+
 /** UI screen ids. Battles and encounters are not screens: they are shown whenever the engine is in that phase. */
 export const SCREENS = {
   title: "title",

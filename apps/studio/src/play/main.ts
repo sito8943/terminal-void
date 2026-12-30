@@ -31,7 +31,8 @@ async function play(folder: string) {
   if (!found.data || !found.look) return fail(WORDS.cantPlay(found.problems.filter(({ level }) => level === "error").map(({ where, message }) => `${where}: ${message}`)));
   const address = fileOf(folder);
   const pictures = Object.fromEntries(Object.entries(files.pictures).map(([kind, byId]) => [kind, Object.fromEntries(Object.entries(byId).map(([id, file]) => [id, address(file)]))]));
-  const look: GameLook = lookFrom(files.look, files.texts, pictures as Parameters<typeof lookFrom>[2], files.data);
+  const songs = Object.fromEntries(Object.entries(files.songs).map(([id, file]) => [id, address(file)]));
+  const look: GameLook = lookFrom(files.look, files.texts, pictures as Parameters<typeof lookFrom>[2], files.data, songs);
   choose(gameFrom(files.data), look);
 
   const style = document.createElement("style");

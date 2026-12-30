@@ -8,7 +8,7 @@ export const STARTER_SOURCE = resolve(CREATE_DIR, "../../games/terminal-void");
 export const PACKED_TEMPLATE = join(CREATE_DIR, "template");
 
 /** What a project takes from the starter, if it is there (studio.json may not be). The rest (package.json, README.md…) is in files/. */
-export const STARTER_PARTS = ["look.json", "studio.json", "data", "texts", "pictures", "public"];
+export const STARTER_PARTS = ["look.json", "studio.json", "data", "texts", "pictures", "songs", "public"];
 
 export const ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 

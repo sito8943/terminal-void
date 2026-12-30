@@ -655,6 +655,8 @@ Write these blanks, not the numbers: when `data/` changes, the text does too.
 | Sound | `"sounds": { "hit": [{ "frequency": 190, "durationMs": 25, "gain": 0.12, "waveform": "square", "delayMs": 0, "releaseMs": 60 }] }` | Optional. Replaces a standard sound, on the same volume |
 | Credits | `"credits": ["…"]` | Same text in every language |
 
+**Songs.** Put a song in `songs/<id>.mp3` (or `.ogg`) and give it to a screen in `look.json`: `"songs": { "title": "maintheme", "newHero": "creation" }`. The keys are the ids of the screens above, `newHero` for every step of creating a hero that has none of its own. It loops, goes on across screens with the same song, and stops on a screen with none and in battles. Players choose the music volume in the settings; browsers start it after their first click or key. The studio does the same from each screen's page.
+
 Pictures can be `.webp`, `.png`, `.svg`, `.jpg`, `.gif` or `.avif`.
 
 ### Battle menu order

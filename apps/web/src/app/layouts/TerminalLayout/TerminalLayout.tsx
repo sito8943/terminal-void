@@ -1,6 +1,6 @@
 import { useMemo, useRef } from "react";
 import { CommandPrompt } from "@/app/components/CommandPrompt";
-import { useAutoScroll, lastTypedId, useDamageTyped, useLineEffects, useMapSound, useScreenSeq, useSettled, useTypingSound, useVolumeSample } from "@/app/hooks";
+import { useAutoScroll, lastTypedId, useDamageTyped, useLineEffects, useMapSound, useScreenSeq, useScreenSong, useSettled, useTypingSound, useVolumeSample } from "@/app/hooks";
 import { useGame } from "@/app/providers";
 import { EnemyScene } from "@/features/battle";
 import { Background, MapPanel } from "@/features/explore";
@@ -70,6 +70,8 @@ export function TerminalLayout() {
   const showOptions = panelTyper.done || preview !== undefined;
   const map = typewriter.done ? view.map : undefined;
   useMapSound(map !== undefined);
+  const fighting = game.phase.kind === "battle" || game.phase.kind === "encounter";
+  useScreenSong(screen, fighting);
   const canChoose = typewriter.done && showOptions;
   const skipAll = () => {
     typewriter.skip();
@@ -141,7 +143,7 @@ export function TerminalLayout() {
         <Background
           screen={screen}
           place={{ area: areaOf(game.room), scenario: scenarioOf(game.room) }}
-          fighting={game.phase.kind === "battle" || game.phase.kind === "encounter"}
+          fighting={fighting}
         />
         <main ref={columnRef} className="mx-auto flex h-dvh max-w-[80ch] flex-col bg-bg/80 px-4 pt-4" onClick={refocus}>
           {foes && <EnemyScene foes={foes} damage={damage} />}

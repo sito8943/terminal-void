@@ -20,6 +20,8 @@ const setPicture = async (kind: string, id: string, type: string, bytes: Buffer 
   if (kind !== "enemies") throw new EditError(400, "No such kind");
   pictures.push([kind, id, type, bytes?.toString("utf8") ?? null]);
 };
+const songs: unknown[] = [];
+const setSong = async (id: string, type: string, bytes: Buffer) => void songs.push([id, type, bytes.toString("utf8")]);
 beforeAll(async () => {
   page = mkdtempSync(join(tmpdir(), "page-"));
   mkdirSync(join(page, "assets"));
@@ -27,8 +29,10 @@ beforeAll(async () => {
   writeFileSync(join(page, "assets/page.js"), "run();");
   writeFileSync(join(page, "notes.txt"), "Not for the page");
   writeFileSync(join(page, "a bat.svg"), "<svg/>");
-  const pictureAt = (address: string) => (address === "/pictures/enemies/a bat.svg" ? join(page, "a bat.svg") : undefined);
-  studio = await createStudioServer({ page, port: 0, snapshot: async () => ({ name: "Glass Hill" }), pictureAt, openGame: async () => "http://localhost:1/", edit, setPicture });
+  writeFileSync(join(page, "theme.mp3"), "0123456789");
+  const files: Record<string, string> = { "/pictures/enemies/a bat.svg": "a bat.svg", "/songs/theme.mp3": "theme.mp3" };
+  const pictureAt = (address: string) => (files[address] ? join(page, files[address]) : undefined);
+  studio = await createStudioServer({ page, port: 0, snapshot: async () => ({ name: "Glass Hill" }), pictureAt, openGame: async () => "http://localhost:1/", edit, setPicture, setSong });
 });
 afterAll(async () => {
   await studio.close();
@@ -86,6 +90,17 @@ describe("the studio's server", () => {
     ]);
     expect((await ask("/api/picture?kind=sounds&id=rat&type=.png", { method: "PUT", body: "png" })).status).toBe(400);
     expect((await ask("/api/picture?kind=enemies&id=rat&type=.png", { method: "PUT", headers: { origin: "https://evil.example" }, body: "png" })).status).toBe(403);
+  });
+
+  it("puts a song, and plays it whole or in parts", async () => {
+    expect((await ask("/api/song?id=theme&type=.mp3", { method: "PUT", body: "mp3" })).status).toBe(200);
+    expect(songs).toEqual([["theme", ".mp3", "mp3"]]);
+    const whole = await ask("/songs/theme.mp3");
+    expect([whole.status, whole.headers["content-type"], whole.body]).toEqual([200, "audio/mpeg", "0123456789"]);
+    const part = await ask("/songs/theme.mp3", { headers: { range: "bytes=2-4" } });
+    expect([part.status, part.headers["content-range"], part.body]).toEqual([206, "bytes 2-4/10", "234"]);
+    expect((await ask("/songs/theme.mp3", { headers: { range: "bytes=-3" } })).body).toBe("789");
+    expect((await ask("/songs/theme.mp3", { headers: { range: "bytes=20-" } })).status).toBe(416);
   });
 
   it("serves nothing else", async () => {

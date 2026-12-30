@@ -22,7 +22,11 @@ export const BATTLE_LOGS: readonly BattleLog[] = ["all", "last"];
 export const VOLUME_STEPS: Record<VolumeChannel, readonly number[]> = {
   sfx: [20, 40, 60, 80, 100],
   ui: [0, 20, 40, 60, 80, 100],
+  music: [0, 20, 40, 60, 80, 100],
 };
+
+/** Only a game that gives a screen a song has a music volume to choose. */
+export const HAS_SONGS = Object.keys(LOOK.songs ?? {}).length > 0;
 
 /** Everything visible by default. */
 export const DEFAULT_SETTINGS: Settings = {

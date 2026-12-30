@@ -65,7 +65,7 @@ it("keeps the camp's options in order", () => {
 
 it("shows a saved change before the files are read again", () => {
   const menus = { options: { save: "icon" }, campOnly: null, autoSave: null, blackScreens: null, nameLast: null, colors: {}, icons: {}, keepText: [], campOptions: [] };
-  const project: Project = { name: "x", tables: [], settings: [], rules: [], problems: [], editing: { langs: ["en", "es"], mainLang: "en", lang: "en", texts: rows, menus, data: {}, places: null, screenPlaces: null, credits: null, pictures: {} } };
+  const project: Project = { name: "x", tables: [], settings: [], rules: [], problems: [], editing: { langs: ["en", "es"], mainLang: "en", lang: "en", texts: rows, menus, data: {}, places: null, screenPlaces: null, credits: null, pictures: {}, songs: {} } };
   const after = (file: string, path: Path, value: unknown) => withEdit(project, { file, path, value }).editing;
   expect(after("texts/es.json", ["content", "enemies", "rat"], "Rata").texts[1]?.values).toEqual({ en: null, es: "Rata" });
   expect(after("look.json", ["options", "save"], null).menus?.options).toEqual({});
@@ -90,7 +90,7 @@ it("writes a description under an enemy that has only a name, keeping the name",
 
 it("shows the name of a new enemy after its description is written, before the files are read again", () => {
   const named: TextRow[] = [{ path: ["content", "enemies", "rat"], blanks: [], values: { en: "Rat" } }];
-  const project: Project = { name: "x", tables: [], settings: [], rules: [], problems: [], editing: { langs: ["en"], mainLang: "en", lang: "en", texts: named, menus: null, data: {}, places: null, screenPlaces: null, credits: null, pictures: {} } };
+  const project: Project = { name: "x", tables: [], settings: [], rules: [], problems: [], editing: { langs: ["en"], mainLang: "en", lang: "en", texts: named, menus: null, data: {}, places: null, screenPlaces: null, credits: null, pictures: {}, songs: {} } };
   const shown = withEdit(project, textEdit(named, "en", ["content", "enemies", "rat", "description"], "Small.", null)).editing.texts;
   const place = ["content", "enemies", "rat"];
   expect(nameRowAt(shown, place).values).toEqual({ en: "Rat" });
