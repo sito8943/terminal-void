@@ -10,6 +10,16 @@ import type { Reference } from "./types";
 
 const whole = (v: unknown, from: number): boolean => Number.isInteger(v) && (v as number) >= from;
 
+/** The blocks that can't go without their `dice`; a heal can. */
+const NEEDS_DICE: ReadonlySet<unknown> = new Set(["extraDamage", "cutRoll", "inspire", "reduceHit"]);
+
+/** What a block of a skill rolls, by level too. */
+const blockDice = (where: string, b: Obj, i: number): { where: string; dice: unknown }[] => [
+  ...(NEEDS_DICE.has(b.do) || (b.do === "heal" && b.dice !== undefined) ? [{ where, dice: b.dice }] : []),
+  ...(b.do === "moreAttacks" && b.damage !== undefined ? [{ where: `${where}[${i}].damage`, dice: b.damage }] : []),
+  ...Object.entries(obj(b.byLevel)).map(([level, dice]) => ({ where: `${where}[${i}].byLevel.${level}`, dice })),
+];
+
 /** Every place that rolls dice. */
 const diceOf = (game: Obj): { where: string; dice: unknown }[] => [
   ...rowsOf(game.items).filter(([, i]) => i.type === "weapon" || i.type === "throwable").map(([k, w]) => ({ where: `items.${k}.damage`, dice: w.damage })),
@@ -18,9 +28,8 @@ const diceOf = (game: Obj): { where: string; dice: unknown }[] => [
   ...extraPartsOf(game).map(({ where, part }) => ({ where: `${where}.damage`, dice: part.damage })),
   ...rowsOf(game.spells).flatMap(([k, s]) => (s.power === undefined ? [] : [{ where: `spells.${k}.power`, dice: s.power }])),
   ...rowsOf(game.spells).flatMap(([k, s]) => (s.heals === undefined ? [] : [{ where: `spells.${k}.heals`, dice: s.heals }])),
-  ...rowsOf(game.skills).flatMap(([k, s]) =>
-    blocksOf(s).filter((b) => b.do === "heal" || b.do === "extraDamage" || b.do === "cutRoll").map((b) => ({ where: `skills.${k}.effects`, dice: b.dice })),
-  ),
+  ...rowsOf(game.spells).flatMap(([k, s]) => (s.marks === undefined ? [] : [{ where: `spells.${k}.marks.dice`, dice: obj(s.marks).dice }])),
+  ...rowsOf(game.skills).flatMap(([k, s]) => blocksOf(s).flatMap((b, i) => blockDice(`skills.${k}.effects`, b, i))),
   ...rowsOf(game.features).flatMap(([k, f]) => rewardsOf(f).filter((r) => r.do === "loot").map((r) => ({ where: `features.${k}.rewards`, dice: r.gold }))),
   ...rowsOf(game.npcs).flatMap(([k, n]) => givesOf(n).filter((r) => r.do === "loot").map((r) => ({ where: `npcs.${k}.gives`, dice: r.gold }))),
   { where: "rules.treasureDice", dice: obj(game.rules).treasureDice },

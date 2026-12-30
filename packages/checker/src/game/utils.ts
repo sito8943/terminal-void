@@ -28,6 +28,11 @@ export const savesOf = (game: Obj): readonly string[] => {
 export const defenseIds = (value: unknown, where: string): { where: string; id: unknown }[] =>
   isObj(value) ? Object.keys(value).map((id) => ({ where: `${where}.${id}`, id })) : textsOf(value, where);
 
-/** The damage types the blocks of the skills name (extra damage of its own type), with where each is. */
-export const blockTypesOf = (game: Obj): Reference[] =>
-  rowsOf(game.skills).flatMap(([k, s]) => blocksOf(s).flatMap((b, i) => (b.damageType === undefined ? [] : [{ where: `skills.${k}.effects[${i}].damageType`, id: b.damageType }])));
+/** The damage types the blocks of the skills and the marks of the spells deal as their own, with where each is. */
+export const blockTypesOf = (game: Obj): Reference[] => [
+  ...rowsOf(game.skills).flatMap(([k, s]) => blocksOf(s).flatMap((b, i) => (b.damageType === undefined ? [] : [{ where: `skills.${k}.effects[${i}].damageType`, id: b.damageType }]))),
+  ...rowsOf(game.spells).flatMap(([k, s]) => (obj(s.marks).damageType === undefined ? [] : [{ where: `spells.${k}.marks.damageType`, id: obj(s.marks).damageType }])),
+];
+
+/** The `forms` of a shapeshift: enemy ids by level. */
+export const formsOf = (block: Obj): [string, unknown][] => Object.entries(obj(block.forms));
