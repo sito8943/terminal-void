@@ -7,6 +7,7 @@ import { NumberIn, SwitchIn } from "@/features/things/ThingsView/fields";
 import type { PartProps } from "@/features/things/ThingsView/types";
 import { CalledEnemies } from "./CalledEnemies";
 import { LearnedBy } from "./LearnedBy";
+import { SpellRules } from "./SpellRules";
 import { ThingLinks } from "./UsedBy";
 import { conditionOptions, optionsOf, partShown, saveName } from "@/features/things/ThingsView/utils";
 
@@ -64,10 +65,9 @@ export function SpellForm({ part, ...props }: PartProps) {
           {(power !== undefined || extraDamage !== undefined) && <ExtraDamage data={data} parts={extraDamage} nameOf={(type) => actions.nameOf(type, "damageTypes")} dataKey="extraDamage" onChange={(next) => void actions.set(id, ["extraDamage"], next, dmg.extra)} />}
           <FieldGroup label={words.special}>
             <div className="numbers">
-              <SwitchIn {...props} path={["cantrip"]} label={words.cantrip} hint={words.cantripHint} />
               <SwitchIn {...props} path={["bonusAction"]} label={words.bonusAction} hint={words.bonusActionHint} />
               <SwitchIn {...props} path={["reaction"]} label={words.reaction} hint={words.reactionHint} />
-              {(condition !== undefined || (roll !== undefined && roll !== "attack" && roll !== "none")) && (
+              {(condition !== undefined || (roll !== undefined && roll !== "none" && (roll !== "attack" || power !== undefined))) && (
                 <SelectField
                   label={words.condition}
                   hint={words.conditionHint}
@@ -79,6 +79,7 @@ export function SpellForm({ part, ...props }: PartProps) {
                 />
               )}
             </div>
+            <SpellRules {...props} />
           </FieldGroup>
         </>
       )}

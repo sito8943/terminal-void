@@ -1,4 +1,5 @@
 import { enemyGroupsOf, roomsIn, scenariosIn, setGroups } from "./areas";
+import { blocksWithoutType, withoutForm, withoutSharing, withoutSpellBonus, withoutStatInRules } from "./blocks";
 import { BUILT_IN_CONDITIONS, skillsWith, spellsWith, withoutCondition } from "./conditions";
 import { changesSomething, dataEdit, GAME, idsOf, listOf, tableOf, textsOf, valueAt } from "./data";
 import { isTable } from "./menus";
@@ -253,8 +254,8 @@ export function usersOfDamage(data: GameTables, type: string): DamageUsers {
   const lists = (row: DefensesData) => KEYS.some((key) => listAt(row, key).includes(type));
   return {
     weapons: rowsWith(data.items, (item) => item.damageType === type || partTypes(item.extraDamage).includes(type)),
-    spells: rowsWith(data.spells, (spell) => spell.damageType === type || partTypes(spell.extraDamage).includes(type)),
-    skills: rowsWith(data.skills, (skill: SkillData) => (skill.effects ?? []).some((block) => block.damageType === type)),
+    spells: rowsWith(data.spells, (spell: SpellData) => spell.damageType === type || partTypes(spell.extraDamage).includes(type) || spell.marks?.damageType === type),
+    skills: rowsWith(data.skills, (skill: SkillData) => (skill.effects ?? []).some((block) => block.damageType === type || textsOf(block.types).includes(type))),
     enemies: rowsWith(data.enemies, (enemy) => typesOfAttack(enemy).includes(type) || lists(enemy)),
     enemyTypes: rowsWith(data.enemyTypes, lists),
     races: rowsWith(data.races, lists),
@@ -286,7 +287,11 @@ export function withoutDamageType(data: GameTables, type: string): Edit[] {
   return [
     ...users.weapons.filter((item) => thingAt(data, "items", item).damageType === type).map((item) => dataEdit(data, "items", [item, "damageType"], null)),
     ...users.spells.filter((spell) => thingAt(data, "spells", spell).damageType === type).map((spell) => dataEdit(data, "spells", [spell, "damageType"], null)),
-    ...users.skills.map((skill) => dataEdit(data, "skills", [skill, "effects"], (thingAt(data, "skills", skill).effects ?? []).map(({ damageType, ...block }) => (damageType === type || damageType === undefined ? block : { ...block, damageType })))),
+    ...users.skills.map((skill) => {
+      const left = blocksWithoutType(thingAt(data, "skills", skill).effects ?? [], type);
+      return dataEdit(data, "skills", [skill, "effects"], left.length > 0 ? left : null);
+    }),
+    ...users.spells.filter((spell) => thingAt(data, "spells", spell).marks?.damageType === type).map((spell) => dataEdit(data, "spells", [spell, "marks", "damageType"], null)),
     ...users.weapons.flatMap((item) => withoutPart(data, "items", [item, "extraDamage"], thingAt(data, "items", item).extraDamage, type)),
     ...users.spells.flatMap((spell) => withoutPart(data, "spells", [spell, "extraDamage"], thingAt(data, "spells", spell).extraDamage, type)),
     ...users.enemies.filter((enemy) => tableOf(thingAt(data, "enemies", enemy).attack).damageType === type).map((enemy) => dataEdit(data, "enemies", [enemy, "attack", "damageType"], null)),
@@ -362,7 +367,7 @@ export function withoutStat(data: GameTables, stat: string): Edit[] {
     const left = textsOf(thingAt(data, table, id).saves).filter((save) => save !== stat);
     return [dataEdit(data, table, [id, "saves"], left.length > 0 ? left : null)];
   }));
-  return [...scores, ...saves];
+  return [...scores, ...saves, ...withoutStatInRules(data, stat)];
 }
 
 /** The ids of the game's other checks: what one can be opposed by. */
@@ -630,19 +635,18 @@ export function removeThing(data: GameTables, texts: readonly TextRow[], langs: 
         ...about("titles", titles),
         ...titles.flatMap((title) => withoutWords(texts, langs, ["content", "titles", title])),
         ...about("renamedEnemies", keysWith(data, "renamedEnemies", id)),
+        ...withoutForm(data, id),
       ];
     },
-    skills: () =>
-      enemiesWith(data, id).flatMap((enemy) => [
+    skills: () => [...withoutSharing(data, id), ...enemiesWith(data, id).flatMap((enemy) => [
         ...setSkills(data, enemy, skillsOf(data, enemy).filter((skill) => skill !== id)),
         ...setMechanics(data, enemy, mechanicsOf(data, enemy).filter((m) => m.use !== id)),
-      ]),
+      ])],
     items: () => [...about("shopItems", [id]), ...about("sellValues", [id]), ...droppersOf(data, id).flatMap((enemy) => setDrops(data, enemy, dropsOf(data, enemy).filter((drop) => drop.item !== id)))],
-    spells: () =>
-      castersOf(data, id).flatMap((enemy) => [
+    spells: () => [...withoutSpellBonus(data, id), ...castersOf(data, id).flatMap((enemy) => [
         ...setSpells(data, enemy, spellsOf(data, enemy).filter((spell) => spell !== id)),
         ...setMechanics(data, enemy, mechanicsOf(data, enemy).filter((m) => m.cast !== id)),
-      ]),
+      ])],
     races: () => (inGame(data, "defaultRace") === id ? [gameEdit(data, ["defaultRace"], null)] : []),
     // The names a language says another way for it, and the default when it was the last one.
     genders: () => [...withoutWords(texts, langs, ["content", "byGender", id]), ...(inGame(data, "defaultGender") === id ? [gameEdit(data, ["defaultGender"], null)] : [])],

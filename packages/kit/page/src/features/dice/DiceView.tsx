@@ -5,6 +5,7 @@ import { dataEdit, problemsAt, valueAt, type ViewProps } from "@/shared/lib";
 import { DiceField } from "@/features/things";
 import { AdvantageRule } from "./components/AdvantageRule";
 import { AdvantageTexts } from "./components/AdvantageTexts";
+import { ConcentrationRule } from "./components/ConcentrationRule";
 import { ExploreTable } from "./components/ExploreTable";
 import { RuleNumber } from "./components/RuleNumber";
 import { ATTACK_RULES, REST_RULES, TARGET_RULES } from "./constants";
@@ -48,6 +49,9 @@ export function DiceView({ project }: ViewProps) {
       <Card title={words.groups.advantage}>
         <AdvantageRule project={project} />
         <AdvantageTexts project={project} />
+      </Card>
+      <Card title={words.groups.concentration}>
+        <ConcentrationRule project={project} />
       </Card>
     </div>
   );

@@ -6,6 +6,7 @@ import type { PartProps } from "@/features/things/ThingsView/types";
 import { optionsOf, partShown } from "@/features/things/ThingsView/utils";
 import { SkillEffects } from "./SkillEffects";
 import { LearnedBy } from "./LearnedBy";
+import { UsesFields } from "./UsesFields";
 import { ThingLinks } from "./UsedBy";
 
 const TARGETS = ["self", "enemy"] as const;
@@ -41,8 +42,8 @@ export function SkillForm({ part, ...props }: PartProps) {
               onChange={(next) => void actions.set(id, ["target"], next, words.target)}
             />
       )}
+      <UsesFields {...props} />
       <div className="numbers">
-        <NumberIn {...props} path={["uses"]} label={words.uses} hint={words.usesHint} min={1} max={99} isOptional />
         <NumberIn {...props} path={["hp"]} label={words.hp} hint={words.hpHint} min={1} max={999} isOptional />
         <NumberField
           label={words.below}

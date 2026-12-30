@@ -19,8 +19,8 @@ export interface OnHitData {
 
 /** Better or worse d20s. */
 export type Edge = "advantage" | "disadvantage";
-/** How a condition ends: at the start of its next turn, by a save, when hurt, or after some turns. */
-export type ConditionEnd = "ownTurn" | "save" | "damage" | { turns: number };
+/** How a condition ends: at the start of its next turn, by a save, when hurt, after the next attack against it, or after some turns. */
+export type ConditionEnd = "ownTurn" | "save" | "damage" | "attacked" | { turns: number };
 /** What a condition does (the engine's ConditionStats), as its file has it. */
 export interface ConditionData {
   attacksAgainst?: Edge | { melee?: Edge; ranged?: Edge };
@@ -34,6 +34,12 @@ export interface ConditionData {
   meleeCrits?: boolean;
   /** Added to the damage of its attacks. */
   damageBonus?: number;
+  /** An id of data/stats.json: its modifier goes on the weapon attack rolls. */
+  attackStat?: string;
+  /** Its spells that roll to attack. */
+  spellAttacks?: Edge;
+  /** Added to the DC of its spells. */
+  spellDc?: number;
   /** Damage types it takes less of while it lasts: a list (the game's rule), or how much by type in percent. */
   resists?: readonly string[] | Readonly<Record<string, number>>;
   /** Dice as text ("1d4"), and its damage type. */
@@ -296,13 +302,50 @@ export interface SkillData {
   target?: "enemy" | "self";
   cost?: SkillCost;
   /** In one battle. */
-  uses?: number;
+  uses?: UsesData;
+  /** The skill whose uses it spends, in place of its own. */
+  sharesUses?: string;
+  /** How many of those uses it takes each time; 1 if missing. */
+  spends?: number;
   /** What it costs in HP. */
   hp?: number;
   /** From 0 to 1: only at this share of its HP or less. */
   below?: number;
-  /** The blocks: `summon` has `enemies`, `heal` has `dice`… Others are only read. */
-  effects?: readonly { do?: string; enemies?: readonly string[]; dice?: string; perLevel?: number; count?: number; check?: string; roll?: number; when?: string; while?: string; takes?: number; condition?: string; stat?: string; saves?: readonly string[]; hp?: number; damageType?: string; spells?: boolean }[];
+  /** The blocks: `summon` has `enemies`, `heal` has `dice`… */
+  effects?: readonly BlockData[];
+}
+/** A fixed number, or one that grows: `perLevel` for each level plus the modifier of `stat`. */
+export type UsesData = number | { perLevel?: number; stat?: string };
+/** Dice or enemy ids by the level they come at. */
+export type ByLevel = Readonly<Record<string, string>>;
+/** One block of a skill, as its file has it: each kind (`do`) has some of these. */
+export interface BlockData {
+  do?: string;
+  enemies?: readonly string[];
+  dice?: string;
+  perLevel?: number;
+  count?: number;
+  check?: string;
+  roll?: number;
+  when?: string;
+  while?: string;
+  takes?: number;
+  condition?: string;
+  stat?: string;
+  saves?: readonly string[];
+  hp?: number;
+  damageType?: string;
+  spells?: boolean;
+  upTo?: number;
+  points?: boolean;
+  damage?: string;
+  byLevel?: ByLevel;
+  forms?: ByLevel;
+  temporary?: boolean;
+  spell?: string;
+  base?: number;
+  stats?: readonly string[];
+  types?: readonly string[];
 }
 /** "attack", "none", or the id of a save. */
 export type SpellRoll = string;
@@ -321,7 +364,18 @@ export interface SpellData {
   hits?: number;
   maxTargets?: number;
   power?: string;
-  cantrip?: boolean;
+  /** true: one more die as the hero grows; "hits": one more hit. */
+  cantrip?: boolean | "hits";
+  /** The modifier of the main stat goes on its power or heals. */
+  addsStat?: boolean;
+  /** On a save: half of the damage if missing. */
+  onSave?: "none";
+  concentration?: boolean;
+  /** These three only with `concentration`. */
+  repeats?: boolean;
+  lingers?: boolean;
+  marks?: { dice?: string; damageType?: string; spells?: boolean };
+  afterHit?: "melee" | "any";
   /** Dice of HP it gives its caster, instead of damage. */
   heals?: string;
   /** From 0 to 1. */

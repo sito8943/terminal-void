@@ -24,6 +24,22 @@ it("skills and spells show who has them and what they cost", () => {
   expect([describeBlock({ do: "heal", dice: "1d10", perLevel: 1 }, name), describeBlock({ do: "extraActions", count: 1 }, name), describeBlock({ do: "cutRoll", dice: "1d6" }, name), describeBlock({ do: "missDamage", stat: "str" }, name), describeBlock({ do: "moreAttacks", count: 2 }, name), describeBlock({ do: "healOnKill", hp: 3, perLevel: 1 }, name), describeBlock({ do: "extraDamage", dice: "1d6", when: "marked", spells: true }, name), describeBlock({ do: "later" }, name)]).toEqual(["Heals 1d10 + level", "1 more action this turn", "Takes 1d6 off an attack roll that hits", "A miss still does the str modifier in damage", "2 more attacks this turn", "3 + level HP back when an enemy falls", "Extra damage 1d6 (against a marked enemy, spells too)", "later"]);
 });
 
+it("says the blocks of the class rules in a line", () => {
+  const blocks = [
+    { do: "heal", perLevel: 5, stat: "wis", upTo: 0.5 },
+    { do: "heal", points: true },
+    { do: "moreAttacks", count: 1, damage: "1d6" },
+    { do: "healOnKill", stat: "cha", perLevel: 1, temporary: true },
+    { do: "shapeshift", forms: { "2": "wolf" } },
+    { do: "spellBonus", spell: "bolt", stat: "cha" },
+    { do: "unarmored", base: 10, stats: ["dex", "wis"] },
+    { do: "reduceHit", dice: "1d10", stat: "dex", types: ["slashing"] },
+    { do: "inspire", dice: "1d6" },
+    { do: "quicken" },
+  ];
+  expect(blocks.map((block) => describeBlock(block, name))).toEqual(["Heals 5 × level + wis modifier, up to 50% of max HP", "Heals from its pool of uses", "1 more attack this turn, unarmed 1d6", "level + cha modifier temporary HP when an enemy falls", "Changes shape: wolf", "cha modifier on each hit of bolt", "Unarmored: 10 + dex + wis", "Takes 1d10 + dex modifier off a hit of slashing", "Keeps 1d6 for a failed attack or save", "The next spell takes the bonus action"]);
+});
+
 it("enemies and classes show their spells and good saves", () => {
   expect(factsOf(project, "enemies", "orc", name)).toContain("Spells: 2");
   expect(factsOf(project, "enemies", "imp", name).some((fact) => fact.startsWith("Spells"))).toBe(false);

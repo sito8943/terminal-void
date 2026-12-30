@@ -1,5 +1,5 @@
 import { WORDS } from "@/lang";
-import { BUILT_IN_WORDS, blockersOf, challengeOf, conditionAt, conditionsIn, type ConditionData, enemyGroupsOf, roomsIn, scenariosIn, calledBy, castersOf, dropsOf, enemiesOfType, enemiesWith, hasSpells, inGame, isDefault, isPlayable, raceAbove, subracesIn, savesOf, spellsOf, usersOfDamage, groupOf, typesInGroup, itemsOf, ITEM_TYPES, idsOf, learnersOf, problemsAt, scoresOf, partIn, shortIn, signed, tableOf, thingAt, type GameTables, type Problem, type Project, type SkillData, type ThingTable } from "@/shared/lib";
+import { BUILT_IN_WORDS, blockersOf, challengeOf, conditionAt, conditionsIn, type ConditionData, enemyGroupsOf, roomsIn, scenariosIn, calledBy, castersOf, dropsOf, enemiesOfType, enemiesWith, hasSpells, inGame, isDefault, isPlayable, raceAbove, subracesIn, savesOf, spellsOf, usersOfDamage, groupOf, typesInGroup, itemsOf, ITEM_TYPES, idsOf, learnersOf, problemsAt, scoresOf, partIn, shortIn, signed, tableOf, thingAt, percentOf, type BlockData, type GameTables, type Problem, type Project, type ThingTable } from "@/shared/lib";
 import type { Portrait, ThingShape } from "./types";
 
 type NameOf = (id: string, table?: string) => string;
@@ -37,7 +37,7 @@ export const conditionOptions = (data: GameTables, nameOf: NameOf) => conditions
 /** What a condition does, in short: the pieces it has on. */
 function conditionFacts(condition: ConditionData): string[] {
   const words = WORDS.things.condition;
-  const edges = [condition.attacksAgainst !== undefined && words.attacksAgainst, condition.ownAttacks !== undefined && words.ownAttacks, condition.damageBonus !== undefined && words.damageBonus, condition.resists !== undefined && WORDS.things.defenses.resists];
+  const edges = [condition.attacksAgainst !== undefined && words.attacksAgainst, condition.ownAttacks !== undefined && words.ownAttacks, condition.damageBonus !== undefined && words.damageBonus, condition.attackStat !== undefined && words.attackStat, condition.spellAttacks !== undefined && words.spellAttacks, condition.spellDc !== undefined && words.spellDc, condition.resists !== undefined && WORDS.things.defenses.resists];
   const switches = (["skipsTurn", "cantAttack", "cantFlee", "meleeCrits"] as const).map((key) => condition[key] === true && words[key]);
   const hurts = condition.hurts?.dice !== undefined && WORDS.things.facts.hurtsEach(condition.hurts.dice);
   return [...edges, ...switches, hurts].filter((one): one is string => typeof one === "string");
@@ -195,17 +195,16 @@ export function portraitsOf({ editing: { data, pictures } }: Project, table: Thi
   return slots.map((slot) => ({ ...slot, picture: pictures[table]?.[slot.pictureId] }));
 }
 
-type Block = NonNullable<SkillData["effects"]>[number];
-
 /** One block of a skill in a line: "Heals 1d10 + level". Those with no words yet show their name. */
-export function describeBlock(block: Block, nameOf: (id: string) => string): string {
+export function describeBlock(block: BlockData, nameOf: NameOf): string {
   const words = WORDS.things.skill.block;
   const { do: kind = "", enemies, dice = "", perLevel, count = 0, check = "", roll = 0, when = "", takes = 0, while: during, condition = "", stat = "", saves = [], hp = 0, spells = false } = block;
+  const { upTo, points = false, damage, forms, temporary = false, spell = "", base = 0, stats = [], types = [] } = block;
   const lines: Record<string, () => string> = {
-    summon: () => words.summon(countedNames(enemies ?? [], nameOf)),
-    heal: () => words.heal(dice, perLevel),
+    summon: () => words.summon(countedNames(enemies ?? [], (enemy) => nameOf(enemy, "enemies"))),
+    heal: () => words.heal(points ? words.pool : words.sum(dice, perLevel, stat), upTo === undefined ? undefined : percentOf(upTo)),
     extraActions: () => words.extraActions(count),
-    moreAttacks: () => words.moreAttacks(count),
+    moreAttacks: () => words.moreAttacks(count, damage),
     markEnemy: () => words.markEnemy,
     conceal: () => words.conceal(check),
     aim: () => words.aim,
@@ -214,7 +213,7 @@ export function describeBlock(block: Block, nameOf: (id: string) => string): str
     extraDamage: () => words.extraDamage(dice, WORDS.things.skill.when[when as keyof typeof WORDS.things.skill.when]?.toLowerCase() ?? when, during, spells),
     gainCondition: () => words.gainCondition(condition),
     missDamage: () => words.missDamage(stat),
-    healOnKill: () => words.healOnKill(hp, perLevel),
+    healOnKill: () => words.healOnKill(words.sum(hp, perLevel, stat), temporary),
     guardAfterHit: () => words.guardAfterHit,
     secondTarget: () => words.secondTarget,
     packTactics: () => words.packTactics,
@@ -222,6 +221,12 @@ export function describeBlock(block: Block, nameOf: (id: string) => string): str
     softenHit: () => words.softenHit(takes),
     cutRoll: () => words.cutRoll(dice),
     shove: () => words.shove(condition, stat, saves.join("/")),
+    inspire: () => words.inspire(dice),
+    shapeshift: () => words.shapeshift(Object.values(forms ?? {}).map((enemy) => nameOf(enemy, "enemies")).join(", ")),
+    quicken: () => words.quicken,
+    spellBonus: () => words.spellBonus(stat, nameOf(spell, "spells")),
+    unarmored: () => words.unarmored(base, stats.join(" + ")),
+    reduceHit: () => words.reduceHit(words.sum(dice, perLevel, stat), types.map((type) => nameOf(type, "damageTypes")).join(", ")),
   };
   return (lines[kind] ?? (() => words.other(kind)))();
 }

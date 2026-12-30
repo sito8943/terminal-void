@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { firstBlock, fromLevelRows, levelRows, poolsFor, setPool, setSharedUses, withField, withOwnDamage, withPool, withUse } from "./blocks";
 import { changedData } from "./data";
 import { withEdit } from "./project";
-import { addSubrace, addThing, otherChecks, checkLevelsOf, setCheckLevel, givesOf, npcsIn, setGives, setStartingItem, startingItemsOf, isDefault, raceAbove, setDefault, subracesIn, modifierOf, savesIn, savesOf, scoresOf, setScore, signed, challengeOf, roomsWith, roomsWithoutBoss, setBossOf, scenariosOfEnemy, setScenariosOf, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setCalled, setEffect, setSaves, setSpells, castersOf, defensePercentOf, defensesOf, enemiesOfType, setDefenses, setPercent, withoutDamageType, usersOfDamage, dealtTypesIn, groupOf, groupsFor, takenPercentOf, movableToGroup, moveToGroup, typesInGroup, shareOf, takenIds, enemiesWith, mechanicsOf, newMechanic, setMechanics, setSummon, spellCallersOf, summonedBy, withCondition, withCost, withPays, withTrigger, withUses, triggerOf } from "./things";
+import { addSubrace, addThing, otherChecks, checkLevelsOf, setCheckLevel, givesOf, npcsIn, setGives, setStartingItem, startingItemsOf, isDefault, raceAbove, setDefault, subracesIn, modifierOf, savesIn, savesOf, scoresOf, setScore, signed, challengeOf, roomsWith, roomsWithoutBoss, setBossOf, scenariosOfEnemy, setScenariosOf, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setCalled, setEffect, setSaves, setSpells, castersOf, defensePercentOf, defensesOf, enemiesOfType, setDefenses, setPercent, withoutDamageType, withoutStat, usersOfDamage, dealtTypesIn, groupOf, groupsFor, takenPercentOf, movableToGroup, moveToGroup, typesInGroup, shareOf, takenIds, enemiesWith, mechanicsOf, newMechanic, setMechanics, setSummon, spellCallersOf, summonedBy, withCondition, withCost, withPays, withTrigger, withUses, triggerOf } from "./things";
 import type { Edit, GameTables, Project, TextRow } from "./types";
 
 const data: GameTables = {
@@ -499,5 +500,74 @@ describe("check levels", () => {
     const last = { classes: { rogue: { checks: { sneak: "expert" } } } };
     expect(setCheckLevel(last, "classes", "rogue", "sneak", "none")).toMatchObject({ path: ["rogue", "checks"], value: null });
     expect(setCheckLevel(skilled, "races", "dwarf", "spot", "expert")).toMatchObject({ file: "data/races.json", path: ["dwarf", "checks"], value: { spot: "expert" } });
+  });
+});
+
+describe("the blocks of the class rules", () => {
+  const rules: GameTables = {
+    skills: {
+      die: { uses: { stat: "cha" }, effects: [{ do: "inspire", dice: "1d6" }] },
+      words: { sharesUses: "die", spends: 2, effects: [{ do: "cutRoll", dice: "1d6" }] },
+      hands: { cost: "bonus", effects: [{ do: "heal", dice: "1d4", perLevel: 4, stat: "cha" }] },
+      blast: { effects: [{ do: "spellBonus", spell: "beam", stat: "cha" }, { do: "aim" }] },
+      wild: { effects: [{ do: "shapeshift", forms: { "2": "wolf", "8": "bear" } }] },
+      deflect: { effects: [{ do: "reduceHit", dice: "1d10", stat: "dex", types: ["slashing"] }] },
+      monk: { effects: [{ do: "unarmored", base: 10, stats: ["dex", "cha"] }] },
+    },
+    spells: { beam: {}, hex: { concentration: true, marks: { dice: "1d6", damageType: "cold" } } },
+    enemies: { wolf: {}, bear: {} },
+    stats: { dex: {}, cha: {} },
+    damageTypes: { slashing: {}, cold: {} },
+    conditions: { sacred: { attackStat: "cha" } },
+    rules: { concentration: { save: "cha" } },
+  };
+  const edited = (edits: readonly Edit[]) => edits.reduce(changedData, rules) as Deep;
+  const choices = { checks: ["sneak"], stats: ["str", "dex", "wis"], conditions: ["prone"], spells: ["beam"], enemies: ["wolf"] };
+
+  it("a new block starts valid", () => {
+    expect(["inspire", "shapeshift", "quicken", "spellBonus", "unarmored", "reduceHit"].map((kind) => firstBlock(kind, choices))).toEqual([
+      { do: "inspire", dice: "1d6" },
+      { do: "shapeshift", forms: { "1": "wolf" } },
+      { do: "quicken" },
+      { do: "spellBonus", spell: "beam", stat: "str" },
+      { do: "unarmored", base: 10, stats: ["dex", "wis"] },
+      { do: "reduceHit", dice: "1d10" },
+    ]);
+  });
+
+  it("what is cleared leaves no key", () => {
+    expect([withField({ do: "heal", stat: "cha", dice: "1d8" }, "stat", ""), withField({ do: "heal", points: true }, "points", false)]).toEqual([{ do: "heal", dice: "1d8" }, { do: "heal" }]);
+    expect(withOwnDamage({ do: "moreAttacks", count: 1, damage: "1d6", byLevel: { "5": "1d8" }, damageType: "cold" }, null)).toEqual({ do: "moreAttacks", count: 1 });
+    expect([withUse({ perLevel: 1, stat: "cha" }, "stat", null), withUse({ stat: "cha" }, "stat", null), withUse(3, "perLevel", 5)]).toEqual([{ perLevel: 1 }, null, { perLevel: 5 }]);
+    expect([levelRows({ "11": "1d10", "5": "1d8" }), fromLevelRows([])]).toEqual([[[5, "1d8"], [11, "1d10"]], null]);
+  });
+
+  it("a pool takes the dice out and gets uses", () => {
+    const pool = edited(setPool(rules, "hands", 0, true)).skills.hands;
+    expect(pool).toEqual({ cost: "bonus", uses: { perLevel: 5 }, effects: [{ do: "heal", points: true }] });
+    expect(withPool({ do: "heal", points: true }, false)).toEqual({ do: "heal", dice: "1d8" });
+  });
+
+  it("shares another's uses or has its own", () => {
+    expect(poolsFor(rules, "hands")).toEqual(["die"]);
+    expect(edited(setSharedUses(rules, "words", null)).skills.words).toEqual({ effects: [{ do: "cutRoll", dice: "1d6" }] });
+    expect(edited(setSharedUses(rules, "die", "words")).skills.die).toEqual({ sharesUses: "words", effects: [{ do: "inspire", dice: "1d6" }] });
+  });
+
+  it("deleting a skill, spell or enemy takes it out of the blocks that name it", () => {
+    expect(edited(removeThing(rules, [], langs, "skills", "die")).skills.words).toEqual({ effects: [{ do: "cutRoll", dice: "1d6" }] });
+    expect(edited(removeThing(rules, [], langs, "spells", "beam")).skills.blast.effects).toEqual([{ do: "aim" }]);
+    expect(edited(removeThing(rules, [], langs, "enemies", "wolf")).skills.wild.effects).toEqual([{ do: "shapeshift", forms: { "8": "bear" } }]);
+  });
+
+  it("deleting a stat or a damage type takes it out too", () => {
+    const noStat = edited(withoutStat(rules, "cha"));
+    expect(noStat.skills.die.uses).toBe(1);
+    expect(noStat.skills.hands.effects).toEqual([{ do: "heal", dice: "1d4", perLevel: 4 }]);
+    expect(noStat.skills.blast.effects).toEqual([{ do: "aim" }]);
+    expect(noStat.skills.monk.effects).toEqual([{ do: "unarmored", base: 10, stats: ["dex"] }]);
+    expect([noStat.conditions.sacred, noStat.rules]).toEqual([{}, {}]);
+    expect(edited(withoutDamageType(rules, "slashing")).skills.deflect.effects).toBeUndefined();
+    expect(edited(withoutDamageType(rules, "cold")).spells.hex).toEqual({ concentration: true, marks: { dice: "1d6" } });
   });
 });

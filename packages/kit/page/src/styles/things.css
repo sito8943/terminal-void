@@ -264,6 +264,13 @@
 .levels .control--number {
   max-width: none;
 }
+/* The value beside the level is a select or dice: it takes the room there is. */
+.levels--wide {
+  grid-template-columns: 7rem minmax(0, 16rem) 2rem;
+}
+.levels--wide:not([aria-hidden]) + .levels--wide {
+  margin-top: 0;
+}
 .levels__head {
   font-size: 0.8125rem;
   font-weight: 500;
