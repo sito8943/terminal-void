@@ -185,6 +185,7 @@ export const messages: GenericMessageTexts = {
   "battle.skill.tempHp": ({ hero, skill, hp }) => `${skill}: ${hero} tiene ${hp} PV temporales.`,
   "battle.skill.deflect": ({ hero, skill, attacker, less }) => `¡Reacción! ${hero} usa ${skill}: ${less} menos de daño de ${attacker}.`,
   "battle.skill.sendBack": ({ hero, target, left, spent }) => `¡${hero} se lo devuelve a ${target}!${left === undefined ? "" : ` (${spent}: quedan ${left})`}`,
+  "battle.skill.harm": ({ hero, skill, target }) => `¡${hero} usa ${skill} contra ${target}!`,
   "battle.skill.mark": ({ hero, target }) => `${hero} marca a ${target} como presa.`,
   "battle.skill.dodge": ({ hero, attacker, share }) =>
     `¡Reacción! ${hero} amortigua el golpe de ${attacker}: ${share === 0.5 ? "mitad de daño" : `solo el ${Math.round(share * 100)}% del daño`}.`,
