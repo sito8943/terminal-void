@@ -71,6 +71,8 @@ function valueOf(type: FieldType, ids: GameIds): Schema {
       return idIn(ids.checks);
     case "spell":
       return idIn(ids.spells);
+    case "spells":
+      return listOf(idIn(ids.spells));
     case "skill":
       return idIn(ids.skills);
     case "enemies":

@@ -171,6 +171,9 @@ describe("checkGame", () => {
     expect(found({ "spells.ward.effects": [rebuke] })).toEqual([]);
     expectOne({ "spells.ward.effects": [rebuke, { do: "armor", when: "hurt", ac: 4 }] }, "error", "spells.ward.effects", "Keep one of the two");
     expectOne({ "spells.ward.effects": [{ do: "heal", dice: d6 }] }, "error", "spells.ward", 'works with "armor"');
+    expect(found({ "spells.ward.effects.0.stops": ["spark"] })).toEqual([]);
+    expectOne({ "spells.ward.effects.0.stops": ["sparc"] }, "error", "spells.ward.effects[0].stops", 'Did you mean "spark"');
+    expectOne({ "spells.ward.effects.0.stops": [] }, "error", "spells.ward.effects[0].stops", "leave it out");
     expectOne({ "spells.ward.effects.0.ac": 0 }, "error", "spells.ward.effects[0].ac", "1 or more");
   });
 

@@ -29,6 +29,7 @@ const WRITTEN: Readonly<Record<Extract<FieldType, string>, string>> = {
   sendsBack: 'like `{ "dice": "2d6", "stat": "dex", "save": "dex", "dcStat": "wis" }`, and `byLevel`, `spends`',
   check: "a check",
   spell: "a spell",
+  spells: 'a list of spells, like `["magic_missile"]`',
   skill: "a skill",
   enemies: 'a list of enemies, like `["rat", "rat"]`',
   forms: 'by level, like `{ "2": "wolf" }`',

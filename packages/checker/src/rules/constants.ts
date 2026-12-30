@@ -130,10 +130,13 @@ export const FORMS: FormRules = {
     },
   },
   "armor.hurt": {
-    about: "Raised by itself when it turns a hit into a miss, until the hero's next turn. The spell needs `reaction`.",
+    about: "Raised by itself when it turns a hit into a miss, of a weapon or of a spell with `roll`, until the hero's next turn. The spell needs `reaction`.",
     example: { do: "armor", when: "hurt", ac: 5 },
     needed: ["ac"],
-    fields: { ac: { type: "count", about: "This much more armor" } },
+    fields: {
+      ac: { type: "count", about: "This much more armor" },
+      stops: { type: "spells", about: "Spells that do nothing to the hero while it is up, even the ones that always land; it is raised against them too" },
+    },
   },
   "lessDamage.hurt": {
     about: 'The hero takes less of a hit: a share of it (`takes`), or some points less (`dice`, `perLevel`, `stat`). The skill needs `cost: "reaction"`.',
