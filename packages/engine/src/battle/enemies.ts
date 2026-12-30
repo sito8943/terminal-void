@@ -1,83 +1,30 @@
 // What enemies do on their turns, and the hero's automatic reactions to it.
 
 import { enemyCheck } from "../checks";
-import { enemyTypeOf, healingOf, typeAndGroup } from "../damage";
-import { critDice, d20, formatDice, rollDice } from "../dice";
-import type { Effect, EffectTarget, LessDamage, PassiveEffects } from "../effects/types";
+import { enemyTypeOf, healingOf } from "../damage";
+import { d20, formatDice, rollDice } from "../dice";
+import type { Effect, EffectTarget } from "../effects/types";
 import { isUsed, toOf } from "../effects/moments";
-import { effectDice, enemyUser, healLimit, heroUser, isAttack } from "../effects/utils";
+import { effectDice, enemyUser, healLimit, isAttack } from "../effects/utils";
 import { lookup, type GameData } from "../game-data";
 import { msg, nameOf, ref } from "../messages";
-import { pick, type Rng } from "../rng";
-import type { KnownEffect } from "../skills/types";
-import { knownEffects, passivesIn, spendUses, usesFor, usesLeftOf } from "../skills/utils";
+import type { Rng } from "../rng";
+import { knownEffects, spendUses, usesFor, usesLeftOf } from "../skills/utils";
 import { maxHp } from "../stats";
-import type { Enemy, EnemyAttackOption, Mechanic, MechanicCondition, Skill } from "../types";
+import type { Enemy, Mechanic, MechanicCondition, Skill } from "../types";
 import { keepFocus, wasHurt } from "./concentration";
-import { cantAttack, combine, conditionAdvantage, conditionDamage, endByAttack, enemyHas, heroHas, hitHero, isForAttacksNow, isHeldUpClose, skipsTurn } from "./conditions";
-import { extraParts, hurtHero } from "./damage";
+import { canRun, cantAttack, combine, enemyHas, heroHas, isForAttacksNow, skipsTurn } from "./conditions";
+import { hurtHero } from "./damage";
+import { enemyAttack, enemyCrit, knownToEnemy } from "./enemyAttack";
 import { enemyEffects, type EnemyBudget, type EnemyMove } from "./enemyEffects";
 import { answered, enemySpell, readySpell } from "./enemySpells";
 import { heroAnswer } from "./hero";
 import { heroImmune } from "./landing";
-import { cutRoll, react, readyReaction, sendBack, shieldFrom } from "./reactions";
-import { heroArmor } from "./strikes";
+import { sendBack } from "./reactions";
 import { roomFor } from "./summon";
 import { conditionsAtStart } from "./turnStart";
-import type { Advantage, Turn } from "./types";
-import { isStanding, rollAttack, say, withEffects } from "./utils";
-
-/** The attack it makes this time: its `attack`, or one of its `or` at random (the dice are only rolled when it has a choice). */
-function chooseAttack({ attack }: Enemy, rng: Rng): Omit<EnemyAttackOption, "name"> & { bonus: number; name?: string } {
-  const { or = [], count: _, ...first } = attack;
-  const chosen = or.length > 0 ? pick(rng, [first, ...or]) : first;
-  return { ...chosen, bonus: chosen.bonus ?? attack.bonus };
-}
-
-/** One attack on the hero. Returns whether it hit, its damage type, and the reaction that took all of its own damage off. */
-function enemyAttack(game: GameData, before: Turn, index: number, enemy: Enemy, base: Advantage, crit: number, rng: Rng): { turn: Turn; hit: boolean; damageType?: string; stopped?: KnownEffect<LessDamage> } {
-  let turn = before;
-  const c = turn.character;
-  const { bonus, damage: power, damageType, extraDamage: parts, name, ranged, onHit } = chooseAttack(enemy, rng);
-  const { heroConditions, conditions } = turn.effects;
-  const advantage = combine(base, conditionAdvantage(game, conditions[index] ?? [], heroConditions, ranged === true));
-  const names = { attacker: nameOf(enemy), target: c.name, ...(name !== undefined && { weapon: ref("attack", name) }) };
-  const ac = heroArmor(game, turn);
-  const rolled = rollAttack(game, rng, bonus, ac, crit, advantage);
-  let { check } = rolled;
-  turn = endByAttack(game, turn, "hero");
-  // Up close, any hit on a paralyzed hero is critical.
-  let result = rolled.result === "hit" && isHeldUpClose(game, heroConditions, ranged === true) ? "crit" : rolled.result;
-  const shielded = result === "hit" ? shieldFrom(game, turn, check) : undefined;
-  if (shielded) return { turn: say(shielded, msg("battle.miss", { ...names, ...check, ac: heroArmor(game, shielded) }, "warn")), hit: false, damageType };
-  if (result === "hit") {
-    const cut = cutRoll(game, turn, enemy, check, rng);
-    ({ turn, check } = cut);
-    if (cut.missed) result = "miss";
-  }
-  if (result === "miss") return { turn: say(turn, msg("battle.miss", { ...names, ...check }, "warn")), hit: false, damageType };
-
-  const dice = result === "crit" ? critDice(power) : power;
-  const diceRoll = rollDice(rng, dice);
-  const plus = conditionDamage(game, conditions[index] ?? []);
-  const total = Math.max(diceRoll + plus, 0);
-  const stops = ({ types }: LessDamage) => !types || (damageType !== undefined && typeAndGroup(game, damageType).some((id) => types.includes(id)));
-  const reaction = readyReaction(game, turn, "lessDamage.hurt", (effect) => effect.takes !== undefined && stops(effect));
-  const takes = reaction?.effect.takes;
-  if (reaction && takes !== undefined) {
-    const params = { hero: c.name, attacker: nameOf(enemy), share: takes };
-    turn = say(react(game, turn, reaction.key), msg("battle.skill.dodge", params, "good"));
-  }
-  const deflect = reaction ? undefined : readyReaction(game, turn, "lessDamage.hurt", (effect) => effect.takes === undefined && stops(effect));
-  const lessDice = deflect && effectDice(deflect.effect, heroUser(game, c));
-  const less = lessDice ? Math.max(rollDice(rng, lessDice), 0) : 0;
-  if (deflect) turn = say(react(game, turn, deflect.key), msg("battle.skill.deflect", { hero: c.name, skill: ref("skill", deflect.key), attacker: nameOf(enemy), less }, "good"));
-  const damage = Math.max((takes === undefined ? total : Math.floor(total * takes)) - less, 0);
-  const params = { ...names, damage, plus, ...check, dice: formatDice(dice), diceRoll };
-  const message = result === "crit" ? msg("battle.crit", params, "warn") : msg("battle.hit", params);
-  const hurt = extraParts(game, hurtHero(game, say(turn, message), damage, damageType).turn, "hero", parts, rng, { crit: result === "crit", share: takes ?? 1, less: Math.max(less - total, 0) });
-  return { turn: onHit ? hitHero(game, hurt, onHit, rng) : hurt, hit: true, damageType, ...(less >= total && { stopped: deflect }) };
-}
+import type { Turn } from "./types";
+import { isStanding, say, withEffects } from "./utils";
 
 /** MP an enemy gets back before acting: a share (its own `regeneratesMp`, else its type's) of the MP it started with, 1 at least. */
 function regenerateMp(game: GameData, turn: Turn, index: number, enemy: Enemy): Turn {
@@ -106,9 +53,6 @@ function regenerate(turn: Turn, index: number, enemy: Enemy): Turn {
 /** The skills the enemy lists, in its order. */
 const enemySkills = (game: GameData, enemy: Enemy): Skill[] => (enemy.skills ?? []).map((key) => lookup(game, "skills", key));
 
-/** The effects of this kind that work by themselves at this moment in the enemy's skills. */
-const knownToEnemy = <K extends keyof PassiveEffects>(game: GameData, enemy: Enemy, kind: K): KnownEffect<PassiveEffects[K]>[] => passivesIn(game, enemy.skills ?? [], kind);
-
 /** Pack Tactics: another enemy of the battle still stands and can act (asleep or paralyzed ones don't count; prone ones do). */
 const hasAlly = (game: GameData, turn: Turn, index: number): boolean =>
   turn.enemies.some((other, i) => i !== index && other.hp > 0 && !skipsTurn(game, turn.effects.conditions[i] ?? []));
@@ -124,6 +68,8 @@ function isUseful(game: GameData, turn: Turn, index: number, enemy: Enemy, budge
     case "condition":
       if (toOf(effect) === "self") return !enemyHas(turn, index, effect.condition) && (budget.actions > 0 || !isForAttacksNow(game, effect.condition));
       return !heroHas(turn, effect.condition) && !heroImmune(game, turn, effect.condition);
+    case "runAway":
+      return effect.when !== "hit" && canRun(game, turn, "hero");
     case "hide":
       return !turn.effects.enemyHidden[index];
     default:
@@ -196,7 +142,7 @@ function attackAction(game: GameData, seeking: Turn, index: number, enemy: Enemy
   const before = search(game, seeking, enemy, rng);
   const count = Math.max(enemy.attack.count, ...knownToEnemy(game, enemy, "moreAttacks.always").map(({ effect }) => effect.perAction));
   const steady = knownToEnemy(game, enemy, "roll.always");
-  const crit = Math.min(game.rules.critRoll, ...steady.flatMap(({ effect }) => effect.critFrom ?? []));
+  const crit = enemyCrit(game, enemy);
   const wary = knownEffects(game, before.character, "roll.hurt").some(({ effect }) => effect.gives === "disadvantage");
   const pack = steady.some(({ effect }) => effect.if === "pack");
   let now = { turn: before, budget };
@@ -275,7 +221,9 @@ const hides = (skill: Skill): boolean => skill.effects.length > 0 && skill.effec
 export function enemyTurn(game: GameData, before: Turn, index: number, rng: Rng): Turn {
   const enemy = before.enemies[index];
   if (!enemy || enemy.hp <= 0) return before;
-  const turn = regenerateMp(game, regenerate(before, index, enemy), index, enemy);
+  // Its reaction is back: it can run away again.
+  const ready = before.effects.ran?.includes(index) ? withEffects(before, { ran: before.effects.ran.filter((one) => one !== index) }) : before;
+  const turn = regenerateMp(game, regenerate(ready, index, enemy), index, enemy);
   // Its conditions first: their damage, the ones that end; paralyzed, it loses the turn.
   const started = conditionsAtStart(game, turn, index, rng);
   if (started.skips) return started.turn;

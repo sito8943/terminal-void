@@ -146,6 +146,20 @@ export interface Inflict {
 }
 
 /**
+ * The enemy runs from who uses it, for a moment: it takes its reaction, and who it leaves behind strikes at it with a melee weapon, as
+ * their own reaction (D&D's Dissonant Whispers). With `save`, unless it makes it. With `when: "hit"`, each enemy the damage of the
+ * same skill or spell lands on; one that saved from the damage stays. One that can't move or react stays too.
+ */
+export interface RunAway {
+  do: "runAway";
+  when?: "use" | "hit";
+  to?: "enemy" | "enemies";
+  save?: SaveKey | readonly SaveKey[];
+  dcStat?: string;
+  maxTargets?: number;
+}
+
+/**
  * Marks an enemy: the hero's weapon hits on it do these dice more, of the hit's type unless it has its own `damageType`. `spells`: so
  * do the spells that roll to attack. In a spell, it lasts while the hero keeps the spell up (D&D's Hex and Hunter's Mark); in a
  * skill, until the enemy falls. Without dice, it is only for the damage with `if: "marked"`.
@@ -295,7 +309,7 @@ export interface Summon {
 export type Effect =
   | Harm | HitDamage | MissDamage
   | Healing | Drain
-  | Inflict | Mark | Hide
+  | Inflict | RunAway | Mark | Hide
   | OwnArmor | Shield | LessDamage
   | RollHelp | SteadyRoll | RollHarm
   | MoreAttacks | AttacksPerAction | SecondTarget
@@ -325,6 +339,8 @@ export interface EffectForms extends PassiveEffects {
   "heal.hit": Drain;
   "condition.use": Inflict;
   "condition.hit": Inflict;
+  "runAway.use": RunAway;
+  "runAway.hit": RunAway;
   "mark.use": Mark;
   "hide.use": Hide;
   "roll.use": RollHelp;

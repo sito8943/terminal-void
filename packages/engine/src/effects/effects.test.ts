@@ -26,6 +26,7 @@ const game = (skills: Skill[], spells: Spell[] = [], more: Partial<GameData> = {
 /** A roll of another die than the d20. */
 const die = (face: number, sides: number): number => (face - 0.5) / sides;
 const battle = (s: GameState) => s.phase as BattlePhase;
+const withEffects = (s: GameState, effects: Partial<BattlePhase["effects"]>): GameState => ({ ...s, phase: { ...battle(s), effects: { ...battle(s).effects, ...effects } } });
 const hps = (s: GameState) => battle(s).enemies.map((e) => e.hp);
 
 function facing(count = 1, foe: Partial<Enemy> = {}, hero: Partial<Character> = {}): GameState {
@@ -55,6 +56,72 @@ describe("a spell whose effects are for different targets", () => {
   it("goes for an enemy when nobody is named, and says who can be picked", () => {
     expect(hps(engine.step(hurt, cast("spark"), seq(d(2))).state)).toEqual([32, 40]);
     expect(engine.spellAims("spark")).toEqual({ ally: true, enemy: true });
+  });
+});
+
+describe("running away", () => {
+  const whispers = spell("whispers", [{ do: "damage", dice: flat(6), save: "wis" }, { do: "runAway", when: "hit" }]);
+  const fright = skill("fright", [{ do: "runAway", to: "enemies", save: ["str", "dex"], dcStat: "wis" }]);
+  const shot = spell("shot", [{ do: "damage", dice: flat(2), hits: 2 }, { do: "runAway", when: "hit" }]);
+  const conditions = { ...TERMINAL_VOID.conditions, held: { id: "held", cantFlee: true } } as GameData["conditions"];
+  const engine = createEngine(game([fright], [whispers, shot], { conditions }));
+  const sword = { id: "sword", type: "weapon", damage: flat(3) } as unknown as Character["weapon"];
+  // An action more, so that their turn goes on.
+  const armed = (count = 1, foe: Partial<Enemy> = {}): GameState => {
+    const s = facing(count, foe, { weapon: sword });
+    return { ...s, phase: { ...battle(s), budget: { ...battle(s).budget, actions: 2 } } };
+  };
+
+  it("an enemy that fails the save of the damage runs, and the hero strikes at it with their reaction", () => {
+    const r = engine.step(armed(), cast("whispers", 0), seq(d(2), d(15)));
+    expect(keysOf(r)).toEqual(["battle.spell.cast", "battle.spell.burst", "battle.runAway", "battle.runAway.strike", "battle.hit"]);
+    expect(hps(r.state)[0]).toBeLessThanOrEqual(31);
+    expect(battle(r.state)).toMatchObject({ budget: { reaction: false }, effects: { ran: [0] } });
+  });
+
+  it("one that saves stays", () => {
+    const r = engine.step(armed(), cast("whispers", 0), seq(d(20)));
+    expect(keysOf(r)).toEqual(["battle.spell.cast", "battle.spell.half"]);
+    expect(battle(r.state).budget.reaction).toBe(true);
+  });
+
+  it.each([
+    ["the reaction is spent", (s: GameState): GameState => ({ ...s, phase: { ...battle(s), budget: { ...battle(s).budget, reaction: false } } })],
+    ["the reactions are off", (s: GameState) => withEffects(s, { reactions: false })],
+    ["the weapon is a ranged one", (s: GameState): GameState => ({ ...s, character: { ...s.character!, weapon: { ...sword, ranged: true } } })],
+  ])("it runs, and nobody strikes at it, when %s", (_, change) => {
+    const r = engine.step(change(armed()), cast("whispers", 0), seq(d(2)));
+    expect(keysOf(r)).toEqual(["battle.spell.cast", "battle.spell.burst", "battle.runAway"]);
+    expect(hps(r.state)).toEqual([34]);
+  });
+
+  it("one that can't move stays", () => {
+    const r = engine.step(withEffects(armed(), { conditions: { 0: ["held"] } }), cast("whispers", 0), seq(d(2)));
+    expect(keysOf(r)).toEqual(["battle.spell.cast", "battle.spell.burst"]);
+  });
+
+  it("runs once until its next turn, however many hits land", () => {
+    const r = engine.step(armed(), cast("shot", 0), seq(d(2)));
+    expect(keysOf(r).filter((key) => key === "battle.runAway")).toHaveLength(1);
+    expect(battle(engine.step(r.state, END, seq(d(2))).state).effects.ran).toEqual([]);
+  });
+
+  it("without damage, each enemy saves with its best one, and the hero strikes only at the first that runs", () => {
+    const r = engine.step(armed(3), use("fright"), seq(d(20), d(1), d(2), d(1)));
+    expect(keysOf(r)).toEqual(["battle.runAway.saved", "battle.runAway", "battle.runAway.strike", "battle.miss", "battle.runAway"]);
+    expect(battle(r.state).effects.ran).toEqual([1, 2]);
+    const still = engine.step(withEffects(armed(), { conditions: { 0: ["held"] } }), use("fright"), seq());
+    expect(keysOf(still)).toEqual(["error.cantRun"]);
+  });
+
+  it("a hero runs from an enemy that casts it: it takes their reaction, and the enemy strikes", () => {
+    const foe = { spells: ["whispers"], attack: { bonus: 30, damage: flat(5), count: 1 } };
+    const r = engine.step(armed(1, foe), END, seq(d(2), d(10)));
+    expect(keysOf(r)).toEqual(["battle.spell.cast", "battle.spell.burst", "battle.runAway", "battle.runAway.strike", "battle.hit", "battle.turn"]);
+    expect(r.state.character!.hp).toBe(19);
+    const spent = armed(1, foe);
+    const stays = engine.step({ ...spent, phase: { ...battle(spent), budget: { ...battle(spent).budget, reaction: false } } }, END, seq(d(2), d(10)));
+    expect(keysOf(stays)).toEqual(["battle.spell.cast", "battle.spell.burst", "battle.turn"]);
   });
 });
 

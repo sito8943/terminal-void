@@ -1,4 +1,4 @@
-import { cantAttack, isForAttacksNow } from "../battle/conditions";
+import { canRun, cantAttack, isForAttacksNow } from "../battle/conditions";
 import { casterLevel } from "../challenge";
 import { isConditionImmune } from "../damage";
 import { lookup, type GameData } from "../game-data";
@@ -153,6 +153,10 @@ export function wasted(game: GameData, c: Character, { budget, effects, enemies 
       if (!enemy) return null;
       if (isConditionImmune(game, enemy, condition)) return msg("error.conditionImmune", { enemy: nameOf(enemy) }, "warn");
       return (effects.conditions[target] ?? []).includes(condition) ? msg("error.alreadyHas", { enemy: nameOf(enemy), condition }, "warn") : null;
+    }
+    case "runAway": {
+      const enemy = enemies[target];
+      return enemy && !canRun(game, { character: c, budget, effects, enemies }, target) ? msg("error.cantRun", { enemy: nameOf(enemy) }, "warn") : null;
     }
     case "moreAttacks": {
       const condition = cantAttack(game, effects.heroConditions);

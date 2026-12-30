@@ -4,7 +4,7 @@ import { heal, raceOf } from "../character";
 import { defend, isConditionImmune } from "../damage";
 import { formatDice, rollDice } from "../dice";
 import { momentOf } from "../effects/moments";
-import type { Harm, Inflict, Source } from "../effects/types";
+import type { Harm, Inflict, RunAway, Source } from "../effects/types";
 import { effectsOf } from "../effects/utils";
 import type { GameData } from "../game-data";
 import { msg, nameOf } from "../messages";
@@ -12,11 +12,13 @@ import type { Rng } from "../rng";
 import { heroSave } from "../stats";
 import type { Condition, Dice, SaveKey } from "../types";
 import { keptBy } from "./concentration";
-import { bestSave, combine, conditionDefenses, conditionSave, conditionsOn, holderName, saveEdge, withCondition, type Holder } from "./conditions";
+import { bestSave, canRun, combine, conditionDefenses, conditionSave, conditionsOn, holderName, saveEdge, withCondition, type Holder } from "./conditions";
 import { extraParts, healEnemy, hurtEnemy, hurtHero, type PartRoll } from "./damage";
+import { enemyPartingStrike } from "./enemyAttack";
 import { inspire } from "./inspire";
+import { partingStrike } from "./strikes";
 import type { Advantage, Turn } from "./types";
-import { rollD20, say } from "./utils";
+import { rollD20, say, spend, withEffects } from "./utils";
 
 /** Who uses a skill or a spell, and what the others must reach to save from an effect of it (`stat`: its `dcStat`). */
 export interface User {
@@ -110,6 +112,8 @@ export function land(game: GameData, before: Turn, who: Holder, { source, effect
   return effectsOf(game, source).filter((effect) => momentOf(effect) === "hit").reduce((now, effect) => {
     // Nobody lives off the damage they do to their own side.
     if (effect.do === "heal" && effect.when === "hit") return isFoe ? drain(game, now, user.who, struck.lost * effect.share) : now;
+    // Nor does anybody run from their own side.
+    if (effect.do === "runAway") return isFoe && !save?.saved ? driveAway(game, now, who, source, effect, user, rng) : now;
     return effect.do === "condition" && lifeOf(now, who) > 0 && !save?.saved ? curse(game, now, who, source, effect, user, rng, save) : now;
   }, turn);
 }
@@ -155,4 +159,20 @@ export function curse(game: GameData, before: Turn, who: Holder, source: Source,
   // The same save, against the same DC, ends it.
   const tone = isHero ? "bad" : "good";
   return say(withCondition(turn, who, condition, true, { save: best, dc, turns: 0, ...kept }), isSpell ? msg("battle.spell.condition", { hero, target, condition, ...check }, tone) : msg("battle.condition.gain", { target, condition, ...check }, tone));
+}
+
+/** `who` runs from the user, unless they save or can't, and the user strikes at them as they go. */
+export function driveAway(game: GameData, before: Turn, who: Holder, source: Source, { save, dcStat }: RunAway, user: User, rng: Rng): Turn {
+  const target = holderName(before, who);
+  const from = holderName(before, user.who);
+  if (target === undefined || from === undefined || lifeOf(before, who) <= 0 || !canRun(game, before, who)) return before;
+  const isHero = who === "hero";
+  const best = save === undefined ? undefined : bestSave(game, before, who, save);
+  const rolled = best === undefined ? undefined : rollSave(game, before, who, best, user.dc(before, dcStat), source, rng);
+  if (rolled?.saved) return say(rolled.turn, msg("battle.runAway.saved", { target, ...rolled.check }, isHero ? "good" : "warn"));
+  const said = say(rolled?.turn ?? before, msg("battle.runAway", { target, from, ...rolled?.check }, isHero ? "bad" : "good"));
+  // Running takes the reaction of who runs.
+  const gone = isHero ? spend(said, { reaction: false }) : withEffects(said, { ran: [...(said.effects.ran ?? []), who] });
+  if (isHero) return user.who === "hero" ? gone : enemyPartingStrike(game, gone, user.who, rng);
+  return user.who === "hero" ? partingStrike(game, gone, who, rng) : gone;
 }

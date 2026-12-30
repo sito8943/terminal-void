@@ -16,7 +16,7 @@ import { enemySpellDc } from "../stats";
 import type { Dice, Enemy } from "../types";
 import { checkEdge, conditionAdvantage, endByAttack, enemySkillDc, gainCondition, type Holder } from "./conditions";
 import { healEnemy } from "./damage";
-import { alwaysHit, curse, land, saveOrHarm, type Blow, type User } from "./landing";
+import { alwaysHit, curse, driveAway, land, saveOrHarm, type Blow, type User } from "./landing";
 import { cutRoll, shieldFrom, stopSpell } from "./reactions";
 import { heroArmor } from "./strikes";
 import { summon } from "./summon";
@@ -38,7 +38,7 @@ export interface EnemyMove {
 }
 
 /** It would do something to the hero when used. */
-const isAtHero = (effect: Effect): boolean => isUsed(effect) && (effect.do === "damage" || effect.do === "condition") && toOf(effect) !== "self";
+const isAtHero = (effect: Effect): boolean => isUsed(effect) && (effect.do === "damage" || effect.do === "condition" || effect.do === "runAway") && toOf(effect) !== "self";
 
 /** These effects of a skill or a spell of the enemy at `index`, in order. A shield of the hero may stop all of a spell, for them only. */
 export function enemyEffects(game: GameData, before: EnemyMove, index: number, source: Source, effects: readonly Effect[], rng: Rng): EnemyMove {
@@ -56,6 +56,8 @@ export function enemyEffects(game: GameData, before: EnemyMove, index: number, s
         return effect.when === "hit" || effect.when === "miss" ? now : { ...now, turn: harm(game, now.turn, index, source, effect, reached(now.turn, effect), rng) };
       case "condition":
         return { ...now, turn: toOf(effect) === "self" ? gainCondition(now.turn, index, effect.condition) : reached(now.turn, effect).reduce((turn, who) => curse(game, turn, who, source, effect, enemyUses(game, enemy, index), rng), now.turn) };
+      case "runAway":
+        return { ...now, turn: reached(now.turn, effect).reduce((turn, who) => driveAway(game, turn, who, source, effect, enemyUses(game, enemy, index), rng), now.turn) };
       case "heal":
         return effect.when === "hit" ? now : { ...now, turn: healSelf(game, now.turn, index, source, effect, rng) };
       case "moreActions":

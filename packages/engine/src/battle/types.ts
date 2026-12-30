@@ -107,6 +107,8 @@ export interface BattleEffects {
   enemyHidden: Readonly<Record<number, number>>;
   /** The shield spell that is up (see `shield`), for the spells it stops. Missing in older saves, like the ones below. */
   shieldSpell?: string | null;
+  /** Positions of the enemies that ran away since their last turn: they have no reaction left to run again. */
+  ran?: readonly number[];
   /** The spell the hero is keeping up. (This and the ones below are missing in older saves.) */
   concentration?: string | null;
   /** HP that go before the hero's own; they don't add up, and end with the battle. */

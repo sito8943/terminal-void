@@ -17,7 +17,7 @@ import { keepFocus, keptBy } from "./concentration";
 import { checkEdge, combine, conditionAdvantage, conditionSpellDc, endByAttack, gainCondition, skillDc, spellEdge, type Holder } from "./conditions";
 import { gainTempHp } from "./damage";
 import { inspireAttack } from "./inspire";
-import { alwaysHit, curse, land, saveOrHarm, type Blow, type User } from "./landing";
+import { alwaysHit, curse, driveAway, land, saveOrHarm, type Blow, type User } from "./landing";
 import { extraDamages, heroAdvantage, revealed, seek } from "./strikes";
 import type { Turn } from "./types";
 import { alive, firstAlive, isStanding, rollAttack, say, spend, withEffects } from "./utils";
@@ -56,6 +56,8 @@ function useEffect(game: GameData, turn: Turn, use: Use, effect: Effect, reached
       return effect.when === "hit" ? turn : healHero(game, turn, source, effect, rng);
     case "condition":
       return toOf(effect) === "self" ? gainCondition(turn, "hero", effect.condition, { turns: 0, ...keptBy(game, source) }) : each((now, index) => curse(game, now, holderAt(index), source, effect, heroUses(game), rng));
+    case "runAway":
+      return effect.when === "hit" ? turn : each((now, index) => driveAway(game, now, holderAt(index), source, effect, heroUses(game), rng));
     case "mark":
       return each((now, index) => {
         const target = nameOf(now.enemies[index]!);
