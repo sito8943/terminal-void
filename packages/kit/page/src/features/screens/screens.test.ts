@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { OPTION_GROUPS } from "@/lang";
 import { FLOWS, SCREENS } from "./constants";
 import { atOf, foundIn, missingOf, moveScreens, resetScreens, waysOf } from "./ScreensView/utils";
-import { isOn, LABELS_AT, screenOf, screensFor, screensTo, withNameLast } from "./utils";
+import { isOn, LABELS_AT, screenOf, screensTo } from "./utils";
 
 const GAMES = resolve(import.meta.dirname, "../../../../../../games");
 
@@ -23,9 +23,10 @@ function placesIn(game: string, lang: string): string[][] {
 
 const isLabel = (path: string[]) => LABELS_AT.every((key, i) => path[i] === key);
 
-it("each screen of the app has its background picture in exactly one screen of the map", () => {
+it("each screen of the app, and the picture its new hero steps share, has its background picture in exactly one screen of the map", () => {
   const source = readFileSync(resolve(import.meta.dirname, "../../../../../look/src/screens.ts"), "utf8");
-  const ids = [...source.matchAll(/"(\w+)"/g)].map((m) => m[1]);
+  const ids = [...(/SCREEN_IDS = \[([^\]]*)\]/.exec(source)?.[1] ?? "").matchAll(/"(\w+)"/g)].map((m) => m[1]);
+  ids.push("newHero");
   expect(SCREENS.flatMap((s) => s.backgrounds).toSorted()).toEqual(ids.toSorted());
 });
 
@@ -98,8 +99,8 @@ it("a search finds screens by their name, then the texts of the screens, in any 
 
 it("the texts of things with no page of their own are on a screen", () => {
   expect(screenOf(["content", "titles", "wraith_slayer"])?.id).toBe("ending");
-  expect(screenOf(["content", "genders", "female"])?.id).toBe("gender");
-  expect(screenOf(["content", "byGender", "female", "classes", "mage"])?.id).toBe("gender");
+  expect(screenOf(["content", "genders", "female"])?.id).toBe("newHero");
+  expect(screenOf(["content", "byGender", "female", "classes", "mage"])?.id).toBe("newHero");
   expect(screenOf(["content", "features", "chest", "option"])?.id).toBe("explore");
 });
 
@@ -132,32 +133,25 @@ it("counts, by language, the texts of a screen nobody wrote yet that the checker
   expect(missingOf({ problems: [], editing: { langs: ["en", "es"] } } as never, texts)).toEqual({});
 });
 
-const goes = (screens: readonly { id: string; goes: readonly { to: string }[] }[], id: string) => screens.find((screen) => screen.id === id)?.goes.map(({ to }) => to);
-const homeNew = (screens: typeof SCREENS) => screens.find(({ id }) => id === "home")?.goes.find(({ by }) => by === "newGame")?.to;
-const column = (screens: typeof SCREENS, id: string) => screens.find((screen) => screen.id === id)?.at[0];
+describe("the new hero screen", () => {
+  const hero = SCREENS.find(({ id }) => id === "newHero");
 
-describe("the name asked last", () => {
-  it("is the screens as they are when off", () => {
-    expect(withNameLast(SCREENS, null)).toBe(SCREENS);
-    expect(screensFor(false)).toBe(SCREENS);
-    expect(homeNew(SCREENS)).toBe("name");
-    expect(goes(SCREENS, "name")).toEqual(["race"]);
-    expect(goes(SCREENS, "class")).toEqual(["explore"]);
+  it("is one screen for the steps of the app, reached from Home and leading to Explore", () => {
+    expect(SCREENS.filter(({ flow }) => flow === "hero").map(({ id }) => id)).toEqual(["newHero"]);
+    expect(hero?.backgrounds).toEqual(["newHero", "name", "race", "subrace", "gender", "class"]);
+    expect(SCREENS.find(({ id }) => id === "home")?.goes.find(({ by }) => by === "newGame")?.to).toBe("newHero");
+    expect(hero?.goes.map(({ to }) => to)).toEqual(["explore"]);
+    expect(screensTo("explore").map(({ id }) => id)).toContain("newHero");
   });
 
-  it("goes Home, race, subrace, gender, class, name, Explore when on", () => {
-    const last = withNameLast(SCREENS, true);
-    expect(homeNew(last)).toBe("race");
-    expect(goes(last, "class")).toEqual(["name"]);
-    expect(goes(last, "name")).toEqual(["explore"]);
-    expect(goes(last, "race")).toEqual(["subrace", "gender"]);
-    expect(["race", "gender", "class", "name"].map((id) => column(last, id))).toEqual([3, 4, 5, 6]);
-    expect(column(last, "subrace")).toBe(3);
-    expect(screensFor(true)).toBe(screensFor(true));
-    // Nothing else moves, and no two share a place.
-    expect(last.filter(({ flow }) => flow !== "hero").map(({ at }) => at)).toEqual(SCREENS.filter(({ flow }) => flow !== "hero").map(({ at }) => at));
-    const places = last.map(({ at }) => at.join());
-    expect(new Set(places).size).toBe(places.length);
-    expect(last.map(({ id }) => id)).toEqual(SCREENS.map(({ id }) => id));
+  it("has the texts of every step", () => {
+    for (const path of [["words", "ui", "lines", "nameStory"], ["words", "ui", "lines", "raceStory"], ["words", "ui", "lines", "subraceStory"], ["words", "ui", "lines", "genderStory"], ["words", "ui", "lines", "classStory"]]) {
+      expect(screenOf(path)?.id).toBe("newHero");
+    }
+  });
+
+  it("leaves no empty column on the map", () => {
+    const columns = [...new Set(SCREENS.map(({ at }) => at[0]))].toSorted((a, b) => a - b);
+    expect(columns).toEqual(columns.map((_, i) => i));
   });
 });

@@ -1,7 +1,6 @@
 import { ReactFlowProvider } from "@xyflow/react";
 import { useMemo, useState, type CSSProperties } from "react";
 import { SCREENS } from "@/features/screens/constants";
-import { screensFor } from "@/features/screens/utils";
 import { useMenus } from "@/features/screens/hooks/useMenus";
 import { addressOf, goTo, type Menus, type Project, type ViewProps } from "@/shared/lib";
 import { Canvas } from "./Canvas";
@@ -31,7 +30,7 @@ function Editor({ project, menus, selected }: EditorProps) {
   const found = useMemo(() => foundIn(texts, search), [texts, search]);
   // look.json may be broken: the texts can still be written.
   const actions = useMenus(menus);
-  const screen = screensFor(menus?.nameLast).find(({ id }) => id === selected);
+  const screen = SCREENS.find(({ id }) => id === selected);
   // A screen open takes the place of the map; the map comes back when it closes.
   if (screen) return <ScreenDetail key={screen.id} screen={screen} project={project} actions={menus ? actions : undefined} onBack={() => open()} />;
   return (

@@ -1,4 +1,4 @@
-import { SCREEN_IDS } from "@terminal-void/look";
+import { SCREEN_GROUPS, SCREEN_IDS } from "@terminal-void/look";
 import { idsOf, obj, str, type Obj } from "../data";
 import { suggestion, warning } from "../report";
 import { conditionsIn } from "../game/conditions";
@@ -55,7 +55,7 @@ export function pictures({ game, look }: Subject): Problem[] {
     { where: "pictures.conditions", entries: obj(all.conditions), ids: conditionsIn(game) },
     { where: "pictures.npcs", entries: obj(all.npcs), ids: idsOf(game.npcs) },
     { where: "pictures.scenarios", entries: obj(all.scenarios), ids: idsOf(game.scenarios) },
-    { where: "pictures.screens", entries: obj(all.screens), ids: [...SCREEN_IDS] },
+    { where: "pictures.screens", entries: obj(all.screens), ids: [...SCREEN_IDS, ...Object.keys(SCREEN_GROUPS)] },
     { where: "damageElements", entries: elements, ids: idsOf(game.damageTypes) },
   ].flatMap(({ where, entries, ids }) =>
     Object.keys(entries)

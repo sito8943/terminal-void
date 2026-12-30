@@ -7,8 +7,9 @@ import { FieldGroup, GameText, InfoTip, Link, Switch, Tabs, type Tab } from "@/s
 import { PictureWell } from "@/features/things/ThingsView/PictureWell";
 import { OptionRow } from "@/features/screens/components/OptionRow";
 import type { MenusActions } from "@/features/screens/hooks/useMenus";
+import { SHARED_BACKGROUNDS } from "@/features/screens/constants";
 import type { Screen } from "@/features/screens/types";
-import { LABELS_AT, screensFor, screensTo } from "@/features/screens/utils";
+import { LABELS_AT, screensTo } from "@/features/screens/utils";
 import { langName, optionName, placeOf, WORDS } from "@/lang";
 import { useStudio } from "@/shared/hooks/useStudio";
 import { addressOf, isMissing, keyOf, rowAt, setTabInAddress, tabInAddress, type Project, type TextRow } from "@/shared/lib";
@@ -78,7 +79,7 @@ export function ScreenDetail({ screen, project, actions, onBack }: ScreenDetailP
   const options = menus ? screen.options.filter((id) => Object.hasOwn(menus.icons, id)) : [];
   const byItself = screen.goes.filter(({ by }) => by === undefined);
   const byOption = screen.goes.filter((way): way is typeof way & { by: string } => way.by !== undefined);
-  const from = screensTo(screen.id, screensFor(menus?.nameLast));
+  const from = screensTo(screen.id);
   const about = words.about[screen.id];
   const tabWords = words.tabs;
 
@@ -214,11 +215,13 @@ export function ScreenDetail({ screen, project, actions, onBack }: ScreenDetailP
             </span>
             <div className={screen.backgrounds.length > 1 ? "detail__portraits" : "detail__portraits detail__portraits--one"}>
               {screen.backgrounds.map((id) => {
-                const isBlack = menus?.blackScreens?.includes(id) ?? false;
+                const isShared = SHARED_BACKGROUNDS.includes(id);
+                const isBlack = !isShared && (menus?.blackScreens?.includes(id) ?? false);
                 return (
                   <div key={id} className="field">
                     <PictureWell table="screens" pictureId={id} name={words.backgroundNames[id] ?? id} label={words.backgroundNames[id] ?? id} picture={project.editing.pictures.screens?.[id]} />
-                    {actions && (
+                    {isShared && <p className="hint">{words.sharedHint}</p>}
+                    {actions && !isShared && (
                       <span className="field__head">
                         <Switch label={words.blackScreen} data-key={`black-${id}`} isOn={isBlack} onChange={(on) => actions.setBlack(id, on)} />
                         <InfoTip text={words.blackHint} />
@@ -239,7 +242,7 @@ export function ScreenDetail({ screen, project, actions, onBack }: ScreenDetailP
           <h1 className="detail__title">{name}</h1>
           <p className="hint screen-panel__sub">{subtitle}</p>
           <code className="hint">{screen.id}</code>
-          {screen.id === "name" && menus && actions && (
+          {screen.id === "newHero" && menus && actions && (
             <span className="field__head">
               <Switch label={words.nameLast} data-key="name-last" isOn={menus.nameLast === true} onChange={actions.setNameLast} />
               <InfoTip text={words.nameLastHint} />

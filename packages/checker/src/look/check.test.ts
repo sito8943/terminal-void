@@ -141,6 +141,10 @@ describe("checkLook", () => {
     expect(check({ "pictures.screens": { shpo: src } }).map((p) => p.where)).toContain("pictures.screens.shpo");
   });
 
+  it("newHero, the picture shared by the steps of a new hero, is not an unknown id", () => {
+    expect(check({ "pictures.screens": { newHero: { src: "p.svg" } } }).map((p) => p.where)).not.toContain("pictures.screens.newHero");
+  });
+
   it("black screens are ids of the app's screens", () => {
     expect(check({ blackScreens: ["shop", "inventory"] })).toEqual([]);
     expect(check({ blackScreens: ["shpo"] }).map((p) => p.where)).toEqual(["blackScreens[0]"]);
