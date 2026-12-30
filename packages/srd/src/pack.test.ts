@@ -177,6 +177,14 @@ describe("the pack", () => {
     expect(attacks).toEqual({});
   });
 
+  it("Shield brings the spell it stops, or lets it through when that one stays out", () => {
+    const have = { ids: { damageTypes: ["force"] }, attacks: [], checks: [] };
+    const shieldOf = (leftOut: string[]) => importOf(PACK, have, [{ table: "spells", id: "shield" }], leftOut).entries.map(({ entry: { id, row } }) => [id, row.effects]);
+    expect(shieldOf([]).map(([id]) => id)).toEqual(["magic_missile", "shield"]);
+    expect(shieldOf([])[1]?.[1]).toEqual([{ do: "armor", when: "hurt", ac: 5, stops: ["magic_missile"] }]);
+    expect(shieldOf(["spells magic_missile"])).toEqual([["shield", [{ do: "armor", when: "hurt", ac: 5 }]]]);
+  });
+
   it("what an entry can go without stays out when unticked, and the entry stops naming it", () => {
     const have = { ids: { stats: ["str", "dex", "con", "int", "wis", "cha"] }, attacks: [], checks: [] };
     const { entries, leftOut } = importOf(PACK, have, [{ table: "enemies", id: "wolf" }], ["conditions prone", "skills pack_tactics", "damageTypes physical"]);
