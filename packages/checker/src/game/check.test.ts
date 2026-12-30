@@ -341,6 +341,13 @@ describe("checkGame", () => {
     expectOne({ ...casting([mark], kept), "enemies.rat.spells": ["bolt"], "enemies.rat.mp": 3 }, "error", "enemies.rat.spells", "only heroes");
   });
 
+  it("asks a class that casts at level 1 for a spell that does damage, but not one that fights with its weapon", () => {
+    expect(found({})).not.toContainEqual(expect.stringContaining("none does damage"));
+    expectOne({ "spells.spark.classes": { witch: 2 }, "spells.lullaby.classes": { witch: 1 } }, "warning", "classes.witch", "none does damage");
+    expect(found({ "spells.spark.classes": { witch: 2 }, "spells.lullaby.classes": { witch: 2 } })).not.toContainEqual(expect.stringContaining("none does damage"));
+    expect(found({ "spells.spark.classes": { witch: 2 }, "spells.lullaby.classes": { witch: 1 }, "spells.lullaby.bonusAction": true })).not.toContainEqual(expect.stringContaining("none does damage"));
+  });
+
   it("knows the condition of the surprised side", () => {
     expect(found({ "rules.surprised": "prone" })).toEqual([]);
     expectOne({ "rules.surprised": "pron" }, "error", "rules.surprised", 'Did you mean "prone"');
@@ -639,7 +646,7 @@ describe("checkGame", () => {
     ["a feature in no room", { "rooms.hall.feature": undefined }, "features.well"],
     ["a scenario without rooms", { "scenarios.dry": { area: "cellar" } }, "scenarios.dry"],
     ["an area without rooms", { "areas.roof": { levels: [1, 3], groups: [{ enemies: ["rat"] }] } }, "areas.roof"],
-    ["a class with spells but no damage at level 1", { "spells.spark.classes": { witch: 2 } }, "classes.witch"],
+    ["a class that casts at level 1 but does no damage", { "spells.spark.classes": { witch: 2 }, "spells.lullaby.classes": { witch: 1 } }, "classes.witch"],
     ["a spell above the last level", { "spells.lullaby.classes": { witch: 9 } }, "spells.lullaby.classes.witch"],
     ["an enemy that can't pay its spell", { "enemies.rat.spells": ["lullaby"] }, "enemies.rat.mp"],
     ["a damage spell without a damage type", { "spells.spark.effects.0.damageType": undefined }, "spells.spark.effects[0].damageType"],

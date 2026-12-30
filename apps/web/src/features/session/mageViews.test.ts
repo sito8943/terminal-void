@@ -80,9 +80,9 @@ describe("mage screens", () => {
     expect(text).not.toMatch(/MP|Spells|Fire Bolt|reactions/);
   });
 
-  it("the character sheet names the spells; their own screen explains them", () => {
+  it("the character sheet doesn't list the spells: their own screen does", () => {
     const sheet = characterView(LOCALES.en, mage);
-    expect(sheet.lines.at(-1)).toBe("Spells: Fire Bolt, Magic Missile, Shield");
+    expect(sheet.lines.some((line) => line.includes("Fire Bolt"))).toBe(false);
     expect(sheet.options.map((o) => o.label)).toEqual(["Spells", "Back"]);
     const spells = spellsView(LOCALES.es, mage);
     expect(spells.lines[1]).toBe("Descarga de fuego (0 PM): ataque: 1d10 de daño (fuego)");

@@ -252,8 +252,6 @@ export interface UiTexts {
     /** A skill or spell that costs HP: "Blood Bolt (3 HP)". */
     hpCost: (name: string, hp: number) => string;
     /** Names only; the details have their own screen. */
-    spells: (list: string) => string;
-    skills: (list: string) => string;
     /** "Action Surge (1 per battle): …"; no uses for the ones without a limit. */
     skill: (name: string, uses: number | null, description: string) => string;
     hidden: string;
