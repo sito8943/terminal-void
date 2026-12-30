@@ -1,5 +1,5 @@
 import {
-  diceAverage, entryOf, formatDice, nameOf,
+  diceAverage, entryOf, formatDice, harmOf, nameOf,
   type Action, type BattlePhase, type Character, type DamagePart, type Dice, type Enemy, type GameState, type Message, type ShopOffer, type Weapon,
 } from "@terminal-void/engine";
 import { enemyDescription, featureTexts, nameOfText, resolveName, type Locale } from "@/lang";
@@ -201,7 +201,7 @@ export function featureText(t: Locale, game: GameState): { line: string; options
 export function spellDetail(t: Locale, c: Character, key: string): string {
   const power = spellDice(c, key);
   const text = entryOf(t.content.spells, key)?.description(power ? formatDice(power) : "") ?? "";
-  const damage = dataOf("spells", key).effects.find((effect) => effect.do === "damage");
+  const damage = harmOf(dataOf("spells", key).effects);
   const type = power && damage ? [damageTypeName(t, damage.damageType), extraText(t, damage.extraDamage).slice(1)].filter(Boolean).join(" ") : "";
   return type ? `${text} (${type})` : text;
 }

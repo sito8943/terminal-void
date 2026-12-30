@@ -1,4 +1,4 @@
-import { entryOf, type Effect, type Message, type Name, type Ref } from "@terminal-void/engine";
+import { entryOf, harmOf, type Effect, type Message, type Name, type Ref } from "@terminal-void/engine";
 import type { HistoryEntry } from "@/shared/lib/session";
 import { GAME, LOOK } from "@/shared/lib/game";
 import { ARRIVAL_KEYS, MAX_SOUNDS, MINOR_SOUNDS } from "./constants";
@@ -13,7 +13,7 @@ const typeElement = (type?: string): Element | undefined => (type === undefined 
 function elementOf(source: Name): Element | undefined {
   if (typeof source === "string") return undefined;
   const row = entryOf<{ effects: readonly Effect[] }>(source.ref === "skill" ? GAME.skills : GAME.spells, source.id);
-  return typeElement(row?.effects.find((effect) => effect.do === "damage")?.damageType);
+  return typeElement(row && harmOf(row.effects)?.damageType);
 }
 
 /** An attack that lands: on an enemy it flashes, on the hero the screen shakes. */

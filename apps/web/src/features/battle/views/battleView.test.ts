@@ -26,7 +26,7 @@ describe("battleView", () => {
   });
 
   it("says what the hero keeps for the battle, and the armor and attacks of their form", () => {
-    const effects = { ...NO_EFFECTS, tempHp: 4, inspired: { skill: "x", dice: { count: 1, sides: 6, bonus: 0 } }, form: "wolf" };
+    const effects = { ...NO_EFFECTS, tempHp: 4, inspired: { by: { ref: "skill" as const, id: "x" }, dice: { count: 1, sides: 6, bonus: 0 } }, form: "wolf" };
     const wolf = createEnemy("wolf");
     const line = battleView(LOCALES.en, hero, battle([createEnemy("orc")], { effects })).lines[0];
     expect(line).toBe(`Ada  HP 12/12   Armor ${wolf.ac}   (as Wolf, +4 temporary HP, inspired: 1d6)`);
