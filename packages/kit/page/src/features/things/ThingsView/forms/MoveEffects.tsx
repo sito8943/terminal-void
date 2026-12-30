@@ -1,28 +1,16 @@
 import { faPlus } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Button } from "@sito/ui";
-import { EFFECTS, type EffectKind, type EffectMoment, type EffectRule, type EffectTarget } from "@terminal-void/engine";
+import type { EffectKind, EffectMoment, EffectTarget } from "@terminal-void/engine";
 import { useState } from "react";
 import { FieldGroup } from "@/shared/components";
 import { WORDS } from "@/lang";
-import { conditionsIn, dataEdit, firstBlock, idsOf, neededBy, savesIn, tableOf, thingAt, type BlockChoices, type BlockData, type Edit, type MoveTable } from "@/shared/lib";
+import { conditionsIn, dataEdit, firstBlock, idsOf, momentOf, momentsFor, neededBy, ruleOf, savesIn, tableOf, thingAt, type BlockChoices, type BlockData, type Edit, type MoveTable } from "@/shared/lib";
 import type { FormProps } from "@/features/things/ThingsView/types";
 import { describeBlock } from "@/features/things/ThingsView/utils";
 import { AddEffect } from "./AddEffect";
 import { EffectFields } from "./EffectFields";
 import { TryMove } from "./TryMove";
-
-/** Undefined for a kind the engine doesn't know: a mistake in the file. */
-const ruleOf = ({ do: kind }: BlockData): EffectRule | undefined => EFFECTS[kind as EffectKind];
-/** What it says, or the usual one of its kind. One the engine doesn't know shows with the used ones, to be taken out. */
-function momentOf(block: BlockData): EffectMoment {
-  const rule = ruleOf(block);
-  return rule?.when.find((one) => rule.when.length > 1 && one === block.when) ?? rule?.when[0] ?? "use";
-}
-
-/** The moments an effect can move to: on a hit when some damage can land, at the end of a turn when the spell is kept up. */
-const momentsFor = (block: BlockData, blocks: readonly BlockData[], isKept: boolean): readonly EffectMoment[] =>
-  (ruleOf(block)?.when ?? []).filter((one) => one === momentOf(block) || (one === "hit" ? blocks.some((other) => other.do === "damage") : one !== "turnEnd" || isKept));
 
 interface MoveEffectsProps extends FormProps {
   table: MoveTable;
@@ -45,11 +33,13 @@ export function MoveEffects({ table, id, project, actions }: MoveEffectsProps) {
   const blocks: readonly BlockData[] = effects.map((one) => tableOf(one) as BlockData);
   const choices: BlockChoices = { checks: idsOf(data.checks), stats: savesIn(data), conditions: conditionsIn(data), spells: idsOf(data.spells), enemies: idsOf(data.enemies) };
   const save = (next: readonly BlockData[], also: readonly Edit[] = []) => actions.run(id, [dataEdit(data, table, [id, "effects"], next.length > 0 ? next : null), ...also], words.blocks);
-  const add = (kind: EffectKind) => {
-    void save([...blocks, firstBlock(kind, choices, table)], neededBy(data, table, id, kind));
+  const add = (kind: EffectKind, moment: EffectMoment) => {
+    const block = firstBlock(kind, choices, table, moment);
+    void save([...blocks, block], neededBy(data, table, id, block));
     setAdding(false);
     setOpen(blocks.length);
   };
+  const change = (index: number, next: BlockData) => save(blocks.map((one, i) => (i === index ? next : one)), neededBy(data, table, id, next));
   const remove = (index: number) => {
     void save(blocks.filter((_, i) => i !== index));
     setOpen(null);
@@ -72,10 +62,10 @@ export function MoveEffects({ table, id, project, actions }: MoveEffectsProps) {
                   <button type="button" className="effect__line" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : index)}>
                     <strong>{words.kinds[block.do as EffectKind]?.label ?? block.do}</strong>
                     <span>{describeBlock(block, actions.nameOf)}</span>
-                    <span className="effect__who">{rule?.when[0] === "use" && to !== undefined && (words.targets[to as EffectTarget] ?? to)}</span>
+                    <span className="effect__who">{(moment === "use" || (rule?.to.length ?? 0) > 1) && to !== undefined && (words.targets[to as EffectTarget] ?? to)}</span>
                   </button>
                   {isOpen && (
-                    <EffectFields {...{ table, id, project, actions, block, index, choices }} moments={momentsFor(block, blocks, isKept)} onChange={(next) => void save(blocks.map((one, i) => (i === index ? next : one)))} onRemove={() => remove(index)} />
+                    <EffectFields {...{ table, id, project, actions, block, index, choices }} moments={momentsFor(block, blocks, table, { isUsed: isUsed || isAnswer, isKept })} onChange={(next) => void change(index, next)} onRemove={() => remove(index)} />
                   )}
                 </li>
               );
@@ -83,7 +73,7 @@ export function MoveEffects({ table, id, project, actions }: MoveEffectsProps) {
           </ul>
         </FieldGroup>
       ))}
-      {isAdding && <AddEffect table={table} isUsed={isUsed} has={blocks.map((block) => String(block.do))} choices={choices} onPick={add} />}
+      {isAdding && <AddEffect table={table} isUsed={isUsed} isReaction={isAnswer || ("cost" in row && row.cost === "reaction")} has={blocks} choices={choices} onPick={add} />}
       <div className="effects__end">
         <Button
           variant="outlined"

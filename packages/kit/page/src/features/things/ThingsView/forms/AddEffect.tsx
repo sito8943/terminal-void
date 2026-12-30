@@ -1,37 +1,41 @@
 import { Button } from "@sito/ui";
-import { EFFECTS, type EffectKind } from "@terminal-void/engine";
+import type { EffectKind, EffectMoment } from "@terminal-void/engine";
 import { useState } from "react";
 import { FieldGroup } from "@/shared/components";
 import { WORDS } from "@/lang";
-import type { BlockChoices, MoveTable } from "@/shared/lib";
+import { kindOf, passiveKinds, usedKinds, type BlockChoices, type BlockData, type MoveTable } from "@/shared/lib";
 
-const ONE_OF = { skills: "skill", spells: "spell" } as const;
+/** What a reaction spell can do to who hurt the hero. */
+const ANSWERS: readonly EffectKind[] = ["damage", "condition"];
 
 interface AddEffectProps {
   table: MoveTable;
   /** The player uses it; without this, it works by itself. */
   isUsed: boolean;
-  /** The kinds it has now. */
-  has: readonly string[];
+  /** It answers a hit. */
+  isReaction: boolean;
+  /** The effects it has now. */
+  has: readonly BlockData[];
   choices: BlockChoices;
-  onPick: (kind: EffectKind) => void;
+  onPick: (kind: EffectKind, moment: EffectMoment) => void;
 }
 
-/** The effects a skill or a spell can have, by name: first the ones that go with how it is used. */
-export function AddEffect({ table, isUsed, has, choices, onPick }: AddEffectProps) {
+/** The effects a skill or a spell can have, by name: first the ones that go with how it is used. When each one happens is chosen in its fields. */
+export function AddEffect({ table, isUsed, isReaction, has, choices, onPick }: AddEffectProps) {
   const [isAll, setAll] = useState(false);
   const words = WORDS.things.skill;
   // A kind that needs something the game doesn't have would not be valid.
-  const offered = (Object.keys(EFFECTS) as EffectKind[]).filter((kind) => (EFFECTS[kind].only ?? ONE_OF[table]) === ONE_OF[table] && (kind !== "spellBonus" || choices.spells.length > 0) && (kind !== "shapeshift" || choices.enemies.length > 0));
-  const used = offered.filter((kind) => EFFECTS[kind].when[0] === "use");
-  const byItself = offered.filter((kind) => EFFECTS[kind].when[0] !== "use");
+  const used = usedKinds(table)
+    .filter((kind) => kind !== "shapeshift" || choices.enemies.length > 0)
+    .map((kind): [EffectKind, EffectMoment] => [kind, "use"]);
+  const byItself = passiveKinds(table, isReaction);
   // A reaction spell raises armor against a hit, or answers who hurt the hero: never both, and it has no time to be kept up.
-  const answers = used.filter((kind) => EFFECTS[kind].to.includes("enemy") && kind !== "mark");
-  const reactions = has.includes("armor") ? [] : has.length > 0 ? answers : [...byItself, ...answers];
-  const grid = (kinds: readonly EffectKind[]) => (
+  const answers = used.filter(([kind]) => ANSWERS.includes(kind));
+  const reactions = has.some((block) => kindOf(block) === "armor.hurt") ? [] : has.length > 0 ? answers : [...byItself, ...answers];
+  const grid = (kinds: readonly [EffectKind, EffectMoment][]) => (
     <div className="effects__kinds">
-      {kinds.map((kind) => (
-        <button key={kind} type="button" className="choices__one" title={words.kinds[kind].info} onClick={() => onPick(kind)}>
+      {kinds.map(([kind, moment]) => (
+        <button key={kind} type="button" className="choices__one" title={words.kinds[kind].info} onClick={() => onPick(kind, moment)}>
           {words.kinds[kind].label}
         </button>
       ))}

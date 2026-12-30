@@ -29,7 +29,7 @@ it("plays the skill with the game's own rules, on whoever it is used on", async 
 });
 
 it("says what a move gave besides HP", async () => {
-  const trial = started(await gameWith({ surge: { classes: { adventurer: 1 }, cost: "free", effects: [{ do: "extraActions", count: 1 }, { do: "aim" }] } }), "surge");
+  const trial = started(await gameWith({ surge: { classes: { adventurer: 1 }, cost: "free", effects: [{ do: "moreActions", count: 1 }, { do: "roll", gives: "advantage" }] } }), "surge");
   expect(targetsOf(trial, { table: "skills", id: "surge" })).toEqual([]);
   expect(play(trial, { type: "skill", skill: "surge" }).changes).toEqual([{ what: "actions", who: "hero", by: 1 }, { what: "aiming", who: "hero" }]);
 });

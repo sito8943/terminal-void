@@ -1,10 +1,10 @@
 import { Button } from "@sito/ui";
-import { EFFECTS, MAIN_STAT, type EffectKind, type EffectMoment, type EffectTarget } from "@terminal-void/engine";
+import { MAIN_STAT, type EffectKind, type EffectMoment, type EffectTarget } from "@terminal-void/engine";
 import { useState, type ReactNode } from "react";
 import { ChoiceField, InfoTip, NumberField, SelectField, Switch } from "@/shared/components";
 import { DiceField } from "@/features/things/components/DiceField";
 import { WORDS } from "@/lang";
-import { dealtTypesIn, idsOf, landingOf, maxLevelOf, percentOf, setPool, shareOf, textsOf, withField, withLanding, withMoment, withOwnDamage, type BlockChoices, type BlockData, type Landing, type MoveTable } from "@/shared/lib";
+import { dealtTypesIn, DOES, doesOf, idsOf, kindOf, landingOf, maxLevelOf, momentOf, percentOf, ruleOf, setPool, shareOf, textsOf, withDice, withDoes, withField, withHitSpell, withLanding, withMoment, withOwnDamage, withSaves, withTarget, type BlockChoices, type BlockData, type Landing, type MoveTable } from "@/shared/lib";
 import type { FormProps } from "@/features/things/ThingsView/types";
 import { conditionOptions, optionsOf, saveName } from "@/features/things/ThingsView/utils";
 import { CalledEnemies } from "./CalledEnemies";
@@ -13,7 +13,7 @@ import { LevelRows } from "./LevelRows";
 import { PickSwitches } from "./PickSwitches";
 import { SendsBackFields } from "./SendsBackFields";
 
-const WHEN = ["advantage", "marked", "wounded"] as const;
+const IF = ["advantage", "marked", "wounded"] as const;
 const LANDINGS: readonly Landing[] = ["attack", "save", "always"];
 /** The level other dice come at first (Bardic Inspiration: 5). */
 const FIRST_LEVEL_UP = 5;
@@ -44,9 +44,10 @@ export function EffectFields({ table, id, block, index, choices, moments, projec
   const count = (name: string, label: string, min: number, max: number, isRequired = true, info?: string) => (
     <NumberField key={name} label={label} info={info} data-key={key(name)} value={num(values[name])} min={min} max={max} isRequired={isRequired} invalidText={WORDS.number(min, max)} onCommit={set(name)} />
   );
-  const dice = (name: string, label: string) => <DiceField key={name} label={label} data-key={key(name)} isRequired value={text(values[name])} onCommit={(next) => next !== null && set(name)(next)} />;
-  const select = (name: string, label: string, options: readonly { value: string; label: string }[]) => (
-    <SelectField key={name} label={label} data-key={key(name)} value={text(values[name])} options={optionsOf(options.map(({ value }) => value), values[name], (value) => options.find((one) => one.value === value)?.label ?? value)} onChange={set(name)} />
+  /** Dice that are all of the effect; or, with `isOptional`, that a stat or the level can do without. */
+  const dice = (isOptional = false) => <DiceField key="dice" label={words.fields.dice} data-key={key("dice")} isRequired={!isOptional} value={block.dice ?? ""} onCommit={(next) => (next !== null || isOptional) && onChange(withDice(block, next))} />;
+  const select = (name: string, label: string, options: readonly { value: string; label: string }[], info?: string, change: (value: string) => void = set(name)) => (
+    <SelectField key={name} label={label} info={info} data-key={key(name)} value={text(values[name])} options={optionsOf(options.map(({ value }) => value), values[name], (value) => options.find((one) => one.value === value)?.label ?? value)} onChange={change} />
   );
   const statOptions = stats.map((stat) => ({ value: stat, label: saveName(data, stat, actions.nameOf) }));
   const withMain = [...statOptions, { value: MAIN_STAT, label: words.fields.mainStat }];
@@ -102,69 +103,136 @@ export function EffectFields({ table, id, block, index, choices, moments, projec
       onChange={set("damageType")}
     />
   );
-  /** By kind: what always shows, and what waits under "More options". */
-  const fields: Partial<Record<string, () => readonly [ReactNode[], ReactNode[]?]>> = {
-    heal: () => {
-      if (block.when === "hit") return [[percent("share", words.fields.share, true, words.fields.shareInfo)]];
-      const pool = toggle("points", words.fields.pool, words.fields.points, words.fields.pointsInfo, (isOn) => void actions.run(id, setPool(data, id, index, isOn), words.blocks));
-      const upTo = percent("upTo", words.fields.upTo, false, words.fields.upToInfo);
-      if (block.points === true) return [[pool], [upTo]];
-      const amount = <DiceField key="dice" label={words.fields.dice} data-key={key("dice")} value={block.dice ?? ""} onCommit={set("dice")} />;
-      return [[amount, optionalStat(words.fields.healStat)], [count("perLevel", words.fields.perLevel, 0, 99, false, words.fields.perLevelInfo), upTo, table === "skills" && pool]];
-    },
-    damage: () => {
-      const landing = landingOf(block);
-      return [
-        [
-          dice("dice", words.fields.dice),
-          optionalStat(words.fields.healStat),
-          damageType(undefined, WORDS.things.damageType.none),
-          <div key="landing" className="effect__wide">
-            <ChoiceField label={words.fields.landing} data-key={key("roll")} value={landing} options={LANDINGS.map((one) => ({ value: one, label: words.fields.landings[one] }))} onChange={(next) => onChange(withLanding(block, next as Landing, stats))} />
-          </div>,
-          landing === "save" && select("save", words.fields.backSave, statOptions),
-        ],
-        [
-          ...(landing === "save"
-            ? [dcStat(), toggle("onSave", words.fields.whenSaved, words.fields.savedNone, words.fields.savedNoneInfo, (isOn) => set("onSave")(isOn ? "none" : null))]
-            : [count("hits", words.fields.hits, 1, 20, false, words.fields.hitsInfo)]),
-          maxTargets(),
-          count("perLevel", words.fields.perLevel, 0, 99, false, words.fields.perLevelDamage),
-          byLevel(block.dice ?? "1d8"),
-          <div key="extraDamage" className="effect__wide">
-            <ExtraDamage data={data} parts={block.extraDamage} nameOf={(type) => actions.nameOf(type, "damageTypes")} foeName={(type) => actions.nameOf(type, "enemyTypes")} dataKey={key("extraDamage")} onChange={set("extraDamage")} />
-          </div>,
-        ],
-      ];
-    },
-    condition: () => [
-      [select("condition", words.fields.condition, conditionOptions(data, actions.nameOf)), select("save", words.fields.backSave, [{ value: "", label: words.fields.noSave }, ...statOptions])],
-      [block.save !== undefined && dcStat(), maxTargets()],
+  const moment = momentOf(block);
+  const saves = [block.save ?? []].flat();
+  const condition = () => select("condition", words.fields.condition, conditionOptions(data, actions.nameOf));
+  const perLevel = (info: string) => count("perLevel", words.fields.perLevel, 0, 99, false, info);
+  const others = () => byLevel(block.dice ?? "1d8");
+  const heal = () => {
+    const isUse = moment === "use";
+    const pool = table === "skills" && isUse && toggle("points", words.fields.pool, words.fields.points, words.fields.pointsInfo, (isOn) => void actions.run(id, setPool(data, id, index, isOn), words.blocks));
+    const upTo = percent("upTo", words.fields.upTo, false, words.fields.upToInfo);
+    if (block.points === true) return [[pool], [upTo]] as const;
+    return [[dice(true), optionalStat(words.fields.healStat)], [perLevel(words.fields.perLevelInfo), upTo, toggle("temporary", words.fields.temporaryLabel, words.fields.temporary), pool]] as const;
+  };
+  const harm = () => {
+    const landing = landingOf(block);
+    return [
+      [
+        dice(true),
+        optionalStat(words.fields.healStat),
+        damageType(undefined, WORDS.things.damageType.none),
+        <div key="landing" className="effect__wide">
+          <ChoiceField label={words.fields.landing} data-key={key("roll")} value={landing} options={LANDINGS.map((one) => ({ value: one, label: words.fields.landings[one] }))} onChange={(next) => onChange(withLanding(block, next as Landing, stats))} />
+        </div>,
+        landing === "save" && select("save", words.fields.backSave, statOptions),
+      ],
+      [
+        ...(landing === "save"
+          ? [dcStat(), toggle("onSave", words.fields.whenSaved, words.fields.savedNone, words.fields.savedNoneInfo, (isOn) => set("onSave")(isOn ? "none" : null))]
+          : [count("hits", words.fields.hits, 1, 20, false, words.fields.hitsInfo)]),
+        maxTargets(),
+        perLevel(words.fields.perLevelDamage),
+        others(),
+        <div key="extraDamage" className="effect__wide">
+          <ExtraDamage data={data} parts={block.extraDamage} nameOf={(type) => actions.nameOf(type, "damageTypes")} foeName={(type) => actions.nameOf(type, "enemyTypes")} dataKey={key("extraDamage")} onChange={set("extraDamage")} />
+        </div>,
+      ],
+    ] as const;
+  };
+  const hitDamage = () => {
+    const onHitsOf = choices.spells.length > 0 && (
+      <SelectField
+        key="spell"
+        label={words.fields.onHitsOf}
+        data-key={key("spell")}
+        value={block.spell ?? ""}
+        options={optionsOf(["", ...choices.spells], block.spell, (spell) => (spell === "" ? words.fields.weapons : actions.nameOf(spell, "spells")))}
+        onChange={(spell) => onChange(withHitSpell(block, spell, stats))}
+      />
+    );
+    if (block.spell !== undefined) return [[onHitsOf, select("stat", words.fields.healStat, withMain)], [perLevel(words.fields.perLevelDamage)]] as const;
+    return [
+      [dice(true), select("if", words.fields.if, [{ value: "", label: words.fields.anyHit }, ...IF.map((one) => ({ value: one, label: words.when[one] }))]), damageType(words.fields.damageTypeInfo)],
+      [
+        optionalStat(words.fields.healStat),
+        select("while", words.fields.while, [{ value: "", label: words.fields.whileAny }, ...conditionOptions(data, actions.nameOf)], words.fields.whileInfo),
+        count("moreDieEvery", words.fields.moreDieEvery, 1, 20, false, words.fields.moreDieEveryInfo),
+        toggle("oncePerTurn", words.fields.limit, words.fields.oncePerTurn),
+        toggle("spells", words.fields.alsoOn, words.fields.spells),
+        onHitsOf,
+        perLevel(words.fields.perLevelDamage),
+        others(),
+      ],
+    ] as const;
+  };
+  const inflict = () => {
+    if (block.to === "self") return [[condition()]] as const;
+    const several = <PickSwitches key="saves" label={saves.length > 1 ? words.fields.backSave : words.fields.orSaves} info={words.fields.orSavesInfo} options={statOptions} picked={saves} dataKey={key("saves")} onChange={(next) => onChange(withSaves(block, next))} />;
+    const one = select("save", words.fields.backSave, [{ value: "", label: words.fields.noSave }, ...statOptions], undefined, (next) => onChange(withSaves(block, next === "" ? [] : [next])));
+    return [[condition(), saves.length > 1 ? several : one], [saves.length > 0 && dcStat(), saves.length === 1 && several, maxTargets()]] as const;
+  };
+  const less = () =>
+    [
+      doesOf(block) === "takes" ? [percent("takes", words.fields.takes, true)] : [dice(true), optionalStat(words.fields.healStat)],
+      [
+        doesOf(block) !== "takes" && perLevel(words.fields.perLevelOff),
+        idsOf(data.damageTypes).length > 0 && (
+          <PickSwitches
+            key="types"
+            label={words.fields.types}
+            info={words.fields.typesInfo}
+            options={idsOf(data.damageTypes).map((type) => ({ value: type, label: actions.nameOf(type, "damageTypes") }))}
+            picked={textsOf(block.types)}
+            dataKey={key("types")}
+            onChange={(next) => set("types")(next.length > 0 ? next : null)}
+          />
+        ),
+        doesOf(block) !== "takes" && <SendsBackFields key="sendsBack" id={id} block={block} dataKey={key("sendsBack")} project={project} actions={actions} stats={stats} onChange={set("sendsBack")} />,
+      ],
+    ] as const;
+  const dieOrNothing = () => (doesOf(block) === "dice" ? ([[dice()], [byLevel(block.dice ?? "1d6")]] as const) : ([[]] as const));
+  /** By kind and moment: what always shows, and what waits under "More options". */
+  const fields: Partial<Record<string, () => readonly [readonly ReactNode[], (readonly ReactNode[])?]>> = {
+    "heal.use": heal,
+    "heal.kill": heal,
+    "heal.hit": () => [[percent("share", words.fields.share, true, words.fields.shareInfo)]],
+    "damage.use": harm,
+    "damage.turnEnd": harm,
+    "damage.hit": hitDamage,
+    "damage.miss": () => [[optionalStat(words.fields.healStat), dice(true)], [perLevel(words.fields.perLevelDamage), others()]],
+    "condition.use": inflict,
+    "condition.hit": inflict,
+    "mark.use": () => [[dice(table === "skills"), damageType(words.fields.damageTypeInfo)], [toggle("spells", words.fields.alsoOn, words.fields.spells)]],
+    "hide.use": () => [
+      [select("check", words.fields.check, checks.map((check) => ({ value: check, label: actions.nameOf(check, "checks") })))],
+      [count("target", words.fields.hideTarget, 1, 30, false, words.fields.hideTargetInfo)],
     ],
-    mark: () => [[dice("dice", words.fields.dice), damageType(words.fields.damageTypeInfo)], [toggle("spells", words.fields.alsoOn, words.fields.spells)]],
-    armor: () => [[count("ac", words.fields.armor, 1, 20)]],
-    extraActions: () => [[count("count", words.fields.actions, 1, 5)]],
-    moreAttacks: () => [
+    "armor.always": () => [
+      [
+        count("base", words.fields.baseArmor, 1, 30, false),
+        block.base !== undefined && <PickSwitches key="stats" label={words.fields.armorStats} options={statOptions} picked={textsOf(block.stats)} dataKey={key("stats")} onChange={set("stats")} />,
+      ],
+      [count("ac", words.fields.moreArmor, 1, 20, false, words.fields.moreArmorInfo)],
+    ],
+    "armor.hurt": () => [[count("ac", words.fields.armor, 1, 20)]],
+    "lessDamage.hurt": less,
+    "roll.use": dieOrNothing,
+    "roll.hurt": dieOrNothing,
+    "roll.always": () => {
+      const does = doesOf(block);
+      return [[does === "critFrom" && count("critFrom", words.fields.critFrom, 2, 20), does === "atLeast" && count("atLeast", words.fields.minimumRoll, 2, 20)]];
+    },
+    "moreAttacks.use": () => [
       [count("count", words.fields.attacks, 1, 5)],
       [
         <DiceField key="damage" label={words.fields.ownDamage} info={words.fields.ownDamageInfo} data-key={key("damage")} value={block.damage ?? ""} onCommit={(next) => onChange(withOwnDamage(block, next))} />,
         ...(block.damage === undefined ? [] : [damageType(undefined, WORDS.things.damageType.none), byLevel(block.damage)]),
       ],
     ],
-    conceal: () => [
-      [select("check", words.fields.check, checks.map((check) => ({ value: check, label: actions.nameOf(check, "checks") })))],
-      [count("target", words.fields.hideTarget, 1, 30, false, words.fields.hideTargetInfo)],
-    ],
-    gainCondition: () => [[select("condition", words.fields.gains, conditionOptions(data, actions.nameOf))]],
-    shove: () => [
-      [select("condition", words.fields.condition, conditionOptions(data, actions.nameOf))],
-      [
-        select("stat", words.fields.stat, statOptions),
-        <PickSwitches key="saves" label={words.fields.saves} options={statOptions} picked={textsOf(block.saves)} dataKey={key("saves")} onChange={set("saves")} />,
-      ],
-    ],
-    inspire: () => [[dice("dice", words.fields.dice)], [byLevel(block.dice ?? "1d6")]],
-    shapeshift: () => [
+    "moreAttacks.always": () => [[count("perAction", words.fields.attacks, 2, 5)]],
+    "moreActions.use": () => [[doesOf(block) === "count" && count("count", words.fields.actions, 1, 5)]],
+    "shapeshift.use": () => [
       [
         <LevelRows
           key="forms"
@@ -182,61 +250,9 @@ export function EffectFields({ table, id, block, index, choices, moments, projec
           onChange={set("forms")}
         />,
       ],
-      [count("perLevel", words.fields.perLevel, 0, 99, false, words.fields.perLevelTemporary)],
+      [perLevel(words.fields.perLevelTemporary)],
     ],
-    critFrom: () => [[count("roll", words.fields.critFrom, 2, 20)]],
-    attacks: () => [[count("count", words.fields.attacks, 2, 5)]],
-    extraDamage: () => [
-      [dice("dice", words.fields.dice), select("when", words.fields.when, WHEN.map((one) => ({ value: one, label: words.when[one] }))), damageType(words.fields.damageTypeInfo)],
-      [
-        <SelectField
-          key="while"
-          label={words.fields.while}
-          info={words.fields.whileInfo}
-          data-key={key("while")}
-          value={block.while ?? ""}
-          options={[{ value: "", label: words.fields.whileAny }, ...conditionOptions(data, actions.nameOf)]}
-          onChange={set("while")}
-        />,
-        count("moreDieEvery", words.fields.moreDieEvery, 1, 20, false, words.fields.moreDieEveryInfo),
-        toggle("oncePerTurn", words.fields.limit, words.fields.oncePerTurn),
-        toggle("spells", words.fields.alsoOn, words.fields.spells),
-      ],
-    ],
-    missDamage: () => [[select("stat", words.fields.stat, statOptions)]],
-    spellBonus: () => [[select("spell", words.fields.spell, choices.spells.map((spell) => ({ value: spell, label: actions.nameOf(spell, "spells") }))), select("stat", words.fields.stat, statOptions)]],
-    unarmored: () => [
-      [
-        count("base", words.fields.baseArmor, 1, 30),
-        <PickSwitches key="stats" label={words.fields.armorStats} options={statOptions} picked={textsOf(block.stats)} dataKey={key("stats")} onChange={set("stats")} />,
-      ],
-    ],
-    healOnKill: () => [
-      [count("hp", words.fields.hp, 0, 99, false), optionalStat(words.fields.healStat)],
-      [count("perLevel", words.fields.perLevel, 0, 99, false, words.fields.perLevelHp), toggle("temporary", words.fields.temporaryLabel, words.fields.temporary)],
-    ],
-    minimumRoll: () => [[count("roll", words.fields.minimumRoll, 2, 20)]],
-    softenHit: () => [[percent("takes", words.fields.takes, true)]],
-    reduceHit: () => [
-      [dice("dice", words.fields.dice), optionalStat(words.fields.healStat)],
-      [
-        count("perLevel", words.fields.perLevel, 0, 99, false, words.fields.perLevelOff),
-        idsOf(data.damageTypes).length > 0 && (
-          <PickSwitches
-            key="types"
-            label={words.fields.types}
-            info={words.fields.typesInfo}
-            options={idsOf(data.damageTypes).map((type) => ({ value: type, label: actions.nameOf(type, "damageTypes") }))}
-            picked={textsOf(block.types)}
-            dataKey={key("types")}
-            onChange={(next) => set("types")(next.length > 0 ? next : null)}
-          />
-        ),
-        <SendsBackFields key="sendsBack" id={id} block={block} dataKey={key("sendsBack")} project={project} actions={actions} stats={stats} onChange={set("sendsBack")} />,
-      ],
-    ],
-    cutRoll: () => [[dice("dice", words.fields.dice)], [byLevel(block.dice ?? "1d6")]],
-    summon: () => [
+    "summon.use": () => [
       [
         <div key="enemies" className="effect__saves">
           <CalledEnemies called={textsOf(block.enemies)} dataKey={key("enemies")} project={project} actions={actions} onChange={set("enemies")} />
@@ -244,29 +260,35 @@ export function EffectFields({ table, id, block, index, choices, moments, projec
       ],
     ],
   };
-  const [main, rest = []] = fields[String(block.do)]?.() ?? [[]];
+  const [first, rest = []] = fields[kindOf(block)]?.() ?? [[]];
+  const main = first.filter(Boolean);
   const more = rest.filter(Boolean);
   const kind = words.kinds[block.do as EffectKind];
-  // HP back on a hit are for who hits.
-  const who = block.do === "heal" && block.when === "hit" ? [] : (EFFECTS[block.do as EffectKind]?.to ?? []);
+  const who = ruleOf(block)?.to ?? [];
+  const does = (DOES as Readonly<Record<string, readonly string[]>>)[kindOf(block)] ?? [];
+  const doesLabels: Readonly<Record<string, string>> = (words.does as Readonly<Record<string, Readonly<Record<string, string>>>>)[kindOf(block)] ?? {};
+
+  const hasChoices = main.length > 0 || does.length > 1;
 
   return (
     <div className="effect__edit">
       {who.length > 1 && (
-        <ChoiceField label={words.target} data-key={key("to")} value={block.to ?? who[0] ?? ""} options={who.map((one) => ({ value: one, label: words.targets[one as EffectTarget] }))} onChange={set("to")} />
+        <ChoiceField label={words.target} data-key={key("to")} value={block.to ?? who[0] ?? ""} options={who.map((one) => ({ value: one, label: words.targets[one as EffectTarget] }))} onChange={(to) => onChange(withTarget(block, to))} />
       )}
       {moments.length > 1 && (
         <ChoiceField
           label={words.fields.when}
           data-key={key("when")}
-          value={moments.find((one) => one === block.when) ?? moments[0] ?? ""}
+          value={moment}
           options={moments.map((one) => ({ value: one, label: words.moments[one] }))}
-          // The first one is the usual: nothing to write.
-          onChange={(next) => onChange(withMoment(block, next === moments[0] ? null : next))}
+          onChange={(next) => onChange(withMoment(block, next as EffectMoment, choices, table))}
         />
       )}
+      {does.length > 1 && (
+        <ChoiceField label={words.fields.does} data-key={key("does")} value={doesOf(block) ?? ""} options={does.map((one) => ({ value: one, label: doesLabels[one] ?? one }))} onChange={(next) => onChange(withDoes(block, next))} />
+      )}
       {main.length > 0 && <div className="attack__fields effect__fields">{main}</div>}
-      {main.length === 0 && kind && <p className="hint">{kind.info}</p>}
+      {!hasChoices && kind && <p className="hint">{kind.info}</p>}
       {isMore && <div className="attack__fields effect__fields">{more}</div>}
       <div className="effect__end">
         {more.length > 0 && (
@@ -274,7 +296,7 @@ export function EffectFields({ table, id, block, index, choices, moments, projec
             {isMore ? words.fewer : words.more}
           </Button>
         )}
-        {main.length > 0 && kind && <InfoTip text={kind.info} />}
+        {hasChoices && kind && <InfoTip text={kind.info} />}
         <Button variant="text" size="sm" color="error" className="effect__remove" onClick={onRemove}>
           {words.removeBlock}
         </Button>

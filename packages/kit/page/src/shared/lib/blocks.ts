@@ -1,4 +1,5 @@
 // The effects ("blocks") of skills and spells: what a new one starts with, how a field of one changes, and what deleting something takes out of them.
+import { EFFECTS, type EffectKind, type EffectMoment, type EffectRule } from "@terminal-void/engine";
 import { dataEdit, idsOf, tableOf, textsOf, valueAt } from "./data";
 import type { BlockData, ByLevel, DamagePartData, Edit, GameTables, MoveTable, SendsBackData, SkillData, UsesData } from "./types";
 
@@ -20,55 +21,172 @@ const TABLES: readonly MoveTable[] = ["skills", "spells"];
 /** The stat a new save starts with. */
 const firstSave = (stats: readonly string[]): string => (stats.includes("con") ? "con" : (stats[0] ?? "con"));
 
-/** What a new block of each kind starts with, so it works at once. */
-export function firstBlock(kind: string, { checks, stats, conditions, spells, enemies }: BlockChoices, table: MoveTable = "skills"): BlockData {
-  const stat = stats[0] ?? "str";
-  const unarmored = ["dex", "wis"].filter((one) => stats.includes(one));
-  const save = { save: firstSave(stats), ...(table === "skills" && { dcStat: stats.includes("wis") ? "wis" : stat }) };
-  const first: Record<string, BlockData> = {
-    heal: { ...(table === "spells" && { to: "ally" }), dice: FIRST_DICE },
-    damage: { dice: FIRST_DICE, ...(table === "spells" ? { roll: "attack" } : save) },
-    condition: { condition: conditions[0] ?? "prone", ...save },
-    mark: { dice: "1d6" },
-    armor: { ac: 5 },
-    extraActions: { count: 1 },
-    moreAttacks: { count: 1 },
-    conceal: { check: checks[0] ?? "sneak" },
-    gainCondition: { condition: conditions[0] ?? "prone" },
-    shove: { condition: conditions[0] ?? "prone", stat, saves: stats.slice(0, 2) },
-    critFrom: { roll: 19 },
-    attacks: { count: 2 },
-    extraDamage: { dice: "1d6", when: "advantage" },
-    missDamage: { stat },
-    healOnKill: { hp: 3, perLevel: 1 },
-    minimumRoll: { roll: 10 },
-    softenHit: { takes: 0.5 },
-    cutRoll: { dice: "1d6" },
-    inspire: { dice: "1d6" },
-    shapeshift: { forms: enemies[0] === undefined ? {} : { "1": enemies[0] } },
-    spellBonus: { spell: spells[0] ?? "", stat },
-    unarmored: { base: 10, stats: unarmored.length > 0 ? unarmored : stats.slice(0, 2) },
-    reduceHit: { dice: "1d10" },
-    summon: { enemies: [] },
+const ONE_OF = { skills: "skill", spells: "spell" } as const;
+
+/** What each moment of its kind allows; nothing for a kind the engine doesn't know: a mistake in the file. */
+const rulesOf = ({ do: kind = "" }: BlockData): Readonly<Partial<Record<string, EffectRule>>> => (kind in EFFECTS ? EFFECTS[kind as EffectKind] : {});
+/** The moments an effect of this kind can happen at in this table; the first one is the usual, and isn't written. */
+const momentsIn = (kind: EffectKind, table: MoveTable): EffectMoment[] =>
+  (Object.entries(EFFECTS[kind]) as [EffectMoment, EffectRule][]).filter(([, { only }]) => only === undefined || only === ONE_OF[table]).map(([moment]) => moment);
+
+/** When it happens: what it says, or the usual one of its kind. One the engine doesn't know shows with the used ones, to be taken out. */
+export function momentOf(block: BlockData): EffectMoment {
+  const moments = Object.keys(rulesOf(block)) as EffectMoment[];
+  return moments.find((one) => one === block.when) ?? moments[0] ?? "use";
+}
+export const ruleOf = (block: BlockData): EffectRule | undefined => rulesOf(block)[momentOf(block)];
+/** Its kind and its moment, as the engine tells effects apart: "damage.hit". */
+export const kindOf = (block: BlockData): string => `${block.do ?? ""}.${momentOf(block)}`;
+
+/** It happens because the damage of the same skill or spell lands. */
+const isLanding = (kind: string, moment: EffectMoment): boolean => moment === "hit" && (kind === "heal" || kind === "condition");
+
+/** When each kind starts to work by itself in this table; the kinds that never do are out. `isReaction`: against a hit, if it can. */
+export function passiveKinds(table: MoveTable, isReaction = false): [EffectKind, EffectMoment][] {
+  return (Object.keys(EFFECTS) as EffectKind[]).flatMap((kind): [EffectKind, EffectMoment][] => {
+    const moments = momentsIn(kind, table).filter((moment) => moment !== "use" && moment !== "turnEnd" && !isLanding(kind, moment));
+    const first = isReaction && moments.includes("hurt") ? "hurt" : moments[0];
+    return first === undefined ? [] : [[kind, first]];
+  });
+}
+/** The kinds that happen when the skill or the spell is used. */
+export const usedKinds = (table: MoveTable): EffectKind[] => (Object.keys(EFFECTS) as EffectKind[]).filter((kind) => momentsIn(kind, table).includes("use"));
+
+/** The moments an effect can move to: on a hit when some damage can land, at the end of a turn when the spell is kept up, and when used if somebody uses it. */
+export function momentsFor(block: BlockData, blocks: readonly BlockData[], table: MoveTable, { isUsed, isKept }: { isUsed: boolean; isKept: boolean }): EffectMoment[] {
+  const { do: kind = "" } = block;
+  if (!(kind in EFFECTS)) return [];
+  const fits = (moment: EffectMoment): boolean => {
+    if (moment === "use") return isUsed;
+    if (moment === "turnEnd") return isKept;
+    return !isLanding(kind, moment) || blocks.some((other) => kindOf(other) === "damage.use");
   };
-  return { do: kind, ...first[kind] };
+  return momentsIn(kind as EffectKind, table).filter((moment) => moment === momentOf(block) || fits(moment));
 }
 
-/** What a spell needs for this effect to happen: a mark lasts while it is kept up, and armor is raised against a hit. */
-export function neededBy(data: GameTables, table: MoveTable, id: string, kind: string): Edit[] {
-  const field = table !== "spells" ? undefined : kind === "mark" ? "concentration" : kind === "armor" ? "reaction" : undefined;
+/** Effects that do one thing or another at a moment: the field of each, the first one for a new effect. */
+export const DOES = {
+  "lessDamage.hurt": ["dice", "takes"],
+  "roll.use": ["dice", "gives"],
+  "roll.always": ["critFrom", "atLeast", "gives"],
+  "roll.hurt": ["dice", "gives"],
+  "moreActions.use": ["count", "spell"],
+} as const satisfies Record<string, readonly (keyof BlockData)[]>;
+type Does = keyof BlockData;
+
+const doesIn = (block: BlockData): readonly Does[] => (DOES as Readonly<Record<string, readonly Does[]>>)[kindOf(block)] ?? [];
+/** Which of them this one does; one that says none does the first. */
+export const doesOf = (block: BlockData): Does | undefined => doesIn(block).find((field) => block[field] !== undefined) ?? doesIn(block)[0];
+
+/** What each of them starts with. */
+const FIRST_DOES: Readonly<Record<string, BlockData>> = {
+  "lessDamage.hurt.dice": { dice: "1d10" },
+  "lessDamage.hurt.takes": { takes: HALF },
+  "roll.use.dice": { dice: "1d6" },
+  "roll.use.gives": { gives: "advantage" },
+  "roll.always.critFrom": { critFrom: 19 },
+  "roll.always.atLeast": { atLeast: 10 },
+  "roll.always.gives": { gives: "advantage", if: "pack" },
+  "roll.hurt.dice": { dice: "1d6" },
+  "roll.hurt.gives": { gives: "disadvantage" },
+  "moreActions.use.count": { count: 1 },
+  "moreActions.use.spell": { spell: "bonus" },
+};
+/** Another of the things its kind does, from the start: what the first one needed says nothing here. */
+export const withDoes = ({ do: kind, when, types }: BlockData, does: string): BlockData => {
+  const plain: BlockData = { do: kind, ...(when !== undefined && { when }), ...(types && { types }) };
+  return { ...plain, ...FIRST_DOES[`${kindOf(plain)}.${does}`] };
+};
+
+/** What a new effect starts with, by kind and moment (the usual one if it isn't said), so it works at once. */
+export function firstBlock(kind: EffectKind, { checks, stats, conditions, enemies }: BlockChoices, table: MoveTable = "skills", moment?: EffectMoment): BlockData {
+  const usual = Object.keys(EFFECTS[kind])[0];
+  const block: BlockData = { do: kind, ...(moment !== undefined && moment !== usual && { when: moment }) };
+  const own = ["dex", "wis"].filter((one) => stats.includes(one));
+  const save = { save: firstSave(stats), ...(table === "skills" && { dcStat: stats.includes("wis") ? "wis" : (stats[0] ?? "str") }) };
+  const condition = conditions[0] ?? "prone";
+  const first: Record<string, BlockData> = {
+    "heal.use": { ...(table === "spells" && { to: "ally" }), dice: FIRST_DICE },
+    "heal.hit": { share: HALF },
+    "heal.kill": { perLevel: 1 },
+    "damage.use": { dice: FIRST_DICE, ...(table === "spells" ? { roll: "attack" } : save) },
+    "damage.turnEnd": { dice: FIRST_DICE, ...save },
+    "damage.hit": { dice: "1d6" },
+    "damage.miss": { stat: stats[0] ?? "str" },
+    "condition.use": { condition, ...save },
+    "condition.hit": { condition },
+    "mark.use": { dice: "1d6" },
+    "hide.use": { check: checks[0] ?? "sneak" },
+    "armor.always": { base: 10, stats: own.length > 0 ? own : stats.slice(0, 2) },
+    "armor.hurt": { ac: 5 },
+    "moreAttacks.use": { count: 1 },
+    "moreAttacks.always": { perAction: 2 },
+    "shapeshift.use": { forms: enemies[0] === undefined ? {} : { "1": enemies[0] } },
+    "summon.use": { enemies: [] },
+  };
+  const does = doesOf(block);
+  return does === undefined ? { ...block, ...first[kindOf(block)] } : withDoes(block, does);
+}
+
+/** What a skill or a spell needs for this effect to happen: a mark of a spell lasts while it is kept up, and what comes against a hit takes the reaction. */
+export function neededBy(data: GameTables, table: MoveTable, id: string, block: BlockData): Edit[] {
+  const isAgainstHit = ["armor.hurt", "lessDamage.hurt"].includes(kindOf(block)) || (kindOf(block) === "roll.hurt" && block.dice !== undefined);
+  if (table === "skills") return isAgainstHit && valueAt(data.skills, [id, "cost"]) === "passive" ? [dataEdit(data, table, [id, "cost"], "reaction")] : [];
+  const field = block.do === "mark" ? "concentration" : isAgainstHit ? "reaction" : undefined;
   return field === undefined || valueAt(data[table], [id, field]) === true ? [] : [dataEdit(data, table, [id, field], true)];
 }
 
 const without = (block: BlockData, fields: readonly (keyof BlockData)[]): BlockData => fields.reduce<BlockData>((left, field) => withField(left, field, null), block);
 
-/** An effect at another of its moments. HP back on a hit are a share of the damage, and always for who hits; when used, dice. */
-export function withMoment(block: BlockData, when: string | null): BlockData {
-  const next = withField(block, "when", when);
-  if (block.do !== "heal" || when === (block.when ?? null)) return next;
-  const plain = without(next, ["share", "dice", "perLevel", "stat", "byLevel", "points", "upTo"]);
-  return when === "hit" ? { ...without(plain, ["to"]), share: HALF } : { ...plain, dice: FIRST_DICE };
+/** What makes an effect do something: one of them is enough. */
+const AMOUNT = ["dice", "perLevel", "stat"] as const;
+const hasAmount = (block: BlockData): boolean => AMOUNT.some((field) => block[field] !== undefined);
+
+/** What an effect keeps at another moment; the rest is only for the one it was at. */
+const KEPT: Readonly<Record<string, readonly (keyof BlockData)[]>> = {
+  "damage.use": [...AMOUNT, "byLevel", "damageType"],
+  "damage.hit": [...AMOUNT, "byLevel", "damageType"],
+  "damage.miss": [...AMOUNT, "byLevel"],
+  "heal.use": [...AMOUNT, "upTo", "temporary"],
+  "heal.kill": [...AMOUNT, "upTo", "temporary"],
+  "condition.use": ["condition", "save", "dcStat"],
+  "condition.hit": ["condition", "save", "dcStat"],
+};
+
+/** An effect at another of its moments, with what still counts there. */
+export function withMoment(block: BlockData, moment: EffectMoment, choices: BlockChoices, table: MoveTable): BlockData {
+  const { do: kind = "" } = block;
+  if (moment === momentOf(block) || !(kind in EFFECTS)) return block;
+  // Damage that comes back at the end of each turn is the same as the one it does when used.
+  const isRepeat = [moment, momentOf(block)].every((one) => one === "use" || one === "turnEnd");
+  if (isRepeat) return withField(block, "when", moment === "use" ? null : moment);
+  const first = firstBlock(kind as EffectKind, choices, table, moment);
+  const stays = KEPT[kindOf(block)] === undefined ? [] : (KEPT[kindOf(first)] ?? []);
+  const kept = Object.fromEntries(stays.flatMap((field) => (block[field] === undefined ? [] : [[field, block[field]]]))) as BlockData;
+  // A condition with no save goes on having none.
+  const fresh = without(first, [...(hasAmount(kept) ? AMOUNT : []), ...(kind === "condition" ? (["save", "dcStat"] as const) : [])]);
+  return { ...fresh, ...kept };
 }
+
+/** Somebody else gets it: nobody resists what they give themselves, and how many it reaches only counts for all of them. */
+export function withTarget(block: BlockData, to: string): BlockData {
+  const next = { ...block, to };
+  return without(next, [...(to === "enemies" ? [] : (["maxTargets"] as const)), ...(to === "self" ? (["save", "dcStat"] as const) : [])]);
+}
+
+/** Damage on the hits of one spell is part of what that spell rolls; none: on the weapon's. */
+export function withHitSpell(block: BlockData, spell: string, stats: readonly string[]): BlockData {
+  if (spell === "") return { do: "damage", when: "hit", dice: "1d6" };
+  const { stat = stats[0] ?? "str", perLevel } = block;
+  return { do: "damage", when: "hit", spell, stat, ...(perLevel !== undefined && { perLevel }) };
+}
+
+/** The dice, with the ones that take their place at higher levels: without the first, none. */
+export const withDice = (block: BlockData, dice: string | null): BlockData => (dice ? { ...block, dice } : without(block, ["dice", "byLevel"]));
+
+/** The saves to choose from; one is written alone, and none is always. */
+export const withSaves = (block: BlockData, saves: readonly string[]): BlockData =>
+  saves.length === 0 ? without(block, ["save", "dcStat"]) : { ...block, save: saves.length === 1 ? saves[0] : saves };
 
 /** How damage reaches an enemy: it rolls to attack, the enemy saves, or it always lands. */
 export type Landing = "attack" | "save" | "always";
@@ -215,7 +333,8 @@ function sentBackWithout(block: BlockData, stat: string): BlockData {
   return withField(block, "sendsBack", sendsBack.save === stat || sendsBack.dcStat === stat ? null : withField(sendsBack, "stat", null));
 }
 
-export const withoutSpellBonus = (data: GameTables, spell: string): Edit[] => blockEdits(data, (block) => (block.do === "spellBonus" && block.spell === spell ? null : block));
+/** What was part of the damage of a deleted spell goes with it. */
+export const withoutHitSpell = (data: GameTables, spell: string): Edit[] => blockEdits(data, (block) => (block.do === "damage" && block.spell === spell ? null : block));
 
 /** A deleted enemy stops being a form. */
 export const withoutForm = (data: GameTables, enemy: string): Edit[] =>
@@ -238,11 +357,14 @@ export function withoutStatInRules(data: GameTables, stat: string): Edit[] {
     // The save of a spell stays, and the checker says it is gone: the maker picks another.
     if (table === "spells") return [block.stat, block.dcStat].includes(stat) ? withField(withField(block, "stat", block.stat === stat ? null : block.stat), "dcStat", block.dcStat === stat ? null : block.dcStat) : block;
     // Without its save, or what it is against, it does nothing to anybody.
-    if ((block.do === "damage" || block.do === "condition") && (block.save === stat || block.dcStat === stat)) return null;
-    if (block.stats?.includes(stat)) return withField(block, "stats", textsOf(block.stats).filter((one) => one !== stat));
-    if (block.stat !== stat) return block;
-    if (block.do === "spellBonus") return null;
-    return block.do === "heal" || block.do === "healOnKill" || block.do === "reduceHit" || block.do === "damage" ? withField(block, "stat", null) : block;
+    const saves = [block.save ?? []].flat();
+    const left = saves.filter((one) => one !== stat);
+    if (block.dcStat === stat || (saves.length > 0 && left.length === 0)) return null;
+    const plain = left.length === saves.length ? block : withSaves(block, left);
+    if (plain.stats?.includes(stat)) return withField(plain, "stats", textsOf(plain.stats).filter((one) => one !== stat));
+    if (plain.stat !== stat) return plain;
+    const rest = withField(plain, "stat", null);
+    return hasAmount(rest) ? rest : null;
   });
   const conditions = idsOf(data.conditions)
     .filter((id) => valueAt(data.conditions, [id, "attackStat"]) === stat)

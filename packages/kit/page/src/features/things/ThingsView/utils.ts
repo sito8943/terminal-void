@@ -1,6 +1,6 @@
 import { WORDS } from "@/lang";
 import { MAIN_STAT } from "@terminal-void/engine";
-import { BUILT_IN_WORDS, blockersOf, challengeOf, conditionAt, conditionsIn, type ConditionData, enemyGroupsOf, roomsIn, scenariosIn, calledBy, castersOf, dropsOf, enemiesOfType, enemiesWith, hasSpells, inGame, isDefault, isPlayable, raceAbove, subracesIn, savesOf, spellsOf, usersOfDamage, groupOf, typesInGroup, itemsOf, ITEM_TYPES, idsOf, learnersOf, problemsAt, scoresOf, partIn, shortIn, signed, tableOf, thingAt, percentOf, type BlockData, type GameTables, type Problem, type Project, type ThingTable } from "@/shared/lib";
+import { BUILT_IN_WORDS, kindOf, blockersOf, challengeOf, conditionAt, conditionsIn, type ConditionData, enemyGroupsOf, roomsIn, scenariosIn, calledBy, castersOf, dropsOf, enemiesOfType, enemiesWith, hasSpells, inGame, isDefault, isPlayable, raceAbove, subracesIn, savesOf, spellsOf, usersOfDamage, groupOf, typesInGroup, itemsOf, ITEM_TYPES, idsOf, learnersOf, problemsAt, scoresOf, partIn, shortIn, signed, tableOf, thingAt, percentOf, type BlockData, type GameTables, type Problem, type Project, type ThingTable } from "@/shared/lib";
 import type { Portrait, ThingShape } from "./types";
 
 type NameOf = (id: string, table?: string) => string;
@@ -204,38 +204,44 @@ const shortStat = (stat: string): string => (stat === MAIN_STAT ? WORDS.things.s
 
 /** How much one effect does, in a few words: "1d8 + WIS radiant, CON save". Its kind is said beside it. */
 export function describeBlock(block: BlockData, nameOf: NameOf): string {
-  const words = WORDS.things.skill.block;
-  const { do: kind = "", enemies, dice = "", perLevel, count = 0, check = "", roll, when = "", takes = 0, while: during, condition = "", stat = "", saves = [], hp = 0, spells = false } = block;
-  const { upTo, points = false, damage, forms, temporary = false, spell = "", base = 0, stats = [], types = [], save, damageType, sendsBack, share, ac = 0, hits, maxTargets } = block;
+  const { block: words, does, when: waits } = WORDS.things.skill;
+  const { dice = "", perLevel, count = 0, stat = "", spells = false, upTo, points = false, damage, spell, base, stats = [], types = [], save, damageType, sendsBack, share = 0, ac, hits, maxTargets } = block;
   const amount = words.sum(dice, perLevel, shortStat(stat));
-  const face = typeof roll === "number" ? roll : 0;
-  const saved = save !== undefined && words.save(save);
   const type = damageType === undefined ? "" : ` ${nameOf(damageType, "damageTypes").toLowerCase()}`;
+  const saved = save !== undefined && words.save([save].flat().join(" / "));
+  const most = maxTargets !== undefined && words.most(maxTargets);
+  const named = (condition: string | undefined) => nameOf(condition ?? "", "conditions");
+  const heal = () => parts(points ? words.pool : amount, block.temporary === true && words.temporary, upTo !== undefined && words.upTo(percentOf(upTo)));
+  const hurt = () => parts(`${hits === undefined ? "" : `${hits} × `}${amount}${type}`, block.roll === "attack" && words.attackRoll, saved, most);
+  const inflict = () => parts(named(block.condition), saved, most);
   const lines: Record<string, () => string> = {
-    summon: () => countedNames(enemies ?? [], (enemy) => nameOf(enemy, "enemies")) || words.nobody,
-    heal: () => share !== undefined ? words.share(percentOf(share)) : parts(points ? words.pool : amount, upTo !== undefined && words.upTo(percentOf(upTo))),
-    damage: () => parts(`${hits === undefined ? "" : `${hits} × `}${amount}${type}`, roll === "attack" && words.attackRoll, saved, maxTargets !== undefined && words.most(maxTargets)),
-    condition: () => parts(nameOf(condition, "conditions"), saved, maxTargets !== undefined && words.most(maxTargets)),
-    mark: () => parts(`+${dice}${type}`, spells && words.spells),
-    armor: () => words.more(ac),
-    extraActions: () => words.more(count),
-    moreAttacks: () => parts(words.more(count), damage && words.unarmed(`${damage}${type}`)),
-    conceal: () => nameOf(check, "checks"),
-    critFrom: () => words.from(face),
-    attacks: () => words.attacks(count),
-    extraDamage: () => parts(`${dice}${type}`, WORDS.things.skill.when[when as keyof typeof WORDS.things.skill.when]?.toLowerCase() ?? when, during && words.during(nameOf(during, "conditions")), spells && words.spells),
-    gainCondition: () => nameOf(condition, "conditions"),
-    missDamage: () => stat.toUpperCase(),
-    healOnKill: () => parts(words.sum(hp, perLevel, shortStat(stat)), temporary && words.temporary),
-    minimumRoll: () => words.atLeast(face),
-    softenHit: () => words.takes(percentOf(takes)),
-    cutRoll: () => words.less(dice),
-    shove: () => parts(nameOf(condition, "conditions"), words.save(saves.join(" / "))),
-    inspire: () => dice,
-    shapeshift: () => Object.values(forms ?? {}).map((enemy) => nameOf(enemy, "enemies")).join(", "),
-    spellBonus: () => parts(stat.toUpperCase(), nameOf(spell, "spells")),
-    unarmored: () => [base, ...stats.map((one) => one.toUpperCase())].join(" + "),
-    reduceHit: () => parts(words.less(amount), types.map((one) => nameOf(one, "damageTypes")).join(", "), sendsBack && words.sendsBack(words.sum(sendsBack.dice ?? "", undefined, shortStat(sendsBack.stat ?? "")))),
+    "heal.use": heal,
+    "heal.kill": heal,
+    "heal.hit": () => words.share(percentOf(share)),
+    "damage.use": hurt,
+    "damage.turnEnd": hurt,
+    "damage.hit": () =>
+      spell === undefined
+        ? parts(`${amount}${type}`, block.if !== undefined && (waits[block.if as keyof typeof waits]?.toLowerCase() ?? block.if), block.while !== undefined && words.during(named(block.while)), spells && words.spells)
+        : parts(amount, nameOf(spell, "spells")),
+    "damage.miss": () => amount,
+    "condition.use": inflict,
+    "condition.hit": inflict,
+    "mark.use": () => parts(dice && `+${dice}${type}`, spells && words.spells),
+    "hide.use": () => nameOf(block.check ?? "", "checks"),
+    "armor.always": () => parts(base !== undefined && [base, ...stats.map((one) => one.toUpperCase())].join(" + "), ac !== undefined && words.more(ac)),
+    "armor.hurt": () => words.more(ac ?? 0),
+    "lessDamage.hurt": () =>
+      parts(block.takes === undefined ? words.less(amount) : words.takes(percentOf(block.takes)), types.map((one) => nameOf(one, "damageTypes")).join(", "), sendsBack && words.sendsBack(words.sum(sendsBack.dice ?? "", undefined, shortStat(sendsBack.stat ?? "")))),
+    "roll.use": () => dice || does["roll.use"].gives,
+    "roll.always": () => (block.critFrom !== undefined ? words.from(block.critFrom) : block.atLeast !== undefined ? words.atLeast(block.atLeast) : does["roll.always"].gives),
+    "roll.hurt": () => (dice ? words.less(dice) : does["roll.hurt"].gives),
+    "moreAttacks.use": () => parts(words.more(count), damage && words.unarmed(`${damage}${type}`)),
+    "moreAttacks.always": () => words.attacks(block.perAction ?? 0),
+    "moreAttacks.hit": () => words.another,
+    "moreActions.use": () => (spell === undefined ? words.more(count) : does["moreActions.use"].spell),
+    "shapeshift.use": () => Object.values(block.forms ?? {}).map((enemy) => nameOf(enemy, "enemies")).join(", "),
+    "summon.use": () => countedNames(block.enemies ?? [], (enemy) => nameOf(enemy, "enemies")) || words.nobody,
   };
-  return lines[kind]?.() ?? "";
+  return lines[kindOf(block)]?.() ?? "";
 }

@@ -340,15 +340,25 @@ export interface BlockData {
   perLevel?: number;
   count?: number;
   check?: string;
-  /** A d20 roll, or "attack" for damage that rolls to hit. */
-  roll?: number | string;
+  /** "attack": damage that rolls to hit. */
+  roll?: string;
+  /** The lowest d20 that is a critical hit. */
+  critFrom?: number;
+  /** What a lower d20 counts as. */
+  atLeast?: number;
+  /** "advantage" or "disadvantage". */
+  gives?: string;
+  /** What it waits for: "advantage", "marked", "wounded" or "pack". */
+  if?: string;
+  oncePerTurn?: boolean;
+  moreDieEvery?: number;
+  perAction?: number;
+  target?: number;
   when?: string;
   while?: string;
   takes?: number;
   condition?: string;
   stat?: string;
-  saves?: readonly string[];
-  hp?: number;
   damageType?: string;
   spells?: boolean;
   upTo?: number;
@@ -363,7 +373,8 @@ export interface BlockData {
   types?: readonly string[];
   /** Who it is for: "self", "ally", "enemy" or "enemies"; what its kind says if missing. */
   to?: string;
-  save?: string;
+  /** Several: the best one of who saves. */
+  save?: string | readonly string[];
   dcStat?: string;
   onSave?: "none";
   /** From 0 to 1: of the damage of the hit. */

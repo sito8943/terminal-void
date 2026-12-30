@@ -1,5 +1,5 @@
 import { enemyGroupsOf, roomsIn, scenariosIn, setGroups } from "./areas";
-import { partsWithoutFoe, withoutFoeInBlocks, withoutForm, withoutSharing, withoutSpellBonus, withoutStatInRules, withoutTypeInBlocks } from "./blocks";
+import { partsWithoutFoe, withoutFoeInBlocks, withoutForm, withoutSharing, withoutHitSpell, withoutStatInRules, withoutTypeInBlocks } from "./blocks";
 import { BUILT_IN_CONDITIONS, skillsWith, spellsWith, withoutCondition } from "./conditions";
 import { changesSomething, dataEdit, GAME, idsOf, listOf, tableOf, textsOf, valueAt } from "./data";
 import { isTable } from "./menus";
@@ -640,7 +640,7 @@ export function removeThing(data: GameTables, texts: readonly TextRow[], langs: 
         ...setMechanics(data, enemy, mechanicsOf(data, enemy).filter((m) => m.use !== id)),
       ])],
     items: () => [...about("shopItems", [id]), ...about("sellValues", [id]), ...droppersOf(data, id).flatMap((enemy) => setDrops(data, enemy, dropsOf(data, enemy).filter((drop) => drop.item !== id)))],
-    spells: () => [...withoutSpellBonus(data, id), ...castersOf(data, id).flatMap((enemy) => [
+    spells: () => [...withoutHitSpell(data, id), ...castersOf(data, id).flatMap((enemy) => [
         ...setSpells(data, enemy, spellsOf(data, enemy).filter((spell) => spell !== id)),
         ...setMechanics(data, enemy, mechanicsOf(data, enemy).filter((m) => m.cast !== id)),
       ])],
