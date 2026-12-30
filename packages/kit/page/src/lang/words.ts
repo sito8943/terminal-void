@@ -631,7 +631,7 @@ export const WORDS = {
       below: "When its HP is at this % or less",
       belowHint: "Empty: at any time.",
       target: "Who it is for",
-      targets: { self: "Itself", enemy: "An enemy" },
+      targets: { self: "Itself", ally: "Itself or an ally", enemy: "An enemy", enemies: "All enemies" },
       calls: "Who it calls",
       callsHint: "They join the battle and act from the next round.",
       call: "Add an enemy it calls…",

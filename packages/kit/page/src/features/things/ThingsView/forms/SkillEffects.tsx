@@ -1,6 +1,7 @@
 import { faPlus, faTrash } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Button, IconButton } from "@sito/ui";
+import { EFFECTS, type EffectTarget, type SkillEffectKind } from "@terminal-void/engine";
 import type { ReactNode } from "react";
 import { FieldGroup, InfoTip, NumberField, SelectField, Switch } from "@/shared/components";
 import { DiceField } from "@/features/things/components/DiceField";
@@ -14,7 +15,7 @@ import { PickSwitches } from "./PickSwitches";
 import { SendsBackFields } from "./SendsBackFields";
 
 /** Every kind of block the engine knows, in the order the menu shows them. */
-const KINDS = ["heal", "damage", "extraActions", "moreAttacks", "markEnemy", "conceal", "aim", "gainCondition", "shove", "inspire", "quicken", "shapeshift", "critFrom", "attacks", "extraDamage", "missDamage", "spellBonus", "unarmored", "healOnKill", "guardAfterHit", "secondTarget", "minimumRoll", "softenHit", "reduceHit", "cutRoll", "packTactics", "summon"] as const;
+const KINDS = Object.keys(EFFECTS) as SkillEffectKind[];
 const WHEN = ["advantage", "marked", "wounded"] as const;
 /** The level other dice come at first (Bardic Inspiration: 5). */
 const FIRST_LEVEL_UP = 5;
@@ -214,7 +215,15 @@ export function SkillEffects({ id, project, actions }: FormProps) {
         </div>
       ),
     };
-    return fields[String(block.do)]?.() ?? null;
+    const who = EFFECTS[block.do as SkillEffectKind]?.to ?? [];
+    return (
+      <>
+        {who.length > 1 && (
+          <SelectField label={words.target} data-key={key("to")} value={block.to ?? who[0] ?? ""} options={optionsOf(who, block.to, (one) => words.targets[one as EffectTarget] ?? one)} onChange={set("to")} />
+        )}
+        {fields[String(block.do)]?.()}
+      </>
+    );
   };
 
   return (

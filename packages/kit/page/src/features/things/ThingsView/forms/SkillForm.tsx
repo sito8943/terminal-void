@@ -1,6 +1,6 @@
 import { FieldGroup, NumberField, SelectField } from "@/shared/components";
 import { WORDS } from "@/lang";
-import { enemiesWith, listOf, percentOf, shareOf, SKILL_COSTS, tableOf, thingAt } from "@/shared/lib";
+import { enemiesWith, percentOf, shareOf, SKILL_COSTS, thingAt } from "@/shared/lib";
 import { NumberIn } from "@/features/things/ThingsView/fields";
 import type { PartProps } from "@/features/things/ThingsView/types";
 import { optionsOf, partShown } from "@/features/things/ThingsView/utils";
@@ -9,7 +9,6 @@ import { LearnedBy } from "./LearnedBy";
 import { UsesFields } from "./UsesFields";
 import { ThingLinks } from "./UsedBy";
 
-const TARGETS = ["self", "enemy"] as const;
 
 /** A skill of a class, of enemies or of both: who learns it, what it takes from the turn, what it does and who has it. */
 export function SkillForm({ part, ...props }: PartProps) {
@@ -17,10 +16,8 @@ export function SkillForm({ part, ...props }: PartProps) {
   const shows = partShown(part);
   const { data } = project.editing;
   const words = WORDS.things.skill;
-  const { cost = "", below, target, effects } = thingAt(data, "skills", id);
-  const blocks = listOf(effects).map((effect) => tableOf(effect));
+  const { cost = "", below } = thingAt(data, "skills", id);
   const users = enemiesWith(data, id);
-  const needsEnemy = blocks.some(({ do: kind }) => kind === "markEnemy") || target === "enemy";
   return (
     <>
       {shows("overview") && (
@@ -33,15 +30,6 @@ export function SkillForm({ part, ...props }: PartProps) {
             options={optionsOf(SKILL_COSTS, cost, (one) => words.costs[one as keyof typeof words.costs] ?? one)}
             onChange={(next) => void actions.set(id, ["cost"], next, words.cost)}
           />
-          {needsEnemy && (
-            <SelectField
-              label={words.target}
-              data-key="target"
-              value={target ?? "self"}
-              options={optionsOf(TARGETS, target, (one) => words.targets[one as keyof typeof words.targets] ?? one)}
-              onChange={(next) => void actions.set(id, ["target"], next, words.target)}
-            />
-      )}
       <UsesFields {...props} />
       <div className="numbers">
         <NumberIn {...props} path={["hp"]} label={words.hp} hint={words.hpHint} min={1} max={999} isOptional />

@@ -301,7 +301,6 @@ export type SkillCost = "action" | "bonus" | "free" | "passive" | "reaction";
 export interface SkillData {
   /** The classes that learn it, with the level each does; none: only enemies that list it. */
   classes?: Readonly<Record<string, number>>;
-  target?: "enemy" | "self";
   cost?: SkillCost;
   /** In one battle. */
   uses?: UsesData;
@@ -358,6 +357,8 @@ export interface BlockData {
   base?: number;
   stats?: readonly string[];
   types?: readonly string[];
+  /** Who it is for: "self", "ally", "enemy" or "enemies"; what its kind says if missing. */
+  to?: string;
   save?: string;
   dcStat?: string;
   onSave?: "none";
