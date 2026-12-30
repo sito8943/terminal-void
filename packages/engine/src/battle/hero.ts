@@ -12,7 +12,7 @@ import { attacksPerAction, critRoll, effectDice, formAt, healLimit, heroUser, kn
 import { spellCondition, spellCost, spellDice, spellHits, spellsOf } from "../spells/utils";
 import { armorClass, attackBonus, damageBonus, heroModifier, mainBonus, maxHp, proficiency, spellAttack, spellDc } from "../stats";
 import type { ConditionHit, DamageCondition, DamagePart, Dice, Ref, SkillEffect, UnarmedStrikes } from "../types";
-import { concentrate } from "./concentration";
+import { concentrate, keptBy } from "./concentration";
 import { canReact, checkEdge, combine, conditionAdvantage, conditionAttack, conditionDamage, conditionDefenses, conditionSave, conditionSpellDc, enemyHas, endByAttack, gainCondition, heroHas, hitEnemy, isHeldUpClose, shove, spellEdge, withCondition } from "./conditions";
 import { DAMAGE_PRIORITY } from "./constants";
 import { extraParts, gainTempHp, hurtEnemy, type PartRoll } from "./damage";
@@ -309,7 +309,7 @@ function spellHit(game: GameData, before: Turn, key: string, index: number, rng:
   const params = { ...names, damage, ...check, dice: formatDice(dice), diceRoll: damage };
   const hurt = spellDamage(game, say(turn, msg("battle.spell.strike", params, crit ? "warn" : "info")), key, index, damage, rng, { crit });
   const marked = condition !== undefined && isStanding(hurt.enemies, index) && !isConditionImmune(game, enemy, condition)
-    ? say(withCondition(hurt, index, condition, true, { turns: 0 }), msg("battle.condition.start", { target: nameOf(enemy), condition }, "good"))
+    ? say(withCondition(hurt, index, condition, true, { turns: 0, ...keptBy(spell) }), msg("battle.condition.start", { target: nameOf(enemy), condition }, "good"))
     : hurt;
   const { damageType } = spell;
   return extraDamages(game, marked, { index, crit, advantage, wounded: enemy.hp < enemy.maxHp, spell: true, damageType }, rng);
@@ -414,7 +414,7 @@ function castSpell(game: GameData, paid: Turn, key: string, targets: Targets, rn
       const { check, saved } = conditionSave(game, turn, i, roll, dc, rng);
       turn = saved
         ? say(turn, msg("battle.spell.resist", { target: nameOf(enemy), condition, ...check }, "warn"))
-        : say(withCondition(turn, i, condition, true, { save: roll, dc, turns: 0 }), msg("battle.spell.condition", { hero: c.name, target: nameOf(enemy), condition, ...check }, "good"));
+        : say(withCondition(turn, i, condition, true, { save: roll, dc, turns: 0, ...keptBy(spell) }), msg("battle.spell.condition", { hero: c.name, target: nameOf(enemy), condition, ...check }, "good"));
     }
     return turn;
   }

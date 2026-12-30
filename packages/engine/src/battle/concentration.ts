@@ -4,12 +4,16 @@ import { lookup, type GameData } from "../game-data";
 import { msg, ref, type SaveRoll } from "../messages";
 import type { Rng } from "../rng";
 import { spellCondition } from "../spells/utils";
-import { conditionSave, enemyHas, skipsTurn, withCondition } from "./conditions";
-import type { Turn } from "./types";
+import type { Spell } from "../types";
+import { conditionSave, lastingOn, skipsTurn, withCondition } from "./conditions";
+import type { ConditionSave, Turn } from "./types";
 import { say, withEffects } from "./utils";
 
 /** D&D: the save is against 10, or half of the damage if that is more, 30 at most. */
 const focusDc = (damage: number): number => Math.min(Math.max(10, Math.floor(damage / 2)), 30);
+
+/** What a condition remembers of the spell that left it, when the hero has to keep that one up. */
+export const keptBy = ({ id, concentration }: Spell): Pick<ConditionSave, "spell"> => (concentration ? { spell: id } : {});
 
 /** The spell the hero keeps up ends, with the mark or the condition it left. `check`: the save they failed. */
 export function endConcentration(game: GameData, turn: Turn, check?: SaveRoll): Turn {
@@ -18,7 +22,8 @@ export function endConcentration(game: GameData, turn: Turn, check?: SaveRoll): 
   const spell = lookup(game, "spells", key);
   const condition = spellCondition(spell);
   const free = withEffects(turn, { concentration: null, ...(spell.marks && { marked: null }) });
-  const cleared = condition === undefined ? free : free.enemies.reduce((t, _, i) => (enemyHas(t, i, condition) ? withCondition(t, i, condition, false) : t), free);
+  // The same condition from something else (a shove) stays.
+  const cleared = condition === undefined ? free : free.enemies.reduce((t, _, i) => (lastingOn(t, i)[condition]?.spell === key ? withCondition(t, i, condition, false) : t), free);
   return say(cleared, msg("battle.concentration.end", { hero: turn.character.name, spell: ref("spell", key), ...check }, "warn"));
 }
 

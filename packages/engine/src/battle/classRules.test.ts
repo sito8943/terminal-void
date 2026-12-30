@@ -109,6 +109,16 @@ describe("concentration", () => {
     expect(keysOf(r).filter((key) => key === "battle.spell.lingers")).toHaveLength(2);
     expect([foeHp(r.state, 0), foeHp(r.state, 1)]).toEqual([24, 24]);
   });
+
+  it("takes the condition it left with it, and leaves the same one from something else", () => {
+    const slumber = spell("slumber", { cost: 1, target: "enemies", roll: "wis", condition: "slowed", concentration: true });
+    const own = createEngine(game([], [slumber, storm], { conditions: { slowed: { id: "slowed", ownAttacks: "disadvantage" } } }));
+    const already = facing({}, { count: 2, effects: { ...NO_EFFECTS, conditions: { 1: ["slowed"] }, enemySaves: { 1: { slowed: { turns: 0 } } } } });
+    const down = own.step({ ...already, phase: { ...battle(already), budget: { ...FULL_BUDGET, actions: 2 } } }, cast("slumber"), seq(d(1)));
+    expect(battle(down.state).effects.conditions).toEqual({ 0: ["slowed"], 1: ["slowed"] });
+    const other = own.step(down.state, cast("storm"), seq(d(1), d(1)));
+    expect(battle(other.state).effects.conditions).toEqual({ 0: [], 1: ["slowed"] });
+  });
 });
 
 describe("a spell after a hit (Divine Smite)", () => {

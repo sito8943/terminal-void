@@ -66,6 +66,8 @@ export interface ConditionSave {
   save?: SaveKey;
   dc?: number;
   turns: number;
+  /** The spell the hero keeps up that left it: it goes when that one ends. */
+  spell?: string;
 }
 
 /** What lasts beyond one move in the current battle. */
