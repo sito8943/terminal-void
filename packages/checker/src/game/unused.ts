@@ -34,7 +34,7 @@ export function unused(game: Obj): Problem[] {
   // A skill that only holds the uses of others, and a spell a skill makes better, count as known.
   const known = new Set([
     ...rowsOf(game.enemies).flatMap(([, e]) => [...list(e.skills), ...mechanicsOf(e).map(([, m]) => m.use)]),
-    ...rowsOf(game.skills).map(([, s]) => s.sharesUses),
+    ...rowsOf(game.skills).flatMap(([, s]) => [s.sharesUses, ...blocksOf(s).map((b) => obj(b.sendsBack).spends)]),
   ]);
   const cast = new Set([
     ...rowsOf(game.enemies).flatMap(([, e]) => [...list(e.spells), ...mechanicsOf(e).map(([, m]) => m.cast)]),

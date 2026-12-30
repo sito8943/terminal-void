@@ -17,6 +17,7 @@ const NEEDS_DICE: ReadonlySet<unknown> = new Set(["extraDamage", "cutRoll", "ins
 const blockDice = (where: string, b: Obj, i: number): { where: string; dice: unknown }[] => [
   ...(NEEDS_DICE.has(b.do) || (b.do === "heal" && b.dice !== undefined) ? [{ where, dice: b.dice }] : []),
   ...(b.do === "moreAttacks" && b.damage !== undefined ? [{ where: `${where}[${i}].damage`, dice: b.damage }] : []),
+  ...(b.sendsBack === undefined ? [] : [{ where: `${where}[${i}].sendsBack.dice`, dice: obj(b.sendsBack).dice }, ...Object.entries(obj(obj(b.sendsBack).byLevel)).map(([level, dice]) => ({ where: `${where}[${i}].sendsBack.byLevel.${level}`, dice }))]),
   ...Object.entries(obj(b.byLevel)).map(([level, dice]) => ({ where: `${where}[${i}].byLevel.${level}`, dice })),
 ];
 

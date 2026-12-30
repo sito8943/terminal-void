@@ -3,7 +3,7 @@
 import { isObj, list, num, obj, rowsOf, str, type Obj } from "../data";
 import { error, suggestion, warning } from "../report";
 import type { Problem } from "../types";
-import { blocksOf, formsOf, maxLevelOf } from "./utils";
+import { blocksOf, formsOf, maxLevelOf, savesOf } from "./utils";
 
 const whole = (value: unknown, from: number): boolean => Number.isInteger(value) && Number(value) >= from;
 
@@ -38,6 +38,21 @@ function heal(where: string, at: string, s: Obj, b: Obj): Problem[] {
     out.push(error(at, `It heals nothing. Add "dice", "perLevel", "stat" or "points".`));
   }
   return out;
+}
+
+/** What the attacker risks when a reduced hit goes back to it. */
+function sendsBack(game: Obj, where: string, value: unknown): Problem[] {
+  const { byLevel, stat, save, dcStat, spends } = obj(value);
+  const known = savesOf(game);
+  const payer = obj(Object.fromEntries(rowsOf(game.skills))[str(spends) ?? ""]);
+  return [
+    ...byLevels(game, `${where}.byLevel`, byLevel, "the dice"),
+    ...optionalStat(`${where}.stat`, stat),
+    ...(known.includes(str(save) ?? "") ? [] : [error(`${where}.save`, `There is no save "${str(save) ?? ""}". ${suggestion(str(save) ?? "", known)}`)]),
+    ...statId(`${where}.dcStat`, dcStat),
+    // A skill that isn't there, the references say.
+    ...(Object.keys(payer).length > 0 && payer.uses === undefined && payer.sharesUses === undefined ? [error(`${where}.spends`, `"${str(spends) ?? ""}" has no "uses" to spend. Give it "uses", name another skill, or remove "spends".`)] : []),
+  ];
 }
 
 function block(game: Obj, where: string, at: string, s: Obj, b: Obj): Problem[] {
@@ -82,6 +97,7 @@ function block(game: Obj, where: string, at: string, s: Obj, b: Obj): Problem[] 
         ...optionalWhole(`${at}.perLevel`, b.perLevel, 0, "Less damage for each level"),
         ...optionalStat(`${at}.stat`, b.stat),
         ...(b.types === undefined || (Array.isArray(b.types) && b.types.length > 0) ? [] : [error(`${at}.types`, `A list of damage types or groups, like ["slashing"], or leave it out.`)]),
+        ...(b.sendsBack === undefined ? [] : sendsBack(game, `${at}.sendsBack`, b.sendsBack)),
       ];
     default:
       return [];

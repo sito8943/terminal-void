@@ -83,6 +83,7 @@ const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) =>
             ...rowsOf(g.checks).flatMap(([k, c]) => (c.stat === undefined ? [] : [{ where: `checks.${k}.stat`, id: c.stat }])),
             ...rowsOf(g.skills).flatMap(([k, s]) => blocksOf(s).flatMap((b, i) => (typeof b.stat === "string" ? [{ where: `skills.${k}.effects[${i}].stat`, id: b.stat }] : []))),
             ...rowsOf(g.skills).flatMap(([k, s]) => blocksOf(s).flatMap((b, i) => (b.do === "unarmored" ? textsOf(b.stats, `skills.${k}.effects[${i}].stats`) : []))),
+            ...rowsOf(g.skills).flatMap(([k, s]) => blocksOf(s).flatMap((b, i) => ["stat", "dcStat"].flatMap((name) => (typeof obj(b.sendsBack)[name] === "string" ? [{ where: `skills.${k}.effects[${i}].sendsBack.${name}`, id: obj(b.sendsBack)[name] }] : [])))),
             ...rowsOf(g.skills).flatMap(([k, s]) => (typeof obj(s.uses).stat === "string" ? [{ where: `skills.${k}.uses.stat`, id: obj(s.uses).stat }] : [])),
             ...rowsOf(g.conditions).flatMap(([k, c]) => (typeof c.attackStat === "string" ? [{ where: `conditions.${k}.attackStat`, id: c.attackStat }] : [])),
           ],
@@ -92,6 +93,7 @@ const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) =>
     to: "skills",
     find: (g) => [
       ...rowsOf(g.enemies).flatMap(([k, e]) => [...textsOf(e.skills, `enemies.${k}.skills`), ...mechanicsOf(e).flatMap(([i, m]) => (m.use === undefined ? [] : [{ where: `enemies.${k}.mechanics[${i}].use`, id: m.use }]))]),
+      ...rowsOf(g.skills).flatMap(([k, s]) => blocksOf(s).flatMap((b, i) => (obj(b.sendsBack).spends === undefined ? [] : [{ where: `skills.${k}.effects[${i}].sendsBack.spends`, id: obj(b.sendsBack).spends }]))),
       ...rowsOf(g.skills).flatMap(([k, s]) => (s.sharesUses === undefined ? [] : [{ where: `skills.${k}.sharesUses`, id: s.sharesUses }])),
     ],
   },

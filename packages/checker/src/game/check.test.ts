@@ -178,6 +178,12 @@ describe("checkGame", () => {
     expectOne(gritting({ do: "spellBonus", spell: "sparc", stat: "cha" }, { cost: "passive" }), "error", "skills.grit.effects[0].spell", 'Did you mean "spark"');
     expectOne({ ...scored, ...gritting({ do: "unarmored", base: 10, stats: ["chr"] }, { cost: "passive" }) }, "error", "skills.grit.effects[0].stats", 'Did you mean "cha"');
     expectOne(gritting({ do: "reduceHit", dice: d6 }, { cost: "passive" }), "error", "skills.grit.cost", 'Set cost: "reaction"');
+    const back = { dice: d6, stat: "str", save: "wis", dcStat: "cha" };
+    const sending = (more: object) => ({ ...scored, ...gritting({ do: "reduceHit", dice: d6, sendsBack: { ...back, ...more } }, { cost: "reaction" }) });
+    expect(found(sending({}))).toEqual([]);
+    expectOne(sending({ dice: undefined }), "error", "skills.grit.effects[0].sendsBack.dice", "");
+    expectOne(sending({ dcStat: "chr" }), "error", "skills.grit.effects[0].sendsBack.dcStat", 'Did you mean "cha"');
+    expectOne(sending({ spends: "grit" }), "error", "skills.grit.effects[0].sendsBack.spends", 'has no "uses"');
     expectOne(gritting({ do: "reduceHit", dice: d6, types: ["fyre"] }, { cost: "reaction" }), "error", "skills.grit.effects[0].types", 'Did you mean "fire"');
   });
 
