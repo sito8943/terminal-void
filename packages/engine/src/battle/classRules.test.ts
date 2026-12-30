@@ -292,6 +292,27 @@ describe("a monk's body", () => {
   });
 });
 
+describe("extra damage against some types of enemy", () => {
+  const more = [{ damage: dice(1, 8), damageType: "fire", against: ["undead"] }];
+  const smite = spell("smite", { cost: 2, roll: "none", power: dice(2, 8), damageType: "fire", extraDamage: more, bonusAction: true, afterHit: "melee" });
+  const { step } = createEngine(game([], [smite], { enemyTypes: { undead: {}, beast: {} } }));
+  const smiting = (type: string | undefined, roll: number) => step(step(facing({}, { foe: { ...(type && { type }) } }), ATTACK, seq(d(roll))).state, cast("smite"), seq(0));
+
+  it("comes only against them, twice the dice after a critical", () => {
+    expect(smiting("undead", 15).messages[1]).toMatchObject({ key: "battle.extra", params: { dice: "1d8", damageType: { id: "fire" } } });
+    expect(smiting("undead", 20).messages[1]).toMatchObject({ key: "battle.extra", params: { dice: "2d8" } });
+    for (const type of ["beast", undefined]) expect(keysOf(smiting(type, 15))).not.toContain("battle.extra");
+  });
+
+  it("never against the hero, and from a weapon too", () => {
+    const attack = { ...CLUB, extraDamage: [{ damage: flat(5), damageType: "fire", against: ["undead"] }] };
+    expect(step(facing({}, { foe: { attack } }), END, seq(d(15))).state.character?.hp).toBe(26);
+    const mace = { id: "mace", type: "weapon" as const, damage: flat(4), extraDamage: attack.extraDamage };
+    expect(keysOf(step(facing({ weapon: mace }, { foe: { type: "undead" } }), ATTACK, seq(d(15))))).toContain("battle.extra");
+    expect(keysOf(step(facing({ weapon: mace }), ATTACK, seq(d(15))))).not.toContain("battle.extra");
+  });
+});
+
 describe("a hit sent back (Deflect Attacks)", () => {
   const BACK = "battle.skill.sendBack";
   const sendsBack = { dice: flat(6), byLevel: { "5": flat(9) }, stat: "dex", save: "dex", dcStat: "wis", spends: "flurry" } as const;

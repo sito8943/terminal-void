@@ -26,6 +26,8 @@ export interface DamagePart {
   damage: Dice;
   /** An id of `damageTypes` (a type, not a group). */
   damageType: string;
+  /** Ids of `enemyTypes`: it only comes against an enemy of one of them (D&D's Divine Smite on fiends and undead), never against the hero. */
+  against?: readonly string[];
 }
 
 /** What does damage: a weapon, something thrown, an enemy's attack. */

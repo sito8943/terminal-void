@@ -49,13 +49,14 @@ export interface PartRoll {
 
 /**
  * The extra damage of a hit that landed on the hero or the enemy at an index: each part rolled and said, then taken against the
- * defenses of its own type. Nothing more once the target is down.
+ * defenses of its own type. Nothing more once the target is down, and nothing from a part that is `against` other types of enemy.
  */
 export function extraParts(game: GameData, before: Turn, who: "hero" | number, parts: readonly DamagePart[] | undefined, rng: Rng, { crit = false, share = 1, less = 0 }: PartRoll = {}): Turn {
   let off = less;
-  return (parts ?? []).reduce((turn, { damage: power, damageType }) => {
+  const type = who === "hero" ? undefined : before.enemies[who]?.type;
+  return (parts ?? []).reduce((turn, { damage: power, damageType, against }) => {
     const target = who === "hero" ? turn.character : turn.enemies[who];
-    if (!target || target.hp <= 0) return turn;
+    if (!target || target.hp <= 0 || (against && !(type !== undefined && against.includes(type)))) return turn;
     const dice = crit ? critDice(power) : power;
     const diceRoll = rollDice(rng, dice);
     const full = Math.floor(diceRoll * share);
