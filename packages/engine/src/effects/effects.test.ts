@@ -58,6 +58,56 @@ describe("a spell whose effects are for different targets", () => {
   });
 });
 
+describe("a shield against spells", () => {
+  const ward = spell("ward", [{ do: "armor", when: "hurt", ac: 5, stops: ["darts", "doom"] }], { cost: 2, reaction: true });
+  const darts = spell("darts", [{ do: "damage", dice: flat(2), hits: 3 }], { classes: undefined });
+  const ray = spell("ray", [{ do: "damage", dice: flat(4), roll: "attack", hits: 2 }], { classes: undefined });
+  const doom = spell("doom", [{ do: "damage", to: "all", dice: flat(3), save: "con" }, { do: "condition", to: "all", condition: "blessed" }], { classes: undefined });
+  const engine = createEngine(game([], [ward, darts, ray, doom]));
+  // The ogres' spells hit with +6 against the hero's AC of 12.
+  const caster = (id: string, count = 1, hero: Partial<Character> = {}) => facing(count, { spells: [id], attack: { bonus: 6, damage: flat(1), count: 1 } }, hero);
+  const said = (s: GameState, ...rolls: number[]) => {
+    const r = engine.step(s, END, seq(...rolls));
+    return { keys: keysOf(r).filter((key) => key !== "battle.turn"), hp: r.state.character!.hp, mp: r.state.character!.mp, state: r.state, messages: r.messages };
+  };
+  const ac = engine.armorClass(facing().character!);
+
+  it("turns the hit of a spell into a miss, and stays up for its next rolls", () => {
+    const r = said(caster("ray"), d(ac - 6), d(ac - 2));
+    expect(r.keys).toEqual(["battle.spell.shield", "battle.spell.miss", "battle.spell.miss"]);
+    expect(r.messages[1]).toMatchObject({ params: { ac: ac + 5 } });
+    expect([r.hp, r.mp]).toEqual([30, 18]);
+  });
+
+  it("isn't raised when the spell would hit anyway, or is a critical hit", () => {
+    expect(said(caster("ray"), d(ac - 1), d(2))).toMatchObject({ keys: ["battle.spell.strike", "battle.spell.miss"], mp: 20 });
+    expect(said(caster("ray"), d(20), d(2)).keys[0]).toBe("battle.spell.strike");
+  });
+
+  it("stops the spells it names, which never miss, and nobody casts them again while it is up", () => {
+    const r = said(caster("darts", 2), d(2));
+    // The second ogre attacks instead.
+    expect(r.keys).toEqual(["battle.spell.shield", "battle.spell.stopped", "battle.miss"]);
+    expect(r.messages[1]).toMatchObject({ params: { spell: { id: "darts" }, shield: { id: "ward" } } });
+    expect([r.hp, r.mp]).toEqual([30, 18]);
+    expect(battle(r.state).effects).toMatchObject({ shield: 0, shieldSpell: null });
+  });
+
+  it("lets them through without MP, or with the reactions off", () => {
+    expect(said(caster("darts", 1, { mp: 1 })).hp).toBe(24);
+    const s = caster("darts");
+    expect(said({ ...s, phase: { ...battle(s), effects: { ...battle(s).effects, reactions: false } } }).hp).toBe(24);
+  });
+
+  it("stops one for everyone only for the hero", () => {
+    const r = said(caster("doom", 2), ...Array.from({ length: 6 }, () => d(2)));
+    expect(r.hp).toBe(30);
+    expect(battle(r.state).effects.heroConditions).toEqual([]);
+    expect(hps(r.state).every((hp) => hp < 40)).toBe(true);
+    expect(r.keys.filter((key) => key === "battle.spell.stopped")).toHaveLength(1);
+  });
+});
+
 describe("damage", () => {
   const ray = { do: "damage", dice: dice(1, 6), roll: "attack", damageType: "fire" } as const;
 

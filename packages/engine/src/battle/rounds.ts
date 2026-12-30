@@ -39,7 +39,7 @@ const enemyTurns = (game: GameData, turn: Turn, who: readonly Combatant[], rng: 
 
 /** The hero's turn starts: everything is available again and the shield goes down. Asleep, it passes by itself. */
 function heroTurn(game: GameData, turn: Turn, rng: Rng): Turn {
-  const ready = { ...withEffects(turn, { shield: 0, aiming: false }), budget: FULL_BUDGET };
+  const ready = { ...withEffects(turn, { shield: 0, ...(turn.effects.shieldSpell && { shieldSpell: null }), aiming: false }), budget: FULL_BUDGET };
   if (!goesOn(ready)) return ready;
   // What its race gives back, then its conditions: their damage, the ones that end now, the saves. Paralyzed or asleep, the turn is lost.
   const { turn: started, skips } = conditionsAtStart(game, heroRegenerates(game, ready), "hero", rng);

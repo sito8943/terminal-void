@@ -250,6 +250,8 @@ export interface MessageParams {
   "battle.spell.heal": { hero: string; spell: Name; hp: number } & DiceRoll;
   /** A shield spell, by itself: `ac` is what it adds. */
   "battle.spell.shield": { hero: string; spell: Name; ac: number; cost: number };
+  /** The shield of `target` stops a spell: it does nothing to them. */
+  "battle.spell.stopped": { attacker: Name; target: string; spell: Name; shield: Name };
   /** A reaction spell answers an enemy that hurt the hero; its hit or the enemy's save follows. */
   "battle.spell.answer": { hero: string; spell: Name; cost: number };
   /** The save works, and the spell does nothing on one. */

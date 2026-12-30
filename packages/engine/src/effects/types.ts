@@ -177,11 +177,15 @@ export interface OwnArmor {
   ac?: number;
 }
 
-/** In a `reaction` spell (D&D's Shield): raised by itself when it turns a hit into a miss, it adds this armor until the hero's next turn. */
+/**
+ * In a `reaction` spell (D&D's Shield): raised by itself when it turns a hit into a miss, of a weapon or of a spell, it adds this armor
+ * until the hero's next turn. `stops`: spells that do nothing to the hero while it is up (Magic Missile); it is raised against them too.
+ */
 export interface Shield {
   do: "armor";
   when: "hurt";
   ac: number;
+  stops?: readonly string[];
 }
 
 /**

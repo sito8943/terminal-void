@@ -11,6 +11,7 @@ import { heroHas } from "./conditions";
 import { enemyEffects, type EnemyMove } from "./enemyEffects";
 import { heroAnswer } from "./hero";
 import { heroImmune } from "./landing";
+import { isStopped } from "./reactions";
 import { roomFor } from "./summon";
 import type { Turn } from "./types";
 import { say } from "./utils";
@@ -19,12 +20,12 @@ import { say } from "./utils";
 const worksOnHero = (game: GameData, turn: Turn, effect: Effect): boolean =>
   isUsed(effect) && (effect.do === "damage" || (effect.do === "condition" && toOf(effect) !== "self" && !heroHas(turn, effect.condition) && !heroImmune(game, turn, effect.condition)));
 
-/** The first spell the enemy can cast at the hero now: not a reaction nor on itself, with the MP for it, and something for it to do. */
+/** The first spell the enemy can cast at the hero now: not a reaction, nor on itself, nor one the shield that is up stops, with the MP for it, and something for it to do. */
 export function readySpell(game: GameData, turn: Turn, enemy: Enemy): string | undefined {
   return enemy.spells?.find((key) => {
     const { reaction, afterHit, effects, cost, hp = 0 } = lookup(game, "spells", key);
     const calls = effects.some((effect) => effect.do === "summon");
-    return !reaction && !afterHit && !(calls && roomFor(turn) === 0) && (enemy.mp ?? 0) >= cost && enemy.hp > hp && effects.some((effect) => worksOnHero(game, turn, effect));
+    return !reaction && !afterHit && !isStopped(game, turn, key) && !(calls && roomFor(turn) === 0) && (enemy.mp ?? 0) >= cost && enemy.hp > hp && effects.some((effect) => worksOnHero(game, turn, effect));
   });
 }
 
