@@ -64,7 +64,7 @@ it("keeps the camp's options in order", () => {
 });
 
 it("shows a saved change before the files are read again", () => {
-  const menus = { options: { save: "icon" }, campOnly: null, autoSave: null, blackScreens: null, colors: {}, icons: {}, keepText: [], campOptions: [] };
+  const menus = { options: { save: "icon" }, campOnly: null, autoSave: null, blackScreens: null, nameLast: null, colors: {}, icons: {}, keepText: [], campOptions: [] };
   const project: Project = { name: "x", tables: [], settings: [], rules: [], problems: [], editing: { langs: ["en", "es"], mainLang: "en", lang: "en", texts: rows, menus, data: {}, places: null, screenPlaces: null, credits: null, pictures: {} } };
   const after = (file: string, path: Path, value: unknown) => withEdit(project, { file, path, value }).editing;
   expect(after("texts/es.json", ["content", "enemies", "rat"], "Rata").texts[1]?.values).toEqual({ en: null, es: "Rata" });
@@ -72,6 +72,7 @@ it("shows a saved change before the files are read again", () => {
   expect(after("look.json", ["options", "log"], "both").menus?.options).toEqual({ save: "icon", log: "both" });
   expect(after("look.json", ["campOnly"], ["log"]).menus?.campOnly).toEqual(["log"]);
   expect(after("look.json", ["blackScreens"], ["shop"]).menus?.blackScreens).toEqual(["shop"]);
+  expect(after("look.json", ["nameLast"], true).menus?.nameLast).toBe(true);
   expect(after("texts/fr.json", ["a"], "b")).toEqual(project.editing);
   // A new room, and one that is taken out.
   expect(after("texts/en.json", ["content", "rooms", "cave", "name"], "Cave").texts.at(-1)).toEqual({ path: ["content", "rooms", "cave", "name"], blanks: [], values: { en: "Cave", es: null } });

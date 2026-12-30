@@ -1159,6 +1159,8 @@ export const WORDS = {
     blackScreen: "Black screen",
     blackHint: "No picture behind it: neither its own nor the place's. Fights still show the place's.",
     blackOn: "Not shown: this screen is black.",
+    nameLast: "Ask the name last",
+    nameLastHint: "Off: a new hero is asked the name first. On: after the race, gender and class.",
     backgroundNames: {
       title: "Title",
       textSpeed: "Text speed",
@@ -1212,6 +1214,7 @@ export const WORDS = {
     campOf: (name: string) => `${name}, only in camp`,
     keepsText: "Its text changes, so players need to read it: it can't be only an icon.",
     blackScreen: "Black screen",
+    nameLast: "Ask the name last",
     autoSave: "Auto-save after each battle",
     autoSaves: { "": "Off, and new players aren't asked", true: "Ask new players, with “on” first", false: "Ask new players, with “off” first" },
     changed: (error: string) => `${error}. The page now shows what it says: choose again.`,

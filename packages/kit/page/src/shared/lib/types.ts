@@ -92,6 +92,8 @@ export interface Menus {
   autoSave: boolean | null;
   /** Screens with no background picture at all. */
   blackScreens: string[] | null;
+  /** Whether a new hero is asked the name after the race, gender and class. */
+  nameLast: boolean | null;
   colors: Record<string, unknown>;
   icons: Record<string, readonly string[]>;
   keepText: readonly string[];

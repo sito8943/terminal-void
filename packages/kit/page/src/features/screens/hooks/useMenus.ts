@@ -28,6 +28,8 @@ export function useMenus(menus: Menus | null) {
       const next = on ? [...list, id] : list;
       void change(["blackScreens"], next.length > 0 ? next : null, menus?.blackScreens ?? null, words.blackScreen);
     },
+    /** Whether a new hero is asked the name last; the field goes when it is off. */
+    setNameLast: (on: boolean) => void change(["nameLast"], on ? true : null, menus?.nameLast ?? null, words.nameLast),
     setAutoSave: (on: boolean | null) => void change(["autoSave"], on, menus?.autoSave ?? null, words.autoSave),
   };
 }
