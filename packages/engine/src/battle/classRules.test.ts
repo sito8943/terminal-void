@@ -453,16 +453,24 @@ describe("a quickened spell", () => {
   const burst = spell("burst", { cost: 2, effects: [{ do: "damage", to: "enemies", dice: flat(4), save: "dex" }] });
   const { step } = createEngine(game([quick], [blast, burst]));
 
-  it("takes the bonus action, and leaves the action for one without MP", () => {
+  it("takes the bonus action, and leaves the action for any other spell", () => {
     const ready = step(facing(), use("quick"), never);
     const cast1 = step(ready.state, cast("burst"), seq(d(3)));
     expect(battle(cast1.state).budget).toMatchObject({ actions: 1, bonus: false, quickened: false });
-    expect(keysOf(step(cast1.state, cast("burst"), never))).toEqual(["error.oneSpell"]);
+    expect(keysOf(step(cast1.state, cast("burst"), seq(d(3))))).toContain("battle.spell.burst");
     expect(keysOf(step(cast1.state, cast("blast"), seq(d(15))))).toContain("battle.spell.strike");
   });
 
-  it("not after a spell that cost MP", () => {
+  it("goes after a spell that cost MP too", () => {
     const after = step(facing({}, { budget: { ...FULL_BUDGET, actions: 2 } }), cast("burst"), seq(d(3)));
-    expect(keysOf(step(after.state, use("quick"), never))).toEqual(["error.oneSpell"]);
+    const second = step(step(after.state, use("quick"), never).state, cast("burst"), seq(d(3)));
+    expect(keysOf(second)).toContain("battle.spell.burst");
+    expect(battle(second.state).budget).toMatchObject({ actions: 1, bonus: false });
+  });
+
+  it("a spell needs only its action, or the bonus one, and its MP", () => {
+    const cast1 = step(step(facing(), use("quick"), never).state, cast("burst"), seq(d(3)));
+    const poor = { ...cast1.state, character: { ...cast1.state.character!, mp: 1 } };
+    expect(keysOf(step(poor, cast("burst"), never))).toEqual(["error.notEnoughMana"]);
   });
 });

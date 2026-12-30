@@ -29,7 +29,7 @@ describe("casting", () => {
     const s0 = fighting(3, "ogre", { hp: 5 });
     const r = step(s0, cast("scorching_ray"), low());
     expect(r.state.character?.mp).toBe(11);
-    expect(battle(r.state).budget).toEqual({ ...FULL_BUDGET, actions: 0, costly: "cast" });
+    expect(battle(r.state).budget).toEqual({ ...FULL_BUDGET, actions: 0 });
     expect(keysOf(step(r.state, cast("firebolt"), never))).toEqual(["error.noAction"]);
   });
 

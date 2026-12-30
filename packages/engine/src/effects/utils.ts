@@ -136,8 +136,7 @@ export function wasted(game: GameData, c: Character, { budget, effects, enemies 
     case "moreActions":
       if (effect.spell === undefined) return null;
       if (budget.quickened) return line("error.alreadyQuick", "warn");
-      if (!budget.bonus) return line("error.noBonus", "warn");
-      return budget.costly ? line("error.oneSpell", "warn") : null;
+      return budget.bonus ? null : line("error.noBonus", "warn");
     case "mark":
       // The mark of a spell moves with it (see spellError).
       return source.ref === "skill" && effects.marked !== null && (enemies[effects.marked]?.hp ?? 0) > 0 ? line("error.alreadyMarked", "warn") : null;

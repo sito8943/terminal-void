@@ -144,8 +144,6 @@ export interface TurnBudget {
   hit?: { readonly index: number; readonly crit: boolean; readonly ranged: boolean };
   /** The next spell takes the bonus action. */
   quickened?: boolean;
-  /** Spells that cost MP this turn: one has been cast, or no more can be (after a quickened one). */
-  costly?: "cast" | "closed";
   /** The once-per-turn attack at another enemy (Horde Breaker); missing in older saves, which means spent. */
   second?: boolean;
 }

@@ -283,7 +283,7 @@ export interface SecondTarget {
   when: "hit";
 }
 
-/** More actions this turn (`count`); or with `spell`, the next spell this turn that would take the action takes the bonus action, though not with another spell that costs MP in the same turn (D&D's Quickened Spell). */
+/** More actions this turn (`count`); or with `spell`, the next spell this turn that would take the action takes the bonus action (D&D's Quickened Spell, but with any other spell in the same turn). */
 export interface MoreActions {
   do: "moreActions";
   count?: number;

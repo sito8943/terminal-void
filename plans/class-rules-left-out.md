@@ -15,6 +15,6 @@ against fiends and undead, Divine Spark's damage.
    and it is free or has the other one, with no more saves (incapacitated, then asleep). Asleep still lasts 3 turns at most, not a minute.
 4. Mind Spike: no concentration.
 5. Hunter's Mark (Favored Enemy): no free casts. Uses are per battle, so they would always be free.
-6. One spell with MP per turn: only with Quickened Spell.
+6. (Decided: no) One spell with MP per turn. A hero casts any spell they have the action, or the bonus one, and the MP for, with Quickened Spell too.
 7. Bardic Inspiration goes to its own bard: there is no party.
 8. `packages/srd` still imports lasting spells in the old form.

@@ -41,8 +41,7 @@ export function heroSpell(game: GameData, before: Turn, key: string, aim: Aim, r
   const { budget } = before;
   const cost = spellCost(game, before, key);
   const quick = budget.quickened === true && !bonusAction;
-  const costly = quick ? "closed" : cost > 0 ? "cast" : budget.costly;
-  const paid = spend(payMp(before, cost), { ...(bonusAction || quick ? { bonus: false } : { actions: budget.actions - 1 }), ...(quick && { quickened: false }), ...(costly && { costly }) });
+  const paid = spend(payMp(before, cost), { ...(bonusAction || quick ? { bonus: false } : { actions: budget.actions - 1 }), ...(quick && { quickened: false }) });
   const hit = afterHit ? budget.hit : undefined;
   const ready = concentrate(game, payHp(hit ? spend(paid, { hit: undefined }) : paid, hp), key);
   return heroEffects(game, ready, { source: { ref: "spell", id: key }, aim: hit ? [hit.index] : aim, crit: hit?.crit === true }, rng, before);

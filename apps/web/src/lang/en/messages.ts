@@ -70,7 +70,6 @@ export const messages: GenericMessageTexts = {
   "error.notHurtEnough": ({ hp }) => `This only heals up to ${hp} HP.`,
   "error.alreadyInspired": () => "You already keep a die.",
   "error.alreadyQuick": () => "Your next spell is already quick.",
-  "error.oneSpell": () => "Only one spell that costs MP this turn, if one of them is quick.",
   "error.skillPassive": ({ skill }) => `${skill} works by itself when you need it.`,
   "error.unknownSpell": () => "You don't know that spell.",
   "error.notEnoughMana": ({ cost }) => `Not enough MP: you need ${cost}.`,
