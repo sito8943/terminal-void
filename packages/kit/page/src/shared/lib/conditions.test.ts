@@ -12,7 +12,7 @@ const game: GameTables = {
   },
   races: { elf: { conditionImmunities: ["paralyzed"] } },
   skills: { shove: { effects: [{ do: "shove", condition: "prone", stat: "str", saves: ["str"] }] } },
-  spells: { lullaby: { roll: "wis", status: "asleep" } },
+  spells: { lullaby: { effects: [{ do: "condition", condition: "asleep", save: "wis" }] } },
 };
 
 describe("conditions in the studio", () => {

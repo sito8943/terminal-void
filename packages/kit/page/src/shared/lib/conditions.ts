@@ -1,7 +1,7 @@
 // Conditions (Poisoned, Prone…): the game's own, or the ones a game without the table has, and what uses each one.
 
 import { dataEdit, idsOf, listOf, tableOf, textsOf } from "./data";
-import type { ConditionData, Edit, EnemyData, GameTables } from "./types";
+import type { ConditionData, Edit, EnemyData, GameTables, MoveTable } from "./types";
 
 /** What a game without data/conditions.json has (the engine's BUILT_IN_CONDITIONS). */
 export const BUILT_IN_CONDITIONS: Readonly<Record<string, ConditionData>> = {
@@ -25,16 +25,13 @@ const immunitiesOf = (data: GameTables, table: Immune, id: string): readonly str
 /** The conditions an enemy's attacks leave: its own and those of its `or`. */
 const ridersOf = ({ attack }: EnemyData): (string | undefined)[] => [attack?.onHit?.condition, ...(attack?.or ?? []).map((one) => one.onHit?.condition)];
 
-/** The skills that name it: a shove that leaves it, one that gives it to its user, or extra damage while it is on. */
-export const skillsWith = (data: GameTables, id: string): string[] =>
-  idsOf(data.skills).filter((skill) => listOf(rowOf(data, "skills", skill).effects).some((block) => [tableOf(block).condition, tableOf(block).while].includes(id)));
+const movesWith = (data: GameTables, table: MoveTable, id: string): string[] =>
+  idsOf(data[table]).filter((move) => listOf(rowOf(data, table, move).effects).some((block) => [tableOf(block).condition, tableOf(block).while].includes(id)));
 
-/** The spells that leave it: their `condition`, or the old `status`. */
-export const spellsWith = (data: GameTables, id: string): string[] =>
-  idsOf(data.spells).filter((spell) => {
-    const { condition, status } = rowOf(data, "spells", spell);
-    return (condition ?? status) === id;
-  });
+/** The skills that name it: one that leaves it, gives it to its user, or does extra damage while it is on. */
+export const skillsWith = (data: GameTables, id: string): string[] => movesWith(data, "skills", id);
+/** And the spells. */
+export const spellsWith = (data: GameTables, id: string): string[] => movesWith(data, "spells", id);
 
 /** What uses a condition: enemies (their attacks, what they never get), skills (a shove, a condition they give or need), spells (what they leave), races (what they never get). */
 export interface ConditionUsers {

@@ -4,7 +4,7 @@ import { enemiesWith, percentOf, shareOf, SKILL_COSTS, thingAt } from "@/shared/
 import { NumberIn } from "@/features/things/ThingsView/fields";
 import type { PartProps } from "@/features/things/ThingsView/types";
 import { optionsOf, partShown } from "@/features/things/ThingsView/utils";
-import { SkillEffects } from "./SkillEffects";
+import { MoveEffects } from "./MoveEffects";
 import { LearnedBy } from "./LearnedBy";
 import { UsesFields } from "./UsesFields";
 import { ThingLinks } from "./UsedBy";
@@ -47,7 +47,7 @@ export function SkillForm({ part, ...props }: PartProps) {
       </div>
         </>
       )}
-      {shows("effects") && <SkillEffects {...props} />}
+      {shows("effects") && <MoveEffects {...props} table="skills" />}
       {shows("classes") && <LearnedBy {...props} table="skills" />}
       {shows("enemies") && (
         <FieldGroup label={words.users}>

@@ -3,12 +3,12 @@ import type { Action } from "@terminal-void/engine";
 import { useState } from "react";
 import { InfoTip } from "@/shared/components";
 import { WORDS } from "@/lang";
-import { battleOf, newTrial, play, targetsOf, type TrialChange, type Who } from "@/features/things/lib/trial";
+import { actionOf, battleOf, newTrial, play, targetsOf, type Move, type TrialChange, type Who } from "@/features/things/lib/trial";
 import type { FormProps } from "@/features/things/ThingsView/types";
-import { idsOf, type GameTables } from "@/shared/lib";
+import { idsOf, type GameTables, type MoveTable } from "@/shared/lib";
 
 interface Played {
-  /** The game it is of: after a change to the skill, a new battle starts. */
+  /** The game it is of: after a change to the move, a new battle starts. */
   data: GameTables;
   trial: ReturnType<typeof newTrial>;
   /** What the last move changed; null before the first one. */
@@ -16,13 +16,18 @@ interface Played {
   isPicking: boolean;
 }
 
-const begin = (data: GameTables, id: string): Played => ({ data, trial: newTrial(data, id, Date.now()), changes: null, isPicking: false });
+const begin = (data: GameTables, move: Move): Played => ({ data, trial: newTrial(data, move, Date.now()), changes: null, isPicking: false });
 
-/** A battle to try the skill: the hero against two enemies, with the real rules. */
-export function TrySkill({ id, project, actions }: FormProps) {
+interface TryMoveProps extends FormProps {
+  table: MoveTable;
+}
+
+/** A battle to try the skill or the spell: the hero against two enemies, with the real rules. */
+export function TryMove({ table, id, project, actions }: TryMoveProps) {
+  const move: Move = { table, id };
   const { data } = project.editing;
-  const [kept, setPlayed] = useState(() => begin(data, id));
-  const played = kept.data === data ? kept : begin(data, id);
+  const [kept, setPlayed] = useState(() => begin(data, move));
+  const played = kept.data === data ? kept : begin(data, move);
   const words = WORDS.things.skill.trial;
   const { trial, changes, isPicking } = played;
   if (!trial) return <p className="hint">{words.none}</p>;
@@ -31,10 +36,10 @@ export function TrySkill({ id, project, actions }: FormProps) {
   const { character } = trial.state;
   const foe = actions.nameOf(idsOf(data.enemies)[0] ?? "", "enemies");
   const nameOf = (who: Who) => (who === "hero" ? words.hero : words.foe(foe, who + 1));
-  const name = actions.nameOf(id, "skills");
-  const targets = targetsOf(trial, id);
+  const name = actions.nameOf(id, table);
+  const targets = targetsOf(trial, move);
   // Like in the game: with only one it could be for, nobody asks.
-  const use = () => (targets && targets.length > 1 ? setPlayed({ ...played, isPicking: true }) : act({ type: "skill", skill: id, ...(targets?.[0] !== undefined && { target: targets[0] }) }));
+  const use = () => (targets && targets.length > 1 ? setPlayed({ ...played, isPicking: true }) : act(actionOf(move, targets?.[0])));
   const act = (action: Action) => setPlayed({ data, ...play(trial, action), isPicking: false });
   const bars = [
     ...(character ? [{ who: "hero" as Who, hp: character.hp, most: trial.engine.maxHp(character.stats, character.level) }] : []),
@@ -62,7 +67,7 @@ export function TrySkill({ id, project, actions }: FormProps) {
           <>
             <span>{words.who}</span>
             {targets.map((target) => (
-              <Button key={target} variant="outlined" size="sm" onClick={() => act({ type: "skill", skill: id, target })}>
+              <Button key={target} variant="outlined" size="sm" onClick={() => act(actionOf(move, target))}>
                 {nameOf(target)}
               </Button>
             ))}
@@ -84,7 +89,7 @@ export function TrySkill({ id, project, actions }: FormProps) {
             </>
           )
         )}
-        <Button variant="text" size="sm" onClick={() => setPlayed(begin(data, id))}>
+        <Button variant="text" size="sm" onClick={() => setPlayed(begin(data, move))}>
           {words.again}
         </Button>
         <InfoTip text={words.info} />

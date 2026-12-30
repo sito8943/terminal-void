@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { firstBlock, firstSendsBack, fromLevelRows, levelRows, poolsFor, setPool, setSharedUses, withField, withOwnDamage, withPool, withUse } from "./blocks";
+import { endKeepingUp, firstBlock, firstSendsBack, fromLevelRows, landingOf, levelRows, neededBy, poolsFor, setPool, setSharedUses, withField, withLanding, withMoment, withOwnDamage, withPool, withUse } from "./blocks";
 import { changedData } from "./data";
 import { withEdit } from "./project";
-import { addSubrace, addThing, otherChecks, checkLevelsOf, setCheckLevel, givesOf, npcsIn, setGives, setStartingItem, startingItemsOf, isDefault, raceAbove, setDefault, subracesIn, modifierOf, savesIn, savesOf, scoresOf, setScore, signed, challengeOf, roomsWith, roomsWithoutBoss, setBossOf, scenariosOfEnemy, setScenariosOf, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setCalled, setEffect, setSaves, setSpells, castersOf, defensePercentOf, defensesOf, enemiesOfType, setDefenses, setPercent, withoutDamageType, withoutStat, usersOfDamage, dealtTypesIn, groupOf, groupsFor, takenPercentOf, movableToGroup, moveToGroup, typesInGroup, shareOf, takenIds, enemiesWith, mechanicsOf, newMechanic, setMechanics, setSummon, spellCallersOf, summonedBy, withCondition, withCost, withPays, withTrigger, withUses, triggerOf } from "./things";
+import { addSubrace, addThing, otherChecks, checkLevelsOf, setCheckLevel, givesOf, npcsIn, setGives, setStartingItem, startingItemsOf, isDefault, raceAbove, setDefault, subracesIn, modifierOf, savesIn, savesOf, scoresOf, setScore, signed, challengeOf, roomsWith, roomsWithoutBoss, setBossOf, scenariosOfEnemy, setScenariosOf, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setCalled, calledBy, callersOf, setEffect, setSaves, setSpells, castersOf, defensePercentOf, defensesOf, enemiesOfType, setDefenses, setPercent, withoutDamageType, withoutStat, usersOfDamage, dealtTypesIn, groupOf, groupsFor, takenPercentOf, movableToGroup, moveToGroup, typesInGroup, shareOf, takenIds, enemiesWith, mechanicsOf, newMechanic, setMechanics, withCondition, withCost, withPays, withTrigger, withUses, triggerOf } from "./things";
 import type { Edit, GameTables, Project, TextRow } from "./types";
 
 const data: GameTables = {
@@ -99,7 +99,7 @@ it("skills and spells: a new one starts valid, and spells keep their texts", () 
   const skill = after(addThing(data, texts, { table: "skills", id: "rest", names: {}, like: undefined })).skills.rest;
   expect(skill).toEqual({ cost: "bonus", effects: [{ do: "heal", dice: "1d6" }] });
   const spell = after(addThing(data, texts, { table: "spells", id: "zap", names: {}, like: undefined })).spells.zap;
-  expect(spell).toEqual({ classes: { guard: 1 }, target: "enemy", cost: 2, roll: "attack", power: "1d8" });
+  expect(spell).toEqual({ classes: { guard: 1 }, cost: 2, effects: [{ do: "damage", dice: "1d8", roll: "attack" }] });
   const copy = addThing(data, texts, { table: "spells", id: "spark_2", names: { en: "Spark 2" }, like: "spark" });
   expect([after(copy).spells.spark_2, copy.filter(({ file }) => file.startsWith("texts")).map(({ value }) => value)]).toEqual([{ classes: { monk: 1 } }, [{ name: "Spark 2" }]]);
   expect(blockersOf(data, "classes", "monk")).toEqual([]);
@@ -216,7 +216,7 @@ it("damage types: deleting one takes it off everything that uses it", () => {
     enemyTypes: { undead: { weak: ["fire"], immune: ["cold", "fire"] } },
     enemies: { ghoul: { type: "undead", attack: { damageType: "cold" }, resists: ["fire"], stoppedBy: ["fire", "cold"] }, rat: { type: "beast" } },
     items: { torch: { type: "weapon", damageType: "fire" }, club: { type: "weapon" } },
-    spells: { spark: { damageType: "fire" } },
+    spells: { spark: { effects: [{ do: "damage", dice: "1d8", damageType: "fire", extraDamage: [{ damage: "1d4", damageType: "fire" }, { damage: "1d4", damageType: "cold" }] }] } },
     skills: { hex: { effects: [{ do: "markEnemy" }, { do: "extraDamage", dice: "1d6", damageType: "fire" }] } },
     races: { imp: { resists: ["fire", "cold"] }, elf: { initiative: 2 } },
   };
@@ -225,7 +225,7 @@ it("damage types: deleting one takes it off everything that uses it", () => {
   const gone = edited(removeThing(typed, [], langs, "damageTypes", "fire"));
   expect(gone.damageTypes).toEqual({ cold: {} });
   expect(gone.items.torch).toEqual({ type: "weapon" });
-  expect(gone.spells.spark).toEqual({});
+  expect(gone.spells.spark.effects).toEqual([{ do: "damage", dice: "1d8", extraDamage: [{ damage: "1d4", damageType: "cold" }] }]);
   expect(gone.skills.hex.effects).toEqual([{ do: "markEnemy" }, { do: "extraDamage", dice: "1d6" }]);
   expect(gone.enemyTypes.undead).toEqual({ immune: ["cold"] });
   expect(gone.races).toEqual({ imp: { resists: ["cold"] }, elf: { initiative: 2 } });
@@ -276,7 +276,7 @@ it("enemy scores are edited like a class's, and deleting an stat cleans scores a
     stats: { str: {}, dex: {} },
     classes: { guard: { saves: ["str", "dex"] }, monk: { saves: ["str"] } },
     enemies: { ogre: { saves: ["str"], stats: { str: 19, dex: 8 } }, rat: { hp: 2 } },
-    spells: { slam: { roll: "str" } },
+    spells: { slam: { effects: [{ do: "damage", dice: "1d8", stat: "str", save: "str" }] } },
   };
   const edited = (edits: readonly Edit[]) => edits.reduce(changedData, six) as Deep;
   expect(scoresOf(six, "enemies", "ogre")).toEqual({ str: 19, dex: 8 });
@@ -286,7 +286,8 @@ it("enemy scores are edited like a class's, and deleting an stat cleans scores a
   const left = edited(gone);
   expect(left.enemies.ogre).toEqual({ stats: { dex: 8 } });
   expect(left.classes).toEqual({ guard: { saves: ["dex"] }, monk: {} });
-  expect(left.spells.slam).toEqual({ roll: "str" });
+  // The checker says the save is gone.
+  expect(left.spells.slam.effects).toEqual([{ do: "damage", dice: "1d8", save: "str" }]);
   expect(gone.every(({ was }) => was !== undefined)).toBe(true);
   const back = gone.map((edit): Edit => ({ ...edit, value: edit.was })).toReversed().reduce(changedData, left);
   expect(back).toEqual(six);
@@ -398,12 +399,12 @@ it("deleting a type of enemy takes out the extra damage only against it", () => 
   const armed: GameTables = {
     enemyTypes: { undead: {}, fiend: {} },
     items: { mace: { type: "weapon", extraDamage: [{ ...holy, against: ["undead"] }] }, club: { type: "weapon", extraDamage: [holy] } },
-    spells: { smite: { extraDamage: [{ ...holy, against: ["fiend", "undead"] }] } },
+    spells: { smite: { effects: [{ do: "damage", dice: "2d8", extraDamage: [{ ...holy, against: ["fiend", "undead"] }] }] } },
     enemies: { ghoul: { type: "undead" } },
   };
   const gone = removeThing(armed, [], langs, "enemyTypes", "undead").reduce(changedData, armed) as Deep;
   expect(gone.items).toEqual({ mace: { type: "weapon" }, club: { type: "weapon", extraDamage: [holy] } });
-  expect(gone.spells.smite.extraDamage).toEqual([{ ...holy, against: ["fiend"] }]);
+  expect(gone.spells.smite.effects).toEqual([{ do: "damage", dice: "2d8", extraDamage: [{ ...holy, against: ["fiend"] }] }]);
   expect(gone.enemies.ghoul).toEqual({});
 });
 
@@ -416,7 +417,7 @@ it("the first row of a table the game doesn't have creates it, with its name", (
 const mech: GameTables = {
   ...data,
   enemies: { ...data.enemies, wight: { hp: 9, mechanics: [{ when: { hpBelow: 0.5 }, cast: "raise", cost: "action" }, { when: { alone: true }, use: "horde" }] } },
-  spells: { ...data.spells, raise: { target: "self", cost: 0, roll: "none", summon: ["rat"] } },
+  spells: { ...data.spells, raise: { cost: 0, effects: [{ do: "summon", enemies: ["rat"] }] } },
 };
 const afterMech = (edits: readonly Edit[]) => edits.reduce(changedData, mech) as Deep;
 
@@ -447,12 +448,11 @@ it("mechanics: each field is written only when it says something", () => {
   expect(afterMech(setMechanics(mech, "wight", [])).enemies.wight.mechanics).toBeUndefined();
 });
 
-it("spells that call others: the first enemy makes it a spell on itself, and a fallen enemy leaves it", () => {
-  expect(summonedBy(mech, "raise")).toEqual(["rat"]);
-  expect(spellCallersOf(mech, "rat")).toEqual(["raise"]);
-  expect(afterMech(setSummon(data, "spark", ["rat"])).spells.spark).toEqual({ classes: { monk: 1 }, summon: ["rat"], target: "self" });
-  expect(afterMech(setSummon(mech, "raise", [])).spells.raise.summon).toBeUndefined();
-  expect(afterMech(removeThing(mech, texts, langs, "enemies", "rat")).spells.raise.summon).toBeUndefined();
+it("spells that call others: a deleted enemy leaves them", () => {
+  expect(calledBy(mech, "raise", "spells")).toEqual(["rat"]);
+  expect(callersOf(mech, "rat", "spells")).toEqual(["raise"]);
+  expect(afterMech(setCalled(data, "spark", ["rat"], "spells")).spells.spark).toEqual({ classes: { monk: 1 }, effects: [{ do: "summon", enemies: ["rat"] }] });
+  expect(afterMech(removeThing(mech, texts, langs, "enemies", "rat")).spells.raise.effects).toEqual([]);
 });
 
 describe("challengeOf", () => {
@@ -528,7 +528,7 @@ describe("the blocks of the class rules", () => {
       deflect: { effects: [{ do: "reduceHit", dice: "1d10", stat: "dex", types: ["slashing"] }] },
       monk: { effects: [{ do: "unarmored", base: 10, stats: ["dex", "cha"] }] },
     },
-    spells: { beam: {}, hex: { concentration: true, marks: { dice: "1d6", damageType: "cold" } } },
+    spells: { beam: {}, hex: { concentration: true, effects: [{ do: "mark", dice: "1d6", damageType: "cold" }] } },
     enemies: { wolf: {}, bear: {} },
     stats: { dex: {}, cha: {} },
     damageTypes: { slashing: {}, cold: {} },
@@ -599,6 +599,34 @@ describe("the blocks of the class rules", () => {
     const without = (stat: string) => (withoutStat(hurting, stat).reduce(changedData, hurting) as Deep).skills.spark.effects;
     const { stat: _, ...plain } = spark;
     expect([without("wis"), without("con")]).toEqual([[plain], undefined]);
-    expect(edited(withoutDamageType(rules, "cold")).spells.hex).toEqual({ concentration: true, marks: { dice: "1d6" } });
+    expect(edited(withoutDamageType(rules, "cold")).spells.hex).toEqual({ concentration: true, effects: [{ do: "mark", dice: "1d6" }] });
+  });
+});
+
+describe("effects of skills and spells", () => {
+  const choices = { checks: ["sneak"], stats: ["str", "con", "wis"], conditions: ["prone"], spells: [], enemies: ["rat"] };
+
+  it("a new one works at once in a skill and in a spell", () => {
+    expect(["damage", "condition", "heal"].map((kind) => firstBlock(kind, choices, "spells"))).toEqual([{ do: "damage", dice: "1d8", roll: "attack" }, { do: "condition", condition: "prone", save: "con" }, { do: "heal", to: "ally", dice: "1d8" }]);
+    expect(firstBlock("damage", choices)).toEqual({ do: "damage", dice: "1d8", save: "con", dcStat: "wis" });
+    expect(["mark", "armor", "heal"].map((kind) => neededBy(data, "spells", "spark", kind).map(({ path }) => path[1]))).toEqual([["concentration"], ["reaction"], []]);
+  });
+
+  it("damage changes how it lands, without what only goes with the other ways", () => {
+    const burst = { do: "damage", dice: "3d6", save: "wis", onSave: "none" } as const;
+    expect(withLanding(burst, "attack", choices.stats)).toEqual({ do: "damage", dice: "3d6", roll: "attack" });
+    expect(withLanding({ do: "damage", dice: "1d4", hits: 3 }, "save", choices.stats)).toEqual({ do: "damage", dice: "1d4", save: "con" });
+    expect([burst, { roll: "attack" }, {}].map(landingOf)).toEqual(["save", "attack", "always"]);
+  });
+
+  it("HP back on a hit are a share of the damage; when used, dice", () => {
+    const drain = withMoment({ do: "heal", dice: "2d4", stat: "main" }, "hit");
+    expect(drain).toEqual({ do: "heal", when: "hit", share: 0.5 });
+    expect(withMoment(drain, null)).toEqual({ do: "heal", dice: "1d8" });
+  });
+
+  it("a spell nobody keeps up loses its mark and what hurts each turn", () => {
+    const kept: GameTables = { spells: { aura: { concentration: true, repeats: true, effects: [{ do: "damage", dice: "1d8" }, { do: "damage", when: "turnEnd", dice: "1d8" }] } } };
+    expect((endKeepingUp(kept, "aura").reduce(changedData, kept) as Deep).spells.aura).toEqual({ effects: [{ do: "damage", dice: "1d8" }] });
   });
 });

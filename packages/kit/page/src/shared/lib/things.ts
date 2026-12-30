@@ -1,10 +1,10 @@
 import { enemyGroupsOf, roomsIn, scenariosIn, setGroups } from "./areas";
-import { blocksWithoutType, withoutForm, withoutSharing, withoutSpellBonus, withoutStatInRules } from "./blocks";
+import { partsWithoutFoe, withoutFoeInBlocks, withoutForm, withoutSharing, withoutSpellBonus, withoutStatInRules, withoutTypeInBlocks } from "./blocks";
 import { BUILT_IN_CONDITIONS, skillsWith, spellsWith, withoutCondition } from "./conditions";
 import { changesSomething, dataEdit, GAME, idsOf, listOf, tableOf, textsOf, valueAt } from "./data";
 import { isTable } from "./menus";
 import { textsFile, withoutWords } from "./texts";
-import type { CheckData, CheckLevel, StatData, AreaData, ClassData, ConditionData, DamagePartData, DamageTypeData, OtherAttack, Defense, DefensesData, DropData, Edit, EnemyData, MechanicCost, MechanicData, MechanicWhen, EnemyTypeData, GameTables, GroupData, ItemData, ItemType, NpcData, RaceData, ScenarioData, SkillCost, SkillData, SpellData, TextRow, ThingTable } from "./types";
+import type { CheckData, CheckLevel, StatData, AreaData, ClassData, ConditionData, DamagePartData, DamageTypeData, OtherAttack, Defense, DefensesData, DropData, Edit, EnemyData, MechanicCost, MechanicData, MechanicWhen, MoveTable, EnemyTypeData, GameTables, GroupData, ItemData, ItemType, NpcData, RaceData, ScenarioData, SkillCost, SkillData, SpellData, TextRow, ThingTable } from "./types";
 
 /** What the studio has a form for, besides rooms. */
 export const THING_TABLES: readonly ThingTable[] = ["areas", "scenarios", "npcs", "enemies", "skills", "spells", "items", "classes", "races", "genders", "stats", "checks", "damageTypes", "enemyTypes", "conditions"];
@@ -66,14 +66,15 @@ export const npcsIn = (data: GameTables, room: string): string[] => rowsWith(dat
 
 export const SKILL_COSTS: readonly SkillCost[] = ["action", "bonus", "free", "passive", "reaction"];
 const SUMMON = "summon";
-export const calledBy = (data: GameTables, skill: string): readonly string[] => listOf(thingAt(data, "skills", skill).effects).flatMap((effect) => textsOf(tableOf(effect).enemies));
-/** The skills that call this enemy. */
-export const callersOf = (data: GameTables, enemy: string): string[] => idsOf(data.skills).filter((id) => calledBy(data, id).includes(enemy));
+/** Who a skill or a spell calls. */
+export const calledBy = (data: GameTables, id: string, table: MoveTable = "skills"): readonly string[] => listOf(thingAt(data, table, id).effects).flatMap((effect) => textsOf(tableOf(effect).enemies));
+/** The skills, or the spells, that call this enemy. */
+export const callersOf = (data: GameTables, enemy: string, table: MoveTable = "skills"): string[] => idsOf(data[table]).filter((id) => calledBy(data, id, table).includes(enemy));
 
-/** Who a skill calls. The rest of what it does stays. */
-export function setCalled(data: GameTables, skill: string, enemies: readonly string[]): Edit[] {
-  const others = listOf(thingAt(data, "skills", skill).effects).filter((effect) => tableOf(effect).do !== SUMMON);
-  return [dataEdit(data, "skills", [skill, "effects"], [...others, ...(enemies.length > 0 ? [{ do: SUMMON, enemies }] : [])])];
+/** Changes who a skill or a spell calls. The rest of what it does stays. */
+export function setCalled(data: GameTables, id: string, enemies: readonly string[], table: MoveTable = "skills"): Edit[] {
+  const others = listOf(thingAt(data, table, id).effects).filter((effect) => tableOf(effect).do !== SUMMON);
+  return [dataEdit(data, table, [id, "effects"], [...others, ...(enemies.length > 0 ? [{ do: SUMMON, enemies }] : [])])];
 }
 
 export const skillsOf = (data: GameTables, enemy: string): readonly string[] => textsOf(thingAt(data, "enemies", enemy).skills);
@@ -84,17 +85,6 @@ export const spellsOf = (data: GameTables, enemy: string): readonly string[] => 
 /** The enemies that cast this spell, in their list or in a mechanic. */
 export const castersOf = (data: GameTables, spell: string): string[] =>
   idsOf(data.enemies).filter((id) => spellsOf(data, id).includes(spell) || mechanicsOf(data, id).some((m) => m.cast === spell));
-
-// Spells that call others
-
-export const summonedBy = (data: GameTables, spell: string): readonly string[] => textsOf(thingAt(data, "spells", spell).summon);
-/** The first one it calls makes it a spell on itself. None: it calls nobody. */
-export const setSummon = (data: GameTables, spell: string, enemies: readonly string[]): Edit[] => [
-  dataEdit(data, "spells", [spell, "summon"], enemies.length > 0 ? enemies : null),
-  ...(enemies.length > 0 && summonedBy(data, spell).length === 0 ? [dataEdit(data, "spells", [spell, "target"], "self")] : []),
-];
-/** The spells that call this enemy. */
-export const spellCallersOf = (data: GameTables, enemy: string): string[] => idsOf(data.spells).filter((id) => summonedBy(data, id).includes(enemy));
 
 // Mechanics
 
@@ -252,10 +242,12 @@ const partTypes = (parts: unknown): string[] => (Array.isArray(parts) ? parts.fl
 const typesOfAttack = ({ attack }: EnemyData): (string | undefined)[] => [attack?.damageType, ...partTypes(attack?.extraDamage), ...(attack?.or ?? []).flatMap((one) => [one.damageType, ...partTypes(one.extraDamage)])];
 export function usersOfDamage(data: GameTables, type: string): DamageUsers {
   const lists = (row: DefensesData) => KEYS.some((key) => listAt(row, key).includes(type));
+  const movesWith = (table: MoveTable) =>
+    rowsWith(data[table], ({ effects = [] }: SkillData) => effects.some((block) => block.damageType === type || textsOf(block.types).includes(type) || partTypes(block.extraDamage).includes(type)));
   return {
     weapons: rowsWith(data.items, (item) => item.damageType === type || partTypes(item.extraDamage).includes(type)),
-    spells: rowsWith(data.spells, (spell: SpellData) => spell.damageType === type || partTypes(spell.extraDamage).includes(type) || spell.marks?.damageType === type),
-    skills: rowsWith(data.skills, (skill: SkillData) => (skill.effects ?? []).some((block) => block.damageType === type || textsOf(block.types).includes(type))),
+    spells: movesWith("spells"),
+    skills: movesWith("skills"),
     enemies: rowsWith(data.enemies, (enemy) => typesOfAttack(enemy).includes(type) || lists(enemy)),
     enemyTypes: rowsWith(data.enemyTypes, lists),
     races: rowsWith(data.races, lists),
@@ -270,31 +262,21 @@ function attackWithout(one: OtherAttack, type: string): OtherAttack {
 }
 
 /** Its extra damage without the parts of a type; gone when none is left. */
-function withoutPart(data: GameTables, table: "items" | "spells" | "enemies", path: readonly string[], parts: readonly DamagePartData[] | undefined, type: string): Edit[] {
+function withoutPart(data: GameTables, table: "items" | "enemies", path: readonly string[], parts: readonly DamagePartData[] | undefined, type: string): Edit[] {
   if (!partTypes(parts).includes(type)) return [];
   const left = (parts ?? []).filter((part) => part.damageType !== type);
   return [dataEdit(data, table, path, left.length > 0 ? left : null)];
 }
 
-/** Extra damage without a type of enemy; a part that was only against it goes: with no types left it would come against all. */
-function partsWithoutFoe(parts: readonly DamagePartData[], foe: string): DamagePartData[] {
-  return parts.flatMap((part) => {
-    const left = part.against?.filter((one) => one !== foe);
-    if (left?.length === part.against?.length) return [part];
-    return left && left.length > 0 ? [{ ...part, against: left }] : [];
-  });
-}
-
 /** A deleted type of enemy, out of the enemies and of the extra damage against it. */
 function withoutEnemyType(data: GameTables, foe: string): Edit[] {
-  const aimed = (table: "items" | "spells") =>
-    idsOf(data[table]).flatMap((id) => {
-      const parts: readonly DamagePartData[] = thingAt(data, table, id).extraDamage ?? [];
-      if (!parts.some((part) => part.against?.includes(foe))) return [];
-      const left = partsWithoutFoe(parts, foe);
-      return [dataEdit(data, table, [id, "extraDamage"], left.length > 0 ? left : null)];
-    });
-  return [...enemiesOfType(data, foe).map((enemy) => dataEdit(data, "enemies", [enemy, "type"], null)), ...aimed("items"), ...aimed("spells")];
+  const items = idsOf(data.items).flatMap((id) => {
+    const parts: readonly DamagePartData[] = thingAt(data, "items", id).extraDamage ?? [];
+    if (!parts.some((part) => part.against?.includes(foe))) return [];
+    const left = partsWithoutFoe(parts, foe);
+    return [dataEdit(data, "items", [id, "extraDamage"], left.length > 0 ? left : null)];
+  });
+  return [...enemiesOfType(data, foe).map((enemy) => dataEdit(data, "enemies", [enemy, "type"], null)), ...items, ...withoutFoeInBlocks(data, foe)];
 }
 
 /** Takes it out of everything that uses it: the rest of each list stays. */
@@ -307,14 +289,8 @@ export function withoutDamageType(data: GameTables, type: string): Edit[] {
     }));
   return [
     ...users.weapons.filter((item) => thingAt(data, "items", item).damageType === type).map((item) => dataEdit(data, "items", [item, "damageType"], null)),
-    ...users.spells.filter((spell) => thingAt(data, "spells", spell).damageType === type).map((spell) => dataEdit(data, "spells", [spell, "damageType"], null)),
-    ...users.skills.map((skill) => {
-      const left = blocksWithoutType(thingAt(data, "skills", skill).effects ?? [], type);
-      return dataEdit(data, "skills", [skill, "effects"], left.length > 0 ? left : null);
-    }),
-    ...users.spells.filter((spell) => thingAt(data, "spells", spell).marks?.damageType === type).map((spell) => dataEdit(data, "spells", [spell, "marks", "damageType"], null)),
+    ...withoutTypeInBlocks(data, type),
     ...users.weapons.flatMap((item) => withoutPart(data, "items", [item, "extraDamage"], thingAt(data, "items", item).extraDamage, type)),
-    ...users.spells.flatMap((spell) => withoutPart(data, "spells", [spell, "extraDamage"], thingAt(data, "spells", spell).extraDamage, type)),
     ...users.enemies.filter((enemy) => tableOf(thingAt(data, "enemies", enemy).attack).damageType === type).map((enemy) => dataEdit(data, "enemies", [enemy, "attack", "damageType"], null)),
     ...users.enemies.flatMap((enemy) => withoutPart(data, "enemies", [enemy, "attack", "extraDamage"], thingAt(data, "enemies", enemy).attack?.extraDamage, type)),
     ...users.enemies.flatMap((enemy) => {
@@ -457,7 +433,7 @@ const PLAIN = {
   npcs: {},
   enemies: { hp: 8, ac: 12, initiative: 0, attack: { bonus: 3, damage: "1d6", count: 1 }, xpReward: 25, goldReward: 3 },
   skills: { cost: "bonus", effects: [{ do: "heal", dice: "1d6" }] },
-  spells: { target: "enemy", cost: 2, roll: "attack", power: "1d8" },
+  spells: { cost: 2, effects: [{ do: "damage", dice: "1d8", roll: "attack" }] },
   weapon: { type: "weapon", damage: "1d6" },
   potion: { type: "potion", effect: { hp: "2d4+2" } },
   throwable: { type: "throwable", damage: "2d6" },
@@ -652,7 +628,7 @@ export function removeThing(data: GameTables, texts: readonly TextRow[], langs: 
         ...areasWith(data, id).flatMap((area) => leaveArea(data, id, area)),
         ...roomsWith(data, id).map((room) => dataEdit(data, "rooms", [room, "boss"], null)),
         ...callersOf(data, id).flatMap((skill) => setCalled(data, skill, calledBy(data, skill).filter((called) => called !== id))),
-        ...spellCallersOf(data, id).flatMap((spell) => setSummon(data, spell, summonedBy(data, spell).filter((called) => called !== id))),
+        ...callersOf(data, id, "spells").flatMap((spell) => setCalled(data, spell, calledBy(data, spell, "spells").filter((called) => called !== id), "spells")),
         ...about("titles", titles),
         ...titles.flatMap((title) => withoutWords(texts, langs, ["content", "titles", title])),
         ...about("renamedEnemies", keysWith(data, "renamedEnemies", id)),

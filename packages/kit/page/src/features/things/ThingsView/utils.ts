@@ -1,4 +1,5 @@
 import { WORDS } from "@/lang";
+import { MAIN_STAT } from "@terminal-void/engine";
 import { BUILT_IN_WORDS, blockersOf, challengeOf, conditionAt, conditionsIn, type ConditionData, enemyGroupsOf, roomsIn, scenariosIn, calledBy, castersOf, dropsOf, enemiesOfType, enemiesWith, hasSpells, inGame, isDefault, isPlayable, raceAbove, subracesIn, savesOf, spellsOf, usersOfDamage, groupOf, typesInGroup, itemsOf, ITEM_TYPES, idsOf, learnersOf, problemsAt, scoresOf, partIn, shortIn, signed, tableOf, thingAt, percentOf, type BlockData, type GameTables, type Problem, type Project, type ThingTable } from "@/shared/lib";
 import type { Portrait, ThingShape } from "./types";
 
@@ -81,7 +82,8 @@ export function factsOf({ editing: { data, texts, lang } }: Project, table: Thin
       return [cost && WORDS.things.skill.costs[cost], learners.length > 0 ? learners.map(([cls, level]) => words.atLevel(nameOf(cls, "classes"), level)).join(", ") : words.enemiesWith(enemiesWith(data, id).length), called && words.calls(called)];
     },
     spells: () => {
-      const { cost, damageType } = thingAt(data, "spells", id);
+      const { cost, effects = [] } = thingAt(data, "spells", id);
+      const damageType = effects.find((block) => block.damageType !== undefined)?.damageType;
       const learners = learnersOf(data, "spells", id);
       return [learners.length > 0 ? learners.map(([cls, level]) => words.atLevel(nameOf(cls, "classes"), level)).join(", ") : words.enemiesWith(castersOf(data, id).length), typeof cost === "number" && words.mp(cost), damageType && nameOf(damageType, "damageTypes")];
     },
@@ -197,27 +199,35 @@ export function portraitsOf({ editing: { data, pictures } }: Project, table: Thi
 
 const parts = (...all: (string | false | undefined)[]): string => all.filter(Boolean).join(", ");
 
-/** How much one block of a skill does, in a few words: "1d8 + WIS radiant, CON save". Its kind is said beside it. */
+/** "STR", or the main stat of whoever uses it. */
+const shortStat = (stat: string): string => (stat === MAIN_STAT ? WORDS.things.skill.block.main : stat.toUpperCase());
+
+/** How much one effect does, in a few words: "1d8 + WIS radiant, CON save". Its kind is said beside it. */
 export function describeBlock(block: BlockData, nameOf: NameOf): string {
   const words = WORDS.things.skill.block;
-  const { do: kind = "", enemies, dice = "", perLevel, count = 0, check = "", roll = 0, when = "", takes = 0, while: during, condition = "", stat = "", saves = [], hp = 0, spells = false } = block;
-  const { upTo, points = false, damage, forms, temporary = false, spell = "", base = 0, stats = [], types = [], save = "", damageType, sendsBack } = block;
-  const amount = words.sum(dice, perLevel, stat);
+  const { do: kind = "", enemies, dice = "", perLevel, count = 0, check = "", roll, when = "", takes = 0, while: during, condition = "", stat = "", saves = [], hp = 0, spells = false } = block;
+  const { upTo, points = false, damage, forms, temporary = false, spell = "", base = 0, stats = [], types = [], save, damageType, sendsBack, share, ac = 0, hits, maxTargets } = block;
+  const amount = words.sum(dice, perLevel, shortStat(stat));
+  const face = typeof roll === "number" ? roll : 0;
+  const saved = save !== undefined && words.save(save);
   const type = damageType === undefined ? "" : ` ${nameOf(damageType, "damageTypes").toLowerCase()}`;
   const lines: Record<string, () => string> = {
     summon: () => countedNames(enemies ?? [], (enemy) => nameOf(enemy, "enemies")) || words.nobody,
-    heal: () => parts(points ? words.pool : amount, upTo !== undefined && words.upTo(percentOf(upTo))),
-    damage: () => parts(`${amount}${type}`, words.save(save)),
+    heal: () => share !== undefined ? words.share(percentOf(share)) : parts(points ? words.pool : amount, upTo !== undefined && words.upTo(percentOf(upTo))),
+    damage: () => parts(`${hits === undefined ? "" : `${hits} × `}${amount}${type}`, roll === "attack" && words.attackRoll, saved, maxTargets !== undefined && words.most(maxTargets)),
+    condition: () => parts(nameOf(condition, "conditions"), saved, maxTargets !== undefined && words.most(maxTargets)),
+    mark: () => parts(`+${dice}${type}`, spells && words.spells),
+    armor: () => words.more(ac),
     extraActions: () => words.more(count),
     moreAttacks: () => parts(words.more(count), damage && words.unarmed(`${damage}${type}`)),
     conceal: () => nameOf(check, "checks"),
-    critFrom: () => words.from(roll),
+    critFrom: () => words.from(face),
     attacks: () => words.attacks(count),
     extraDamage: () => parts(`${dice}${type}`, WORDS.things.skill.when[when as keyof typeof WORDS.things.skill.when]?.toLowerCase() ?? when, during && words.during(nameOf(during, "conditions")), spells && words.spells),
     gainCondition: () => nameOf(condition, "conditions"),
     missDamage: () => stat.toUpperCase(),
-    healOnKill: () => parts(words.sum(hp, perLevel, stat), temporary && words.temporary),
-    minimumRoll: () => words.atLeast(roll),
+    healOnKill: () => parts(words.sum(hp, perLevel, shortStat(stat)), temporary && words.temporary),
+    minimumRoll: () => words.atLeast(face),
     softenHit: () => words.takes(percentOf(takes)),
     cutRoll: () => words.less(dice),
     shove: () => parts(nameOf(condition, "conditions"), words.save(saves.join(" / "))),
@@ -225,7 +235,7 @@ export function describeBlock(block: BlockData, nameOf: NameOf): string {
     shapeshift: () => Object.values(forms ?? {}).map((enemy) => nameOf(enemy, "enemies")).join(", "),
     spellBonus: () => parts(stat.toUpperCase(), nameOf(spell, "spells")),
     unarmored: () => [base, ...stats.map((one) => one.toUpperCase())].join(" + "),
-    reduceHit: () => parts(words.less(amount), types.map((one) => nameOf(one, "damageTypes")).join(", "), sendsBack && words.sendsBack(words.sum(sendsBack.dice ?? "", undefined, sendsBack.stat ?? ""))),
+    reduceHit: () => parts(words.less(amount), types.map((one) => nameOf(one, "damageTypes")).join(", "), sendsBack && words.sendsBack(words.sum(sendsBack.dice ?? "", undefined, shortStat(sendsBack.stat ?? "")))),
   };
   return lines[kind]?.() ?? "";
 }

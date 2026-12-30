@@ -1,13 +1,14 @@
-// A small battle to try a skill, played by the game's own engine: the numbers are the ones players will see.
-import { createEngine, createRng, FULL_BUDGET, NO_EFFECTS, type Action, type BattlePhase, type Engine, type GameState } from "@terminal-void/engine";
+// A small battle to try a skill or a spell, played by the game's own engine: the numbers are the ones players will see.
+import { createEngine, createRng, FULL_BUDGET, NO_EFFECTS, type Action, type BattlePhase, type Engine, type GameData, type GameState } from "@terminal-void/engine";
 import { gameFrom } from "@terminal-void/loader";
-import { idsOf, thingAt, type GameTables } from "@/shared/lib";
+import { idsOf, thingAt, type GameTables, type MoveTable } from "@/shared/lib";
 
-/** HP of each practice enemy: enough to see what a skill does, whatever the enemy. */
+/** HP of each practice enemy: enough to see what a move does, whatever the enemy. */
 const FOE_HP = 30;
 const FOES = 2;
 
 export interface Trial {
+  game: GameData;
   engine: Engine;
   state: GameState;
   rng: () => number;
@@ -23,19 +24,26 @@ export type TrialChange =
   | { what: "gains" | "loses"; who: Who; condition: string }
   | { what: "hidden" | "aiming" | "inspired" | "quickened" | "form" | "marked" | "fallen"; who: Who };
 
-/** A hero that knows the skill, at half their HP, against two enemies. Null when no class learns it, or the game can't be played yet. */
-export function newTrial(data: GameTables, skill: string, seed: number): Trial | null {
-  const [learner] = Object.entries(thingAt(data, "skills", skill).classes ?? {});
+/** A skill or a spell. */
+export interface Move {
+  table: MoveTable;
+  id: string;
+}
+
+/** A hero that knows it, at half their HP, against two enemies. Null when no class learns it, or the game can't be played yet. */
+export function newTrial(data: GameTables, { table, id }: Move, seed: number): Trial | null {
+  const [learner] = Object.entries(thingAt(data, table, id).classes ?? {});
   const [foe] = idsOf(data.enemies);
   if (!learner || foe === undefined) return null;
   const [cls, level] = learner;
   try {
-    const engine = createEngine(gameFrom(data));
+    const game = gameFrom(data);
+    const engine = createEngine(game);
     const born = engine.createCharacter("", cls);
     const character = { ...born, level, hp: Math.ceil(engine.maxHp(born.stats, level) / 2), mp: engine.maxMp(born.stats, level) };
     const enemies = Array.from({ length: FOES }, (_, i) => ({ ...engine.createEnemy(foe), hp: FOE_HP, maxHp: FOE_HP, number: i + 1 }));
     const phase: BattlePhase = { kind: "battle", enemies, order: ["hero", ...enemies.keys()], budget: FULL_BUDGET, effects: NO_EFFECTS };
-    return { engine, state: { ...engine.createGame(), character, phase }, rng: createRng(seed) };
+    return { game, engine, state: { ...engine.createGame(), character, phase }, rng: createRng(seed) };
   } catch {
     return null;
   }
@@ -43,15 +51,20 @@ export function newTrial(data: GameTables, skill: string, seed: number): Trial |
 
 export const battleOf = ({ phase }: GameState): BattlePhase | null => (phase.kind === "battle" ? phase : null);
 
-/** Who the skill can be used on now; empty when nobody has to be picked. Null: it can't be used now. */
-export function targetsOf({ engine, state }: Trial, skill: string): readonly Who[] | null {
+/** The action of using it, on someone or as the game decides. */
+export const actionOf = ({ table, id }: Move, target?: Who): Action => (table === "skills" ? { type: "skill", skill: id, target } : { type: "cast", spell: id, target });
+
+/** Who it can be used on now; empty when nobody has to be picked. Null: it can't be used now. */
+export function targetsOf({ game, engine, state }: Trial, { table, id }: Move): readonly Who[] | null {
   const battle = battleOf(state);
   const { character } = state;
   if (!battle || !character) return null;
-  const can = (target: Who) => engine.skillError(character, battle, skill, target) === null;
+  const isSpell = table === "spells";
+  const can = (target: Who) => (isSpell ? engine.spellError : engine.skillError)(character, battle, id, target) === null;
   const standing = battle.enemies.flatMap(({ hp }, i) => (hp > 0 ? [i] : []));
-  const { ally, enemy } = engine.skillAims(skill);
-  if (!ally && !enemy) return can(standing[0] ?? 0) ? [] : null;
+  const { ally, enemy } = (isSpell ? engine.spellAims : engine.skillAims)(id);
+  // One cast after a hit goes at the enemy that was hit.
+  if ((!ally && !enemy) || (isSpell && game.spells[id]?.afterHit)) return can(standing[0] ?? 0) ? [] : null;
   const targets = [...(ally ? ["hero" as const] : []), ...(enemy ? standing : [])].filter(can);
   return targets.length > 0 ? targets : null;
 }

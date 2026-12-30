@@ -329,7 +329,10 @@ export interface SendsBackData {
   spends?: string;
 }
 
-/** One block of a skill, as its file has it: each kind (`do`) has some of these. */
+/** The tables whose rows say what they do with effects. */
+export type MoveTable = "skills" | "spells";
+
+/** One effect of a skill or a spell, as its file has it: each kind (`do`) has some of these. */
 export interface BlockData {
   do?: string;
   enemies?: readonly string[];
@@ -337,7 +340,8 @@ export interface BlockData {
   perLevel?: number;
   count?: number;
   check?: string;
-  roll?: number;
+  /** A d20 roll, or "attack" for damage that rolls to hit. */
+  roll?: number | string;
   when?: string;
   while?: string;
   takes?: number;
@@ -362,51 +366,35 @@ export interface BlockData {
   save?: string;
   dcStat?: string;
   onSave?: "none";
+  /** From 0 to 1: of the damage of the hit. */
+  share?: number;
+  /** Armor against a hit. */
+  ac?: number;
+  hits?: number;
+  maxTargets?: number;
+  extraDamage?: readonly DamagePartData[];
   /** What the attacker risks when nothing is left of a reduced hit. */
   sendsBack?: SendsBackData;
 }
-/** "attack", "none", or the id of a save. */
-export type SpellRoll = string;
 export interface SpellData {
   /** The classes that learn it, with the level each does; none: only enemies that cast it. */
   classes?: Readonly<Record<string, number>>;
-  target?: "enemy" | "enemies" | "self";
   /** MP. */
   cost?: number;
   /** HP it costs too. */
   hp?: number;
-  roll?: SpellRoll;
+  /** Cast by itself: against a hit, or at who hurt the hero. */
   reaction?: boolean;
   /** Takes the bonus action, not the action. */
   bonusAction?: boolean;
-  hits?: number;
-  maxTargets?: number;
-  power?: string;
   /** true: one more die as the hero grows; "hits": one more hit. */
   cantrip?: boolean | "hits";
-  /** The modifier of the main stat goes on its power or heals. */
-  addsStat?: boolean;
-  /** On a save: half of the damage if missing. */
-  onSave?: "none";
   concentration?: boolean;
-  /** These three only with `concentration`. */
+  /** Only with `concentration`. */
   repeats?: boolean;
-  lingers?: boolean;
-  marks?: { dice?: string; damageType?: string; spells?: boolean };
   afterHit?: "melee" | "any";
-  /** Dice of HP it gives its caster, instead of damage. */
-  heals?: string;
-  /** From 0 to 1. */
-  drain?: number;
-  damageType?: string;
-  extraDamage?: readonly DamagePartData[];
-  /** An id of `conditions`. */
-  condition?: string;
-  /** The old name of `condition` ("asleep"). */
-  status?: "asleep";
-  shield?: { ac?: number };
-  /** Enemies that join the battle; only for spells that no class learns. */
-  summon?: readonly string[];
+  /** What it does, as in skills. */
+  effects?: readonly BlockData[];
 }
 /** Enemies that show up together. Without levels, always. */
 export interface GroupData {

@@ -1020,6 +1020,10 @@
   gap: var(--sito-ui-space-4);
   padding: var(--sito-ui-space-2) var(--sito-ui-space-4) var(--sito-ui-space-3);
 }
+/* What needs the whole line among the fields. */
+.effect__wide {
+  grid-column: 1 / -1;
+}
 .effect__end,
 .effects__end,
 .trial__moves {

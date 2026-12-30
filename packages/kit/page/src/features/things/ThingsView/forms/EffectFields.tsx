@@ -1,18 +1,20 @@
 import { Button } from "@sito/ui";
-import { EFFECTS, type EffectTarget, type SkillEffectKind } from "@terminal-void/engine";
+import { EFFECTS, MAIN_STAT, type EffectKind, type EffectMoment, type EffectTarget } from "@terminal-void/engine";
 import { useState, type ReactNode } from "react";
 import { ChoiceField, InfoTip, NumberField, SelectField, Switch } from "@/shared/components";
 import { DiceField } from "@/features/things/components/DiceField";
 import { WORDS } from "@/lang";
-import { dealtTypesIn, idsOf, maxLevelOf, percentOf, setPool, shareOf, textsOf, withField, withOwnDamage, type BlockChoices, type BlockData } from "@/shared/lib";
+import { dealtTypesIn, idsOf, landingOf, maxLevelOf, percentOf, setPool, shareOf, textsOf, withField, withLanding, withMoment, withOwnDamage, type BlockChoices, type BlockData, type Landing, type MoveTable } from "@/shared/lib";
 import type { FormProps } from "@/features/things/ThingsView/types";
 import { conditionOptions, optionsOf, saveName } from "@/features/things/ThingsView/utils";
 import { CalledEnemies } from "./CalledEnemies";
+import { ExtraDamage } from "./ExtraDamage";
 import { LevelRows } from "./LevelRows";
 import { PickSwitches } from "./PickSwitches";
 import { SendsBackFields } from "./SendsBackFields";
 
 const WHEN = ["advantage", "marked", "wounded"] as const;
+const LANDINGS: readonly Landing[] = ["attack", "save", "always"];
 /** The level other dice come at first (Bardic Inspiration: 5). */
 const FIRST_LEVEL_UP = 5;
 
@@ -20,15 +22,18 @@ const num = (value: unknown) => (typeof value === "number" ? value : null);
 const text = (value: unknown) => (typeof value === "string" ? value : "");
 
 interface EffectFieldsProps extends FormProps {
+  table: MoveTable;
   block: BlockData;
   index: number;
   choices: BlockChoices;
+  /** When it can happen, here. */
+  moments: readonly EffectMoment[];
   onChange: (next: BlockData) => void;
   onRemove: () => void;
 }
 
 /** The fields of the open effect: who it is for and how much, and the rest only when asked for. */
-export function EffectFields({ id, block, index, choices, project, actions, onChange, onRemove }: EffectFieldsProps) {
+export function EffectFields({ table, id, block, index, choices, moments, project, actions, onChange, onRemove }: EffectFieldsProps) {
   const [isMore, setMore] = useState(false);
   const { data } = project.editing;
   const words = WORDS.things.skill;
@@ -44,7 +49,11 @@ export function EffectFields({ id, block, index, choices, project, actions, onCh
     <SelectField key={name} label={label} data-key={key(name)} value={text(values[name])} options={optionsOf(options.map(({ value }) => value), values[name], (value) => options.find((one) => one.value === value)?.label ?? value)} onChange={set(name)} />
   );
   const statOptions = stats.map((stat) => ({ value: stat, label: saveName(data, stat, actions.nameOf) }));
-  const optionalStat = (label: string) => select("stat", label, [{ value: "", label: words.fields.noStat }, ...statOptions]);
+  const withMain = [...statOptions, { value: MAIN_STAT, label: words.fields.mainStat }];
+  const optionalStat = (label: string) => select("stat", label, [{ value: "", label: words.fields.noStat }, ...withMain]);
+  /** What the save is against; empty: the save DC of the spells. */
+  const dcStat = () => select("dcStat", words.fields.backDc, [{ value: "", label: words.fields.spellDc }, ...withMain]);
+  const maxTargets = () => block.to === "enemies" && count("maxTargets", words.fields.maxTargets, 1, 20, false, words.fields.maxTargetsInfo);
   const percent = (name: string, label: string, isRequired: boolean, info?: string) => (
     <NumberField
       key={name}
@@ -96,22 +105,44 @@ export function EffectFields({ id, block, index, choices, project, actions, onCh
   /** By kind: what always shows, and what waits under "More options". */
   const fields: Partial<Record<string, () => readonly [ReactNode[], ReactNode[]?]>> = {
     heal: () => {
+      if (block.when === "hit") return [[percent("share", words.fields.share, true, words.fields.shareInfo)]];
       const pool = toggle("points", words.fields.pool, words.fields.points, words.fields.pointsInfo, (isOn) => void actions.run(id, setPool(data, id, index, isOn), words.blocks));
       const upTo = percent("upTo", words.fields.upTo, false, words.fields.upToInfo);
       if (block.points === true) return [[pool], [upTo]];
       const amount = <DiceField key="dice" label={words.fields.dice} data-key={key("dice")} value={block.dice ?? ""} onCommit={set("dice")} />;
-      return [[amount, optionalStat(words.fields.healStat)], [count("perLevel", words.fields.perLevel, 0, 99, false, words.fields.perLevelInfo), upTo, pool]];
+      return [[amount, optionalStat(words.fields.healStat)], [count("perLevel", words.fields.perLevel, 0, 99, false, words.fields.perLevelInfo), upTo, table === "skills" && pool]];
     },
-    damage: () => [
-      [dice("dice", words.fields.dice), optionalStat(words.fields.healStat), damageType(undefined, WORDS.things.damageType.none)],
-      [
-        select("save", words.fields.backSave, statOptions),
-        select("dcStat", words.fields.backDc, statOptions),
-        toggle("onSave", words.fields.whenSaved, words.fields.savedNone, words.fields.savedNoneInfo, (isOn) => set("onSave")(isOn ? "none" : null)),
-        count("perLevel", words.fields.perLevel, 0, 99, false, words.fields.perLevelDamage),
-        byLevel(block.dice ?? "1d8"),
-      ],
+    damage: () => {
+      const landing = landingOf(block);
+      return [
+        [
+          dice("dice", words.fields.dice),
+          optionalStat(words.fields.healStat),
+          damageType(undefined, WORDS.things.damageType.none),
+          <div key="landing" className="effect__wide">
+            <ChoiceField label={words.fields.landing} data-key={key("roll")} value={landing} options={LANDINGS.map((one) => ({ value: one, label: words.fields.landings[one] }))} onChange={(next) => onChange(withLanding(block, next as Landing, stats))} />
+          </div>,
+          landing === "save" && select("save", words.fields.backSave, statOptions),
+        ],
+        [
+          ...(landing === "save"
+            ? [dcStat(), toggle("onSave", words.fields.whenSaved, words.fields.savedNone, words.fields.savedNoneInfo, (isOn) => set("onSave")(isOn ? "none" : null))]
+            : [count("hits", words.fields.hits, 1, 20, false, words.fields.hitsInfo)]),
+          maxTargets(),
+          count("perLevel", words.fields.perLevel, 0, 99, false, words.fields.perLevelDamage),
+          byLevel(block.dice ?? "1d8"),
+          <div key="extraDamage" className="effect__wide">
+            <ExtraDamage data={data} parts={block.extraDamage} nameOf={(type) => actions.nameOf(type, "damageTypes")} foeName={(type) => actions.nameOf(type, "enemyTypes")} dataKey={key("extraDamage")} onChange={set("extraDamage")} />
+          </div>,
+        ],
+      ];
+    },
+    condition: () => [
+      [select("condition", words.fields.condition, conditionOptions(data, actions.nameOf)), select("save", words.fields.backSave, [{ value: "", label: words.fields.noSave }, ...statOptions])],
+      [block.save !== undefined && dcStat(), maxTargets()],
     ],
+    mark: () => [[dice("dice", words.fields.dice), damageType(words.fields.damageTypeInfo)], [toggle("spells", words.fields.alsoOn, words.fields.spells)]],
+    armor: () => [[count("ac", words.fields.armor, 1, 20)]],
     extraActions: () => [[count("count", words.fields.actions, 1, 5)]],
     moreAttacks: () => [
       [count("count", words.fields.attacks, 1, 5)],
@@ -213,14 +244,26 @@ export function EffectFields({ id, block, index, choices, project, actions, onCh
       ],
     ],
   };
-  const [main, more = []] = fields[String(block.do)]?.() ?? [[]];
-  const kind = words.kinds[block.do as SkillEffectKind];
-  const who = EFFECTS[block.do as SkillEffectKind]?.to ?? [];
+  const [main, rest = []] = fields[String(block.do)]?.() ?? [[]];
+  const more = rest.filter(Boolean);
+  const kind = words.kinds[block.do as EffectKind];
+  // HP back on a hit are for who hits.
+  const who = block.do === "heal" && block.when === "hit" ? [] : (EFFECTS[block.do as EffectKind]?.to ?? []);
 
   return (
     <div className="effect__edit">
       {who.length > 1 && (
         <ChoiceField label={words.target} data-key={key("to")} value={block.to ?? who[0] ?? ""} options={who.map((one) => ({ value: one, label: words.targets[one as EffectTarget] }))} onChange={set("to")} />
+      )}
+      {moments.length > 1 && (
+        <ChoiceField
+          label={words.fields.when}
+          data-key={key("when")}
+          value={moments.find((one) => one === block.when) ?? moments[0] ?? ""}
+          options={moments.map((one) => ({ value: one, label: words.moments[one] }))}
+          // The first one is the usual: nothing to write.
+          onChange={(next) => onChange(withMoment(block, next === moments[0] ? null : next))}
+        />
       )}
       {main.length > 0 && <div className="attack__fields effect__fields">{main}</div>}
       {main.length === 0 && kind && <p className="hint">{kind.info}</p>}
