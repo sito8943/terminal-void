@@ -14,7 +14,7 @@ import { PickSwitches } from "./PickSwitches";
 import { SendsBackFields } from "./SendsBackFields";
 
 /** Every kind of block the engine knows, in the order the menu shows them. */
-const KINDS = ["heal", "extraActions", "moreAttacks", "markEnemy", "conceal", "aim", "gainCondition", "shove", "inspire", "quicken", "shapeshift", "critFrom", "attacks", "extraDamage", "missDamage", "spellBonus", "unarmored", "healOnKill", "guardAfterHit", "secondTarget", "minimumRoll", "softenHit", "reduceHit", "cutRoll", "packTactics", "summon"] as const;
+const KINDS = ["heal", "damage", "extraActions", "moreAttacks", "markEnemy", "conceal", "aim", "gainCondition", "shove", "inspire", "quicken", "shapeshift", "critFrom", "attacks", "extraDamage", "missDamage", "spellBonus", "unarmored", "healOnKill", "guardAfterHit", "secondTarget", "minimumRoll", "softenHit", "reduceHit", "cutRoll", "packTactics", "summon"] as const;
 const WHEN = ["advantage", "marked", "wounded"] as const;
 /** The level other dice come at first (Bardic Inspiration: 5). */
 const FIRST_LEVEL_UP = 5;
@@ -69,7 +69,7 @@ export function SkillEffects({ id, project, actions }: FormProps) {
           <span className="field__label">{head}</span>
           {info && <InfoTip text={info} />}
         </span>
-        <Switch label={label} data-key={key(name)} isOn={values[name] === true} onChange={onChange} />
+        <Switch label={label} data-key={key(name)} isOn={values[name] === true || values[name] === "none"} onChange={onChange} />
       </div>
     );
     const byLevel = (first: string) => (
@@ -193,6 +193,16 @@ export function SkillEffects({ id, project, actions }: FormProps) {
         toggle("spells", words.fields.alsoOn, words.fields.spells),
       ],
       gainCondition: () => select("condition", words.fields.gains, conditionOptions(data, actions.nameOf)),
+      damage: () => [
+        dice("dice", words.fields.dice),
+        damageType(undefined, WORDS.things.damageType.none),
+        count("perLevel", words.fields.perLevel, 0, 99, false, words.fields.perLevelDamage),
+        optionalStat(words.fields.healStat),
+        select("save", words.fields.backSave, statOptions),
+        select("dcStat", words.fields.backDc, statOptions),
+        toggle("onSave", words.fields.whenSaved, words.fields.savedNone, words.fields.savedNoneInfo, (isOn) => set("onSave")(isOn ? "none" : null)),
+        byLevel(block.dice ?? "1d8"),
+      ],
       shove: () => [
         select("condition", words.fields.condition, conditionOptions(data, actions.nameOf)),
         select("stat", words.fields.stat, statOptions),

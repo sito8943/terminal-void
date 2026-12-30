@@ -199,7 +199,7 @@ export function portraitsOf({ editing: { data, pictures } }: Project, table: Thi
 export function describeBlock(block: BlockData, nameOf: NameOf): string {
   const words = WORDS.things.skill.block;
   const { do: kind = "", enemies, dice = "", perLevel, count = 0, check = "", roll = 0, when = "", takes = 0, while: during, condition = "", stat = "", saves = [], hp = 0, spells = false } = block;
-  const { upTo, points = false, damage, forms, temporary = false, spell = "", base = 0, stats = [], types = [], sendsBack } = block;
+  const { upTo, points = false, damage, forms, temporary = false, spell = "", base = 0, stats = [], types = [], save = "", sendsBack } = block;
   const lines: Record<string, () => string> = {
     summon: () => words.summon(countedNames(enemies ?? [], (enemy) => nameOf(enemy, "enemies"))),
     heal: () => words.heal(points ? words.pool : words.sum(dice, perLevel, stat), upTo === undefined ? undefined : percentOf(upTo)),
@@ -220,6 +220,7 @@ export function describeBlock(block: BlockData, nameOf: NameOf): string {
     minimumRoll: () => words.minimumRoll(roll),
     softenHit: () => words.softenHit(takes),
     cutRoll: () => words.cutRoll(dice),
+    damage: () => words.damage(words.sum(dice, perLevel, stat), save),
     shove: () => words.shove(condition, stat, saves.join("/")),
     inspire: () => words.inspire(dice),
     shapeshift: () => words.shapeshift(Object.values(forms ?? {}).map((enemy) => nameOf(enemy, "enemies")).join(", ")),

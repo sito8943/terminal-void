@@ -358,6 +358,9 @@ export interface BlockData {
   base?: number;
   stats?: readonly string[];
   types?: readonly string[];
+  save?: string;
+  dcStat?: string;
+  onSave?: "none";
   /** What the attacker risks when nothing is left of a reduced hit. */
   sendsBack?: SendsBackData;
 }

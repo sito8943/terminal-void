@@ -21,6 +21,7 @@ export function firstBlock(kind: string, { checks, stats, conditions, spells, en
   const unarmored = ["dex", "wis"].filter((one) => stats.includes(one));
   const first: Record<string, BlockData> = {
     heal: { dice: FIRST_DICE },
+    damage: { dice: FIRST_DICE, save: stats.includes("con") ? "con" : stat, dcStat: stats.includes("wis") ? "wis" : stat },
     extraActions: { count: 1 },
     moreAttacks: { count: 1 },
     conceal: { check: checks[0] ?? "sneak" },
@@ -167,10 +168,12 @@ export function withoutStatInRules(data: GameTables, stat: string): Edit[] {
   });
   const blocks = blockEdits(data, (whole) => {
     const block = sentBackWithout(whole, stat);
+    // Without its save, or what it is against, it hurts nobody.
+    if (block.do === "damage" && (block.save === stat || block.dcStat === stat)) return null;
     if (block.stats?.includes(stat)) return withField(block, "stats", textsOf(block.stats).filter((one) => one !== stat));
     if (block.stat !== stat) return block;
     if (block.do === "spellBonus") return null;
-    return block.do === "heal" || block.do === "healOnKill" || block.do === "reduceHit" ? withField(block, "stat", null) : block;
+    return block.do === "heal" || block.do === "healOnKill" || block.do === "reduceHit" || block.do === "damage" ? withField(block, "stat", null) : block;
   });
   const conditions = idsOf(data.conditions)
     .filter((id) => valueAt(data.conditions, [id, "attackStat"]) === stat)

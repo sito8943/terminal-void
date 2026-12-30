@@ -594,6 +594,11 @@ describe("the blocks of the class rules", () => {
     expect(noStat.skills.monk.effects).toEqual([{ do: "unarmored", base: 10, stats: ["dex"] }]);
     expect([noStat.conditions.sacred, noStat.rules]).toEqual([{}, {}]);
     expect(edited(withoutDamageType(rules, "slashing")).skills.deflect.effects).toBeUndefined();
+    const spark = { do: "damage", dice: "1d8", stat: "wis", save: "con", dcStat: "cha" };
+    const hurting: GameTables = { ...rules, skills: { spark: { target: "enemy", effects: [spark] } } };
+    const without = (stat: string) => (withoutStat(hurting, stat).reduce(changedData, hurting) as Deep).skills.spark.effects;
+    const { stat: _, ...plain } = spark;
+    expect([without("wis"), without("con")]).toEqual([[plain], undefined]);
     expect(edited(withoutDamageType(rules, "cold")).spells.hex).toEqual({ concentration: true, marks: { dice: "1d6" } });
   });
 });
