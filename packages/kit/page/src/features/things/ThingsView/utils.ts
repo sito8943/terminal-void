@@ -213,7 +213,7 @@ export function describeBlock(block: BlockData, nameOf: NameOf): string {
   const named = (condition: string | undefined) => nameOf(condition ?? "", "conditions");
   const heal = () => parts(points ? words.pool : amount, block.temporary === true && words.temporary, upTo !== undefined && words.upTo(percentOf(upTo)));
   const hurt = () => parts(`${hits === undefined ? "" : `${hits} × `}${amount}${type}`, block.roll === "attack" && words.attackRoll, saved, most);
-  const inflict = () => parts(named(block.condition), saved, most);
+  const inflict = () => parts(`${named(block.condition)}${block.becomes === undefined ? "" : ` → ${named(block.becomes)}`}`, saved, most);
   const lines: Record<string, () => string> = {
     "heal.use": heal,
     "heal.kill": heal,

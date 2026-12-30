@@ -50,12 +50,12 @@ it("adds what was picked and what it needs, its English texts, and the SRD's cre
   expect(importEdits(project([ATTRIBUTION]), importOf(PACK, haveOf(game), [{ table: "damageTypes", id: "fire" }])).map(({ path }) => path.join("."))).toEqual(["magical", "content.damageTypes.magical", "fire", "content.damageTypes.fire"]);
 });
 
-it("a spell keeps only the classes the game has, and brings the built-in condition it leaves when the game has a conditions table", () => {
+it("a spell keeps only the classes the game has, and brings the conditions it leaves, built-in or not, when the game has a conditions table", () => {
   const game = project([ATTRIBUTION]);
   const withWizard: Project = { ...game, editing: { ...game.editing, data: { ...game.editing.data, classes: { wizard: {} }, conditions: { prone: {} } } } };
   const edits = importEdits(withWizard, importOf(PACK, haveOf(withWizard), [{ table: "spells", id: "sleep" }]));
-  expect(edits.map(({ file, path }) => `${file} ${path.join(".")}`)).toEqual(["data/conditions.json asleep", "texts/en.json content.conditions.asleep", "data/spells.json sleep", "texts/en.json content.spells.sleep"]);
-  expect(edits.find(({ path }) => path.join(".") === "sleep")?.value).toMatchObject({ classes: { wizard: 1 }, effects: [{ do: "condition", condition: "asleep" }] });
+  expect(edits.map(({ file, path }) => `${file} ${path.join(".")}`)).toEqual(["data/conditions.json asleep", "texts/en.json content.conditions.asleep", "data/conditions.json incapacitated", "texts/en.json content.conditions.incapacitated", "data/spells.json sleep", "texts/en.json content.spells.sleep"]);
+  expect(edits.find(({ path }) => path.join(".") === "sleep")?.value).toMatchObject({ classes: { wizard: 1 }, effects: [{ do: "condition", condition: "incapacitated", becomes: "asleep" }] });
   expect(edits.find(({ path }) => path.join(".") === "sleep")?.value).not.toHaveProperty("classes.bard");
 });
 

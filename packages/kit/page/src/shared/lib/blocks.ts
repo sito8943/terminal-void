@@ -150,8 +150,8 @@ const KEPT: Readonly<Record<string, readonly (keyof BlockData)[]>> = {
   "damage.miss": [...AMOUNT, "byLevel"],
   "heal.use": [...AMOUNT, "upTo", "temporary"],
   "heal.kill": [...AMOUNT, "upTo", "temporary"],
-  "condition.use": ["condition", "save", "dcStat"],
-  "condition.hit": ["condition", "save", "dcStat"],
+  "condition.use": ["condition", "becomes", "save", "dcStat"],
+  "condition.hit": ["condition", "becomes", "save", "dcStat"],
 };
 
 /** An effect at another of its moments, with what still counts there. */
@@ -172,7 +172,7 @@ export function withMoment(block: BlockData, moment: EffectMoment, choices: Bloc
 /** Somebody else gets it: nobody resists what they give themselves, how many it reaches only counts for all the enemies, and nobody rolls to attack themselves. */
 export function withTarget(block: BlockData, to: string): BlockData {
   const next = { ...block, to };
-  return without(next, [...(to === "enemies" ? [] : (["maxTargets"] as const)), ...(to === "self" ? (["save", "dcStat"] as const) : []), ...(to === "all" ? (["roll"] as const) : [])]);
+  return without(next, [...(to === "enemies" ? [] : (["maxTargets"] as const)), ...(to === "self" ? (["save", "dcStat", "becomes"] as const) : []), ...(to === "all" ? (["roll"] as const) : [])]);
 }
 
 /** Damage on the hits of one spell is part of what that spell rolls; none: on the weapon's. */
@@ -187,7 +187,7 @@ export const withDice = (block: BlockData, dice: string | null): BlockData => (d
 
 /** The saves to choose from; one is written alone, and none is always. */
 export const withSaves = (block: BlockData, saves: readonly string[]): BlockData =>
-  saves.length === 0 ? without(block, ["save", "dcStat"]) : { ...block, save: saves.length === 1 ? saves[0] : saves };
+  saves.length === 0 ? without(block, ["save", "dcStat", "becomes"]) : { ...block, save: saves.length === 1 ? saves[0] : saves };
 
 /** How damage reaches an enemy: it rolls to attack, the enemy saves, or it always lands. */
 export type Landing = "attack" | "save" | "always";

@@ -48,7 +48,7 @@ export function importEdits(project: Project, { entries, attacks }: Import): Edi
   const hasTable = data.conditions !== undefined || firstConditions;
   const left = new Set(
     entries.flatMap(({ table, entry }) => [
-      ...(table === "spells" ? listOf(entry.row.effects).flatMap((effect) => textsOf([tableOf(effect).condition])) : []),
+      ...(table === "spells" ? listOf(entry.row.effects).flatMap((effect) => textsOf([tableOf(effect).condition, tableOf(effect).becomes])) : []),
       ...(table === "races" && Array.isArray(entry.row.conditionImmunities) ? entry.row.conditionImmunities.map(String) : []),
     ]),
   );

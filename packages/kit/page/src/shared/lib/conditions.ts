@@ -26,7 +26,7 @@ const immunitiesOf = (data: GameTables, table: Immune, id: string): readonly str
 const ridersOf = ({ attack }: EnemyData): (string | undefined)[] => [attack?.onHit?.condition, ...(attack?.or ?? []).map((one) => one.onHit?.condition)];
 
 const movesWith = (data: GameTables, table: MoveTable, id: string): string[] =>
-  idsOf(data[table]).filter((move) => listOf(rowOf(data, table, move).effects).some((block) => [tableOf(block).condition, tableOf(block).while].includes(id)));
+  idsOf(data[table]).filter((move) => listOf(rowOf(data, table, move).effects).some((block) => ["condition", "becomes", "while"].some((field) => tableOf(block)[field] === id)));
 
 /** The skills that name it: one that leaves it, gives it to its user, or does extra damage while it is on. */
 export const skillsWith = (data: GameTables, id: string): string[] => movesWith(data, "skills", id);

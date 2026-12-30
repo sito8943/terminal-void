@@ -170,9 +170,11 @@ export function EffectFields({ table, id, block, index, choices, moments, projec
   const inflict = () => {
     const what = block.do === "condition" && condition();
     if (block.to === "self") return [[what]] as const;
+    const turnsInto = conditionOptions(data, actions.nameOf).filter(({ value }) => value !== block.condition);
+    const becomes = block.do === "condition" && saves.length > 0 && select("becomes", words.fields.becomes, [{ value: "", label: words.fields.becomesNone }, ...turnsInto], words.fields.becomesInfo);
     const several = <PickSwitches key="saves" label={saves.length > 1 ? words.fields.backSave : words.fields.orSaves} info={words.fields.orSavesInfo} options={statOptions} picked={saves} dataKey={key("saves")} onChange={(next) => onChange(withSaves(block, next))} />;
     const one = select("save", words.fields.backSave, [{ value: "", label: words.fields.noSave }, ...statOptions], undefined, (next) => onChange(withSaves(block, next === "" ? [] : [next])));
-    return [[what, saves.length > 1 ? several : one], [saves.length > 0 && dcStat(), saves.length === 1 && several, maxTargets()]] as const;
+    return [[what, saves.length > 1 ? several : one], [becomes, saves.length > 0 && dcStat(), saves.length === 1 && several, maxTargets()]] as const;
   };
   const less = () =>
     [
