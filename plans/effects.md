@@ -2,8 +2,8 @@
 
 Status: in progress
 
-Skills have 27 blocks, many made for one ability, and spells do the same things with other fields (`power`, `heals`, `drain`,
-`marks`, `lingers`...). The target belongs to the whole skill, so Divine Spark needs two skills: one heals, one hurts.
+Skills had 27 blocks, many made for one ability, and spells did the same things with other fields (`power`, `heals`, `drain`,
+`marks`, `lingers`...). The target belonged to the whole skill, so Divine Spark needed two skills: one heals, one hurts.
 
 ## The idea
 
@@ -69,6 +69,9 @@ Each step ends with every test green, and with the same seeds giving the same ba
 
 1. (Done) Who: `to` on each effect, the hero as a target in the actions and the menu, Divine Spark as one skill.
 2. (Done) Spells use the same `effects` list as skills; the checker explains each old field of theirs.
-3. When: the triggers, and the 27 blocks become the 12 of the table.
-4. (Done) Studio: the builder above, one for skills and spells (`MoveEffects`). It reads `EFFECTS`, so step 3 changes it little.
-5. The data of every game changes to the new form with a script; the checker explains the old fields. One form, no old one kept.
+3. (Done) When: the triggers, and the 27 blocks are the 12 of the table. `EFFECTS` says for each kind, at each moment, who it can be
+   for, whether only skills or spells have it, and whether enemies can use it. The checker explains each old kind (`OLD_KINDS`), and
+   the builder asks when an effect happens and, for the kinds that do one thing or another (`DOES`), which one.
+4. (Done) Studio: the builder above, one for skills and spells (`MoveEffects`). It reads `EFFECTS`.
+5. A script that changes the data of any game to the new form (the ones of this repo have it). A list of the rules and a JSON schema for
+   an AI, from the same table, with the fields of each effect. `to: "all"`.

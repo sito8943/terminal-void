@@ -11,7 +11,7 @@ blocks), so the studio shows them in the enemy's "Skills and spells" tab. Only S
 
 - Defenses (`resists`, `immune`, `vulnerable`), on the enemy or its type: the "Type and defenses" tab.
 - `sleepless` (enemy or type), `regenerates` + `stoppedBy` (Troll), `healing` (type).
-- Passive skills an enemy lists: `attacks`, `extraDamage` on the wounded.
+- Passive skills an enemy lists: `moreAttacks` always, `damage` on a hit on the wounded.
 - `mechanics`: what it does when (`hpBelow`, `alone`, `fromRound`…).
 
 ## Steps
