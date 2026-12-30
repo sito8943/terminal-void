@@ -100,6 +100,7 @@ function skillNumbers({ effects, uses, below }: Obj, { anyOf, advantage, disadva
     roll: first("roll"),
     target: first("target"),
     count: first("count"),
+    hp: first("hp"),
     summons: sizeOf(all.find((effect) => effect.do === "summon")?.enemies),
     takes: percentOf(first("takes")),
     every: first("moreDieEvery"),
@@ -137,7 +138,7 @@ const reactionNumbers = (data: Obj): Obj => ({ cost: Object.values(obj(data.spel
 /** Lines that say numbers of `data/`, by place: they are filled when the game loads, so they can't disagree with the rules. */
 const NUMBERS: readonly { at: readonly string[]; blanks: readonly string[]; from: (data: Obj, id: string, said: Said) => Obj }[] = [
   { at: ["content", "spells", "*", "description"], blanks: ["hits", "targets", "cost", "ac", "summons", "drain"], from: (data, id) => spellNumbers(rowOf(data, "spells", id)) },
-  { at: ["content", "skills", "*", "description"], blanks: ["dice", "roll", "target", "count", "summons", "takes", "every", "uses", "below", "saves", "advantage", "disadvantage"], from: (data, id, said) => skillNumbers(rowOf(data, "skills", id), said) },
+  { at: ["content", "skills", "*", "description"], blanks: ["dice", "roll", "target", "count", "hp", "summons", "takes", "every", "uses", "below", "saves", "advantage", "disadvantage"], from: (data, id, said) => skillNumbers(rowOf(data, "skills", id), said) },
   { at: ["content", "items", "*", "description"], blanks: ["hp", "mp", "damage", "weak"], from: (data, id) => itemNumbers(rowOf(data, "items", id), data) },
   { at: ["content", "conditions", "*", "description"], blanks: ["turns", "dice"], from: (data, id) => conditionNumbers(rowOf(data, "conditions", id)) },
   { at: ["words", "ui", "lines", "reactionsDetail"], blanks: ["cost"], from: reactionNumbers },

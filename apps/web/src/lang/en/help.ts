@@ -56,11 +56,11 @@ export const help: HelpTexts = {
     },
     magic: {
       title: "Magic and MP",
-      lines: ({ sureSpells, shieldSpells }) => [
+      lines: ({ sureSpells, reactionSpells }) => [
         "Spells spend MP (magic points). The price is next to each spell. Spells that cost nothing can always be used.",
         "Casting a spell takes your action.",
         `Some spells roll to attack, like a weapon. With others the enemy rolls to resist: then it takes half the damage, or no effect.${sureSpells ? " Some never miss." : ""}`,
-        ...(shieldSpells ? ["Some protect you by themselves and spend MP. In a fight you can turn reactions off to save it."] : []),
+        ...(reactionSpells ? ["Some work by themselves on the enemies' turn and spend MP. In a fight you can turn reactions off to save it."] : []),
         "Resting in camp gives MP back.",
       ],
     },

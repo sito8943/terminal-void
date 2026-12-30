@@ -4,6 +4,7 @@ import { idsOf, isObj, num, obj, rowsOf, str, type Obj } from "../data";
 import { attacksOf, extraListsOf, extraPartsOf } from "./attacks";
 import { error, warning } from "../report";
 import type { Problem } from "../types";
+import { blockTypesOf } from "./utils";
 
 /** A damage type's group: another type, with no group itself (one level). Whether it is there at all, references say. */
 function groups(game: Obj): Problem[] {
@@ -22,6 +23,7 @@ function dealtGroups(game: Obj): Problem[] {
   const dealt = [
     ...rowsOf(game.items).map(([k, i]) => ({ where: `items.${k}.damageType`, id: i.damageType })),
     ...rowsOf(game.spells).map(([k, s]) => ({ where: `spells.${k}.damageType`, id: s.damageType })),
+    ...blockTypesOf(game),
     ...attacksOf(game).map(({ where, attack }) => ({ where: `${where}.damageType`, id: attack.damageType })),
     ...rowsOf(game.conditions).map(([k, c]) => ({ where: `conditions.${k}.hurts.damageType`, id: obj(c.hurts).damageType })),
     ...extraPartsOf(game).map(({ where, part }) => ({ where: `${where}.damageType`, id: part.damageType })),

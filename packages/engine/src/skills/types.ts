@@ -56,10 +56,16 @@ export type SkillEffect =
   | { do: "critFrom"; roll: number }
   /** Passive: attacks in one attack action. */
   | { do: "attacks"; count: number }
-  /** Passive: extra damage on a weapon hit. `while`: only with this condition on the attacker (D&D's Frenzy: raging). `oncePerTurn` ones share one use per turn; one more die every `moreDieEvery` levels. */
-  | { do: "extraDamage"; dice: Dice; when: DamageCondition; while?: Condition; oncePerTurn?: boolean; moreDieEvery?: number }
+  /**
+   * Passive: extra damage on a weapon hit, and with `spells` on the hits of spells that roll to attack too (D&D's Hex; heroes only).
+   * Of the hit's damage type, unless it has its own `damageType`. `while`: only with this condition on the attacker (D&D's Frenzy: raging). `oncePerTurn` ones share one use per turn; one more die every
+   * `moreDieEvery` levels.
+   */
+  | { do: "extraDamage"; dice: Dice; when: DamageCondition; while?: Condition; oncePerTurn?: boolean; moreDieEvery?: number; damageType?: string; spells?: boolean }
   /** Passive (D&D's Graze): a weapon attack that misses still does the modifier of `stat` in damage, of the weapon's type. Nothing if it adds nothing. */
   | { do: "missDamage"; stat: string }
+  /** Passive (D&D's Dark One's Blessing): when an enemy falls, the hero gets back `hp`, plus `perLevel` for each of their levels. */
+  | { do: "healOnKill"; hp: number; perLevel?: number }
   /** Passive, once per turn (Horde Breaker): after a weapon attack, one more with the same weapon at another enemy standing. */
   | { do: "secondTarget" }
   /** Passive: an enemy that hits the hero has disadvantage on the rest of its attacks that turn. */

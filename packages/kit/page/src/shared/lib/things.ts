@@ -235,10 +235,11 @@ export const setStoppedBy = (data: GameTables, enemy: string, types: readonly st
 /** The enemies of this type. */
 export const enemiesOfType = (data: GameTables, type: string): string[] => rowsWith(data.enemies, (enemy) => enemy.type === type);
 
-/** What uses a damage type: weapons, spells, enemies (their attack, their lists), enemy types and races (their lists). */
+/** What uses a damage type: weapons, spells, skills (their extra damage), enemies (their attack, their lists), enemy types and races (their lists). */
 export interface DamageUsers {
   weapons: string[];
   spells: string[];
+  skills: string[];
   enemies: string[];
   enemyTypes: string[];
   races: string[];
@@ -253,6 +254,7 @@ export function usersOfDamage(data: GameTables, type: string): DamageUsers {
   return {
     weapons: rowsWith(data.items, (item) => item.damageType === type || partTypes(item.extraDamage).includes(type)),
     spells: rowsWith(data.spells, (spell) => spell.damageType === type || partTypes(spell.extraDamage).includes(type)),
+    skills: rowsWith(data.skills, (skill: SkillData) => (skill.effects ?? []).some((block) => block.damageType === type)),
     enemies: rowsWith(data.enemies, (enemy) => typesOfAttack(enemy).includes(type) || lists(enemy)),
     enemyTypes: rowsWith(data.enemyTypes, lists),
     races: rowsWith(data.races, lists),
@@ -284,6 +286,7 @@ export function withoutDamageType(data: GameTables, type: string): Edit[] {
   return [
     ...users.weapons.filter((item) => thingAt(data, "items", item).damageType === type).map((item) => dataEdit(data, "items", [item, "damageType"], null)),
     ...users.spells.filter((spell) => thingAt(data, "spells", spell).damageType === type).map((spell) => dataEdit(data, "spells", [spell, "damageType"], null)),
+    ...users.skills.map((skill) => dataEdit(data, "skills", [skill, "effects"], (thingAt(data, "skills", skill).effects ?? []).map(({ damageType, ...block }) => (damageType === type || damageType === undefined ? block : { ...block, damageType })))),
     ...users.weapons.flatMap((item) => withoutPart(data, "items", [item, "extraDamage"], thingAt(data, "items", item).extraDamage, type)),
     ...users.spells.flatMap((spell) => withoutPart(data, "spells", [spell, "extraDamage"], thingAt(data, "spells", spell).extraDamage, type)),
     ...users.enemies.filter((enemy) => tableOf(thingAt(data, "enemies", enemy).attack).damageType === type).map((enemy) => dataEdit(data, "enemies", [enemy, "attack", "damageType"], null)),

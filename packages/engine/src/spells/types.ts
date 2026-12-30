@@ -10,7 +10,7 @@ export interface Spell extends Learnable {
   cost: number;
   /** `attack`: d20 + bonus against AC. An stat: the enemy saves, for half of the damage. `none`: always works. */
   roll: "attack" | "none" | SaveKey;
-  /** Used by itself on an enemy's turn; the rest take the hero's action. */
+  /** Used by itself on an enemy's turn; the rest take the hero's action. With `shield`, when it turns a hit into a miss; with `power`, at an enemy that has just hurt the hero (D&D's Hellish Rebuke). */
   reaction?: boolean;
   /** Takes the hero's bonus action, not the action (D&D's Healing Word). An enemy casts it with its action like any other. */
   bonusAction?: boolean;

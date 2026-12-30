@@ -242,6 +242,8 @@ export interface MessageParams {
   "battle.spell.heal": { hero: string; spell: Name; hp: number } & DiceRoll;
   /** A shield spell, by itself: `ac` is what it adds. */
   "battle.spell.shield": { hero: string; spell: Name; ac: number; cost: number };
+  /** A reaction spell answers an enemy that hurt the hero; its hit or the enemy's save follows. */
+  "battle.spell.answer": { hero: string; spell: Name; cost: number };
   "battle.spell.condition": { hero: Name; target: Name; condition: Condition } & SaveRoll;
   "battle.spell.resist": { target: Name; condition: Condition } & SaveRoll;
   /** The enemy skips its turn. */
@@ -296,6 +298,8 @@ export interface MessageParams {
   "battle.skill.extra": { skill: Name; target: Name; damage: number } & DiceRoll & Defense;
   /** Damage a skill does with a strike that missed (Graze). */
   "battle.skill.graze": { skill: Name; hero: string; target: Name; damage: number } & Defense;
+  /** HP a skill gives the hero because an enemy fell (Dark One's Blessing). */
+  "battle.skill.feed": { hero: string; skill: Name; hp: number };
   /** More damage of another type, on top of a hit (a weapon's, a spell's, an attack's `extraDamage`). */
   "battle.extra": { target: Name; damage: number; damageType: Name } & DiceRoll & Defense;
   /** d20 escapes at `target` or more. */

@@ -62,6 +62,7 @@ export function effectOf(message: Message, cast: Element = "force"): GameEffect 
     case "battle.skill.heal":
     case "battle.spell.heal":
     case "battle.spell.drain":
+    case "battle.skill.feed":
     case "inventory.used":
     case "inventory.used.both":
     case "rest.heal":
@@ -120,7 +121,7 @@ export function readEffects(entries: readonly HistoryEntry[], cast?: Element): {
   for (const entry of entries) {
     if (entry.type === "feedback" && entry.key === "saved") effects.push({ sound: "save" });
     if (entry.type !== "engine") continue;
-    if (entry.message.key === "battle.spell.cast") cast = elementOf(entry.message.params.spell) ?? cast;
+    if (entry.message.key === "battle.spell.cast" || entry.message.key === "battle.spell.answer") cast = elementOf(entry.message.params.spell) ?? cast;
     const effect = effectOf(entry.message, cast);
     if (effect) effects.push(effect);
   }

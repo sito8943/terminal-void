@@ -1,12 +1,13 @@
 // Hurting enemies and the hero, and what the hero earns the moment an enemy falls.
 
-import { addDefeated, gainXp, takeDamage } from "../character";
+import { addDefeated, gainXp, heal, takeDamage } from "../character";
 import { defend, healingOf, typeAndGroup, type DamagePart, type Defended } from "../damage";
 import { critDice, formatDice, rollDice } from "../dice";
 import type { GameData } from "../game-data";
 import { line, msg, nameOf, ref } from "../messages";
 import { levelUpMessages } from "../progress";
 import type { Rng } from "../rng";
+import { knownEffects } from "../skills/utils";
 import { maxHp } from "../stats";
 import type { Enemy, Item, Message, Name, Tone } from "../types";
 import { conditionDefenses, endByDamage } from "./conditions";
@@ -115,10 +116,21 @@ export function healEnemy(game: GameData, turn: Turn, index: number, amount: num
 const dropMessage = (enemy: Enemy, { id, type }: Item): Message =>
   enemy.boss && type === "weapon" ? msg("boss.loot", { weapon: ref("item", id) }, "good") : msg("battle.drop", { enemy: nameOf(enemy), item: ref("item", id) }, "good");
 
+/** What the hero gets back because an enemy fell (D&D's Dark One's Blessing). Nothing for one who has fallen too. */
+const feed = (game: GameData, before: Turn): Turn =>
+  knownEffects(game, before.character, "healOnKill").reduce((turn, { key, effect: { hp, perLevel = 0 } }) => {
+    const c = turn.character;
+    if (c.hp <= 0) return turn;
+    const character = heal(game, c, hp + perLevel * c.level);
+    const back = character.hp - c.hp;
+    return back > 0 ? say({ ...turn, character }, msg("battle.skill.feed", { hero: c.name, skill: ref("skill", key), hp: back }, "good")) : turn;
+  }, before);
+
 /** XP, gold, what it drops and, for a boss, the title. Theirs to keep even if the hero then loses or flees. */
-function reward(game: GameData, turn: Turn, enemy: Enemy, rng: Rng): Turn {
+function reward(game: GameData, fallen: Turn, enemy: Enemy, rng: Rng): Turn {
   // A sparring opponent gives nothing of its own (the battle's end gives the XP) and is not a defeated enemy.
-  if (enemy.hero) return turn;
+  if (enemy.hero) return fallen;
+  const turn = feed(game, fallen);
   const { xpReward: xp, goldReward: gold } = enemy;
   const before = turn.character;
   const leveled = gainXp(game, before, xp);

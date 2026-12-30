@@ -175,13 +175,17 @@ export interface BattleIntro {
   spar?: BattleSpar;
 }
 
-/** A weapon hit that landed, as the extra damage sees it. */
+/** A hit that landed, of the weapon or a spell, as the extra damage sees it. */
 export interface Strike {
   index: number;
   crit: boolean;
   advantage: Advantage;
   /** The enemy was already hurt before this hit. */
   wounded: boolean;
+  /** Of a spell: only the extra damage with `spells` lands. */
+  spell?: boolean;
+  /** Of the weapon or the spell. */
+  damageType?: string;
 }
 
 /** Positions of the enemies a spell is aimed at: one per hit, and the last one repeats. */

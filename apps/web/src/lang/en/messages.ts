@@ -131,6 +131,7 @@ export const messages: GenericMessageTexts = {
   "battle.spell.heal": ({ hero, spell, hp, dice: d, diceRoll }, show) =>
     `${lead(show.healing && rolled(d, diceRoll))}${hero} casts ${spell} and recovers ${hp} HP.`,
   "battle.spell.drain": ({ hero, hp }) => `${hero} drains life: +${hp} HP.`,
+  "battle.spell.answer": ({ hero, spell, cost }) => `Reaction! ${hero} answers with ${spell} (${cost} MP).`,
   "battle.spell.shield": ({ hero, spell, ac, cost }) => `Reaction! ${hero} raises ${spell}: +${ac} armor until the next turn (${cost} MP).`,
   "battle.spell.condition": (p, show, { condition }) =>
     `${lead(show.attack && dice.save(p))}${p.condition === "asleep" && !condition?.gain ? `${p.hero} lulls ${p.target} to sleep.` : `${p.hero}'s spell takes hold. ${condition?.gain?.(p) ?? `${p.target} ${GAIN[p.condition] ?? `is ${lower(condition?.name ?? p.condition)}`}!`}`}`,
@@ -174,6 +175,7 @@ export const messages: GenericMessageTexts = {
   "battle.skill.extra": ({ skill, target, damage, dice: d, diceRoll }, show) =>
     `${lead(show.damage && rolled(d, diceRoll))}${skill}: ${damage} extra damage to ${target}.`,
   "battle.skill.graze": ({ skill, target, damage }) => `${skill}: the miss still does ${damage} damage to ${target}.`,
+  "battle.skill.feed": ({ hero, skill, hp }) => `${skill}: ${hero} recovers ${hp} HP.`,
   "battle.extra": ({ target, damage, damageType, dice: d, diceRoll }, show) =>
     `${lead(show.damage && rolled(d, diceRoll))}And ${damage} ${damageType.toLowerCase()} damage to ${target}.`,
   "battle.skill.learned": ({ skill }) => `You learned a new skill: ${skill}!`,
