@@ -207,7 +207,7 @@ export function newGameFiles({ id, name, prefab = false }: NewGame): Record<stri
         },
         terminal: { goodbye: "Your game is kept. See you on the road." },
         lines: {
-          nameStory: ["One last thing before you set out...", "What is your name?"],
+          nameStory: ["Before you set out...", "What is your name?"],
           classStory: ["Every hero walks a different path...", "Choose yours"],
           bossNear: "Something powerful waits behind the next door: get ready before you go in.",
           reactionsDetail: "It goes up by itself when it stops a hit",
