@@ -52,8 +52,12 @@ export const diceWithRange = (d: Dice): string =>
 /** The name of a damage type in the game's texts, in lower case to go after dice ("slashing"); undefined without one. */
 export const damageTypeName = (t: Locale, id?: string): string | undefined => (id === undefined ? undefined : nameOfText(entryOf(t.content.damageTypes ?? {}, id))?.toLowerCase());
 
-/** " + 1d4 nature" for each extra part of a hit; "" without any. */
-export const extraText = (t: Locale, parts: readonly DamagePart[] = []): string => parts.map(({ damage, damageType }) => ` + ${formatDice(damage)} ${damageTypeName(t, damageType) ?? damageType}`).join("");
+/** The name of a type of enemy in the game's texts, in lower case to go inside a line. */
+const enemyTypeName = (t: Locale, id: string): string => (nameOfText(entryOf(t.content.enemyTypes ?? {}, id)) ?? id).toLowerCase();
+
+/** " + 1d4 nature" for each extra part of a hit, and " + 1d8 radiant against fiend, undead" for one that isn't for every enemy; "" without any. */
+export const extraText = (t: Locale, parts: readonly DamagePart[] = []): string =>
+  parts.map(({ damage, damageType, against }) => ` + ${formatDice(damage)} ${damageTypeName(t, damageType) ?? damageType}${against ? ` ${t.ui.sheet.against(against.map((type) => enemyTypeName(t, type)).join(", "))}` : ""}`).join("");
 
 /** "1d10 (1–10) slashing + 1d4 nature, +1 magic, crit 18+" — damage dice and its type, its extra damage, plus the weapon's bonuses, if any. */
 export const weaponStats = (t: Locale, w: Weapon): string =>

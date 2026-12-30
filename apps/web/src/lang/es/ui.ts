@@ -189,6 +189,7 @@ export const ui: GenericUiTexts = {
     compareDamage: (average, current) => `Daño medio ${average}; la equipada hace ${current}`,
     damage: (dice) => `Daño ${dice}`,
     critFrom: (roll) => `crítico ${roll}+`,
+    against: (types) => `contra ${types}`,
     magicBonus: (bonus) => `+${bonus} mágica`,
     extraSpell: (power) => `+${power} hechizos`,
   },

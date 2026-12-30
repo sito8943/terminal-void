@@ -306,6 +306,8 @@ export interface UiTexts {
     damage: (dice: string) => string;
     /** Weapon bonuses: to attack and damage, lowest d20 that crits, spells. */
     critFrom: (roll: number) => string;
+    /** Extra damage that only comes against some types of enemy, already joined: "against fiend, undead". */
+    against: (types: string) => string;
     magicBonus: (bonus: number) => string;
     extraSpell: (power: number) => string;
   };
