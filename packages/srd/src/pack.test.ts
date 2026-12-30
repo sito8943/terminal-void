@@ -118,6 +118,28 @@ describe("a spell of the SRD", () => {
     expect(pattern?.needs).toContainEqual({ table: "conditions", id: "incapacitated" });
   });
 
+  it("one to keep up goes on hurting, is cast again for nothing, or leaves a condition; one that hurts once is not kept up", () => {
+    const acid = { damage: { damage_type: { index: "acid" }, damage_at_slot_level: { "1": "2d10" } }, description: "It makes a Constitution saving throw, taking half as much damage on a successful one.", concentration: true, duration: "up to 1 minute" };
+    const harm = { do: "damage", dice: "2d10", damageType: "acid", save: "con" };
+    const beam = spellOf(spell({ index: "moonbeam", ...acid }));
+    expect(beam?.row).toMatchObject({ concentration: true, effects: [{ ...harm, to: "enemies" }, { ...harm, to: "enemies", when: "turnEnd" }] });
+    expect(beam?.row).not.toHaveProperty("repeats");
+    expect(beam?.text).toMatchObject({ description: "{dice} damage to every enemy, half if they save, now and at the end of each of their turns while you keep it up" });
+    expect(spellOf(spell({ index: "heat-metal", ...acid }))?.row).toMatchObject({ concentration: true, repeats: true, effects: [harm] });
+    const once = spellOf(spell({ index: "mind-spike", ...acid }));
+    expect(once?.row).not.toHaveProperty("concentration");
+    expect(once?.cut).toContain("It lasts (up to 1 minute): here it hurts once");
+    const hold = { description: "It must succeed on a Wisdom saving throw or have the Paralyzed condition." };
+    expect(spellOf(spell({ ...hold, concentration: true }))?.row).toMatchObject({ concentration: true });
+    expect(spellOf(spell(hold))?.row).not.toHaveProperty("concentration");
+  });
+
+  it("its lists name only spells of the pack", () => {
+    const kept = PACK.spells.filter(({ row }) => row.concentration === true);
+    expect(kept.filter(({ row }) => (row.effects as { when?: string }[]).some(({ when }) => when === "turnEnd"))).toHaveLength(13);
+    expect(kept.filter(({ row }) => row.repeats === true)).toHaveLength(6);
+  });
+
   it("is not here when a battle can't cast it: healing, spells for outside battle", () => {
     expect(spellOf(spell({ index: "cure-wounds", description: "A creature you touch regains a number of Hit Points equal to 2d8." }))).toBeUndefined();
     expect(spellOf(spell({ index: "alarm", casting_time: "1 minute" }))).toBeUndefined();

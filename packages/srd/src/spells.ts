@@ -25,6 +25,17 @@ const SKIPPED = new Set([
 /** Who fails the save against its damage runs away. */
 const DRIVES_AWAY = new Set(["dissonant-whispers"]);
 
+/** Zones, walls and clouds: they hurt every enemy, now and at the end of each of its turns, while their caster keeps them up. */
+const LINGERS = new Set([
+  "black-tentacles", "blade-barrier", "cloudkill", "conjure-animals", "conjure-celestial", "conjure-woodland-beings", "flaming-sphere", "incendiary-cloud",
+  "insect-plague", "moonbeam", "spirit-guardians", "wall-of-fire", "wall-of-thorns",
+]);
+
+/** While their caster keeps them up they are used again on later turns, for nothing. */
+const REPEATS = new Set(["arcane-hand", "call-lightning", "control-water", "heat-metal", "sunbeam", "vampiric-touch"]);
+/** The ones of those that take a bonus action to use again. */
+const REPEATS_AS_BONUS = new Set(["arcane-hand", "heat-metal"]);
+
 /** What a spell does: the "effects" of its row. */
 type Effects = readonly Readonly<Record<string, unknown>>[];
 
@@ -33,6 +44,7 @@ const BY_HAND: Readonly<Record<string, { reaction?: true; effects: Effects; desc
   "magic-missile": { effects: [{ do: "damage", dice: "1d4+1", damageType: "force", hits: 3 }], description: "{hits} darts of {dice} damage; never misses", cut: [] },
   shield: { reaction: true, effects: [{ do: "armor", when: "hurt", ac: 5, stops: ["magic_missile"] }], description: "reaction: +{ac} armor until your next turn, by itself when it stops a hit or a Magic Missile", cut: [] },
   sleep: { effects: [{ do: "condition", to: "enemies", condition: "incapacitated", becomes: "asleep", save: "wis" }], description: "every enemy that fails its save is incapacitated until its next turn, then it saves again or falls asleep; damage wakes it up", cut: ["It lasts 1 minute: here, as long as Asleep does"] },
+  "flesh-to-stone": { effects: [{ do: "condition", condition: "restrained", becomes: "petrified", save: "con" }], description: "an enemy that fails its save is restrained until its next turn, then it saves again or turns to stone", cut: ["Three saves of each kind decide it: here, the second one does", "Stone for good if it is kept up for the whole minute"] },
 };
 
 /** The level a class casts it at: cantrips from the start; a spell level later for paladins and rangers. */
@@ -73,16 +85,18 @@ export function spellOf(spell: Spell): Entry | undefined {
     const many = spell.attack_type && level > 0 ? /\b(two|three|four|five) (?:\w+ )?(?:rays|beams|bolts|darts)\b/i.exec(description)?.[1] : undefined;
     const hits = COUNTS[many?.toLowerCase() ?? ""] ?? 1;
     const drain = /regain(?:s)? Hit Points equal to half/i.test(description) ? 0.5 : undefined;
-    const isForAll = !spell.attack_type && isArea;
+    const isForAll = !spell.attack_type && (isArea || LINGERS.has(index));
+    const harm = {
+      do: "damage",
+      ...(isForAll ? { to: "enemies" } : {}),
+      dice: dice.replaceAll(" ", ""),
+      damageType,
+      ...(spell.attack_type ? { roll: "attack" } : { save }),
+      ...(hits > 1 ? { hits } : {}),
+    };
     effects = [
-      {
-        do: "damage",
-        ...(isForAll ? { to: "enemies" } : {}),
-        dice: dice.replaceAll(" ", ""),
-        damageType,
-        ...(spell.attack_type ? { roll: "attack" } : { save }),
-        ...(hits > 1 ? { hits } : {}),
-      },
+      harm,
+      ...(LINGERS.has(index) ? [{ ...harm, when: "turnEnd" }] : []),
       ...(drain ? [{ do: "heal", when: "hit", share: drain }] : []),
       ...(DRIVES_AWAY.has(index) ? [{ do: "runAway", when: "hit" }] : []),
     ];
@@ -96,7 +110,10 @@ export function spellOf(spell: Spell): Entry | undefined {
         ? "{dice} damage to every enemy, half if they save"
         : "{dice} damage to one enemy, half if it saves";
     if (DRIVES_AWAY.has(index)) said += "; if it fails, it runs, and you strike at it with your melee weapon if your reaction is free";
-    if (lasts) cut.push(`It lasts (${lower(duration)}): here it hurts once`);
+    if (LINGERS.has(index)) said += ", now and at the end of each of their turns while you keep it up";
+    else if (REPEATS.has(index)) said += "; while you keep it up, casting it again is free";
+    else if (lasts) cut.push(`It lasts (${lower(duration)}): here it hurts once`);
+    if (REPEATS_AS_BONUS.has(index)) cut.push("A bonus action to use it again: here it takes the action");
     if (!spell.attack_type && !/half as much damage/i.test(description)) cut.push("No damage on a save: here, half");
     const others = [...description.matchAll(/the (\w+) condition/gi)].map(([, word]) => word?.toLowerCase() ?? "").filter((word) => CONDITION_IDS.includes(word));
     if (others.length > 0) cut.push(`It also leaves ${[...new Set(others)].join(", ")}`);
@@ -112,6 +129,11 @@ export function spellOf(spell: Spell): Entry | undefined {
     if (duration !== "Instantaneous") cut.push(`It lasts ${lower(duration)}: here, as long as the condition does`);
   }
 
+  // Keeping it up has to be for something: a spell that only hurts once would lose the one its caster had, for nothing.
+  const leaves = effects.some((effect) => effect.do === "condition");
+  const isKept = spell.concentration && (leaves || LINGERS.has(index) || REPEATS.has(index));
+  if (isKept && leaves) said += ". You have to keep it up";
+
   const needs = effects.flatMap((effect): Need[] => [
     ...(Array.isArray(effect.stops) ? effect.stops.map((id: string) => ({ table: "spells" as const, id, optional: true as const })) : []),
     ...(typeof effect.damageType === "string" ? [{ table: "damageTypes" as const, id: effect.damageType }] : []),
@@ -123,6 +145,8 @@ export function spellOf(spell: Spell): Entry | undefined {
       ...(Object.keys(classes).length > 0 ? { classes } : {}),
       ...(level === 0 ? { cantrip: true } : {}),
       ...(hand?.reaction ? { reaction: true } : {}),
+      ...(isKept ? { concentration: true } : {}),
+      ...(isKept && REPEATS.has(index) ? { repeats: true } : {}),
       cost: COSTS[level] ?? COSTS.at(-1),
       effects,
     },
