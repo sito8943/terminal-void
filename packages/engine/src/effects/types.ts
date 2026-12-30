@@ -21,8 +21,11 @@ export interface SendsBack {
   spends?: string;
 }
 
-/** Who an effect is for: its user; its user or an ally (only the user, until there is a party); one enemy or all of them, seen from its user. */
-export type EffectTarget = "self" | "ally" | "enemy" | "enemies";
+/**
+ * Who an effect is for: its user; its user or an ally (only the user, until there is a party); one enemy or all of them, seen from its
+ * user; or everyone in the battle, its user too.
+ */
+export type EffectTarget = "self" | "ally" | "enemy" | "enemies" | "all";
 
 /** Who the player aims a skill or a spell at: themselves, or the enemy at that position in the battle. */
 export type AimTarget = "hero" | number;
@@ -52,7 +55,7 @@ export interface EffectRule {
 export interface Harm {
   do: "damage";
   when?: "use" | "turnEnd";
-  to?: "enemy" | "enemies";
+  to?: "enemy" | "enemies" | "all";
   dice?: Dice;
   byLevel?: DiceByLevel;
   perLevel?: number;
@@ -135,7 +138,7 @@ export interface Drain {
 export interface Inflict {
   do: "condition";
   when?: "use" | "hit";
-  to?: "enemy" | "enemies" | "self";
+  to?: "enemy" | "enemies" | "all" | "self";
   condition: Condition;
   save?: SaveKey | readonly SaveKey[];
   dcStat?: string;
@@ -308,6 +311,23 @@ export interface PassiveEffects {
   "roll.hurt": RollHarm;
   "moreAttacks.always": AttacksPerAction;
   "moreAttacks.hit": SecondTarget;
+}
+
+/** Every form of an effect, by kind and moment ("kind.when"): the fields each one takes. */
+export interface EffectForms extends PassiveEffects {
+  "damage.use": Harm;
+  "damage.turnEnd": Harm;
+  "heal.use": Healing;
+  "heal.hit": Drain;
+  "condition.use": Inflict;
+  "condition.hit": Inflict;
+  "mark.use": Mark;
+  "hide.use": Hide;
+  "roll.use": RollHelp;
+  "moreAttacks.use": MoreAttacks;
+  "moreActions.use": MoreActions;
+  "shapeshift.use": Shapeshift;
+  "summon.use": Summon;
 }
 
 /** A skill or a spell, as messages name it. */

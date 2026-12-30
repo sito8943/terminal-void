@@ -29,7 +29,7 @@ const usableSkill = ({ effects }: Skill): boolean => effects.length > 0 && effec
 
 /** A spell the opponent can cast at the hero: not a reaction (a shield), not one that follows a hit, and all it does is what enemies know. */
 const usableSpell = ({ reaction, afterHit, effects }: Spell): boolean =>
-  !reaction && !afterHit && effects.every(enemyCan) && effects.some((effect) => isUsed(effect) && (toOf(effect) === "enemy" || toOf(effect) === "enemies"));
+  !reaction && !afterHit && effects.every(enemyCan) && effects.some((effect) => isUsed(effect) && ["enemy", "enemies", "all"].includes(toOf(effect)));
 
 /** The race a made-up hero is of: one a hero could pick, a subrace where the race has some. Undefined in a game without races. */
 function raceFor(game: GameData, rng: Rng): string | undefined {

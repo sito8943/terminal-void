@@ -2,10 +2,9 @@
 
 import { heal } from "../character";
 import { hasCheck, rollCheck } from "../checks";
-import { defend, isConditionImmune } from "../damage";
 import { critDice, formatDice, rollDice } from "../dice";
-import type { Effect, Harm, Healing, Hide, Inflict, Shapeshift, Source } from "../effects/types";
-import { isUsed, momentOf, toOf } from "../effects/moments";
+import type { Effect, Harm, Healing, Hide, Shapeshift, Source } from "../effects/types";
+import { isUsed, toOf } from "../effects/moments";
 import { effectDice, effectsOf, formAt, healLimit, heroUser, reach, wasted, type Aim } from "../effects/utils";
 import { lookup, type GameData } from "../game-data";
 import { msg, nameOf, namesOf, ref } from "../messages";
@@ -13,11 +12,12 @@ import type { Rng } from "../rng";
 import { skillUsesLeft, spendUses } from "../skills/utils";
 import { hitsAt, spellPower } from "../spells/utils";
 import { maxHp, spellAttack, spellDc } from "../stats";
-import type { Dice, SaveKey } from "../types";
-import { keptBy } from "./concentration";
-import { bestSave, checkEdge, combine, conditionAdvantage, conditionDefenses, conditionSave, conditionSpellDc, enemyHas, endByAttack, gainCondition, skillDc, spellEdge, withCondition } from "./conditions";
-import { extraParts, gainTempHp, hurtEnemy, type PartRoll } from "./damage";
+import type { Dice } from "../types";
+import { keepFocus, keptBy } from "./concentration";
+import { checkEdge, combine, conditionAdvantage, conditionSpellDc, endByAttack, gainCondition, skillDc, spellEdge, type Holder } from "./conditions";
+import { gainTempHp } from "./damage";
 import { inspireAttack } from "./inspire";
+import { alwaysHit, curse, land, saveOrHarm, type Blow, type User } from "./landing";
 import { extraDamages, heroAdvantage, revealed, seek } from "./strikes";
 import type { Turn } from "./types";
 import { alive, firstAlive, isStanding, rollAttack, say, spend, withEffects } from "./utils";
@@ -34,11 +34,14 @@ interface Use {
 
 /** Everything a skill or a spell already paid for does, in order. `before`: the hero as they chose it, which says what would be useless. */
 export function heroEffects(game: GameData, paid: Turn, use: Use, rng: Rng, before: Pick<Turn, "character" | "budget">): Turn {
-  return effectsOf(game, use.source).filter(isUsed).reduce((turn, effect) => {
+  const effects = effectsOf(game, use.source).filter(isUsed);
+  const done = effects.reduce((turn, effect) => {
     // One that would do nothing now (healing at full HP) stays out.
     const reached = reach(effect, turn.enemies, use.aim).filter((index) => wasted(game, before.character, { ...turn, budget: before.budget }, use.source, effect, index) === null);
     return reached.length > 0 ? useEffect(game, turn, use, effect, reached, rng) : turn;
   }, paid);
+  // What is for everyone may hurt the hero too, and make them lose the spell they keep up.
+  return effects.some((effect) => toOf(effect) === "all") ? keepFocus(game, paid, done, rng) : done;
 }
 
 /** One effect on everyone it reaches (-1: the hero). Passive ones work by themselves. */
@@ -52,7 +55,7 @@ function useEffect(game: GameData, turn: Turn, use: Use, effect: Effect, reached
     case "heal":
       return effect.when === "hit" ? turn : healHero(game, turn, source, effect, rng);
     case "condition":
-      return toOf(effect) === "self" ? gainCondition(turn, "hero", effect.condition, { turns: 0, ...keptBy(game, source) }) : each((now, index) => curse(game, now, source, effect, index, rng));
+      return toOf(effect) === "self" ? gainCondition(turn, "hero", effect.condition, { turns: 0, ...keptBy(game, source) }) : each((now, index) => curse(game, now, holderAt(index), source, effect, heroUses(game), rng));
     case "mark":
       return each((now, index) => {
         const target = nameOf(now.enemies[index]!);
@@ -86,47 +89,44 @@ function useEffect(game: GameData, turn: Turn, use: Use, effect: Effect, reached
 const powerOf = (game: GameData, { character }: Turn, { ref: kind, id }: Source, effect: Effect): Dice | null =>
   kind === "spell" ? spellPower(game, character, id, effect) : effectDice(effect, heroUser(game, character));
 
-/** What enemies must reach to save from an effect of the hero: 8 + the modifier of its stat + proficiency, or the save DC of their spells, with what their conditions add. */
-const saveDc = (game: GameData, { character, effects }: Turn, stat: string | undefined): number =>
-  stat === undefined ? spellDc(game, character) + conditionSpellDc(game, effects.heroConditions) : skillDc(game, character, stat);
+/** The hero as the user of an effect. Others save against 8 + the modifier of its stat + proficiency, or against the save DC of their spells, with what their conditions add. */
+const heroUses = (game: GameData): User => ({
+  who: "hero",
+  dc: ({ character, effects }, stat) => (stat === undefined ? spellDc(game, character) + conditionSpellDc(game, effects.heroConditions) : skillDc(game, character, stat)),
+});
 
-/** Hurts the enemies at `reached`: each one saves, or the hits land on them. */
+/** Where `reach` says -1, the hero. */
+const holderAt = (index: number): Holder => (index < 0 ? "hero" : index);
+
+/** Hurts the ones at `reached`: each one saves, or the hits land on them. */
 function harm(game: GameData, turn: Turn, use: Use, effect: Harm, reached: readonly number[], rng: Rng): Turn {
-  const { source, aim, announced } = use;
+  const { source, aim, announced, crit = false } = use;
   const power = powerOf(game, turn, source, effect);
   if (!power) return turn;
-  if (effect.save !== undefined) {
-    // The damage is rolled once for everyone, as in D&D.
+  const { save } = effect;
+  const enemies = reached.filter((index) => index >= 0);
+  if (save !== undefined) {
     const diceRoll = rollDice(rng, power);
     const hero = turn.character.name;
-    const said = source.ref === "spell" ? msg("battle.spell.cast", { hero, spell: source }) : msg("battle.skill.harm", { hero, skill: source, target: namesOf(reached.map((index) => turn.enemies[index]!)) });
-    return reached.reduce((now, index) => saveOrHarm(game, now, source, effect, index, power, diceRoll, rng), announced ? turn : say(turn, said));
+    const said = source.ref === "spell" ? msg("battle.spell.cast", { hero, spell: source }) : msg("battle.skill.harm", { hero, skill: source, target: namesOf(enemies.map((index) => turn.enemies[index]!)) });
+    const blow: Blow = { source, effect, power, user: heroUses(game) };
+    return reached.reduce((now, index) => saveOrHarm(game, now, holderAt(index), blow, save, () => diceRoll, rng), announced ? turn : say(turn, said));
   }
   const hits = source.ref === "spell" ? hitsAt(game, lookup(game, "spells", source.id), effect, turn.character.level) : (effect.hits ?? 1);
-  return reached.reduce((start, first) => {
+  const struck = enemies.reduce((start, first) => {
     let now = start;
     // Each hit can have its own target; if that one has fallen, it goes to the next enemy.
-    const targets = effect.to === "enemies" || aim === "hero" ? [first] : aim;
+    const targets = toOf(effect) === "enemy" && aim !== "hero" ? aim : [first];
     for (let n = 0; n < hits && alive(now.enemies).length > 0; n++) {
       const aimed = targets[Math.min(n, targets.length - 1)] ?? first;
       now = strike(game, now, use, effect, power, isStanding(now.enemies, aimed) ? aimed : firstAlive(now.enemies), rng);
     }
     return now;
   }, turn);
-}
-
-/** The save of the enemy at `index` against damage already rolled (`diceRoll`). */
-function saveOrHarm(game: GameData, before: Turn, source: Source, effect: Harm, index: number, power: Dice, diceRoll: number, rng: Rng): Turn {
-  const enemy = before.enemies[index];
-  if (!enemy || enemy.hp <= 0 || effect.save === undefined) return before;
-  const dc = saveDc(game, before, effect.dcStat);
-  const { turn, check, saved } = conditionSave(game, before, index, effect.save, dc, rng);
-  const target = nameOf(enemy);
-  if (saved && effect.onSave === "none") return say(turn, msg("battle.spell.saved", { target, ...check }, "warn"));
-  const full = Math.max(diceRoll, 0);
-  const damage = saved ? Math.floor(full / 2) : full;
-  const params = { target, damage, ...check, dice: formatDice(power), diceRoll };
-  return land(game, say(turn, saved ? msg("battle.spell.half", params) : msg("battle.spell.burst", params)), source, effect, index, damage, rng, { share: saved ? 0.5 : 1 }, { save: effect.save, dc, saved });
+  if (enemies.length === reached.length) return struck;
+  // It is for everyone: the hero too, and nobody rolls to attack themselves.
+  const blow: Blow = { source, effect, power: crit ? critDice(power) : power, user: heroUses(game) };
+  return Array.from({ length: hits }).reduce<Turn>((now) => alwaysHit(game, now, "hero", blow, rng, crit), struck);
 }
 
 /** One hit that rolls to attack, or that always lands. */
@@ -134,12 +134,9 @@ function strike(game: GameData, before: Turn, { source, crit: afterCrit = false 
   const { character: c, enemies } = before;
   const enemy = enemies[index];
   if (!enemy) return before;
+  const user = heroUses(game);
+  if (effect.roll !== "attack") return alwaysHit(game, before, index, { source, effect, power: afterCrit ? critDice(power) : power, user }, rng, afterCrit);
   const names = { attacker: c.name, target: nameOf(enemy), spell: source };
-  if (effect.roll !== "attack") {
-    const dice = afterCrit ? critDice(power) : power;
-    const damage = rollDice(rng, dice);
-    return land(game, say(before, msg("battle.spell.hit", { ...names, damage, dice: formatDice(dice), diceRoll: damage })), source, effect, index, damage, rng, { crit: afterCrit });
-  }
   const sought = seek(game, before, index, rng);
   const conditions = conditionAdvantage(game, sought.effects.heroConditions, sought.effects.conditions[index] ?? [], true);
   const advantage = combine(heroAdvantage(sought, index), conditions, spellEdge(game, sought.effects.heroConditions));
@@ -150,54 +147,8 @@ function strike(game: GameData, before: Turn, { source, crit: afterCrit = false 
   const dice = crit ? critDice(power) : power;
   const damage = rollDice(rng, dice);
   const params = { ...names, damage, ...check, dice: formatDice(dice), diceRoll: damage };
-  const hurt = land(game, say(turn, msg("battle.spell.strike", params, crit ? "warn" : "info")), source, effect, index, damage, rng, { crit });
+  const hurt = land(game, say(turn, msg("battle.spell.strike", params, crit ? "warn" : "info")), index, { source, effect, power, user }, damage, rng, { crit });
   return extraDamages(game, hurt, { index, crit, advantage, wounded: enemy.hp < enemy.maxHp, spell: true, damageType: effect.damageType }, rng);
-}
-
-/** The save an enemy has just made or failed against the damage of a skill or a spell. */
-interface Save {
-  save: SaveKey;
-  dc: number;
-  saved: boolean;
-}
-
-/** Damage already rolled and said lands on the enemy at `index`, with its extra parts rolled as `parts` say; then what the source does when it hits. */
-function land(game: GameData, before: Turn, source: Source, { damageType, extraDamage }: Harm, index: number, rolled: number, rng: Rng, parts: PartRoll, save?: Save): Turn {
-  const enemy = before.enemies[index];
-  if (!enemy) return before;
-  const dealt = Math.min(Math.max(defend(game, enemy, rolled, damageType, conditionDefenses(game, before.effects.conditions[index] ?? [])).damage, 0), enemy.hp);
-  const turn = extraParts(game, hurtEnemy(game, before, index, rolled, rng, damageType), index, extraDamage, rng, parts);
-  return effectsOf(game, source).filter((effect) => momentOf(effect) === "hit").reduce((now, effect) => {
-    if (effect.do === "heal" && effect.when === "hit") return drain(game, now, dealt * effect.share);
-    return effect.do === "condition" && isStanding(now.enemies, index) && !save?.saved ? curse(game, now, source, effect, index, rng, save) : now;
-  }, turn);
-}
-
-/** The hero gets back a part of the damage they did. */
-function drain(game: GameData, turn: Turn, amount: number): Turn {
-  const character = heal(game, turn.character, Math.floor(amount));
-  const hp = character.hp - turn.character.hp;
-  return hp > 0 ? say({ ...turn, character }, msg("battle.spell.drain", { hero: character.name, hp }, "good")) : turn;
-}
-
-/** The enemy at `index` gets a condition, unless it saves. `after`: it failed this save against the damage, which ends the condition too. */
-function curse(game: GameData, before: Turn, source: Source, { condition, save, dcStat }: Inflict, index: number, rng: Rng, after?: Save): Turn {
-  const enemy = before.enemies[index];
-  if (!enemy || isConditionImmune(game, enemy, condition)) return before;
-  const target = nameOf(enemy);
-  const kept = keptBy(game, source);
-  if (save === undefined) {
-    return say(withCondition(before, index, condition, true, { ...(after && { save: after.save, dc: after.dc }), turns: 0, ...kept }), msg("battle.condition.start", { target, condition }, "good"));
-  }
-  if (enemyHas(before, index, condition)) return before;
-  const dc = saveDc(game, before, dcStat);
-  const best = bestSave(game, before, index, save);
-  if (best === undefined) return before;
-  const { turn, check, saved } = conditionSave(game, before, index, best, dc, rng);
-  // A skill says what happened to the enemy; a spell, that it took hold.
-  const isSpell = source.ref === "spell";
-  if (saved) return say(turn, msg(isSpell ? "battle.spell.resist" : "battle.condition.resist", { target, condition, ...check }, "warn"));
-  return say(withCondition(turn, index, condition, true, { save: best, dc, turns: 0, ...kept }), isSpell ? msg("battle.spell.condition", { hero: turn.character.name, target, condition, ...check }, "good") : msg("battle.condition.gain", { target, condition, ...check }, "good"));
 }
 
 /** The hero becomes the beast of their level, with its temporary HP, or themselves again. */

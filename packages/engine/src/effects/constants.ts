@@ -7,7 +7,7 @@ import type { EffectKind, EffectMoment, EffectRule } from "./types";
  */
 export const EFFECTS: Readonly<Record<EffectKind, Readonly<Partial<Record<EffectMoment, EffectRule>>>>> = {
   damage: {
-    use: { to: ["enemy", "enemies"], enemies: true },
+    use: { to: ["enemy", "enemies", "all"], enemies: true },
     hit: { to: ["enemy"], only: "skill", enemies: true },
     miss: { to: ["enemy"], only: "skill" },
     turnEnd: { to: ["enemy", "enemies"], only: "spell" },
@@ -18,7 +18,7 @@ export const EFFECTS: Readonly<Record<EffectKind, Readonly<Partial<Record<Effect
     kill: { to: ["self"], only: "skill" },
   },
   condition: {
-    use: { to: ["enemy", "enemies", "self"], enemies: true },
+    use: { to: ["enemy", "enemies", "all", "self"], enemies: true },
     hit: { to: ["enemy"], enemies: true },
   },
   mark: { use: { to: ["enemy"] } },

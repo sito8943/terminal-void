@@ -174,6 +174,57 @@ describe("the same effect at another moment, or with other fields", () => {
   });
 });
 
+describe("an effect for everyone", () => {
+  const blast = spell("blast", [{ do: "damage", to: "all", dice: flat(12), damageType: "fire", save: "con" }], { cost: 2 });
+  const everyone = createEngine(game([], [blast]));
+
+  it("reaches every enemy and the hero, each with a save, and asks for no target", () => {
+    expect(everyone.spellAims("blast")).toEqual({ ally: false, enemy: false });
+    // The first ogre saves, the second one and the hero don't.
+    const r = everyone.step(facing(2), cast("blast"), seq(d(20), d(2), d(2)));
+    expect(keysOf(r).slice(0, 4)).toEqual(["battle.spell.cast", "battle.spell.half", "battle.spell.burst", "battle.spell.burst"]);
+    expect(hps(r.state)).toEqual([34, 28]);
+    expect(r.messages[3]).toMatchObject({ tone: "bad", params: { damage: 12 } });
+  });
+
+  it("without a save it lands on everyone, and what comes on a hit too, but nobody lives off their own damage", () => {
+    const quake = spell("quake", [{ do: "damage", to: "all", dice: flat(6) }, { do: "heal", when: "hit", share: 0.5 }, { do: "condition", when: "hit", condition: "blessed" }]);
+    const { state } = createEngine(game([], [quake])).step(facing(1, {}, { hp: 20 }), cast("quake"), seq());
+    // 3 back from the ogre.
+    expect([...hps(state), state.character!.hp]).toEqual([34, 17]);
+    expect(battle(state).effects).toMatchObject({ heroConditions: ["blessed"], conditions: { 0: ["blessed"] } });
+  });
+
+  it("a condition: whoever fails the save", () => {
+    const gas = spell("gas", [{ do: "condition", to: "all", condition: "blessed", save: "con" }]);
+    const { state } = createEngine(game([], [gas])).step(facing(2), cast("gas"), seq(d(2), d(20), d(2), d(2)));
+    expect(battle(state).effects).toMatchObject({ heroConditions: ["blessed"], conditions: { 0: ["blessed"] } });
+  });
+
+  it("may make the hero lose the spell they keep up", () => {
+    const ward = spell("ward", [{ do: "condition", to: "self", condition: "blessed" }], { concentration: true });
+    const engine = createEngine(game([], [ward, { ...blast, bonusAction: true }]));
+    const kept = engine.step(facing(), cast("ward"), seq()).state;
+    expect(battle(kept).effects.concentration).toBe("ward");
+    const r = engine.step(kept, cast("blast"), seq(d(20), d(2), d(2)));
+    expect(keysOf(r)).toContain("battle.concentration.end");
+  });
+
+  it("the hero falls when everyone does", () => {
+    const r = everyone.step(facing(2, { hp: 1, xpReward: 0 }, { hp: 1, gold: 100 }), cast("blast"), seq(d(2), d(2), d(2)));
+    expect(keysOf(r)).toContain("battle.defeat.group");
+    expect(r.state.phase.kind).toBe("explore");
+    expect(r.state.character!.hp).toBeGreaterThan(0);
+  });
+
+  it("an enemy's reaches the hero, the other enemies and itself", () => {
+    const burst = skill("burst", [{ do: "damage", to: "all", dice: flat(10), save: "dex", dcStat: "con" }], { classes: {}, uses: 1 });
+    const { state } = createEngine(game([burst])).step(facing(2, { skills: ["burst"], stats: { con: 10, dex: 10 } }), END, seq(d(2)));
+    // Both use it, and everyone fails every save.
+    expect([...hps(state), state.character!.hp]).toEqual([20, 20, 10]);
+  });
+});
+
 describe("an enemy", () => {
   it("uses the same effects on the hero, from a skill or a spell", () => {
     const effects: Effect[] = [{ do: "damage", dice: flat(6), roll: "attack" }, { do: "heal", when: "hit", share: 0.5 }, { do: "condition", when: "hit", condition: "prone" }];

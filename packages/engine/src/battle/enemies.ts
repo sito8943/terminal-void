@@ -17,9 +17,10 @@ import type { Enemy, EnemyAttackOption, Mechanic, MechanicCondition, Skill } fro
 import { keepFocus, wasHurt } from "./concentration";
 import { canReact, cantAttack, combine, conditionAdvantage, conditionDamage, endByAttack, enemyHas, heroHas, hitHero, isForAttacksNow, isHeldUpClose, skipsTurn } from "./conditions";
 import { extraParts, hurtHero } from "./damage";
-import { enemyEffects, heroImmune, type EnemyBudget, type EnemyMove } from "./enemyEffects";
+import { enemyEffects, type EnemyBudget, type EnemyMove } from "./enemyEffects";
 import { answered, enemySpell, readySpell } from "./enemySpells";
 import { heroAnswer } from "./hero";
+import { heroImmune } from "./landing";
 import { cutRoll, react, readyReaction, sendBack } from "./reactions";
 import { heroArmor } from "./strikes";
 import { roomFor } from "./summon";

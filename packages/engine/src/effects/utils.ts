@@ -43,7 +43,7 @@ export const isAttack = (effects: readonly Effect[]): boolean => effects.filter(
 /** What the hero aims at: themselves, or the enemies at these positions (one per hit). */
 export type Aim = "hero" | readonly number[];
 
-/** Who this effect reaches when it is used: positions of enemies, -1 for its user, nobody when it is for others than the ones aimed at. */
+/** Who this effect of the hero reaches when it is used: positions of enemies, -1 for the hero, nobody when it is for others than the ones aimed at. */
 export function reach(effect: Effect, enemies: readonly Enemy[], aim: Aim): readonly number[] {
   const standing = enemies.flatMap(({ hp }, index) => (hp > 0 ? [index] : []));
   switch (toOf(effect)) {
@@ -55,6 +55,8 @@ export function reach(effect: Effect, enemies: readonly Enemy[], aim: Aim): read
       return aim === "hero" ? [] : standing.filter((index) => index === aim[0]);
     case "enemies":
       return standing.slice(0, "maxTargets" in effect ? effect.maxTargets : undefined);
+    case "all":
+      return [...standing, -1];
   }
 }
 
@@ -143,7 +145,7 @@ export function wasted(game: GameData, c: Character, { budget, effects, enemies 
       return effects.hidden ? line("error.alreadyHidden", "warn") : null;
     case "condition": {
       const { condition } = effect;
-      if (toOf(effect) === "self") {
+      if (target < 0) {
         if (effects.heroConditions.includes(condition)) return msg("error.alreadyHas", { enemy: c.name, condition }, "warn");
         return attacksLeft(budget) <= 0 && isForAttacksNow(game, condition) ? line("error.noAttackLeft", "warn") : null;
       }
