@@ -58,6 +58,7 @@ A skill the player uses is only refused if all it does would be wasted (healing 
 | `softenHit` | Reaction: you take only this share of a hit | `{ "do": "softenHit", "takes": 0.5 }` |
 | `cutRoll` | Reaction: takes the dice off the attack roll of an enemy that hits (weapon or spell), only when that could make it miss; never off a critical hit; `byLevel` changes the dice (Cutting Words) | `{ "do": "cutRoll", "dice": "1d6", "byLevel": { "5": "1d8" } }` |
 | `reduceHit` | Reaction (`cost: "reaction"`): takes the dice, plus `perLevel` for each level and the modifier of `stat`, off the damage of a hit. `types`: only of these damage types or groups (D&D's Deflect Attacks) | `{ "do": "reduceHit", "dice": "1d10", "perLevel": 1, "stat": "dex", "types": ["physical"] }` |
+| `reduceHit` with `sendsBack` | When nothing of the hit is left, extra damage included, its attacker makes the save `save` against 8 + the modifier of `dcStat` + proficiency, or takes `dice` (`byLevel` changes them) plus the modifier of `stat`, of the hit's type. `spends`: a skill that pays with one of its uses (without any left, nothing goes back); missing, it is free | `{ "do": "reduceHit", "dice": "1d10", "sendsBack": { "dice": "2d6", "byLevel": { "5": "2d8" }, "stat": "dex", "save": "dex", "dcStat": "wis", "spends": "flurry_of_blows" } }` |
 
 Extra damage lands in this order: `marked`, `advantage`, `wounded`. Of the `oncePerTurn` ones, only the first of those
 lands each turn. `moreDieEvery: 2` adds a die at levels 3, 5, 7…

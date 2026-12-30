@@ -26,7 +26,7 @@ balance decision (Rage at 25%, Frenzy at 1d6, Second Wind once) stay.
 | Wild Shape as +2 damage and 25% less | A beast's armor and attack, temporary HP, no spells | skill block `shapeshift`, temporary HP |
 | Dark One's Blessing heals 3 + level | Temporary HP: CHA + level | `healOnKill` with `stat`, `temporary` |
 | Martial Arts repeats the weapon | Unarmed strikes with a die of their own | `moreAttacks` with `damage`, `byLevel` |
-| Deflect Attacks as half a hit | 1d10 + DEX + level less | skill block `reduceHit` |
+| Deflect Attacks as half a hit | 1d10 + DEX + level less; with nothing left, it goes back for a Focus Point | skill block `reduceHit`, its `sendsBack` |
 | Armor 11 (monk) and 13 (sorcerer) | 10 + DEX + WIS; 10 + DEX + CHA | skill block `unarmored` |
 | Sacred Weapon as +2 damage | CHA to the attack rolls | condition `attackStat` |
 | Innate Sorcery as an aim | Advantage on spell attacks and +1 DC | conditions `spellAttacks`, `spellDc` |
@@ -41,7 +41,7 @@ balance decision (Rage at 25%, Frenzy at 1d6, Second Wind once) stay.
 
 ## Left out
 
-- Deflect Attacks sending the hit back, Divine Smite's extra die against fiends and undead, Divine Spark's damage, Shield against
+- Divine Smite's extra die against fiends and undead, Divine Spark's damage, Shield against
   Magic Missile, Dissonant Whispers' forced move, Sleep's second save, Mind Spike's concentration.
 - Favored Enemy's free casts (uses are per battle, so they would always be free) and one spell with a slot per turn (only with
   Quickened Spell).
