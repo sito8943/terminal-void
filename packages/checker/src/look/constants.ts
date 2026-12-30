@@ -1,7 +1,7 @@
 import type { BattleMove, CampOption, OptionIcon, OptionShow } from "@terminal-void/look";
 import type { Rule } from "../report";
 import { battleOrder } from "./battle";
-import { campOnly, switches } from "./camp";
+import { blackScreens, campOnly, switches } from "./camp";
 import { colors } from "./colors";
 import { options } from "./options";
 import { pictures } from "./pictures";
@@ -15,6 +15,7 @@ export const LOOK_RULES: readonly Rule<Subject>[] = [
   { topic: "battle order", find: battleOrder },
   { topic: "options", find: options },
   { topic: "camp", find: campOnly },
+  { topic: "black screens", find: blackScreens },
   { topic: "switches", find: switches },
 ];
 

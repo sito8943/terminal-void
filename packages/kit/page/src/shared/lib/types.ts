@@ -90,6 +90,8 @@ export interface Menus {
   options: Record<string, unknown> | null;
   campOnly: string[] | null;
   autoSave: boolean | null;
+  /** Screens with no background picture at all. */
+  blackScreens: string[] | null;
   colors: Record<string, unknown>;
   icons: Record<string, readonly string[]>;
   keepText: readonly string[];

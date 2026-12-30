@@ -141,6 +141,12 @@ describe("checkLook", () => {
     expect(check({ "pictures.screens": { shpo: src } }).map((p) => p.where)).toContain("pictures.screens.shpo");
   });
 
+  it("black screens are ids of the app's screens", () => {
+    expect(check({ blackScreens: ["shop", "inventory"] })).toEqual([]);
+    expect(check({ blackScreens: ["shpo"] }).map((p) => p.where)).toEqual(["blackScreens[0]"]);
+    expect(check({ blackScreens: "shop" }).map((p) => p.where)).toEqual(["blackScreens"]);
+  });
+
   it("any damage type may have a picture, of one the game has", () => {
     const src = { src: "p.svg" };
     expect(check({ "pictures.damageTypes": { fire: src } }).map((p) => p.where)).not.toContain("pictures.damageTypes.fire");
