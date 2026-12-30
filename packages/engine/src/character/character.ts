@@ -76,6 +76,13 @@ export const playableSubracesOf = (game: GameData, id: string): string[] => subr
 export const heroRacesOf = (game: GameData): string[] =>
   Object.keys(game.races ?? {}).filter((key) => game.races?.[key]?.of === undefined && (isPlayable(game, key) || playableSubracesOf(game, key).length > 0));
 
+/** What the race screen offers: each hero race, or its playable subraces in its place (a race with some is never picked as it is). */
+export const raceChoicesOf = (game: GameData): string[] =>
+  heroRacesOf(game).flatMap((key) => {
+    const subraces = playableSubracesOf(game, key);
+    return subraces.length > 0 ? subraces : [key];
+  });
+
 /** The race with this id (a subrace with its race's row under it), or the game's default one. Undefined in games without races. */
 export const raceOf = (game: GameData, id?: string): RaceStats | undefined => {
   const { races = {}, defaultRace = "" } = game;

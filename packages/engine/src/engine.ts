@@ -2,7 +2,7 @@
 
 import { ambushMax, canCampIn, rest } from "./camp";
 import {
-  applyItem, createCharacter, createEnemy, createItem, createPotion, createWeapon, gainXp, genderOf, heal, heroRacesOf, isPlayable, playableSubracesOf, raceOf, restoreMp, subracesOf, titlesOf,
+  applyItem, createCharacter, createEnemy, createItem, createPotion, createWeapon, gainXp, genderOf, heal, heroRacesOf, isPlayable, playableSubracesOf, raceChoicesOf, raceOf, restoreMp, subracesOf, titlesOf,
 } from "./character";
 import { checkBonus, checkChance, checkFoe, checkLevel, checkTarget, enemyCheck, hasCheck, rollCheck } from "./checks";
 import { explore, exploreThresholds, fight, move, rollEvent, sneak } from "./explore";
@@ -27,7 +27,7 @@ const FUNCTIONS = {
   createPotion, createWeapon, critRoll, damageBonus, deserialize, explore, exploreThresholds, featureChecks, featureHere, featureHurtDice, featureHurtMax, fight, gainXp,
   genderOf, groupsIn, guessVisited, heal, isCaster, isRoomKey, maxHp, maxMp, move, nameFor, newGame, npcName, npcsIn, pathTo, proficiency, raceOf, rest, restoreMp, rollCheck, rollEvent, sell,
   sellPrice, shopHere, shopOffers, skillAims, skillDice, sparOpponent, sparRules, skillError, skillsOf, skillUses, skillUsesLeft, sneak, spellAttack, spellAims, spellCost, spellDc, spellDice, spellError, spellHits,
-  spellsOf, step, subracesOf, heroRacesOf, isPlayable, playableSubracesOf, tryFeature, titlesOf, weaponCrit, xpToNextLevel,
+  spellsOf, step, subracesOf, heroRacesOf, isPlayable, playableSubracesOf, raceChoicesOf, tryFeature, titlesOf, weaponCrit, xpToNextLevel,
 };
 
 /** The engine of one game: the public functions without their `game` parameter. */
