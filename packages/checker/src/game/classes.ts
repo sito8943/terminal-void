@@ -16,9 +16,10 @@ export function classes(game: Obj): Problem[] {
       const name = str(save) ?? "";
       if (!savesOf(game).includes(name)) out.push(error(`classes.${key}.saves[${i}]`, `There is no save "${name}". ${suggestion(name, savesOf(game))}`));
     });
-    const own = spells.filter((s) => obj(s.classes)[key] !== undefined);
-    if (own.length > 0 && !own.some((s) => obj(s.classes)[key] === 1 && blocksOf(s).some((b) => b.do === "damage") && !s.reaction)) {
-      out.push(warning(`classes.${key}`, `"${key}" has spells, but none that does damage at level 1. Give it one with a "damage" effect, like a cantrip.`));
+    // Level-1 spells cast as the action of a turn: a class with none fights with its weapon (a paladin, a ranger), and its spells only help it.
+    const first = spells.filter((s) => obj(s.classes)[key] === 1 && !s.reaction && !s.bonusAction && s.afterHit === undefined);
+    if (first.length > 0 && !first.some((s) => blocksOf(s).some((b) => b.do === "damage"))) {
+      out.push(warning(`classes.${key}`, `"${key}" casts spells at level 1, but none does damage. Give it one with a "damage" effect, like a cantrip.`));
     }
     return out;
   });

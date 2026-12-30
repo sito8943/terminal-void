@@ -41,10 +41,10 @@ describe("skills on screen", () => {
     expect(view.foes?.[1]?.notes).toEqual(["marcado", "dormido"]);
   });
 
-  it("the character sheet names the skills; their own screen explains them, and what is still to learn", () => {
+  it("the character sheet doesn't list the skills; their own screen explains them, and what is still to learn", () => {
     const rogue = createCharacter("Ada", "rogue");
     const sheet = characterView(LOCALES.en, rogue);
-    expect(sheet.lines.at(-1)).toBe("Skills: Sneak Attack, Steady Aim");
+    expect(sheet.lines.some((line) => line.includes("Sneak Attack"))).toBe(false);
     expect(sheet.lines).toEqual(expect.arrayContaining(["Attack: +5", "Armor 14", "XP: 0/100"]));
     expect(sheet.lines).toContain("Stats: STR 8 (−1) · DEX 16 (+3) · CON 14 (+2) · INT 12 (+1) · WIS 10 (+0) · CHA 13 (+1)");
     expect(characterView(LOCALES.es, rogue).lines).toContain("Estadísticas: FUE 8 (−1) · DES 16 (+3) · CON 14 (+2) · INT 12 (+1) · SAB 10 (+0) · CAR 13 (+1)");

@@ -150,8 +150,6 @@ export const ui: GenericUiTexts = {
     mp: (mp, max) => `PM: ${mp}/${max}`,
     spellCost: (name, cost) => `${name} (${cost} PM)`,
     hpCost: (name, hp) => `${name} (${hp} PV)`,
-    spells: (list) => `Hechizos: ${list}`,
-    skills: (list) => `Habilidades: ${list}`,
     skill: (name, uses, description) => `${name}${uses === null ? "" : ` (${uses} por combate)`}: ${description}`,
     hidden: "en las sombras",
     marked: "marcado",

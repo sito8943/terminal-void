@@ -12,8 +12,9 @@ export function characterView(t: Locale, c: Character): ScreenView {
   const race = raceOf(c.race);
   const gender = genderOf(c.gender)?.id;
   const defenses = race ? raceDefenses(t, race) : [];
-  const skills = skillsOf(c).map((id) => resolveName(t, { ref: "skill", id }));
-  const spells = spellsOf(c).map((id) => resolveName(t, { ref: "spell", id }));
+  // The sheet doesn't list them: their own screens do, with what each one does.
+  const skills = skillsOf(c);
+  const spells = spellsOf(c);
   const saves = (c.stats.saves ?? []).map((key) => `${t.content.stats?.[key]?.name ?? t.ui.sheet.saveNames[key] ?? key} ${signed(heroSave(c, key))}`);
   const stats = statScores(c).map(({ stat, score, modifier }) => `${t.content.stats?.[stat]?.short ?? stat} ${score} (${signed(modifier)})`);
   const titles = titlesOf(c).map((k) => titleName(t, k, gender));
@@ -38,8 +39,6 @@ export function characterView(t: Locale, c: Character): ScreenView {
       t.ui.sheet.gold(c.gold),
       t.ui.sheet.defeated(c.defeatedEnemies.map((id) => resolveName(t, { ref: "enemy", id })).join(", ")),
       t.ui.sheet.weapon(resolveName(t, { ref: "item", id: c.weapon.id }), weaponStats(t, c.weapon)),
-      ...(spells.length > 0 ? [t.ui.sheet.spells(spells.join(", "))] : []),
-      ...(skills.length > 0 ? [t.ui.sheet.skills(skills.join(", "))] : []),
     ],
     options: [
       ...(skills.length > 0 ? [{ label: t.ui.options.skills, icon: "skills" as const, effect: { kind: "go" as const, screen: SCREENS.skills } }] : []),
