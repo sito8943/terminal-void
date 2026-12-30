@@ -2,16 +2,16 @@ import { describe, expect, it } from "vitest";
 import { dice, flat } from "../dice";
 import { createEngine } from "../engine";
 import type { GameData } from "../game-data";
-import type { SkillTarget } from "../skills/types";
+import type { AimTarget } from "../effects/types";
 import { d, heroOf, inBattle, keysOf, never, seq, TERMINAL_VOID } from "../test/helpers";
-import type { BattlePhase, Character, Enemy, GameState, Skill, SkillEffect, Spell } from "../types";
+import type { BattlePhase, Character, Enemy, GameState, Skill, Effect, Spell } from "../types";
 import { FULL_BUDGET, NO_EFFECTS } from "./constants";
 
 // The rules of D&D's classes that a skill or a spell can say: each one with a made-up class, on ogres that do 4.
 
 const SCORES = { str: 10, dex: 14, con: 10, int: 16, wis: 12, cha: 18 };
-const skill = (id: string, cost: Skill["cost"], effects: SkillEffect[], more: Partial<Skill> = {}): Skill => ({ id, classes: { mage: 1 }, cost, effects, ...more });
-const spell = (id: string, more: Partial<Spell>): Spell => ({ id, classes: { mage: 1 }, target: "enemy", cost: 0, roll: "attack", ...more });
+const skill = (id: string, cost: Skill["cost"], effects: Effect[], more: Partial<Skill> = {}): Skill => ({ id, classes: { mage: 1 }, cost, effects, ...more });
+const spell = (id: string, more: Partial<Spell>): Spell => ({ id, classes: { mage: 1 }, cost: 0, effects: [], ...more });
 
 const byId = <T extends { id: string }>(rows: T[]): Record<string, T> => Object.fromEntries(rows.map((row) => [row.id, row]));
 
@@ -42,7 +42,7 @@ const ATTACK = { type: "attack", target: 0 } as const;
 const END = { type: "endTurn" } as const;
 const cast = (id: string, target = 0) => ({ type: "cast", spell: id, target }) as const;
 const use = (id: string) => ({ type: "skill", skill: id }) as const;
-const aimed = (id: string, target: SkillTarget = 0) => ({ type: "skill", skill: id, target }) as const;
+const aimed = (id: string, target: AimTarget = 0) => ({ type: "skill", skill: id, target }) as const;
 
 /** The hero keeps a die of "word". */
 const inspired = (foe: Partial<Enemy>) => facing({}, { foe, effects: { ...NO_EFFECTS, inspired: { skill: "word", dice: dice(1, 6) } } });
@@ -51,12 +51,12 @@ const under = (condition: string) => facing({}, { effects: { ...NO_EFFECTS, hero
 /** A number a message says. */
 const numberIn = (message: { params: object } | undefined, key: string): number => Number(Object.entries(message?.params ?? {}).find(([name]) => name === key)?.[1]);
 
-const hex = spell("hex", { cost: 2, roll: "none", bonusAction: true, concentration: true, repeats: true, marks: { dice: flat(3), damageType: "necrotic", spells: true } });
-const blast = spell("blast", { power: flat(5), damageType: "fire" });
+const hex = spell("hex", { cost: 2, bonusAction: true, concentration: true, repeats: true, effects: [{ do: "mark", dice: flat(3), damageType: "necrotic", spells: true }] });
+const blast = spell("blast", { effects: [{ do: "damage", dice: flat(5), damageType: "fire", roll: "attack" }] });
 
 describe("concentration", () => {
-  const guard = spell("guard", { cost: 5, target: "enemies", roll: "wis", power: flat(8), damageType: "fire", concentration: true, lingers: true });
-  const storm = spell("storm", { cost: 5, target: "enemies", roll: "dex", power: flat(6), damageType: "fire", concentration: true, repeats: true });
+  const guard = spell("guard", { cost: 5, concentration: true, effects: [{ do: "damage", to: "enemies", dice: flat(8), damageType: "fire", save: "wis" }, { do: "damage", to: "enemies", when: "turnEnd", dice: flat(8), damageType: "fire", save: "wis" }] });
+  const storm = spell("storm", { cost: 5, concentration: true, repeats: true, effects: [{ do: "damage", to: "enemies", dice: flat(6), damageType: "fire", save: "dex" }] });
   const { step, spellCost } = createEngine(game([], [hex, blast, guard, storm]));
 
   it("a mark costs MP and the bonus action, and its damage lands on weapon hits and attack spells", () => {
@@ -113,7 +113,7 @@ describe("concentration", () => {
   });
 
   it("takes the condition it left with it, and leaves the same one from something else", () => {
-    const slumber = spell("slumber", { cost: 1, target: "enemies", roll: "wis", condition: "slowed", concentration: true });
+    const slumber = spell("slumber", { cost: 1, concentration: true, effects: [{ do: "condition", to: "enemies", condition: "slowed", save: "wis" }] });
     const own = createEngine(game([], [slumber, storm], { conditions: { slowed: { id: "slowed", ownAttacks: "disadvantage" } } }));
     const already = facing({}, { count: 2, effects: { ...NO_EFFECTS, conditions: { 1: ["slowed"] }, enemySaves: { 1: { slowed: { turns: 0 } } } } });
     const down = own.step({ ...already, phase: { ...battle(already), budget: { ...FULL_BUDGET, actions: 2 } } }, cast("slumber"), seq(d(1)));
@@ -124,7 +124,7 @@ describe("concentration", () => {
 });
 
 describe("a spell after a hit (Divine Smite)", () => {
-  const smite = spell("smite", { cost: 2, roll: "none", power: dice(2, 8), damageType: "fire", bonusAction: true, afterHit: "melee" });
+  const smite = spell("smite", { cost: 2, bonusAction: true, afterHit: "melee", effects: [{ do: "damage", dice: dice(2, 8), damageType: "fire" }] });
   const { step, spellError } = createEngine(game([], [smite]));
 
   it("needs a melee hit of this turn", () => {
@@ -148,11 +148,11 @@ describe("a spell after a hit (Divine Smite)", () => {
 });
 
 describe("spells that grow with their caster", () => {
-  const beams = spell("beams", { power: dice(1, 10), cantrip: "hits" });
-  const word = spell("word", { target: "self", roll: "none", heals: dice(2, 4), addsStat: true });
+  const beams = spell("beams", { cantrip: "hits", effects: [{ do: "damage", dice: dice(1, 10), roll: "attack" }] });
+  const word = spell("word", { effects: [{ do: "heal", to: "ally", dice: dice(2, 4), stat: "main" }] });
   const agony = skill("agony", "passive", [{ do: "spellBonus", spell: "beams", stat: "cha" }]);
-  const flame = spell("flame", { roll: "dex", power: flat(8), onSave: "none" });
-  const bolt = spell("bolt", { power: flat(5), condition: "lit" });
+  const flame = spell("flame", { effects: [{ do: "damage", dice: flat(8), save: "dex", onSave: "none" }] });
+  const bolt = spell("bolt", { effects: [{ do: "damage", dice: flat(5), roll: "attack" }, { do: "condition", when: "hit", condition: "lit" }] });
   const conditions = { lit: { id: "lit", attacksAgainst: "advantage", ends: ["attacked", { turns: 2 }] } } as const;
   const { step, spellDice, spellHits } = createEngine(game([agony], [beams, word, flame, bolt], { conditions }));
 
@@ -373,7 +373,7 @@ describe("a skill whose effects are for different targets (Divine Spark)", () =>
 
 describe("extra damage against some types of enemy", () => {
   const more = [{ damage: dice(1, 8), damageType: "fire", against: ["undead"] }];
-  const smite = spell("smite", { cost: 2, roll: "none", power: dice(2, 8), damageType: "fire", extraDamage: more, bonusAction: true, afterHit: "melee" });
+  const smite = spell("smite", { cost: 2, bonusAction: true, afterHit: "melee", effects: [{ do: "damage", dice: dice(2, 8), damageType: "fire", extraDamage: more }] });
   const { step } = createEngine(game([], [smite], { enemyTypes: { undead: {}, beast: {} } }));
   const smiting = (type: string | undefined, roll: number) => step(step(facing({}, { foe: { ...(type && { type }) } }), ATTACK, seq(d(roll))).state, cast("smite"), seq(0));
 
@@ -436,7 +436,7 @@ describe("a hit sent back (Deflect Attacks)", () => {
 
 describe("conditions of the hero's own magic", () => {
   const conditions = { sacred: { id: "sacred", attackStat: "cha" }, innate: { id: "innate", spellAttacks: "advantage", spellDc: 1 } } as const;
-  const burst = spell("burst", { target: "enemies", roll: "dex", power: flat(4) });
+  const burst = spell("burst", { effects: [{ do: "damage", to: "enemies", dice: flat(4), save: "dex" }] });
   const { step } = createEngine(game([], [blast, burst], { conditions }));
 
   it("add a stat to weapon attacks, or better the spells", () => {
@@ -450,7 +450,7 @@ describe("conditions of the hero's own magic", () => {
 
 describe("a quickened spell", () => {
   const quick = skill("quick", "free", [{ do: "quicken" }]);
-  const burst = spell("burst", { target: "enemies", roll: "dex", power: flat(4), cost: 2 });
+  const burst = spell("burst", { cost: 2, effects: [{ do: "damage", to: "enemies", dice: flat(4), save: "dex" }] });
   const { step } = createEngine(game([quick], [blast, burst]));
 
   it("takes the bonus action, and leaves the action for one without MP", () => {

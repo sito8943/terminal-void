@@ -7,11 +7,13 @@ import { entryOf, lookup, type GameData, type RoomSpar } from "../game-data";
 import { fail, line, msg, nameOf } from "../messages";
 import { nameFor } from "../names";
 import { pick, randInt, type Rng } from "../rng";
-import { EFFECTS, skillsOf } from "../skills";
+import { EFFECTS } from "../effects/constants";
+import { isUsed, toOf } from "../effects/utils";
+import { skillsOf } from "../skills";
 import { spellsOf } from "../spells";
 import { armorClass, attackBonus, damageBonus, heroInitiative, maxHp, maxMp, spellDc, statScores } from "../stats";
 import type { StepResult } from "../step/types";
-import type { Character, Enemy, GameState, Skill, SkillEffect, Spell } from "../types";
+import type { Character, Enemy, GameState, Skill, Effect, Spell } from "../types";
 import { SPAR_DEFAULTS } from "./constants";
 
 /** The room's sparring rules with the defaults filled in; undefined where the hero can't spar. */
@@ -23,13 +25,14 @@ export function sparRules(game: GameData, room: string): (Required<RoomSpar>) | 
 
 
 /** An enemy can use it; extra damage only on a wounded target. */
-const enemyCan = (effect: SkillEffect): boolean => EFFECTS[effect.do].enemies === true && (effect.do !== "extraDamage" || effect.when === "wounded");
+const enemyCan = (effect: Effect): boolean => EFFECTS[effect.do].enemies === true && (effect.do !== "extraDamage" || effect.when === "wounded");
 
 /** A skill the opponent can use as an enemy would: all of its blocks are ones enemies know. */
 const usableSkill = ({ effects }: Skill): boolean => effects.length > 0 && effects.every(enemyCan);
 
-/** A spell the opponent can cast at the hero: not a reaction (a shield), not on itself, and not one that follows a hit or only marks. */
-const usableSpell = ({ reaction, target, afterHit, marks }: Spell): boolean => !reaction && target !== "self" && !afterHit && !marks;
+/** A spell the opponent can cast at the hero: not a reaction (a shield), not one that follows a hit, and all it does is what enemies know. */
+const usableSpell = ({ reaction, afterHit, effects }: Spell): boolean =>
+  !reaction && !afterHit && effects.every(enemyCan) && effects.some((effect) => isUsed(effect) && (toOf(effect) === "enemy" || toOf(effect) === "enemies"));
 
 /** The race a made-up hero is of: one a hero could pick, a subrace where the race has some. Undefined in a game without races. */
 function raceFor(game: GameData, rng: Rng): string | undefined {

@@ -1,9 +1,9 @@
-import type { SkillTarget } from "../skills/types";
+import type { AimTarget } from "../effects/types";
 import type { GameState, Message } from "../types";
 
 /**
  * `attack.target`, `cast.target` and `skill.target`: position in the battle's `enemies`; without it, the first one standing.
- * `skill.target` can be `"hero"` too: the effects for an ally are for them (without it, when the skill has no effect for an enemy).
+ * `cast.target` and `skill.target` can be `"hero"` too: the effects for an ally are for them (without it, when there is no effect for an enemy).
  * A spell that hits several times also takes a list, one target per hit; the last one repeats if the list is short.
  */
 export type Action =
@@ -22,8 +22,8 @@ export type Action =
   | { type: "rest" }
   | { type: "breakCamp" }
   | { type: "attack"; target?: number }
-  | { type: "cast"; spell: string; target?: number | number[] }
-  | { type: "skill"; skill: string; target?: SkillTarget }
+  | { type: "cast"; spell: string; target?: AimTarget | number[] }
+  | { type: "skill"; skill: string; target?: AimTarget }
   /** The first potion with this `id` (default: the first one). */
   | { type: "usePotion"; id?: string }
   /** Throws the first throwable with this id at the enemy at `target` (the first one standing, if missing). */

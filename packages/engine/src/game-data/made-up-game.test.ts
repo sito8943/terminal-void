@@ -29,9 +29,9 @@ const TINY: GameData = {
   },
   starterWeapons: { knight: "club", witch: "club" },
   spells: {
-    spark: { id: "spark", classes: { witch: 1 }, target: "enemy", cost: 0, roll: "attack", power: dice(1, 8) },
-    lullaby: { id: "lullaby", classes: { witch: 1 }, target: "enemy", cost: 1, roll: "wis", status: "asleep" },
-    ward: { id: "ward", classes: { witch: 1 }, target: "self", cost: 2, roll: "none", reaction: true, shield: { ac: 7 } },
+    spark: { id: "spark", classes: { witch: 1 }, cost: 0, effects: [{ do: "damage", dice: dice(1, 8), roll: "attack" }] },
+    lullaby: { id: "lullaby", classes: { witch: 1 }, cost: 1, effects: [{ do: "condition", condition: "asleep", save: "wis" }] },
+    ward: { id: "ward", classes: { witch: 1 }, cost: 2, reaction: true, effects: [{ do: "armor", ac: 7 }] },
   },
   skills: {
     grit: { id: "grit", classes: { knight: 1 }, cost: "bonus", effects: [{ do: "heal", dice: flat(3), perLevel: 2 }] },
@@ -164,7 +164,7 @@ describe("a made-up game's own building blocks", () => {
     const shared: GameData = {
       ...TINY,
       skills: { ...TINY.skills, grit: { id: "grit", classes: { knight: 1, witch: 3 }, cost: "bonus", effects: [{ do: "heal", dice: flat(3) }] } },
-      spells: { ...TINY.spells, spark: { id: "spark", classes: { witch: 1, knight: 2 }, target: "enemy", cost: 0, roll: "attack", power: dice(1, 8) } },
+      spells: { ...TINY.spells, spark: { id: "spark", classes: { witch: 1, knight: 2 }, cost: 0, effects: [{ do: "damage", dice: dice(1, 8), roll: "attack" }] } },
     };
     const own = createEngine(shared);
     const ada = (classKey: "knight" | "witch", level: number) => ({ ...own.createCharacter("Ada", classKey), level });
@@ -214,7 +214,7 @@ describe("a made-up game's own building blocks", () => {
       ...TINY,
       damageTypes: { slashing: {}, nature: {} },
       items: { ...TINY.items, club: { id: "club", type: "weapon", damage: dice(0, 0, 20), damageType: "slashing", extraDamage: nature } },
-      spells: { ...TINY.spells, storm: { id: "storm", classes: { witch: 1 }, target: "enemy", cost: 0, roll: "dex", power: flat(10), extraDamage: nature } },
+      spells: { ...TINY.spells, storm: { id: "storm", classes: { witch: 1 }, cost: 0, effects: [{ do: "damage", dice: flat(10), save: "dex", extraDamage: nature }] } },
       enemies: { ...TINY.enemies, tank: { ...TINY.enemies.tank!, resists: ["nature"], attack: { ...TINY.enemies.tank!.attack, extraDamage: nature } } },
     };
     const own = createEngine(typed);
@@ -257,7 +257,7 @@ describe("a made-up game's own building blocks", () => {
   });
 
   it("a spell that leaves any condition: its save ends it, and what never gets it is left alone", () => {
-    const hold = { id: "hold", classes: { witch: 1 }, target: "enemy", cost: 1, roll: "wis", condition: "paralyzed" } as const;
+    const hold = { id: "hold", classes: { witch: 1 }, cost: 1, effects: [{ do: "condition", condition: "paralyzed", save: "wis" }] } as const;
     const own = createEngine({ ...TINY, spells: { ...TINY.spells, hold } });
     const cast = { type: "cast", spell: "hold" } as const;
     const r = own.step(facing(hero("witch"), "tank", { enemies: [own.createEnemy("tank")] }), cast, seq(d(2)));
@@ -405,7 +405,7 @@ describe("a made-up game's own building blocks", () => {
   });
 
   it("an enemy casts its spell while it has the MP, then attacks", () => {
-    const bolt = { id: "bolt", classes: { witch: 1 }, target: "enemy", cost: 1, roll: "none", power: flat(4) } as const;
+    const bolt = { id: "bolt", classes: { witch: 1 }, cost: 1, effects: [{ do: "damage", dice: flat(4) }] } as const;
     const brute = { ...tank, attack: { ...tank.attack, damage: flat(1) }, mp: 1, spells: ["bolt"] };
     const own = createEngine({ ...TINY, spells: { ...TINY.spells, bolt }, enemies: { ...TINY.enemies, brute } });
     const first = own.step(facing(hero("knight", { hp: 100 }), "tank", { enemies: [own.createEnemy("brute")], effects: calm }), { type: "endTurn" }, seq(d(10)));
@@ -416,7 +416,7 @@ describe("a made-up game's own building blocks", () => {
   });
 
   it("the hero saves against an enemy's spell, better with the saves of the class", () => {
-    const blast = { id: "blast", classes: { witch: 1 }, target: "enemies", cost: 0, roll: "dex", power: flat(10) } as const;
+    const blast = { id: "blast", classes: { witch: 1 }, cost: 0, effects: [{ do: "damage", to: "enemies", dice: flat(10), save: "dex" }] } as const;
     // DC 8 + 4 = 12; a 7 on the d20 saves with proficiency (3 + 2) and fails without it (3).
     const brute = { ...tank, attack: { ...tank.attack, bonus: 4 }, spells: ["blast"] };
     const own = createEngine({ ...TINY, spells: { ...TINY.spells, blast }, enemies: { ...TINY.enemies, brute } });
@@ -433,7 +433,7 @@ describe("a made-up game's own building blocks", () => {
   });
 
   it("a race saves better against spells: with advantage (Magic Resistance), and with a bonus", () => {
-    const blast = { id: "blast", classes: { witch: 1 }, target: "enemies", cost: 0, roll: "dex", power: flat(10) } as const;
+    const blast = { id: "blast", classes: { witch: 1 }, cost: 0, effects: [{ do: "damage", to: "enemies", dice: flat(10), save: "dex" }] } as const;
     // DC 12; the knight saves with +3 and no proficiency.
     const brute = { ...tank, attack: { ...tank.attack, bonus: 4 }, spells: ["blast"] };
     const against = (race: Partial<RaceStats>, rolls: number[]) => {
@@ -479,7 +479,7 @@ describe("a made-up game's own building blocks", () => {
 
   it("skills and spells that cost HP: paid by heroes and enemies, refused with that much HP or less", () => {
     const skills = { ...TINY.skills, frenzy: { id: "frenzy", classes: { knight: 1 }, cost: "bonus", hp: 4, effects: [{ do: "aim" }] } } as const;
-    const spells = { ...TINY.spells, bloodbolt: { id: "bloodbolt", classes: { witch: 1 }, target: "enemy", cost: 0, hp: 3, roll: "none", power: flat(5) } } as const;
+    const spells = { ...TINY.spells, bloodbolt: { id: "bloodbolt", classes: { witch: 1 }, cost: 0, hp: 3, effects: [{ do: "damage", dice: flat(5) }] } } as const;
     const own = createEngine({ ...TINY, skills, spells, enemies: { ...TINY.enemies, brute: { ...tank, attack: { ...tank.attack, damage: flat(1) }, spells: ["bloodbolt"] } } });
     const frenzy = { type: "skill", skill: "frenzy" } as const;
     const used = own.step(facing(hero("knight", { hp: 10 }), "tank", { effects: calm }), frenzy, never);
@@ -497,7 +497,7 @@ describe("a made-up game's own building blocks", () => {
   });
 
   describe("mechanics", () => {
-    const spells = { ...TINY.spells, horde: { id: "horde", target: "self", cost: 9, roll: "none", summon: ["rat"] } } as const;
+    const spells = { ...TINY.spells, horde: { id: "horde", cost: 9, effects: [{ do: "summon", enemies: ["rat"] }] } } as const;
     const skills = { ...TINY.skills, roar: { id: "roar", cost: "bonus", effects: [{ do: "extraActions", count: 1 }] } } as const;
     const boss = (mechanics: EnemyStats["mechanics"]) => createEngine({ ...TINY, spells, skills, enemies: { ...TINY.enemies, boss: { ...tank, attack: { ...tank.attack, damage: flat(1) }, mechanics } } });
     /** The hero ends the turn against the boss at `hp`; what the boss did, in order. */
@@ -558,7 +558,7 @@ describe("a made-up game's own building blocks", () => {
   });
 
   describe("damage types", () => {
-    const spells = { ...TINY.spells, zap: { id: "zap", classes: { witch: 1 }, target: "enemy", cost: 0, roll: "none", power: flat(10), damageType: "shock" } } as const;
+    const spells = { ...TINY.spells, zap: { id: "zap", classes: { witch: 1 }, cost: 0, effects: [{ do: "damage", dice: flat(10), damageType: "shock" }] } } as const;
     const golem = { weak: ["shock"], healing: 0.5, sleepless: true };
     const withTypes = (enemy: Partial<EnemyStats>, rules = TINY.rules) =>
       createEngine({ ...TINY, rules, spells, damageTypes: { shock: {} }, enemyTypes: { golem }, enemies: { ...TINY.enemies, target: { ...tank, ...enemy } } });
@@ -617,7 +617,7 @@ describe("a made-up game's own building blocks", () => {
     });
 
     describe("the hero's race", () => {
-      const leech = { ...spells.zap, id: "leech", drain: 0.5 } as const;
+      const leech = { ...spells.zap, id: "leech", effects: [...spells.zap.effects, { do: "heal", when: "hit", share: 0.5 }] } as const;
       const withRace = (race: Partial<RaceStats>, enemy: Partial<EnemyStats> = {}) =>
         createEngine({
           ...TINY, damageTypes: { shock: {} }, spells: { ...spells, leech }, defaultRace: "stone",
@@ -743,7 +743,7 @@ describe("a made-up game's own building blocks", () => {
 
 /** Public functions that need no content, or take the game in another way. */
 const PLAIN = ["canReceive", "receive", 
-  "statModifier", "addDefeated", "attacksLeft", "diceMost", "appendLog", "bindGame", "breakCamp", "createEngine", "createRng", "critDice", "d20", "dice",
+  "statModifier", "addDefeated", "aimsOf", "attacksLeft", "diceMost", "appendLog", "bindGame", "breakCamp", "createEngine", "createRng", "critDice", "d20", "dice",
   "diceAverage", "entryOf", "flat", "formatDice", "halfLevel", "learnLevel", "lookup", "makeCamp", "nameOf", "pick", "randInt", "rollDice",
   "rollDie", "serialize", "takeDamage", "typesIn", "useUp", "validateName",
 ];

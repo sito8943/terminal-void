@@ -1,10 +1,10 @@
 import { raceOf } from "../character";
+import type { EffectOf } from "../effects/types";
+import { enemyUser } from "../effects/utils";
 import type { GameData } from "../game-data";
 import { msg, nameOf } from "../messages";
 import type { Rng } from "../rng";
-import type { EffectOf } from "../skills/types";
-import { enemyUser } from "../skills/utils";
-import { enemySave, heroModifier, heroSave, proficiency, statModifier, statScore } from "../stats";
+import { enemySave, heroModifier, heroSave, proficiency } from "../stats";
 import type { Character, Condition, ConditionHit, ConditionStats, Defenses, Edge, Enemy, Name, SaveKey } from "../types";
 import { BUILT_IN_CONDITIONS } from "./constants";
 import { inspire } from "./inspire";
@@ -158,10 +158,10 @@ export function hitHero(game: GameData, turn: Turn, { condition, save, dc }: Con
 }
 
 /** The hero or an enemy gives itself a condition (Rage): no save, and no use if it has it. */
-export function gainCondition(turn: Turn, who: Holder, { condition }: EffectOf<"gainCondition">): Turn {
+export function gainCondition(turn: Turn, who: Holder, { condition }: EffectOf<"gainCondition">, lasting: ConditionSave = { turns: 0 }): Turn {
   const target = holderName(turn, who);
   if (target === undefined || conditionsOn(turn, who).includes(condition)) return turn;
-  return say(withCondition(turn, who, condition, true, { turns: 0 }), msg("battle.condition.start", { target, condition }, who === "hero" ? "good" : "bad"));
+  return say(withCondition(turn, who, condition, true, lasting), msg("battle.condition.start", { target, condition }, who === "hero" ? "good" : "bad"));
 }
 
 /** Conditions that end when their creature is hurt (sleep) end now. */
@@ -187,7 +187,7 @@ export function hitEnemy(game: GameData, turn: Turn, index: number, { condition,
 }
 
 /** What others must reach to save from a skill of the hero (D&D: 8 + the stat's modifier + proficiency). */
-export const skillDc = (game: GameData, c: Character, stat: string): number => DC_BASE + statModifier(statScore(game, c, stat)) + proficiency(game, c.level);
+export const skillDc = (game: GameData, c: Character, stat: string): number => DC_BASE + heroModifier(game, c, stat) + proficiency(game, c.level);
 
 /** The same for a skill of an enemy, with the proficiency of its level. */
 export const enemySkillDc = (game: GameData, enemy: Enemy, stat: string): number => {

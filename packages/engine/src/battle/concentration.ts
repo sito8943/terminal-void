@@ -1,10 +1,9 @@
 // The spell the hero keeps up: one at a time, until they cast another, lose a turn, or are hurt and fail the save.
 
+import type { Source } from "../effects/types";
 import { lookup, type GameData } from "../game-data";
 import { msg, ref, type SaveRoll } from "../messages";
 import type { Rng } from "../rng";
-import { spellCondition } from "../spells/utils";
-import type { Spell } from "../types";
 import { conditionSave, lastingOn, skipsTurn, withCondition } from "./conditions";
 import type { ConditionSave, Turn } from "./types";
 import { say, withEffects } from "./utils";
@@ -13,17 +12,17 @@ import { say, withEffects } from "./utils";
 const focusDc = (damage: number): number => Math.min(Math.max(10, Math.floor(damage / 2)), 30);
 
 /** What a condition remembers of the spell that left it, when the hero has to keep that one up. */
-export const keptBy = ({ id, concentration }: Spell): Pick<ConditionSave, "spell"> => (concentration ? { spell: id } : {});
+export const keptBy = (game: GameData, { ref: kind, id }: Source): Pick<ConditionSave, "spell"> => (kind === "spell" && lookup(game, "spells", id).concentration ? { spell: id } : {});
 
-/** The spell the hero keeps up ends, with the mark or the condition it left. `check`: the save they failed. */
+/** The spell the hero keeps up ends, with the mark and the conditions it left. `check`: the save they failed. */
 export function endConcentration(game: GameData, turn: Turn, check?: SaveRoll): Turn {
   const key = turn.effects.concentration;
   if (!key) return turn;
-  const spell = lookup(game, "spells", key);
-  const condition = spellCondition(spell);
-  const free = withEffects(turn, { concentration: null, ...(spell.marks && { marked: null }) });
+  const marks = lookup(game, "spells", key).effects.some((effect) => effect.do === "mark");
+  const free = withEffects(turn, { concentration: null, ...(marks && { marked: null }) });
   // The same condition from something else (a shove) stays.
-  const cleared = condition === undefined ? free : free.enemies.reduce((t, _, i) => (lastingOn(t, i)[condition]?.spell === key ? withCondition(t, i, condition, false) : t), free);
+  const left = (["hero", ...free.enemies.keys()] as const).flatMap((who) => Object.entries(lastingOn(free, who)).flatMap(([condition, lasting]) => (lasting?.spell === key ? [{ who, condition }] : [])));
+  const cleared = left.reduce((now, { who, condition }) => withCondition(now, who, condition, false), free);
   return say(cleared, msg("battle.concentration.end", { hero: turn.character.name, spell: ref("spell", key), ...check }, "warn"));
 }
 

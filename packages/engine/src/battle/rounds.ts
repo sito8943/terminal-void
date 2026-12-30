@@ -4,7 +4,8 @@ import type { GameData } from "../game-data";
 import { canUseItem } from "../inventory/utils";
 import { msg, nameOf } from "../messages";
 import type { Rng } from "../rng";
-import { attacksLeft, skillError } from "../skills";
+import { attacksLeft } from "../effects";
+import { skillError } from "../skills";
 import { spellError } from "../spells";
 import { enemyInitiative, heroInitiative } from "../stats";
 import type { BattlePhase, Combatant, GameState } from "../types";
@@ -13,7 +14,7 @@ import { FULL_BUDGET } from "./constants";
 import { conditionsAtStart } from "./turnStart";
 import { enemyTurn } from "./enemies";
 import { heroRegenerates } from "./regeneration";
-import { linger } from "./hero";
+import { linger } from "./heroEffects";
 import { resolve } from "./outcome";
 import type { Advantage, BattleIntro, Turn } from "./types";
 import { firstAlive, goesOn, rollD20, say, show, withEffects } from "./utils";
@@ -63,8 +64,8 @@ export function canAct(game: GameData, { character: c, enemies, order, budget, e
   if (attacksLeft(budget) > 0) return true;
   const battle: BattlePhase = { kind: "battle", enemies, order, budget, effects };
   if (budget.bonus && c.inventory.some((i) => i.type === "potion" && canUseItem(game, c, i))) return true;
-  const target = firstAlive(enemies);
-  return Object.keys(game.skills).some((k) => skillError(game, c, battle, k, target) === null) || Object.keys(game.spells).some((k) => spellError(game, c, battle, k, target) === null);
+  // At the first one standing, or at themselves.
+  return ([firstAlive(enemies), "hero"] as const).some((target) => Object.keys(game.skills).some((k) => skillError(game, c, battle, k, target) === null) || Object.keys(game.spells).some((k) => spellError(game, c, battle, k, target) === null));
 }
 
 /** After a move: the turn passes by itself when nothing is left to do. */

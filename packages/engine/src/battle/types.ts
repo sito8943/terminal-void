@@ -218,6 +218,3 @@ export interface Strike {
   /** Of the weapon or the spell. */
   damageType?: string;
 }
-
-/** Positions of the enemies a spell is aimed at: one per hit, and the last one repeats. */
-export type Targets = readonly [number, ...number[]];

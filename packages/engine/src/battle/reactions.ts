@@ -1,11 +1,13 @@
 // The reaction skills the hero uses by themselves when an enemy attacks.
 
 import { diceMost, rollDice } from "../dice";
+import type { EffectKind, EffectOf } from "../effects/types";
+import { effectDice, heroUser, sentBackDice } from "../effects/utils";
 import { lookup, type GameData } from "../game-data";
 import { msg, nameOf, ref } from "../messages";
 import type { Rng } from "../rng";
-import type { EffectOf, KnownEffect, SkillEffectKind } from "../skills/types";
-import { effectDice, heroUser, knownEffects, sentBackDice, skillUsesLeft, spendUses } from "../skills/utils";
+import type { KnownEffect } from "../skills/types";
+import { knownEffects, skillUsesLeft, spendUses } from "../skills/utils";
 import type { Enemy } from "../types";
 import { canReact } from "./conditions";
 import { saveOrHurt } from "./damage";
@@ -13,7 +15,7 @@ import type { Turn } from "./types";
 import { isStanding, say, spend, withEffects } from "./utils";
 
 /** The first block of this kind the hero can react with now: their reaction is free, its skill has uses left, and it would help. */
-export function readyReaction<K extends SkillEffectKind>(game: GameData, turn: Turn, kind: K, helps: (effect: EffectOf<K>) => boolean = () => true): KnownEffect<K> | undefined {
+export function readyReaction<K extends EffectKind>(game: GameData, turn: Turn, kind: K, helps: (effect: EffectOf<K>) => boolean = () => true): KnownEffect<K> | undefined {
   if (!canReact(game, turn)) return undefined;
   return knownEffects(game, turn.character, kind).find(({ key, effect }) => skillUsesLeft(game, turn.character, turn, key) !== 0 && helps(effect));
 }

@@ -86,8 +86,11 @@ export const attackBonus = (game: GameData, c: Character): number =>
 /** Added to the weapon's damage dice. */
 export const damageBonus = (game: GameData, c: Character): number => mainBonus(game, c) + (c.weapon.bonus ?? 0);
 
-/** The modifier of one of the hero's stats. */
-export const heroModifier = (game: GameData, c: Character, stat: string): number => statModifier(statScore(game, c, stat));
+/** In a `stat` of an effect: the main stat of the hero's class, whichever it is. */
+export const MAIN_STAT = "main";
+
+/** The modifier of one of the hero's stats, or of their class's main one. */
+export const heroModifier = (game: GameData, c: Character, stat: string): number => (stat === MAIN_STAT ? mainBonus(game, c) : statModifier(statScore(game, c, stat)));
 
 /** The armor a skill the hero knows gives by itself (`unarmored`); 0 without one. */
 const unarmored = (game: GameData, c: Character): number =>

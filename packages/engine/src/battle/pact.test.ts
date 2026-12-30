@@ -13,10 +13,10 @@ const hex: Skill = {
 };
 const cunning: Skill = { id: "cunning", classes: { mage: 1 }, cost: "passive", effects: [{ do: "extraDamage", dice: flat(2), when: "marked" }] };
 const blessing: Skill = { id: "blessing", classes: { mage: 3 }, cost: "passive", effects: [{ do: "healOnKill", hp: 3, perLevel: 1 }] };
-const blast: Spell = { id: "blast", classes: { mage: 1 }, target: "enemy", cost: 0, roll: "attack", power: flat(5), damageType: "force" };
-const wave: Spell = { id: "wave", classes: { mage: 1 }, target: "enemies", cost: 0, roll: "con", power: flat(4), damageType: "force" };
-const rebuke: Spell = { id: "rebuke", classes: { mage: 1 }, target: "enemy", cost: 2, roll: "dex", power: flat(10), damageType: "fire", reaction: true };
-const dart: Spell = { id: "dart", target: "enemy", cost: 0, roll: "none", power: flat(2) };
+const blast: Spell = { id: "blast", classes: { mage: 1 }, cost: 0, effects: [{ do: "damage", dice: flat(5), damageType: "force", roll: "attack" }] };
+const wave: Spell = { id: "wave", classes: { mage: 1 }, cost: 0, effects: [{ do: "damage", to: "enemies", dice: flat(4), damageType: "force", save: "con" }] };
+const rebuke: Spell = { id: "rebuke", classes: { mage: 1 }, cost: 2, reaction: true, effects: [{ do: "damage", dice: flat(10), damageType: "fire", save: "dex" }] };
+const dart: Spell = { id: "dart", cost: 0, effects: [{ do: "damage", dice: flat(2) }] };
 
 const game = (skills: Skill[], spells: Spell[]): GameData => ({
   ...TERMINAL_VOID,

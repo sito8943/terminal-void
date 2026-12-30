@@ -7,11 +7,11 @@ import type { BattlePhase, Character, GameState, Spell } from "../types";
 import { FULL_BUDGET, NO_EFFECTS } from "./constants";
 
 /** Terminal Void with a cleric's spells for its mage, and nothing else of the mage's. */
-const heals = (id: string, more: Partial<Spell> = {}): Spell => ({ id, classes: { mage: 1 }, target: "self", cost: 2, roll: "none", heals: dice(2, 4, 3), ...more });
+const heals = (id: string, more: Partial<Spell> = {}): Spell => ({ id, classes: { mage: 1 }, cost: 2, effects: [{ do: "heal", to: "ally", dice: dice(2, 4, 3) }], ...more });
 const SPELLS: Record<string, Spell> = {
   cure: heals("cure"),
   word: heals("word", { bonusAction: true }),
-  spark: { id: "spark", classes: { mage: 1 }, target: "enemy", cost: 0, roll: "attack", power: dice(1, 8) },
+  spark: { id: "spark", classes: { mage: 1 }, cost: 0, effects: [{ do: "damage", dice: dice(1, 8), roll: "attack" }] },
 };
 const gameWith = (spells: Record<string, Spell>, more: Partial<GameData> = {}): GameData => ({ ...TERMINAL_VOID, spells, skills: {}, ...more });
 const { step, spellDice } = createEngine(gameWith(SPELLS));
