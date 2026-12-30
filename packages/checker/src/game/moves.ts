@@ -1,4 +1,4 @@
-import { PASSIVE } from "@terminal-void/engine";
+import { EFFECTS, PASSIVE, type SkillEffectKind } from "@terminal-void/engine";
 import { isObj, list, num, rowsOf, str, type Obj } from "../data";
 import { error, suggestion, warning } from "../report";
 import type { Problem } from "../types";
@@ -33,13 +33,17 @@ function skill(game: Obj, key: string, s: Obj, enemyHas: boolean): Problem[] {
   if (!byItself && !blocks.some((b) => !PASSIVE_BLOCKS.has(b.do))) {
     out.push(error(`${where}.effects`, `The player uses it, but it has no block to use. Add one (like "heal" or "aim"), or change the cost to "passive".`));
   }
-  if (blocks.some((b) => b.do === "markEnemy") && s.target !== "enemy") {
-    out.push(error(`${where}.target`, `"markEnemy" needs an enemy to mark. Set target: "enemy".`));
+  if (s.target !== undefined) {
+    out.push(error(`${where}.target`, `Each effect says who it is for now. Remove this, and where it isn't clear, write "to" in the effect: "ally" (its user, for now), "enemy" or "enemies".`));
   }
+  blocks.forEach((b, i) => {
+    const can: readonly string[] = SKILL_BLOCKS.includes(str(b.do) ?? "") ? EFFECTS[b.do as SkillEffectKind].to : [];
+    if (b.to === undefined || can.length === 0 || can.includes(str(b.to) ?? "")) return;
+    out.push(error(`${where}.effects[${i}].to`, `"${str(b.do) ?? ""}" can't be for ${JSON.stringify(b.to)}. Use: ${can.join(", ")}.`));
+  });
   blocks.forEach((b, i) => {
     if (b.do !== "shove") return;
     const at = `${where}.effects[${i}]`;
-    if (s.target !== "enemy") out.push(error(`${where}.target`, `"shove" needs an enemy to knock down. Set target: "enemy".`));
     out.push(...namedCondition(game, `${at}.condition`, b.condition));
     const saves = list(b.saves);
     if (saves.length === 0 || saves.some((save) => !savesOf(game).includes(str(save) ?? ""))) out.push(error(`${at}.saves`, `The saves the enemy picks the best of: ids like ["str", "dex"]. Use: ${savesOf(game).join(", ")}.`));

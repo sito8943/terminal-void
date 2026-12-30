@@ -137,7 +137,7 @@ export const OTHER_ITEMS: readonly Entry[] = [
 export const MONSTER_SKILLS: readonly Entry[] = [
   {
     id: "pack_tactics",
-    row: { target: "self", cost: "passive", effects: [{ do: "packTactics" }] },
+    row: { cost: "passive", effects: [{ do: "packTactics" }] },
     text: { name: "Pack Tactics", description: "by itself: it attacks with {advantage} while another of its pack still stands" },
     brief: "A monster's trait: it has Advantage on its attacks while an ally is near the target.",
     needs: [],

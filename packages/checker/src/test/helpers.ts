@@ -19,11 +19,11 @@ const GAME: GameData = {
     ward: { id: "ward", classes: { witch: 1 }, target: "self", cost: 2, roll: "none", reaction: true, shield: { ac: 4 } },
   },
   skills: {
-    grit: { id: "grit", classes: { knight: 1 }, target: "self", cost: "bonus", effects: [{ do: "heal", dice: dice(1, 6) }] },
-    taunt: { id: "taunt", classes: { knight: 1 }, target: "enemy", cost: "bonus", effects: [{ do: "markEnemy" }] },
-    flurry: { id: "flurry", classes: { knight: 2 }, target: "self", cost: "passive", effects: [{ do: "attacks", count: 2 }] },
+    grit: { id: "grit", classes: { knight: 1 }, cost: "bonus", effects: [{ do: "heal", dice: dice(1, 6) }] },
+    taunt: { id: "taunt", classes: { knight: 1 }, cost: "bonus", effects: [{ do: "markEnemy" }] },
+    flurry: { id: "flurry", classes: { knight: 2 }, cost: "passive", effects: [{ do: "attacks", count: 2 }] },
     swarm: { id: "swarm", cost: "action", uses: 1, below: 0.5, effects: [{ do: "summon", enemies: ["rat"] }] },
-    brace: { id: "brace", classes: { knight: 3 }, target: "self", cost: "reaction", effects: [{ do: "softenHit", takes: 0.5 }] },
+    brace: { id: "brace", classes: { knight: 3 }, cost: "reaction", effects: [{ do: "softenHit", takes: 0.5 }] },
   },
   items: {
     tonic: { id: "tonic", type: "potion", effect: { hp: dice(1, 6, 2) } },

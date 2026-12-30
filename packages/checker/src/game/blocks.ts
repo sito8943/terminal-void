@@ -73,7 +73,6 @@ function block(game: Obj, where: string, at: string, s: Obj, b: Obj): Problem[] 
     }
     case "damage":
       return [
-        ...(s.target === "enemy" ? [] : [error(`${where}.target`, `"damage" needs an enemy to hurt. Set target: "enemy".`)]),
         ...byLevels(game, `${at}.byLevel`, b.byLevel, "the dice"),
         ...optionalWhole(`${at}.perLevel`, b.perLevel, 0, "More damage for each level"),
         ...optionalStat(`${at}.stat`, b.stat),

@@ -28,7 +28,7 @@ const d6 = { count: 1, sides: 6, bonus: 0 };
 /** A game with stats. */
 const scored = { stats: { str: {}, wis: {}, cha: {} }, "classes.knight.mainStat": "str", "classes.witch.mainStat": "cha" };
 /** These fields on a skill of the knight (`grit`), with its block. */
-const gritting = (block: object, row: object = {}) => ({ "skills.grit": { id: "grit", classes: { knight: 1 }, target: "self", cost: "bonus", effects: [block], ...row } });
+const gritting = (block: object, row: object = {}) => ({ "skills.grit": { id: "grit", classes: { knight: 1 }, cost: "bonus", effects: [block], ...row } });
 /** Extra damage only against these types of enemy. */
 const against = (types: unknown) => [{ damage: d6, damageType: "fire", against: types }];
 /** Another spell of the witch. */
@@ -191,9 +191,11 @@ describe("checkGame", () => {
 
   it("knows a skill that hurts with a save", () => {
     const harm = { do: "damage", dice: d6, stat: "wis", damageType: "fire", save: "str", dcStat: "wis" };
-    const harming = (more: object, row: object = {}) => ({ ...scored, ...gritting({ ...harm, ...more }, { target: "enemy", ...row }) });
+    const harming = (more: object, row: object = {}) => ({ ...scored, ...gritting({ ...harm, ...more }, row) });
     expect(found(harming({}))).toEqual([]);
-    expectOne(harming({}, { target: "self" }), "error", "skills.grit.target", "needs an enemy");
+    expect(found(harming({ to: "enemies" }))).toEqual([]);
+    expectOne(harming({ to: "ally" }), "error", "skills.grit.effects[0].to", "Use: enemy, enemies");
+    expectOne(harming({}, { target: "enemy" }), "error", "skills.grit.target", "Each effect says who it is for");
     expectOne(harming({ save: "wiz" }), "error", "skills.grit.effects[0].save", 'Did you mean "wis"');
     expectOne(harming({ dcStat: "wiz" }), "error", "skills.grit.effects[0].dcStat", 'Did you mean "wis"');
     expectOne(harming({ onSave: "half" }), "error", "skills.grit.effects[0].onSave", '"none"');
@@ -268,7 +270,6 @@ describe("checkGame", () => {
     expectOne({ "enemies.rat.attack.onHit": { ...bite, save: "luck" } }, "error", "enemies.rat.attack.onHit.save", 'There is no save "luck"');
     expectOne({ "enemies.rat.attack.onHit": { ...bite, dc: 0 } }, "error", "enemies.rat.attack.onHit.dc", "whole number");
     expectOne({ "enemies.rat.attack.ranged": "yes" }, "error", "enemies.rat.attack.ranged", "from afar");
-    expectOne({ "skills.grit.effects": shove }, "error", "skills.grit.target", "needs an enemy");
     expectOne({ "skills.taunt.effects": [{ ...shove[0], saves: [] }] }, "error", "skills.taunt.effects[0].saves", "best of");
     expect(found({ "skills.taunt.effects": [{ ...shove[0], condition: "paralyzed" }] })).toEqual([]);
     expect(found({ ...dwarf(["paralyzed"]), "enemies.rat.attack.onHit": { ...bite, condition: "paralyzed" } })).toEqual([]);
@@ -399,7 +400,7 @@ describe("checkGame", () => {
     ["a used skill with nothing to use", { "skills.grit.effects": [{ do: "attacks", count: 2 }] }, "skills.grit.effects", "no block to use"],
     ["a passive skill with no passive block", { "skills.flurry.effects": [{ do: "aim" }] }, "skills.flurry.effects", "no passive block"],
     ["a block that doesn't exist", { "skills.grit.effects": [{ do: "heall" }] }, "skills.grit.effects[0].do", 'Did you mean "heal"'],
-    ["a mark without an enemy", { "skills.taunt.target": "self" }, "skills.taunt.target", "markEnemy"],
+    ["a mark that is not for an enemy", { "skills.taunt.effects": [{ do: "markEnemy", to: "self" }] }, "skills.taunt.effects[0].to", "markEnemy"],
     ["a condition without a save", { "spells.lullaby.roll": "none" }, "spells.lullaby.roll", "needs a save"],
     ["a spell's condition the game doesn't have", { "spells.lullaby.condition": "dazed" }, "spells.lullaby.condition", 'no condition "dazed"'],
     ["the old status, other than asleep", { "spells.lullaby.condition": undefined, "spells.lullaby.status": "dazed" }, "spells.lullaby.status", "old name"],
