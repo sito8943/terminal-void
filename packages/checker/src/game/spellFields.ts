@@ -13,7 +13,7 @@ export const heroesOnly = (spell: Obj): boolean => spell.afterHit !== undefined 
 export const hurtsHero = (spell: Obj): boolean => blocksOf(spell).some((b) => isUsed(b) && isForEnemies(b) && ruleOf(b)?.enemies === true);
 
 /** How each field of the old spells is written now, in "effects". */
-const OLD: Readonly<Record<string, string>> = {
+export const OLD: Readonly<Record<string, string>> = {
   power: `{ "do": "damage", "dice": … }`,
   heals: `{ "do": "heal", "to": "ally", "dice": … }`,
   drain: `{ "do": "heal", "when": "hit", "share": … }`,

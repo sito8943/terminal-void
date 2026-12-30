@@ -39,21 +39,18 @@ function dealtGroups(game: Obj): Problem[] {
 /** Damage of its own, not on top of a weapon's hit or miss, whose type it takes. */
 const dealsOwn = (b: Obj): boolean => b.do === "damage" && momentOf(b) !== "hit" && momentOf(b) !== "miss";
 
-/** Extra damage: a list of parts, each with its dice and its type; in an effect, only "damage" uses it. */
+/** Extra damage: a list of parts, each with its dice and its type. */
 function extras(game: Obj): Problem[] {
   const shapes = extraListsOf(game).flatMap(({ where, parts }) => {
     const fine = Array.isArray(parts) && parts.every((part) => isObj(part) && part.damage !== undefined && typeof part.damageType === "string");
     return fine ? [] : [error(where, `A list of the damage that comes on top of a hit, each with its dice and its type: [{ "damage": "1d4", "damageType": "fire" }].`)];
   });
-  const unused = effectsIn(game).flatMap(({ where, b }) =>
-    b.extraDamage !== undefined && !dealsOwn(b) ? [warning(`${where}.extraDamage`, `Only "damage" effects with their own hits have extra damage: this extra damage never comes. Move it to one, or remove it.`)] : [],
-  );
   const aimed = extraPartsOf(game).flatMap(({ where, part: { against } }) => {
     if (against === undefined) return [];
     if (!Array.isArray(against) || against.length === 0) return [error(`${where}.against`, `The types of enemy it comes against: a list of ids of "enemyTypes", like ["undead"]. Leave it out for all.`)];
     return where.startsWith("enemies.") ? [warning(`${where}.against`, `Enemies attack the hero, who has no enemy type: this damage never comes. Remove "against", or the part.`)] : [];
   });
-  return [...shapes, ...unused, ...aimed];
+  return [...shapes, ...aimed];
 }
 
 export function damage(game: Obj): Problem[] {

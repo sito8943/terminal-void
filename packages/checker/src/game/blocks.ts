@@ -60,7 +60,6 @@ const gives = (at: string, b: Obj, word: string): Problem[] => (b.gives === unde
 const onD20 = (where: string, value: unknown, what: string): Problem[] => (value === undefined || (whole(value, 2) && Number(value) <= 20) ? [] : [error(where, `${what}: a whole number, from 2 to 20. It is ${JSON.stringify(value)}.`)]);
 
 function heal(where: string, at: string, s: Obj, b: Obj): Problem[] {
-  if (b.share !== undefined) return [error(`${at}.when`, `"share" gives back a part of the damage of a hit. Add when: "hit".`)];
   const out = [...optionalWhole(`${at}.perLevel`, b.perLevel, 0, "HP for each level"), ...optionalStat(`${at}.stat`, b.stat), ...optionalFlag(`${at}.points`, b.points), ...optionalFlag(`${at}.temporary`, b.temporary)];
   const upTo = num(b.upTo);
   if (b.upTo !== undefined && !(upTo !== undefined && upTo > 0 && upTo <= 1)) out.push(error(`${at}.upTo`, `The share of the max HP it heals up to: above 0, up to 1 (0.5 is half). It is ${JSON.stringify(b.upTo)}.`));
@@ -68,18 +67,14 @@ function heal(where: string, at: string, s: Obj, b: Obj): Problem[] {
     if (s.uses === undefined && s.sharesUses === undefined) out.push(error(`${where}.uses`, `With "points" its uses are the HP of the pool. Add "uses", like { "perLevel": 5 }.`));
     const others = AMOUNT.filter((field) => b[field] !== undefined);
     if (others.length > 0) out.push(error(`${at}.points`, `A pool gives back what is missing. Remove ${others.map((field) => `"${field}"`).join(", ")}, or "points".`));
-  } else if (!hasAmount(b)) {
+  } else if (!hasAmount(b) && b.share === undefined) {
     out.push(error(at, `It heals nothing. Add "dice", "perLevel", "stat", "points", or "share" of a hit.`));
   }
   return out;
 }
 
 /** A part of the damage of the same skill or spell. */
-function drain(at: string, b: Obj): Problem[] {
-  const others = [...AMOUNT, "byLevel", "points"].filter((field) => b[field] !== undefined);
-  if (b.share === undefined) return [error(`${at}.share`, `When the damage lands, it gives back a part of it: "share", like 0.5 for half.`)];
-  return others.length > 0 ? [error(`${at}.share`, `It gives back a part of the damage. Remove ${others.map((field) => `"${field}"`).join(", ")}, or "share".`)] : [];
-}
+const drain = (at: string, b: Obj): Problem[] => (b.share === undefined ? [error(`${at}.share`, `When the damage lands, it gives back a part of it: "share", like 0.5 for half.`)] : []);
 
 /** A save by its id. */
 function saveId(game: Obj, where: string, save: unknown): Problem[] {
@@ -105,10 +100,7 @@ const optionalSave = (game: Obj, at: string, { save, dcStat }: Obj, several = fa
 ];
 
 /** How many enemies it reaches at most. */
-const reach = (at: string, b: Obj): Problem[] => [
-  ...optionalWhole(`${at}.maxTargets`, b.maxTargets, 1, "How many enemies it reaches at most"),
-  ...(b.maxTargets !== undefined && b.to !== "enemies" ? [error(`${at}.maxTargets`, `It counts the enemies it reaches. Set to: "enemies", or remove it.`)] : []),
-];
+const reach = (at: string, b: Obj): Problem[] => optionalWhole(`${at}.maxTargets`, b.maxTargets, 1, "How many enemies it reaches at most");
 
 function damage(game: Obj, at: string, b: Obj): Problem[] {
   const out = [
@@ -195,13 +187,8 @@ function block(game: Obj, where: string, at: string, s: Obj, b: Obj): Problem[] 
     case "heal.hit":
       return drain(at, b);
     case "condition.use":
-    case "condition.hit": {
-      const own = b.to === "self" ? ["save", "dcStat", "maxTargets"].filter((field) => b[field] !== undefined) : [];
-      return [
-        ...namedCondition(game, `${at}.condition`, b.condition),
-        ...(own.length > 0 ? [error(`${at}.${own[0] ?? ""}`, `It is for its user, who doesn't resist it. Remove ${own.map((field) => `"${field}"`).join(", ")}, or "to".`)] : [...optionalSave(game, at, b, true), ...reach(at, b)]),
-      ];
-    }
+    case "condition.hit":
+      return [...namedCondition(game, `${at}.condition`, b.condition), ...optionalSave(game, at, b, true), ...reach(at, b)];
     case "mark.use":
       return mark(where, at, s, b, where.startsWith("spells."));
     case "armor.always":

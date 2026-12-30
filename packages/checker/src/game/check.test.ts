@@ -156,7 +156,7 @@ describe("checkGame", () => {
     expectOne(armor({}), "error", `${at}.base`, "what armor it gives");
     expectOne(armor({ ac: 1, stats: ["cha"] }), "error", `${at}.stats`, 'on top of "base"');
     expectOne({ "spells.ward.effects": [{ do: "armor", ac: 4 }] }, "error", "spells.ward.effects[0].when", 'write when: "hurt"');
-    expectOne(gritting({ do: "condition", to: "self", condition: "prone", save: "con" }), "error", `${at}.save`, "doesn't resist it");
+    expectOne(gritting({ do: "condition", to: "self", condition: "prone", save: "con" }), "error", `${at}.save`, 'this one is for "self"');
     expectOne(casting([{ ...fire, roll: undefined, save: ["con", "dex"] }]), "error", "spells.bolt.effects[0].save", "one save");
   });
 
@@ -270,12 +270,23 @@ describe("checkGame", () => {
     expectOne(casting([{ ...burst, maxTargets: 2 }]), "error", "spells.bolt.effects[0].maxTargets", 'to: "enemies"');
   });
 
+  it("knows the fields of each effect, and of its row", () => {
+    const at = "spells.bolt.effects[0]";
+    expectOne(casting([{ ...fire, damagetype: "fire" }]), "error", `${at}.damagetype`, 'Did you mean "damageType"');
+    expectOne(casting([{ ...fire, extraDamage: undefined, moreDieEvery: 2 }]), "error", `${at}.moreDieEvery`, 'only with when: "hit"');
+    expectOne(gritting({ do: "moreAttacks", when: "hit", count: 1 }), "error", "skills.grit.effects[0].count", 'only with when: "use"');
+    expectOne(casting([{ ...fire, to: "all" }]), "error", `${at}.roll`, 'this one is for "all"');
+    expect(found(casting([{ ...fire, roll: undefined, save: "con", to: "all" }]))).toEqual([]);
+    expectOne({ ...casting([fire]), "spells.bolt.uses": 2 }, "error", "spells.bolt.uses", "Only skills have it");
+    expectOne({ "skills.grit.usess": 2 }, "error", "skills.grit.usess", 'Did you mean "uses"');
+  });
+
   it("knows what happens when the damage lands", () => {
     const drain = { do: "heal", when: "hit", share: 0.5 };
     expect(found(casting([fire, { do: "condition", when: "hit", condition: "prone" }, drain]))).toEqual([]);
     expect(found({ ...scored, ...gritting([fire, drain]) })).toEqual([]);
     expectOne(casting([{ do: "condition", condition: "prone" }, drain]), "error", "spells.bolt.effects[1].when", 'no "damage" effect');
-    expectOne(casting([fire, { ...drain, when: undefined }]), "error", "spells.bolt.effects[1].when", 'when: "hit"');
+    expectOne(casting([fire, { ...drain, when: undefined }]), "error", "spells.bolt.effects[1].share", 'when: "hit"');
     expectOne(casting([fire, { ...drain, share: 2 }]), "error", "spells.bolt.effects[1].share", "from 0 to 1");
     expectOne(casting([fire, { do: "heal", when: "kill", dice: d6 }]), "error", "spells.bolt.effects[1].when", "only for skills");
     expectOne(casting([fire, { ...drain, when: "miss" }]), "error", "spells.bolt.effects[1].when", "Use: use, hit, kill");
@@ -606,7 +617,6 @@ describe("checkGame", () => {
     ["an enemy that can't pay its spell", { "enemies.rat.spells": ["lullaby"] }, "enemies.rat.mp"],
     ["a damage spell without a damage type", { "spells.spark.effects.0.damageType": undefined }, "spells.spark.effects[0].damageType"],
     ["MP back each turn with no MP", { "enemies.queen.regeneratesMp": 0.1 }, "enemies.queen.regeneratesMp"],
-    ["extra damage on an effect with no damage", { "spells.lullaby.effects.0.extraDamage": [{ damage: { count: 1, sides: 4, bonus: 0 }, damageType: "fire" }] }, "spells.lullaby.effects[0].extraDamage"],
     ["stoppedBy on an enemy that doesn't regenerate", { "enemies.rat.stoppedBy": ["fire"] }, "enemies.rat.stoppedBy"],
     ["a skill nobody knows", { "skills.howl": { id: "howl", cost: "bonus", uses: 1, effects: [{ do: "summon", enemies: ["rat"] }] } }, "skills.howl"],
     ["a skill that never stops calling", { "skills.swarm.uses": undefined }, "skills.swarm.uses"],

@@ -2,4 +2,5 @@
 
 export * from "./game";
 export * from "./look";
+export { moveGuide, moveSchema, MOVE_TABLES, type MoveTable } from "./rules";
 export type * from "./types";

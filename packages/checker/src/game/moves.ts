@@ -4,8 +4,8 @@ import { error, suggestion, warning } from "../report";
 import type { Problem } from "../types";
 import { REWARDS, SKILL_COSTS } from "./constants";
 import { blocks as blockRules, uses as usesRules } from "./blocks";
-import { effects, isUsed, kindOf, momentOf, ruleOf, toOf } from "./effects";
-import { concentrationRule, heroesOnly, hurtsHero, spellFields, usefulSpell } from "./spellFields";
+import { effects, isUsed, kindOf, momentOf, rowFields, ruleOf, toOf } from "./effects";
+import { concentrationRule, heroesOnly, hurtsHero, OLD, spellFields, usefulSpell } from "./spellFields";
 import { blocksOf, givesOf, learnersOf, maxLevelOf, mechanicsOf, rewardsOf } from "./utils";
 
 const unknown = (where: string, what: string, value: unknown, known: readonly string[]): Problem[] => {
@@ -31,11 +31,14 @@ function fields(game: Obj, where: string, s: Obj): Problem[] {
   return out;
 }
 
+/** What "classes" was before. */
+const OLD_LEARNERS = ["class", "level"];
+
 function skill(game: Obj, key: string, s: Obj, enemyHas: boolean): Problem[] {
   const where = `skills.${key}`;
   const blocks = blocksOf(s);
   const out = unknown(`${where}.cost`, "cost", s.cost, SKILL_COSTS);
-  out.push(...effects(where, s, "skill"));
+  out.push(...effects(where, s, "skill"), ...rowFields(where, s, "skill", ["target", ...OLD_LEARNERS]));
   const byItself = s.cost === "passive" || s.cost === "reaction";
   if (byItself && !blocks.some(worksAlone)) {
     out.push(error(`${where}.effects`, `It works by itself (cost "${String(s.cost)}") but all it has is for when the player uses it, so it never does anything. Say when it happens (like when: "always" or "hit"), or change the cost to "bonus" or "free".`));
@@ -73,7 +76,7 @@ function learners(where: string, s: Obj): Problem[] {
 
 const spell = (game: Obj, key: string, s: Obj): Problem[] => {
   const where = `spells.${key}`;
-  return [...usefulSpell(where, s), ...spellFields(where, s), ...effects(where, s, "spell"), ...fields(game, where, s), ...learners(where, s)];
+  return [...usefulSpell(where, s), ...spellFields(where, s), ...effects(where, s, "spell"), ...rowFields(where, s, "spell", [...Object.keys(OLD), ...OLD_LEARNERS]), ...fields(game, where, s), ...learners(where, s)];
 };
 
 /** What an enemy needs to cast the spells it lists. */
