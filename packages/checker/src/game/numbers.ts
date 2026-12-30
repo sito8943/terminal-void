@@ -11,7 +11,7 @@ import type { Reference } from "./types";
 const whole = (v: unknown, from: number): boolean => Number.isInteger(v) && (v as number) >= from;
 
 /** The blocks that can't go without their `dice`; a heal can. */
-const NEEDS_DICE: ReadonlySet<unknown> = new Set(["extraDamage", "cutRoll", "inspire", "reduceHit"]);
+const NEEDS_DICE: ReadonlySet<unknown> = new Set(["damage", "extraDamage", "cutRoll", "inspire", "reduceHit"]);
 
 /** What a block of a skill rolls, by level too. */
 const blockDice = (where: string, b: Obj, i: number): { where: string; dice: unknown }[] => [

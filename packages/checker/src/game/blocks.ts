@@ -40,16 +40,21 @@ function heal(where: string, at: string, s: Obj, b: Obj): Problem[] {
   return out;
 }
 
+/** The save of an enemy against a skill, and the stat of the hero it is against. */
+function saveAgainst(game: Obj, where: string, { save, dcStat }: Obj): Problem[] {
+  const known = savesOf(game);
+  const name = str(save) ?? "";
+  return [...(known.includes(name) ? [] : [error(`${where}.save`, `There is no save "${name}". ${suggestion(name, known)}`)]), ...statId(`${where}.dcStat`, dcStat)];
+}
+
 /** What the attacker risks when a reduced hit goes back to it. */
 function sendsBack(game: Obj, where: string, value: unknown): Problem[] {
-  const { byLevel, stat, save, dcStat, spends } = obj(value);
-  const known = savesOf(game);
+  const { byLevel, stat, spends } = obj(value);
   const payer = obj(Object.fromEntries(rowsOf(game.skills))[str(spends) ?? ""]);
   return [
     ...byLevels(game, `${where}.byLevel`, byLevel, "the dice"),
     ...optionalStat(`${where}.stat`, stat),
-    ...(known.includes(str(save) ?? "") ? [] : [error(`${where}.save`, `There is no save "${str(save) ?? ""}". ${suggestion(str(save) ?? "", known)}`)]),
-    ...statId(`${where}.dcStat`, dcStat),
+    ...saveAgainst(game, where, obj(value)),
     // A skill that isn't there, the references say.
     ...(Object.keys(payer).length > 0 && payer.uses === undefined && payer.sharesUses === undefined ? [error(`${where}.spends`, `"${str(spends) ?? ""}" has no "uses" to spend. Give it "uses", name another skill, or remove "spends".`)] : []),
   ];
@@ -66,6 +71,15 @@ function block(game: Obj, where: string, at: string, s: Obj, b: Obj): Problem[] 
         ...byLevels(game, `${at}.byLevel`, b.byLevel, "the dice"),
       ];
     }
+    case "damage":
+      return [
+        ...(s.target === "enemy" ? [] : [error(`${where}.target`, `"damage" needs an enemy to hurt. Set target: "enemy".`)]),
+        ...byLevels(game, `${at}.byLevel`, b.byLevel, "the dice"),
+        ...optionalWhole(`${at}.perLevel`, b.perLevel, 0, "More damage for each level"),
+        ...optionalStat(`${at}.stat`, b.stat),
+        ...saveAgainst(game, at, b),
+        ...(b.onSave === undefined || b.onSave === "none" ? [] : [error(`${at}.onSave`, `This is "none" (nothing on a save), or leave it out for half. It is ${JSON.stringify(b.onSave)}.`)]),
+      ];
     case "inspire":
     case "cutRoll":
       return byLevels(game, `${at}.byLevel`, b.byLevel, "the dice");

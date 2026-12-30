@@ -81,7 +81,7 @@ const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) =>
             ...rowsOf(g.classes).flatMap(([k, c]) => (c.mainStat === undefined ? [] : [{ where: `classes.${k}.mainStat`, id: c.mainStat }])),
             ...Object.entries(obj(obj(g.rules).statFor)).map(([role, id]) => ({ where: `rules.statFor.${role}`, id })),
             ...rowsOf(g.checks).flatMap(([k, c]) => (c.stat === undefined ? [] : [{ where: `checks.${k}.stat`, id: c.stat }])),
-            ...rowsOf(g.skills).flatMap(([k, s]) => blocksOf(s).flatMap((b, i) => (typeof b.stat === "string" ? [{ where: `skills.${k}.effects[${i}].stat`, id: b.stat }] : []))),
+            ...rowsOf(g.skills).flatMap(([k, s]) => blocksOf(s).flatMap((b, i) => ["stat", "dcStat"].flatMap((name) => (typeof b[name] === "string" ? [{ where: `skills.${k}.effects[${i}].${name}`, id: b[name] }] : [])))),
             ...rowsOf(g.skills).flatMap(([k, s]) => blocksOf(s).flatMap((b, i) => (b.do === "unarmored" ? textsOf(b.stats, `skills.${k}.effects[${i}].stats`) : []))),
             ...rowsOf(g.skills).flatMap(([k, s]) => blocksOf(s).flatMap((b, i) => ["stat", "dcStat"].flatMap((name) => (typeof obj(b.sendsBack)[name] === "string" ? [{ where: `skills.${k}.effects[${i}].sendsBack.${name}`, id: obj(b.sendsBack)[name] }] : [])))),
             ...rowsOf(g.skills).flatMap(([k, s]) => (typeof obj(s.uses).stat === "string" ? [{ where: `skills.${k}.uses.stat`, id: obj(s.uses).stat }] : [])),

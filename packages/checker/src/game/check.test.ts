@@ -189,6 +189,16 @@ describe("checkGame", () => {
     expectOne(gritting({ do: "reduceHit", dice: d6, types: ["fyre"] }, { cost: "reaction" }), "error", "skills.grit.effects[0].types", 'Did you mean "fire"');
   });
 
+  it("knows a skill that hurts with a save", () => {
+    const harm = { do: "damage", dice: d6, stat: "wis", damageType: "fire", save: "str", dcStat: "wis" };
+    const harming = (more: object, row: object = {}) => ({ ...scored, ...gritting({ ...harm, ...more }, { target: "enemy", ...row }) });
+    expect(found(harming({}))).toEqual([]);
+    expectOne(harming({}, { target: "self" }), "error", "skills.grit.target", "needs an enemy");
+    expectOne(harming({ save: "wiz" }), "error", "skills.grit.effects[0].save", 'Did you mean "wis"');
+    expectOne(harming({ dcStat: "wiz" }), "error", "skills.grit.effects[0].dcStat", 'Did you mean "wis"');
+    expectOne(harming({ onSave: "half" }), "error", "skills.grit.effects[0].onSave", '"none"');
+  });
+
   it("knows extra damage against some types of enemy", () => {
     const typed = { enemyTypes: { undead: {} }, "enemies.rat.type": "undead" };
     expect(found({ ...typed, ...casting({ extraDamage: against(["undead"]) }) })).toEqual([]);
