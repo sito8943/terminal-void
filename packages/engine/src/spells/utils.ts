@@ -43,7 +43,7 @@ export function spellCost(game: GameData, { effects }: Pick<BattlePhase, "effect
 /** The condition a spell leaves: its `condition`, or its old `status`. */
 export const spellCondition = (spell: Spell): Condition | undefined => spell.condition ?? spell.status;
 
-/** Why the hero can't cast this now, or null if they can. `target` only matters for spells aimed at one enemy. */
+/** Why the hero can't cast this now, or null if they can. `target` only matters for spells aimed at one enemy (not after a hit). */
 export function spellError(game: GameData, c: Character, battle: BattlePhase, key: string, target: number): Message | null {
   if (!spellsOf(game, c).includes(key)) return line("error.unknownSpell", "error");
   const spell = lookup(game, "spells", key);
@@ -66,7 +66,8 @@ export function spellError(game: GameData, c: Character, battle: BattlePhase, ke
   if (c.mp < cost) return msg("error.notEnoughMana", { cost }, "error");
   if (hp && c.hp <= hp) return msg("error.notEnoughHp", { cost: hp }, "error");
   if (heals && c.hp >= maxHp(game, c.stats, c.level)) return line("inventory.hpFull", "warn");
-  const enemy = battle.enemies[target];
+  // One that follows a hit goes at the enemy that was hit, whoever is named.
+  const enemy = enemies[afterHit && budget.hit ? budget.hit.index : target];
   if (aim === "enemy" && !((enemy?.hp ?? 0) > 0)) return line("error.noTarget", "error");
   if (condition && aim === "enemy" && enemy && isConditionImmune(game, enemy, condition)) return msg("error.unshakable", { enemy: nameOf(enemy) }, "warn");
   if (condition && aim === "enemy" && enemy && (battle.effects.conditions[target] ?? []).includes(condition)) return msg("error.alreadyHas", { enemy: nameOf(enemy), condition }, "warn");

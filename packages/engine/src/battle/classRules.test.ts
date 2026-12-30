@@ -113,7 +113,7 @@ describe("concentration", () => {
 
 describe("a spell after a hit (Divine Smite)", () => {
   const smite = spell("smite", { cost: 2, roll: "none", power: dice(2, 8), damageType: "fire", bonusAction: true, afterHit: "melee" });
-  const { step } = createEngine(game([], [smite]));
+  const { step, spellError } = createEngine(game([], [smite]));
 
   it("needs a melee hit of this turn", () => {
     expect(keysOf(step(facing(), cast("smite"), never))).toEqual(["error.noHit"]);
@@ -126,6 +126,7 @@ describe("a spell after a hit (Divine Smite)", () => {
 
   it("lands without a roll on the enemy that was hit, whoever is named, with twice the dice after a critical", () => {
     const hit = step(facing({}, { count: 2 }), { type: "attack", target: 1 }, seq(d(15)));
+    expect(spellError(hit.state.character!, battle(hit.state), "smite", -1)).toBeNull();
     const plain = step(hit.state, cast("smite", 0), seq(0));
     expect(plain.messages[0]).toMatchObject({ key: "battle.spell.hit", params: { dice: "2d8", damage: 2 } });
     expect(foeHp(plain.state, 0)).toBe(40);
