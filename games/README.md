@@ -30,13 +30,17 @@ Classes learn it with `classes`: each class id with the hero level at which it d
 (`{ "warrior": 1, "hunter": 3 }`). Without `classes`, only the enemies that list it in their `skills` know it; heroes and
 enemies use the same table (see [Skills of enemies](#skills-of-enemies)).
 
+In any effect, `stat` and `dcStat` are an id of `stats`, or `"main"`: the main stat of the hero's class.
+
 A skill the player uses is only refused if all it does would be wasted (healing at full HP, hiding when already hidden…).
 
 | Block | What it does | Example |
 |---|---|---|
 | `heal` | Heals: `dice`, plus `perLevel` for each level of its user, plus the modifier of `stat`; at least one of the three. `upTo`: never above this share of the max HP (D&D's Preserve Life: `0.5`) | `{ "do": "heal", "dice": "1d10", "perLevel": 1 }` |
 | `heal` with `points` | The skill's `uses` are a pool of HP: it gives back what is missing while some are left, and takes no `dice`, `perLevel` or `stat` (D&D's Lay on Hands). An enemy takes the whole pool at once | `{ "do": "heal", "points": true }` |
-| `damage` | Hurts an enemy, or all of them with `to: "enemies"`: the dice, plus `perLevel` for each level and the modifier of `stat`, of its `damageType`; `byLevel` changes the dice. The enemy makes the save `save` against 8 + the modifier of `dcStat` + proficiency for half, or for nothing with `onSave: "none"` (D&D's Divine Spark). An enemy that has it hurts the hero | `{ "do": "damage", "dice": "1d8", "stat": "wis", "damageType": "radiant", "save": "con", "dcStat": "wis" }` |
+| `damage` | Hurts an enemy, or all of them with `to: "enemies"` (`maxTargets`: this many at most): the dice, plus `perLevel` for each level and the modifier of `stat`, of its `damageType`; `byLevel` changes the dice. It lands in one of three ways: with `roll: "attack"`, a d20 against their armor; with `save`, unless they save, for half (`onSave: "none"`: for nothing), against 8 + the modifier of `dcStat` + proficiency, or the user's spell save DC without it; with neither, always. `hits`: this many times, each at the enemy you pick (not with `save`; D&D's Magic Missile). `extraDamage`: see [Damage types](#damage-types). An enemy that has it hurts the hero | `{ "do": "damage", "dice": "1d8", "stat": "wis", "damageType": "radiant", "save": "con", "dcStat": "wis" }` |
+| `heal` with `when: "hit"` | For each enemy the `damage` of the same skill or spell lands on, this `share` of what it did (D&D's Vampiric Touch) | `{ "do": "heal", "when": "hit", "share": 0.5 }` |
+| `condition` | Leaves one of the [conditions](#conditions) on an enemy, or on all of them with `to: "enemies"` (`maxTargets` too). With `save`, unless they make it, and the same save, at each of their turns, ends it (D&D's Sleep); without it, always. With `when: "hit"`, on each enemy the `damage` of the same skill or spell lands on (Guiding Bolt). `sleepless` enemies never get `asleep` | `{ "do": "condition", "condition": "asleep", "save": "wis" }` |
 | `extraActions` | More actions this turn | `{ "do": "extraActions", "count": 1 }` |
 | `moreAttacks` | More attacks this turn, on top of the action: with the weapon, or with `damage`, unarmed strikes with dice of their own, after the attacks of the action. With `damage`: `byLevel` changes the dice and `damageType` says their type (D&D's Martial Arts and Flurry of Blows) | `{ "do": "moreAttacks", "count": 1, "damage": "1d6", "byLevel": { "5": "1d8" } }` |
 | `inspire` | Keeps a die for your next attack or save that fails by little enough; `byLevel` changes it (D&D's Bardic Inspiration) | `{ "do": "inspire", "dice": "1d6", "byLevel": { "5": "1d8" } }` |
@@ -96,37 +100,48 @@ A condition like `reckless`, which only betters your attacks until your next tur
 
 ## Spells
 
-Plain fields: `roll` (`attack`, `none`, or a save: an id of `stats`, or `dex`/`con`/`wis` in a game without them), `power`, `hits`, `maxTargets`, `drain`,
-`cost` (MP), `hp` (HP it costs too: it can't be cast with that much HP or less), and `damageType` (see
-[Damage types](#damage-types)). `bonusAction: true` makes it take the hero's bonus action, so they can still attack or cast another. More fields
-change what a spell does:
+A spell has what casting it takes, and in `effects` what it does: the same effects as [skills](#skills), in the same form.
 
-| Field | What it does | Example |
+```json
+"fire_bolt": { "classes": { "wizard": 1 }, "cost": 0, "cantrip": true, "effects": [{ "do": "damage", "dice": "1d10", "damageType": "fire", "roll": "attack" }] },
+"guiding_bolt": { "classes": { "cleric": 1 }, "cost": 2, "effects": [
+  { "do": "damage", "dice": "4d6", "damageType": "radiant", "roll": "attack" },
+  { "do": "condition", "when": "hit", "condition": "lit" }
+] }
+```
+
+| Field | What it says | Example |
 |---|---|---|
-| `condition` | An id of `conditions`. With a save `roll`: the ones that fail get it instead of damage, and the same save, at each of their turns, ends it. With `roll: "attack"` and `power`: the hit leaves it too, with no save (D&D's Guiding Bolt). `sleepless` enemies never get `asleep`. (`status` is its old name.) | `{ "roll": "wis", "condition": "asleep" }` |
-| `cantrip` | Grows at the levels of `rules.cantripLevels`: `true` is one more die (D&D's Fire Bolt), `"hits"` one more hit (Eldritch Blast) | `{ "power": "1d10", "cantrip": "hits" }` |
-| `addsStat` | Adds the modifier of the hero's main stat to `power` or `heals` (D&D's Healing Word) | `{ "heals": "2d4", "addsStat": true }` |
-| `onSave` | `"none"`: a save leaves no damage, not half. Needs `power` and a save `roll` (D&D's Sacred Flame) | `{ "roll": "dex", "power": "1d8", "onSave": "none" }` |
-| `concentration` | The hero keeps it up, one at a time: it ends when they cast another, lose a turn, or are hurt and fail the save, and takes its mark or condition with it (see below) | `{ "concentration": true }` |
-| `repeats` | With `concentration`: casting it again while it is up costs no MP (D&D's Call Lightning) | `{ "concentration": true, "repeats": true }` |
-| `lingers` | With `concentration`, `power` and a save: it also hurts each enemy at the end of that enemy's turn (D&D's Spirit Guardians) | `{ "target": "enemies", "roll": "wis", "power": "3d8", "concentration": true, "lingers": true }` |
-| `marks` | With `concentration` and `target: "enemy"`: the hero's weapon hits on that enemy do `dice` more, of the hit's type or its own `damageType`; with `spells: true`, so do the spells that roll to attack (D&D's Hex and Hunter's Mark). Not for enemies | `{ "target": "enemy", "roll": "none", "concentration": true, "repeats": true, "marks": { "dice": "1d6" } }` |
-| `afterHit` | Cast right after a weapon hit of this turn, at the enemy it hit, with twice the dice after a critical: `"melee"` (not after a ranged one) or `"any"`. Needs `roll: "none"`, `power`, `target: "enemy"`; not a `reaction`, and not for enemies (D&D's Divine Smite) | `{ "target": "enemy", "roll": "none", "power": "2d8", "bonusAction": true, "afterHit": "melee" }` |
-| `heals` | Dice of HP the hero gets back, instead of doing damage. Needs `target: "self"`; enemies can't cast it. Refused at full HP | `{ "target": "self", "roll": "none", "heals": "2d4+3", "bonusAction": true }` |
-| `shield` | With `reaction: true`: raised by itself when it turns a hit into a miss | `{ "roll": "none", "reaction": true, "shield": { "ac": 5 } }` |
-| `reaction` | With `power` and no `shield`: cast by itself, once until the hero's next turn, at the enemy that has just hurt them with an attack or a spell (D&D's Hellish Rebuke). Needs `target: "enemy"` | `{ "target": "enemy", "roll": "dex", "power": "2d10", "reaction": true }` |
+| `cost` | MP; `0` is free | `"cost": 2` |
+| `hp` | HP it costs too: it can't be cast with that much HP or less | `"hp": 3` |
+| `bonusAction` | Takes the hero's bonus action, so they can still attack or cast another | `"bonusAction": true` |
+| `cantrip` | Grows at the levels of `rules.cantripLevels`: `true` is one more die (D&D's Fire Bolt), `"hits"` one more hit (Eldritch Blast) | `"cantrip": "hits"` |
+| `concentration` | The hero keeps it up, one at a time: it ends when they cast another, lose a turn, or are hurt and fail the save, and takes its mark or condition with it (see below) | `"concentration": true` |
+| `repeats` | With `concentration`: casting it again while it is up costs no MP (D&D's Call Lightning) | `"repeats": true` |
+| `afterHit` | Cast right after a weapon hit of this turn, at the enemy it hit, with twice the dice after a critical: `"melee"` (not after a ranged one) or `"any"`. Needs a `damage` that doesn't roll to attack; not a `reaction`, and not for enemies (D&D's Divine Smite) | `"afterHit": "melee"` |
+| `reaction` | Cast by itself, once until the hero's next turn: with `armor`, when it turns a hit into a miss (D&D's Shield); with an effect for an enemy, at the one that has just hurt them with an attack or a spell (Hellish Rebuke) | `"reaction": true` |
+
+These effects are only for spells, or say something more in them:
+
+| Effect | What it does | Example |
+|---|---|---|
+| `damage` with `when: "turnEnd"` | With `concentration`: it hurts each enemy at the end of that enemy's turn (D&D's Spirit Guardians) | `{ "do": "damage", "when": "turnEnd", "to": "enemies", "dice": "3d8", "save": "wis" }` |
+| `mark` | With `concentration`: the hero's weapon hits on that enemy do `dice` more, of the hit's type or its own `damageType`; with `spells: true`, so do the spells that roll to attack (D&D's Hex and Hunter's Mark). Not for enemies | `{ "do": "mark", "dice": "1d6" }` |
+| `armor` | With `reaction: true`: this much more armor until the hero's next turn | `{ "do": "armor", "ac": 5 }` |
+
+Without `dcStat`, enemies save against the spell save DC of the hero.
 
 The save that keeps a `concentration` spell up is in `rules.json`: `"concentration": { "save": "con" }`, against 10 or half of
 the damage if that is more (30 at most). Without it, being hurt never ends one.
 
 Spells learn the same way, with `classes`, and a class with a spell has MP. A spell can have no `classes`: only the enemies that list it, in their `spells` or in a
-[mechanic](#mechanics), know it, like a skill without classes. `summon` is the other field only they can use:
+[mechanic](#mechanics), know it, like a skill without classes. `summon` is an effect only they can use:
 
 ```json
-"raise_the_dead": { "target": "self", "cost": 0, "roll": "none", "summon": ["skeleton", "skeleton", "skeleton", "skeleton"] }
+"raise_the_dead": { "cost": 0, "effects": [{ "do": "summon", "enemies": ["skeleton", "skeleton", "skeleton", "skeleton"] }] }
 ```
 
-These enemies join the battle and act from the next round. It needs `target: "self"` and no `classes` (the checker says so). An enemy
+These enemies join the battle and act from the next round. The spell can't have `classes` (the checker says so). An enemy
 casts it only from a mechanic, not from its `spells`. Its texts have `used` besides `name` and `description`: the line players read,
 with `{enemy}` and `{enemies}`.
 
@@ -136,12 +151,12 @@ An enemy lists the spells of `data/spells.json` it casts, and pays for them like
 
 | Field of an enemy | What it is |
 |---|---|
-| `spells` | Ids of spells. Each action it casts the first ready one instead of attacking: enough `mp`, and not a `reaction`, a spell on itself, or one with `marks` or `afterHit` (the checker says so) |
+| `spells` | Ids of spells. Each action it casts the first ready one instead of attacking: enough `mp`, and not a `reaction`, one that only does something to its user, or one with `mark` or `afterHit` (the checker says so) |
 | `mp` | What it pays them with. Without it, only free spells (cantrips) |
 | `spellDc` | What the hero's save has to reach. Without it: `spellDcBase` of `rules.json` + its attack bonus |
 | (caster level) | Not a field: cantrips and skills that grow with the level use its challenge rating, from `xpReward` as in D&D (200 XP is CR 1, 1800 is CR 5), and 1 below CR 1 |
 
-An attack spell rolls its attack bonus against the hero's armor. A spell with a save asks the hero for one. A spell with a `condition`
+An attack spell rolls its attack bonus against the hero's armor. A spell with a save asks the hero for one. A `condition` effect
 puts it on the hero when they fail: with `asleep` (built in), they lose their turns, the same save at the start of each turn can
 wake them, a hit wakes them, and they sleep three turns at most.
 
@@ -304,11 +319,11 @@ group says.
 { "physical": {}, "slashing": { "of": "physical" }, "piercing": { "of": "physical" }, "magical": {}, "fire": { "of": "magical" } }
 ```
 
-Put a `damageType` on what hurts: a weapon (`data/items.json`), a spell with `power` (`data/spells.json`) and an enemy's
+Put a `damageType` on what hurts: a weapon (`data/items.json`), a `damage` effect of a skill or a spell and an enemy's
 `attack` (`"attack": { "bonus": 4, "damage": "1d8", "count": 1, "damageType": "slashing" }`). A hit with none is plain damage, which
 nobody resists. `check-game` warns about a damage spell without a type. The app shows the type next to the weapon's and the spell's dice.
 
-A hit can deal more than one type: `extraDamage` on a weapon, a throwable, a spell with `power` or an attack (its `or` ones too)
+A hit can deal more than one type: `extraDamage` on a weapon, a throwable, a `damage` effect or an attack (its `or` ones too)
 lists more damage that comes with it, each part with its dice and a type (not a group). With `against`, a list of ids of
 `data/enemyTypes.json`, a part only comes against enemies of those types (D&D's Divine Smite:
 `{ "damage": "1d8", "damageType": "radiant", "against": ["fiend", "undead"] }`); never against the hero.
@@ -317,7 +332,7 @@ lists more damage that comes with it, each part with its dice and a type (not a 
 "leafblade": { "type": "weapon", "damage": "1d8", "damageType": "slashing", "extraDamage": [{ "damage": "1d4", "damageType": "nature" }] }
 ```
 
-Each part is rolled only when the hit lands, twice its dice on a critical, and halved with the rest when a spell's target saves
+Each part is rolled only when the hit lands, twice its dice on a critical, and halved with the rest when the target saves
 or a reaction softens the blow. It meets the defenses of its own type: a foe that resists slashing takes all the nature. The
 battle says each part on a line of its own; the app shows them after the weapon's and the spell's dice ("1d8 slashing + 1d4 nature").
 
@@ -625,8 +640,8 @@ Some lines have blanks the game fills: `"The {enemy} rises!"`. Each one can use 
 
 | Line | Blanks |
 |---|---|
-| `spells.*.description` | `{dice}`, and from its row: `{hits}`, `{targets}` (its `maxTargets`), `{cost}`, `{ac}` (of its `shield`), `{summons}` (how many join), `{drain}` (a percent), `{extra}` (the dice of its `marks`) |
-| `skills.*.description` | From its effects: `{dice}`, `{roll}`, `{target}`, `{count}`, `{hp}`, `{summons}` (how many join), `{takes}` (a percent), `{every}` (its `moreDieEvery`: levels per extra die), `{perLevel}` (of a block, or of its `uses`), `{upTo}` (a percent), `{base}` (of `unarmored`). If two effects have one, the first; without `dice`, `{dice}` is the `damage` of `moreAttacks`. From its row: `{uses}` (per battle, only when it is a plain number), `{spends}`, `{below}` (a percent). `{saves}`: the stats the enemy can save with ("STR or DEX"). `{advantage}`, `{disadvantage}`: what `words.rolls` says they are, written once for all the skills |
+| `spells.*.description` | `{dice}`, and from its row: `{hits}`, `{targets}` (its `maxTargets`), `{cost}`, `{ac}` (of its `armor`), `{summons}` (how many join), `{drain}` (the `share` of its `heal`, a percent), `{extra}` (the dice of its `mark`) |
+| `skills.*.description` | From its effects: `{dice}`, `{hits}`, `{targets}`, `{drain}`, `{roll}`, `{target}`, `{count}`, `{hp}`, `{summons}` (how many join), `{takes}` (a percent), `{every}` (its `moreDieEvery`: levels per extra die), `{perLevel}` (of a block, or of its `uses`), `{upTo}` (a percent), `{base}` (of `unarmored`). If two effects have one, the first; without `dice`, `{dice}` is the `damage` of `moreAttacks`. From its row: `{uses}` (per battle, only when it is a plain number), `{spends}`, `{below}` (a percent). `{saves}`: the stats the enemy can save with ("STR or DEX"). `{advantage}`, `{disadvantage}`: what `words.rolls` says they are, written once for all the skills |
 | `items.*.description` | From its row: `{hp}`, `{mp}` (of its `effect`), `{damage}`, and `{weak}` if it does damage: how many times it hurts what is weak to it (from `rules.json`) |
 | `conditions.*.description` | From its row: `{turns}` (how many it lasts at most), `{dice}` (of its `hurts`), `{spellDc}` |
 | `words.ui.lines.reactionsDetail` | `{cost}`: the MP of the first reaction spell |
