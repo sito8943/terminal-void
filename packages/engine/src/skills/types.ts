@@ -11,6 +11,12 @@ export interface Learnable {
   hp?: number;
 }
 
+/** A fixed number, or one that grows: `perLevel` for each level plus the modifier of `stat`; 1 at least. */
+export type Uses = number | { readonly perLevel?: number; readonly stat?: string };
+
+/** Dice that change with the level, by the level they come at (D&D's Bardic Inspiration: `{ "5": 1d8 }`). */
+export type DiceByLevel = Readonly<Record<string, Dice>>;
+
 /** What heroes and enemies can do besides attacking and casting: a class learns it at a level, an enemy lists it in its `skills`. */
 export interface Skill extends Learnable {
   /** `self` if missing. */
@@ -18,7 +24,11 @@ export interface Skill extends Learnable {
   /** What it takes from the turn. `action`: instead of attacking. `passive` and `reaction` work by themselves; nobody picks them. */
   cost: "action" | "bonus" | "free" | "passive" | "reaction";
   /** Times it can be used in one battle, reactions too (no limit, if missing). */
-  uses?: number;
+  uses?: Uses;
+  /** It spends the uses of this other skill, in place of its own (D&D's Cutting Words: Bardic Inspirations). */
+  sharesUses?: string;
+  /** How many of those uses it takes each time (1 if missing; D&D's Quickened Spell: 2 sorcery points). */
+  spends?: number;
   /** Only at this share of the user's HP or less (always, if missing). */
   below?: number;
   /** What it does: one or more building blocks. */
@@ -32,12 +42,27 @@ export type DamageCondition = "marked" | "advantage" | "wounded";
 export type SkillEffect =
   /** These enemies join the battle. They act from the next round. Only for enemies. */
   | { do: "summon"; enemies: readonly string[] }
-  /** Heals the hero; `perLevel` is added to the roll for every level of the hero. */
-  | { do: "heal"; dice: Dice; perLevel?: number }
+  /**
+   * Heals its user: the dice, plus `perLevel` for every level, plus the modifier of `stat`. `upTo`: never above this share of the
+   * max HP (D&D's Preserve Life: half). `points`: the skill's uses are HP, and it gives back what is missing while some are left (D&D's Lay on Hands).
+   */
+  | { do: "heal"; dice?: Dice; perLevel?: number; stat?: string; upTo?: number; points?: boolean }
   /** More actions this turn. */
   | { do: "extraActions"; count: number }
-  /** More weapon attacks this turn, on top of the action (D&D's Martial Arts and Flurry of Blows). */
-  | { do: "moreAttacks"; count: number }
+  /**
+   * More attacks this turn, on top of the action: with the weapon, or with `damage`, unarmed strikes of their own dice (D&D's
+   * Martial Arts and Flurry of Blows), which come after the attacks of the action.
+   */
+  | { do: "moreAttacks"; count: number; damage?: Dice; byLevel?: DiceByLevel; damageType?: string }
+  /** A die kept for the next d20 of the hero that fails by little enough: an attack or a save (D&D's Bardic Inspiration). */
+  | { do: "inspire"; dice: Dice; byLevel?: DiceByLevel }
+  /**
+   * The hero takes the armor and the attack of a beast, a row of `enemies` by the level it comes at, and casts nothing; used again,
+   * they leave it for free. `perLevel`: temporary HP for every level (D&D's Wild Shape).
+   */
+  | { do: "shapeshift"; forms: Readonly<Record<string, string>>; perLevel?: number }
+  /** The next spell this turn that would take the action takes the bonus action. Not with another spell that costs MP in the same turn (D&D's Quickened Spell). */
+  | { do: "quicken" }
   /** Marks one enemy, for the extra damage with the `marked` condition. */
   | { do: "markEnemy" }
   /**
@@ -64,8 +89,12 @@ export type SkillEffect =
   | { do: "extraDamage"; dice: Dice; when: DamageCondition; while?: Condition; oncePerTurn?: boolean; moreDieEvery?: number; damageType?: string; spells?: boolean }
   /** Passive (D&D's Graze): a weapon attack that misses still does the modifier of `stat` in damage, of the weapon's type. Nothing if it adds nothing. */
   | { do: "missDamage"; stat: string }
-  /** Passive (D&D's Dark One's Blessing): when an enemy falls, the hero gets back `hp`, plus `perLevel` for each of their levels. */
-  | { do: "healOnKill"; hp: number; perLevel?: number }
+  /** Passive: when an enemy falls, the hero gets back `hp`, plus `perLevel` for each of their levels and the modifier of `stat`. `temporary`: as temporary HP (D&D's Dark One's Blessing). */
+  | { do: "healOnKill"; hp?: number; perLevel?: number; stat?: string; temporary?: boolean }
+  /** Passive: the modifier of `stat` in each hit of this spell (D&D's Agonizing Blast). */
+  | { do: "spellBonus"; spell: string; stat: string }
+  /** Passive: armor of the hero's own, this base plus the modifiers of `stats`, when it is better than the class's (D&D's Unarmored Defense). */
+  | { do: "unarmored"; base: number; stats: readonly string[] }
   /** Passive, once per turn (Horde Breaker): after a weapon attack, one more with the same weapon at another enemy standing. */
   | { do: "secondTarget" }
   /** Passive: an enemy that hits the hero has disadvantage on the rest of its attacks that turn. */
@@ -74,8 +103,10 @@ export type SkillEffect =
   | { do: "minimumRoll"; roll: number }
   /** Reaction, by itself: the hero takes this share of a hit. */
   | { do: "softenHit"; takes: number }
+  /** Reaction, by itself (D&D's Deflect Attacks): these dice, plus `perLevel` for every level and the modifier of `stat`, off the damage of a hit. `types`: only of these damage types or groups. */
+  | { do: "reduceHit"; dice: Dice; perLevel?: number; stat?: string; types?: readonly string[] }
   /** Reaction, by itself (D&D's Cutting Words): these dice off the attack roll of an enemy that hits, when they could make it miss. Not off a critical hit. */
-  | { do: "cutRoll"; dice: Dice }
+  | { do: "cutRoll"; dice: Dice; byLevel?: DiceByLevel }
   /** Knocks the enemy down (D&D 2024's Shove): it saves with the best of `saves` against 8 + the modifier of `stat` + proficiency. */
   | { do: "shove"; condition: Condition; stat: string; saves: readonly SaveKey[] }
   /** Enemies only (Pack Tactics): advantage on its attacks while another enemy of the battle stands and can act. */
@@ -85,6 +116,12 @@ export type SkillEffectKind = SkillEffect["do"];
 
 /** The blocks of one kind. */
 export type EffectOf<K extends SkillEffectKind> = Extract<SkillEffect, { do: K }>;
+
+/** Who uses a skill, as far as its numbers go: a hero, or an enemy with its caster level and scores. */
+export interface SkillUser {
+  level: number;
+  modifier: (stat: string) => number;
+}
 
 /** A block and the skill it comes from. */
 export interface KnownEffect<K extends SkillEffectKind> {

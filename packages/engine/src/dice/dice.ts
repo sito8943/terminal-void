@@ -22,6 +22,9 @@ export function rollDice(rng: Rng, d: Dice): number {
 /** A critical hit rolls the dice twice; the fixed part stays the same. */
 export const critDice = (d: Dice): Dice => ({ ...d, count: d.count * 2 });
 
+/** The most NdS+B can roll. */
+export const diceMost = (d: Dice): number => d.count * d.sides + d.bonus;
+
 /** Expected value of NdS+B. */
 export const diceAverage = (d: Dice): number => (d.count * (d.sides + 1)) / 2 + d.bonus;
 

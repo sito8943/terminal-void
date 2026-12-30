@@ -3,9 +3,10 @@ import type { GameData } from "../game-data";
 import { msg, nameOf } from "../messages";
 import type { Rng } from "../rng";
 import type { EffectOf } from "../skills/types";
-import { enemySave, heroSave, proficiency, statModifier, statScore } from "../stats";
+import { enemySave, heroModifier, heroSave, proficiency, statModifier, statScore } from "../stats";
 import type { Condition, ConditionHit, ConditionStats, Defenses, Edge, Name, SaveKey } from "../types";
 import { BUILT_IN_CONDITIONS } from "./constants";
+import { inspire } from "./inspire";
 import type { Advantage, ConditionSave, Turn } from "./types";
 import { rollD20, say, withEffects } from "./utils";
 
@@ -47,6 +48,19 @@ export const conditionAdvantage = (game: GameData, attacker: readonly Condition[
 
 /** Up close, a hit on one with `meleeCrits` (paralyzed) is critical. */
 export const isHeldUpClose = (game: GameData, target: readonly Condition[], ranged: boolean): boolean => !ranged && anyOf(game, target, (one) => one.meleeCrits);
+
+/** What the hero's conditions add to their weapon attack rolls: the modifier of each `attackStat`, 1 at least. */
+export const conditionAttack = (game: GameData, turn: Turn): number =>
+  turn.effects.heroConditions.reduce((sum, id) => {
+    const { attackStat } = conditionOf(game, id);
+    return attackStat === undefined ? sum : sum + Math.max(heroModifier(game, turn.character, attackStat), 1);
+  }, 0);
+
+/** What the hero's conditions do to their spells that roll to attack. */
+export const spellEdge = (game: GameData, list: readonly Condition[]): Advantage => combine(...list.map((id) => edgeOf(conditionOf(game, id).spellAttacks)));
+
+/** What the hero's conditions add to the save against their spells. */
+export const conditionSpellDc = (game: GameData, list: readonly Condition[]): number => list.reduce((sum, id) => sum + (conditionOf(game, id).spellDc ?? 0), 0);
 
 /** What its conditions add to the damage of its attacks. */
 export const conditionDamage = (game: GameData, list: readonly Condition[]): number => list.reduce((sum, id) => sum + (conditionOf(game, id).damageBonus ?? 0), 0);
@@ -113,7 +127,7 @@ function saveAgainst(game: GameData, list: readonly Condition[], save: SaveKey, 
   const d = rollD20(game, rng, edge === "fail" ? 0 : edge);
   const { roll, flat = 0, advantage, other, others } = d;
   const check = { roll, bonus: bonus + flat, dc, ...(advantage !== 0 && { advantage, other, ...(others !== undefined && { others }) }) };
-  return { check, saved: edge !== "fail" && check.roll + check.bonus >= dc };
+  return { check, saved: edge !== "fail" && check.roll + check.bonus >= dc, hopeless: edge === "fail" };
 }
 
 /** The save of the hero or an enemy, by stat. */
@@ -123,19 +137,23 @@ export const saveBonus = (game: GameData, turn: Turn, who: Holder, save: SaveKey
   return enemy ? enemySave(game, enemy, save) : 0;
 };
 
-/** Rolls the save that keeps a condition away (or ends it): with what its conditions do to it. */
-export const conditionSave = (game: GameData, turn: Turn, who: Holder, save: SaveKey, dc: number, rng: Rng) =>
-  saveAgainst(game, conditionsOn(turn, who), save, saveBonus(game, turn, who, save), dc, rng);
+/** Rolls the save that keeps a condition away (or ends it): with what its conditions do to it, and the die the hero may keep for it. */
+export function conditionSave(game: GameData, turn: Turn, who: Holder, save: SaveKey, dc: number, rng: Rng) {
+  const { check, saved, hopeless } = saveAgainst(game, conditionsOn(turn, who), save, saveBonus(game, turn, who, save), dc, rng);
+  if (who !== "hero" || saved || hopeless) return { turn, check, saved };
+  const helped = inspire(turn, check, dc, rng);
+  return { turn: helped.turn, check: helped.check, saved: helped.passed };
+}
 
 /** A hit that may leave a condition on the hero (the wolf's Bite): they save against it. */
 export function hitHero(game: GameData, turn: Turn, { condition, save, dc }: ConditionHit, rng: Rng): Turn {
   const c = turn.character;
   const immune = raceOf(game, c.race)?.conditionImmunities ?? [];
   if (c.hp <= 0 || heroHas(turn, condition) || immune.includes(condition)) return turn;
-  const { check, saved } = conditionSave(game, turn, "hero", save, dc, rng);
+  const { turn: rolled, check, saved } = conditionSave(game, turn, "hero", save, dc, rng);
   const params = { target: c.name, condition, ...check };
-  if (saved) return say(turn, msg("battle.condition.resist", params, "good"));
-  return say(withCondition(turn, "hero", condition, true, { save, dc, turns: 0 }), msg("battle.condition.gain", params, "bad"));
+  if (saved) return say(rolled, msg("battle.condition.resist", params, "good"));
+  return say(withCondition(rolled, "hero", condition, true, { save, dc, turns: 0 }), msg("battle.condition.gain", params, "bad"));
 }
 
 /** The hero or an enemy gives itself a condition (Rage): no save, and no use if it has it. */
@@ -153,17 +171,28 @@ export function endByDamage(game: GameData, turn: Turn, who: Holder): Turn {
   return ending.reduce((t, condition) => say(withCondition(t, who, condition, false), msg("battle.condition.end", { target: name, condition }, who === "hero" ? "good" : undefined)), turn);
 }
 
+/** Conditions that last until the next attack roll against their creature (D&D's Guiding Bolt) are over: it has been made. */
+export const endByAttack = (game: GameData, turn: Turn, who: Holder): Turn =>
+  conditionsOn(turn, who).filter((id) => conditionOf(game, id).ends?.includes("attacked")).reduce((t, id) => withCondition(t, who, id, false), turn);
+
+/** The enemy at `index` saves against a condition the hero's blow leaves; nothing if it is down, has it or never gets it. */
+export function hitEnemy(game: GameData, turn: Turn, index: number, { condition, save, dc }: ConditionHit, rng: Rng): Turn {
+  const enemy = turn.enemies[index];
+  if (!enemy || enemy.hp <= 0 || enemy.conditionImmunities?.includes(condition) || enemyHas(turn, index, condition)) return turn;
+  const { check, saved } = conditionSave(game, turn, index, save, dc, rng);
+  const params = { target: nameOf(enemy), condition, ...check };
+  if (saved) return say(turn, msg("battle.condition.resist", params, "warn"));
+  return say(withCondition(turn, index, condition, true, { save, dc, turns: 0 }), msg("battle.condition.gain", params, "good"));
+}
+
 /** The hero shoves the enemy at `index` (D&D 2024): it saves with its best of `saves` against 8 + the stat's modifier + proficiency. */
 export function shove(game: GameData, turn: Turn, { condition, stat, saves }: EffectOf<"shove">, index: number, rng: Rng): Turn {
   const enemy = turn.enemies[index];
-  if (!enemy || enemy.hp <= 0 || enemy.conditionImmunities?.includes(condition)) return turn;
+  if (!enemy) return turn;
   const c = turn.character;
   const dc = DC_BASE + statModifier(statScore(game, c, stat)) + proficiency(game, c.level);
   const [first] = saves;
   if (first === undefined) return turn;
   const save = saves.reduce((best, key) => (enemySave(game, enemy, key) > enemySave(game, enemy, best) ? key : best), first);
-  const { check, saved } = conditionSave(game, turn, index, save, dc, rng);
-  const params = { target: nameOf(enemy), condition, ...check };
-  if (saved) return say(turn, msg("battle.condition.resist", params, "warn"));
-  return say(withCondition(turn, index, condition, true, { save, dc, turns: 0 }), msg("battle.condition.gain", params, "good"));
+  return hitEnemy(game, turn, index, { condition, save, dc }, rng);
 }

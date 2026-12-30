@@ -4,7 +4,7 @@ import type { GameData } from "../game-data";
 import { canUseItem } from "../inventory/utils";
 import { msg, nameOf } from "../messages";
 import type { Rng } from "../rng";
-import { skillError } from "../skills";
+import { attacksLeft, skillError } from "../skills";
 import { spellError } from "../spells";
 import { enemyInitiative, heroInitiative } from "../stats";
 import type { BattlePhase, Combatant, GameState } from "../types";
@@ -13,6 +13,7 @@ import { FULL_BUDGET } from "./constants";
 import { conditionsAtStart } from "./turnStart";
 import { enemyTurn } from "./enemies";
 import { heroRegenerates } from "./regeneration";
+import { linger } from "./hero";
 import { resolve } from "./outcome";
 import type { Advantage, BattleIntro, Turn } from "./types";
 import { firstAlive, goesOn, rollD20, say, show, withEffects } from "./utils";
@@ -33,7 +34,7 @@ export function rollInitiative(game: GameData, turn: Turn, surprised: BattleIntr
 }
 
 const enemyTurns = (game: GameData, turn: Turn, who: readonly Combatant[], rng: Rng): Turn =>
-  who.reduce((t, w) => (w !== "hero" && goesOn(t) ? enemyTurn(game, t, w, rng) : t), turn);
+  who.reduce((t, w) => (w !== "hero" && goesOn(t) ? linger(game, enemyTurn(game, t, w, rng), w, rng) : t), turn);
 
 /** The hero's turn starts: everything is available again and the shield goes down. Asleep, it passes by itself. */
 function heroTurn(game: GameData, turn: Turn, rng: Rng): Turn {
@@ -59,7 +60,7 @@ export function passTurn(game: GameData, turn: Turn, rng: Rng): Turn {
 
 /** There is still something worth choosing this turn. */
 export function canAct(game: GameData, { character: c, enemies, order, budget, effects }: Turn): boolean {
-  if (budget.actions > 0 || budget.attacks > 0) return true;
+  if (attacksLeft(budget) > 0) return true;
   const battle: BattlePhase = { kind: "battle", enemies, order, budget, effects };
   if (budget.bonus && c.inventory.some((i) => i.type === "potion" && canUseItem(game, c, i))) return true;
   const target = firstAlive(enemies);

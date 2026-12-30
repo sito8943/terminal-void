@@ -6,7 +6,7 @@ import { lookup, type GameData } from "../game-data";
 import { canUseItem, drink, itemWasted, potionMessage } from "../inventory/utils";
 import { fail, line, msg, nameOf, namesOf, ref } from "../messages";
 import type { Rng } from "../rng";
-import { skillError } from "../skills";
+import { attacksLeft, skillError } from "../skills";
 import { spellError } from "../spells";
 import type { StepResult } from "../step/types";
 import type { BattlePhase, Character, Enemy, GameState, Message } from "../types";
@@ -39,7 +39,7 @@ export function ambush(game: GameData, state: GameState, c: Character, enemies: 
 export function attack(game: GameData, state: GameState, c: Character, battle: BattlePhase, target: number | undefined, rng: Rng): StepResult {
   const index = target ?? firstAlive(battle.enemies);
   if (!isStanding(battle.enemies, index)) return fail(state, line("error.noTarget", "error"));
-  if (battle.budget.actions + battle.budget.attacks <= 0) return fail(state, line("error.noAction", "warn"));
+  if (attacksLeft(battle.budget) <= 0) return fail(state, line("error.noAction", "warn"));
   const charmed = cantAttack(game, battle.effects.heroConditions);
   if (charmed !== undefined) return fail(state, msg("error.cantAttack", { condition: charmed }, "warn"));
   return afterMove(game, state, heroAttack(game, openTurn(c, battle), index, rng), rng);

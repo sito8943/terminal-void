@@ -29,8 +29,8 @@ const enemyCan = (effect: SkillEffect): boolean => ENEMY_BLOCKS.includes(effect.
 /** A skill the opponent can use as an enemy would: all of its blocks are ones enemies know. */
 const usableSkill = ({ effects }: Skill): boolean => effects.length > 0 && effects.every(enemyCan);
 
-/** A spell the opponent can cast at the hero: not a reaction (a shield) and not on itself. */
-const usableSpell = ({ reaction, target }: Spell): boolean => !reaction && target !== "self";
+/** A spell the opponent can cast at the hero: not a reaction (a shield), not on itself, and not one that follows a hit or only marks. */
+const usableSpell = ({ reaction, target, afterHit, marks }: Spell): boolean => !reaction && target !== "self" && !afterHit && !marks;
 
 /** The race a made-up hero is of: one a hero could pick, a subrace where the race has some. Undefined in a game without races. */
 function raceFor(game: GameData, rng: Rng): string | undefined {

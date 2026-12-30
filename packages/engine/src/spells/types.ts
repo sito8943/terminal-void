@@ -20,8 +20,25 @@ export interface Spell extends Learnable {
   maxTargets?: number;
   /** Damage of each hit. */
   power?: Dice;
-  /** Rolls more dice at higher levels (see CANTRIP_LEVELS). */
-  cantrip?: boolean;
+  /** Grows at the levels of `rules.cantripLevels`: one more die, or with `hits`, one more hit (D&D's Eldritch Blast). */
+  cantrip?: boolean | "hits";
+  /** Adds the modifier of the hero's main stat to its `power` or `heals` (D&D's Healing Word). */
+  addsStat?: boolean;
+  /** On a save: half of the damage if missing, or `none` (D&D's Sacred Flame). */
+  onSave?: "none";
+  /**
+   * The hero has to keep it up (heroes only): one at a time, until the battle ends, they cast another, they lose a turn, or they
+   * are hurt and fail the save of `rules.concentration`. What it left (a mark, a condition) goes with it.
+   */
+  concentration?: boolean;
+  /** With `concentration`: while it is up, casting it again costs no MP (D&D's Call Lightning; Hex, once its target falls). */
+  repeats?: boolean;
+  /** With `concentration` and a save: while it is up, it also hurts each enemy at the end of that enemy's turn (D&D's Spirit Guardians). */
+  lingers?: boolean;
+  /** With `concentration`: it marks an enemy, and the hero's weapon hits on it do this extra damage, of the hit's type unless it has its own. `spells`: so do the spells that roll to attack (D&D's Hex and Hunter's Mark). */
+  marks?: { dice: Dice; damageType?: string; spells?: boolean };
+  /** Cast right after a weapon hit of this turn, at the enemy it hit: no roll, and twice the dice if it was critical (D&D's Divine Smite). `melee`: not with a ranged weapon. */
+  afterHit?: "melee" | "any";
   /** HP it gives its caster back, instead of doing damage (Cure Wounds): needs `target: "self"`. Not for enemies yet. */
   heals?: Dice;
   /** Share of the damage dealt that heals the caster. */
@@ -30,7 +47,7 @@ export interface Spell extends Learnable {
   damageType?: string;
   /** For spells with `power`: more damage of other types with each hit (halved too on a save). */
   extraDamage?: readonly DamagePart[];
-  /** An id of `conditions`: puts it on the ones that fail their save instead of doing damage (needs a save `roll`); the same save ends it. `sleepless` ones are immune to `asleep`. */
+  /** An id of `conditions`: puts it on the ones that fail their save instead of doing damage (needs a save `roll`); the same save ends it. With `roll: "attack"` and `power`, the hit leaves it too, without a save (D&D's Guiding Bolt). `sleepless` ones are immune to `asleep`. */
   condition?: Condition;
   /** The old name of `condition`, for games written before conditions were data. */
   status?: Status;

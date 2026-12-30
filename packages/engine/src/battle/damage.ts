@@ -8,7 +8,7 @@ import { line, msg, nameOf, ref } from "../messages";
 import { levelUpMessages } from "../progress";
 import type { Rng } from "../rng";
 import { knownEffects } from "../skills/utils";
-import { maxHp } from "../stats";
+import { heroModifier, maxHp } from "../stats";
 import type { Enemy, Item, Message, Name, Tone } from "../types";
 import { conditionDefenses, endByDamage } from "./conditions";
 import { collectDrops } from "./drops";
@@ -43,19 +43,24 @@ function sayDefended(turn: Turn, target: Name, rolled: number, { damage, defende
 export interface PartRoll {
   crit?: boolean;
   share?: number;
+  /** Taken off the parts, one after another, until it runs out (what a reaction like Deflect Attacks has left). */
+  less?: number;
 }
 
 /**
  * The extra damage of a hit that landed on the hero or the enemy at an index: each part rolled and said, then taken against the
  * defenses of its own type. Nothing more once the target is down.
  */
-export function extraParts(game: GameData, before: Turn, who: "hero" | number, parts: readonly DamagePart[] | undefined, rng: Rng, { crit = false, share = 1 }: PartRoll = {}): Turn {
+export function extraParts(game: GameData, before: Turn, who: "hero" | number, parts: readonly DamagePart[] | undefined, rng: Rng, { crit = false, share = 1, less = 0 }: PartRoll = {}): Turn {
+  let off = less;
   return (parts ?? []).reduce((turn, { damage: power, damageType }) => {
     const target = who === "hero" ? turn.character : turn.enemies[who];
     if (!target || target.hp <= 0) return turn;
     const dice = crit ? critDice(power) : power;
     const diceRoll = rollDice(rng, dice);
-    const damage = Math.floor(diceRoll * share);
+    const full = Math.floor(diceRoll * share);
+    const damage = Math.max(full - off, 0);
+    off = Math.max(off - full, 0);
     if (damage <= 0) return turn;
     const said = say(turn, msg("battle.extra", { target: nameOf(target), damage, damageType: ref("damageType", damageType), dice: formatDice(dice), diceRoll }, who === "hero" ? "bad" : "info"));
     return who === "hero" ? hurtHero(game, said, damage, damageType).turn : hurtEnemy(game, said, who, damage, rng, damageType);
@@ -83,8 +88,8 @@ export function hurtEnemy(game: GameData, before: Turn, index: number, rolled: n
 }
 
 /**
- * Takes HP from the hero, after the defenses of their race and their conditions (and says so), and wakes them up. Returns the HP they lost: 0 when they
- * are immune or absorb it (then it heals them that much, up to their max HP).
+ * Takes HP from the hero, after the defenses of their race and their conditions (and says so), and wakes them up. Temporary HP go
+ * first. Returns the HP of their own they lost: 0 when they are immune or absorb it (then it heals them that much, up to their max HP).
  */
 export function hurtHero(game: GameData, before: Turn, rolled: number, damageType?: string): { turn: Turn; lost: number } {
   const c = before.character;
@@ -93,8 +98,9 @@ export function hurtHero(game: GameData, before: Turn, rolled: number, damageTyp
   const { damage } = taken;
   const turn = sayDefended(before, c.name, rolled, taken, HERO_TONE, damageType);
   if (damage < 0) return { turn: { ...turn, character: { ...c, hp: Math.min(c.hp - damage, maxHp(game, c.stats, c.level)) } }, lost: 0 };
-  const character = takeDamage(c, damage);
-  const hurt = { ...turn, character };
+  const { tempHp = 0 } = turn.effects;
+  const character = takeDamage(c, Math.max(damage - tempHp, 0));
+  const hurt = { ...(tempHp > 0 ? withEffects(turn, { tempHp: Math.max(tempHp - damage, 0) }) : turn), character };
   const lost = c.hp - character.hp;
   if (damage === 0 || character.hp <= 0) return { turn: hurt, lost };
   return { turn: endByDamage(game, hurt, "hero"), lost };
@@ -116,12 +122,20 @@ export function healEnemy(game: GameData, turn: Turn, index: number, amount: num
 const dropMessage = (enemy: Enemy, { id, type }: Item): Message =>
   enemy.boss && type === "weapon" ? msg("boss.loot", { weapon: ref("item", id) }, "good") : msg("battle.drop", { enemy: nameOf(enemy), item: ref("item", id) }, "good");
 
+/** Temporary HP for the hero: the most of what they have and what they get, as in D&D. */
+export function gainTempHp(turn: Turn, key: string, hp: number): Turn {
+  if (hp <= (turn.effects.tempHp ?? 0)) return turn;
+  return say(withEffects(turn, { tempHp: hp }), msg("battle.skill.tempHp", { hero: turn.character.name, skill: ref("skill", key), hp }, "good"));
+}
+
 /** What the hero gets back because an enemy fell (D&D's Dark One's Blessing). Nothing for one who has fallen too. */
 const feed = (game: GameData, before: Turn): Turn =>
-  knownEffects(game, before.character, "healOnKill").reduce((turn, { key, effect: { hp, perLevel = 0 } }) => {
+  knownEffects(game, before.character, "healOnKill").reduce((turn, { key, effect: { hp = 0, perLevel = 0, stat, temporary } }) => {
     const c = turn.character;
     if (c.hp <= 0) return turn;
-    const character = heal(game, c, hp + perLevel * c.level);
+    const amount = hp + perLevel * c.level + (stat === undefined ? 0 : heroModifier(game, c, stat));
+    if (temporary) return gainTempHp(turn, key, amount);
+    const character = heal(game, c, amount);
     const back = character.hp - c.hp;
     return back > 0 ? say({ ...turn, character }, msg("battle.skill.feed", { hero: c.name, skill: ref("skill", key), hp: back }, "good")) : turn;
   }, before);

@@ -27,7 +27,7 @@ describe("spells that heal", () => {
     const r = step(hurt(), cast("cure"), seq(...TWOS));
     expect(r.messages[0]).toMatchObject({ key: "battle.spell.heal", tone: "good", params: { hero: "Ada", spell: { ref: "spell", id: "cure" }, hp: 7, dice: "2d4+3", diceRoll: 7 } });
     expect(r.state.character).toMatchObject({ hp: 12, mp: 4 });
-    expect(battle(r.state).budget).toEqual({ ...FULL_BUDGET, actions: 0 });
+    expect(battle(r.state).budget).toEqual({ ...FULL_BUDGET, actions: 0, costly: "cast" });
     expect(spellDice(heroOf("mage", 5), "cure")).toEqual(dice(2, 4, 3));
   });
 
@@ -51,7 +51,7 @@ describe("spells that heal", () => {
 describe("spells of the bonus action", () => {
   it("leave the action, and can't be cast twice", () => {
     const r = step(hurt(), cast("word"), seq(...TWOS));
-    expect(battle(r.state).budget).toEqual({ ...FULL_BUDGET, bonus: false });
+    expect(battle(r.state).budget).toEqual({ ...FULL_BUDGET, bonus: false, costly: "cast" });
     expect(keysOf(step(r.state, cast("word"), never))).toEqual(["error.noBonus"]);
     expect(keysOf(step(r.state, cast("cure"), seq(...TWOS)))[0]).toBe("battle.spell.heal");
   });

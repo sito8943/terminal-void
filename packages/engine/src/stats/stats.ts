@@ -86,10 +86,21 @@ export const attackBonus = (game: GameData, c: Character): number =>
 /** Added to the weapon's damage dice. */
 export const damageBonus = (game: GameData, c: Character): number => mainBonus(game, c) + (c.weapon.bonus ?? 0);
 
-/** The class's armor at the level, plus the modifier of `statFor.armor` (DEX) up to the class's `armorStatMax` (heavy armor: 0). */
+/** The modifier of one of the hero's stats. */
+export const heroModifier = (game: GameData, c: Character, stat: string): number => statModifier(statScore(game, c, stat));
+
+/** The armor a skill the hero knows gives by itself (`unarmored`); 0 without one. */
+const unarmored = (game: GameData, c: Character): number =>
+  Math.max(0, ...Object.values(game.skills).filter((skill) => c.level >= (learnLevel(skill, c.stats.id) ?? Infinity)).flatMap(({ effects }) => effects.flatMap((effect) =>
+    effect.do === "unarmored" ? [effect.stats.reduce((sum, stat) => sum + heroModifier(game, c, stat), effect.base)] : [])));
+
+/**
+ * The class's armor at the level, plus the modifier of `statFor.armor` (DEX) up to the class's `armorStatMax` (heavy armor: 0); or
+ * the one of an `unarmored` skill, if it is better.
+ */
 export function armorClass(game: GameData, c: Character): number {
   const bonus = roleModifier(game, c.stats, c.level, "armor") ?? 0;
-  return atLevel(c.stats.armor, c.level) + Math.min(bonus, c.stats.armorStatMax ?? Infinity);
+  return Math.max(atLevel(c.stats.armor, c.level) + Math.min(bonus, c.stats.armorStatMax ?? Infinity), unarmored(game, c));
 }
 
 /** Added to the d20 of spell attacks. */

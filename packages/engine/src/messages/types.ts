@@ -58,7 +58,7 @@ interface AttackRoll extends AdvantageRoll {
   crit: number;
 }
 /** A save: d20 + `bonus` at `dc` or more resists. */
-interface SaveRoll {
+export interface SaveRoll {
   roll: number;
   bonus: number;
   dc: number;
@@ -141,6 +141,16 @@ export interface MessageParams {
   /** Aiming with no attack left to use it. */
   "error.nothingToAim": None;
   "error.noAttackLeft": None;
+  /** A spell cast right after a hit, without one. */
+  "error.noHit": None;
+  /** A beast casts nothing. */
+  "error.inForm": { form: Name };
+  /** Healing that stops at a share of the max HP: `hp` is where. */
+  "error.notHurtEnough": { hp: number };
+  "error.alreadyInspired": None;
+  "error.alreadyQuick": None;
+  /** A quickened spell and another that costs MP in the same turn. */
+  "error.oneSpell": None;
   "error.notEnoughMana": { cost: number };
   /** A skill or spell that costs HP needs more than that left. */
   "error.notEnoughHp": { cost: number };
@@ -244,6 +254,15 @@ export interface MessageParams {
   "battle.spell.shield": { hero: string; spell: Name; ac: number; cost: number };
   /** A reaction spell answers an enemy that hurt the hero; its hit or the enemy's save follows. */
   "battle.spell.answer": { hero: string; spell: Name; cost: number };
+  /** The save works, and the spell does nothing on one. */
+  "battle.spell.saved": { target: Name } & SaveRoll;
+  /** A spell marks an enemy (Hex). */
+  "battle.spell.mark": { hero: string; target: Name; spell: Name };
+  /** A spell that stays hurts again; the save follows. */
+  "battle.spell.lingers": { spell: Name };
+  /** Hurt, the hero keeps a spell up, or loses it (no roll: they lost a turn, or cast another). */
+  "battle.concentration.stays": { hero: string; spell: Name } & SaveRoll;
+  "battle.concentration.end": { hero: string; spell: Name } & Partial<SaveRoll>;
   "battle.spell.condition": { hero: Name; target: Name; condition: Condition } & SaveRoll;
   "battle.spell.resist": { target: Name; condition: Condition } & SaveRoll;
   /** The enemy skips its turn. */
@@ -284,11 +303,21 @@ export interface MessageParams {
   /** An enemy (`hero`) finds the hidden hero. */
   "battle.found": { hero: Name } & CheckRoll;
   "battle.skill.aim": { hero: string };
+  /** A die for a d20 that fails, and the moment it is rolled: `more` is added to the roll that follows. */
+  "battle.skill.inspire": { hero: string; skill: Name; dice: string };
+  "battle.skill.inspired": { hero: string; skill: Name; more: number };
+  /** The hero becomes a beast, or themselves again. */
+  "battle.skill.shape": { hero: string; form: Name };
+  "battle.skill.unshape": { hero: string };
+  "battle.skill.quicken": { hero: string; skill: Name };
+  "battle.skill.tempHp": { hero: string; skill: Name; hp: number };
   "battle.skill.mark": { hero: string; target: Name };
   /** A reaction skill, by itself: the hero takes only this `share` of the hit that follows. */
   "battle.skill.dodge": { hero: string; attacker: Name; share: number };
   /** A reaction skill, by itself: the hero takes `less` off an attack roll that hit; the miss or the hit follows. `left`: its uses left, if it has a limit. */
   "battle.skill.cut": { hero: string; skill: Name; attacker: Name; less: number; left?: number };
+  /** A reaction skill, by itself: `less` off the damage of the hit that follows. */
+  "battle.skill.deflect": { hero: string; skill: Name; attacker: Name; less: number };
   "battle.reactions.on": None;
   "battle.reactions.off": None;
   "battle.skill.learned": { skill: Name };
