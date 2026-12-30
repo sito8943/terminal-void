@@ -184,6 +184,7 @@ export const messages: GenericMessageTexts = {
   "battle.skill.quicken": ({ hero, skill }) => `${skill}: ${hero}'s next spell takes only the bonus action.`,
   "battle.skill.tempHp": ({ hero, skill, hp }) => `${skill}: ${hero} has ${hp} temporary HP.`,
   "battle.skill.deflect": ({ hero, skill, attacker, less }) => `Reaction! ${hero} uses ${skill}: ${less} less damage from ${attacker}.`,
+  "battle.skill.sendBack": ({ hero, target, left, spent }) => `${hero} sends it back at ${target}!${left === undefined ? "" : ` (${spent}: ${left} left)`}`,
   "battle.skill.mark": ({ hero, target }) => `${hero} marks ${target} as prey.`,
   "battle.skill.dodge": ({ hero, attacker, share }) =>
     `Reaction! ${hero} rolls with ${attacker}'s blow: ${share === 0.5 ? "half" : `only ${Math.round(share * 100)}% of the`} damage.`,
