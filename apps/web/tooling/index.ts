@@ -6,4 +6,6 @@ export { checkGames } from "./check-games";
 export { ICONS } from "../src/shared/lib/icons/constants";
 export { nodeFolder } from "./folder";
 export { playGame } from "./play";
+export { rulesCommand, rulesText } from "./rules";
+export { upgradeCommand } from "./upgrade";
 export { buildGame, loaderServer, previewGame, startDevServer, WEB_DIR } from "./vite";
