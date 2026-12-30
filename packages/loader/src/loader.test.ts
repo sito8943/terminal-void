@@ -89,13 +89,13 @@ describe("the shares and limits of the data in the texts", () => {
   const texts = {
     content: {
       spells: { bite: { description: "{drain}%" } },
-      skills: { dodge: { description: "{takes}%" }, stab: { description: "+{dice}, one more die every {every} levels" }, toll: { description: "{uses} per battle, at {below}% HP" }, feed: { description: "{hp} HP" }, plain: { description: "{uses} {below} {takes}" } },
+      skills: { dodge: { description: "{takes}%" }, stab: { description: "+{dice}, one more die every {every} levels" }, toll: { description: "{uses} per battle, at {below}% HP" }, feed: { description: "{dice} HP" }, plain: { description: "{uses} {below} {takes}" } },
       items: { flask: { description: "{damage}, ×{weak}" }, rum: { description: "{weak}" } },
     },
   };
   const data = {
     spells: { bite: { effects: [{ do: "damage", dice: "1d4" }, { do: "heal", when: "hit", share: 0.5 }] } },
-    skills: { dodge: { effects: [{ do: "softenHit", takes: 0.07 }] }, stab: { effects: [{ do: "extraDamage", dice: "1d6", moreDieEvery: 2 }] }, toll: { uses: 1, below: 0.125, effects: [] }, feed: { effects: [{ do: "healOnKill", hp: 3 }] }, plain: { effects: [] } },
+    skills: { dodge: { effects: [{ do: "lessDamage", takes: 0.07 }] }, stab: { effects: [{ do: "damage", when: "hit", dice: "1d6", moreDieEvery: 2 }] }, toll: { uses: 1, below: 0.125, effects: [] }, feed: { effects: [{ do: "heal", when: "kill", dice: "3" }] }, plain: { effects: [] } },
     items: { flask: { damage: "2d8" }, rum: { effect: { hp: "1d6" } } },
   };
   interface Said {
@@ -132,8 +132,8 @@ describe("the numbers of the class rules in the texts", () => {
     skills: {
       hands: { uses: { perLevel: 5 }, effects: [{ do: "heal", points: true }] },
       life: { effects: [{ do: "heal", perLevel: 5, upTo: 0.5 }] },
-      quick: { spends: 2, uses: { stat: "cha" }, effects: [{ do: "quicken" }] },
-      skin: { effects: [{ do: "unarmored", base: 10, stats: ["dex"] }] },
+      quick: { spends: 2, uses: { stat: "cha" }, effects: [{ do: "moreActions", spell: "bonus" }] },
+      skin: { effects: [{ do: "armor", base: 10, stats: ["dex"] }] },
       arts: { effects: [{ do: "moreAttacks", count: 1, damage: "1d6" }] },
       cut: { sharesUses: "hands", effects: [] },
     },
@@ -161,8 +161,8 @@ describe("the numbers of the class rules in the texts", () => {
 
 describe("the numbers of the data in the texts", () => {
   const data = {
-    spells: { darts: { cost: 2, effects: [{ do: "damage", dice: "1d4+1", hits: 3 }] }, ward: { reaction: true, cost: 4, effects: [{ do: "armor", ac: 5 }] }, wave: { effects: [{ do: "damage", to: "enemies", dice: "1d6", maxTargets: 2 }, { do: "summon", enemies: ["crab", "crab", "eel"] }] } },
-    skills: { flurry: { effects: [{ do: "attacks", count: 2 }, { do: "summon", enemies: ["crab", "eel"] }] }, barb: { effects: [{ do: "damage", dice: "1d4", roll: "attack", hits: 2 }, { do: "critFrom", roll: 19 }, { do: "heal", dice: "1d8" }] } },
+    spells: { darts: { cost: 2, effects: [{ do: "damage", dice: "1d4+1", hits: 3 }] }, ward: { reaction: true, cost: 4, effects: [{ do: "armor", when: "hurt", ac: 5 }] }, wave: { effects: [{ do: "damage", to: "enemies", dice: "1d6", maxTargets: 2 }, { do: "summon", enemies: ["crab", "crab", "eel"] }] } },
+    skills: { flurry: { effects: [{ do: "moreAttacks", when: "always", perAction: 2 }, { do: "summon", enemies: ["crab", "eel"] }] }, barb: { effects: [{ do: "damage", dice: "1d4", roll: "attack", hits: 2 }, { do: "roll", when: "always", critFrom: 19 }, { do: "heal", dice: "1d8" }] } },
     items: { rum: { effect: { hp: "1d6+2", mp: "1d6" } }, flask: { damage: "2d8" } },
   };
   const written = {
@@ -209,7 +209,7 @@ const written = (stats: unknown, rolls?: unknown) => ({
 });
 
 describe("the saves and the rolls in the texts of skills", () => {
-  const data = { skills: { shove: { effects: [{ do: "shove", saves: ["str", "dex"] }] }, aim: { effects: [{ do: "aim" }] } } };
+  const data = { skills: { shove: { effects: [{ do: "condition", save: ["str", "dex"] }] }, aim: { effects: [{ do: "roll", gives: "advantage" }] } } };
   const skillsIn = (texts: unknown, lang?: string) => (textsFrom(texts, data, lang) as { content: { skills: Record<string, { description: string }> } }).content.skills;
 
   it("names the saves in each language, or by id if it has no name for them", () => {
@@ -278,7 +278,7 @@ it("never throws, whatever the files hold", () => {
 it("says which blanks a place has", () => {
   expect(blanksAt(["story", "boss.appears"])).toEqual(["enemy"]);
   expect(blanksAt(["content", "spells", "any", "description"])).toEqual(["dice", "hits", "targets", "cost", "ac", "summons", "drain", "extra"]);
-  expect(blanksAt(["content", "spells", "ward", "description"], { spells: { ward: { cost: 2, effects: [{ do: "armor", ac: 5 }] } } })).toEqual(["dice", "cost", "ac"]);
+  expect(blanksAt(["content", "spells", "ward", "description"], { spells: { ward: { cost: 2, effects: [{ do: "armor", when: "hurt", ac: 5 }] } } })).toEqual(["dice", "cost", "ac"]);
   expect(blanksAt(["words", "ui", "update", "steps"])).toEqual(["hero"]);
   expect(blanksAt(["content", "rooms", "any", "name"])).toEqual([]);
 });

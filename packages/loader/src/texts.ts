@@ -106,16 +106,15 @@ const isText = (value: unknown): value is string => typeof value === "string";
 function skillNumbers({ effects, uses, spends, below }: Obj, { anyOf, advantage, disadvantage }: Said): Obj {
   const { first, ...numbers } = effectNumbers(effects);
   const all = effectsOf(effects);
-  const saves = all.map((effect) => effect.saves).find(Array.isArray)?.filter(isText) ?? [];
+  const saves = [all.map(({ save }) => save).find((save) => save !== undefined)].flat().filter(isText);
   return {
     ...numbers,
     // Unarmed strikes roll their `damage`.
     dice: first("dice") ?? first("damage"),
-    // The roll of an attack is no number.
-    roll: all.map(({ roll }) => roll).find((roll) => typeof roll === "number"),
+    // The d20 it is about: the lowest critical hit, or what a lower one counts as.
+    roll: first("critFrom") ?? first("atLeast"),
     target: first("target"),
-    count: first("count"),
-    hp: first("hp"),
+    count: first("count") ?? first("perAction"),
     takes: percentOf(first("takes")),
     every: first("moreDieEvery"),
     // Only a plain number: one that grows depends on the hero.
