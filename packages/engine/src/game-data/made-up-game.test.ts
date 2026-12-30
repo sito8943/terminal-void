@@ -700,6 +700,8 @@ describe("a made-up game's own building blocks", () => {
         expect(own.raceOf("wood")).toMatchObject({ id: "wood", initiative: 3, hpPerLevel: 1, stats: { dex: 2, wis: 1 }, resists: ["shock", "fire"], conditionImmunities: ["paralyzed"], magicResistance: true });
         expect(own.raceOf("human")).toEqual({ id: "human" });
         expect(own.subracesOf("elf")).toEqual(["wood"]);
+        // On the race screen the subrace stands in its race's place.
+        expect(own.raceChoicesOf()).toEqual(["wood", "human"]);
         // The race itself can't be picked: one of its subraces is.
         expect(keysOf(own.step(own.createGame(), { type: "newGame", name: "Ada", classKey: "witch", raceKey: "elf" }, seq()))).toEqual(["error.pickSubrace"]);
         expect(own.step(own.createGame(), { type: "newGame", name: "Ada", classKey: "witch", raceKey: "wood" }, seq()).state.character?.race).toBe("wood");
@@ -722,6 +724,8 @@ describe("a made-up game's own building blocks", () => {
         // Elf has a playable subrace; a dwarf has none, so heroes are dwarves as they are.
         expect(own.heroRacesOf()).toEqual(["elf", "dwarf", "human"]);
         expect(own.playableSubracesOf("elf")).toEqual(["wood"]);
+        // The race screen: the elf gives its place to its playable subrace.
+        expect(own.raceChoicesOf()).toEqual(["wood", "dwarf", "human"]);
         expect(own.raceOf("wood")).not.toHaveProperty("playable", false);
         expect(keysOf(start("orc"))).toEqual(["error.notPlayable"]);
         expect(keysOf(start("drow"))).toEqual(["error.notPlayable"]);
