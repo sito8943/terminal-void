@@ -168,10 +168,10 @@ export function withMoment(block: BlockData, moment: EffectMoment, choices: Bloc
   return { ...fresh, ...kept };
 }
 
-/** Somebody else gets it: nobody resists what they give themselves, and how many it reaches only counts for all of them. */
+/** Somebody else gets it: nobody resists what they give themselves, how many it reaches only counts for all the enemies, and nobody rolls to attack themselves. */
 export function withTarget(block: BlockData, to: string): BlockData {
   const next = { ...block, to };
-  return without(next, [...(to === "enemies" ? [] : (["maxTargets"] as const)), ...(to === "self" ? (["save", "dcStat"] as const) : [])]);
+  return without(next, [...(to === "enemies" ? [] : (["maxTargets"] as const)), ...(to === "self" ? (["save", "dcStat"] as const) : []), ...(to === "all" ? (["roll"] as const) : [])]);
 }
 
 /** Damage on the hits of one spell is part of what that spell rolls; none: on the weapon's. */

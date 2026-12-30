@@ -123,9 +123,9 @@ export function EffectFields({ table, id, block, index, choices, moments, projec
         optionalStat(words.fields.healStat),
         damageType(undefined, WORDS.things.damageType.none),
         <div key="landing" className="effect__wide">
-          <ChoiceField label={words.fields.landing} data-key={key("roll")} value={landing} options={LANDINGS.map((one) => ({ value: one, label: words.fields.landings[one] }))} onChange={(next) => onChange(withLanding(block, next as Landing, stats))} />
+          <ChoiceField label={words.fields.landing} data-key={key("roll")} value={landing} options={LANDINGS.filter((one) => one !== "attack" || block.to !== "all").map((one) => ({ value: one, label: words.fields.landings[one] }))} onChange={(next) => onChange(withLanding(block, next as Landing, stats))} />
         </div>,
-        landing === "save" && select("save", words.fields.backSave, statOptions),
+        landing === "save" && select("save", block.to === "all" ? words.fields.allSave : words.fields.backSave, statOptions),
       ],
       [
         ...(landing === "save"

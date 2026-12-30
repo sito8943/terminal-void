@@ -668,6 +668,7 @@ describe("effects of skills and spells", () => {
     const sleep = { do: "condition", to: "enemies", condition: "asleep", save: "wis", dcStat: "wis", maxTargets: 2 };
     expect(withTarget(sleep, "enemy")).toEqual({ do: "condition", to: "enemy", condition: "asleep", save: "wis", dcStat: "wis" });
     expect(withTarget(sleep, "self")).toEqual({ do: "condition", to: "self", condition: "asleep" });
+    expect(withTarget({ do: "damage", dice: "1d8", roll: "attack" }, "all")).toEqual({ do: "damage", to: "all", dice: "1d8" });
     expect([["str", "con"], ["con"], []].map((saves) => withSaves({ do: "condition", save: "wis", dcStat: "str" }, saves))).toEqual([{ do: "condition", save: ["str", "con"], dcStat: "str" }, { do: "condition", save: "con", dcStat: "str" }, { do: "condition" }]);
     expect(withDice({ do: "damage", dice: "1d6", byLevel: { "5": "1d8" }, stat: "wis" }, null)).toEqual({ do: "damage", stat: "wis" });
     const hit = { do: "damage", when: "hit", dice: "1d6", if: "advantage" };
