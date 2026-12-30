@@ -29,6 +29,8 @@ const d6 = { count: 1, sides: 6, bonus: 0 };
 const scored = { stats: { str: {}, wis: {}, cha: {} }, "classes.knight.mainStat": "str", "classes.witch.mainStat": "cha" };
 /** These fields on a skill of the knight (`grit`), with its block. */
 const gritting = (block: object, row: object = {}) => ({ "skills.grit": { id: "grit", classes: { knight: 1 }, target: "self", cost: "bonus", effects: [block], ...row } });
+/** Extra damage only against these types of enemy. */
+const against = (types: unknown) => [{ damage: d6, damageType: "fire", against: types }];
 /** Another spell of the witch. */
 const casting = (row: object) => ({ "spells.bolt": { id: "bolt", classes: { witch: 1 }, target: "enemy", cost: 1, roll: "attack", power: d6, damageType: "fire", ...row } });
 
@@ -185,6 +187,14 @@ describe("checkGame", () => {
     expectOne(sending({ dcStat: "chr" }), "error", "skills.grit.effects[0].sendsBack.dcStat", 'Did you mean "cha"');
     expectOne(sending({ spends: "grit" }), "error", "skills.grit.effects[0].sendsBack.spends", 'has no "uses"');
     expectOne(gritting({ do: "reduceHit", dice: d6, types: ["fyre"] }, { cost: "reaction" }), "error", "skills.grit.effects[0].types", 'Did you mean "fire"');
+  });
+
+  it("knows extra damage against some types of enemy", () => {
+    const typed = { enemyTypes: { undead: {} }, "enemies.rat.type": "undead" };
+    expect(found({ ...typed, ...casting({ extraDamage: against(["undead"]) }) })).toEqual([]);
+    expectOne({ ...typed, ...casting({ extraDamage: against(["undeed"]) }) }, "error", "spells.bolt.extraDamage[0].against", 'Did you mean "undead"');
+    expectOne({ ...typed, ...casting({ extraDamage: against([]) }) }, "error", "spells.bolt.extraDamage[0].against", "Leave it out for all");
+    expectOne({ ...typed, "enemies.rat.attack.extraDamage": against(["undead"]) }, "warning", "enemies.rat.attack.extraDamage[0].against", "never comes");
   });
 
   it("knows cantrips with more hits, and what a save or the main stat does", () => {

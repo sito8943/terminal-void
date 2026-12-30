@@ -45,7 +45,12 @@ function extras(game: Obj): Problem[] {
   const unused = rowsOf(game.spells).flatMap(([k, s]) =>
     s.extraDamage !== undefined && s.power === undefined ? [warning(`spells.${k}.extraDamage`, `Only spells with "power" deal damage: this extra damage never comes. Give the spell "power", or remove it.`)] : [],
   );
-  return [...shapes, ...unused];
+  const aimed = extraPartsOf(game).flatMap(({ where, part: { against } }) => {
+    if (against === undefined) return [];
+    if (!Array.isArray(against) || against.length === 0) return [error(`${where}.against`, `The types of enemy it comes against: a list of ids of "enemyTypes", like ["undead"]. Leave it out for all.`)];
+    return where.startsWith("enemies.") ? [warning(`${where}.against`, `Enemies attack the hero, who has no enemy type: this damage never comes. Remove "against", or the part.`)] : [];
+  });
+  return [...shapes, ...unused, ...aimed];
 }
 
 export function damage(game: Obj): Problem[] {

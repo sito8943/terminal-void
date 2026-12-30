@@ -88,7 +88,13 @@ const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) =>
             ...rowsOf(g.conditions).flatMap(([k, c]) => (typeof c.attackStat === "string" ? [{ where: `conditions.${k}.attackStat`, id: c.attackStat }] : [])),
           ],
   },
-  { to: "enemyTypes", find: (g) => rowsOf(g.enemies).flatMap(([k, e]) => (e.type === undefined ? [] : [{ where: `enemies.${k}.type`, id: e.type }])) },
+  {
+    to: "enemyTypes",
+    find: (g) => [
+      ...rowsOf(g.enemies).flatMap(([k, e]) => (e.type === undefined ? [] : [{ where: `enemies.${k}.type`, id: e.type }])),
+      ...extraPartsOf(g).flatMap(({ where, part }) => textsOf(part.against, `${where}.against`)),
+    ],
+  },
   {
     to: "skills",
     find: (g) => [
