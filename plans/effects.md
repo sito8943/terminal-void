@@ -59,8 +59,9 @@ Simple first: a first try with the sentence's words as controls showed too much 
 
 - A skill is a short list, one line for each effect (Heal, 1d8 + WIS, You or an ally), under the moment it happens (When used).
 - A click opens one line, never two: who, how much, and its type. The rest (when, a save, more per level) is in "More options".
-- "+ Add effect" shows the 12 effects by name.
-- "Try it" opens the player's button under the list, who can be chosen, and what happens.
+- "+ Add effect" shows the effects by name; for a skill that is used, the ones that work by themselves wait behind a button.
+- "Try it" plays a battle with the real engine (`features/things/lib/trial.ts`): a hero that knows the skill, at half their HP,
+  against two enemies with 30 HP, and tells what each move changed. A skill only enemies have can't be tried yet.
 
 ## Steps
 
@@ -69,5 +70,5 @@ Each step ends with every test green, and with the same seeds giving the same ba
 1. (Done) Who: `to` on each effect, the hero as a target in the actions and the menu, Divine Spark as one skill.
 2. Spells use the same `effects` list as skills.
 3. When: the triggers, and the 27 blocks become the 12 of the table.
-4. Studio: the builder above, for skills and spells.
+4. Studio: the builder above. (Done for skills, before steps 2 and 3; each effect's moment is `when` in `EFFECTS`.) Spells get it after step 2.
 5. The data of every game changes to the new form with a script; the checker explains the old fields. One form, no old one kept.
