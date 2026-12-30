@@ -70,7 +70,6 @@ export const messages: GenericMessageTexts = {
   "error.notHurtEnough": ({ hp }) => `Esto solo cura hasta ${hp} PV.`,
   "error.alreadyInspired": () => "Ya guardas un dado.",
   "error.alreadyQuick": () => "Tu próximo hechizo ya es rápido.",
-  "error.oneSpell": () => "Solo un hechizo que cueste PM este turno, si uno de ellos es rápido.",
   "error.skillPassive": ({ skill }) => `${skill} actúa por sí sola cuando la necesitas.`,
   "error.unknownSpell": () => "No conoces ese hechizo.",
   "error.notEnoughMana": ({ cost }) => `No tienes suficientes PM: necesitas ${cost}.`,

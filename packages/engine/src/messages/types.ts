@@ -149,8 +149,6 @@ export interface MessageParams {
   "error.notHurtEnough": { hp: number };
   "error.alreadyInspired": None;
   "error.alreadyQuick": None;
-  /** A quickened spell and another that costs MP in the same turn. */
-  "error.oneSpell": None;
   "error.notEnoughMana": { cost: number };
   /** A skill or spell that costs HP needs more than that left. */
   "error.notEnoughHp": { cost: number };

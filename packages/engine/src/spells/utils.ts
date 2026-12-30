@@ -63,7 +63,6 @@ export function spellError(game: GameData, c: Character, battle: BattlePhase, ke
   if (effects.form) return msg("error.inForm", { form: ref("enemy", effects.form) }, "warn");
   if (bonusAction && !budget.bonus) return line("error.noBonus", "warn");
   if (!bonusAction && budget.actions <= 0) return line("error.noAction", "warn");
-  if (cost > 0 && (budget.costly === "closed" || (budget.quickened && budget.costly))) return line("error.oneSpell", "warn");
   if (afterHit) {
     const { hit } = budget;
     if (!hit || (afterHit === "melee" && hit.ranged) || (enemies[hit.index]?.hp ?? 0) <= 0) return line("error.noHit", "warn");
