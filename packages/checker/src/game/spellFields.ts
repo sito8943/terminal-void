@@ -1,46 +1,71 @@
-// The fields of a spell for concentration, what follows a hit, and what grows with its caster.
+// What a spell says about itself, besides its effects: how it is cast, kept up, and what grows with its caster.
 
 import { isObj, obj, str, type Obj } from "../data";
 import { error, suggestion } from "../report";
 import type { Problem } from "../types";
-import { savesOf } from "./utils";
+import { isForEnemies, isUsed, ruleOf } from "./effects";
+import { blocksOf, savesOf } from "./utils";
 
 /** Spells only heroes cast. */
-export const heroesOnly = (spell: Obj): boolean => spell.marks !== undefined || spell.afterHit !== undefined;
+export const heroesOnly = (spell: Obj): boolean => spell.afterHit !== undefined || blocksOf(spell).some((b) => b.do === "mark");
 
-const FLAGS = ["addsStat", "concentration", "repeats", "lingers"];
+/** An enemy can cast it at the hero, or on itself from a mechanic: only what is for an ally does nothing for it. */
+export const hurtsHero = (spell: Obj): boolean => blocksOf(spell).some((b) => isUsed(b) && isForEnemies(b) && ruleOf(b)?.enemies === true);
+
+/** How each field of the old spells is written now, in "effects". */
+const OLD: Readonly<Record<string, string>> = {
+  power: `{ "do": "damage", "dice": … }`,
+  heals: `{ "do": "heal", "to": "ally", "dice": … }`,
+  drain: `{ "do": "heal", "when": "hit", "share": … }`,
+  marks: `{ "do": "mark", "dice": … }`,
+  shield: `{ "do": "armor", "ac": … }`,
+  lingers: `another "damage" effect with "when": "turnEnd"`,
+  summon: `{ "do": "summon", "enemies": [ … ] }`,
+  condition: `{ "do": "condition", "condition": …, "save": … }`,
+  status: `{ "do": "condition", "condition": …, "save": … }`,
+  roll: `"roll": "attack" or "save": "<a save>" of the effect; nothing when it always lands`,
+  target: `"to" of the effect: "ally", "enemy" or "enemies"`,
+  addsStat: `"stat": "main" of the effect`,
+  damageType: `"damageType" of the effect`,
+  hits: `"hits" of the effect`,
+  maxTargets: `"maxTargets" of the effect`,
+  onSave: `"onSave" of the effect`,
+  extraDamage: `"extraDamage" of the effect`,
+};
+
+const FLAGS = ["concentration", "repeats", "bonusAction", "reaction"];
 const AFTER = ["melee", "any"];
 
-export function spellFields(where: string, s: Obj, saves: readonly string[]): Problem[] {
+export function spellFields(where: string, s: Obj): Problem[] {
   const out: Problem[] = [];
   const bad = (field: string, message: string) => out.push(error(`${where}.${field}`, message));
+  for (const [field, now] of Object.entries(OLD)) if (s[field] !== undefined) bad(field, `"${field}" is gone from spells: what a spell does is in "effects", as in skills. Now it is ${now}.`);
   for (const field of FLAGS) if (s[field] !== undefined && typeof s[field] !== "boolean") bad(field, `This is true or false. It is ${JSON.stringify(s[field])}.`);
   if (s.cantrip !== undefined && typeof s.cantrip !== "boolean" && s.cantrip !== "hits") bad("cantrip", `This is true (one more die as the hero grows) or "hits" (one more hit). It is ${JSON.stringify(s.cantrip)}.`);
-  const saved = saves.includes(str(s.roll) ?? "");
-  if (s.addsStat === true && s.power === undefined && s.heals === undefined) bad("addsStat", `It adds the main stat to "power" or "heals", and it has neither.`);
-  if (s.onSave !== undefined) {
-    if (s.onSave !== "none") bad("onSave", `This is "none" (nothing on a save), or leave it out for half. It is ${JSON.stringify(s.onSave)}.`);
-    else if (!saved || s.power === undefined) bad("onSave", `It says what a save leaves of the damage: it needs "power" and a save "roll" (${saves.join(", ")}).`);
-  }
-  for (const field of ["repeats", "lingers", "marks"]) {
-    if (s[field] !== undefined && s[field] !== false && s.concentration !== true) bad(field, `"${field}" lasts while the hero keeps the spell up. Add concentration: true.`);
-  }
-  if (s.lingers === true && (!saved || s.power === undefined)) bad("lingers", `It hurts again at the end of each enemy's turn: it needs "power" and a save "roll" (${saves.join(", ")}).`);
-  if (s.marks !== undefined) {
-    if (!isObj(s.marks)) bad("marks", `The extra damage on the marked enemy, like { "dice": "1d6" }.`);
-    const { spells } = obj(s.marks);
-    if (spells !== undefined && typeof spells !== "boolean") bad("marks.spells", `This is true or false. It is ${JSON.stringify(spells)}.`);
-    if (s.target !== "enemy") bad("target", `"marks" needs an enemy to mark. Set target: "enemy".`);
-  }
+  if (s.repeats === true && s.concentration !== true) bad("repeats", `It is cast again for free while the hero keeps it up. Add concentration: true.`);
+  if (s.bonusAction === true && s.reaction === true) bad("bonusAction", `A reaction takes no bonus action. Keep one of the two.`);
+  const effects = blocksOf(s);
+  const hurts = effects.some((b) => b.do === "damage" && isUsed(b));
+  if (s.reaction === true && effects.some((b) => b.do === "armor") && effects.some(isUsed)) bad("effects", `A reaction spell raises "armor" against a hit, or answers the enemy that hurt the hero. Keep one of the two.`);
   if (s.afterHit !== undefined) {
     const after = str(s.afterHit) ?? "";
     if (!AFTER.includes(after)) bad("afterHit", `This is "melee" or "any". ${suggestion(after, AFTER)}`);
-    if (s.roll !== "none") bad("roll", `A spell cast after a hit doesn't roll. Set roll: "none".`);
-    if (s.power === undefined) bad("afterHit", `It adds damage to a hit. Add "power".`);
-    if (s.target !== "enemy") bad("target", `It goes at the enemy that was hit. Set target: "enemy".`);
+    if (!hurts) bad("afterHit", `It adds damage to a hit. Add a "damage" effect.`);
+    if (effects.some((b) => b.roll === "attack")) bad("effects", `A spell cast after a hit doesn't roll to attack. Remove "roll".`);
     if (s.reaction === true) bad("reaction", `A spell cast after a hit is not a reaction. Keep one of the two.`);
   }
   return out;
+}
+
+/** A spell has to do something when it is cast, or when it answers a hit. */
+export function usefulSpell(where: string, s: Obj): Problem[] {
+  // The old fields say what to do already.
+  if (s.effects === undefined && Object.keys(OLD).some((field) => s[field] !== undefined)) return [];
+  if (s.effects !== undefined && (!Array.isArray(s.effects) || !s.effects.every(isObj))) return [error(`${where}.effects`, `This is a list of effects, like [{ "do": "damage", "dice": "1d8" }].`)];
+  const effects = blocksOf(s);
+  if (s.reaction === true ? effects.some((b) => b.do === "armor" || (isUsed(b) && isForEnemies(b))) : effects.some((b) => isUsed(b) || b.do === "armor")) return [];
+  const fix = s.reaction === true ? `A reaction spell works with "armor" (against a hit) or with what is for an enemy, like "damage" (to who hurt the hero).` : `Add an effect, like { "do": "damage", "dice": "1d8" }, "heal" or "condition".`;
+  return [error(where, `This spell does nothing. ${fix}`)];
 }
 
 /** The save that keeps a spell with `concentration` up. */

@@ -72,8 +72,6 @@ export const SKILL_COSTS = ["action", "bonus", "free", "passive", "reaction"];
 /** The blocks an enemy can use for now; `extraDamage` only with `when: "wounded"`. The rest are for heroes until the engine learns them. */
 export const ENEMY_BLOCKS: readonly string[] = Object.entries(EFFECTS).filter(([, rule]) => rule.enemies).map(([kind]) => kind);
 export const REWARDS = ["loot", "mana", "xp"];
-/** What a spell rolls besides a save. */
-export const SPELL_ROLLS = ["attack", "none"];
 export const EVENTS = ["surprise", "battle", "nothing", "treasure"];
 
 

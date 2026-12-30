@@ -3,7 +3,7 @@
 import { idsOf, list, num, obj, rowsOf, type Obj } from "../data";
 import { warning } from "../report";
 import type { Problem } from "../types";
-import { blocksOf, dropsOf, formsOf, givesOf, learnersOf, mechanicsOf, rewardsOf } from "./utils";
+import { blocksOf, dropsOf, effectsIn, formsOf, givesOf, learnersOf, mechanicsOf, rewardsOf } from "./utils";
 
 /** Rows of `table` whose id is in none of `used`. */
 const left = (game: Obj, table: string, used: unknown[], message: string): Problem[] => {
@@ -15,8 +15,7 @@ export function unused(game: Obj): Problem[] {
   const rooms = rowsOf(game.rooms).map(([, r]) => r);
   const enemies = [
     ...rowsOf(game.areas).flatMap(([, a]) => list(a.groups).flatMap((g) => list(obj(g).enemies))),
-    ...rowsOf(game.skills).flatMap(([, s]) => blocksOf(s).flatMap((b) => [...list(b.enemies), ...formsOf(b).map(([, id]) => id)])),
-    ...rowsOf(game.spells).flatMap(([, s]) => list(s.summon)),
+    ...effectsIn(game).flatMap(({ b }) => [...list(b.enemies), ...formsOf(b).map(([, id]) => id)]),
     ...rooms.map((r) => r.boss),
   ];
   const items = [

@@ -14,9 +14,9 @@ const GAME: GameData = {
   enemyTypes: { vermin: { weak: ["fire"] } },
   starterWeapons: { knight: "club", witch: "wand" },
   spells: {
-    spark: { id: "spark", classes: { witch: 1 }, target: "enemy", cost: 0, roll: "attack", power: dice(1, 8), damageType: "fire" },
-    lullaby: { id: "lullaby", classes: { witch: 2 }, target: "enemy", cost: 1, roll: "wis", condition: "asleep" },
-    ward: { id: "ward", classes: { witch: 1 }, target: "self", cost: 2, roll: "none", reaction: true, shield: { ac: 4 } },
+    spark: { id: "spark", classes: { witch: 1 }, cost: 0, effects: [{ do: "damage", dice: dice(1, 8), damageType: "fire", roll: "attack" }] },
+    lullaby: { id: "lullaby", classes: { witch: 2 }, cost: 1, effects: [{ do: "condition", condition: "asleep", save: "wis" }] },
+    ward: { id: "ward", classes: { witch: 1 }, cost: 2, reaction: true, effects: [{ do: "armor", ac: 4 }] },
   },
   skills: {
     grit: { id: "grit", classes: { knight: 1 }, cost: "bonus", effects: [{ do: "heal", dice: dice(1, 6) }] },

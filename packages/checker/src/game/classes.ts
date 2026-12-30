@@ -1,7 +1,7 @@
 import { idsOf, isObj, list, obj, rowsOf, str, type Obj } from "../data";
 import { error, suggestion, warning } from "../report";
 import type { Problem } from "../types";
-import { savesOf } from "./utils";
+import { blocksOf, savesOf } from "./utils";
 
 /** Each class can fight from the start; what classes and races say about checks is right. */
 export function classes(game: Obj): Problem[] {
@@ -17,8 +17,8 @@ export function classes(game: Obj): Problem[] {
       if (!savesOf(game).includes(name)) out.push(error(`classes.${key}.saves[${i}]`, `There is no save "${name}". ${suggestion(name, savesOf(game))}`));
     });
     const own = spells.filter((s) => obj(s.classes)[key] !== undefined);
-    if (own.length > 0 && !own.some((s) => obj(s.classes)[key] === 1 && s.power !== undefined && !s.reaction)) {
-      out.push(warning(`classes.${key}`, `"${key}" has spells, but none that does damage at level 1. Give it one with "power", like a cantrip.`));
+    if (own.length > 0 && !own.some((s) => obj(s.classes)[key] === 1 && blocksOf(s).some((b) => b.do === "damage") && !s.reaction)) {
+      out.push(warning(`classes.${key}`, `"${key}" has spells, but none that does damage at level 1. Give it one with a "damage" effect, like a cantrip.`));
     }
     return out;
   });

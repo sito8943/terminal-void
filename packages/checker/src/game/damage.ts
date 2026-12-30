@@ -4,7 +4,7 @@ import { idsOf, isObj, num, obj, rowsOf, str, type Obj } from "../data";
 import { attacksOf, extraListsOf, extraPartsOf } from "./attacks";
 import { error, warning } from "../report";
 import type { Problem } from "../types";
-import { blockTypesOf } from "./utils";
+import { blockTypesOf, effectsIn } from "./utils";
 
 /** A damage type's group: another type, with no group itself (one level). Whether it is there at all, references say. */
 function groups(game: Obj): Problem[] {
@@ -22,7 +22,6 @@ function dealtGroups(game: Obj): Problem[] {
   const groupIds = new Set(rowsOf(game.damageTypes).flatMap(([, row]) => str(row.of) ?? []));
   const dealt = [
     ...rowsOf(game.items).map(([k, i]) => ({ where: `items.${k}.damageType`, id: i.damageType })),
-    ...rowsOf(game.spells).map(([k, s]) => ({ where: `spells.${k}.damageType`, id: s.damageType })),
     ...blockTypesOf(game),
     ...attacksOf(game).map(({ where, attack }) => ({ where: `${where}.damageType`, id: attack.damageType })),
     ...rowsOf(game.conditions).map(([k, c]) => ({ where: `conditions.${k}.hurts.damageType`, id: obj(c.hurts).damageType })),
@@ -36,14 +35,14 @@ function dealtGroups(game: Obj): Problem[] {
   });
 }
 
-/** Extra damage: a list of parts, each with its dice and its type; on a spell, only one with power uses it. */
+/** Extra damage: a list of parts, each with its dice and its type; in an effect, only "damage" uses it. */
 function extras(game: Obj): Problem[] {
   const shapes = extraListsOf(game).flatMap(({ where, parts }) => {
     const fine = Array.isArray(parts) && parts.every((part) => isObj(part) && part.damage !== undefined && typeof part.damageType === "string");
     return fine ? [] : [error(where, `A list of the damage that comes on top of a hit, each with its dice and its type: [{ "damage": "1d4", "damageType": "fire" }].`)];
   });
-  const unused = rowsOf(game.spells).flatMap(([k, s]) =>
-    s.extraDamage !== undefined && s.power === undefined ? [warning(`spells.${k}.extraDamage`, `Only spells with "power" deal damage: this extra damage never comes. Give the spell "power", or remove it.`)] : [],
+  const unused = effectsIn(game).flatMap(({ where, b }) =>
+    b.extraDamage !== undefined && b.do !== "damage" ? [warning(`${where}.extraDamage`, `Only "damage" effects deal damage: this extra damage never comes. Move it to one, or remove it.`)] : [],
   );
   const aimed = extraPartsOf(game).flatMap(({ where, part: { against } }) => {
     if (against === undefined) return [];
@@ -58,9 +57,11 @@ export function damage(game: Obj): Problem[] {
   const typed = idsOf(game.damageTypes).length > 0;
   for (const [key, s] of rowsOf(game.spells)) {
     if ("fire" in s) out.push(error(`spells.${key}.fire`, `"fire" is gone from spells. Give the spell "damageType": "fire" and add "stoppedBy": ["fire"] to the enemies that stop regenerating.`));
-    // The engine takes a spell with no type as plain damage, so this is a warning: it works, but nothing can ever resist it.
-    if (typed && s.power !== undefined && s.damageType === undefined) {
-      out.push(warning(`spells.${key}.damageType`, `A damage spell without a damage type: nothing is weak to it or resists it. Add "damageType" (an id of "damageTypes").`));
+  }
+  for (const { where, b } of effectsIn(game)) {
+    // The engine takes damage with no type as plain damage, so this is a warning: it works, but nothing can ever resist it.
+    if (typed && b.do === "damage" && b.damageType === undefined) {
+      out.push(warning(`${where}.damageType`, `Damage without a type: nothing is weak to it or resists it. Add "damageType" (an id of "damageTypes").`));
     }
   }
   for (const [key, e] of rowsOf(game.enemies)) {

@@ -2,6 +2,9 @@ import { idsOf, isObj, list, num, obj, rowsOf, textsOf, type Obj } from "../data
 import type { Reference } from "./types";
 
 export const blocksOf = (skill: Obj): Obj[] => list(skill.effects).map(obj);
+/** Every effect of the skills and the spells, with where it is. */
+export const effectsIn = (game: Obj): { where: string; table: "skills" | "spells"; b: Obj }[] =>
+  (["skills", "spells"] as const).flatMap((table) => rowsOf(game[table]).flatMap(([k, row]) => blocksOf(row).map((b, i) => ({ where: `${table}.${k}.effects[${i}]`, table, b }))));
 export const rewardsOf = (feature: Obj): Obj[] => list(feature.rewards).map(obj);
 /** What an NPC gives: rewards like a feature's. */
 export const givesOf = (npc: Obj): Obj[] => list(npc.gives).map(obj);
@@ -28,11 +31,8 @@ export const savesOf = (game: Obj): readonly string[] => {
 export const defenseIds = (value: unknown, where: string): { where: string; id: unknown }[] =>
   isObj(value) ? Object.keys(value).map((id) => ({ where: `${where}.${id}`, id })) : textsOf(value, where);
 
-/** The damage types the blocks of the skills and the marks of the spells deal as their own, with where each is. */
-export const blockTypesOf = (game: Obj): Reference[] => [
-  ...rowsOf(game.skills).flatMap(([k, s]) => blocksOf(s).flatMap((b, i) => (b.damageType === undefined ? [] : [{ where: `skills.${k}.effects[${i}].damageType`, id: b.damageType }]))),
-  ...rowsOf(game.spells).flatMap(([k, s]) => (obj(s.marks).damageType === undefined ? [] : [{ where: `spells.${k}.marks.damageType`, id: obj(s.marks).damageType }])),
-];
+/** The damage types the effects of skills and spells deal as their own, with where each is. */
+export const blockTypesOf = (game: Obj): Reference[] => effectsIn(game).flatMap(({ where, b }) => (b.damageType === undefined ? [] : [{ where: `${where}.damageType`, id: b.damageType }]));
 
 /** The `forms` of a shapeshift: enemy ids by level. */
 export const formsOf = (block: Obj): [string, unknown][] => Object.entries(obj(block.forms));

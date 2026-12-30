@@ -1,8 +1,9 @@
-// The fields of the blocks of a skill, and the uses a skill has or borrows.
+// The fields of the effects of skills and spells, and the uses a skill has or borrows.
 
 import { isObj, list, num, obj, rowsOf, str, type Obj } from "../data";
 import { error, suggestion, warning } from "../report";
 import type { Problem } from "../types";
+import { namedCondition } from "./conditions";
 import { blocksOf, formsOf, maxLevelOf, savesOf } from "./utils";
 
 const whole = (value: unknown, from: number): boolean => Number.isInteger(value) && Number(value) >= from;
@@ -26,6 +27,13 @@ function byLevels(game: Obj, where: string, value: unknown, what: string): Probl
 }
 
 function heal(where: string, at: string, s: Obj, b: Obj): Problem[] {
+  if (b.share !== undefined) {
+    const others = ["dice", "byLevel", "perLevel", "stat", "points"].filter((field) => b[field] !== undefined);
+    return [
+      ...(b.when === "hit" ? [] : [error(`${at}.when`, `"share" gives back a part of the damage of a hit. Add when: "hit".`)]),
+      ...(others.length > 0 ? [error(`${at}.share`, `It gives back a part of the damage. Remove ${others.map((field) => `"${field}"`).join(", ")}, or "share".`)] : []),
+    ];
+  }
   const out = [...optionalWhole(`${at}.perLevel`, b.perLevel, 0, "HP for each level"), ...optionalStat(`${at}.stat`, b.stat)];
   const upTo = num(b.upTo);
   if (b.upTo !== undefined && !(upTo !== undefined && upTo > 0 && upTo <= 1)) out.push(error(`${at}.upTo`, `The share of the max HP it heals up to: above 0, up to 1 (0.5 is half). It is ${JSON.stringify(b.upTo)}.`));
@@ -35,16 +43,51 @@ function heal(where: string, at: string, s: Obj, b: Obj): Problem[] {
     const others = ["dice", "perLevel", "stat"].filter((field) => b[field] !== undefined);
     if (others.length > 0) out.push(error(`${at}.points`, `A pool gives back what is missing. Remove ${others.map((field) => `"${field}"`).join(", ")}, or "points".`));
   } else if (b.dice === undefined && !b.perLevel && b.stat === undefined) {
-    out.push(error(at, `It heals nothing. Add "dice", "perLevel", "stat" or "points".`));
+    out.push(error(at, `It heals nothing. Add "dice", "perLevel", "stat", "points", or "share" of a hit.`));
   }
   return out;
 }
 
-/** The save of an enemy against a skill, and the stat of the hero it is against. */
-function saveAgainst(game: Obj, where: string, { save, dcStat }: Obj): Problem[] {
+/** A save by its id. */
+function saveId(game: Obj, where: string, save: unknown): Problem[] {
   const known = savesOf(game);
   const name = str(save) ?? "";
-  return [...(known.includes(name) ? [] : [error(`${where}.save`, `There is no save "${name}". ${suggestion(name, known)}`)]), ...statId(`${where}.dcStat`, dcStat)];
+  return known.includes(name) ? [] : [error(where, `There is no save "${name}". ${suggestion(name, known)}`)];
+}
+
+/** The save of an enemy against a skill, and the stat of the hero it is against. */
+const saveAgainst = (game: Obj, where: string, { save, dcStat }: Obj): Problem[] => [...saveId(game, `${where}.save`, save), ...statId(`${where}.dcStat`, dcStat)];
+
+/** The save of an effect, which can be left out. Without `dcStat` it is against the save DC of the spells. */
+const optionalSave = (game: Obj, at: string, { save, dcStat }: Obj): Problem[] => [
+  ...(save === undefined ? [] : saveId(game, `${at}.save`, save)),
+  ...optionalStat(`${at}.dcStat`, dcStat),
+  ...(save === undefined && dcStat !== undefined ? [error(`${at}.dcStat`, `It is the stat of the DC of a save, and there is none. Add "save", or remove it.`)] : []),
+];
+
+/** How many enemies it reaches at most. */
+const reach = (at: string, b: Obj): Problem[] => [
+  ...optionalWhole(`${at}.maxTargets`, b.maxTargets, 1, "How many enemies it reaches at most"),
+  ...(b.maxTargets !== undefined && b.to !== "enemies" ? [error(`${at}.maxTargets`, `It counts the enemies it reaches. Set to: "enemies", or remove it.`)] : []),
+];
+
+function damage(game: Obj, at: string, b: Obj): Problem[] {
+  const out = [
+    ...byLevels(game, `${at}.byLevel`, b.byLevel, "the dice"),
+    ...optionalWhole(`${at}.perLevel`, b.perLevel, 0, "More damage for each level"),
+    ...optionalStat(`${at}.stat`, b.stat),
+    ...optionalSave(game, at, b),
+    ...reach(at, b),
+    ...optionalWhole(`${at}.hits`, b.hits, 1, "How many times it hits"),
+  ];
+  if (b.roll !== undefined && b.roll !== "attack") out.push(error(`${at}.roll`, `This is "attack" (it rolls to hit), or leave it out: then the enemy makes its "save", or it always lands. It is ${JSON.stringify(b.roll)}.`));
+  if (b.roll !== undefined && b.save !== undefined) out.push(error(`${at}.save`, `It rolls to attack or the enemy saves, not both. Remove "roll" or "save".`));
+  if (b.onSave !== undefined) {
+    if (b.onSave !== "none") out.push(error(`${at}.onSave`, `This is "none" (nothing on a save), or leave it out for half. It is ${JSON.stringify(b.onSave)}.`));
+    else if (b.save === undefined) out.push(error(`${at}.onSave`, `It says what a save leaves of the damage, and there is none. Add "save": ${savesOf(game).join(", ")}.`));
+  }
+  if (b.hits !== undefined && b.save !== undefined) out.push(error(`${at}.hits`, `Enemies save once against all of it. Remove "hits" or "save".`));
+  return out;
 }
 
 /** What the attacker risks when a reduced hit goes back to it. */
@@ -72,12 +115,18 @@ function block(game: Obj, where: string, at: string, s: Obj, b: Obj): Problem[] 
       ];
     }
     case "damage":
+      return damage(game, at, b);
+    case "condition":
+      return [...namedCondition(game, `${at}.condition`, b.condition), ...optionalSave(game, at, b), ...reach(at, b)];
+    case "mark":
       return [
-        ...byLevels(game, `${at}.byLevel`, b.byLevel, "the dice"),
-        ...optionalWhole(`${at}.perLevel`, b.perLevel, 0, "More damage for each level"),
-        ...optionalStat(`${at}.stat`, b.stat),
-        ...saveAgainst(game, at, b),
-        ...(b.onSave === undefined || b.onSave === "none" ? [] : [error(`${at}.onSave`, `This is "none" (nothing on a save), or leave it out for half. It is ${JSON.stringify(b.onSave)}.`)]),
+        ...(b.spells === undefined || typeof b.spells === "boolean" ? [] : [error(`${at}.spells`, `This is true or false. It is ${JSON.stringify(b.spells)}.`)]),
+        ...(s.concentration === true ? [] : [error(`${where}.concentration`, `A mark lasts while the hero keeps the spell up. Add concentration: true.`)]),
+      ];
+    case "armor":
+      return [
+        ...(whole(b.ac, 1) ? [] : [error(`${at}.ac`, `The armor it adds against a hit: a whole number, 1 or more. It is ${JSON.stringify(b.ac)}.`)]),
+        ...(s.reaction === true ? [] : [error(`${where}.reaction`, `"armor" is raised by itself against a hit. Add reaction: true.`)]),
       ];
     case "inspire":
     case "cutRoll":
