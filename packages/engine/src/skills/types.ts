@@ -120,6 +120,8 @@ export type SkillEffect =
   | { do: "cutRoll"; dice: Dice; byLevel?: DiceByLevel }
   /** Knocks the enemy down (D&D 2024's Shove): it saves with the best of `saves` against 8 + the modifier of `stat` + proficiency. */
   | { do: "shove"; condition: Condition; stat: string; saves: readonly SaveKey[] }
+  /** Hurts the enemy aimed at (D&D's Divine Spark): it saves against 8 + the modifier of `dcStat` + proficiency for half, or for nothing with `onSave`. */
+  | { do: "damage"; dice: Dice; byLevel?: DiceByLevel; perLevel?: number; stat?: string; damageType?: string; save: SaveKey; dcStat: string; onSave?: "none" }
   /** Enemies only (Pack Tactics): advantage on its attacks while another enemy of the battle stands and can act. */
   | { do: "packTactics" };
 

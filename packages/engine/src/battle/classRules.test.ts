@@ -41,6 +41,7 @@ const ATTACK = { type: "attack", target: 0 } as const;
 const END = { type: "endTurn" } as const;
 const cast = (id: string, target = 0) => ({ type: "cast", spell: id, target }) as const;
 const use = (id: string) => ({ type: "skill", skill: id }) as const;
+const aimed = (id: string, target = 0) => ({ type: "skill", skill: id, target }) as const;
 
 /** The hero keeps a die of "word". */
 const inspired = (foe: Partial<Enemy>) => facing({}, { foe, effects: { ...NO_EFFECTS, inspired: { skill: "word", dice: dice(1, 6) } } });
@@ -289,6 +290,36 @@ describe("a monk's body", () => {
     expect(r.state.character?.hp).toBe(30 - 1 - 4);
     const burns = step(facing({}, { foe: { attack: { ...CLUB, damageType: "fire" } } }), END, seq(d(19)));
     expect(keysOf(burns)).not.toContain("battle.skill.deflect");
+  });
+});
+
+describe("a skill that hurts (Divine Spark)", () => {
+  const harm = { do: "damage", dice: flat(5), byLevel: { "5": flat(9) }, perLevel: 1, stat: "wis", damageType: "fire", save: "con", dcStat: "wis" } as const;
+  const spark = skill("spark", "action", [{ do: "heal", dice: flat(5) }], { uses: 2 });
+  const hurts = skill("hurts", "action", [harm], { target: "enemy", sharesUses: "spark" });
+  const strict = skill("strict", "action", [{ ...harm, onSave: "none" }], { target: "enemy" });
+  const { step, skillDice, skillUsesLeft } = createEngine(game([spark, hurts, strict]));
+
+  it("the enemy saves for half, with the uses of the other skill", () => {
+    // 5 + level 1 + WIS 1, against 8 + WIS 1 + proficiency 2.
+    const r = step(facing({}, { count: 2 }), aimed("hurts", 1), seq(d(2)));
+    expect(keysOf(r).slice(0, 2)).toEqual(["battle.skill.harm", "battle.spell.burst"]);
+    expect(r.messages[1]).toMatchObject({ params: { dc: 11, damage: 7 } });
+    expect([foeHp(r.state, 0), foeHp(r.state, 1)]).toEqual([40, 33]);
+    expect(skillUsesLeft(r.state.character!, battle(r.state), "spark")).toBe(1);
+    expect(foeHp(step(facing(), aimed("hurts"), seq(d(20))).state)).toBe(37);
+    expect(skillDice(facing({ level: 5 }).character!, "hurts")).toMatchObject({ bonus: 15 });
+  });
+
+  it("or for nothing, against the defenses of its type", () => {
+    expect(foeHp(step(facing(), aimed("strict"), seq(d(20))).state)).toBe(40);
+    expect(foeHp(step(facing({}, { foe: { immune: ["fire"] } }), aimed("hurts"), seq(d(2))).state)).toBe(40);
+  });
+
+  it("bringing down the last enemy wins the battle", () => {
+    const r = step(facing({}, { foe: { hp: 3 } }), aimed("hurts"), seq(d(2)));
+    expect(keysOf(r)).toContain("battle.victory");
+    expect(r.state.phase.kind).not.toBe("battle");
   });
 });
 

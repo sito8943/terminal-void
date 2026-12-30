@@ -1,14 +1,14 @@
 // The reaction skills the hero uses by themselves when an enemy attacks.
 
-import { diceMost, formatDice, rollDice } from "../dice";
+import { diceMost, rollDice } from "../dice";
 import { lookup, type GameData } from "../game-data";
 import { msg, nameOf, ref } from "../messages";
 import type { Rng } from "../rng";
 import type { EffectOf, KnownEffect, SkillEffectKind } from "../skills/types";
 import { effectDice, heroUser, knownEffects, sentBackDice, skillUsesLeft, spendUses } from "../skills/utils";
 import type { Enemy } from "../types";
-import { canReact, conditionSave, skillDc } from "./conditions";
-import { hurtEnemy } from "./damage";
+import { canReact } from "./conditions";
+import { saveOrHurt } from "./damage";
 import type { Turn } from "./types";
 import { isStanding, say, spend, withEffects } from "./utils";
 
@@ -47,12 +47,6 @@ export function sendBack(game: GameData, before: Turn, { key, effect: { sendsBac
   if (spends !== undefined && skillUsesLeft(game, c, before, spends) === 0) return before;
   const paid = spends === undefined ? before : withEffects(before, { used: spendUses(game, before.effects.used, lookup(game, "skills", spends)) });
   const left = spends === undefined ? null : skillUsesLeft(game, c, paid, spends);
-  const target = nameOf(enemy);
-  const params = { hero: c.name, skill: ref("skill", key), target, ...(spends !== undefined && left !== null && { left, spent: ref("skill", spends) }) };
-  const { turn, check, saved } = conditionSave(game, say(paid, msg("battle.skill.sendBack", params, "good")), index, save, skillDc(game, c, dcStat), rng);
-  if (saved) return say(turn, msg("battle.spell.saved", { target, ...check }, "warn"));
-  const power = sentBackDice(sendsBack, heroUser(game, c));
-  const diceRoll = rollDice(rng, power);
-  const damage = Math.max(diceRoll, 0);
-  return hurtEnemy(game, say(turn, msg("battle.spell.burst", { target, damage, ...check, dice: formatDice(power), diceRoll })), index, damage, rng, damageType);
+  const params = { hero: c.name, skill: ref("skill", key), target: nameOf(enemy), ...(spends !== undefined && left !== null && { left, spent: ref("skill", spends) }) };
+  return saveOrHurt(game, say(paid, msg("battle.skill.sendBack", params, "good")), index, { power: sentBackDice(sendsBack, heroUser(game, c)), save, dcStat, damageType, onSave: "none" }, rng);
 }

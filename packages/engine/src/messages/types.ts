@@ -311,6 +311,8 @@ export interface MessageParams {
   "battle.skill.unshape": { hero: string };
   "battle.skill.quicken": { hero: string; skill: Name };
   "battle.skill.tempHp": { hero: string; skill: Name; hp: number };
+  /** A skill that hurts an enemy: its save follows. */
+  "battle.skill.harm": { hero: string; skill: Name; target: Name };
   "battle.skill.mark": { hero: string; target: Name };
   /** A reaction skill, by itself: the hero takes only this `share` of the hit that follows. */
   "battle.skill.dodge": { hero: string; attacker: Name; share: number };

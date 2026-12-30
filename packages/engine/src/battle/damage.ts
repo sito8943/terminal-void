@@ -9,8 +9,8 @@ import { levelUpMessages } from "../progress";
 import type { Rng } from "../rng";
 import { knownEffects } from "../skills/utils";
 import { heroModifier, maxHp } from "../stats";
-import type { Enemy, Item, Message, Name, Tone } from "../types";
-import { conditionDefenses, endByDamage } from "./conditions";
+import type { Dice, Enemy, Item, Message, Name, SaveKey, Tone } from "../types";
+import { conditionDefenses, conditionSave, endByDamage, skillDc } from "./conditions";
 import { collectDrops } from "./drops";
 import type { Turn } from "./types";
 import { say, show, withEffects } from "./utils";
@@ -86,6 +86,31 @@ export function hurtEnemy(game: GameData, before: Turn, index: number, rolled: n
   if (hurt.hp <= 0) return reward(game, show(next, msg("battle.victory", { enemy: nameOf(enemy) }, "good")), enemy, rng);
   // Conditions that end when it is hurt (asleep) end.
   return endByDamage(game, next, index);
+}
+
+/** What a skill of the hero does to an enemy that fails its save. */
+interface SaveHit {
+  power: Dice;
+  save: SaveKey;
+  /** The stat of the hero it saves against. */
+  dcStat: string;
+  damageType?: string | undefined;
+  /** A save leaves half of it, or nothing. */
+  onSave?: "none" | undefined;
+}
+
+/** The enemy at `index` saves against a skill of the hero, or takes its damage. */
+export function saveOrHurt(game: GameData, before: Turn, index: number, { power, save, dcStat, damageType, onSave }: SaveHit, rng: Rng): Turn {
+  const enemy = before.enemies[index];
+  if (!enemy || enemy.hp <= 0) return before;
+  const target = nameOf(enemy);
+  const { turn, check, saved } = conditionSave(game, before, index, save, skillDc(game, before.character, dcStat), rng);
+  if (saved && onSave === "none") return say(turn, msg("battle.spell.saved", { target, ...check }, "warn"));
+  const diceRoll = rollDice(rng, power);
+  const full = Math.max(diceRoll, 0);
+  const damage = saved ? Math.floor(full / 2) : full;
+  const params = { target, damage, ...check, dice: formatDice(power), diceRoll };
+  return hurtEnemy(game, say(turn, saved ? msg("battle.spell.half", params) : msg("battle.spell.burst", params)), index, damage, rng, damageType);
 }
 
 /**

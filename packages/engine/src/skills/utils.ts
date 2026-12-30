@@ -45,6 +45,10 @@ export function effectDice(effect: SkillEffect, { level, modifier }: SkillUser):
       const { dice = NO_DICE, perLevel = 0, stat, points } = effect;
       return points ? null : { ...dice, bonus: dice.bonus + perLevel * level + (stat === undefined ? 0 : modifier(stat)) };
     }
+    case "damage": {
+      const own = diceAt(effect.dice, effect.byLevel, level);
+      return { ...own, bonus: own.bonus + (effect.perLevel ?? 0) * level + (effect.stat === undefined ? 0 : modifier(effect.stat)) };
+    }
     case "reduceHit":
       return { ...effect.dice, bonus: effect.dice.bonus + (effect.perLevel ?? 0) * level + (effect.stat === undefined ? 0 : modifier(effect.stat)) };
     case "extraDamage": {

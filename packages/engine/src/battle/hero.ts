@@ -15,7 +15,7 @@ import type { ConditionHit, DamageCondition, DamagePart, Dice, Ref, SkillEffect,
 import { concentrate, keptBy } from "./concentration";
 import { canReact, checkEdge, combine, conditionAdvantage, conditionAttack, conditionDamage, conditionDefenses, conditionSave, conditionSpellDc, enemyHas, endByAttack, gainCondition, heroHas, hitEnemy, isHeldUpClose, shove, spellEdge, withCondition } from "./conditions";
 import { DAMAGE_PRIORITY } from "./constants";
-import { extraParts, gainTempHp, hurtEnemy, type PartRoll } from "./damage";
+import { extraParts, gainTempHp, hurtEnemy, saveOrHurt, type PartRoll } from "./damage";
 import { inspireAttack } from "./inspire";
 import type { Advantage, Strike, Targets, Turn } from "./types";
 import { alive, firstAlive, isStanding, rollAttack, say, spend, withEffects } from "./utils";
@@ -210,6 +210,13 @@ function useEffect(game: GameData, turn: Turn, key: string, effect: SkillEffect,
       return conceal(game, turn, effect, rng);
     case "shove":
       return shove(game, turn, effect, index, rng);
+    case "damage": {
+      const enemy = turn.enemies[index];
+      const power = effectDice(effect, heroUser(game, turn.character));
+      if (!enemy || !power) return turn;
+      const { save, dcStat, damageType, onSave } = effect;
+      return saveOrHurt(game, say(turn, msg("battle.skill.harm", { hero, skill: ref("skill", key), target: nameOf(enemy) })), index, { power, save, dcStat, damageType, onSave }, rng);
+    }
     case "gainCondition":
       return gainCondition(turn, "hero", effect);
     case "aim":
