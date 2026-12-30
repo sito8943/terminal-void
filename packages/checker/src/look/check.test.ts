@@ -170,6 +170,15 @@ describe("checkLook", () => {
     expect(says({ femal: {}, female: { race: {}, races: { elv: "Elfess", orc: 3 } } })).toEqual(["femal", "female.race", "female.races.orc", "female.races.elv"]);
   });
 
+  it("portraits only for races a hero can be of: not an unplayable one, nor one whose subraces are picked instead", () => {
+    const races = { elf: { id: "elf" }, wood: { id: "wood", of: "elf" }, orc: { id: "orc", playable: false }, human: { id: "human" } };
+    const data = { races, defaultRace: "human", genders: { female: { id: "female" }, male: { id: "male" } }, defaultGender: "male" };
+    const names = { "texts.en.content.races": { elf: "Elf", wood: "Wood Elf", orc: "Orc", human: "Human" }, "texts.en.content.genders": { female: "Female", male: "Male" } };
+    const src = { src: "p.svg" };
+    expect(check({ ...names, "pictures.races": { wood: src, human: src } }, data)).toEqual([]);
+    expect(check({ ...names, "pictures.races": { human: src } }, data).map((p) => p.where)).toEqual(["pictures.races.wood_female", "pictures.races.wood_male"]);
+  });
+
   it("says what is wrong with a battle order", () => {
     expect(check({ battleOrder: { witch: ["spells", "attack"] } })).toEqual([]);
     const messages = check({ battleOrder: { wich: ["spels", "flee", "flee"] } }).map((p) => p.message);
