@@ -5,7 +5,7 @@ import { casterLevel } from "../challenge";
 import { heroModifier, maxHp, statModifier, weaponCrit } from "../stats";
 import type { BattlePhase, Character, Dice, DiceByLevel, Enemy, Message, Skill, SkillEffect, TurnBudget } from "../types";
 import { PASSIVE } from "./constants";
-import type { EffectOf, KnownEffect, SkillEffectKind, SkillUser } from "./types";
+import type { EffectOf, KnownEffect, SendsBack, SkillEffectKind, SkillUser } from "./types";
 
 /** Every skill of the hero's class, learned or not. */
 export const classSkills = (game: GameData, c: Character): string[] =>
@@ -60,6 +60,12 @@ export function effectDice(effect: SkillEffect, { level, modifier }: SkillUser):
       return null;
   }
 }
+
+/** What a hit sent back does. */
+export const sentBackDice = ({ dice, byLevel, stat }: SendsBack, { level, modifier }: SkillUser): Dice => {
+  const own = diceAt(dice, byLevel, level);
+  return { ...own, bonus: own.bonus + (stat === undefined ? 0 : modifier(stat)) };
+};
 
 /** What a skill rolls for this hero (its first block that rolls), or null. */
 export const skillDice = (game: GameData, c: Character, key: string): Dice | null =>

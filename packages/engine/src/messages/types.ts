@@ -318,6 +318,8 @@ export interface MessageParams {
   "battle.skill.cut": { hero: string; skill: Name; attacker: Name; less: number; left?: number };
   /** A reaction skill, by itself: `less` off the damage of the hit that follows. */
   "battle.skill.deflect": { hero: string; skill: Name; attacker: Name; less: number };
+  /** Nothing was left of that hit, and it goes back: the save of its attacker follows. `left`: the uses left of the skill that paid for it (`spent`). */
+  "battle.skill.sendBack": { hero: string; skill: Name; target: Name; left?: number; spent?: Name };
   "battle.reactions.on": None;
   "battle.reactions.off": None;
   "battle.skill.learned": { skill: Name };

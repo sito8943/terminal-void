@@ -292,6 +292,48 @@ describe("a monk's body", () => {
   });
 });
 
+describe("a hit sent back (Deflect Attacks)", () => {
+  const BACK = "battle.skill.sendBack";
+  const sendsBack = { dice: flat(6), byLevel: { "5": flat(9) }, stat: "dex", save: "dex", dcStat: "wis", spends: "flurry" } as const;
+  const flurry = skill("flurry", "bonus", [{ do: "moreAttacks", count: 2 }], { uses: 1 });
+  const deflect = skill("deflect", "reaction", [{ do: "reduceHit", dice: flat(4), types: ["physical"], sendsBack }]);
+  const { step } = createEngine(game([flurry, deflect]));
+
+  it("with nothing left of the hit, its attacker saves or takes the dice, for a use of another skill", () => {
+    const r = step(facing(), END, seq(d(15), d(2)));
+    expect(keysOf(r).slice(0, 4)).toEqual(["battle.skill.deflect", "battle.hit", "battle.skill.sendBack", "battle.spell.burst"]);
+    // 8 + WIS 1 + proficiency 2.
+    expect(r.messages[3]).toMatchObject({ params: { dc: 11, damage: 8 } });
+    expect(r.state.character?.hp).toBe(30);
+    expect(foeHp(r.state)).toBe(32);
+    expect(battle(r.state).effects.used).toMatchObject({ flurry: 1 });
+    expect(foeHp(step(facing({ level: 5 }), END, seq(d(15), d(2))).state)).toBe(29);
+  });
+
+  it("a save leaves nothing, and still costs the use", () => {
+    const r = step(facing(), END, seq(d(15), d(20)));
+    expect(keysOf(r)).toContain("battle.spell.saved");
+    expect(foeHp(r.state)).toBe(40);
+    expect(battle(r.state).effects.used).toMatchObject({ flurry: 1 });
+  });
+
+  it("not without a use left, nor when some of the damage gets through", () => {
+    const spent = step(facing({}, { effects: { ...NO_EFFECTS, used: { flurry: 1 } } }), END, seq(d(15)));
+    expect(keysOf(spent)).toContain("battle.skill.deflect");
+    expect(keysOf(spent)).not.toContain(BACK);
+    expect(keysOf(step(facing({}, { foe: { attack: { ...CLUB, damage: flat(5) } } }), END, seq(d(15))))).not.toContain(BACK);
+    const venom = step(facing({}, { foe: { attack: { ...CLUB, extraDamage: [{ damage: flat(3), damageType: "necrotic" }] } } }), END, seq(d(15)));
+    expect(venom.state.character?.hp).toBe(27);
+    expect(keysOf(venom)).not.toContain(BACK);
+  });
+
+  it("an enemy it brings down attacks no more", () => {
+    const r = step(facing({}, { foe: { hp: 5, attack: { ...CLUB, count: 2 } } }), END, seq(d(15), d(2)));
+    expect(keysOf(r)).toContain("battle.victory");
+    expect(keysOf(r).filter((key) => key === "battle.hit" || key === "battle.miss")).toHaveLength(1);
+  });
+});
+
 describe("conditions of the hero's own magic", () => {
   const conditions = { sacred: { id: "sacred", attackStat: "cha" }, innate: { id: "innate", spellAttacks: "advantage", spellDc: 1 } } as const;
   const burst = spell("burst", { target: "enemies", roll: "dex", power: flat(4) });

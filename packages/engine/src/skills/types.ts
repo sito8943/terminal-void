@@ -38,6 +38,17 @@ export interface Skill extends Learnable {
 /** When extra damage lands: on the marked enemy, if the attack had advantage, or on an enemy already wounded. */
 export type DamageCondition = "marked" | "advantage" | "wounded";
 
+/** A hit sent back: the attacker saves against 8 + the modifier of `dcStat` + proficiency, or takes these dice plus the modifier of `stat`, of the hit's damage type. */
+export interface SendsBack {
+  dice: Dice;
+  byLevel?: DiceByLevel;
+  stat?: string;
+  save: SaveKey;
+  dcStat: string;
+  /** The skill that pays for it with one of its uses; without any left, nothing goes back. Missing: it is free. */
+  spends?: string;
+}
+
 /** The building blocks of a skill (games/README.md shows each one). The first five are used by the player; `summon` only by enemies. */
 export type SkillEffect =
   /** These enemies join the battle. They act from the next round. Only for enemies. */
@@ -103,8 +114,8 @@ export type SkillEffect =
   | { do: "minimumRoll"; roll: number }
   /** Reaction, by itself: the hero takes this share of a hit. */
   | { do: "softenHit"; takes: number }
-  /** Reaction, by itself (D&D's Deflect Attacks): these dice, plus `perLevel` for every level and the modifier of `stat`, off the damage of a hit. `types`: only of these damage types or groups. */
-  | { do: "reduceHit"; dice: Dice; perLevel?: number; stat?: string; types?: readonly string[] }
+  /** Reaction, by itself (D&D's Deflect Attacks): these dice, plus `perLevel` for every level and the modifier of `stat`, off the damage of a hit. `types`: only of these damage types or groups. `sendsBack`: what the attacker risks when nothing of the hit is left. */
+  | { do: "reduceHit"; dice: Dice; perLevel?: number; stat?: string; types?: readonly string[]; sendsBack?: SendsBack }
   /** Reaction, by itself (D&D's Cutting Words): these dice off the attack roll of an enemy that hits, when they could make it miss. Not off a critical hit. */
   | { do: "cutRoll"; dice: Dice; byLevel?: DiceByLevel }
   /** Knocks the enemy down (D&D 2024's Shove): it saves with the best of `saves` against 8 + the modifier of `stat` + proficiency. */

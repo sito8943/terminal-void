@@ -4,7 +4,7 @@ import { msg, nameOf } from "../messages";
 import type { Rng } from "../rng";
 import type { EffectOf } from "../skills/types";
 import { enemySave, heroModifier, heroSave, proficiency, statModifier, statScore } from "../stats";
-import type { Condition, ConditionHit, ConditionStats, Defenses, Edge, Name, SaveKey } from "../types";
+import type { Character, Condition, ConditionHit, ConditionStats, Defenses, Edge, Name, SaveKey } from "../types";
 import { BUILT_IN_CONDITIONS } from "./constants";
 import { inspire } from "./inspire";
 import type { Advantage, ConditionSave, Turn } from "./types";
@@ -185,12 +185,14 @@ export function hitEnemy(game: GameData, turn: Turn, index: number, { condition,
   return say(withCondition(turn, index, condition, true, { save, dc, turns: 0 }), msg("battle.condition.gain", params, "good"));
 }
 
+/** What others must reach to save from a skill of the hero (D&D: 8 + the stat's modifier + proficiency). */
+export const skillDc = (game: GameData, c: Character, stat: string): number => DC_BASE + statModifier(statScore(game, c, stat)) + proficiency(game, c.level);
+
 /** The hero shoves the enemy at `index` (D&D 2024): it saves with its best of `saves` against 8 + the stat's modifier + proficiency. */
 export function shove(game: GameData, turn: Turn, { condition, stat, saves }: EffectOf<"shove">, index: number, rng: Rng): Turn {
   const enemy = turn.enemies[index];
   if (!enemy) return turn;
-  const c = turn.character;
-  const dc = DC_BASE + statModifier(statScore(game, c, stat)) + proficiency(game, c.level);
+  const dc = skillDc(game, turn.character, stat);
   const [first] = saves;
   if (first === undefined) return turn;
   const save = saves.reduce((best, key) => (enemySave(game, enemy, key) > enemySave(game, enemy, best) ? key : best), first);

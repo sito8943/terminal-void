@@ -19,7 +19,7 @@ import { roomFor, summon } from "./summon";
 import type { Advantage, Turn } from "./types";
 import { enemySpell, readySpell } from "./enemySpells";
 import { canReact, cantAttack, checkEdge, combine, conditionAdvantage, conditionDamage, endByAttack, enemyHas, gainCondition, hitHero, isForAttacksNow, isHeldUpClose, skipsTurn } from "./conditions";
-import { cutRoll, react, readyReaction } from "./reactions";
+import { cutRoll, react, readyReaction, sendBack } from "./reactions";
 import { conditionsAtStart } from "./turnStart";
 import { isStanding, rollAttack, rollD20, say, spend, withEffects } from "./utils";
 
@@ -41,8 +41,8 @@ function chooseAttack({ attack }: Enemy, rng: Rng): Omit<EnemyAttackOption, "nam
   return { ...chosen, bonus: chosen.bonus ?? attack.bonus };
 }
 
-/** One attack on the hero. Returns whether it hit, and its damage type. */
-function enemyAttack(game: GameData, before: Turn, index: number, enemy: Enemy, base: Advantage, crit: number, rng: Rng): { turn: Turn; hit: boolean; damageType?: string } {
+/** One attack on the hero. Returns whether it hit, its damage type, and the reaction that took all of its own damage off. */
+function enemyAttack(game: GameData, before: Turn, index: number, enemy: Enemy, base: Advantage, crit: number, rng: Rng): { turn: Turn; hit: boolean; damageType?: string; stopped?: KnownEffect<"reduceHit"> } {
   let turn = before;
   const c = turn.character;
   const { bonus, damage: power, damageType, extraDamage: parts, name, ranged, onHit } = chooseAttack(enemy, rng);
@@ -88,7 +88,7 @@ function enemyAttack(game: GameData, before: Turn, index: number, enemy: Enemy, 
   const params = { ...names, damage, plus, ...check, dice: formatDice(dice), diceRoll };
   const message = result === "crit" ? msg("battle.crit", params, "warn") : msg("battle.hit", params);
   const hurt = extraParts(game, hurtHero(game, say(turn, message), damage, damageType).turn, "hero", parts, rng, { crit: result === "crit", share: soften?.takes ?? 1, less: Math.max(less - total, 0) });
-  return { turn: onHit ? hitHero(game, hurt, onHit, rng) : hurt, hit: true, damageType };
+  return { turn: onHit ? hitHero(game, hurt, onHit, rng) : hurt, hit: true, damageType, ...(less >= total && { stopped: deflect }) };
 }
 
 /** MP an enemy gets back before acting: a share (its own `regeneratesMp`, else its type's) of the MP it started with, 1 at least. */
@@ -258,6 +258,7 @@ function attackAction(game: GameData, seeking: Turn, index: number, enemy: Enemy
     const shown = hiding ? withEffects(now.turn, { enemyHidden: { ...now.turn.effects.enemyHidden, [index]: 0 } }) : now.turn;
     const attack = enemyAttack(game, shown, index, enemy, advantage, crit, rng);
     now = attack.hit ? extraDamage(game, attack.turn, index, enemy, wounded, now.budget, rng, attack.damageType) : { ...now, turn: attack.turn };
+    if (attack.stopped && !wasHurt(shown, now.turn)) now = { ...now, turn: sendBack(game, now.turn, attack.stopped, index, attack.damageType, rng) };
     if (wasHurt(shown, now.turn)) now = { ...now, turn: heroAnswer(game, keepFocus(game, shown, now.turn, rng), index, rng) };
     else now = { ...now, turn: keepFocus(game, shown, now.turn, rng) };
     wasHit ||= attack.hit;
