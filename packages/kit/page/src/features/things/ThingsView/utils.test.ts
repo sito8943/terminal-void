@@ -21,7 +21,7 @@ it("skills and spells show who has them and what they cost", () => {
   expect(factsOf(project, "skills", "horde", name)).toEqual(["Action", "mage (level 2)"]);
   expect(factsOf(project, "spells", "bolt", name)).toEqual(["mage (level 3)", "4 MP", "fire"]);
   expect(factsOf(project, "spells", "spark", name)).toEqual(["mage (level 1)", "Free"]);
-  expect([describeBlock({ do: "heal", dice: "1d10", perLevel: 1 }, name), describeBlock({ do: "extraActions", count: 1 }, name), describeBlock({ do: "cutRoll", dice: "1d6" }, name), describeBlock({ do: "missDamage", stat: "str" }, name), describeBlock({ do: "moreAttacks", count: 2 }, name), describeBlock({ do: "healOnKill", hp: 3, perLevel: 1 }, name), describeBlock({ do: "extraDamage", dice: "1d6", when: "marked", spells: true }, name), describeBlock({ do: "later" }, name)]).toEqual(["Heals 1d10 + level", "1 more action this turn", "Takes 1d6 off an attack roll that hits", "A miss still does the str modifier in damage", "2 more attacks this turn", "3 + level HP back when an enemy falls", "Extra damage 1d6 (against a marked enemy, spells too)", "later"]);
+  expect([describeBlock({ do: "heal", dice: "1d10", perLevel: 1 }, name), describeBlock({ do: "extraActions", count: 1 }, name), describeBlock({ do: "cutRoll", dice: "1d6" }, name), describeBlock({ do: "missDamage", stat: "str" }, name), describeBlock({ do: "moreAttacks", count: 2 }, name), describeBlock({ do: "healOnKill", hp: 3, perLevel: 1 }, name), describeBlock({ do: "extraDamage", dice: "1d6", when: "marked", spells: true }, name), describeBlock({ do: "later" }, name)]).toEqual(["1d10 + level", "+1", "−1d6", "STR", "+2", "3 + level", "1d6, against a marked enemy, spells too", ""]);
 });
 
 it("says the blocks of the class rules in a line", () => {
@@ -38,7 +38,7 @@ it("says the blocks of the class rules in a line", () => {
     { do: "quicken" },
     { do: "damage", dice: "1d8", stat: "wis", save: "con", dcStat: "wis" },
   ];
-  expect(blocks.map((block) => describeBlock(block, name))).toEqual(["Heals 5 × level + wis modifier, up to 50% of max HP", "Heals from its pool of uses", "1 more attack this turn, unarmed 1d6", "level + cha modifier temporary HP when an enemy falls", "Changes shape: wolf", "cha modifier on each hit of bolt", "Unarmored: 10 + dex + wis", "Takes 1d10 + dex modifier off a hit of slashing, and sends it back: 2d6 + dex modifier", "Keeps 1d6 for a failed attack or save", "The next spell takes the bonus action", "1d8 + wis modifier damage, con save"]);
+  expect(blocks.map((block) => describeBlock(block, name))).toEqual(["WIS + 5 × level, up to 50% of max HP", "From its pool of uses", "+1, unarmed 1d6", "CHA + level, temporary", "wolf", "CHA, bolt", "10 + DEX + WIS", "−1d10 + DEX, slashing, sends back 2d6 + DEX", "1d6", "", "1d8 + WIS, CON save"]);
 });
 
 it("enemies and classes show their spells and good saves", () => {

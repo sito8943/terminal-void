@@ -195,39 +195,37 @@ export function portraitsOf({ editing: { data, pictures } }: Project, table: Thi
   return slots.map((slot) => ({ ...slot, picture: pictures[table]?.[slot.pictureId] }));
 }
 
-/** One block of a skill in a line: "Heals 1d10 + level". Those with no words yet show their name. */
+const parts = (...all: (string | false | undefined)[]): string => all.filter(Boolean).join(", ");
+
+/** How much one block of a skill does, in a few words: "1d8 + WIS radiant, CON save". Its kind is said beside it. */
 export function describeBlock(block: BlockData, nameOf: NameOf): string {
   const words = WORDS.things.skill.block;
   const { do: kind = "", enemies, dice = "", perLevel, count = 0, check = "", roll = 0, when = "", takes = 0, while: during, condition = "", stat = "", saves = [], hp = 0, spells = false } = block;
-  const { upTo, points = false, damage, forms, temporary = false, spell = "", base = 0, stats = [], types = [], save = "", sendsBack } = block;
+  const { upTo, points = false, damage, forms, temporary = false, spell = "", base = 0, stats = [], types = [], save = "", damageType, sendsBack } = block;
+  const amount = words.sum(dice, perLevel, stat);
+  const type = damageType === undefined ? "" : ` ${nameOf(damageType, "damageTypes").toLowerCase()}`;
   const lines: Record<string, () => string> = {
-    summon: () => words.summon(countedNames(enemies ?? [], (enemy) => nameOf(enemy, "enemies"))),
-    heal: () => words.heal(points ? words.pool : words.sum(dice, perLevel, stat), upTo === undefined ? undefined : percentOf(upTo)),
-    extraActions: () => words.extraActions(count),
-    moreAttacks: () => words.moreAttacks(count, damage),
-    markEnemy: () => words.markEnemy,
-    conceal: () => words.conceal(check),
-    aim: () => words.aim,
-    critFrom: () => words.critFrom(roll),
+    summon: () => countedNames(enemies ?? [], (enemy) => nameOf(enemy, "enemies")) || words.nobody,
+    heal: () => parts(points ? words.pool : amount, upTo !== undefined && words.upTo(percentOf(upTo))),
+    damage: () => parts(`${amount}${type}`, words.save(save)),
+    extraActions: () => words.more(count),
+    moreAttacks: () => parts(words.more(count), damage && words.unarmed(`${damage}${type}`)),
+    conceal: () => nameOf(check, "checks"),
+    critFrom: () => words.from(roll),
     attacks: () => words.attacks(count),
-    extraDamage: () => words.extraDamage(dice, WORDS.things.skill.when[when as keyof typeof WORDS.things.skill.when]?.toLowerCase() ?? when, during, spells),
-    gainCondition: () => words.gainCondition(condition),
-    missDamage: () => words.missDamage(stat),
-    healOnKill: () => words.healOnKill(words.sum(hp, perLevel, stat), temporary),
-    guardAfterHit: () => words.guardAfterHit,
-    secondTarget: () => words.secondTarget,
-    packTactics: () => words.packTactics,
-    minimumRoll: () => words.minimumRoll(roll),
-    softenHit: () => words.softenHit(takes),
-    cutRoll: () => words.cutRoll(dice),
-    damage: () => words.damage(words.sum(dice, perLevel, stat), save),
-    shove: () => words.shove(condition, stat, saves.join("/")),
-    inspire: () => words.inspire(dice),
-    shapeshift: () => words.shapeshift(Object.values(forms ?? {}).map((enemy) => nameOf(enemy, "enemies")).join(", ")),
-    quicken: () => words.quicken,
-    spellBonus: () => words.spellBonus(stat, nameOf(spell, "spells")),
-    unarmored: () => words.unarmored(base, stats.join(" + ")),
-    reduceHit: () => words.reduceHit(words.sum(dice, perLevel, stat), types.map((type) => nameOf(type, "damageTypes")).join(", "), sendsBack && words.sum(sendsBack.dice ?? "", undefined, sendsBack.stat ?? "")),
+    extraDamage: () => parts(`${dice}${type}`, WORDS.things.skill.when[when as keyof typeof WORDS.things.skill.when]?.toLowerCase() ?? when, during && words.during(nameOf(during, "conditions")), spells && words.spells),
+    gainCondition: () => nameOf(condition, "conditions"),
+    missDamage: () => stat.toUpperCase(),
+    healOnKill: () => parts(words.sum(hp, perLevel, stat), temporary && words.temporary),
+    minimumRoll: () => words.atLeast(roll),
+    softenHit: () => words.takes(percentOf(takes)),
+    cutRoll: () => words.less(dice),
+    shove: () => parts(nameOf(condition, "conditions"), words.save(saves.join(" / "))),
+    inspire: () => dice,
+    shapeshift: () => Object.values(forms ?? {}).map((enemy) => nameOf(enemy, "enemies")).join(", "),
+    spellBonus: () => parts(stat.toUpperCase(), nameOf(spell, "spells")),
+    unarmored: () => [base, ...stats.map((one) => one.toUpperCase())].join(" + "),
+    reduceHit: () => parts(words.less(amount), types.map((one) => nameOf(one, "damageTypes")).join(", "), sendsBack && words.sendsBack(words.sum(sendsBack.dice ?? "", undefined, sendsBack.stat ?? ""))),
   };
-  return (lines[kind] ?? (() => words.other(kind)))();
+  return lines[kind]?.() ?? "";
 }
