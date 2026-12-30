@@ -7,7 +7,7 @@ export type MoveTable = "skills" | "spells";
 export type FieldType =
   | "dice" | "diceByLevel" | "whole" | "count" | "d20" | "share" | "flag" | "uses" | "learners" | "effects"
   | "stat" | "stats" | "save" | "saves" | "condition" | "damageType" | "damageTypes" | "extraDamage" | "sendsBack"
-  | "check" | "spell" | "skill" | "enemies" | "forms"
+  | "check" | "spell" | "spells" | "skill" | "enemies" | "forms"
   | { readonly oneOf: readonly (string | boolean)[] };
 
 export interface FieldRule {

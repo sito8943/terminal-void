@@ -296,12 +296,13 @@ At least one of `base`, `ac`.
 { "do": "armor", "base": 10, "stats": ["dex", "wis"] }
 ```
 
-**`"when": "hurt"`** (only in spells, only for heroes). Raised by itself when it turns a hit into a miss, until the hero's next turn. The spell needs `reaction`.
+**`"when": "hurt"`** (only in spells, only for heroes). Raised by itself when it turns a hit into a miss, of a weapon or of a spell with `roll`, until the hero's next turn. The spell needs `reaction`.
 For (`to`): `"self"`.
 
 | Field | Value | What it does |
 |---|---|---|
 | `ac` (always) | a whole number, 1 or more | This much more armor. |
+| `stops` | a list of spells, like `["magic_missile"]` | Spells that do nothing to the hero while it is up, even the ones that always land; it is raised against them too. |
 
 ```json
 { "do": "armor", "when": "hurt", "ac": 5 }

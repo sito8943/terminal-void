@@ -34,6 +34,7 @@ export function effectOf(message: Message, cast: Element = "force"): GameEffect 
       return strike(message.params.target, message.params.damage, "crit", true);
     case "battle.miss":
     case "battle.spell.miss":
+    case "battle.spell.stopped":
     case "battle.spell.saved":
       return dodge(message.params.target);
     case "battle.spell.hit":

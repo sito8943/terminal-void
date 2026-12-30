@@ -19,7 +19,7 @@
     "spells": {
       "firebolt": { "name": "Descarga de fuego", "description": "ataque: {dice} de daño" },
       "magic_missile": { "name": "Proyectil mágico", "description": "{hits} dardos de {dice} de daño; nunca fallan" },
-      "shield": { "name": "Escudo", "description": "reacción: +{ac} de armadura hasta tu próximo turno, por sí solo cuando evita un golpe" },
+      "shield": { "name": "Escudo", "description": "reacción: +{ac} de armadura hasta tu próximo turno, por sí solo cuando evita un golpe o un Proyectil mágico" },
       "sleep": { "name": "Dormir", "description": "un enemigo que falle su salvación se duerme; el daño lo despierta" },
       "burning_hands": {
         "name": "Manos ardientes",

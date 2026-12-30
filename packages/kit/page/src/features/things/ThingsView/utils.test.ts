@@ -45,6 +45,7 @@ it("says the blocks of the class rules in a line", () => {
     { do: "condition", when: "hit", condition: "prone" },
     { do: "mark", dice: "1d6", damageType: "fire", spells: true },
     { do: "armor", when: "hurt", ac: 5 },
+    { do: "armor", when: "hurt", ac: 5, stops: ["bolt"] },
     { do: "armor", ac: 1 },
     { do: "roll", gives: "advantage" },
     { do: "roll", when: "always", critFrom: 19 },
@@ -56,7 +57,7 @@ it("says the blocks of the class rules in a line", () => {
     { do: "condition", condition: "prone", save: ["str", "dex"], dcStat: "str" },
     { do: "damage", when: "hit", dice: "1d6", while: "raging" },
   ];
-  expect(blocks.map((block) => describeBlock(block, name))).toEqual(["WIS + 5 × level, up to 50% of max HP", "From its pool of uses", "+1, unarmed 1d6", "CHA + level, temporary", "wolf", "CHA, bolt", "10 + DEX + WIS", "−1d10 + DEX, slashing, sends back 2d6 + DEX", "1d6", "The next spell takes the bonus action", "1d8 + WIS, CON save", "3 × 2d6 fire, attack roll", "3d6, DEX save, 2 at most", "2d4 + main stat", "50% of the damage", "asleep, WIS save", "prone", "+1d6 fire, spells too", "+5", "+1", "Advantage on the next attack", "From 19", "At least 10", "Disadvantage on its other attacks", "50% of the hit", "2 for each action", "One more, at another enemy", "prone, STR / DEX save", "1d6, while raging"]);
+  expect(blocks.map((block) => describeBlock(block, name))).toEqual(["WIS + 5 × level, up to 50% of max HP", "From its pool of uses", "+1, unarmed 1d6", "CHA + level, temporary", "wolf", "CHA, bolt", "10 + DEX + WIS", "−1d10 + DEX, slashing, sends back 2d6 + DEX", "1d6", "The next spell takes the bonus action", "1d8 + WIS, CON save", "3 × 2d6 fire, attack roll", "3d6, DEX save, 2 at most", "2d4 + main stat", "50% of the damage", "asleep, WIS save", "prone", "+1d6 fire, spells too", "+5", "+5, stops bolt", "+1", "Advantage on the next attack", "From 19", "At least 10", "Disadvantage on its other attacks", "50% of the hit", "2 for each action", "One more, at another enemy", "prone, STR / DEX save", "1d6, while raging"]);
 });
 
 it("enemies and classes show their spells and good saves", () => {

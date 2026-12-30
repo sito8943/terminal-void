@@ -83,6 +83,8 @@ function without(entry: Entry, gone: readonly Need[]): Entry {
     row = rest;
   }
   if (ids("skills").length > 0) row = withoutIds(row, "skills", ids("skills"));
+  const spells = ids("spells");
+  if (spells.length > 0) row = { ...row, effects: listIn(row, "effects").map((effect) => withoutIds(effect as Row, "stops", spells)) };
   return { ...entry, row, needs: entry.needs.filter((need) => !gone.some((one) => needKey(one) === needKey(need))), cut: [...entry.cut, ...gone.map(({ table, id }) => `Its ${id} (${table}): left out`)] };
 }
 

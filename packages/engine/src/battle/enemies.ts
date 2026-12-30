@@ -4,40 +4,28 @@ import { enemyCheck } from "../checks";
 import { enemyTypeOf, healingOf, typeAndGroup } from "../damage";
 import { critDice, d20, formatDice, rollDice } from "../dice";
 import type { Effect, EffectTarget, LessDamage, PassiveEffects } from "../effects/types";
-import { isPassive, isUsed, toOf } from "../effects/moments";
+import { isUsed, toOf } from "../effects/moments";
 import { effectDice, enemyUser, healLimit, heroUser, isAttack } from "../effects/utils";
 import { lookup, type GameData } from "../game-data";
 import { msg, nameOf, ref } from "../messages";
 import { pick, type Rng } from "../rng";
 import type { KnownEffect } from "../skills/types";
 import { knownEffects, passivesIn, spendUses, usesFor, usesLeftOf } from "../skills/utils";
-import { spellsOf } from "../spells";
 import { maxHp } from "../stats";
 import type { Enemy, EnemyAttackOption, Mechanic, MechanicCondition, Skill } from "../types";
 import { keepFocus, wasHurt } from "./concentration";
-import { canReact, cantAttack, combine, conditionAdvantage, conditionDamage, endByAttack, enemyHas, heroHas, hitHero, isForAttacksNow, isHeldUpClose, skipsTurn } from "./conditions";
+import { cantAttack, combine, conditionAdvantage, conditionDamage, endByAttack, enemyHas, heroHas, hitHero, isForAttacksNow, isHeldUpClose, skipsTurn } from "./conditions";
 import { extraParts, hurtHero } from "./damage";
 import { enemyEffects, type EnemyBudget, type EnemyMove } from "./enemyEffects";
 import { answered, enemySpell, readySpell } from "./enemySpells";
 import { heroAnswer } from "./hero";
 import { heroImmune } from "./landing";
-import { cutRoll, react, readyReaction, sendBack } from "./reactions";
+import { cutRoll, react, readyReaction, sendBack, shieldFrom } from "./reactions";
 import { heroArmor } from "./strikes";
 import { roomFor } from "./summon";
 import { conditionsAtStart } from "./turnStart";
 import type { Advantage, Turn } from "./types";
-import { isStanding, rollAttack, say, spend, withEffects } from "./utils";
-
-/** The first shield spell the hero can raise that turns this hit into a miss, or null. */
-function shieldFor(game: GameData, turn: Turn, total: number, ac: number): { key: string; ac: number; cost: number } | null {
-  const c = turn.character;
-  if (turn.effects.form || !canReact(game, turn)) return null;
-  const shields = spellsOf(game, c).flatMap((key) => {
-    const { reaction, effects, cost } = lookup(game, "spells", key);
-    return reaction ? effects.flatMap((effect) => (isPassive(effect, "armor.hurt") ? [{ key, ac: effect.ac, cost }] : [])) : [];
-  });
-  return shields.find((s) => total < ac + s.ac && c.mp >= s.cost) ?? null;
-}
+import { isStanding, rollAttack, say, withEffects } from "./utils";
 
 /** The attack it makes this time: its `attack`, or one of its `or` at random (the dice are only rolled when it has a choice). */
 function chooseAttack({ attack }: Enemy, rng: Rng): Omit<EnemyAttackOption, "name"> & { bonus: number; name?: string } {
@@ -60,14 +48,8 @@ function enemyAttack(game: GameData, before: Turn, index: number, enemy: Enemy, 
   turn = endByAttack(game, turn, "hero");
   // Up close, any hit on a paralyzed hero is critical.
   let result = rolled.result === "hit" && isHeldUpClose(game, heroConditions, ranged === true) ? "crit" : rolled.result;
-  const shield = result === "hit" ? shieldFor(game, turn, check.roll + bonus, ac) : null;
-
-  if (shield) {
-    const { key, cost } = shield;
-    turn = spend(withEffects({ ...turn, character: { ...c, mp: c.mp - cost } }, { shield: shield.ac }), { reaction: false });
-    turn = say(turn, msg("battle.spell.shield", { hero: c.name, spell: ref("spell", key), ac: shield.ac, cost }, "good"));
-    return { turn: say(turn, msg("battle.miss", { ...names, ...check, ac: ac + shield.ac }, "warn")), hit: false, damageType };
-  }
+  const shielded = result === "hit" ? shieldFrom(game, turn, check) : undefined;
+  if (shielded) return { turn: say(shielded, msg("battle.miss", { ...names, ...check, ac: heroArmor(game, shielded) }, "warn")), hit: false, damageType };
   if (result === "hit") {
     const cut = cutRoll(game, turn, enemy, check, rng);
     ({ turn, check } = cut);

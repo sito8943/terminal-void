@@ -1,13 +1,15 @@
-// The reaction skills the hero uses by themselves when an enemy attacks.
+// The reactions the hero uses by themselves when an enemy attacks: skills, and the spells that raise a shield.
 
 import { diceMost, rollDice } from "../dice";
-import type { LessDamage, PassiveEffects, RollHarm } from "../effects/types";
+import { isPassive } from "../effects/moments";
+import type { LessDamage, PassiveEffects, RollHarm, Shield, Source } from "../effects/types";
 import { effectDice, heroUser, NO_DICE, sentBackDice } from "../effects/utils";
 import { lookup, type GameData } from "../game-data";
 import { msg, nameOf, ref } from "../messages";
 import type { Rng } from "../rng";
 import type { KnownEffect } from "../skills/types";
 import { knownEffects, skillUsesLeft, spendUses } from "../skills/utils";
+import { spellsOf } from "../spells";
 import type { Enemy } from "../types";
 import { canReact } from "./conditions";
 import { saveOrHurt } from "./damage";
@@ -23,6 +25,40 @@ export function readyReaction<K extends "lessDamage.hurt" | "roll.hurt">(game: G
 /** The reaction is gone until the hero's next turn, and one use of its skill for the battle. */
 export const react = (game: GameData, turn: Turn, key: string): Turn =>
   spend(withEffects(turn, { used: spendUses(game, turn.effects.used, lookup(game, "skills", key)) }), { reaction: false });
+
+/** The shields of a spell; none in one that isn't a reaction. */
+function shieldsIn(game: GameData, key: string): Shield[] {
+  const { reaction, effects } = lookup(game, "spells", key);
+  return reaction ? effects.filter((effect) => isPassive(effect, "armor.hurt")) : [];
+}
+
+/** The hero raises the first shield spell that would help now, when they can cast it as a reaction. Undefined when there is none. */
+function raiseShield(game: GameData, turn: Turn, helps: (shield: Shield) => boolean): Turn | undefined {
+  const c = turn.character;
+  if (turn.effects.form || !canReact(game, turn)) return undefined;
+  const found = spellsOf(game, c).flatMap((key) => shieldsIn(game, key).map((shield) => ({ key, shield, cost: lookup(game, "spells", key).cost }))).find(({ shield, cost }) => c.mp >= cost && helps(shield));
+  if (!found) return undefined;
+  const { key, shield: { ac }, cost } = found;
+  const raised = spend(withEffects({ ...turn, character: { ...c, mp: c.mp - cost } }, { shield: ac, shieldSpell: key }), { reaction: false });
+  return say(raised, msg("battle.spell.shield", { hero: c.name, spell: ref("spell", key), ac, cost }, "good"));
+}
+
+/** A shield against an attack that hits, of a weapon or of a spell, when it would make it miss. */
+export const shieldFrom = (game: GameData, turn: Turn, { roll, bonus, ac }: { roll: number; bonus: number; ac: number }): Turn | undefined =>
+  raiseShield(game, turn, (shield) => roll + bonus < ac + shield.ac);
+
+/** The shield that is up stops this spell. */
+export const isStopped = (game: GameData, { effects: { shieldSpell } }: Turn, spell: string): boolean =>
+  shieldSpell ? shieldsIn(game, shieldSpell).some(({ stops }) => stops?.includes(spell)) : false;
+
+/** A shield stops a spell cast at the hero: the one that is up, or one they raise for it. Undefined when nothing stops it. */
+export function stopSpell(game: GameData, turn: Turn, { ref: kind, id }: Source, enemy: Enemy): Turn | undefined {
+  if (kind !== "spell") return undefined;
+  const shielded = isStopped(game, turn, id) ? turn : raiseShield(game, turn, ({ stops }) => stops?.includes(id) === true);
+  const shield = shielded?.effects.shieldSpell;
+  if (!shielded || !shield) return undefined;
+  return say(shielded, msg("battle.spell.stopped", { attacker: nameOf(enemy), target: turn.character.name, spell: ref("spell", id), shield: ref("spell", shield) }, "good"));
+}
 
 /**
  * Cutting Words: dice off the attack roll of an enemy that hits, only when the highest they roll would make it miss. Returns the

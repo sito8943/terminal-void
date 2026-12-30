@@ -195,6 +195,7 @@ function block(game: Obj, where: string, at: string, s: Obj, b: Obj): Problem[] 
       return ownArmor(at, b);
     case "armor.hurt":
       return [
+        ...(b.stops === undefined || (Array.isArray(b.stops) && b.stops.length > 0) ? [] : [error(`${at}.stops`, `A list of spells it stops, like ["magic_missile"], or leave it out.`)]),
         ...(whole(b.ac, 1) ? [] : [error(`${at}.ac`, `The armor it adds against a hit: a whole number, 1 or more. It is ${JSON.stringify(b.ac)}.`)]),
         ...(s.reaction === true ? [] : [error(`${where}.reaction`, `This "armor" is raised by itself against a hit. Add reaction: true.`)]),
       ];

@@ -230,7 +230,7 @@ export function describeBlock(block: BlockData, nameOf: NameOf): string {
     "mark.use": () => parts(dice && `+${dice}${type}`, spells && words.spells),
     "hide.use": () => nameOf(block.check ?? "", "checks"),
     "armor.always": () => parts(base !== undefined && [base, ...stats.map((one) => one.toUpperCase())].join(" + "), ac !== undefined && words.more(ac)),
-    "armor.hurt": () => words.more(ac ?? 0),
+    "armor.hurt": () => parts(words.more(ac ?? 0), block.stops && words.stops(block.stops.map((one) => nameOf(one, "spells")).join(", "))),
     "lessDamage.hurt": () =>
       parts(block.takes === undefined ? words.less(amount) : words.takes(percentOf(block.takes)), types.map((one) => nameOf(one, "damageTypes")).join(", "), sendsBack && words.sendsBack(words.sum(sendsBack.dice ?? "", undefined, shortStat(sendsBack.stat ?? "")))),
     "roll.use": () => dice || does["roll.use"].gives,

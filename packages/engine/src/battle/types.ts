@@ -105,6 +105,8 @@ export interface BattleEffects {
    * disadvantage, and their next attack has advantage. Before attacking one, the hero looks for it: their spot against that roll.
    */
   enemyHidden: Readonly<Record<number, number>>;
+  /** The shield spell that is up (see `shield`), for the spells it stops. Missing in older saves, like the ones below. */
+  shieldSpell?: string | null;
   /** The spell the hero is keeping up. (This and the ones below are missing in older saves.) */
   concentration?: string | null;
   /** HP that go before the hero's own; they don't add up, and end with the battle. */

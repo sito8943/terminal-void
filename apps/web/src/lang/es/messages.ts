@@ -137,6 +137,7 @@ export const messages: GenericMessageTexts = {
   "battle.spell.drain": ({ hero, hp }) => `${hero} absorbe vida: +${hp} PV.`,
   "battle.spell.answer": ({ hero, spell, cost }) => `¡Reacción! ${hero} responde con ${spell} (${cost} PM).`,
   "battle.spell.shield": ({ hero, spell, ac, cost }) => `¡Reacción! ${hero} levanta ${spell}: +${ac} de armadura hasta su próximo turno (${cost} PM).`,
+  "battle.spell.stopped": ({ attacker, target, spell, shield }) => `${attacker} lanza ${spell}: ${shield} de ${target} lo detiene.`,
   "battle.spell.saved": (p, show) => `${lead(show.attack && dice.save(p))}${p.target} lo evita: ningún daño.`,
   "battle.spell.mark": ({ hero, target, spell }) => `¡${hero} lanza ${spell} sobre ${target}!`,
   "battle.spell.lingers": ({ spell }) => `¡${spell} sigue ahí!`,

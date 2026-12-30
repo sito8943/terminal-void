@@ -5,7 +5,7 @@ import { checkBonus, enemyCheck, hasCheck } from "../checks";
 import { PASSIVE_BASE } from "../checks/constants";
 import { critDice, formatDice, rollDice } from "../dice";
 import type { Effect, Harm, Healing, Hide, Source } from "../effects/types";
-import { toOf } from "../effects/moments";
+import { isUsed, toOf } from "../effects/moments";
 import { effectDice, enemyUser, healLimit } from "../effects/utils";
 import { lookup, type GameData } from "../game-data";
 import { msg, nameOf } from "../messages";
@@ -17,7 +17,7 @@ import type { Dice, Enemy } from "../types";
 import { checkEdge, conditionAdvantage, endByAttack, enemySkillDc, gainCondition, type Holder } from "./conditions";
 import { healEnemy } from "./damage";
 import { alwaysHit, curse, land, saveOrHarm, type Blow, type User } from "./landing";
-import { cutRoll } from "./reactions";
+import { cutRoll, shieldFrom, stopSpell } from "./reactions";
 import { heroArmor } from "./strikes";
 import { summon } from "./summon";
 import type { Turn } from "./types";
@@ -37,8 +37,15 @@ export interface EnemyMove {
   budget: EnemyBudget;
 }
 
-/** These effects of a skill or a spell of the enemy at `index`, in order. */
-export function enemyEffects(game: GameData, start: EnemyMove, index: number, source: Source, effects: readonly Effect[], rng: Rng): EnemyMove {
+/** It would do something to the hero when used. */
+const isAtHero = (effect: Effect): boolean => isUsed(effect) && (effect.do === "damage" || effect.do === "condition") && toOf(effect) !== "self";
+
+/** These effects of a skill or a spell of the enemy at `index`, in order. A shield of the hero may stop all of a spell, for them only. */
+export function enemyEffects(game: GameData, before: EnemyMove, index: number, source: Source, effects: readonly Effect[], rng: Rng): EnemyMove {
+  const user = before.turn.enemies[index];
+  const stopped = user && effects.some(isAtHero) ? stopSpell(game, before.turn, source, user) : undefined;
+  const start = stopped ? { ...before, turn: stopped } : before;
+  const reached = (turn: Turn, effect: Effect) => reachOf(turn, index, effect).filter((who) => who !== "hero" || !stopped);
   return effects.reduce((now, effect) => {
     const enemy = now.turn.enemies[index];
     if (!enemy || enemy.hp <= 0) return now;
@@ -46,9 +53,9 @@ export function enemyEffects(game: GameData, start: EnemyMove, index: number, so
       case "summon":
         return { ...now, turn: summon(game, now.turn, enemy, source, effect.enemies) };
       case "damage":
-        return effect.when === "hit" || effect.when === "miss" ? now : { ...now, turn: harm(game, now.turn, index, source, effect, rng) };
+        return effect.when === "hit" || effect.when === "miss" ? now : { ...now, turn: harm(game, now.turn, index, source, effect, reached(now.turn, effect), rng) };
       case "condition":
-        return { ...now, turn: toOf(effect) === "self" ? gainCondition(now.turn, index, effect.condition) : reached(now.turn, index, effect).reduce((turn, who) => curse(game, turn, who, source, effect, enemyUses(game, enemy, index), rng), now.turn) };
+        return { ...now, turn: toOf(effect) === "self" ? gainCondition(now.turn, index, effect.condition) : reached(now.turn, effect).reduce((turn, who) => curse(game, turn, who, source, effect, enemyUses(game, enemy, index), rng), now.turn) };
       case "heal":
         return effect.when === "hit" ? now : { ...now, turn: healSelf(game, now.turn, index, source, effect, rng) };
       case "moreActions":
@@ -74,28 +81,28 @@ function powerOf(game: GameData, enemy: Enemy, { ref, id }: Source, effect: Effe
 const enemyUses = (game: GameData, enemy: Enemy, index: number): User => ({ who: index, dc: (_turn, stat) => (stat === undefined ? enemySpellDc(game, enemy) : enemySkillDc(game, enemy, stat)) });
 
 /** Who an effect of the enemy at `index` reaches: the hero, and with `to: "all"`, every enemy standing, itself the last. */
-const reached = (turn: Turn, index: number, effect: Effect): readonly Holder[] =>
+const reachOf = (turn: Turn, index: number, effect: Effect): readonly Holder[] =>
   toOf(effect) === "all" ? ["hero", ...turn.enemies.flatMap(({ hp }, i) => (hp > 0 && i !== index ? [i] : [])), index] : ["hero"];
 
-/** The enemy at `index` hurts the ones the effect is for: they save, or its hits land on them. */
-function harm(game: GameData, before: Turn, index: number, source: Source, effect: Harm, rng: Rng): Turn {
+/** The enemy at `index` hurts the ones the effect is for (`reached`): they save, or its hits land on them. */
+function harm(game: GameData, before: Turn, index: number, source: Source, effect: Harm, reached: readonly Holder[], rng: Rng): Turn {
   const enemy = before.enemies[index];
   const power = enemy && powerOf(game, enemy, source, effect);
-  if (!enemy || !power || before.character.hp <= 0) return before;
+  if (!enemy || !power || reached.length === 0 || before.character.hp <= 0) return before;
   const blow: Blow = { source, effect, power, user: enemyUses(game, enemy, index) };
   const { save } = effect;
   if (save === undefined) {
     const hits = source.ref === "spell" ? hitsAt(game, lookup(game, "spells", source.id), effect, casterLevel(enemy)) : (effect.hits ?? 1);
     const once = (now: Turn, who: Holder) => (who === "hero" && effect.roll === "attack" ? strike(game, now, index, blow, rng) : alwaysHit(game, now, who, blow, rng));
     // One that has fallen takes no more of them.
-    return reached(before, index, effect).reduce((start, who) => Array.from({ length: hits }).reduce<Turn>((now) => (who === "hero" && now.character.hp <= 0 ? now : once(now, who)), start), before);
+    return reached.reduce((start, who) => Array.from({ length: hits }).reduce<Turn>((now) => (who === "hero" && now.character.hp <= 0 ? now : once(now, who)), start), before);
   }
   const names = { hero: nameOf(enemy) };
   const said = say(before, source.ref === "spell" ? msg("battle.spell.cast", { ...names, spell: source }, "bad") : msg("battle.skill.harm", { ...names, skill: source, target: before.character.name }, "bad"));
   // Rolled after the first save, once for everyone.
   let rolled: number | undefined;
   const roll = () => (rolled ??= rollDice(rng, power));
-  return reached(before, index, effect).reduce((now, who) => saveOrHarm(game, now, who, blow, save, roll, rng), said);
+  return reached.reduce((now, who) => saveOrHarm(game, now, who, blow, save, roll, rng), said);
 }
 
 /** One hit that rolls to attack the hero. */
@@ -108,6 +115,8 @@ function strike(game: GameData, start: Turn, index: number, blow: Blow, rng: Rng
   const conditions = conditionAdvantage(game, before.effects.conditions[index] ?? [], before.effects.heroConditions, true);
   let { check, result } = rollAttack(game, rng, enemy.attack.bonus, heroArmor(game, before), undefined, conditions);
   before = endByAttack(game, before, "hero");
+  const shielded = result === "hit" ? shieldFrom(game, before, check) : undefined;
+  if (shielded) return say(shielded, msg("battle.spell.miss", { ...names, ...check, ac: heroArmor(game, shielded) }, "good"));
   if (result === "hit") {
     const cut = cutRoll(game, before, enemy, check, rng);
     ({ turn: before, check } = cut);

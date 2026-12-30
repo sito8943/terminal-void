@@ -371,6 +371,8 @@ export interface BlockData {
   base?: number;
   stats?: readonly string[];
   types?: readonly string[];
+  /** Spells that do nothing to the hero while the shield is up. */
+  stops?: readonly string[];
   /** Who it is for: "self", "ally", "enemy" or "enemies"; what its kind says if missing. */
   to?: string;
   /** Several: the best one of who saves. */
