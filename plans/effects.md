@@ -66,7 +66,7 @@ Simple first: a first try with the sentence's words as controls showed too much 
 
 Each step ends with every test green, and with the same seeds giving the same battles as before it.
 
-1. Who: `to` on each effect, the hero as a target in the actions and the menu, Divine Spark as one skill.
+1. (Done) Who: `to` on each effect, the hero as a target in the actions and the menu, Divine Spark as one skill.
 2. Spells use the same `effects` list as skills.
 3. When: the triggers, and the 27 blocks become the 12 of the table.
 4. Studio: the builder above, for skills and spells.
