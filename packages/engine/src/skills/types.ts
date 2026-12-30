@@ -53,12 +53,15 @@ export type EffectTarget = "self" | "ally" | "enemy" | "enemies";
 /** Who the player aims a skill at: themselves, or the enemy at that position in the battle. */
 export type SkillTarget = "hero" | number;
 
+/** When an effect happens: when its skill is used, all the time, or after its user hits, misses, is hit, or brings an enemy down. */
+export type EffectMoment = "use" | "always" | "hit" | "miss" | "hurt" | "kill";
+
 /** What is always true of a kind of effect. */
 export interface EffectRule {
   /** Who it can be for (its `to`); the first one, if it doesn't say. */
   to: readonly [EffectTarget, ...EffectTarget[]];
-  /** It works by itself: nobody picks it. */
-  passive?: boolean;
+  /** The moment it happens. All but `use` work by themselves: nobody picks them. */
+  when: EffectMoment;
   /** Enemies know how to use it. */
   enemies?: boolean;
 }
