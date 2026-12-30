@@ -30,6 +30,7 @@ export function effectOf(message: Message, cast: Element = "force"): GameEffect 
       return strike(message.params.target, message.params.damage, "crit", true);
     case "battle.miss":
     case "battle.spell.miss":
+    case "battle.spell.saved":
       return dodge(message.params.target);
     case "battle.spell.hit":
     case "battle.spell.strike": {
@@ -49,7 +50,11 @@ export function effectOf(message: Message, cast: Element = "force"): GameEffect 
     }
     case "battle.spell.condition":
       return strike(message.params.target, 0, "force", false, "force");
+    case "battle.spell.mark":
+      return strike(message.params.target, 0, "force", false, elementOf(message.params.spell) ?? "force");
     case "battle.spell.shield":
+    case "battle.skill.shape":
+    case "battle.skill.tempHp":
       return glow("shield", "story");
     case "battle.potion.mp":
     case "inventory.used.mp":

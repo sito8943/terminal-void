@@ -113,9 +113,9 @@ export const tag = (text: string, ...labels: (string | false)[]): string => {
 };
 
 /** "Sito  HP 12/12  Armor 17", and MP for casters. */
-export function heroLine(t: Locale, c: Character): string {
+export function heroLine(t: Locale, c: Character, armor = armorClass(c)): string {
   const { sheet } = t.ui;
-  const line = `${sheet.fighterHp(c.name, c.hp, maxHp(c.stats, c.level))}   ${sheet.ac(armorClass(c))}`;
+  const line = `${sheet.fighterHp(c.name, c.hp, maxHp(c.stats, c.level))}   ${sheet.ac(armor)}`;
   // The MP wrap as a whole on narrow phones, not between the name and the number.
   return isCaster(c) ? `${line}   ${sheet.mp(c.mp, maxMp(c.stats, c.level)).replace(" ", "\u00a0")}` : line;
 }
@@ -165,9 +165,6 @@ export function throwableIds(c: Character, { budget }: BattlePhase): string[] {
   if (budget.actions <= 0) return [];
   return [...new Set(c.inventory.filter((i) => i.type === "throwable").map((i) => i.id))];
 }
-
-/** Times a skill can be used per battle; null if there is no limit. */
-export const usesOf = (key: string): number | null => dataOf("skills", key).uses ?? null;
 
 /** Chance of a skill check, in whole percent: against these enemies if the check is opposed. */
 export const checkPercent = (c: Character, key: string, enemies: readonly Enemy[] = []): number => Math.round(checkChance(c, key, enemies) * 100);

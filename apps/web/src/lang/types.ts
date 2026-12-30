@@ -259,6 +259,13 @@ export interface UiTexts {
     /** The built-in conditions' names; a game's own come from its texts. */
     conditions: Partial<Record<Condition, string>>;
     aiming: string;
+    /** What the hero is, while they are a beast. */
+    form: (name: string) => string;
+    tempHp: (hp: number) => string;
+    /** The spell the hero keeps up. */
+    concentration: (spell: string) => string;
+    /** The die they keep for a roll that fails. */
+    inspired: (dice: string) => string;
     noReactions: string;
     /** A spell the hero will learn: "Level 3: Sleep". */
     learnedAt: (level: number, name: string) => string;
