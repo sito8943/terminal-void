@@ -1,6 +1,6 @@
 {
   "wick_flame": { "classes": { "lampkeeper": 1 }, "cost": 0, "cantrip": true, "effects": [{ "do": "damage", "dice": "1d8+1", "damageType": "flame", "roll": "attack" }] },
-  "lantern_ward": { "classes": { "lampkeeper": 1 }, "cost": 2, "reaction": true, "effects": [{ "do": "armor", "ac": 4 }] },
+  "lantern_ward": { "classes": { "lampkeeper": 1 }, "cost": 2, "reaction": true, "effects": [{ "do": "armor", "when": "hurt", "ac": 4 }] },
   "tide_lullaby": { "classes": { "lampkeeper": 2 }, "cost": 2, "effects": [{ "do": "condition", "condition": "asleep", "save": "wis" }] },
   "beacon_burst": { "classes": { "lampkeeper": 3 }, "cost": 4, "effects": [{ "do": "damage", "to": "enemies", "dice": "3d6", "damageType": "flame", "save": "dex" }] }
 }

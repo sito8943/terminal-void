@@ -3,33 +3,33 @@
   "shove": {
     "classes": { "warrior": 1 },
     "cost": "bonus",
-    "effects": [{ "do": "shove", "condition": "prone", "stat": "str", "saves": ["str", "dex"] }]
+    "effects": [{ "do": "condition", "condition": "prone", "save": ["str", "dex"], "dcStat": "str" }]
   },
-  "action_surge": { "classes": { "warrior": 2 }, "cost": "free", "uses": 1, "effects": [{ "do": "extraActions", "count": 1 }] },
-  "improved_critical": { "classes": { "warrior": 3 }, "cost": "passive", "effects": [{ "do": "critFrom", "roll": 19 }] },
-  "extra_attack": { "classes": { "warrior": 5 }, "cost": "passive", "effects": [{ "do": "attacks", "count": 2 }] },
+  "action_surge": { "classes": { "warrior": 2 }, "cost": "free", "uses": 1, "effects": [{ "do": "moreActions", "count": 1 }] },
+  "improved_critical": { "classes": { "warrior": 3 }, "cost": "passive", "effects": [{ "do": "roll", "when": "always", "critFrom": 19 }] },
+  "extra_attack": { "classes": { "warrior": 5 }, "cost": "passive", "effects": [{ "do": "moreAttacks", "when": "always", "perAction": 2 }] },
   "hunters_mark": {
     "classes": { "hunter": 1 },
     "cost": "bonus",
-    "effects": [{ "do": "markEnemy" }, { "do": "extraDamage", "dice": "1d6", "when": "marked" }]
+    "effects": [{ "do": "mark", "dice": "1d6" }]
   },
   "colossus_slayer": {
     "classes": { "hunter": 3 },
     "cost": "passive",
-    "effects": [{ "do": "extraDamage", "dice": "1d8", "when": "wounded", "oncePerTurn": true }]
+    "effects": [{ "do": "damage", "when": "hit", "if": "wounded", "dice": "1d8", "oncePerTurn": true }]
   },
-  "horde_breaker": { "classes": { "hunter": 2 }, "cost": "passive", "effects": [{ "do": "secondTarget" }] },
-  "extra_shot": { "classes": { "hunter": 5 }, "cost": "passive", "effects": [{ "do": "attacks", "count": 2 }] },
-  "multiattack_defense": { "classes": { "hunter": 7 }, "cost": "passive", "effects": [{ "do": "guardAfterHit" }] },
+  "horde_breaker": { "classes": { "hunter": 2 }, "cost": "passive", "effects": [{ "do": "moreAttacks", "when": "hit" }] },
+  "extra_shot": { "classes": { "hunter": 5 }, "cost": "passive", "effects": [{ "do": "moreAttacks", "when": "always", "perAction": 2 }] },
+  "multiattack_defense": { "classes": { "hunter": 7 }, "cost": "passive", "effects": [{ "do": "roll", "when": "hurt", "gives": "disadvantage" }] },
   "sneak_attack": {
     "classes": { "rogue": 1 },
     "cost": "passive",
-    "effects": [{ "do": "extraDamage", "dice": "1d6", "when": "advantage", "oncePerTurn": true, "moreDieEvery": 2 }]
+    "effects": [{ "do": "damage", "when": "hit", "if": "advantage", "dice": "1d6", "oncePerTurn": true, "moreDieEvery": 2 }]
   },
-  "hide": { "classes": { "rogue": 2 }, "cost": "bonus", "effects": [{ "do": "conceal", "check": "sneak", "target": 15 }] },
-  "steady_aim": { "classes": { "rogue": 1 }, "cost": "bonus", "effects": [{ "do": "aim" }] },
-  "uncanny_dodge": { "classes": { "rogue": 5 }, "cost": "reaction", "effects": [{ "do": "softenHit", "takes": 0.5 }] },
-  "reliable_talent": { "classes": { "rogue": 7 }, "cost": "passive", "effects": [{ "do": "minimumRoll", "roll": 10 }] },
-  "pack_tactics": { "cost": "passive", "effects": [{ "do": "packTactics" }] },
-  "nimble_escape": { "cost": "bonus", "effects": [{ "do": "conceal", "check": "sneak", "target": 15 }] }
+  "hide": { "classes": { "rogue": 2 }, "cost": "bonus", "effects": [{ "do": "hide", "check": "sneak", "target": 15 }] },
+  "steady_aim": { "classes": { "rogue": 1 }, "cost": "bonus", "effects": [{ "do": "roll", "gives": "advantage" }] },
+  "uncanny_dodge": { "classes": { "rogue": 5 }, "cost": "reaction", "effects": [{ "do": "lessDamage", "takes": 0.5 }] },
+  "reliable_talent": { "classes": { "rogue": 7 }, "cost": "passive", "effects": [{ "do": "roll", "when": "always", "atLeast": 10 }] },
+  "pack_tactics": { "cost": "passive", "effects": [{ "do": "roll", "when": "always", "gives": "advantage", "if": "pack" }] },
+  "nimble_escape": { "cost": "bonus", "effects": [{ "do": "hide", "check": "sneak", "target": 15 }] }
 }
