@@ -116,6 +116,49 @@ describe("the shares and limits of the data in the texts", () => {
   });
 });
 
+const description = (text: string) => ({ description: text });
+const oneDie = (sides: number) => ({ count: 1, sides, bonus: 0 });
+
+describe("the numbers of the class rules in the texts", () => {
+  const texts = {
+    content: {
+      spells: { hex: description("+{extra}") },
+      skills: { hands: description("{perLevel} per level"), life: description("{perLevel}, up to {upTo}%"), quick: description("{spends} points {uses}"), skin: description("{base}"), arts: description("{dice}"), cut: description("{uses}") },
+      conditions: { innate: description("+{spellDc}") },
+    },
+  };
+  const data = {
+    spells: { hex: { marks: { dice: "1d6" } } },
+    skills: {
+      hands: { uses: { perLevel: 5 }, effects: [{ do: "heal", points: true }] },
+      life: { effects: [{ do: "heal", perLevel: 5, upTo: 0.5 }] },
+      quick: { spends: 2, uses: { stat: "cha" }, effects: [{ do: "quicken" }] },
+      skin: { effects: [{ do: "unarmored", base: 10, stats: ["dex"] }] },
+      arts: { effects: [{ do: "moreAttacks", count: 1, damage: "1d6" }] },
+      cut: { sharesUses: "hands", effects: [] },
+    },
+    conditions: { innate: { spellDc: 1 } },
+  };
+
+  it("says them, and leaves the uses that grow", () => {
+    expect((textsFrom(texts, data) as typeof texts & { content: { spells: { hex: { description: unknown } } } }).content).toMatchObject({
+      skills: { hands: { description: "5 per level" }, life: { description: "5, up to 50%" }, quick: { description: "2 points {uses}" }, skin: { description: "10" }, arts: { description: "1d6" }, cut: { description: "{uses}" } },
+      conditions: { innate: { description: "+1" } },
+    });
+    const { spells } = (textsFrom(texts, data) as { content: { spells: { hex: { description: (dice: string) => string } } } }).content;
+    expect(spells.hex.description("")).toBe("+1d6");
+  });
+
+  it("reads the dice inside blocks and marks, and leaves the ids of the forms", () => {
+    const game = gameFrom({
+      spells: { hex: { marks: { dice: "1d6" } } },
+      skills: { arts: { effects: [{ do: "moreAttacks", damage: "1d6", byLevel: { "5": "1d8" } }, { do: "shapeshift", forms: { "2": "wolf" } }] } },
+    });
+    expect(game.spells.hex?.marks).toEqual({ dice: oneDie(6) });
+    expect(game.skills.arts?.effects).toEqual([{ do: "moreAttacks", damage: oneDie(6), byLevel: { "5": oneDie(8) } }, { do: "shapeshift", forms: { "2": "wolf" } }]);
+  });
+});
+
 describe("the numbers of the data in the texts", () => {
   const data = {
     spells: { darts: { hits: 3, cost: 2, power: "1d4+1" }, ward: { reaction: true, cost: 4, shield: { ac: 5 } }, wave: { maxTargets: 2, summon: ["crab", "crab", "eel"] } },
@@ -234,7 +277,7 @@ it("never throws, whatever the files hold", () => {
 
 it("says which blanks a place has", () => {
   expect(blanksAt(["story", "boss.appears"])).toEqual(["enemy"]);
-  expect(blanksAt(["content", "spells", "any", "description"])).toEqual(["dice", "hits", "targets", "cost", "ac", "summons", "drain"]);
+  expect(blanksAt(["content", "spells", "any", "description"])).toEqual(["dice", "hits", "targets", "cost", "ac", "summons", "drain", "extra"]);
   expect(blanksAt(["content", "spells", "ward", "description"], { spells: { ward: { cost: 2, shield: { ac: 5 } } } })).toEqual(["dice", "cost", "ac"]);
   expect(blanksAt(["words", "ui", "update", "steps"])).toEqual(["hero"]);
   expect(blanksAt(["content", "rooms", "any", "name"])).toEqual([]);
