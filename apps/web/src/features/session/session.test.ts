@@ -145,7 +145,7 @@ describe("session", () => {
     const ada = make(createSession(createGame()), "Ada").session;
 
     it("the title only lists heroes when there are any", () => {
-      expect(labels(createSession(createGame()))).toEqual(["Start Game", "New Game", "How to play", "Credits"]);
+      expect(labels(createSession(createGame()))).toEqual(["Start Game", "How to play", "Credits"]);
       expect(labels({ ...ada, screen: "title" })).toEqual(["Continue Game", "Heroes", "New Game", "How to play", "Credits"]);
     });
 
