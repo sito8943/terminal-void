@@ -113,7 +113,7 @@ export const CLASS_SKILLS: readonly Entry[] = [
   },
   {
     id: "action_surge",
-    row: { classes: { fighter: 2 }, cost: "free", uses: 1, effects: [{ do: "extraActions", count: 1 }] },
+    row: { classes: { fighter: 2 }, cost: "free", uses: 1, effects: [{ do: "moreActions", count: 1 }] },
     text: { name: "Action Surge", description: "extra actions this turn: {count}" },
     brief: "Fighter, level 2: one more action this turn, once per battle.",
     needs: [],
@@ -122,7 +122,7 @@ export const CLASS_SKILLS: readonly Entry[] = [
   },
   {
     id: "extra_attack",
-    row: { classes: { barbarian: 5, fighter: 5, monk: 5, paladin: 5, ranger: 5 }, cost: "passive", effects: [{ do: "attacks", count: 2 }] },
+    row: { classes: { barbarian: 5, fighter: 5, monk: 5, paladin: 5, ranger: 5 }, cost: "passive", effects: [{ do: "moreAttacks", when: "always", perAction: 2 }] },
     text: { name: "Extra Attack", description: "by itself: {count} attacks with each attack action" },
     brief: "Barbarian, Fighter, Monk, Paladin and Ranger, level 5: two attacks with each Attack action.",
     needs: [],
@@ -131,7 +131,7 @@ export const CLASS_SKILLS: readonly Entry[] = [
   },
   {
     id: "sneak_attack",
-    row: { classes: { rogue: 1 }, cost: "passive", effects: [{ do: "extraDamage", dice: "1d6", when: "advantage", oncePerTurn: true, moreDieEvery: 2 }] },
+    row: { classes: { rogue: 1 }, cost: "passive", effects: [{ do: "damage", when: "hit", dice: "1d6", if: "advantage", oncePerTurn: true, moreDieEvery: 2 }] },
     text: { name: "Sneak Attack", description: "by itself, once per turn: +{dice} damage when you attack with {advantage}; one more die every {every} levels" },
     brief: "Rogue, level 1: once per turn, 1d6 more damage when you attack with advantage, one more die every two levels.",
     needs: [],
@@ -140,7 +140,7 @@ export const CLASS_SKILLS: readonly Entry[] = [
   },
   {
     id: "hide",
-    row: { classes: { rogue: 2 }, cost: "bonus", effects: [{ do: "conceal", check: "sneak", target: 15 }] },
+    row: { classes: { rogue: 2 }, cost: "bonus", effects: [{ do: "hide", check: "sneak", target: 15 }] },
     text: { name: "Hide", description: "bonus action, a sneak check (DEX) against {target}: enemies attack you with {disadvantage}, and your next attack has {advantage}; each enemy looks for you before attacking" },
     brief: "Rogue, level 2 (Cunning Action): hide as a bonus action, a Stealth check against 15.",
     needs: [],
@@ -149,7 +149,7 @@ export const CLASS_SKILLS: readonly Entry[] = [
   },
   {
     id: "steady_aim",
-    row: { classes: { rogue: 3 }, cost: "bonus", effects: [{ do: "aim" }] },
+    row: { classes: { rogue: 3 }, cost: "bonus", effects: [{ do: "roll", gives: "advantage" }] },
     text: { name: "Steady Aim", description: "bonus action: your next attack this turn has {advantage}" },
     brief: "Rogue, level 3: a bonus action for advantage on your next attack this turn.",
     needs: [],
@@ -158,7 +158,7 @@ export const CLASS_SKILLS: readonly Entry[] = [
   },
   {
     id: "uncanny_dodge",
-    row: { classes: { rogue: 5 }, cost: "reaction", effects: [{ do: "softenHit", takes: 0.5 }] },
+    row: { classes: { rogue: 5 }, cost: "reaction", effects: [{ do: "lessDamage", takes: 0.5 }] },
     text: { name: "Uncanny Dodge", description: "reaction: you take only {takes}% of the first hit's damage, by itself" },
     brief: "Rogue, level 5: a reaction to halve the damage of a hit.",
     needs: [],
@@ -167,7 +167,7 @@ export const CLASS_SKILLS: readonly Entry[] = [
   },
   {
     id: "reliable_talent",
-    row: { classes: { rogue: 7 }, cost: "passive", effects: [{ do: "minimumRoll", roll: 10 }] },
+    row: { classes: { rogue: 7 }, cost: "passive", effects: [{ do: "roll", when: "always", atLeast: 10 }] },
     text: { name: "Reliable Talent", description: "by itself: you never roll under {roll} when sneaking or hiding" },
     brief: "Rogue, level 7: a d20 of 9 or less counts as 10 on checks you are trained in.",
     needs: [],
@@ -176,7 +176,7 @@ export const CLASS_SKILLS: readonly Entry[] = [
   },
   {
     id: "hunters_mark",
-    row: { classes: { ranger: 1 }, cost: "bonus", effects: [{ do: "markEnemy" }, { do: "extraDamage", dice: "1d6", when: "marked" }] },
+    row: { classes: { ranger: 1 }, cost: "bonus", effects: [{ do: "mark", dice: "1d6" }] },
     text: { name: "Hunter's Mark", description: "bonus action: +{dice} damage with every hit on that enemy, until it falls" },
     brief: "Ranger, level 1 (Favored Enemy): Hunter's Mark, 1d6 more damage with every hit on the marked enemy.",
     needs: [],

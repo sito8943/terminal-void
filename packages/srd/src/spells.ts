@@ -28,7 +28,7 @@ type Effects = readonly Readonly<Record<string, unknown>>[];
 /** Written by hand: the SRD says what they do only in words the reading below can't follow. */
 const BY_HAND: Readonly<Record<string, { reaction?: true; effects: Effects; description: string; cut: readonly string[] }>> = {
   "magic-missile": { effects: [{ do: "damage", dice: "1d4+1", damageType: "force", hits: 3 }], description: "{hits} darts of {dice} damage; never misses", cut: [] },
-  shield: { reaction: true, effects: [{ do: "armor", ac: 5 }], description: "reaction: +{ac} armor until your next turn, by itself when it stops a hit", cut: ["It also stops Magic Missile"] },
+  shield: { reaction: true, effects: [{ do: "armor", when: "hurt", ac: 5 }], description: "reaction: +{ac} armor until your next turn, by itself when it stops a hit", cut: ["It also stops Magic Missile"] },
   sleep: { effects: [{ do: "condition", to: "enemies", condition: "asleep", save: "wis" }], description: "every enemy that fails its save falls asleep; damage wakes it up", cut: ["Incapacitated first, then unconscious: here it is asleep"] },
 };
 

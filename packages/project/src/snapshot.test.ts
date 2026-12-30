@@ -40,5 +40,5 @@ describe("what the studio shows", () => {
 it("writes values short", () => {
   expect(cellText({ count: 2, sides: 4, bonus: 2 })).toBe("2d4+2");
   expect(cellText({ count: 0, sides: 0, bonus: 20 })).toBe("20");
-  expect(cellText([{ do: "heal", dice: { count: 1, sides: 10, bonus: 0 } }, { do: "aim" }])).toBe("do: heal, dice: 1d10; do: aim");
+  expect(cellText([{ do: "heal", dice: { count: 1, sides: 10, bonus: 0 } }, { do: "roll", gives: "advantage" }])).toBe("do: heal, dice: 1d10; do: roll, gives: advantage");
 });
