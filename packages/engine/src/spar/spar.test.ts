@@ -68,9 +68,8 @@ describe("sparOpponent", () => {
   it("has the class's skills and spells of its level, only the ones an enemy can use", () => {
     const engine = gameWith({ levels: [0, 0] });
     const warrior = (level: number) => engine.sparOpponent({ ...hero, level }, ROOM, seq(0));
-    expect(warrior(1).skills).toEqual(["second_wind"]);
+    expect(warrior(1).skills).toEqual(["second_wind", "shove"]);
     expect(warrior(2).skills).toContain("action_surge");
-    expect(warrior(2).skills).not.toContain("shove");
     const mage = engine.sparOpponent(hero, ROOM, seq(0, 0, 0.75));
     expect(mage.hero?.class).toBe("mage");
     expect(mage.spells?.length).toBeGreaterThan(0);

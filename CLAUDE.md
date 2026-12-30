@@ -23,7 +23,7 @@ TS port + continuation of the Python midterm RPG
 ## Structure
 
 - `packages/engine`: pure game logic, one folder per domain (`character`, `game`, `explore`, `battle`, `inventory`, `shop`, `save`, `step`, `dice`…); public API via `index.ts` only. It holds no content: a game is plain data (`GameData`) it receives, as the first parameter or through `createEngine(game)`.
-- `packages/checker` (`@terminal-void/checker`): explains mistakes in a game's data (`pnpm check-game`).
+- `packages/checker` (`@terminal-void/checker`): explains mistakes in a game's data (`pnpm check-game`). Its `rules/` has every field of skills, spells and effects, once: the checker, the JSON schema and `games/EFFECTS.md` come from it (after a change: `pnpm --silent game-rules > games/EFFECTS.md`).
 - `packages/project` (`@terminal-void/project`): reads, checks and edits a game's folder for the studio and `check-game`, with no Node (any `GameFolder`). Plan for the desktop studio: `plans/studio-desktop.md`.
 - `packages/kit` (`@terminal-void/kit`): the `terminal-void` command (dev, play, check, studio, build) for a game in its own
   project, and the studio (edits `texts/`, the areas, scenarios, rooms, enemies, enemy skills, items and classes of `data/`, the dice of `rules.json`, part of `game.json` and of `look.json`; `studio.json` keeps where the maker put each room: `src/studio/edits.ts` says what, `json.ts` changes one value in place). Its page is

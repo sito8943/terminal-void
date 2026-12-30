@@ -29,7 +29,7 @@ describe("casting", () => {
     const s0 = fighting(3, "ogre", { hp: 5 });
     const r = step(s0, cast("scorching_ray"), low());
     expect(r.state.character?.mp).toBe(11);
-    expect(battle(r.state).budget).toEqual({ ...FULL_BUDGET, actions: 0 });
+    expect(battle(r.state).budget).toEqual({ ...FULL_BUDGET, actions: 0, costly: "cast" });
     expect(keysOf(step(r.state, cast("firebolt"), never))).toEqual(["error.noAction"]);
   });
 
@@ -37,7 +37,7 @@ describe("casting", () => {
     ["fireball", [1], "error.unknownSpell"],
     ["magic_missile", [1, "ogre", { mp: 1 }], "error.notEnoughMana"],
     ["shield", [1], "error.reaction"],
-    ["sleep", [2, "skeleton"], "error.unshakable"],
+    ["sleep", [2, "skeleton"], "error.conditionImmune"],
     ["sleep", [2, "ogre", {}, { conditions: { 0: ["asleep"] } }], "error.alreadyHas"],
   ])("%s refused: %#", (spell, args, key) => {
     const s0 = fighting(...args);
@@ -112,10 +112,10 @@ describe("damage", () => {
 
   it("fire marks the troll, other damage doesn't", () => {
     for (const k of SPELL_KEYS) {
-      const { power, damageType }: Spell = SPELLS[k];
-      if (!power) continue;
+      const damage = (SPELLS[k] as Spell).effects.find((effect) => effect.do === "damage");
+      if (!damage) continue;
       const r = step(fighting(9, "troll", { hp: 5 }), cast(k), low(d(15)));
-      expect(battle(r.state).effects.burned[0] ?? false, k).toBe(damageType === "fire");
+      expect(battle(r.state).effects.burned[0] ?? false, k).toBe("damageType" in damage && damage.damageType === "fire");
     }
   });
 });

@@ -32,6 +32,8 @@ pnpm play       # the same game in the terminal
 pnpm test       # tests of every package
 pnpm build
 pnpm check-game            # mistakes in every game's data
+pnpm --silent game-rules   # how to write skills and spells, for you or an AI (games/EFFECTS.md)
+pnpm upgrade-game <name>   # brings the skills and spells of an older game to how they are now
 GAME=drowned-bell pnpm dev # another game (also build and play)
 ```
 

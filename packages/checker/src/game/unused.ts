@@ -3,7 +3,7 @@
 import { idsOf, list, num, obj, rowsOf, type Obj } from "../data";
 import { warning } from "../report";
 import type { Problem } from "../types";
-import { blocksOf, dropsOf, givesOf, learnersOf, mechanicsOf, rewardsOf } from "./utils";
+import { blocksOf, dropsOf, effectsIn, formsOf, givesOf, learnersOf, mechanicsOf, rewardsOf } from "./utils";
 
 /** Rows of `table` whose id is in none of `used`. */
 const left = (game: Obj, table: string, used: unknown[], message: string): Problem[] => {
@@ -15,8 +15,7 @@ export function unused(game: Obj): Problem[] {
   const rooms = rowsOf(game.rooms).map(([, r]) => r);
   const enemies = [
     ...rowsOf(game.areas).flatMap(([, a]) => list(a.groups).flatMap((g) => list(obj(g).enemies))),
-    ...rowsOf(game.skills).flatMap(([, s]) => blocksOf(s).flatMap((b) => list(b.enemies))),
-    ...rowsOf(game.spells).flatMap(([, s]) => list(s.summon)),
+    ...effectsIn(game).flatMap(({ b }) => [...list(b.enemies), ...formsOf(b).map(([, id]) => id)]),
     ...rooms.map((r) => r.boss),
   ];
   const items = [
@@ -31,8 +30,15 @@ export function unused(game: Obj): Problem[] {
   ];
   const scenarios = rooms.map((r) => r.scenario);
   const areas = rowsOf(game.scenarios).filter(([id]) => scenarios.includes(id)).map(([, s]) => s.area);
-  const known = new Set(rowsOf(game.enemies).flatMap(([, e]) => [...list(e.skills), ...mechanicsOf(e).map(([, m]) => m.use)]));
-  const cast = new Set(rowsOf(game.enemies).flatMap(([, e]) => [...list(e.spells), ...mechanicsOf(e).map(([, m]) => m.cast)]));
+  // A skill that only holds the uses of others, and a spell a skill makes better, count as known.
+  const known = new Set([
+    ...rowsOf(game.enemies).flatMap(([, e]) => [...list(e.skills), ...mechanicsOf(e).map(([, m]) => m.use)]),
+    ...rowsOf(game.skills).flatMap(([, s]) => [s.sharesUses, ...blocksOf(s).map((b) => obj(b.sendsBack).spends)]),
+  ]);
+  const cast = new Set([
+    ...rowsOf(game.enemies).flatMap(([, e]) => [...list(e.spells), ...mechanicsOf(e).map(([, m]) => m.cast)]),
+    ...rowsOf(game.skills).flatMap(([, s]) => blocksOf(s).map((b) => b.spell)),
+  ]);
   return [
     ...left(game, "enemies", enemies, "Nobody can meet it. Add it to a group of an area, to a boss room or to a skill or spell that calls others."),
     ...rowsOf(game.skills)

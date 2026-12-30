@@ -104,16 +104,16 @@ const spell = (changes: Partial<Spell>): Spell => ({ index: "x", name: "X", leve
 describe("a spell of the SRD", () => {
   it("does damage with an attack roll, or with a save for half, to one enemy or to all of them in its area", () => {
     const bolt = spellOf(spell({ index: "fire-bolt", level: 0, attack_type: "ranged", damage: { damage_type: { index: "fire" }, damage_at_character_level: { "1": "1d10", "5": "2d10" } } }));
-    expect(bolt?.row).toEqual({ classes: { wizard: 1 }, target: "enemy", roll: "attack", power: "1d10", damageType: "fire", cantrip: true, cost: 0 });
+    expect(bolt?.row).toEqual({ classes: { wizard: 1 }, cantrip: true, cost: 0, effects: [{ do: "damage", dice: "1d10", damageType: "fire", roll: "attack" }] });
     expect(bolt?.text).toEqual({ name: "X", description: "attack: {dice} damage" });
     const ball = spellOf(spell({ level: 3, damage: { damage_type: { index: "fire" }, damage_at_slot_level: { "3": "8d6" } }, description: "Each creature in a 20-foot-radius Sphere makes a Dexterity saving throw, taking 8d6 Fire damage on a failed save or half as much damage on a successful one." }));
-    expect(ball?.row).toMatchObject({ classes: { wizard: 5 }, target: "enemies", roll: "dex", power: "8d6", cost: 5 });
+    expect(ball?.row).toMatchObject({ classes: { wizard: 5 }, cost: 5, effects: [{ do: "damage", to: "enemies", dice: "8d6", damageType: "fire", save: "dex" }] });
     expect(ball?.needs).toEqual([{ table: "damageTypes", id: "fire" }]);
   });
 
   it("leaves a condition on a failed save: the one that hinders most, and says the others", () => {
     const pattern = spellOf(spell({ level: 3, description: "Each creature in a 30-foot Cube must make a Wisdom saving throw. On a failed save, the target has the Charmed condition. While Charmed, it has the Incapacitated condition.", duration: "Concentration, up to 1 minute" }));
-    expect(pattern?.row).toMatchObject({ target: "enemies", roll: "wis", condition: "incapacitated" });
+    expect(pattern?.row).toMatchObject({ effects: [{ do: "condition", to: "enemies", condition: "incapacitated", save: "wis" }] });
     expect(pattern?.cut).toContain("It also leaves charmed");
     expect(pattern?.needs).toContainEqual({ table: "conditions", id: "incapacitated" });
   });

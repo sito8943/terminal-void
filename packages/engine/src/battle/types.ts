@@ -1,6 +1,7 @@
 import type { Character } from "../character/types";
 import type { Defenses } from "../damage/types";
 import type { Dice } from "../dice/types";
+import type { Source } from "../effects/types";
 import type { Enemy } from "../enemies/types";
 import type { Message } from "../messages/types";
 import type { SaveKey } from "../stats/types";
@@ -11,8 +12,8 @@ export type Condition = string;
 /** Better or worse d20s. */
 export type Edge = "advantage" | "disadvantage";
 
-/** How a condition ends. `ownTurn`: at the start of its next turn. `save`: a save at the start of each of its turns, against what caused it. `damage`: when hurt. `turns`: after that many of its turns. */
-export type ConditionEnd = "ownTurn" | "save" | "damage" | { readonly turns: number };
+/** How a condition ends. `ownTurn`: at the start of its next turn. `save`: a save at the start of each of its turns, against what caused it. `damage`: when hurt. `turns`: after that many of its turns. `attacked`: after the next attack roll against it. */
+export type ConditionEnd = "ownTurn" | "save" | "damage" | "attacked" | { readonly turns: number };
 
 /**
  * What a condition does, piece by piece; all optional. Its creature is whoever has it.
@@ -40,6 +41,12 @@ export interface ConditionStats {
   readonly meleeCrits?: boolean;
   /** Added to the damage of its weapon hits, or its attacks (D&D's Rage: 2). */
   readonly damageBonus?: number;
+  /** The modifier of this stat, 1 at least, on its weapon attack rolls (D&D's Sacred Weapon). Heroes only. */
+  readonly attackStat?: string;
+  /** Its spells that roll to attack (D&D's Innate Sorcery). Heroes only. */
+  readonly spellAttacks?: Edge;
+  /** Added to what others must reach to save from its spells. Heroes only. */
+  readonly spellDc?: number;
   /** Damage types it takes less of while it lasts, like the `resists` of a race or an enemy (Rage: the physical ones); it goes before theirs, and they don't add up. */
   readonly resists?: Defenses["resists"];
   /** Damage it takes at the start of each of its turns (not D&D: for a game's Burning or Bleeding). */
@@ -60,6 +67,8 @@ export interface ConditionSave {
   save?: SaveKey;
   dc?: number;
   turns: number;
+  /** The spell the hero keeps up that left it: it goes when that one ends. */
+  spell?: string;
 }
 
 /** What lasts beyond one move in the current battle. */
@@ -96,6 +105,21 @@ export interface BattleEffects {
    * disadvantage, and their next attack has advantage. Before attacking one, the hero looks for it: their spot against that roll.
    */
   enemyHidden: Readonly<Record<number, number>>;
+  /** The spell the hero is keeping up. (This and the ones below are missing in older saves.) */
+  concentration?: string | null;
+  /** HP that go before the hero's own; they don't add up, and end with the battle. */
+  tempHp?: number;
+  /** The die the hero keeps for a d20 that fails, and the skill that gave it. */
+  inspired?: { readonly by: Source; readonly dice: Dice } | null;
+  /** The beast the hero is: an id of `enemies`. */
+  form?: string | null;
+}
+
+/** Attacks a skill gives with their own dice. */
+export interface UnarmedStrikes {
+  readonly count: number;
+  readonly damage: Dice;
+  readonly damageType?: string;
 }
 
 /** What the hero has left this turn. */
@@ -108,6 +132,14 @@ export interface TurnBudget {
   reaction: boolean;
   /** Extra damage that works once per turn. */
   extra: boolean;
+  /** Strikes with dice of their own, after the attacks of the action. */
+  unarmed?: UnarmedStrikes;
+  /** The last weapon hit of this turn, for the spells cast right after one. */
+  hit?: { readonly index: number; readonly crit: boolean; readonly ranged: boolean };
+  /** The next spell takes the bonus action. */
+  quickened?: boolean;
+  /** Spells that cost MP this turn: one has been cast, or no more can be (after a quickened one). */
+  costly?: "cast" | "closed";
   /** The once-per-turn attack at another enemy (Horde Breaker); missing in older saves, which means spent. */
   second?: boolean;
 }
@@ -187,6 +219,3 @@ export interface Strike {
   /** Of the weapon or the spell. */
   damageType?: string;
 }
-
-/** Positions of the enemies a spell is aimed at: one per hit, and the last one repeats. */
-export type Targets = readonly [number, ...number[]];

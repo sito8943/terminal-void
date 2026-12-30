@@ -6,4 +6,5 @@ export { idOf, newGameFiles, newGameProblems, writeNewGame, type NewGame } from 
 export { inspectGame, type Inspection, type WhichGame } from "./inspect";
 export { readProject, type ProjectOptions } from "./project";
 export { textRows } from "./texts";
+export { upgradeGame, type Upgraded } from "./upgrade";
 export type { BrokenFile, Edit, GameFiles, GameFolder, PictureFiles } from "./types";

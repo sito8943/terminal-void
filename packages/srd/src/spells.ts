@@ -22,11 +22,14 @@ const SKIPPED = new Set([
   "mass-suggestion", "modify-memory", "suggestion", "telekinesis",
 ]);
 
+/** What a spell does: the "effects" of its row. */
+type Effects = readonly Readonly<Record<string, unknown>>[];
+
 /** Written by hand: the SRD says what they do only in words the reading below can't follow. */
-const BY_HAND: Readonly<Record<string, { row: Readonly<Record<string, unknown>>; description: string; cut: readonly string[] }>> = {
-  "magic-missile": { row: { target: "enemy", hits: 3, roll: "none", power: "1d4+1", damageType: "force" }, description: "{hits} darts of {dice} damage; never misses", cut: [] },
-  shield: { row: { target: "self", roll: "none", reaction: true, shield: { ac: 5 } }, description: "reaction: +{ac} armor until your next turn, by itself when it stops a hit", cut: ["It also stops Magic Missile"] },
-  sleep: { row: { target: "enemies", roll: "wis", condition: "asleep" }, description: "every enemy that fails its save falls asleep; damage wakes it up", cut: ["Incapacitated first, then unconscious: here it is asleep"] },
+const BY_HAND: Readonly<Record<string, { reaction?: true; effects: Effects; description: string; cut: readonly string[] }>> = {
+  "magic-missile": { effects: [{ do: "damage", dice: "1d4+1", damageType: "force", hits: 3 }], description: "{hits} darts of {dice} damage; never misses", cut: [] },
+  shield: { reaction: true, effects: [{ do: "armor", when: "hurt", ac: 5 }], description: "reaction: +{ac} armor until your next turn, by itself when it stops a hit", cut: ["It also stops Magic Missile"] },
+  sleep: { effects: [{ do: "condition", to: "enemies", condition: "asleep", save: "wis" }], description: "every enemy that fails its save falls asleep; damage wakes it up", cut: ["Incapacitated first, then unconscious: here it is asleep"] },
 };
 
 /** The level a class casts it at: cantrips from the start; a spell level later for paladins and rangers. */
@@ -55,10 +58,10 @@ export function spellOf(spell: Spell): Entry | undefined {
   const damageType = spell.damage?.damage_type ? idOf(spell.damage.damage_type.index) : undefined;
   const lasts = duration !== "Instantaneous" && duration !== "1 round";
 
-  let row: Readonly<Record<string, unknown>>;
+  let effects: Effects;
   let said: string;
   if (hand) {
-    row = hand.row;
+    effects = hand.effects;
     said = hand.description;
     cut.push(...hand.cut);
   } else if (dice && damageType && (spell.attack_type || save)) {
@@ -67,23 +70,25 @@ export function spellOf(spell: Spell): Entry | undefined {
     const many = spell.attack_type && level > 0 ? /\b(two|three|four|five) (?:\w+ )?(?:rays|beams|bolts|darts)\b/i.exec(description)?.[1] : undefined;
     const hits = COUNTS[many?.toLowerCase() ?? ""] ?? 1;
     const drain = /regain(?:s)? Hit Points equal to half/i.test(description) ? 0.5 : undefined;
-    const target = !spell.attack_type && isArea ? "enemies" : "enemy";
-    row = {
-      target,
-      roll: spell.attack_type ? "attack" : save,
-      power: dice.replaceAll(" ", ""),
-      damageType,
-      ...(hits > 1 ? { hits } : {}),
-      ...(drain ? { drain } : {}),
-      ...(level === 0 ? { cantrip: true } : {}),
-    };
+    const isForAll = !spell.attack_type && isArea;
+    effects = [
+      {
+        do: "damage",
+        ...(isForAll ? { to: "enemies" } : {}),
+        dice: dice.replaceAll(" ", ""),
+        damageType,
+        ...(spell.attack_type ? { roll: "attack" } : { save }),
+        ...(hits > 1 ? { hits } : {}),
+      },
+      ...(drain ? [{ do: "heal", when: "hit", share: drain }] : []),
+    ];
     said = spell.attack_type
       ? hits > 1
         ? "{hits} attacks of {dice} damage"
         : drain
           ? "attack: {dice} damage, and you recover {drain}% of it"
           : "attack: {dice} damage"
-      : target === "enemies"
+      : isForAll
         ? "{dice} damage to every enemy, half if they save"
         : "{dice} damage to one enemy, half if it saves";
     if (lasts) cut.push(`It lasts (${lower(duration)}): here it hurts once`);
@@ -95,21 +100,26 @@ export function spellOf(spell: Spell): Entry | undefined {
     const named = [...new Set([...description.matchAll(/the (\w+) condition/gi)].map(([, word]) => word?.toLowerCase() ?? ""))].filter((word) => CONDITION_IDS.includes(word) && word !== "invisible");
     const condition = SEVERITY.find((one) => named.includes(one));
     if (!condition || !save || dice) return undefined;
-    const target = isArea ? "enemies" : "enemy";
-    row = { target, roll: save, condition };
-    said = `${target === "enemies" ? "every enemy" : "an enemy"} that fails its save is ${condition}`;
+    effects = [{ do: "condition", ...(isArea ? { to: "enemies" } : {}), condition, save }];
+    said = `${isArea ? "every enemy" : "an enemy"} that fails its save is ${condition}`;
     const rest = named.filter((one) => one !== condition);
     if (rest.length > 0) cut.push(`It also leaves ${rest.join(", ")}`);
     if (duration !== "Instantaneous") cut.push(`It lasts ${lower(duration)}: here, as long as the condition does`);
   }
 
-  const needs: Need[] = [
-    ...(typeof row.damageType === "string" ? [{ table: "damageTypes" as const, id: row.damageType }] : []),
-    ...(typeof row.condition === "string" && row.condition !== "asleep" ? [{ table: "conditions" as const, id: row.condition }] : []),
-  ];
+  const needs = effects.flatMap((effect): Need[] => [
+    ...(typeof effect.damageType === "string" ? [{ table: "damageTypes" as const, id: effect.damageType }] : []),
+    ...(typeof effect.condition === "string" && effect.condition !== "asleep" ? [{ table: "conditions" as const, id: effect.condition }] : []),
+  ]);
   return {
     id: idOf(index),
-    row: { ...(Object.keys(classes).length > 0 ? { classes } : {}), ...row, cost: COSTS[level] ?? COSTS.at(-1) },
+    row: {
+      ...(Object.keys(classes).length > 0 ? { classes } : {}),
+      ...(level === 0 ? { cantrip: true } : {}),
+      ...(hand?.reaction ? { reaction: true } : {}),
+      cost: COSTS[level] ?? COSTS.at(-1),
+      effects,
+    },
     text: { name, description: said },
     brief: `${level === 0 ? "Cantrip" : `Level ${level}`}${spell.classes.length > 0 ? ` (${spell.classes.map(({ name: who, index: id }) => who ?? id).join(", ")})` : ""}. ${description.split("\n")[0]?.trim() ?? ""}`,
     needs,

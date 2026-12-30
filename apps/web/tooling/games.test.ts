@@ -6,6 +6,7 @@ import * as project from "@terminal-void/project";
 import * as files from "../game-choice/files";
 import { chooseGame, listGames, projectGame, readData, type GameChoice } from "../game-choice/index";
 import { inspectGame } from "./check";
+import { rulesText } from "./rules";
 
 // Tables keyed by another table's ids (starter weapons, shop…) and the numbers of the rules add nothing.
 const idsOf = (id: string) =>
@@ -17,6 +18,16 @@ const inspect = (game: GameChoice) => inspectGame(game);
 
 it.each(listGames())("%s has no mistakes the checker can find", async (id) => {
   expect((await inspect(chooseGame(id))).problems).toEqual([]);
+});
+
+it("games/EFFECTS.md has the rules of now (pnpm --silent game-rules > games/EFFECTS.md)", async () => {
+  expect(readFileSync(join(chooseGame("terminal-void").dir, "../EFFECTS.md"), "utf8")).toBe(await rulesText());
+});
+
+it("the rules of a game take only its ids", async () => {
+  const schema = JSON.parse(await rulesText(chooseGame("drowned-bell"), "spells"));
+  expect(schema.$defs.stat.enum).toEqual([...Object.keys(readData(chooseGame("drowned-bell").dir).stats as object), "main"]);
+  await expect(rulesText(undefined, "items")).rejects.toThrow("skills, spells");
 });
 
 it("finds a game's files where the studio does", () => {

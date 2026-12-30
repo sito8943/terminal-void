@@ -11,6 +11,8 @@
     "dev": "pnpm --filter @terminal-void/web dev",
     "play": "pnpm --silent --filter @terminal-void/web play",
     "check-game": "pnpm --silent --filter @terminal-void/web check-game",
+    "game-rules": "pnpm --silent --filter @terminal-void/web game-rules",
+    "upgrade-game": "pnpm --silent --filter @terminal-void/web upgrade-game",
     "build": "pnpm -r build",
     "test": "pnpm -r test && vitest run scripts",
     "typecheck": "pnpm -r typecheck && tsc -p scripts",

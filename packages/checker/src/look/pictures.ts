@@ -1,7 +1,8 @@
 import { SCREEN_IDS } from "@terminal-void/look";
-import { idsOf, obj, rowsOf, str, type Obj } from "../data";
+import { idsOf, obj, str, type Obj } from "../data";
 import { suggestion, warning } from "../report";
 import { conditionsIn } from "../game/conditions";
+import { effectsIn } from "../game/utils";
 import type { Problem } from "../types";
 import type { Subject } from "./types";
 
@@ -24,19 +25,19 @@ function portraits(game: Obj, table: "races" | "classes", entries: Obj): { ids: 
   };
 }
 
-/** Enemies and areas without a picture, damage types of spells without an element, and entries nothing uses. */
+/** Enemies and areas without a picture, damage types without an element, and entries nothing uses. */
 export function pictures({ game, look }: Subject): Problem[] {
   const all = obj(look.pictures);
   const elements = obj(look.damageElements);
-  // Spells with no damage type look like "force", so only the types that spells use need an element.
-  const damaging = [...new Set(rowsOf(game.spells).flatMap(([, s]) => (s.power !== undefined && str(s.damageType) !== undefined ? [str(s.damageType) as string] : [])))];
+  // Damage with no type looks like "force", so only the types that skills and spells deal need an element.
+  const damaging = [...new Set(effectsIn(game).flatMap(({ b }) => (b.do === "damage" ? (str(b.damageType) ?? []) : [])))];
   const without = [
     ...(["enemies", "areas"] as const).flatMap((table) =>
       idsOf(game[table])
         .filter((id) => str(obj(obj(all[table])[id]).src) === undefined)
         .map((id) => warning(`pictures.${table}.${id}`, `It has no picture: the screen shows none. Put one in pictures/${table}/${id}.webp (or .png, .svg).`)),
     ),
-    ...damaging.filter((id) => elements[id] === undefined).map((id) => warning(`damageElements.${id}`, `A spell deals this damage type but it has no element: it sounds and looks like "force". Add "fire", "cold", "force", "dark", "lightning" or "holy".`)),
+    ...damaging.filter((id) => elements[id] === undefined).map((id) => warning(`damageElements.${id}`, `A skill or a spell deals this damage type but it has no element: it sounds and looks like "force". Add "fire", "cold", "force", "dark", "lightning" or "holy".`)),
   ];
   const races = portraits(game, "races", obj(all.races));
   const classes = portraits(game, "classes", obj(all.classes));

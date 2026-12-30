@@ -77,7 +77,7 @@ describe("checkLook", () => {
   });
 
   it("asks for the line of a spell that calls others, as for a skill", () => {
-    const howl = { id: "howl", target: "self", cost: 0, roll: "none", summon: ["rat"] };
+    const howl = { id: "howl", cost: 0, effects: [{ do: "summon", enemies: ["rat"] }] };
     const data = { "spells.howl": howl, "enemies.queen.mechanics": [{ when: { alone: true }, cast: "howl" }] };
     const named = { name: "Howl", description: () => "" };
     expect(check({ "texts.en.content.spells.howl": named }, data)).toContainEqual({ level: "error", where: "texts.en.content.spells.howl.used", message: expect.any(String) });

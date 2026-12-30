@@ -5,10 +5,19 @@ import { error, suggestion, warning } from "../report";
 import type { Problem } from "../types";
 import { DEFENSES, RACE_BONUSES } from "./constants";
 import { attacksOf, extraPartsOf } from "./attacks";
-import { blocksOf, dropsOf, givesOf, mechanicsOf, rewardsOf } from "./utils";
+import { dropsOf, effectsIn, givesOf, mechanicsOf, rewardsOf } from "./utils";
 import type { Reference } from "./types";
 
 const whole = (v: unknown, from: number): boolean => Number.isInteger(v) && (v as number) >= from;
+
+/** What an effect rolls, by level too. */
+const effectDice = ({ where, b }: { where: string; b: Obj }): { where: string; dice: unknown }[] => [
+  // An effect that needs dice and has none, its own rules say.
+  ...(b.dice !== undefined ? [{ where: `${where}.dice`, dice: b.dice }] : []),
+  ...(b.do === "moreAttacks" && b.damage !== undefined ? [{ where: `${where}.damage`, dice: b.damage }] : []),
+  ...(b.sendsBack === undefined ? [] : [{ where: `${where}.sendsBack.dice`, dice: obj(b.sendsBack).dice }, ...Object.entries(obj(obj(b.sendsBack).byLevel)).map(([level, dice]) => ({ where: `${where}.sendsBack.byLevel.${level}`, dice }))]),
+  ...Object.entries(obj(b.byLevel)).map(([level, dice]) => ({ where: `${where}.byLevel.${level}`, dice })),
+];
 
 /** Every place that rolls dice. */
 const diceOf = (game: Obj): { where: string; dice: unknown }[] => [
@@ -16,11 +25,7 @@ const diceOf = (game: Obj): { where: string; dice: unknown }[] => [
   ...rowsOf(game.items).flatMap(([k, i]) => Object.entries(obj(i.effect)).map(([what, dice]) => ({ where: `items.${k}.effect.${what}`, dice }))),
   ...attacksOf(game).map(({ where, attack }) => ({ where: `${where}.damage`, dice: attack.damage })),
   ...extraPartsOf(game).map(({ where, part }) => ({ where: `${where}.damage`, dice: part.damage })),
-  ...rowsOf(game.spells).flatMap(([k, s]) => (s.power === undefined ? [] : [{ where: `spells.${k}.power`, dice: s.power }])),
-  ...rowsOf(game.spells).flatMap(([k, s]) => (s.heals === undefined ? [] : [{ where: `spells.${k}.heals`, dice: s.heals }])),
-  ...rowsOf(game.skills).flatMap(([k, s]) =>
-    blocksOf(s).filter((b) => b.do === "heal" || b.do === "extraDamage" || b.do === "cutRoll").map((b) => ({ where: `skills.${k}.effects`, dice: b.dice })),
-  ),
+  ...effectsIn(game).flatMap(effectDice),
   ...rowsOf(game.features).flatMap(([k, f]) => rewardsOf(f).filter((r) => r.do === "loot").map((r) => ({ where: `features.${k}.rewards`, dice: r.gold }))),
   ...rowsOf(game.npcs).flatMap(([k, n]) => givesOf(n).filter((r) => r.do === "loot").map((r) => ({ where: `npcs.${k}.gives`, dice: r.gold }))),
   { where: "rules.treasureDice", dice: obj(game.rules).treasureDice },
@@ -43,8 +48,8 @@ const sharesOf = (game: Obj): Reference[] => {
   const rules = obj(game.rules);
   return [
     ...(["xpShare", "sellShare", "defeatGoldLoss"] as const).map((name) => ({ where: `rules.${name}`, id: rules[name] })),
-    ...rowsOf(game.skills).flatMap(([k, s]) => blocksOf(s).filter((b) => b.do === "softenHit").map((b) => ({ where: `skills.${k}.effects`, id: b.takes }))),
-    ...rowsOf(game.spells).flatMap(([k, s]) => (s.drain === undefined ? [] : [{ where: `spells.${k}.drain`, id: s.drain }])),
+    ...effectsIn(game).flatMap(({ where, b }) => (b.do === "lessDamage" && b.takes !== undefined ? [{ where: `${where}.takes`, id: b.takes }] : [])),
+    ...effectsIn(game).flatMap(({ where, b }) => (b.do === "heal" && b.share !== undefined ? [{ where: `${where}.share`, id: b.share }] : [])),
     ...rowsOf(game.features).flatMap(([k, f]) => rewardsOf(f).filter((r) => r.do === "xp").map((r) => ({ where: `features.${k}.rewards`, id: r.share }))),
     ...rowsOf(game.npcs).flatMap(([k, n]) => givesOf(n).filter((r) => r.do === "xp").map((r) => ({ where: `npcs.${k}.gives`, id: r.share }))),
     ...rowsOf(game.rooms).flatMap(([k, r]) => (isObj(r.spar) && r.spar.xpShare !== undefined ? [{ where: `rooms.${k}.spar.xpShare`, id: r.spar.xpShare }] : [])),

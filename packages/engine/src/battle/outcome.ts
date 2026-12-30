@@ -21,9 +21,10 @@ export function resolve(game: GameData, state: GameState, t: Turn): StepResult {
     const back = room === state.room ? [] : [msg("move.room", { room: ref("room", room) }, "story")];
     return withEnding({ state: { ...state, character: t.character, phase: { kind: "explore" }, room, log }, messages: [...t.messages, ...back] }, beaten);
   }
-  if (alive(t.enemies).length === 0) return withEnding(t.spar ? sparWon(game, state, t.character, t.enemies, t.spar, t.messages, log) : victory(state, t.character, t.enemies, t.messages, log), beaten);
+  // Everyone may fall at once, to something for everyone: then the hero has fallen.
+  if (alive(t.enemies).length === 0 && t.character.hp > 0) return withEnding(t.spar ? sparWon(game, state, t.character, t.enemies, t.spar, t.messages, log) : victory(state, t.character, t.enemies, t.messages, log), beaten);
   if (t.character.hp <= 0) {
-    const lost = t.spar?.onLoss === "keep" ? sparLost(game, state, t.character, t.enemies, t.messages, log) : defeat(game, state, t.character, alive(t.enemies), t.messages, log);
+    const lost = t.spar?.onLoss === "keep" ? sparLost(game, state, t.character, t.enemies, t.messages, log) : defeat(game, state, t.character, alive(t.enemies).length > 0 ? alive(t.enemies) : t.enemies, t.messages, log);
     return withEnding(lost, beaten);
   }
   return {

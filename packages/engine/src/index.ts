@@ -22,6 +22,7 @@ export * from "./shop";
 export { SPAR_DEFAULTS, sparOpponent, sparRules } from "./spar";
 export * from "./spells";
 export * from "./skills";
+export * from "./effects";
 export { CONDITION_TURNS, DEFAULT_ADVANTAGE, FULL_BUDGET, MAX_GROUP, NO_EFFECTS } from "./battle";
 export { DEFAULT_DAMAGE, typesIn, type DamagePart, type Defended } from "./damage";
 export * from "./log";

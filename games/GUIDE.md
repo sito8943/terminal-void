@@ -120,7 +120,7 @@ The studio's pages of stats, damage types, enemy types, conditions, items, enemi
 - Hide (the rogue's) needs a `sneak` check; a game from nothing adds it in `data/checks.json` only if it wants one.
 
 To try the tools of this repo on a game folder somewhere else (it needs its own `node_modules`):
-`GAME_DIR=/path/to/game pnpm dev` (also `build`, `play` and `check-game`).
+`GAME_DIR=/path/to/game pnpm dev` (also `build`, `play`, `check-game`, `game-rules` and `upgrade-game`).
 
 ## What the checker says
 
@@ -133,7 +133,9 @@ To try the tools of this repo on a game folder somewhere else (it needs its own 
 | `rooms.cellar: No way leads here from "old_quay".` | Add an exit to it, and one back |
 | `starterWeapons.diver: The class "diver" has no starter weapon.` | Add it to `starterWeapons` |
 | `defaultRace: This needs the id of a race.` | Say which race older heroes get, or remove `races` |
-| `skills.x.effects: The player uses it, but it has no block to use.` | Add a block, or set `cost: "passive"` |
+| `skills.x.effects: The player uses it, but it has no effect to use.` | Add an effect, or set `cost: "passive"` |
+| `skills.x.effects[0].damagetype: "damage" has no "damagetype". Did you mean "damageType"?` | Fix the field: [EFFECTS.md](EFFECTS.md) has them all |
+| `spells.x.power: "power" is gone from spells…` | The game is from an older version: `pnpm upgrade-game <name>` |
 | `rules.xpTable: It has 5 levels and maxLevel is 6.` | Add a number to `xpTable` and `mpTable` |
 | `texts.en.content.enemies.reef_crab: This text is missing.` | Add the name in `texts/en.json` |
 | `enemies.reef_crab: Nobody can meet it.` | Put it in a group, or delete it |

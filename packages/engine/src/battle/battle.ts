@@ -2,21 +2,24 @@
 
 import { hasCheck, rollCheck } from "../checks";
 import { d20, formatDice, rollDice } from "../dice";
+import type { AimTarget } from "../effects/types";
+import { attacksLeft, isAttack, type Aim } from "../effects/utils";
 import { lookup, type GameData } from "../game-data";
 import { canUseItem, drink, itemWasted, potionMessage } from "../inventory/utils";
 import { fail, line, msg, nameOf, namesOf, ref } from "../messages";
 import type { Rng } from "../rng";
-import { skillError } from "../skills";
-import { spellError } from "../spells";
+import { skillAims, skillError } from "../skills";
+import { spellAims, spellError } from "../spells";
 import type { StepResult } from "../step/types";
-import type { BattlePhase, Character, Enemy, GameState, Message } from "../types";
+import type { BattlePhase, Character, Effect, Enemy, GameState, Message } from "../types";
 import { cantAttack, cantFlee } from "./conditions";
 import { FULL_BUDGET, NO_EFFECTS } from "./constants";
 import { extraParts, hurtEnemy } from "./damage";
-import { heroAttack, heroSkill, heroSpell } from "./hero";
+import { heroSkill, heroSpell } from "./hero";
 import { resolve } from "./outcome";
 import { afterMove, openRound, passTurn, rollInitiative } from "./rounds";
-import type { BattleIntro, Targets } from "./types";
+import { heroAttack } from "./strikes";
+import type { BattleIntro } from "./types";
 import { alive, firstAlive, isStanding, openTurn, record, say, show, spend, withEffects } from "./utils";
 
 /** Starts a battle after the intro messages: initiative, and the turns of whoever is faster than the hero. */
@@ -39,28 +42,36 @@ export function ambush(game: GameData, state: GameState, c: Character, enemies: 
 export function attack(game: GameData, state: GameState, c: Character, battle: BattlePhase, target: number | undefined, rng: Rng): StepResult {
   const index = target ?? firstAlive(battle.enemies);
   if (!isStanding(battle.enemies, index)) return fail(state, line("error.noTarget", "error"));
-  if (battle.budget.actions + battle.budget.attacks <= 0) return fail(state, line("error.noAction", "warn"));
+  if (attacksLeft(battle.budget) <= 0) return fail(state, line("error.noAction", "warn"));
   const charmed = cantAttack(game, battle.effects.heroConditions);
   if (charmed !== undefined) return fail(state, msg("error.cantAttack", { condition: charmed }, "warn"));
   return afterMove(game, state, heroAttack(game, openTurn(c, battle), index, rng), rng);
 }
 
+/** Why the hero can't attack with these effects now (charmed), or null. */
+function heldBack(game: GameData, battle: BattlePhase, effects: readonly Effect[]): Message | null {
+  const condition = isAttack(effects) ? cantAttack(game, battle.effects.heroConditions) : undefined;
+  return condition === undefined ? null : msg("error.cantAttack", { condition }, "warn");
+}
+
+/** Who a move with these aims is for when nobody is named: the hero, if it can only be for them; or the first enemy standing. */
+const defaultTarget = ({ ally, enemy }: ReturnType<typeof spellAims>, battle: BattlePhase): AimTarget => (ally && !enemy ? "hero" : firstAlive(battle.enemies));
+
 /** Casts a known spell, if possible at every target (see spellError). */
-export function cast(game: GameData, state: GameState, c: Character, battle: BattlePhase, spell: string, target: number | number[] | undefined, rng: Rng): StepResult {
-  const [first = firstAlive(battle.enemies), ...rest] = [target ?? []].flat();
-  const targets: Targets = [first, ...rest];
-  const { roll, heals } = lookup(game, "spells", spell);
-  const charmed = !heals && (roll === "attack" || roll === "none") ? cantAttack(game, battle.effects.heroConditions) : undefined;
-  if (charmed !== undefined) return fail(state, msg("error.cantAttack", { condition: charmed }, "warn"));
-  const error = targets.map((index) => spellError(game, c, battle, spell, index)).find((e) => e !== null);
-  return error ? fail(state, error) : afterMove(game, state, heroSpell(game, openTurn(c, battle), spell, targets, rng), rng);
+export function cast(game: GameData, state: GameState, c: Character, battle: BattlePhase, spell: string, target: AimTarget | number[] | undefined, rng: Rng): StepResult {
+  const { effects } = lookup(game, "spells", spell);
+  const picked = Array.isArray(target) ? target : [target ?? defaultTarget(spellAims(game, spell), battle)];
+  const targets = picked.length > 0 ? picked : [firstAlive(battle.enemies)];
+  const error = heldBack(game, battle, effects) ?? targets.map((one) => spellError(game, c, battle, spell, one)).find((e) => e !== null);
+  const aim: Aim = targets[0] === "hero" ? "hero" : targets.filter((one) => one !== "hero");
+  return error ? fail(state, error) : afterMove(game, state, heroSpell(game, openTurn(c, battle), spell, aim, rng), rng);
 }
 
 /** Uses a class feature, if possible (see skillError). */
-export function useSkill(game: GameData, state: GameState, c: Character, battle: BattlePhase, skill: string, target: number | undefined, rng: Rng): StepResult {
-  const index = target ?? firstAlive(battle.enemies);
-  const error = skillError(game, c, battle, skill, index);
-  return error ? fail(state, error) : afterMove(game, state, heroSkill(game, openTurn(c, battle), skill, index, rng), rng);
+export function useSkill(game: GameData, state: GameState, c: Character, battle: BattlePhase, skill: string, target: AimTarget | undefined, rng: Rng): StepResult {
+  const aimed = target ?? defaultTarget(skillAims(game, skill), battle);
+  const error = heldBack(game, battle, lookup(game, "skills", skill).effects) ?? skillError(game, c, battle, skill, aimed);
+  return error ? fail(state, error) : afterMove(game, state, heroSkill(game, openTurn(c, battle), skill, aimed, rng), rng);
 }
 
 /** Drinks a potion as a bonus action: the first one with this id, or the first one. */

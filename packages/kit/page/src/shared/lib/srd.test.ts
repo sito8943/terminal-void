@@ -55,7 +55,7 @@ it("a spell keeps only the classes the game has, and brings the built-in conditi
   const withWizard: Project = { ...game, editing: { ...game.editing, data: { ...game.editing.data, classes: { wizard: {} }, conditions: { prone: {} } } } };
   const edits = importEdits(withWizard, importOf(PACK, haveOf(withWizard), [{ table: "spells", id: "sleep" }]));
   expect(edits.map(({ file, path }) => `${file} ${path.join(".")}`)).toEqual(["data/conditions.json asleep", "texts/en.json content.conditions.asleep", "data/spells.json sleep", "texts/en.json content.spells.sleep"]);
-  expect(edits.find(({ path }) => path.join(".") === "sleep")?.value).toMatchObject({ classes: { wizard: 1 }, condition: "asleep" });
+  expect(edits.find(({ path }) => path.join(".") === "sleep")?.value).toMatchObject({ classes: { wizard: 1 }, effects: [{ do: "condition", condition: "asleep" }] });
   expect(edits.find(({ path }) => path.join(".") === "sleep")?.value).not.toHaveProperty("classes.bard");
 });
 

@@ -11,8 +11,8 @@ const game: GameTables = {
     wraith: { conditionImmunities: ["prone", "paralyzed"] },
   },
   races: { elf: { conditionImmunities: ["paralyzed"] } },
-  skills: { shove: { effects: [{ do: "shove", condition: "prone", stat: "str", saves: ["str"] }] } },
-  spells: { lullaby: { roll: "wis", status: "asleep" } },
+  skills: { shove: { effects: [{ do: "condition", condition: "prone", save: "str", dcStat: "str" }] } },
+  spells: { lullaby: { effects: [{ do: "condition", condition: "asleep", save: "wis" }] } },
 };
 
 describe("conditions in the studio", () => {
@@ -51,7 +51,7 @@ describe("conditions in the studio", () => {
     expect(usersOfCondition(game, "prone")).toEqual({ enemies: ["wolf", "wraith"], skills: ["shove"], spells: [], races: [] });
     expect(usersOfCondition(game, "paralyzed")).toEqual({ enemies: ["wraith"], skills: [], spells: [], races: ["elf"] });
     // A skill that gives it to its user, and one that needs it.
-    const angry: GameTables = { ...game, skills: { rage: { effects: [{ do: "gainCondition", condition: "raging" }] }, frenzy: { effects: [{ do: "extraDamage", dice: "2d6", when: "advantage", while: "raging" }] }, aim: { effects: [{ do: "aim" }] } } };
+    const angry: GameTables = { ...game, skills: { rage: { effects: [{ do: "condition", to: "self", condition: "raging" }] }, frenzy: { effects: [{ do: "damage", when: "hit", dice: "2d6", if: "advantage", while: "raging" }] }, aim: { effects: [{ do: "roll", gives: "advantage" }] } } };
     expect(usersOfCondition(angry, "raging").skills).toEqual(["rage", "frenzy"]);
     // A spell of before conditions still leaves Asleep, and keeps it until it leaves another.
     expect(usersOfCondition(game, "asleep").spells).toEqual(["lullaby"]);

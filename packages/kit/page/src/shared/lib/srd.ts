@@ -2,7 +2,7 @@
 import { ATTRIBUTION, PACK, type Have, type Import, type SrdTable } from "@terminal-void/srd";
 import { BUILT_IN_CONDITIONS } from "./conditions";
 import { BUILT_IN_WORDS, DEFAULT_KEYS, gameEdit, inGame } from "./things";
-import { dataEdit, idsOf } from "./data";
+import { dataEdit, idsOf, listOf, tableOf, textsOf } from "./data";
 import { LOOK_FILE } from "./menus";
 import { textsFile } from "./texts";
 import type { Edit, Path, Project, TextRow } from "./types";
@@ -48,7 +48,7 @@ export function importEdits(project: Project, { entries, attacks }: Import): Edi
   const hasTable = data.conditions !== undefined || firstConditions;
   const left = new Set(
     entries.flatMap(({ table, entry }) => [
-      ...(table === "spells" && typeof entry.row.condition === "string" ? [entry.row.condition] : []),
+      ...(table === "spells" ? listOf(entry.row.effects).flatMap((effect) => textsOf([tableOf(effect).condition])) : []),
       ...(table === "races" && Array.isArray(entry.row.conditionImmunities) ? entry.row.conditionImmunities.map(String) : []),
     ]),
   );

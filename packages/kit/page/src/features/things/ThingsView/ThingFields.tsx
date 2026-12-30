@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { FieldGroup, GameText, ProblemNote, Tabs } from "@/shared/components";
 import { WORDS } from "@/lang";
-import { nameRowAt, rowAt, setTabInAddress, summonedBy, tabInAddress, TEXT_PARTS, thingAt, type ThingTable } from "@/shared/lib";
+import { calledBy, nameRowAt, rowAt, setTabInAddress, tabInAddress, TEXT_PARTS, thingAt, type ThingTable } from "@/shared/lib";
 import { FORMS, PARTS } from "./forms";
 import type { FormProps } from "./types";
 import { problemsOfThing } from "./utils";
@@ -26,7 +26,7 @@ export function ThingFields({ isTabbed = false, ...props }: FormProps & { isTabb
   // The others are only a name in the texts.
   const hasParts = TEXT_PARTS[actions.table] !== undefined;
   // A spell says what happens when an enemy uses it only if it calls others.
-  const says = (one: string) => one !== "used" || actions.table !== "spells" || summonedBy(project.editing.data, id).length > 0;
+  const says = (one: string) => one !== "used" || actions.table !== "spells" || calledBy(project.editing.data, id, "spells").length > 0;
   const textParts = ["name", ...(isItem && thingAt(project.editing.data, "items", id).type === "weapon" ? [] : (TEXT_PARTS[actions.table] ?? []).filter(says))];
   // A check has no name in the texts: it is its id.
   const textGroups = (actions.table === "checks" ? [] : textParts).map((one) => (

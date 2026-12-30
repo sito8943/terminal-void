@@ -3,6 +3,7 @@ import { error, suggestion, warning } from "../report";
 import type { Problem } from "../types";
 import { nameFor, type GameData } from "@terminal-void/engine";
 import { attackNames } from "../game/attacks";
+import { blocksOf } from "../game/utils";
 import { BY_GENDER, CONTENT, REWARD_WORDS, WEAPON_WORDS } from "./constants";
 import type { Field, Subject } from "./types";
 
@@ -44,7 +45,7 @@ function checkWords(where: string, entry: unknown, feature: Obj): Problem[] {
 /** Skills and spells that call others say what happens when an enemy uses them: that line is needed besides the name and the description. */
 const callers = (game: Obj, table: "skills" | "spells"): string[] =>
   rowsOf(game[table])
-    .filter(([, s]) => (table === "skills" ? list(s.effects).some((b) => obj(b).do === "summon") : s.summon !== undefined))
+    .filter(([, s]) => blocksOf(s).some((b) => b.do === "summon"))
     .map(([id]) => id);
 
 const extra = (where: string, table: Obj, ids: string[], what: string): Problem[] =>

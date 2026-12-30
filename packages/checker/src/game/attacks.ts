@@ -3,7 +3,7 @@
 import { isObj, num, obj, rowsOf, str, type Obj } from "../data";
 import { error, suggestion, warning } from "../report";
 import { namedCondition } from "./conditions";
-import { savesOf } from "./utils";
+import { effectsIn, savesOf } from "./utils";
 import type { Problem } from "../types";
 
 /** Each attack of each enemy: its `attack`, then those in its `or`, with where they are. */
@@ -19,7 +19,7 @@ export const attacksOf = (game: Obj): { where: string; attack: Obj }[] =>
 export const extraListsOf = (game: Obj): { where: string; parts: unknown }[] =>
   [
     ...rowsOf(game.items).map(([k, i]) => ({ where: `items.${k}.extraDamage`, parts: i.extraDamage })),
-    ...rowsOf(game.spells).map(([k, s]) => ({ where: `spells.${k}.extraDamage`, parts: s.extraDamage })),
+    ...effectsIn(game).map(({ where, b }) => ({ where: `${where}.extraDamage`, parts: b.extraDamage })),
     ...attacksOf(game).map(({ where, attack }) => ({ where: `${where}.extraDamage`, parts: attack.extraDamage })),
   ].filter(({ parts }) => parts !== undefined);
 

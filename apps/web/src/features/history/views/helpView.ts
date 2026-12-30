@@ -1,4 +1,4 @@
-import { DEFAULT_ADVANTAGE } from "@terminal-void/engine";
+import { DEFAULT_ADVANTAGE, harmOf } from "@terminal-void/engine";
 import type { HelpNumbers, HelpTopic, Locale } from "@/lang";
 import { ambushMax } from "@/shared/lib/engine";
 import { GAME } from "@/shared/lib/game";
@@ -22,7 +22,10 @@ function helpNumbers(): HelpNumbers {
     maxLevel,
     advantageDice: "dice" in advantage ? advantage.dice : 1,
     advantageBonus: "bonus" in advantage ? advantage.bonus : 0,
-    sureSpells: spells.some((s) => Object.keys(s.classes ?? {}).length > 0 && s.roll === "none" && s.target !== "self"),
+    sureSpells: spells.some(({ classes = {}, effects }) => {
+      const harm = harmOf(effects);
+      return Object.keys(classes).length > 0 && harm !== undefined && !harm.roll && !harm.save;
+    }),
     reactionSpells: spells.some((s) => s.reaction),
   };
 }

@@ -1,5 +1,5 @@
 import {
-  diceAverage, entryOf, formatDice, nameOf,
+  diceAverage, entryOf, formatDice, harmOf, nameOf,
   type Action, type BattlePhase, type Character, type DamagePart, type Dice, type Enemy, type GameState, type Message, type ShopOffer, type Weapon,
 } from "@terminal-void/engine";
 import { enemyDescription, featureTexts, nameOfText, resolveName, type Locale } from "@/lang";
@@ -52,8 +52,12 @@ export const diceWithRange = (d: Dice): string =>
 /** The name of a damage type in the game's texts, in lower case to go after dice ("slashing"); undefined without one. */
 export const damageTypeName = (t: Locale, id?: string): string | undefined => (id === undefined ? undefined : nameOfText(entryOf(t.content.damageTypes ?? {}, id))?.toLowerCase());
 
-/** " + 1d4 nature" for each extra part of a hit; "" without any. */
-export const extraText = (t: Locale, parts: readonly DamagePart[] = []): string => parts.map(({ damage, damageType }) => ` + ${formatDice(damage)} ${damageTypeName(t, damageType) ?? damageType}`).join("");
+/** The name of a type of enemy in the game's texts, in lower case to go inside a line. */
+const enemyTypeName = (t: Locale, id: string): string => (nameOfText(entryOf(t.content.enemyTypes ?? {}, id)) ?? id).toLowerCase();
+
+/** " + 1d4 nature" for each extra part of a hit, and " + 1d8 radiant against fiend, undead" for one that isn't for every enemy; "" without any. */
+export const extraText = (t: Locale, parts: readonly DamagePart[] = []): string =>
+  parts.map(({ damage, damageType, against }) => ` + ${formatDice(damage)} ${damageTypeName(t, damageType) ?? damageType}${against ? ` ${t.ui.sheet.against(against.map((type) => enemyTypeName(t, type)).join(", "))}` : ""}`).join("");
 
 /** "1d10 (1–10) slashing + 1d4 nature, +1 magic, crit 18+" — damage dice and its type, its extra damage, plus the weapon's bonuses, if any. */
 export const weaponStats = (t: Locale, w: Weapon): string =>
@@ -113,9 +117,9 @@ export const tag = (text: string, ...labels: (string | false)[]): string => {
 };
 
 /** "Sito  HP 12/12  Armor 17", and MP for casters. */
-export function heroLine(t: Locale, c: Character): string {
+export function heroLine(t: Locale, c: Character, armor = armorClass(c)): string {
   const { sheet } = t.ui;
-  const line = `${sheet.fighterHp(c.name, c.hp, maxHp(c.stats, c.level))}   ${sheet.ac(armorClass(c))}`;
+  const line = `${sheet.fighterHp(c.name, c.hp, maxHp(c.stats, c.level))}   ${sheet.ac(armor)}`;
   // The MP wrap as a whole on narrow phones, not between the name and the number.
   return isCaster(c) ? `${line}   ${sheet.mp(c.mp, maxMp(c.stats, c.level)).replace(" ", "\u00a0")}` : line;
 }
@@ -166,9 +170,6 @@ export function throwableIds(c: Character, { budget }: BattlePhase): string[] {
   return [...new Set(c.inventory.filter((i) => i.type === "throwable").map((i) => i.id))];
 }
 
-/** Times a skill can be used per battle; null if there is no limit. */
-export const usesOf = (key: string): number | null => dataOf("skills", key).uses ?? null;
-
 /** Chance of a skill check, in whole percent: against these enemies if the check is opposed. */
 export const checkPercent = (c: Character, key: string, enemies: readonly Enemy[] = []): number => Math.round(checkChance(c, key, enemies) * 100);
 
@@ -200,8 +201,8 @@ export function featureText(t: Locale, game: GameState): { line: string; options
 export function spellDetail(t: Locale, c: Character, key: string): string {
   const power = spellDice(c, key);
   const text = entryOf(t.content.spells, key)?.description(power ? formatDice(power) : "") ?? "";
-  const { damageType, extraDamage } = dataOf("spells", key);
-  const type = power ? [damageTypeName(t, damageType), extraText(t, extraDamage).slice(1)].filter(Boolean).join(" ") : "";
+  const damage = harmOf(dataOf("spells", key).effects);
+  const type = power && damage ? [damageTypeName(t, damage.damageType), extraText(t, damage.extraDamage).slice(1)].filter(Boolean).join(" ") : "";
   return type ? `${text} (${type})` : text;
 }
 

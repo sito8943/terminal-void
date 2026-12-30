@@ -14,16 +14,16 @@ const GAME: GameData = {
   enemyTypes: { vermin: { weak: ["fire"] } },
   starterWeapons: { knight: "club", witch: "wand" },
   spells: {
-    spark: { id: "spark", classes: { witch: 1 }, target: "enemy", cost: 0, roll: "attack", power: dice(1, 8), damageType: "fire" },
-    lullaby: { id: "lullaby", classes: { witch: 2 }, target: "enemy", cost: 1, roll: "wis", condition: "asleep" },
-    ward: { id: "ward", classes: { witch: 1 }, target: "self", cost: 2, roll: "none", reaction: true, shield: { ac: 4 } },
+    spark: { id: "spark", classes: { witch: 1 }, cost: 0, effects: [{ do: "damage", dice: dice(1, 8), damageType: "fire", roll: "attack" }] },
+    lullaby: { id: "lullaby", classes: { witch: 2 }, cost: 1, effects: [{ do: "condition", condition: "asleep", save: "wis" }] },
+    ward: { id: "ward", classes: { witch: 1 }, cost: 2, reaction: true, effects: [{ do: "armor", when: "hurt", ac: 4 }] },
   },
   skills: {
-    grit: { id: "grit", classes: { knight: 1 }, target: "self", cost: "bonus", effects: [{ do: "heal", dice: dice(1, 6) }] },
-    taunt: { id: "taunt", classes: { knight: 1 }, target: "enemy", cost: "bonus", effects: [{ do: "markEnemy" }] },
-    flurry: { id: "flurry", classes: { knight: 2 }, target: "self", cost: "passive", effects: [{ do: "attacks", count: 2 }] },
+    grit: { id: "grit", classes: { knight: 1 }, cost: "bonus", effects: [{ do: "heal", dice: dice(1, 6) }] },
+    taunt: { id: "taunt", classes: { knight: 1 }, cost: "bonus", effects: [{ do: "mark" }] },
+    flurry: { id: "flurry", classes: { knight: 2 }, cost: "passive", effects: [{ do: "moreAttacks", when: "always", perAction: 2 }] },
     swarm: { id: "swarm", cost: "action", uses: 1, below: 0.5, effects: [{ do: "summon", enemies: ["rat"] }] },
-    brace: { id: "brace", classes: { knight: 3 }, target: "self", cost: "reaction", effects: [{ do: "softenHit", takes: 0.5 }] },
+    brace: { id: "brace", classes: { knight: 3 }, cost: "reaction", effects: [{ do: "lessDamage", takes: 0.5 }] },
   },
   items: {
     tonic: { id: "tonic", type: "potion", effect: { hp: dice(1, 6, 2) } },

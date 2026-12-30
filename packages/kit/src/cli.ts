@@ -14,6 +14,8 @@ const commands: Record<string, Command> = {
   },
   play: (argv, tools, dir) => tools.playGame(argv, { cwd: dir }),
   check: (argv, tools) => tools.checkGames([tools.chooseGame()]),
+  rules: (argv, tools) => tools.rulesCommand(argv, tools.chooseGame()),
+  upgrade: (argv, tools) => tools.upgradeCommand(argv, tools.chooseGame()),
   async studio(argv, tools, dir) {
     const { port = STUDIO_PORT } = serverOptions(argv);
     const { startStudio } = await import("./studio/index");

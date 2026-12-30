@@ -7,11 +7,13 @@ import { entryOf, lookup, type GameData, type RoomSpar } from "../game-data";
 import { fail, line, msg, nameOf } from "../messages";
 import { nameFor } from "../names";
 import { pick, randInt, type Rng } from "../rng";
+import { isUsed, toOf } from "../effects/moments";
+import { enemyCan } from "../effects/utils";
 import { skillsOf } from "../skills";
 import { spellsOf } from "../spells";
 import { armorClass, attackBonus, damageBonus, heroInitiative, maxHp, maxMp, spellDc, statScores } from "../stats";
 import type { StepResult } from "../step/types";
-import type { Character, Enemy, GameState, Skill, SkillEffect, Spell } from "../types";
+import type { Character, Enemy, GameState, Skill, Spell } from "../types";
 import { SPAR_DEFAULTS } from "./constants";
 
 /** The room's sparring rules with the defaults filled in; undefined where the hero can't spar. */
@@ -21,16 +23,13 @@ export function sparRules(game: GameData, room: string): (Required<RoomSpar>) | 
   return { levels: spar.levels ?? SPAR_DEFAULTS.levels, onLoss: spar.onLoss ?? SPAR_DEFAULTS.onLoss, xpShare: spar.xpShare ?? SPAR_DEFAULTS.xpShare };
 }
 
-/** The blocks an enemy can use (the checker's `ENEMY_BLOCKS`); extra damage only on a wounded target. */
-const ENEMY_BLOCKS: readonly string[] = ["summon", "heal", "extraActions", "attacks", "critFrom", "extraDamage", "packTactics", "conceal", "gainCondition"];
 
-const enemyCan = (effect: SkillEffect): boolean => ENEMY_BLOCKS.includes(effect.do) && (effect.do !== "extraDamage" || effect.when === "wounded");
-
-/** A skill the opponent can use as an enemy would: all of its blocks are ones enemies know. */
+/** A skill the opponent can use as an enemy would: all of its effects are ones enemies know. */
 const usableSkill = ({ effects }: Skill): boolean => effects.length > 0 && effects.every(enemyCan);
 
-/** A spell the opponent can cast at the hero: not a reaction (a shield) and not on itself. */
-const usableSpell = ({ reaction, target }: Spell): boolean => !reaction && target !== "self";
+/** A spell the opponent can cast at the hero: not a reaction (a shield), not one that follows a hit, and all it does is what enemies know. */
+const usableSpell = ({ reaction, afterHit, effects }: Spell): boolean =>
+  !reaction && !afterHit && effects.every(enemyCan) && effects.some((effect) => isUsed(effect) && ["enemy", "enemies", "all"].includes(toOf(effect)));
 
 /** The race a made-up hero is of: one a hero could pick, a subrace where the race has some. Undefined in a game without races. */
 function raceFor(game: GameData, rng: Rng): string | undefined {

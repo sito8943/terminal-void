@@ -7,6 +7,7 @@ import { msg } from "../messages";
 import type { Rng } from "../rng";
 import type { Condition } from "../types";
 import { conditionOf, conditionSave, conditionsOn, holderName, lastingOn, skipsTurn, withCondition, type Holder } from "./conditions";
+import { keepFocus } from "./concentration";
 import { CONDITION_TURNS } from "./constants";
 import { hurtEnemy, hurtHero } from "./damage";
 import type { Turn } from "./types";
@@ -21,7 +22,7 @@ function hurtBy(game: GameData, turn: Turn, who: Holder, condition: Condition, r
   if (!hurts || target === undefined || !isUp(turn, who)) return turn;
   const damage = rollDice(rng, hurts.dice);
   const told = say(turn, msg("battle.condition.hurts", { target, condition, damage, dice: formatDice(hurts.dice), diceRoll: damage }, who === "hero" ? "bad" : "good"));
-  return who === "hero" ? hurtHero(game, told, damage, hurts.damageType).turn : hurtEnemy(game, told, who, damage, rng, hurts.damageType);
+  return who === "hero" ? keepFocus(game, told, hurtHero(game, told, damage, hurts.damageType).turn, rng) : hurtEnemy(game, told, who, damage, rng, hurts.damageType);
 }
 
 /** How many of its turns it lasts at most: its own `turns`, else CONDITION_TURNS for one that ends with a save. */
@@ -45,10 +46,10 @@ function endOrLast(game: GameData, turn: Turn, who: Holder, condition: Condition
   const over = turns >= limitOf(game, condition);
   const { save, dc } = lasting;
   if (ends.includes("save") && save !== undefined && dc !== undefined) {
-    const { check, saved } = conditionSave(game, turn, who, save, dc, rng);
+    const { turn: rolled, check, saved } = conditionSave(game, turn, who, save, dc, rng);
     const params = { target, condition, ...check };
-    if (saved || over) return say(withCondition(turn, who, condition, false), msg("battle.condition.end", params, good));
-    return say(withCondition(turn, who, condition, true, { ...lasting, turns }), msg("battle.condition.stays", params, bad));
+    if (saved || over) return say(withCondition(rolled, who, condition, false), msg("battle.condition.end", params, good));
+    return say(withCondition(rolled, who, condition, true, { ...lasting, turns }), msg("battle.condition.stays", params, bad));
   }
   if (over) return say(withCondition(turn, who, condition, false), msg("battle.condition.end", { target, condition }, good));
   return withCondition(turn, who, condition, true, { ...lasting, turns });

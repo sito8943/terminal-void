@@ -1,5 +1,6 @@
 import { WORDS } from "@/lang";
-import { BUILT_IN_WORDS, blockersOf, challengeOf, conditionAt, conditionsIn, type ConditionData, enemyGroupsOf, roomsIn, scenariosIn, calledBy, castersOf, dropsOf, enemiesOfType, enemiesWith, hasSpells, inGame, isDefault, isPlayable, raceAbove, subracesIn, savesOf, spellsOf, usersOfDamage, groupOf, typesInGroup, itemsOf, ITEM_TYPES, idsOf, learnersOf, problemsAt, scoresOf, partIn, shortIn, signed, tableOf, thingAt, type GameTables, type Problem, type Project, type SkillData, type ThingTable } from "@/shared/lib";
+import { MAIN_STAT } from "@terminal-void/engine";
+import { BUILT_IN_WORDS, kindOf, blockersOf, challengeOf, conditionAt, conditionsIn, type ConditionData, enemyGroupsOf, roomsIn, scenariosIn, calledBy, castersOf, dropsOf, enemiesOfType, enemiesWith, hasSpells, inGame, isDefault, isPlayable, raceAbove, subracesIn, savesOf, spellsOf, usersOfDamage, groupOf, typesInGroup, itemsOf, ITEM_TYPES, idsOf, learnersOf, problemsAt, scoresOf, partIn, shortIn, signed, tableOf, thingAt, percentOf, type BlockData, type GameTables, type Problem, type Project, type ThingTable } from "@/shared/lib";
 import type { Portrait, ThingShape } from "./types";
 
 type NameOf = (id: string, table?: string) => string;
@@ -37,7 +38,7 @@ export const conditionOptions = (data: GameTables, nameOf: NameOf) => conditions
 /** What a condition does, in short: the pieces it has on. */
 function conditionFacts(condition: ConditionData): string[] {
   const words = WORDS.things.condition;
-  const edges = [condition.attacksAgainst !== undefined && words.attacksAgainst, condition.ownAttacks !== undefined && words.ownAttacks, condition.damageBonus !== undefined && words.damageBonus, condition.resists !== undefined && WORDS.things.defenses.resists];
+  const edges = [condition.attacksAgainst !== undefined && words.attacksAgainst, condition.ownAttacks !== undefined && words.ownAttacks, condition.damageBonus !== undefined && words.damageBonus, condition.attackStat !== undefined && words.attackStat, condition.spellAttacks !== undefined && words.spellAttacks, condition.spellDc !== undefined && words.spellDc, condition.resists !== undefined && WORDS.things.defenses.resists];
   const switches = (["skipsTurn", "cantAttack", "cantFlee", "meleeCrits"] as const).map((key) => condition[key] === true && words[key]);
   const hurts = condition.hurts?.dice !== undefined && WORDS.things.facts.hurtsEach(condition.hurts.dice);
   return [...edges, ...switches, hurts].filter((one): one is string => typeof one === "string");
@@ -81,7 +82,8 @@ export function factsOf({ editing: { data, texts, lang } }: Project, table: Thin
       return [cost && WORDS.things.skill.costs[cost], learners.length > 0 ? learners.map(([cls, level]) => words.atLevel(nameOf(cls, "classes"), level)).join(", ") : words.enemiesWith(enemiesWith(data, id).length), called && words.calls(called)];
     },
     spells: () => {
-      const { cost, damageType } = thingAt(data, "spells", id);
+      const { cost, effects = [] } = thingAt(data, "spells", id);
+      const damageType = effects.find((block) => block.damageType !== undefined)?.damageType;
       const learners = learnersOf(data, "spells", id);
       return [learners.length > 0 ? learners.map(([cls, level]) => words.atLevel(nameOf(cls, "classes"), level)).join(", ") : words.enemiesWith(castersOf(data, id).length), typeof cost === "number" && words.mp(cost), damageType && nameOf(damageType, "damageTypes")];
     },
@@ -195,33 +197,51 @@ export function portraitsOf({ editing: { data, pictures } }: Project, table: Thi
   return slots.map((slot) => ({ ...slot, picture: pictures[table]?.[slot.pictureId] }));
 }
 
-type Block = NonNullable<SkillData["effects"]>[number];
+const parts = (...all: (string | false | undefined)[]): string => all.filter(Boolean).join(", ");
 
-/** One block of a skill in a line: "Heals 1d10 + level". Those with no words yet show their name. */
-export function describeBlock(block: Block, nameOf: (id: string) => string): string {
-  const words = WORDS.things.skill.block;
-  const { do: kind = "", enemies, dice = "", perLevel, count = 0, check = "", roll = 0, when = "", takes = 0, while: during, condition = "", stat = "", saves = [], hp = 0, spells = false } = block;
+/** "STR", or the main stat of whoever uses it. */
+const shortStat = (stat: string): string => (stat === MAIN_STAT ? WORDS.things.skill.block.main : stat.toUpperCase());
+
+/** How much one effect does, in a few words: "1d8 + WIS radiant, CON save". Its kind is said beside it. */
+export function describeBlock(block: BlockData, nameOf: NameOf): string {
+  const { block: words, does, when: waits } = WORDS.things.skill;
+  const { dice = "", perLevel, count = 0, stat = "", spells = false, upTo, points = false, damage, spell, base, stats = [], types = [], save, damageType, sendsBack, share = 0, ac, hits, maxTargets } = block;
+  const amount = words.sum(dice, perLevel, shortStat(stat));
+  const type = damageType === undefined ? "" : ` ${nameOf(damageType, "damageTypes").toLowerCase()}`;
+  const saved = save !== undefined && words.save([save].flat().join(" / "));
+  const most = maxTargets !== undefined && words.most(maxTargets);
+  const named = (condition: string | undefined) => nameOf(condition ?? "", "conditions");
+  const heal = () => parts(points ? words.pool : amount, block.temporary === true && words.temporary, upTo !== undefined && words.upTo(percentOf(upTo)));
+  const hurt = () => parts(`${hits === undefined ? "" : `${hits} × `}${amount}${type}`, block.roll === "attack" && words.attackRoll, saved, most);
+  const inflict = () => parts(named(block.condition), saved, most);
   const lines: Record<string, () => string> = {
-    summon: () => words.summon(countedNames(enemies ?? [], nameOf)),
-    heal: () => words.heal(dice, perLevel),
-    extraActions: () => words.extraActions(count),
-    moreAttacks: () => words.moreAttacks(count),
-    markEnemy: () => words.markEnemy,
-    conceal: () => words.conceal(check),
-    aim: () => words.aim,
-    critFrom: () => words.critFrom(roll),
-    attacks: () => words.attacks(count),
-    extraDamage: () => words.extraDamage(dice, WORDS.things.skill.when[when as keyof typeof WORDS.things.skill.when]?.toLowerCase() ?? when, during, spells),
-    gainCondition: () => words.gainCondition(condition),
-    missDamage: () => words.missDamage(stat),
-    healOnKill: () => words.healOnKill(hp, perLevel),
-    guardAfterHit: () => words.guardAfterHit,
-    secondTarget: () => words.secondTarget,
-    packTactics: () => words.packTactics,
-    minimumRoll: () => words.minimumRoll(roll),
-    softenHit: () => words.softenHit(takes),
-    cutRoll: () => words.cutRoll(dice),
-    shove: () => words.shove(condition, stat, saves.join("/")),
+    "heal.use": heal,
+    "heal.kill": heal,
+    "heal.hit": () => words.share(percentOf(share)),
+    "damage.use": hurt,
+    "damage.turnEnd": hurt,
+    "damage.hit": () =>
+      spell === undefined
+        ? parts(`${amount}${type}`, block.if !== undefined && (waits[block.if as keyof typeof waits]?.toLowerCase() ?? block.if), block.while !== undefined && words.during(named(block.while)), spells && words.spells)
+        : parts(amount, nameOf(spell, "spells")),
+    "damage.miss": () => amount,
+    "condition.use": inflict,
+    "condition.hit": inflict,
+    "mark.use": () => parts(dice && `+${dice}${type}`, spells && words.spells),
+    "hide.use": () => nameOf(block.check ?? "", "checks"),
+    "armor.always": () => parts(base !== undefined && [base, ...stats.map((one) => one.toUpperCase())].join(" + "), ac !== undefined && words.more(ac)),
+    "armor.hurt": () => words.more(ac ?? 0),
+    "lessDamage.hurt": () =>
+      parts(block.takes === undefined ? words.less(amount) : words.takes(percentOf(block.takes)), types.map((one) => nameOf(one, "damageTypes")).join(", "), sendsBack && words.sendsBack(words.sum(sendsBack.dice ?? "", undefined, shortStat(sendsBack.stat ?? "")))),
+    "roll.use": () => dice || does["roll.use"].gives,
+    "roll.always": () => (block.critFrom !== undefined ? words.from(block.critFrom) : block.atLeast !== undefined ? words.atLeast(block.atLeast) : does["roll.always"].gives),
+    "roll.hurt": () => (dice ? words.less(dice) : does["roll.hurt"].gives),
+    "moreAttacks.use": () => parts(words.more(count), damage && words.unarmed(`${damage}${type}`)),
+    "moreAttacks.always": () => words.attacks(block.perAction ?? 0),
+    "moreAttacks.hit": () => words.another,
+    "moreActions.use": () => (spell === undefined ? words.more(count) : does["moreActions.use"].spell),
+    "shapeshift.use": () => Object.values(block.forms ?? {}).map((enemy) => nameOf(enemy, "enemies")).join(", "),
+    "summon.use": () => countedNames(block.enemies ?? [], (enemy) => nameOf(enemy, "enemies")) || words.nobody,
   };
-  return (lines[kind] ?? (() => words.other(kind)))();
+  return lines[kindOf(block)]?.() ?? "";
 }

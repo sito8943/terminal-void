@@ -6,8 +6,8 @@ import type { BattlePhase, GameState, Skill } from "../types";
 import { FULL_BUDGET, NO_EFFECTS } from "./constants";
 
 /** Terminal Void with a monk's skills for its warrior, and nothing else of it. */
-const flurry: Skill = { id: "flurry", classes: { warrior: 1 }, target: "self", cost: "bonus", uses: 1, effects: [{ do: "moreAttacks", count: 2 }] };
-const double: Skill = { id: "double", classes: { warrior: 5 }, target: "self", cost: "passive", effects: [{ do: "attacks", count: 2 }] };
+const flurry: Skill = { id: "flurry", classes: { warrior: 1 }, cost: "bonus", uses: 1, effects: [{ do: "moreAttacks", count: 2 }] };
+const double: Skill = { id: "double", classes: { warrior: 5 }, cost: "passive", effects: [{ do: "moreAttacks", when: "always", perAction: 2 }] };
 const GAME: GameData = { ...TERMINAL_VOID, skills: { flurry, double }, conditions: { charmed: { id: "charmed", cantAttack: true } } };
 const { step } = createEngine(GAME);
 

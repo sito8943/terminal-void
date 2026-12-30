@@ -7,6 +7,8 @@
     "dev": "vite",
     "play": "node play.mjs",
     "check-game": "node check-game.mjs",
+    "game-rules": "node command.mjs rules",
+    "upgrade-game": "node command.mjs upgrade",
     "build": "pnpm typecheck && vite build",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.sw.json",
     "preview": "vite preview",

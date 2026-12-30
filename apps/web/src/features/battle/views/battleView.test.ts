@@ -25,6 +25,20 @@ describe("battleView", () => {
     expect(battleView(LOCALES.es, hero, battle([createEnemy("orc")], { effects })).foes?.[0]?.notes).toEqual(["derribado"]);
   });
 
+  it("says what the hero keeps for the battle, and the armor and attacks of their form", () => {
+    const effects = { ...NO_EFFECTS, tempHp: 4, inspired: { by: { ref: "skill" as const, id: "x" }, dice: { count: 1, sides: 6, bonus: 0 } }, form: "wolf" };
+    const wolf = createEnemy("wolf");
+    const line = battleView(LOCALES.en, hero, battle([createEnemy("orc")], { effects })).lines[0];
+    expect(line).toBe(`Ada  HP 12/12   Armor ${wolf.ac}   (as Wolf, +4 temporary HP, inspired: 1d6)`);
+    expect(battleView(LOCALES.es, hero, battle([createEnemy("orc")], { effects })).lines[0]).toContain("+4 PV temporales");
+  });
+
+  it("counts the strikes a skill gave as attacks", () => {
+    const unarmed = { count: 2, damage: { count: 1, sides: 6, bonus: 0 } };
+    const view = battleView(LOCALES.en, hero, battle([createEnemy("orc")], { budget: { ...FULL_BUDGET, actions: 0, unarmed } }));
+    expect(view.options[0]?.label).toBe("Attack (2 left)");
+  });
+
   it("a single enemy keeps the plain Attack option", () => {
     const view = battleView(LOCALES.en, hero, battle([createEnemy("orc")], { order: [0, "hero"] }));
     expect(view.options.map((o) => o.label)).toEqual(["Attack", "Skills", "Flee", "End turn"]);

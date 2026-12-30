@@ -1,127 +1,49 @@
-// The spells enemies cast at the hero, and the hero's saves against them.
+// The spells enemies cast: which one, what it costs, and the hero's answer.
 
-import { casterLevel } from "../challenge";
-import { raceOf } from "../character";
-import { critDice, formatDice, rollDice } from "../dice";
+import type { Effect } from "../effects/types";
+import { isUsed, toOf } from "../effects/moments";
 import { lookup, type GameData } from "../game-data";
-import { msg, nameOf, ref } from "../messages";
+import { msg, nameOf } from "../messages";
 import type { Rng } from "../rng";
-import { armorClass, enemySpellDc, heroSave } from "../stats";
-import { spellCondition } from "../spells/utils";
-import type { Condition, Dice, Enemy } from "../types";
-import { extraParts, healEnemy, hurtHero, type PartRoll } from "./damage";
+import type { Enemy } from "../types";
+import { keepFocus, wasHurt } from "./concentration";
+import { heroHas } from "./conditions";
+import { enemyEffects, type EnemyMove } from "./enemyEffects";
 import { heroAnswer } from "./hero";
-import { combine, conditionAdvantage, heroHas, saveEdge, withCondition } from "./conditions";
-import { cutRoll } from "./reactions";
-import { roomFor, summon } from "./summon";
+import { heroImmune } from "./landing";
+import { roomFor } from "./summon";
 import type { Turn } from "./types";
-import { rollAttack, rollD20, say } from "./utils";
+import { say } from "./utils";
 
-/** What each hit of an enemy's spell rolls: cantrips grow with its caster level (from its CR), as with heroes. */
-function enemySpellDice(game: GameData, enemy: Enemy, key: string): Dice | null {
-  const { power, cantrip } = lookup(game, "spells", key);
-  if (!power || !cantrip) return power ?? null;
-  return { ...power, count: power.count + game.rules.cantripLevels.filter((level) => casterLevel(enemy) >= level).length };
-}
+/** Whether this effect of a spell is for the hero and would do something to them now: hurt them, or leave a condition they don't have and can get. */
+const worksOnHero = (game: GameData, turn: Turn, effect: Effect): boolean =>
+  isUsed(effect) && (effect.do === "damage" || (effect.do === "condition" && toOf(effect) !== "self" && !heroHas(turn, effect.condition) && !heroImmune(game, turn, effect.condition)));
 
-/** The hero never gets it: their race's immunities. */
-const heroImmune = (game: GameData, turn: Turn, condition: Condition): boolean => raceOf(game, turn.character.race)?.conditionImmunities?.includes(condition) === true;
-
-/** The first spell the enemy can cast at the hero now: not a reaction nor on itself, with the MP for it, and no condition the hero has or never gets. */
+/** The first spell the enemy can cast at the hero now: not a reaction nor on itself, with the MP for it, and something for it to do. */
 export function readySpell(game: GameData, turn: Turn, enemy: Enemy): string | undefined {
   return enemy.spells?.find((key) => {
-    const spell = lookup(game, "spells", key);
-    const { reaction, target, cost, hp = 0 } = spell;
-    const condition = spellCondition(spell);
-    return !reaction && target !== "self" && !(spell.summon && roomFor(turn) === 0) && (enemy.mp ?? 0) >= cost && enemy.hp > hp && !(condition && (heroHas(turn, condition) || heroImmune(game, turn, condition)));
+    const { reaction, afterHit, effects, cost, hp = 0 } = lookup(game, "spells", key);
+    const calls = effects.some((effect) => effect.do === "summon");
+    return !reaction && !afterHit && !(calls && roomFor(turn) === 0) && (enemy.mp ?? 0) >= cost && enemy.hp > hp && effects.some((effect) => worksOnHero(game, turn, effect));
   });
 }
 
-/**
- * Damage of a spell to the hero, once it is rolled, with its damage type, then its extra damage rolled as `parts` say. Drain heals
- * the caster with a share of what the hero really lost to the spell's own type.
- */
-function spellDamage(game: GameData, before: Turn, index: number, key: string, rolled: number, rng: Rng, parts: PartRoll = {}): Turn {
-  const { damageType, drain: share, extraDamage } = lookup(game, "spells", key);
-  const hurt = hurtHero(game, before, rolled, damageType);
-  const { lost } = hurt;
-  const turn = extraParts(game, hurt.turn, "hero", extraDamage, rng, parts);
-  const enemy = turn.enemies[index];
-  if (!share || !enemy) return turn;
-  const healed = healEnemy(game, turn, index, lost * share);
-  return healed.hp > 0 ? say(healed.turn, msg("battle.spell.drain", { hero: nameOf(enemy), hp: healed.hp }, "bad")) : turn;
+/** After something an enemy did: a hero who was hurt may lose the spell they keep up, and may answer it once. */
+export function answered(game: GameData, before: Turn, after: Turn, index: number, rng: Rng): Turn {
+  const turn = keepFocus(game, before, after, rng);
+  return wasHurt(before, turn) ? heroAnswer(game, turn, index, rng) : turn;
 }
 
-/** One hit of a spell that rolls to attack the hero, or that always hits. */
-function spellHit(game: GameData, start: Turn, index: number, key: string, rng: Rng): Turn {
-  let before = start;
+/** The enemy at `index` casts a spell (see readySpell): pays the MP and HP (not when `free`, from a mechanic), and it does what it does. */
+export function enemySpell(game: GameData, { turn: before, budget }: EnemyMove, index: number, key: string, rng: Rng, free = false): EnemyMove {
   const enemy = before.enemies[index];
-  const power = enemy && enemySpellDice(game, enemy, key);
-  if (!enemy || !power) return before;
-  const c = before.character;
-  const names = { attacker: nameOf(enemy), target: c.name, spell: ref("spell", key) };
-  if (lookup(game, "spells", key).roll === "none") {
-    const damage = rollDice(rng, power);
-    return spellDamage(game, say(before, msg("battle.spell.hit", { ...names, damage, dice: formatDice(power), diceRoll: damage }, "bad")), index, key, damage, rng);
-  }
-  const conditions = conditionAdvantage(game, before.effects.conditions[index] ?? [], before.effects.heroConditions, true);
-  let { check, result } = rollAttack(game, rng, enemy.attack.bonus, armorClass(game, c) + before.effects.shield, undefined, conditions);
-  if (result === "hit") {
-    const cut = cutRoll(game, before, enemy, check, rng);
-    ({ turn: before, check } = cut);
-    if (cut.missed) result = "miss";
-  }
-  if (result === "miss") return say(before, msg("battle.spell.miss", { ...names, ...check }, "good"));
-  const dice = result === "crit" ? critDice(power) : power;
-  const damage = rollDice(rng, dice);
-  const params = { ...names, damage, ...check, dice: formatDice(dice), diceRoll: damage };
-  return spellDamage(game, say(before, msg("battle.spell.strike", params, "bad")), index, key, damage, rng, { crit: result === "crit" });
-}
-
-/** The enemy at `index` casts a spell at the hero (see castAtHero), who may answer it once if it hurt them. */
-export function enemySpell(game: GameData, before: Turn, index: number, key: string, rng: Rng, free = false): Turn {
-  const turn = castAtHero(game, before, index, key, rng, free);
-  return turn.character.hp < before.character.hp ? heroAnswer(game, turn, index, rng) : turn;
-}
-
-/**
- * The enemy at `index` casts a spell at the hero (see readySpell): pays the MP and HP (not when `free`, from a mechanic), then
- * calls others, rolls its hits, or the hero saves.
- */
-function castAtHero(game: GameData, before: Turn, index: number, key: string, rng: Rng, free: boolean): Turn {
-  const enemy = before.enemies[index];
-  if (!enemy) return before;
+  if (!enemy) return { turn: before, budget };
   const spell = lookup(game, "spells", key);
-  const { roll, hits = 1 } = spell;
-  const condition = spellCondition(spell);
   const [cost, hp] = free ? [0, 0] : [spell.cost, spell.hp ?? 0];
-  let turn: Turn = { ...before, enemies: before.enemies.map((e, i) => (i === index ? { ...e, mp: Math.max((e.mp ?? 0) - cost, 0), hp: e.hp - hp } : e)) };
-  if (hp) turn = say(turn, msg("battle.paysHp", { hero: nameOf(enemy), hp }, "good"));
-  if (spell.summon) return summon(game, turn, enemy, ref("spell", key), spell.summon);
-  if (roll === "attack" || roll === "none") {
-    for (let n = 0; n < hits && turn.character.hp > 0; n++) turn = spellHit(game, turn, index, key, rng);
-    return turn;
-  }
-
-  const c = turn.character;
-  // The race may save better against magic: with advantage, and with a bonus of its own.
-  const race = raceOf(game, c.race);
-  // Its conditions may make it worse, or fail it (paralyzed against a DEX save).
-  const edge = saveEdge(game, turn.effects.heroConditions, roll);
-  const d = rollD20(game, rng, combine(race?.magicResistance ? 1 : 0, edge === "fail" ? 0 : edge));
-  const check = { ...d, bonus: heroSave(game, c, roll) + (race?.spellSaves ?? 0) + (d.flat ?? 0), dc: enemySpellDc(game, enemy) };
-  const saved = edge !== "fail" && check.roll + check.bonus >= check.dc;
-  if (condition) {
-    if (saved) return say(turn, msg("battle.spell.resist", { target: c.name, condition, ...check }, "good"));
-    // The same save, against the same DC, ends it.
-    return say(withCondition(turn, "hero", condition, true, { save: roll, dc: check.dc, turns: 0 }), msg("battle.spell.condition", { hero: nameOf(enemy), target: c.name, condition, ...check }, "bad"));
-  }
-  const power = enemySpellDice(game, enemy, key);
-  if (!power) return turn;
-  const diceRoll = rollDice(rng, power);
-  turn = say(turn, msg("battle.spell.cast", { hero: nameOf(enemy), spell: ref("spell", key) }, "bad"));
-  const damage = saved ? Math.floor(diceRoll / 2) : diceRoll;
-  const params = { target: c.name, damage, ...check, dice: formatDice(power), diceRoll };
-  turn = say(turn, msg(saved ? "battle.spell.half" : "battle.spell.burst", params, saved ? "warn" : "bad"));
-  return spellDamage(game, turn, index, key, damage, rng, { share: saved ? 0.5 : 1 });
+  const paid: Turn = { ...before, enemies: before.enemies.map((e, i) => (i === index ? { ...e, mp: Math.max((e.mp ?? 0) - cost, 0), hp: e.hp - hp } : e)) };
+  const said = hp ? say(paid, msg("battle.paysHp", { hero: nameOf(enemy), hp }, "good")) : paid;
+  // What could be for an ally is for the hero's side: an enemy casts at the hero.
+  const effects = spell.effects.filter((effect) => isUsed(effect) && toOf(effect) !== "ally");
+  const done = enemyEffects(game, { turn: said, budget }, index, { ref: "spell", id: key }, effects, rng);
+  return { ...done, turn: answered(game, before, done.turn, index, rng) };
 }

@@ -3,14 +3,16 @@
 import { addDefeated, gainXp, heal, takeDamage } from "../character";
 import { defend, healingOf, typeAndGroup, type DamagePart, type Defended } from "../damage";
 import { critDice, formatDice, rollDice } from "../dice";
+import type { Source } from "../effects/types";
+import { effectDice, healLimit, heroUser } from "../effects/utils";
 import type { GameData } from "../game-data";
 import { line, msg, nameOf, ref } from "../messages";
 import { levelUpMessages } from "../progress";
 import type { Rng } from "../rng";
 import { knownEffects } from "../skills/utils";
 import { maxHp } from "../stats";
-import type { Enemy, Item, Message, Name, Tone } from "../types";
-import { conditionDefenses, endByDamage } from "./conditions";
+import type { Dice, Enemy, Item, Message, Name, SaveKey, Tone } from "../types";
+import { conditionDefenses, conditionSave, endByDamage, skillDc } from "./conditions";
 import { collectDrops } from "./drops";
 import type { Turn } from "./types";
 import { say, show, withEffects } from "./utils";
@@ -43,19 +45,25 @@ function sayDefended(turn: Turn, target: Name, rolled: number, { damage, defende
 export interface PartRoll {
   crit?: boolean;
   share?: number;
+  /** Taken off the parts, one after another, until it runs out (what a reaction like Deflect Attacks has left). */
+  less?: number;
 }
 
 /**
  * The extra damage of a hit that landed on the hero or the enemy at an index: each part rolled and said, then taken against the
- * defenses of its own type. Nothing more once the target is down.
+ * defenses of its own type. Nothing more once the target is down, and nothing from a part that is `against` other types of enemy.
  */
-export function extraParts(game: GameData, before: Turn, who: "hero" | number, parts: readonly DamagePart[] | undefined, rng: Rng, { crit = false, share = 1 }: PartRoll = {}): Turn {
-  return (parts ?? []).reduce((turn, { damage: power, damageType }) => {
+export function extraParts(game: GameData, before: Turn, who: "hero" | number, parts: readonly DamagePart[] | undefined, rng: Rng, { crit = false, share = 1, less = 0 }: PartRoll = {}): Turn {
+  let off = less;
+  const type = who === "hero" ? undefined : before.enemies[who]?.type;
+  return (parts ?? []).reduce((turn, { damage: power, damageType, against }) => {
     const target = who === "hero" ? turn.character : turn.enemies[who];
-    if (!target || target.hp <= 0) return turn;
+    if (!target || target.hp <= 0 || (against && !(type !== undefined && against.includes(type)))) return turn;
     const dice = crit ? critDice(power) : power;
     const diceRoll = rollDice(rng, dice);
-    const damage = Math.floor(diceRoll * share);
+    const full = Math.floor(diceRoll * share);
+    const damage = Math.max(full - off, 0);
+    off = Math.max(off - full, 0);
     if (damage <= 0) return turn;
     const said = say(turn, msg("battle.extra", { target: nameOf(target), damage, damageType: ref("damageType", damageType), dice: formatDice(dice), diceRoll }, who === "hero" ? "bad" : "info"));
     return who === "hero" ? hurtHero(game, said, damage, damageType).turn : hurtEnemy(game, said, who, damage, rng, damageType);
@@ -82,9 +90,34 @@ export function hurtEnemy(game: GameData, before: Turn, index: number, rolled: n
   return endByDamage(game, next, index);
 }
 
+/** What a skill of the hero does to an enemy that fails its save. */
+interface SaveHit {
+  power: Dice;
+  save: SaveKey;
+  /** The stat of the hero it saves against. */
+  dcStat: string;
+  damageType?: string | undefined;
+  /** A save leaves half of it, or nothing. */
+  onSave?: "none" | undefined;
+}
+
+/** The enemy at `index` saves against a skill of the hero, or takes its damage. */
+export function saveOrHurt(game: GameData, before: Turn, index: number, { power, save, dcStat, damageType, onSave }: SaveHit, rng: Rng): Turn {
+  const enemy = before.enemies[index];
+  if (!enemy || enemy.hp <= 0) return before;
+  const target = nameOf(enemy);
+  const { turn, check, saved } = conditionSave(game, before, index, save, skillDc(game, before.character, dcStat), rng);
+  if (saved && onSave === "none") return say(turn, msg("battle.spell.saved", { target, ...check }, "warn"));
+  const diceRoll = rollDice(rng, power);
+  const full = Math.max(diceRoll, 0);
+  const damage = saved ? Math.floor(full / 2) : full;
+  const params = { target, damage, ...check, dice: formatDice(power), diceRoll };
+  return hurtEnemy(game, say(turn, saved ? msg("battle.spell.half", params) : msg("battle.spell.burst", params)), index, damage, rng, damageType);
+}
+
 /**
- * Takes HP from the hero, after the defenses of their race and their conditions (and says so), and wakes them up. Returns the HP they lost: 0 when they
- * are immune or absorb it (then it heals them that much, up to their max HP).
+ * Takes HP from the hero, after the defenses of their race and their conditions (and says so), and wakes them up. Temporary HP go
+ * first. Returns the HP of their own they lost: 0 when they are immune or absorb it (then it heals them that much, up to their max HP).
  */
 export function hurtHero(game: GameData, before: Turn, rolled: number, damageType?: string): { turn: Turn; lost: number } {
   const c = before.character;
@@ -93,8 +126,9 @@ export function hurtHero(game: GameData, before: Turn, rolled: number, damageTyp
   const { damage } = taken;
   const turn = sayDefended(before, c.name, rolled, taken, HERO_TONE, damageType);
   if (damage < 0) return { turn: { ...turn, character: { ...c, hp: Math.min(c.hp - damage, maxHp(game, c.stats, c.level)) } }, lost: 0 };
-  const character = takeDamage(c, damage);
-  const hurt = { ...turn, character };
+  const { tempHp = 0 } = turn.effects;
+  const character = takeDamage(c, Math.max(damage - tempHp, 0));
+  const hurt = { ...(tempHp > 0 ? withEffects(turn, { tempHp: Math.max(tempHp - damage, 0) }) : turn), character };
   const lost = c.hp - character.hp;
   if (damage === 0 || character.hp <= 0) return { turn: hurt, lost };
   return { turn: endByDamage(game, hurt, "hero"), lost };
@@ -116,21 +150,32 @@ export function healEnemy(game: GameData, turn: Turn, index: number, amount: num
 const dropMessage = (enemy: Enemy, { id, type }: Item): Message =>
   enemy.boss && type === "weapon" ? msg("boss.loot", { weapon: ref("item", id) }, "good") : msg("battle.drop", { enemy: nameOf(enemy), item: ref("item", id) }, "good");
 
+/** Temporary HP for the hero: the most of what they have and what they get, as in D&D. */
+export function gainTempHp(turn: Turn, skill: Source, hp: number): Turn {
+  if (hp <= (turn.effects.tempHp ?? 0)) return turn;
+  return say(withEffects(turn, { tempHp: hp }), msg("battle.skill.tempHp", { hero: turn.character.name, skill, hp }, "good"));
+}
+
 /** What the hero gets back because an enemy fell (D&D's Dark One's Blessing). Nothing for one who has fallen too. */
-const feed = (game: GameData, before: Turn): Turn =>
-  knownEffects(game, before.character, "healOnKill").reduce((turn, { key, effect: { hp, perLevel = 0 } }) => {
+const feed = (game: GameData, before: Turn, rng: Rng): Turn =>
+  knownEffects(game, before.character, "heal.kill").reduce((turn, { key, effect }) => {
     const c = turn.character;
-    if (c.hp <= 0) return turn;
-    const character = heal(game, c, hp + perLevel * c.level);
+    const power = effectDice(effect, heroUser(game, c));
+    if (c.hp <= 0 || !power) return turn;
+    const amount = rollDice(rng, power);
+    const source: Source = { ref: "skill", id: key };
+    if (effect.temporary) return gainTempHp(turn, source, amount);
+    const healed = heal(game, c, amount);
+    const character = { ...healed, hp: Math.max(Math.min(healed.hp, healLimit(effect, maxHp(game, c.stats, c.level))), c.hp) };
     const back = character.hp - c.hp;
-    return back > 0 ? say({ ...turn, character }, msg("battle.skill.feed", { hero: c.name, skill: ref("skill", key), hp: back }, "good")) : turn;
+    return back > 0 ? say({ ...turn, character }, msg("battle.skill.feed", { hero: c.name, skill: source, hp: back }, "good")) : turn;
   }, before);
 
 /** XP, gold, what it drops and, for a boss, the title. Theirs to keep even if the hero then loses or flees. */
 function reward(game: GameData, fallen: Turn, enemy: Enemy, rng: Rng): Turn {
   // A sparring opponent gives nothing of its own (the battle's end gives the XP) and is not a defeated enemy.
   if (enemy.hero) return fallen;
-  const turn = feed(game, fallen);
+  const turn = feed(game, fallen, rng);
   const { xpReward: xp, goldReward: gold } = enemy;
   const before = turn.character;
   const leveled = gainXp(game, before, xp);

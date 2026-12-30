@@ -35,7 +35,7 @@ describe("prone", () => {
     // Hitting it up close: advantage.
     expect(step(down.state, ATTACK, seq(d(3), d(12), 0)).messages[0]).toMatchObject({ params: { roll: 12, other: 3, advantage: 1 } });
     // Shoving it again does nothing.
-    expect(keysOf(step(inBattle("ogre", heroOf("warrior", 1), { effects: { ...NO_EFFECTS, conditions: { 0: ["prone"] } } }), SHOVE, never))).toEqual(["error.alreadyProne"]);
+    expect(keysOf(step(inBattle("ogre", heroOf("warrior", 1), { effects: { ...NO_EFFECTS, conditions: { 0: ["prone"] } } }), SHOVE, never))).toEqual(["error.alreadyHas"]);
   });
 
   it("a prone enemy stands up at the start of its turn", () => {

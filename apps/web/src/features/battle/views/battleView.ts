@@ -1,7 +1,7 @@
-import { entryOf, type Action, type BattlePhase, type Character } from "@terminal-void/engine";
+import { attacksLeft, entryOf, formatDice, type Action, type BattlePhase, type Character } from "@terminal-void/engine";
 import type { BattleMove, GameLook } from "@terminal-void/look";
 import { conditionName, resolveName, type Locale } from "@/lang";
-import { attacksPerAction, dataOf, skillError, skillsOf, skillUsesLeft, spellError, spellsOf } from "@/shared/lib/engine";
+import { attacksPerAction, dataOf, maxHp, skillAims, skillError, skillsOf, skillUsesLeft, spellAims, spellCost, spellError, spellHits, spellsOf } from "@/shared/lib/engine";
 import { LOOK } from "@/shared/lib/game";
 import { BATTLE_ROOT } from "@/shared/views/constants";
 import type { BattleMenu, Option, ScreenView } from "@/shared/views/types";
@@ -34,49 +34,66 @@ export function battleView(
   const aim = (say: (enemy: string) => string, action: (target: number) => Action, who = standing): Option[] =>
     who.map((s) => actOption(foeLine(s), action(s.target), say(s.name)));
 
+  const ownLine = sheet.fighterHp(c.name, c.hp, maxHp(c.stats, c.level));
   const attackTargets = aim(lines.attackTarget, (target) => ({ type: "attack", target }));
-  const attacks = budget.attacks + budget.actions * attacksPerAction(c);
+  const form = effects.form ? dataOf("enemies", effects.form) : undefined;
+  const attacks = attacksLeft(budget) + budget.actions * ((form?.attack.count ?? attacksPerAction(c)) - 1);
   const attackLabel = attacks > 1 ? lines.usesLeft(options.attack, attacks) : options.attack;
   const attack = single ? actOption(attackLabel, { type: "attack" }, options.attack) : openMenu(attackLabel, { kind: "attack" });
 
   const castable = spellsOf(c).filter((k) => {
-    const { reaction, bonusAction } = dataOf("spells", k);
-    return !reaction && (bonusAction ? budget.bonus : budget.actions > 0);
+    const { reaction, bonusAction, afterHit } = dataOf("spells", k);
+    if (reaction || form || (afterHit && spellError(c, battle, k, -1) !== null)) return false;
+    return bonusAction || budget.quickened ? budget.bonus : budget.actions > 0;
   });
+  /** Who a move with these aims could be for: the hero, the enemies standing, or nobody to pick (then any enemy does for the check). */
+  const whoFor = ({ ally, enemy }: ReturnType<typeof skillAims>) => [
+    ...(ally ? [{ target: "hero" as const, label: ownLine, name: c.name }] : []),
+    ...(enemy || !ally ? standing.map((s) => ({ target: s.target, label: foeLine(s), name: s.name })) : []),
+  ];
+
   const spells = castable.map((spell) => {
     const name = resolveName(t, { ref: "spell", id: spell });
-    const { cost, target, hp } = dataOf("spells", spell);
+    const { hp, afterHit } = dataOf("spells", spell);
+    const aims = spellAims(spell);
+    const who = whoFor(aims);
+    const cost = spellCost(battle, spell);
     const withMp = cost > 0 ? sheet.spellCost(name, cost) : name;
     const label = hp ? sheet.hpCost(withMp, hp) : withMp;
-    const valid = standing.filter((s) => spellError(c, battle, spell, s.target) === null);
-    // When no enemy works (not enough MP, everyone asleep) it goes straight to the engine, which explains why not.
-    const aimed = target === "enemy" && !single && valid.length > 0;
+    const valid = who.filter(({ target }) => spellError(c, battle, spell, target) === null);
+    // When nobody works (not enough MP, everyone asleep) it goes straight to the engine, which explains why not.
+    // One that follows a hit goes at the enemy that was hit.
+    const aimed = (aims.ally || aims.enemy) && !afterHit && who.length > 1 && valid.length > 0;
     const option = aimed ? openMenu(label, { kind: "spell", spell }) : actOption(label, { type: "cast", spell }, name);
     return {
       spell,
       name,
       option: { ...option, detail: spellDetail(t, c, spell), picture: abilityPicture("spells", spell) },
-      targets: aimed ? aim((e) => lines.useOn(name, e), (to) => ({ type: "cast", spell, target: to }), valid) : [],
+      targets: aimed ? valid.map((one) => actOption(one.label, { type: "cast", spell, target: one.target }, lines.useOn(name, one.name))) : [],
     };
   });
 
   const skills = skillsOf(c)
-    .map((skill) => ({ skill, valid: standing.filter((s) => skillError(c, battle, skill, s.target) === null) }))
+    .map((skill) => {
+      const aims = skillAims(skill);
+      const who = whoFor(aims);
+      return { skill, isForAllies: aims.ally, isAimed: (aims.ally || aims.enemy) && who.length > 1, valid: who.filter(({ target }) => skillError(c, battle, skill, target) === null) };
+    })
     .filter(({ valid }) => valid.length > 0)
-    .map(({ skill, valid }) => {
+    .map(({ skill, isForAllies, isAimed, valid }) => {
       const name = resolveName(t, { ref: "skill", id: skill });
       const description = entryOf(t.content.skills, skill)?.description;
-      const left = skillUsesLeft(battle, skill);
-      const { hp, target } = dataOf("skills", skill);
+      const left = skillUsesLeft(c, battle, skill);
+      const { hp } = dataOf("skills", skill);
       const counted = left === null ? name : lines.usesLeft(name, left);
       const label = hp ? sheet.hpCost(counted, hp) : counted;
-      const aimed = target === "enemy" && !single;
-      const option = aimed ? openMenu(label, { kind: "skill", skill }) : actOption(label, { type: "skill", skill }, name);
+      const option = isAimed ? openMenu(label, { kind: "skill", skill }) : actOption(label, { type: "skill", skill }, name);
       return {
         skill,
         name,
+        isForAllies,
         option: { ...option, detail: description, picture: abilityPicture("skills", skill) },
-        targets: aimed ? aim((e) => lines.useOn(name, e), (to) => ({ type: "skill", skill, target: to }), valid) : [],
+        targets: isAimed ? valid.map((one) => actOption(one.label, { type: "skill", skill, target: one.target }, lines.useOn(name, one.name))) : [],
       };
     });
 
@@ -148,7 +165,7 @@ export function battleView(
         return { question: lines.pickSpell, options: [...spells.map((s) => s.option), back(BATTLE_ROOT)] };
       case "skill": {
         const picked = skills.find((s) => s.skill === menu.skill);
-        return picked ? { question: lines.useOnWho(picked.name), options: [...picked.targets, back({ kind: "skills" })] } : root;
+        return picked ? { question: picked.isForAllies ? lines.useOnAnyone(picked.name) : lines.useOnWho(picked.name), options: [...picked.targets, back({ kind: "skills" })] } : root;
       }
       case "throw": {
         const picked = throwables.find((th) => th.id === menu.item);
@@ -156,7 +173,7 @@ export function battleView(
       }
       case "spell": {
         const picked = spells.find((s) => s.spell === menu.spell);
-        const { hits = 1 } = dataOf("spells", menu.spell);
+        const hits = spellHits(c, menu.spell);
         if (picked && picked.targets.length > 0 && hits > 1) return splitStep(picked.spell, picked.name, hits, menu.aimed ?? []);
         return picked ? { question: lines.useOnWho(picked.name), options: [...picked.targets, back({ kind: "spells" })] } : root;
       }
@@ -185,9 +202,9 @@ export function battleView(
     title: t.ui.titles.battle,
     tone: "bad",
     lines: [
-      tag(heroLine(t, c), ...effects.heroConditions.map((condition) => conditionName(t, condition).toLowerCase()), effects.hidden && sheet.hidden, effects.aiming && sheet.aiming, !effects.reactions && sheet.noReactions),
+      tag(heroLine(t, c, form?.ac), !!effects.form && sheet.form(resolveName(t, { ref: "enemy", id: effects.form })), !!effects.tempHp && sheet.tempHp(effects.tempHp), !!effects.concentration && sheet.concentration(resolveName(t, { ref: "spell", id: effects.concentration })), !!effects.inspired && sheet.inspired(formatDice(effects.inspired.dice)), ...effects.heroConditions.map((condition) => conditionName(t, condition).toLowerCase()), effects.hidden && sheet.hidden, effects.aiming && sheet.aiming, !effects.reactions && sheet.noReactions),
       sheet.turnOrder(turns),
-      sheet.turnLeft({ action: budget.actions > 0, attacks: budget.attacks, bonus: budget.bonus }),
+      sheet.turnLeft({ action: budget.actions > 0, attacks: budget.attacks + (budget.unarmed?.count ?? 0), bonus: budget.bonus }),
     ],
     ...step(),
     shortcuts,

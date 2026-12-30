@@ -187,6 +187,7 @@ export interface UiTexts {
     /** Questions of the battle menus. */
     attackWho: string;
     useOnWho: (name: string) => string;
+    useOnAnyone: (name: string) => string;
     /** A spell with several hits: which one is being aimed, and at whom the ones before went ("" for the first). */
     splitWho: (name: string, n: number, hits: number, aimed: string) => string;
     /** All the hits left at the last enemy picked. */
@@ -259,6 +260,13 @@ export interface UiTexts {
     /** The built-in conditions' names; a game's own come from its texts. */
     conditions: Partial<Record<Condition, string>>;
     aiming: string;
+    /** What the hero is, while they are a beast. */
+    form: (name: string) => string;
+    tempHp: (hp: number) => string;
+    /** The spell the hero keeps up. */
+    concentration: (spell: string) => string;
+    /** The die they keep for a roll that fails. */
+    inspired: (dice: string) => string;
     noReactions: string;
     /** A spell the hero will learn: "Level 3: Sleep". */
     learnedAt: (level: number, name: string) => string;
@@ -299,6 +307,8 @@ export interface UiTexts {
     damage: (dice: string) => string;
     /** Weapon bonuses: to attack and damage, lowest d20 that crits, spells. */
     critFrom: (roll: number) => string;
+    /** Extra damage that only comes against some types of enemy, already joined: "against fiend, undead". */
+    against: (types: string) => string;
     magicBonus: (bonus: number) => string;
     extraSpell: (power: number) => string;
   };

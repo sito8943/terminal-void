@@ -9,9 +9,9 @@ import { savesOf } from "./utils";
 const BUILT_IN = ["prone", "paralyzed", "asleep"];
 const EDGES = ["advantage", "disadvantage"];
 const SWITCHES = ["skipsTurn", "noReactions", "cantAttack", "cantFlee", "meleeCrits"];
-const ENDS = ["ownTurn", "save", "damage"];
+const ENDS = ["ownTurn", "save", "damage", "attacked"];
 const DND_SAVES = ["str", "dex", "con", "int", "wis", "cha"];
-const PIECES = ["attacksAgainst", "ownAttacks", "checks", "saves", "damageBonus", "resists", "hurts", "ends", ...SWITCHES];
+const PIECES = ["attacksAgainst", "ownAttacks", "checks", "saves", "damageBonus", "attackStat", "spellAttacks", "spellDc", "resists", "hurts", "ends", ...SWITCHES];
 
 /** The ids of the game's conditions. */
 export const conditionsIn = (game: Obj): string[] => (game.conditions === undefined ? BUILT_IN : idsOf(game.conditions));
@@ -39,7 +39,13 @@ function piece(game: Obj, where: string, name: string, value: unknown): Problem[
         range === "melee" || range === "ranged" ? edge(`${where}.${range}`, one) : [error(`${where}.${range}`, `Only "melee" and "ranged" go here.`)],
       );
     case "ownAttacks":
+    case "spellAttacks":
       return edge(where, value);
+    case "attackStat":
+      // Which stats there are, the references say.
+      return str(value) === undefined ? [error(where, `The stat whose modifier goes on its weapon attack rolls: an id like "cha".`)] : [];
+    case "spellDc":
+      return Number.isInteger(value) ? [] : [error(where, `What it adds to the DC of its spells: a whole number. It is ${JSON.stringify(value)}.`)];
     case "checks":
       return value === "disadvantage" ? [] : [error(where, `This is "disadvantage": its checks roll worse.`)];
     case "saves": {
@@ -64,7 +70,7 @@ function piece(game: Obj, where: string, name: string, value: unknown): Problem[
       return list(value).flatMap((end, i) => {
         if (ENDS.includes(str(end) ?? "")) return [];
         const turns = num(obj(end).turns);
-        return turns !== undefined && Number.isInteger(turns) && turns > 0 ? [] : [error(`${where}[${i}]`, `How it ends: "ownTurn", "save", "damage" or { "turns": 2 }. It is ${JSON.stringify(end)}.`)];
+        return turns !== undefined && Number.isInteger(turns) && turns > 0 ? [] : [error(`${where}[${i}]`, `How it ends: "ownTurn", "save", "damage", "attacked" or { "turns": 2 }. It is ${JSON.stringify(end)}.`)];
       });
     default:
       if (SWITCHES.includes(name)) return typeof value === "boolean" ? [] : [error(where, `This is true or false. It is ${JSON.stringify(value)}.`)];

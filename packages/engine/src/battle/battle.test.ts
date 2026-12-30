@@ -39,7 +39,7 @@ describe("the hero's turn", () => {
     const s0 = inBattle("ogre");
     const hit = step(s0, ATTACK, seq(d(10)));
     expect(keysOf(hit)).toEqual(["battle.hit"]);
-    expect(battle(hit.state).budget).toEqual({ ...FULL_BUDGET, actions: 0 });
+    expect(battle(hit.state).budget).toEqual({ ...FULL_BUDGET, actions: 0, hit: { index: 0, crit: false, ranged: false } });
     expect(step(hit.state, ATTACK, never)).toMatchObject({ state: hit.state, messages: [{ key: "error.noAction" }] });
     const end = step(hit.state, END, seq(d(2)));
     expect(keysOf(end)).toEqual(["battle.miss", "battle.turn"]);

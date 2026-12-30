@@ -3,12 +3,12 @@ import { WORDS } from "@/lang";
 import { dealtTypesIn, conditionAt, rowAt, savesIn, usersOfCondition, type ConditionData, type ConditionEnd, type Edge } from "@/shared/lib";
 import { DiceField } from "@/features/things/components/DiceField";
 import type { PartProps } from "@/features/things/ThingsView/types";
-import { partShown, saveName } from "@/features/things/ThingsView/utils";
+import { optionsOf, partShown, saveName } from "@/features/things/ThingsView/utils";
 import { DefenseLists } from "./DefenseLists";
 import { UsedBy } from "./UsedBy";
 
 const SWITCHES = ["skipsTurn", "noReactions", "cantAttack", "cantFlee", "meleeCrits"] as const;
-const ENDS = ["ownTurn", "save", "damage"] as const;
+const ENDS = ["ownTurn", "save", "damage", "attacked"] as const;
 const LINES = ["gain", "resist", "stays", "end", "hurts"] as const;
 /** What a select says, as the file has it: nothing is normal. */
 const edgeOf = (value: string): Edge | null => (value === "advantage" || value === "disadvantage" ? value : null);
@@ -77,6 +77,26 @@ function ConditionEffects({ id, project, actions }: PartProps) {
             isRequired={false}
             invalidText={WORDS.number(-MOST_BONUS, MOST_BONUS)}
             onCommit={(next) => set(["damageBonus"], next || null, words.damageBonus)}
+          />
+          <SelectField
+            label={words.attackStat}
+            info={words.attackStatInfo}
+            data-key="attackStat"
+            value={condition.attackStat ?? ""}
+            options={[{ value: "", label: words.noStat }, ...optionsOf(savesIn(data), condition.attackStat, (stat) => saveName(data, stat, actions.nameOf))]}
+            onChange={(next) => set(["attackStat"], next || null, words.attackStat)}
+          />
+          <SelectField label={words.spellAttacks} info={words.spellAttacksInfo} data-key="spellAttacks" value={condition.spellAttacks ?? ""} options={edges} onChange={(next) => set(["spellAttacks"], edgeOf(next), words.spellAttacks)} />
+          <NumberField
+            label={words.spellDc}
+            info={words.spellDcInfo}
+            data-key="spellDc"
+            value={condition.spellDc ?? null}
+            min={-MOST_BONUS}
+            max={MOST_BONUS}
+            isRequired={false}
+            invalidText={WORDS.number(-MOST_BONUS, MOST_BONUS)}
+            onCommit={(next) => set(["spellDc"], next || null, words.spellDc)}
           />
         </div>
         <div>
