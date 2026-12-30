@@ -175,6 +175,19 @@ export function gainCondition(turn: Turn, who: Holder, condition: Condition, las
   return say(withCondition(turn, who, condition, true, lasting), msg("battle.condition.start", { target, condition }, who === "hero" ? "good" : "bad"));
 }
 
+/** At the start of a battle, the surprised side gets the condition of `rules.surprised`, if the game has one. No save; immunities count. */
+export function surprise(game: GameData, turn: Turn, side: "hero" | "enemies" | undefined): Turn {
+  const { surprised: condition } = game.rules;
+  if (condition === undefined || side === undefined) return turn;
+  const give = (t: Turn, who: Holder, immune: readonly Condition[] = []): Turn => {
+    const target = holderName(t, who);
+    if (target === undefined || immune.includes(condition)) return t;
+    return say(withCondition(t, who, condition, true, { turns: 0 }), msg("battle.condition.start", { target, condition }, who === "hero" ? "bad" : "good"));
+  };
+  if (side === "hero") return give(turn, "hero", raceOf(game, turn.character.race)?.conditionImmunities);
+  return turn.enemies.reduce((t, enemy, index) => give(t, index, enemy.conditionImmunities), turn);
+}
+
 /** Conditions that end when their creature is hurt (sleep) end now. */
 export function endByDamage(game: GameData, turn: Turn, who: Holder): Turn {
   const name = holderName(turn, who);

@@ -12,7 +12,7 @@ import { skillAims, skillError } from "../skills";
 import { spellAims, spellError } from "../spells";
 import type { StepResult } from "../step/types";
 import type { BattlePhase, Character, Effect, Enemy, GameState, Message } from "../types";
-import { cantAttack, cantFlee } from "./conditions";
+import { cantAttack, cantFlee, surprise } from "./conditions";
 import { FULL_BUDGET, NO_EFFECTS } from "./constants";
 import { extraParts, hurtEnemy } from "./damage";
 import { heroSkill, heroSpell } from "./hero";
@@ -26,7 +26,7 @@ import { alive, firstAlive, isStanding, openTurn, record, say, show, spend, with
 export function startBattle(game: GameData, state: GameState, c: Character, enemies: Enemy[], rng: Rng, { surprised, intro, spar }: BattleIntro): StepResult {
   const opened = show(openTurn(c, { enemies, order: ["hero"], budget: FULL_BUDGET, effects: NO_EFFECTS, ...(spar && { spar }) }), ...intro);
   const started = record(opened, msg("log.started", { hero: c.name, enemy: namesOf(enemies) }));
-  return resolve(game, state, openRound(game, rollInitiative(game, started, surprised, rng), rng));
+  return resolve(game, state, openRound(game, rollInitiative(game, surprise(game, started, surprised), surprised, rng), rng));
 }
 
 /** An ambush: the hero may spot it in time (skill check); if not, they are surprised. Without a spot check, it is a plain battle. */

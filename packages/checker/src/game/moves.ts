@@ -5,7 +5,7 @@ import type { Problem } from "../types";
 import { REWARDS, SKILL_COSTS } from "./constants";
 import { blocks as blockRules, uses as usesRules } from "./blocks";
 import { effects, isLanding, isUsed, momentOf, rowFields, ruleOf, toOf } from "./effects";
-import { concentrationRule, heroesOnly, hurtsHero, OLD, spellFields, usefulSpell } from "./spellFields";
+import { concentrationRule, heroesOnly, hurtsHero, OLD, spellFields, surprisedRule, usefulSpell } from "./spellFields";
 import { blocksOf, givesOf, learnersOf, maxLevelOf, mechanicsOf, rewardsOf } from "./utils";
 
 const unknown = (where: string, what: string, value: unknown, known: readonly string[]): Problem[] => {
@@ -177,6 +177,7 @@ export function moves(game: Obj): Problem[] {
     ...enemySpells(game),
     ...mechanics(game),
     ...concentrationRule(game),
+    ...surprisedRule(game),
     ...late,
   ];
 }

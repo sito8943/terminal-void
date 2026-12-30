@@ -1054,7 +1054,12 @@ export const WORDS = {
   },
   diceRules: {
     chance: (percent: number) => `${percent}% of the rolls.`,
-    groups: { explore: "Exploring", attacks: "Attacks", targets: "Fleeing and spell saves", rest: "Resting in camp", advantage: "Advantage and disadvantage", concentration: "Concentration" },
+    groups: { explore: "Exploring", attacks: "Attacks", targets: "Fleeing and spell saves", rest: "Resting in camp", advantage: "Advantage and disadvantage", concentration: "Concentration", surprised: "Surprise" },
+    surprised: {
+      condition: "Condition of the surprised",
+      info: "Whoever is surprised starts the battle with this condition, on top of rolling initiative with disadvantage.",
+      none: "None",
+    },
     concentration: {
       save: "Save to keep a spell up",
       info: "A hero hurt while keeping up a spell saves with this against 10 or half of the damage (D&D: Constitution). Never: being hurt doesn't end one.",

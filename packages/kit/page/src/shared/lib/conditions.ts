@@ -1,6 +1,6 @@
 // Conditions (Poisoned, Prone…): the game's own, or the ones a game without the table has, and what uses each one.
 
-import { dataEdit, idsOf, listOf, tableOf, textsOf } from "./data";
+import { dataEdit, idsOf, listOf, tableOf, textsOf, valueAt } from "./data";
 import type { ConditionData, Edit, EnemyData, GameTables, MoveTable } from "./types";
 
 /** What a game without data/conditions.json has (the engine's BUILT_IN_CONDITIONS). */
@@ -68,5 +68,6 @@ export function withoutCondition(data: GameTables, id: string): Edit[] {
     const others = or.some((one) => one.onHit?.condition === id) ? [dataEdit(data, "enemies", [enemy, "attack", "or"], or.map(({ onHit, ...one }) => (onHit?.condition === id ? one : { ...one, onHit })))] : [];
     return [...own, ...others];
   });
-  return [...immunities, ...riders];
+  const rule = valueAt(data.rules, ["surprised"]) === id ? [dataEdit(data, "rules", ["surprised"], null)] : [];
+  return [...immunities, ...riders, ...rule];
 }
