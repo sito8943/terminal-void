@@ -5,7 +5,7 @@ import { lookup, type GameData } from "../game-data";
 import { line, msg, nameOf } from "../messages";
 import { heroModifier, maxHp, statModifier } from "../stats";
 import type { BattlePhase, Character, Dice, DiceByLevel, Effect, Enemy, Message, TurnBudget } from "../types";
-import { isUsed, ruleOf, toOf } from "./moments";
+import { conditionsLeft, isUsed, ruleOf, toOf } from "./moments";
 import type { AimTarget, EffectUser, Harm, Healing, SendsBack, Shapeshift, Source } from "./types";
 
 /** What a skill or a spell does. */
@@ -151,8 +151,10 @@ export function wasted(game: GameData, c: Character, { budget, effects, enemies 
       }
       const enemy = enemies[target];
       if (!enemy) return null;
-      if (isConditionImmune(game, enemy, condition)) return msg("error.conditionImmune", { enemy: nameOf(enemy) }, "warn");
-      return (effects.conditions[target] ?? []).includes(condition) ? msg("error.alreadyHas", { enemy: nameOf(enemy), condition }, "warn") : null;
+      const left = conditionsLeft(effect);
+      if (left.some((one) => isConditionImmune(game, enemy, one))) return msg("error.conditionImmune", { enemy: nameOf(enemy) }, "warn");
+      const had = effects.conditions[target]?.find((one) => left.includes(one));
+      return had === undefined ? null : msg("error.alreadyHas", { enemy: nameOf(enemy), condition: had }, "warn");
     }
     case "runAway": {
       const enemy = enemies[target];

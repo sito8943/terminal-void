@@ -160,6 +160,16 @@ describe("checkGame", () => {
     expectOne(casting([{ ...fire, roll: undefined, save: ["con", "dex"] }]), "error", "spells.bolt.effects[0].save", "one save");
   });
 
+  it("knows a condition that becomes another", () => {
+    const at = "spells.bolt.effects[0].becomes";
+    const sleepy = { do: "condition", condition: "paralyzed", becomes: "asleep", save: "wis" };
+    expect(found(casting([sleepy]))).toEqual([]);
+    expect(found(casting([fire, { ...sleepy, when: "hit" }]))).toEqual([]);
+    expectOne(casting([{ ...sleepy, becomes: "aslep" }]), "error", at, 'Did you mean "asleep"');
+    expectOne(casting([{ ...sleepy, becomes: "paralyzed" }]), "error", at, "the same condition");
+    expectOne(casting([{ ...sleepy, save: undefined }]), "error", at, '"save"');
+  });
+
   it("knows who runs away", () => {
     const at = "spells.bolt.effects";
     expect(found(casting([fire, { do: "runAway", when: "hit" }]))).toEqual([]);

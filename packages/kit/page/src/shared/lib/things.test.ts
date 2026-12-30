@@ -629,6 +629,13 @@ describe("effects of skills and spells", () => {
     expect([{ do: "lessDamage" }, { do: "roll", when: "hurt", dice: "1d6" }, { do: "roll", when: "hurt", gives: "disadvantage" }].map((block) => needs("skills", block, passive))).toEqual([[["cost", "reaction"]], [["cost", "reaction"]], []]);
   });
 
+  it("a condition becomes another only with a save, and on somebody else", () => {
+    const sleep = { do: "condition", to: "enemies", condition: "prone", becomes: "asleep", save: "wis" };
+    expect(moved(sleep, "hit", "spells")).toEqual({ do: "condition", when: "hit", condition: "prone", becomes: "asleep", save: "wis" });
+    expect(withSaves(sleep, [])).toEqual({ do: "condition", to: "enemies", condition: "prone" });
+    expect(withTarget(sleep, "self")).toEqual({ do: "condition", to: "self", condition: "prone" });
+  });
+
   it("who runs away when the damage lands has saved from it already", () => {
     const fright = firstBlock("runAway", FEW, "spells");
     expect(fright).toEqual({ do: "runAway", save: "con" });

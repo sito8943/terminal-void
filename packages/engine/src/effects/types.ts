@@ -134,12 +134,17 @@ export interface Drain {
  * the best one they have, as in D&D 2024's Shove), and the same save ends it (D&D's Sleep); with none, always. On oneself, with no
  * save (D&D's Rage): one that only betters its attacks until its next turn needs an attack left. With `when: "hit"`, on each enemy
  * the damage of the same skill or spell lands on (D&D's Guiding Bolt); one that saved from the damage doesn't get it.
+ *
+ * `becomes`: it is the first of two (D&D's Sleep: incapacitated, then asleep). At the start of its next turn its creature saves again:
+ * it is free, or has that one instead, with no more saves. What ends the second one when hurt ends the first one too, and one that
+ * never gets the second one gets none.
  */
 export interface Inflict {
   do: "condition";
   when?: "use" | "hit";
   to?: "enemy" | "enemies" | "all" | "self";
   condition: Condition;
+  becomes?: Condition;
   save?: SaveKey | readonly SaveKey[];
   dcStat?: string;
   maxTargets?: number;

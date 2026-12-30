@@ -188,7 +188,14 @@ function block(game: Obj, where: string, at: string, s: Obj, b: Obj): Problem[] 
       return drain(at, b);
     case "condition.use":
     case "condition.hit":
-      return [...namedCondition(game, `${at}.condition`, b.condition), ...optionalSave(game, at, b, true), ...reach(at, b)];
+      return [
+        ...namedCondition(game, `${at}.condition`, b.condition),
+        ...(b.becomes === undefined ? [] : namedCondition(game, `${at}.becomes`, b.becomes)),
+        ...(b.becomes !== undefined && b.becomes === b.condition ? [error(`${at}.becomes`, `It is the same condition. Write the one it turns into, or remove "becomes".`)] : []),
+        ...(b.becomes !== undefined && b.save === undefined ? [error(`${at}.becomes`, `It turns into this one when a save fails again, and there is none. Add "save", or remove it.`)] : []),
+        ...optionalSave(game, at, b, true),
+        ...reach(at, b),
+      ];
     case "runAway.use":
     case "runAway.hit":
       return [...optionalSave(game, at, b, true), ...reach(at, b)];

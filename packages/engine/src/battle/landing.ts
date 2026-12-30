@@ -3,7 +3,7 @@
 import { heal, raceOf } from "../character";
 import { defend, isConditionImmune } from "../damage";
 import { formatDice, rollDice } from "../dice";
-import { momentOf } from "../effects/moments";
+import { conditionsLeft, momentOf } from "../effects/moments";
 import type { Harm, Inflict, RunAway, Source } from "../effects/types";
 import { effectsOf } from "../effects/utils";
 import type { GameData } from "../game-data";
@@ -12,7 +12,7 @@ import type { Rng } from "../rng";
 import { heroSave } from "../stats";
 import type { Condition, Dice, SaveKey } from "../types";
 import { keptBy } from "./concentration";
-import { bestSave, canRun, combine, conditionDefenses, conditionSave, conditionsOn, holderName, saveEdge, withCondition, type Holder } from "./conditions";
+import { bestSave, canRun, combine, conditionDefenses, conditionSave, conditionsOn, heroHas, holderName, saveEdge, withCondition, type Holder } from "./conditions";
 import { extraParts, healEnemy, hurtEnemy, hurtHero, type PartRoll } from "./damage";
 import { enemyPartingStrike } from "./enemyAttack";
 import { inspire } from "./inspire";
@@ -42,6 +42,9 @@ interface Save {
 }
 
 const lifeOf = (turn: Turn, who: Holder): number => (who === "hero" ? turn.character.hp : (turn.enemies[who]?.hp ?? 0));
+
+/** The hero can get this now: they have none of its conditions, and their race is immune to none. */
+export const canCurseHero = (game: GameData, turn: Turn, effect: Inflict): boolean => conditionsLeft(effect).every((one) => !heroHas(turn, one) && !heroImmune(game, turn, one));
 
 /** The hero never gets it: their race's immunities. */
 export const heroImmune = (game: GameData, turn: Turn, condition: Condition): boolean => raceOf(game, turn.character.race)?.conditionImmunities?.includes(condition) === true;
@@ -137,14 +140,16 @@ const isImmune = (game: GameData, turn: Turn, who: Holder, condition: Condition)
 };
 
 /** `who` gets a condition, unless they save. `after`: they failed this save against the damage, which ends the condition too. */
-export function curse(game: GameData, before: Turn, who: Holder, source: Source, { condition, save, dcStat }: Inflict, user: User, rng: Rng, after?: Save): Turn {
+export function curse(game: GameData, before: Turn, who: Holder, source: Source, effect: Inflict, user: User, rng: Rng, after?: Save): Turn {
   const target = holderName(before, who);
   const hero = holderName(before, user.who);
-  if (target === undefined || hero === undefined || lifeOf(before, who) <= 0 || isImmune(game, before, who, condition)) return before;
+  const { condition, becomes, save, dcStat } = effect;
+  const left = conditionsLeft(effect);
+  if (target === undefined || hero === undefined || lifeOf(before, who) <= 0 || left.some((one) => isImmune(game, before, who, one))) return before;
   const isHero = who === "hero";
-  const has = conditionsOn(before, who).includes(condition);
+  const has = conditionsOn(before, who).some((one) => left.includes(one));
   // What the hero keeps up ends with the spell.
-  const kept = user.who === "hero" ? keptBy(game, source) : {};
+  const kept = { ...(becomes !== undefined && { becomes }), ...(user.who === "hero" && keptBy(game, source)) };
   if (save === undefined) {
     if (isHero && has) return before;
     return say(withCondition(before, who, condition, true, { ...(after && { save: after.save, dc: after.dc }), turns: 0, ...kept }), msg("battle.condition.start", { target, condition }, isHero ? "bad" : "good"));

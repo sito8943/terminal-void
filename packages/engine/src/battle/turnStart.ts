@@ -33,7 +33,7 @@ function limitOf(game: GameData, condition: Condition): number {
   return ends.includes("save") ? CONDITION_TURNS : Infinity;
 }
 
-/** One condition at the start of the turn: it ends at once (`ownTurn`, unless the turn is lost), by a save, or when its turns run out. */
+/** One condition at the start of the turn: it ends at once (`ownTurn`, unless the turn is lost), by a save, turns into another, or when its turns run out. */
 function endOrLast(game: GameData, turn: Turn, who: Holder, condition: Condition, skips: boolean, rng: Rng): Turn {
   const target = holderName(turn, who);
   if (target === undefined || !conditionsOn(turn, who).includes(condition)) return turn;
@@ -44,7 +44,14 @@ function endOrLast(game: GameData, turn: Turn, who: Holder, condition: Condition
   const lasting = lastingOn(turn, who)[condition] ?? { turns: 0 };
   const turns = lasting.turns + 1;
   const over = turns >= limitOf(game, condition);
-  const { save, dc } = lasting;
+  const { save, dc, becomes, ...rest } = lasting;
+  if (becomes !== undefined && save !== undefined && dc !== undefined) {
+    const { turn: rolled, check, saved } = conditionSave(game, turn, who, save, dc, rng);
+    const free = withCondition(rolled, who, condition, false);
+    if (saved) return say(free, msg("battle.condition.end", { target, condition, ...check }, good));
+    // That was the last save.
+    return say(withCondition(free, who, becomes, true, { ...rest, turns: 0 }), msg("battle.condition.gain", { target, condition: becomes, ...check }, who === "hero" ? "bad" : "good"));
+  }
   if (ends.includes("save") && save !== undefined && dc !== undefined) {
     const { turn: rolled, check, saved } = conditionSave(game, turn, who, save, dc, rng);
     const params = { target, condition, ...check };

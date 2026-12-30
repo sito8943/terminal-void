@@ -13,13 +13,13 @@ import { knownEffects, spendUses, usesFor, usesLeftOf } from "../skills/utils";
 import { maxHp } from "../stats";
 import type { Enemy, Mechanic, MechanicCondition, Skill } from "../types";
 import { keepFocus, wasHurt } from "./concentration";
-import { canRun, cantAttack, combine, enemyHas, heroHas, isForAttacksNow, skipsTurn } from "./conditions";
+import { canRun, cantAttack, combine, enemyHas, isForAttacksNow, skipsTurn } from "./conditions";
 import { hurtHero } from "./damage";
 import { enemyAttack, enemyCrit, knownToEnemy } from "./enemyAttack";
 import { enemyEffects, type EnemyBudget, type EnemyMove } from "./enemyEffects";
 import { answered, enemySpell, readySpell } from "./enemySpells";
 import { heroAnswer } from "./hero";
-import { heroImmune } from "./landing";
+import { canCurseHero } from "./landing";
 import { sendBack } from "./reactions";
 import { roomFor } from "./summon";
 import { conditionsAtStart } from "./turnStart";
@@ -67,7 +67,7 @@ function isUseful(game: GameData, turn: Turn, index: number, enemy: Enemy, budge
       return roomFor(turn) > 0;
     case "condition":
       if (toOf(effect) === "self") return !enemyHas(turn, index, effect.condition) && (budget.actions > 0 || !isForAttacksNow(game, effect.condition));
-      return !heroHas(turn, effect.condition) && !heroImmune(game, turn, effect.condition);
+      return canCurseHero(game, turn, effect);
     case "runAway":
       return effect.when !== "hit" && canRun(game, turn, "hero");
     case "hide":

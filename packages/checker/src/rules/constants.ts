@@ -13,6 +13,7 @@ const damageType: FieldRule = { type: "damageType", about: "Its damage type. Wit
 const hitType: FieldRule = { type: "damageType", about: "Its damage type; the one of the hit without it" };
 const spells: FieldRule = { type: "flag", about: "It counts for spells that roll to attack too, not only weapons" };
 const maxTargets: FieldRule = { type: "count", about: "This many at most", to: ["enemies"] };
+const becomes: FieldRule = { type: "condition", about: "The condition is the first of two: at the start of its next turn its creature saves again, and it is free or has this one instead, with no more saves (Sleep: incapacitated, then asleep). Being hurt ends the first one if it ends this one, and who never gets this one gets none", needs: ["save"] };
 const dcStat: FieldRule = { type: "stat", about: "The save is against 8 + the modifier of this stat + proficiency. Without it, against the save DC of its user's spells", needs: ["save"] };
 
 const harm = {
@@ -94,7 +95,7 @@ export const FORMS: FormRules = {
     fields: {
       condition: { type: "condition", about: "Which one" },
       save: { type: "saves", about: "They don't get it if they save, and the same save ends it. With a list, the best one they have. Without it, they always get it", to: ["enemy", "enemies", "all"] },
-      dcStat, maxTargets,
+      becomes, dcStat, maxTargets,
     },
   },
   "condition.hit": {
@@ -104,6 +105,7 @@ export const FORMS: FormRules = {
     fields: {
       condition: { type: "condition", about: "Which one" },
       save: { type: "saves", about: "A save of its own, besides the one of the damage. With a list, the best one they have" },
+      becomes,
       dcStat,
       maxTargets: null,
     },

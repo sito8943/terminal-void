@@ -178,7 +178,9 @@ export function gainCondition(turn: Turn, who: Holder, condition: Condition, las
 /** Conditions that end when their creature is hurt (sleep) end now. */
 export function endByDamage(game: GameData, turn: Turn, who: Holder): Turn {
   const name = holderName(turn, who);
-  const ending = conditionsOn(turn, who).filter((id) => conditionOf(game, id).ends?.includes("damage"));
+  const lasting = lastingOn(turn, who);
+  // One on its way to another ends with what ends that one.
+  const ending = conditionsOn(turn, who).filter((id) => [id, lasting[id]?.becomes].some((one) => one !== undefined && conditionOf(game, one).ends?.includes("damage")));
   if (name === undefined) return turn;
   return ending.reduce((t, condition) => say(withCondition(t, who, condition, false), msg("battle.condition.end", { target: name, condition }, who === "hero" ? "good" : undefined)), turn);
 }

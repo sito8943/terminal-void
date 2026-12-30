@@ -11,7 +11,8 @@ against fiends and undead, Divine Spark's damage.
 2. (Done) Dissonant Whispers: a new effect, `runAway`. Who fails the save runs for a moment, with its reaction, and who it leaves behind
    strikes at it once with a melee weapon, with theirs. It works on the hero too, when an opponent casts it. There are no distances, so
    it doesn't have to come back; one that can't move or react stays.
-3. Sleep: one save, not two.
+3. (Done) Sleep: two saves. The `condition` effect has `becomes`: who gets the condition saves once more at the start of its next turn,
+   and it is free or has the other one, with no more saves (incapacitated, then asleep). Asleep still lasts 3 turns at most, not a minute.
 4. Mind Spike: no concentration.
 5. Hunter's Mark (Favored Enemy): no free casts. Uses are per battle, so they would always be free.
 6. One spell with MP per turn: only with Quickened Spell.

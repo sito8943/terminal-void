@@ -375,6 +375,8 @@ export interface BlockData {
   stops?: readonly string[];
   /** Who it is for: "self", "ally", "enemy" or "enemies"; what its kind says if missing. */
   to?: string;
+  /** The condition it turns into if its creature fails the save again. */
+  becomes?: string;
   /** Several: the best one of who saves. */
   save?: string | readonly string[];
   dcStat?: string;
