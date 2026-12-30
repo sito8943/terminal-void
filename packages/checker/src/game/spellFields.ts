@@ -1,5 +1,6 @@
 // What a spell says about itself, besides its effects: how it is cast, kept up, and what grows with its caster.
 
+import { namedCondition } from "./conditions";
 import { isObj, obj, str, type Obj } from "../data";
 import { error, suggestion } from "../report";
 import type { Problem } from "../types";
@@ -66,6 +67,12 @@ export function usefulSpell(where: string, s: Obj): Problem[] {
   if (s.reaction === true ? effects.some((b) => b.do === "armor" || (isUsed(b) && isForEnemies(b))) : effects.some((b) => isUsed(b) || b.do === "armor")) return [];
   const fix = s.reaction === true ? `A reaction spell works with "armor" (against a hit) or with what is for an enemy, like "damage" (to who hurt the hero).` : `Add an effect, like { "do": "damage", "dice": "1d8" }, "heal" or "condition".`;
   return [error(where, `This spell does nothing. ${fix}`)];
+}
+
+/** The condition the surprised side starts a battle with. */
+export function surprisedRule(game: Obj): Problem[] {
+  const { surprised } = obj(game.rules);
+  return surprised === undefined ? [] : namedCondition(game, "rules.surprised", surprised);
 }
 
 /** The save that keeps a spell with `concentration` up. */

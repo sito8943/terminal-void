@@ -8,6 +8,7 @@ import { AdvantageTexts } from "./components/AdvantageTexts";
 import { ConcentrationRule } from "./components/ConcentrationRule";
 import { ExploreTable } from "./components/ExploreTable";
 import { RuleNumber } from "./components/RuleNumber";
+import { SurprisedRule } from "./components/SurprisedRule";
 import { ATTACK_RULES, REST_RULES, TARGET_RULES } from "./constants";
 
 /** The dice every game rolls by its rules, in data/rules.json: exploring, attacks, fleeing, saves and rests. */
@@ -52,6 +53,9 @@ export function DiceView({ project }: ViewProps) {
       </Card>
       <Card title={words.groups.concentration}>
         <ConcentrationRule project={project} />
+      </Card>
+      <Card title={words.groups.surprised}>
+        <SurprisedRule project={project} />
       </Card>
     </div>
   );

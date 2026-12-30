@@ -1,7 +1,7 @@
 // What a game is: plain data the engine receives. The rules live in the engine; the content lives in the game's package.
 
 import type { AdvantageRule } from "../battle/types";
-import type { StatData, ClassStats, ConditionStats, DamageTypeData, Dice, EnemyStats, EnemyType, GenderData, Item, RaceStats, SaveKey, Skill, Spell } from "../types";
+import type { Condition, StatData, ClassStats, ConditionStats, DamageTypeData, Dice, EnemyStats, EnemyType, GenderData, Item, RaceStats, SaveKey, Skill, Spell } from "../types";
 
 export type EventKind = "surprise" | "battle" | "nothing" | "treasure";
 
@@ -152,6 +152,8 @@ export interface GameRules {
   checkLevelsPerBonus?: number;
   /** The save that keeps a spell with `concentration` up when the hero is hurt, against 10 or half of the damage (D&D: CON). Without it, being hurt never ends one. */
   concentration?: { save: SaveKey };
+  /** The condition the surprised side starts a battle with. Without it, surprise is only disadvantage on initiative. */
+  surprised?: Condition;
   /** What advantage and disadvantage do to a d20 (DEFAULT_ADVANTAGE if missing). */
   advantage?: AdvantageRule;
   /** Share of the gold lost when defeated (rounded down). */

@@ -107,6 +107,11 @@ Without `dcStat`, enemies save against the spell save DC of the hero.
 The save that keeps a `concentration` spell up is in `rules.json`: `"concentration": { "save": "con" }`, against 10 or half of
 the damage if that is more (30 at most). Without it, being hurt never ends one.
 
+Surprise (an ambush, or sneaking up) is disadvantage on initiative. `"surprised"` in `rules.json` names a condition of the game
+that the surprised side also starts the battle with, without a save (its immunities count). For example, with
+`"surprised": "surprised"`, the condition `"surprised": { "attacksAgainst": "advantage", "ends": ["ownTurn"] }` gives advantage
+against them until their first turn.
+
 Spells learn the same way, with `classes`, and a class with a spell has MP. A spell can have no `classes`: only the enemies that list it, in their `spells` or in a
 [mechanic](#mechanics), know it, like a skill without classes. `summon` is an effect only they can use:
 

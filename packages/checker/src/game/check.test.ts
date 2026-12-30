@@ -341,6 +341,11 @@ describe("checkGame", () => {
     expectOne({ ...casting([mark], kept), "enemies.rat.spells": ["bolt"], "enemies.rat.mp": 3 }, "error", "enemies.rat.spells", "only heroes");
   });
 
+  it("knows the condition of the surprised side", () => {
+    expect(found({ "rules.surprised": "prone" })).toEqual([]);
+    expectOne({ "rules.surprised": "pron" }, "error", "rules.surprised", 'Did you mean "prone"');
+  });
+
   it("knows spells cast after a hit", () => {
     const smite = { afterHit: "melee", bonusAction: true };
     const sure = { ...fire, roll: undefined };
