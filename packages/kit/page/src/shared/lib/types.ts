@@ -318,6 +318,16 @@ export interface SkillData {
 export type UsesData = number | { perLevel?: number; stat?: string };
 /** Dice or enemy ids by the level they come at. */
 export type ByLevel = Readonly<Record<string, string>>;
+/** A reduced hit sent back: a save, or these dice; `spends` is the skill that pays. */
+export interface SendsBackData {
+  dice?: string;
+  byLevel?: ByLevel;
+  stat?: string;
+  save?: string;
+  dcStat?: string;
+  spends?: string;
+}
+
 /** One block of a skill, as its file has it: each kind (`do`) has some of these. */
 export interface BlockData {
   do?: string;
@@ -346,6 +356,8 @@ export interface BlockData {
   base?: number;
   stats?: readonly string[];
   types?: readonly string[];
+  /** What the attacker risks when nothing is left of a reduced hit. */
+  sendsBack?: SendsBackData;
 }
 /** "attack", "none", or the id of a save. */
 export type SpellRoll = string;

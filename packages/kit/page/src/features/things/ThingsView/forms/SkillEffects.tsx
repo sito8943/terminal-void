@@ -11,6 +11,7 @@ import { conditionOptions, describeBlock, optionsOf, saveName } from "@/features
 import { CalledEnemies } from "./CalledEnemies";
 import { LevelRows } from "./LevelRows";
 import { PickSwitches } from "./PickSwitches";
+import { SendsBackFields } from "./SendsBackFields";
 
 /** Every kind of block the engine knows, in the order the menu shows them. */
 const KINDS = ["heal", "extraActions", "moreAttacks", "markEnemy", "conceal", "aim", "gainCondition", "shove", "inspire", "quicken", "shapeshift", "critFrom", "attacks", "extraDamage", "missDamage", "spellBonus", "unarmored", "healOnKill", "guardAfterHit", "secondTarget", "minimumRoll", "softenHit", "reduceHit", "cutRoll", "packTactics", "summon"] as const;
@@ -172,6 +173,7 @@ export function SkillEffects({ id, project, actions }: FormProps) {
             onChange={(next) => set("types")(next.length > 0 ? next : null)}
           />
         ),
+        <SendsBackFields key="sendsBack" id={id} block={block} dataKey={key("sendsBack")} project={project} actions={actions} stats={stats} onChange={set("sendsBack")} />,
       ],
       extraDamage: () => [
         dice("dice", words.fields.dice),

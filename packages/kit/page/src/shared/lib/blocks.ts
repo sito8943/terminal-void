@@ -1,6 +1,6 @@
 // The blocks of skills: what a new one starts with, how a field of one changes, and what deleting something takes out of them.
 import { dataEdit, idsOf, tableOf, textsOf, valueAt } from "./data";
-import type { BlockData, ByLevel, Edit, GameTables, SkillData, UsesData } from "./types";
+import type { BlockData, ByLevel, Edit, GameTables, SendsBackData, SkillData, UsesData } from "./types";
 
 /** What a new block can name: the game's own, the first of each one. */
 export interface BlockChoices {
@@ -42,6 +42,12 @@ export function firstBlock(kind: string, { checks, stats, conditions, spells, en
     summon: { enemies: [] },
   };
   return { do: kind, ...first[kind] };
+}
+
+/** What a new hit sent back does (D&D's Deflect Attacks). */
+export function firstSendsBack(stats: readonly string[]): SendsBackData {
+  const oneOf = (stat: string) => (stats.includes(stat) ? stat : (stats[0] ?? stat));
+  return { dice: "2d6", stat: oneOf("dex"), save: oneOf("dex"), dcStat: oneOf("wis") };
 }
 
 /** A field left empty (or off) is taken out. */
@@ -126,11 +132,20 @@ export function blocksWithoutType(blocks: readonly BlockData[], type: string): B
   });
 }
 
-/** The skills that spent a deleted one's uses have none of their own. */
-export const withoutSharing = (data: GameTables, skill: string): Edit[] =>
-  idsOf(data.skills)
+/** The skills that spent a deleted one's uses have none of their own, and the hits it paid to send back stay where they are (free, they would always go). */
+export const withoutSharing = (data: GameTables, skill: string): Edit[] => [
+  ...idsOf(data.skills)
     .filter((id) => skillAt(data, id).sharesUses === skill)
-    .flatMap((id) => setSharedUses(data, id, null));
+    .flatMap((id) => setSharedUses(data, id, null)),
+  ...blockEdits(data, (block) => (block.sendsBack?.spends === skill ? withField(block, "sendsBack", null) : block)),
+];
+
+/** A hit sent back without a deleted stat: it needs the ones of its save. */
+function sentBackWithout(block: BlockData, stat: string): BlockData {
+  const { sendsBack } = block;
+  if (!sendsBack || ![sendsBack.stat, sendsBack.save, sendsBack.dcStat].includes(stat)) return block;
+  return withField(block, "sendsBack", sendsBack.save === stat || sendsBack.dcStat === stat ? null : withField(sendsBack, "stat", null));
+}
 
 export const withoutSpellBonus = (data: GameTables, spell: string): Edit[] => blockEdits(data, (block) => (block.do === "spellBonus" && block.spell === spell ? null : block));
 
@@ -150,7 +165,8 @@ export function withoutStatInRules(data: GameTables, stat: string): Edit[] {
     // Without anything to grow by, one use: no uses would be no limit.
     return [dataEdit(data, "skills", [id, "uses"], withUse(own, "stat", null) ?? 1)];
   });
-  const blocks = blockEdits(data, (block) => {
+  const blocks = blockEdits(data, (whole) => {
+    const block = sentBackWithout(whole, stat);
     if (block.stats?.includes(stat)) return withField(block, "stats", textsOf(block.stats).filter((one) => one !== stat));
     if (block.stat !== stat) return block;
     if (block.do === "spellBonus") return null;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { firstBlock, fromLevelRows, levelRows, poolsFor, setPool, setSharedUses, withField, withOwnDamage, withPool, withUse } from "./blocks";
+import { firstBlock, firstSendsBack, fromLevelRows, levelRows, poolsFor, setPool, setSharedUses, withField, withOwnDamage, withPool, withUse } from "./blocks";
 import { changedData } from "./data";
 import { withEdit } from "./project";
 import { addSubrace, addThing, otherChecks, checkLevelsOf, setCheckLevel, givesOf, npcsIn, setGives, setStartingItem, startingItemsOf, isDefault, raceAbove, setDefault, subracesIn, modifierOf, savesIn, savesOf, scoresOf, setScore, signed, challengeOf, roomsWith, roomsWithoutBoss, setBossOf, scenariosOfEnemy, setScenariosOf, areasWith, blockersOf, droppersOf, joinArea, leaveArea, percentOf, removeThing, setDrops, setCalled, setEffect, setSaves, setSpells, castersOf, defensePercentOf, defensesOf, enemiesOfType, setDefenses, setPercent, withoutDamageType, withoutStat, usersOfDamage, dealtTypesIn, groupOf, groupsFor, takenPercentOf, movableToGroup, moveToGroup, typesInGroup, shareOf, takenIds, enemiesWith, mechanicsOf, newMechanic, setMechanics, setSummon, spellCallersOf, summonedBy, withCondition, withCost, withPays, withTrigger, withUses, triggerOf } from "./things";
@@ -558,6 +558,18 @@ describe("the blocks of the class rules", () => {
     expect(edited(removeThing(rules, [], langs, "skills", "die")).skills.words).toEqual({ effects: [{ do: "cutRoll", dice: "1d6" }] });
     expect(edited(removeThing(rules, [], langs, "spells", "beam")).skills.blast.effects).toEqual([{ do: "aim" }]);
     expect(edited(removeThing(rules, [], langs, "enemies", "wolf")).skills.wild.effects).toEqual([{ do: "shapeshift", forms: { "8": "bear" } }]);
+  });
+
+  it("a hit sent back goes with the skill that pays for it, or the stats of its save", () => {
+    expect(firstSendsBack(["str", "wis"])).toEqual({ dice: "2d6", stat: "str", save: "str", dcStat: "wis" });
+    const back = { dice: "2d6", stat: "str", save: "dex", dcStat: "wis", spends: "die" };
+    const block = { do: "reduceHit", dice: "1d10" };
+    const sending = { ...rules, skills: { ...rules.skills, deflect: { cost: "reaction", effects: [{ ...block, sendsBack: back }] } } };
+    const { stat: _, ...plain } = back;
+    const left = (edits: readonly Edit[]) => (edits.reduce(changedData, sending as GameTables) as Deep).skills.deflect.effects;
+    expect(left(removeThing(sending, [], langs, "skills", "die"))).toEqual([block]);
+    expect(left(withoutStat(sending, "wis"))).toEqual([block]);
+    expect(left(withoutStat(sending, "str"))).toEqual([{ ...block, sendsBack: plain }]);
   });
 
   it("deleting a stat or a damage type takes it out too", () => {

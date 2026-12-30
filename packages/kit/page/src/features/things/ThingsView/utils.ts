@@ -199,7 +199,7 @@ export function portraitsOf({ editing: { data, pictures } }: Project, table: Thi
 export function describeBlock(block: BlockData, nameOf: NameOf): string {
   const words = WORDS.things.skill.block;
   const { do: kind = "", enemies, dice = "", perLevel, count = 0, check = "", roll = 0, when = "", takes = 0, while: during, condition = "", stat = "", saves = [], hp = 0, spells = false } = block;
-  const { upTo, points = false, damage, forms, temporary = false, spell = "", base = 0, stats = [], types = [] } = block;
+  const { upTo, points = false, damage, forms, temporary = false, spell = "", base = 0, stats = [], types = [], sendsBack } = block;
   const lines: Record<string, () => string> = {
     summon: () => words.summon(countedNames(enemies ?? [], (enemy) => nameOf(enemy, "enemies"))),
     heal: () => words.heal(points ? words.pool : words.sum(dice, perLevel, stat), upTo === undefined ? undefined : percentOf(upTo)),
@@ -226,7 +226,7 @@ export function describeBlock(block: BlockData, nameOf: NameOf): string {
     quicken: () => words.quicken,
     spellBonus: () => words.spellBonus(stat, nameOf(spell, "spells")),
     unarmored: () => words.unarmored(base, stats.join(" + ")),
-    reduceHit: () => words.reduceHit(words.sum(dice, perLevel, stat), types.map((type) => nameOf(type, "damageTypes")).join(", ")),
+    reduceHit: () => words.reduceHit(words.sum(dice, perLevel, stat), types.map((type) => nameOf(type, "damageTypes")).join(", "), sendsBack && words.sum(sendsBack.dice ?? "", undefined, sendsBack.stat ?? "")),
   };
   return (lines[kind] ?? (() => words.other(kind)))();
 }

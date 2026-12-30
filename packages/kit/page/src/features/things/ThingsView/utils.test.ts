@@ -33,11 +33,11 @@ it("says the blocks of the class rules in a line", () => {
     { do: "shapeshift", forms: { "2": "wolf" } },
     { do: "spellBonus", spell: "bolt", stat: "cha" },
     { do: "unarmored", base: 10, stats: ["dex", "wis"] },
-    { do: "reduceHit", dice: "1d10", stat: "dex", types: ["slashing"] },
+    { do: "reduceHit", dice: "1d10", stat: "dex", types: ["slashing"], sendsBack: { dice: "2d6", stat: "dex" } },
     { do: "inspire", dice: "1d6" },
     { do: "quicken" },
   ];
-  expect(blocks.map((block) => describeBlock(block, name))).toEqual(["Heals 5 × level + wis modifier, up to 50% of max HP", "Heals from its pool of uses", "1 more attack this turn, unarmed 1d6", "level + cha modifier temporary HP when an enemy falls", "Changes shape: wolf", "cha modifier on each hit of bolt", "Unarmored: 10 + dex + wis", "Takes 1d10 + dex modifier off a hit of slashing", "Keeps 1d6 for a failed attack or save", "The next spell takes the bonus action"]);
+  expect(blocks.map((block) => describeBlock(block, name))).toEqual(["Heals 5 × level + wis modifier, up to 50% of max HP", "Heals from its pool of uses", "1 more attack this turn, unarmed 1d6", "level + cha modifier temporary HP when an enemy falls", "Changes shape: wolf", "cha modifier on each hit of bolt", "Unarmored: 10 + dex + wis", "Takes 1d10 + dex modifier off a hit of slashing, and sends it back: 2d6 + dex modifier", "Keeps 1d6 for a failed attack or save", "The next spell takes the bonus action"]);
 });
 
 it("enemies and classes show their spells and good saves", () => {
