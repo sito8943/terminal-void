@@ -230,6 +230,7 @@ For (`to`): `"enemy"` (without it), `"enemies"`, `"all"`, `"self"`.
 |---|---|---|
 | `condition` (always) | a condition | Which one. |
 | `save` | a save, or a list like `["str", "dex"]` | They don't get it if they save, and the same save ends it. With a list, the best one they have. Without it, they always get it. Only with `to`: `"enemy"` or `"enemies"` or `"all"`. |
+| `becomes` | a condition | The condition is the first of two: at the start of its next turn its creature saves again, and it is free or has this one instead, with no more saves (Sleep: incapacitated, then asleep). Being hurt ends the first one if it ends this one, and who never gets this one gets none. Needs `save`. |
 | `dcStat` | a stat, or `"main"` (the main one of the hero's class) | The save is against 8 + the modifier of this stat + proficiency. Without it, against the save DC of its user's spells. Needs `save`. |
 | `maxTargets` | a whole number, 1 or more | This many at most. Only with `to`: `"enemies"`. |
 
@@ -244,6 +245,7 @@ For (`to`): `"enemy"`.
 |---|---|---|
 | `condition` (always) | a condition | Which one. |
 | `save` | a save, or a list like `["str", "dex"]` | A save of its own, besides the one of the damage. With a list, the best one they have. |
+| `becomes` | a condition | The condition is the first of two: at the start of its next turn its creature saves again, and it is free or has this one instead, with no more saves (Sleep: incapacitated, then asleep). Being hurt ends the first one if it ends this one, and who never gets this one gets none. Needs `save`. |
 | `dcStat` | a stat, or `"main"` (the main one of the hero's class) | The save is against 8 + the modifier of this stat + proficiency. Without it, against the save DC of its user's spells. Needs `save`. |
 
 ```json
