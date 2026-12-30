@@ -1,7 +1,7 @@
 import { sides } from "@/features/map";
 import { FLOWS, SCREENS } from "@/features/screens/constants";
 import type { Screen } from "@/features/screens/types";
-import { isOn, screensFor } from "@/features/screens/utils";
+import { isOn } from "@/features/screens/utils";
 import { optionName, WORDS } from "@/lang";
 import { isMissing, isPoint, matches, partsOf, STUDIO_FILE, toField, type Edit, type Menus, type Places, type Point, type Project, type TextRow } from "@/shared/lib";
 import { SIZES } from "./constants";
@@ -60,7 +60,7 @@ export const missingOf = (project: Project, rows: readonly TextRow[]): Record<st
 
 export function cardsOf(project: Project, look: CardLook, selected: string | undefined, found: readonly Found[]): ScreenCard[] {
   const { texts, lang, menus, screenPlaces } = project.editing;
-  const screens = screensFor(menus?.nameLast);
+  const screens = SCREENS;
   const open = screens.find(({ id }) => id === selected);
   return screens.map((screen) => {
     const own = rowsOn(screen, texts);
@@ -91,10 +91,9 @@ export function cardsOf(project: Project, look: CardLook, selected: string | und
 
 /** One line per pair of screens, with what takes players there. Lines back show only for the open screen. */
 export function waysOf(menus: Menus | null, saved: Places | null, look: CardLook, selected: string | undefined): ScreenWay[] {
-  const screens = screensFor(menus?.nameLast);
-  return screens.flatMap((from) =>
+  return SCREENS.flatMap((from) =>
     [...new Set(from.goes.map(({ to }) => to))].flatMap((to): ScreenWay[] => {
-      const target = screens.find(({ id }) => id === to);
+      const target = SCREENS.find(({ id }) => id === to);
       const isHot = from.id === selected || to === selected;
       if (!target) return [];
       const [start, end] = [atOf(from, saved), atOf(target, saved)];

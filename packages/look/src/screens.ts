@@ -6,3 +6,9 @@ export const SCREEN_IDS = [
   "title", "name", "race", "subrace", "gender", "class", "heroes", "deleteHero", "confirmDelete", "menu", "character", "skills", "spells",
   "inventory", "shop", "map", "bought", "log", "credits", "help", "textSpeed", "autoSave", "settings", "diceDetails",
 ] as const;
+
+/**
+ * A picture shared by several screens of the app (`pictures/screens/<group>.webp`): the background of each of its screens that has none of its own.
+ * Not in `SCREEN_IDS`: it is no screen, so it can't be a black screen.
+ */
+export const SCREEN_GROUPS = { newHero: ["name", "race", "subrace", "gender", "class"] } as const;
