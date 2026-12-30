@@ -111,6 +111,13 @@ function scenariosOfEnemies(game: Obj): Problem[] {
   return [...outside, ...never];
 }
 
+/** `quiet` is true for a room where nothing happens, or left out. */
+function quietness(rooms: Obj): Problem[] {
+  return rowsOf(rooms).flatMap(([key, room]) =>
+    room.quiet === undefined || typeof room.quiet === "boolean" ? [] : [error(`rooms.${key}.quiet`, `This is true for a room where nothing happens, or left out. It is ${JSON.stringify(room.quiet)}.`)],
+  );
+}
+
 /** `canCamp` is false for a room where the hero can't make camp, or left out. */
 function camping(rooms: Obj): Problem[] {
   return rowsOf(rooms).flatMap(([key, room]) =>
@@ -145,5 +152,5 @@ function sparring(game: Obj): Problem[] {
 
 export function map(game: Obj): Problem[] {
   const rooms = obj(game.rooms);
-  return [...exits(rooms), ...unreachable(game, rooms), ...groupPlaces(game), ...camping(rooms), ...sparring(game), ...bosses(game), ...finalBoss(game), ...scenariosOfEnemies(game)];
+  return [...exits(rooms), ...unreachable(game, rooms), ...groupPlaces(game), ...camping(rooms), ...quietness(rooms), ...sparring(game), ...bosses(game), ...finalBoss(game), ...scenariosOfEnemies(game)];
 }

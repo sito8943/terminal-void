@@ -168,7 +168,7 @@ const without = (map: GameMap, from: string, to: string): Edit[] =>
 export const disconnect = (map: GameMap, a: string, b: string): Edit[] => [...without(map, a, b), ...without(map, b, a)];
 
 /** `null` takes it out of the room. */
-export const setInRoom = (map: GameMap, id: string, key: "scenario" | "feature" | "boss" | "canCamp" | "spar", value: string | boolean | SparData | null): Edit[] => [roomEdit(map, id, key, value)];
+export const setInRoom = (map: GameMap, id: string, key: "scenario" | "feature" | "boss" | "canCamp" | "quiet" | "spar", value: string | boolean | SparData | null): Edit[] => [roomEdit(map, id, key, value)];
 
 /** What a room's sparring says when it leaves a field out: the same as the engine's `SPAR_DEFAULTS`. */
 export const SPAR_DEFAULTS = { levels: [0, 0], onLoss: "keep", xpShare: 0.1 } as const;

@@ -201,3 +201,24 @@ describe("move", () => {
     expect(step(camping, WALK, never).messages[0]?.key).toBe("error.inCamp");
   });
 });
+
+const quiet = (...rooms: string[]) =>
+  createEngine({ ...TERMINAL_VOID, rooms: { ...TERMINAL_VOID.rooms, ...Object.fromEntries(rooms.map((id) => [id, { ...TERMINAL_VOID.rooms[id]!, quiet: true }])) } });
+
+describe("quiet rooms", () => {
+  it("arriving prints only the arrival lines: no roll, no rng, no battle", () => {
+    const r = quiet("prompt_plaza").step(withHero(), WALK, never);
+    expect(keys(r)).toEqual(["move.room"]);
+    expect(r.state.room).toBe("prompt_plaza");
+    expect(r.state.phase.kind).toBe("explore");
+  });
+
+  it("a boss that waits there still fights", () => {
+    const r = quiet("panic_throne").step({ ...withHero({ level: 5 }), room: "core_dump" as RoomKey }, { type: "move", to: "panic_throne" as RoomKey }, seq(d(10), d(10), d(10), d(10)));
+    expect(keys(r)).toContain("boss.appears");
+  });
+
+  it("a room that is not quiet rolls as before", () => {
+    expect(keys(step(withHero(), WALK, seq(d(14))))).toContain("explore.roll");
+  });
+});

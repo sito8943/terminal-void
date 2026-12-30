@@ -17,7 +17,7 @@ export function move(game: GameData, state: GameState, c: Character, to: string,
   return { state: entered.state, messages: [...arrival(game, state.room, to), ...entered.messages] };
 }
 
-/** A boss that waits here always fights. Otherwise d20 decides: ambush, encounter (fight or sneak past), nothing or treasure. */
+/** A boss that waits here always fights. A quiet room has nothing else. Otherwise d20 decides: ambush, encounter (fight or sneak past), nothing or treasure. */
 export function explore(game: GameData, state: GameState, c: Character, rng: Rng): StepResult {
   const boss = bossIn(game, state.room, c);
   if (boss) {
@@ -27,6 +27,9 @@ export function explore(game: GameData, state: GameState, c: Character, rng: Rng
     const intro = [...story, msg("boss.appears", { enemy: nameOf(enemy) }, "bad")];
     return startBattle(game, state, c, [enemy], rng, { intro });
   }
+
+  // A quiet room never rolls: arriving prints only the arrival lines.
+  if (game.rooms[state.room]?.quiet === true) return { state, messages: [] };
 
   const { kind, roll } = rollEvent(game, rng);
   const rolled = msg("explore.roll", { roll, ...exploreThresholds(game) });
