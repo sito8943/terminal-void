@@ -1,10 +1,15 @@
+import { useRef } from "react";
 import { TONE_BORDER, TONE_TEXT } from "@/shared/lib/tones";
 import { OptionList } from "@/shared/components/OptionList";
 import { RichText } from "@/shared/components/RichText";
 import type { ScreenPanelProps } from "./types";
 
 export function ScreenPanel({ view, lines, reveal, showOptions, onSkip, selected, onChoose, onHover }: ScreenPanelProps) {
-  const highlighted = view.options[selected]?.portrait;
+  // An option without a picture (Back) keeps the last one of this screen: the picture going would move the text and the options.
+  const last = useRef<{ title: string; src: string }>(undefined);
+  const own = view.options[selected]?.portrait;
+  if (own) last.current = { title: view.title, src: own };
+  const highlighted = own ?? (last.current?.title === view.title ? last.current.src : undefined);
   const portrait = highlighted ?? view.portrait;
   return (
     // `key`: text to read starts at the top, wherever the screen before was scrolled.
