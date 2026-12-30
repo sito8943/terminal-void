@@ -32,7 +32,7 @@ type Effects = readonly Readonly<Record<string, unknown>>[];
 const BY_HAND: Readonly<Record<string, { reaction?: true; effects: Effects; description: string; cut: readonly string[] }>> = {
   "magic-missile": { effects: [{ do: "damage", dice: "1d4+1", damageType: "force", hits: 3 }], description: "{hits} darts of {dice} damage; never misses", cut: [] },
   shield: { reaction: true, effects: [{ do: "armor", when: "hurt", ac: 5, stops: ["magic_missile"] }], description: "reaction: +{ac} armor until your next turn, by itself when it stops a hit or a Magic Missile", cut: [] },
-  sleep: { effects: [{ do: "condition", to: "enemies", condition: "asleep", save: "wis" }], description: "every enemy that fails its save falls asleep; damage wakes it up", cut: ["Incapacitated first, then unconscious: here it is asleep"] },
+  sleep: { effects: [{ do: "condition", to: "enemies", condition: "incapacitated", becomes: "asleep", save: "wis" }], description: "every enemy that fails its save is incapacitated until its next turn, then it saves again or falls asleep; damage wakes it up", cut: ["It lasts 1 minute: here, as long as Asleep does"] },
 };
 
 /** The level a class casts it at: cantrips from the start; a spell level later for paladins and rangers. */
@@ -115,7 +115,7 @@ export function spellOf(spell: Spell): Entry | undefined {
   const needs = effects.flatMap((effect): Need[] => [
     ...(Array.isArray(effect.stops) ? effect.stops.map((id: string) => ({ table: "spells" as const, id, optional: true as const })) : []),
     ...(typeof effect.damageType === "string" ? [{ table: "damageTypes" as const, id: effect.damageType }] : []),
-    ...(typeof effect.condition === "string" && effect.condition !== "asleep" ? [{ table: "conditions" as const, id: effect.condition }] : []),
+    ...[effect.condition, effect.becomes].flatMap((id): Need[] => (typeof id === "string" && id !== "asleep" ? [{ table: "conditions", id }] : [])),
   ]);
   return {
     id: idOf(index),
