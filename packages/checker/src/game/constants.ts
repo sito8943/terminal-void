@@ -67,10 +67,35 @@ export const ITEM_TYPES = ["potion", "weapon", "throwable"];
 export const DEFENSES = ["weak", "resists", "immune", "absorbs"];
 /** What a race can add. */
 export const RACE_BONUSES = ["stats", "hpPerLevel", "mpPerLevel", "initiative", "armor", "attackBonus", "spellSaves"];
-export const SKILL_BLOCKS: readonly string[] = Object.keys(EFFECTS);
+export const EFFECT_KINDS: readonly string[] = Object.keys(EFFECTS);
 export const SKILL_COSTS = ["action", "bonus", "free", "passive", "reaction"];
-/** The blocks an enemy can use for now; `extraDamage` only with `when: "wounded"`. The rest are for heroes until the engine learns them. */
-export const ENEMY_BLOCKS: readonly string[] = Object.entries(EFFECTS).filter(([, rule]) => rule.enemies).map(([kind]) => kind);
+/** The effects there were before the ones that did the same were joined, and how each is written now. */
+export const OLD_KINDS: Readonly<Record<string, string | undefined>> = {
+  extraDamage: `{ "do": "damage", "when": "hit", "dice": … }, and what was its "when" is its "if"`,
+  missDamage: `{ "do": "damage", "when": "miss", "stat": … }`,
+  spellBonus: `{ "do": "damage", "when": "hit", "spell": …, "stat": … }`,
+  healOnKill: `{ "do": "heal", "when": "kill" } with "dice" (its "hp"), "perLevel" or "stat"`,
+  gainCondition: `{ "do": "condition", "to": "self", "condition": … }`,
+  shove: `{ "do": "condition", "condition": …, "save": [ … ], "dcStat": … }`,
+  markEnemy: `{ "do": "mark" }`,
+  conceal: `{ "do": "hide", "check": … }`,
+  unarmored: `{ "do": "armor", "base": …, "stats": [ … ] }`,
+  softenHit: `{ "do": "lessDamage", "takes": … }`,
+  reduceHit: `{ "do": "lessDamage", "dice": … }`,
+  aim: `{ "do": "roll", "gives": "advantage" }`,
+  inspire: `{ "do": "roll", "dice": … }`,
+  cutRoll: `{ "do": "roll", "when": "hurt", "dice": … }`,
+  guardAfterHit: `{ "do": "roll", "when": "hurt", "gives": "disadvantage" }`,
+  critFrom: `{ "do": "roll", "when": "always", "critFrom": … }`,
+  minimumRoll: `{ "do": "roll", "when": "always", "atLeast": … }`,
+  packTactics: `{ "do": "roll", "when": "always", "gives": "advantage", "if": "pack" }`,
+  attacks: `{ "do": "moreAttacks", "when": "always", "perAction": … }`,
+  secondTarget: `{ "do": "moreAttacks", "when": "hit" }`,
+  extraActions: `{ "do": "moreActions", "count": … }`,
+  quicken: `{ "do": "moreActions", "spell": "bonus" }`,
+};
+/** When damage on a hit comes: its "if". */
+export const DAMAGE_CONDITIONS = ["marked", "advantage", "wounded"];
 export const REWARDS = ["loot", "mana", "xp"];
 export const EVENTS = ["surprise", "battle", "nothing", "treasure"];
 

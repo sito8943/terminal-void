@@ -4,6 +4,8 @@ import { isObj, list, num, obj, rowsOf, str, type Obj } from "../data";
 import { error, suggestion, warning } from "../report";
 import type { Problem } from "../types";
 import { namedCondition } from "./conditions";
+import { kindOf } from "./effects";
+import { DAMAGE_CONDITIONS } from "./constants";
 import { blocksOf, formsOf, maxLevelOf, savesOf } from "./utils";
 
 const whole = (value: unknown, from: number): boolean => Number.isInteger(value) && Number(value) >= from;
@@ -26,26 +28,57 @@ function byLevels(game: Obj, where: string, value: unknown, what: string): Probl
   );
 }
 
+const optionalFlag = (where: string, value: unknown): Problem[] => (value === undefined || typeof value === "boolean" ? [] : [error(where, `This is true or false. It is ${JSON.stringify(value)}.`)]);
+
+const AMOUNT = ["dice", "perLevel", "stat"];
+const hasAmount = (b: Obj): boolean => AMOUNT.some((field) => b[field] !== undefined && b[field] !== 0);
+
+/** What an effect adds up: dice (which the numbers check), `perLevel` and the modifier of `stat`. One of them is enough. */
+const amount = (game: Obj, at: string, b: Obj, what: string): Problem[] => [
+  ...byLevels(game, `${at}.byLevel`, b.byLevel, "the dice"),
+  ...(b.byLevel !== undefined && b.dice === undefined ? [error(`${at}.byLevel`, `These dice take the place of "dice" as the hero grows. Add "dice", or remove it.`)] : []),
+  ...optionalWhole(`${at}.perLevel`, b.perLevel, 0, "How much more for each level"),
+  ...optionalStat(`${at}.stat`, b.stat),
+  ...(hasAmount(b) ? [] : [error(`${at}.dice`, `Say ${what}: "dice", "perLevel" (for each level), "stat" (its modifier), or several.`)]),
+];
+
+/** Effects that do one thing or another: exactly one of these fields, the most usual first. */
+function oneOf(at: string, b: Obj, choices: Readonly<Record<string, string>>): Problem[] {
+  const said = Object.keys(choices).filter((field) => b[field] !== undefined);
+  if (said.length > 1) return [error(`${at}.${said[1] ?? ""}`, `It does one thing: keep one of ${said.map((field) => `"${field}"`).join(" and ")}. For both, add another effect.`)];
+  const known = Object.entries(choices).map(([field, what]) => `"${field}" (${what})`).join(" or ");
+  return said.length === 1 ? [] : [error(`${at}.${Object.keys(choices)[0] ?? ""}`, `It doesn't say what it does. Add ${known}.`)];
+}
+
+/** What works against a hit costs a reaction. One that the player uses has its own problem. */
+const reacts = (where: string, s: Obj): Problem[] => (s.cost === "passive" ? [error(`${where}.cost`, `It works against a hit, and takes the hero's reaction. Set cost: "reaction".`)] : []);
+
+/** The word that says which way a roll goes. */
+const gives = (at: string, b: Obj, word: string): Problem[] => (b.gives === undefined || b.gives === word ? [] : [error(`${at}.gives`, `Here this is "${word}". It is ${JSON.stringify(b.gives)}.`)]);
+
+/** A number of the d20. */
+const onD20 = (where: string, value: unknown, what: string): Problem[] => (value === undefined || (whole(value, 2) && Number(value) <= 20) ? [] : [error(where, `${what}: a whole number, from 2 to 20. It is ${JSON.stringify(value)}.`)]);
+
 function heal(where: string, at: string, s: Obj, b: Obj): Problem[] {
-  if (b.share !== undefined) {
-    const others = ["dice", "byLevel", "perLevel", "stat", "points"].filter((field) => b[field] !== undefined);
-    return [
-      ...(b.when === "hit" ? [] : [error(`${at}.when`, `"share" gives back a part of the damage of a hit. Add when: "hit".`)]),
-      ...(others.length > 0 ? [error(`${at}.share`, `It gives back a part of the damage. Remove ${others.map((field) => `"${field}"`).join(", ")}, or "share".`)] : []),
-    ];
-  }
-  const out = [...optionalWhole(`${at}.perLevel`, b.perLevel, 0, "HP for each level"), ...optionalStat(`${at}.stat`, b.stat)];
+  if (b.share !== undefined) return [error(`${at}.when`, `"share" gives back a part of the damage of a hit. Add when: "hit".`)];
+  const out = [...optionalWhole(`${at}.perLevel`, b.perLevel, 0, "HP for each level"), ...optionalStat(`${at}.stat`, b.stat), ...optionalFlag(`${at}.points`, b.points), ...optionalFlag(`${at}.temporary`, b.temporary)];
   const upTo = num(b.upTo);
   if (b.upTo !== undefined && !(upTo !== undefined && upTo > 0 && upTo <= 1)) out.push(error(`${at}.upTo`, `The share of the max HP it heals up to: above 0, up to 1 (0.5 is half). It is ${JSON.stringify(b.upTo)}.`));
-  if (b.points !== undefined && typeof b.points !== "boolean") out.push(error(`${at}.points`, `This is true or false. It is ${JSON.stringify(b.points)}.`));
   if (b.points === true) {
     if (s.uses === undefined && s.sharesUses === undefined) out.push(error(`${where}.uses`, `With "points" its uses are the HP of the pool. Add "uses", like { "perLevel": 5 }.`));
-    const others = ["dice", "perLevel", "stat"].filter((field) => b[field] !== undefined);
+    const others = AMOUNT.filter((field) => b[field] !== undefined);
     if (others.length > 0) out.push(error(`${at}.points`, `A pool gives back what is missing. Remove ${others.map((field) => `"${field}"`).join(", ")}, or "points".`));
-  } else if (b.dice === undefined && !b.perLevel && b.stat === undefined) {
+  } else if (!hasAmount(b)) {
     out.push(error(at, `It heals nothing. Add "dice", "perLevel", "stat", "points", or "share" of a hit.`));
   }
   return out;
+}
+
+/** A part of the damage of the same skill or spell. */
+function drain(at: string, b: Obj): Problem[] {
+  const others = [...AMOUNT, "byLevel", "points"].filter((field) => b[field] !== undefined);
+  if (b.share === undefined) return [error(`${at}.share`, `When the damage lands, it gives back a part of it: "share", like 0.5 for half.`)];
+  return others.length > 0 ? [error(`${at}.share`, `It gives back a part of the damage. Remove ${others.map((field) => `"${field}"`).join(", ")}, or "share".`)] : [];
 }
 
 /** A save by its id. */
@@ -58,9 +91,15 @@ function saveId(game: Obj, where: string, save: unknown): Problem[] {
 /** The save of an enemy against a skill, and the stat of the hero it is against. */
 const saveAgainst = (game: Obj, where: string, { save, dcStat }: Obj): Problem[] => [...saveId(game, `${where}.save`, save), ...statId(`${where}.dcStat`, dcStat)];
 
-/** The save of an effect, which can be left out. Without `dcStat` it is against the save DC of the spells. */
-const optionalSave = (game: Obj, at: string, { save, dcStat }: Obj): Problem[] => [
-  ...(save === undefined ? [] : saveId(game, `${at}.save`, save)),
+/** The save of an effect, which can be left out: one, or several of which it takes the best. Without `dcStat` it is against the save DC of the spells. */
+const optionalSave = (game: Obj, at: string, { save, dcStat }: Obj, several = false): Problem[] => [
+  ...(save === undefined
+    ? []
+    : !Array.isArray(save)
+      ? saveId(game, `${at}.save`, save)
+      : several && save.length > 0
+        ? save.flatMap((id) => saveId(game, `${at}.save`, id))
+        : [error(`${at}.save`, several ? `The saves it picks the best of: ids like ["str", "dex"]. Use: ${savesOf(game).join(", ")}.` : `Damage has one save. Write its id: ${savesOf(game).join(", ")}.`)]),
   ...optionalStat(`${at}.dcStat`, dcStat),
   ...(save === undefined && dcStat !== undefined ? [error(`${at}.dcStat`, `It is the stat of the DC of a save, and there is none. Add "save", or remove it.`)] : []),
 ];
@@ -73,9 +112,7 @@ const reach = (at: string, b: Obj): Problem[] => [
 
 function damage(game: Obj, at: string, b: Obj): Problem[] {
   const out = [
-    ...byLevels(game, `${at}.byLevel`, b.byLevel, "the dice"),
-    ...optionalWhole(`${at}.perLevel`, b.perLevel, 0, "More damage for each level"),
-    ...optionalStat(`${at}.stat`, b.stat),
+    ...amount(game, at, b, "how much it hurts"),
     ...optionalSave(game, at, b),
     ...reach(at, b),
     ...optionalWhole(`${at}.hits`, b.hits, 1, "How many times it hits"),
@@ -103,63 +140,116 @@ function sendsBack(game: Obj, where: string, value: unknown): Problem[] {
   ];
 }
 
+/** Damage on a hit: when it comes, or the spell it is part of. */
+function hitDamage(game: Obj, at: string, b: Obj): Problem[] {
+  const own = ["dice", "byLevel", "damageType", "if", "while", "oncePerTurn", "moreDieEvery", "spells"].filter((field) => b[field] !== undefined);
+  const name = str(b.if) ?? "";
+  return [
+    ...amount(game, at, b, "how much more the hit does"),
+    ...(b.spell !== undefined && own.length > 0 ? [error(`${at}.spell`, `It is part of the damage of that spell: only "perLevel" and "stat" count. Remove ${own.map((field) => `"${field}"`).join(", ")}, or "spell".`)] : []),
+    ...(b.if === undefined || DAMAGE_CONDITIONS.includes(name) ? [] : [error(`${at}.if`, `There is no "${name}" to wait for. ${suggestion(name, DAMAGE_CONDITIONS)} For every hit, leave it out.`)]),
+    ...(b.while === undefined ? [] : namedCondition(game, `${at}.while`, b.while)),
+    ...optionalFlag(`${at}.oncePerTurn`, b.oncePerTurn),
+    ...optionalFlag(`${at}.spells`, b.spells),
+    ...optionalWhole(`${at}.moreDieEvery`, b.moreDieEvery, 1, "One more die every this many levels"),
+  ];
+}
+
+/** Armor of the hero's own. */
+const ownArmor = (at: string, b: Obj): Problem[] => [
+  ...(b.base === undefined && b.ac === undefined ? [error(`${at}.base`, `Say what armor it gives: "base" (the armor before the modifiers of "stats", like 10) or "ac" (more armor on top of any).`)] : []),
+  ...optionalWhole(`${at}.base`, b.base, 1, "The armor before the modifiers"),
+  ...optionalWhole(`${at}.ac`, b.ac, 1, "The armor it adds on top of any"),
+  ...(b.stats === undefined || (Array.isArray(b.stats) && list(b.stats).every((id) => str(id) !== undefined)) ? [] : [error(`${at}.stats`, `The stats whose modifiers it adds: a list of ids, like ["dex", "wis"].`)]),
+  ...(b.stats !== undefined && b.base === undefined ? [error(`${at}.stats`, `Their modifiers go on top of "base". Add it, or remove "stats".`)] : []),
+];
+
+function lessDamage(game: Obj, where: string, at: string, s: Obj, b: Obj): Problem[] {
+  return [
+    ...reacts(where, s),
+    ...(b.takes === undefined ? amount(game, at, b, `how much less of the hit the hero takes (or "takes", the share of it, like 0.5)`) : []),
+    ...(b.takes !== undefined && hasAmount(b) ? [error(`${at}.takes`, `The hero takes a share of the hit, or some points less of it. Keep "takes", or ${AMOUNT.filter((field) => b[field] !== undefined).map((field) => `"${field}"`).join(", ")}.`)] : []),
+    ...(b.types === undefined || (Array.isArray(b.types) && b.types.length > 0) ? [] : [error(`${at}.types`, `A list of damage types or groups, like ["slashing"], or leave it out.`)]),
+    ...(b.sendsBack === undefined ? [] : sendsBack(game, `${at}.sendsBack`, b.sendsBack)),
+  ];
+}
+
+const mark = (where: string, at: string, s: Obj, b: Obj, isSpell: boolean): Problem[] => [
+  ...optionalFlag(`${at}.spells`, b.spells),
+  ...(isSpell && s.concentration !== true ? [error(`${where}.concentration`, `A mark lasts while the hero keeps the spell up. Add concentration: true.`)] : []),
+  ...(isSpell && b.dice === undefined ? [error(`${at}.dice`, `The dice each hit on the marked enemy does more, like "1d6".`)] : []),
+];
+
 function block(game: Obj, where: string, at: string, s: Obj, b: Obj): Problem[] {
-  switch (b.do) {
-    case "heal":
+  switch (kindOf(b)) {
+    case "damage.use":
+    case "damage.turnEnd":
+      return damage(game, at, b);
+    case "damage.hit":
+      return hitDamage(game, at, b);
+    case "damage.miss":
+      return amount(game, at, b, "what a miss still does");
+    case "heal.use":
+    case "heal.kill":
       return heal(where, at, s, b);
-    case "moreAttacks": {
+    case "heal.hit":
+      return drain(at, b);
+    case "condition.use":
+    case "condition.hit": {
+      const own = b.to === "self" ? ["save", "dcStat", "maxTargets"].filter((field) => b[field] !== undefined) : [];
+      return [
+        ...namedCondition(game, `${at}.condition`, b.condition),
+        ...(own.length > 0 ? [error(`${at}.${own[0] ?? ""}`, `It is for its user, who doesn't resist it. Remove ${own.map((field) => `"${field}"`).join(", ")}, or "to".`)] : [...optionalSave(game, at, b, true), ...reach(at, b)]),
+      ];
+    }
+    case "mark.use":
+      return mark(where, at, s, b, where.startsWith("spells."));
+    case "armor.always":
+      return ownArmor(at, b);
+    case "armor.hurt":
+      return [
+        ...(whole(b.ac, 1) ? [] : [error(`${at}.ac`, `The armor it adds against a hit: a whole number, 1 or more. It is ${JSON.stringify(b.ac)}.`)]),
+        ...(s.reaction === true ? [] : [error(`${where}.reaction`, `This "armor" is raised by itself against a hit. Add reaction: true.`)]),
+      ];
+    case "lessDamage.hurt":
+      return lessDamage(game, where, at, s, b);
+    case "roll.use":
+      return [...oneOf(at, b, { dice: "a die for the next d20 that fails", gives: `"advantage" on the next attack` }), ...gives(at, b, "advantage"), ...byLevels(game, `${at}.byLevel`, b.byLevel, "the dice")];
+    case "roll.always":
+      return [
+        ...oneOf(at, b, { critFrom: "the lowest d20 that is a critical hit", atLeast: "what a lower d20 counts as in checks", gives: `"advantage", with if: "pack"` }),
+        ...onD20(`${at}.critFrom`, b.critFrom, "The lowest d20 that is a critical hit"),
+        ...onD20(`${at}.atLeast`, b.atLeast, "What a lower d20 counts as"),
+        ...gives(at, b, "advantage"),
+        ...(b.gives !== undefined && b.if !== "pack" ? [error(`${at}.if`, `Advantage on every attack needs a reason. Add if: "pack" (another enemy stands and can act).`)] : []),
+      ];
+    case "roll.hurt":
+      return [
+        ...oneOf(at, b, { dice: "dice that come off the attack roll", gives: `"disadvantage" on its other attacks this turn` }),
+        ...gives(at, b, "disadvantage"),
+        ...byLevels(game, `${at}.byLevel`, b.byLevel, "the dice"),
+        ...(b.dice === undefined ? [] : reacts(where, s)),
+      ];
+    case "moreAttacks.use": {
       const alone = ["byLevel", "damageType"].filter((field) => b[field] !== undefined && b.damage === undefined);
       return [
+        ...(whole(b.count, 1) ? [] : [error(`${at}.count`, "How many more attacks: a whole number, 1 or more.")]),
         ...alone.map((field) => error(`${at}.${field}`, `"${field}" goes with "damage", the dice of the unarmed strikes. Add "damage", or remove it.`)),
         ...byLevels(game, `${at}.byLevel`, b.byLevel, "the dice"),
       ];
     }
-    case "damage":
-      return damage(game, at, b);
-    case "condition":
-      return [...namedCondition(game, `${at}.condition`, b.condition), ...optionalSave(game, at, b), ...reach(at, b)];
-    case "mark":
+    case "moreAttacks.always":
+      return whole(b.perAction, 1) ? [] : [error(`${at}.perAction`, `How many attacks each attack action has: a whole number, like 2. It is ${JSON.stringify(b.perAction)}.`)];
+    case "moreActions.use":
       return [
-        ...(b.spells === undefined || typeof b.spells === "boolean" ? [] : [error(`${at}.spells`, `This is true or false. It is ${JSON.stringify(b.spells)}.`)]),
-        ...(s.concentration === true ? [] : [error(`${where}.concentration`, `A mark lasts while the hero keeps the spell up. Add concentration: true.`)]),
+        ...oneOf(at, b, { count: "how many more actions", spell: `"bonus": the next spell takes the bonus action` }),
+        ...optionalWhole(`${at}.count`, b.count, 1, "How many more actions"),
+        ...(b.spell === undefined || b.spell === "bonus" ? [] : [error(`${at}.spell`, `This is "bonus": the next spell takes the bonus action. It is ${JSON.stringify(b.spell)}.`)]),
       ];
-    case "armor":
-      return [
-        ...(whole(b.ac, 1) ? [] : [error(`${at}.ac`, `The armor it adds against a hit: a whole number, 1 or more. It is ${JSON.stringify(b.ac)}.`)]),
-        ...(s.reaction === true ? [] : [error(`${where}.reaction`, `"armor" is raised by itself against a hit. Add reaction: true.`)]),
-      ];
-    case "inspire":
-    case "cutRoll":
-      return byLevels(game, `${at}.byLevel`, b.byLevel, "the dice");
-    case "shapeshift":
+    case "shapeshift.use":
       return [
         ...(formsOf(b).length === 0 ? [error(`${at}.forms`, `The beasts the hero takes, by the level they come at: { "2": "<enemy id>" }.`)] : byLevels(game, `${at}.forms`, b.forms, "the enemy ids")),
         ...optionalWhole(`${at}.perLevel`, b.perLevel, 0, "Temporary HP for each level"),
-      ];
-    case "healOnKill": {
-      const out = [
-        ...optionalWhole(`${at}.hp`, b.hp, 0, "The HP the hero gets back when an enemy falls"),
-        ...optionalWhole(`${at}.perLevel`, b.perLevel, 0, "More HP for each level of the hero"),
-        ...optionalStat(`${at}.stat`, b.stat),
-      ];
-      if (b.hp === undefined && b.perLevel === undefined && b.stat === undefined) out.push(error(`${at}.hp`, `Say what the hero gets back when an enemy falls: "hp" (a whole number, 0 or more), "perLevel" or "stat".`));
-      if (b.temporary !== undefined && typeof b.temporary !== "boolean") out.push(error(`${at}.temporary`, `This is true or false. It is ${JSON.stringify(b.temporary)}.`));
-      return out;
-    }
-    case "spellBonus":
-      return statId(`${at}.stat`, b.stat);
-    case "unarmored":
-      return [
-        ...(whole(b.base, 1) ? [] : [error(`${at}.base`, `The armor before the modifiers: a whole number, like 10. It is ${JSON.stringify(b.base)}.`)]),
-        ...(Array.isArray(b.stats) && list(b.stats).every((id) => str(id) !== undefined) ? [] : [error(`${at}.stats`, `The stats whose modifiers it adds: a list of ids, like ["dex", "wis"].`)]),
-      ];
-    case "reduceHit":
-      return [
-        ...(s.cost === "reaction" ? [] : [error(`${where}.cost`, `"reduceHit" works by itself when the hero is hit. Set cost: "reaction".`)]),
-        ...optionalWhole(`${at}.perLevel`, b.perLevel, 0, "Less damage for each level"),
-        ...optionalStat(`${at}.stat`, b.stat),
-        ...(b.types === undefined || (Array.isArray(b.types) && b.types.length > 0) ? [] : [error(`${at}.types`, `A list of damage types or groups, like ["slashing"], or leave it out.`)]),
-        ...(b.sendsBack === undefined ? [] : sendsBack(game, `${at}.sendsBack`, b.sendsBack)),
       ];
     default:
       return [];

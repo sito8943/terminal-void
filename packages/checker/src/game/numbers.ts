@@ -10,12 +10,10 @@ import type { Reference } from "./types";
 
 const whole = (v: unknown, from: number): boolean => Number.isInteger(v) && (v as number) >= from;
 
-/** The blocks that can't go without their `dice`; a heal can. */
-const NEEDS_DICE: ReadonlySet<unknown> = new Set(["damage", "extraDamage", "mark", "cutRoll", "inspire", "reduceHit"]);
-
 /** What an effect rolls, by level too. */
 const effectDice = ({ where, b }: { where: string; b: Obj }): { where: string; dice: unknown }[] => [
-  ...(NEEDS_DICE.has(b.do) || (b.do === "heal" && b.dice !== undefined) ? [{ where: `${where}.dice`, dice: b.dice }] : []),
+  // An effect that needs dice and has none, its own rules say.
+  ...(b.dice !== undefined ? [{ where: `${where}.dice`, dice: b.dice }] : []),
   ...(b.do === "moreAttacks" && b.damage !== undefined ? [{ where: `${where}.damage`, dice: b.damage }] : []),
   ...(b.sendsBack === undefined ? [] : [{ where: `${where}.sendsBack.dice`, dice: obj(b.sendsBack).dice }, ...Object.entries(obj(obj(b.sendsBack).byLevel)).map(([level, dice]) => ({ where: `${where}.sendsBack.byLevel.${level}`, dice }))]),
   ...Object.entries(obj(b.byLevel)).map(([level, dice]) => ({ where: `${where}.byLevel.${level}`, dice })),
@@ -50,7 +48,7 @@ const sharesOf = (game: Obj): Reference[] => {
   const rules = obj(game.rules);
   return [
     ...(["xpShare", "sellShare", "defeatGoldLoss"] as const).map((name) => ({ where: `rules.${name}`, id: rules[name] })),
-    ...effectsIn(game).flatMap(({ where, b }) => (b.do === "softenHit" ? [{ where: `${where}.takes`, id: b.takes }] : [])),
+    ...effectsIn(game).flatMap(({ where, b }) => (b.do === "lessDamage" && b.takes !== undefined ? [{ where: `${where}.takes`, id: b.takes }] : [])),
     ...effectsIn(game).flatMap(({ where, b }) => (b.do === "heal" && b.share !== undefined ? [{ where: `${where}.share`, id: b.share }] : [])),
     ...rowsOf(game.features).flatMap(([k, f]) => rewardsOf(f).filter((r) => r.do === "xp").map((r) => ({ where: `features.${k}.rewards`, id: r.share }))),
     ...rowsOf(game.npcs).flatMap(([k, n]) => givesOf(n).filter((r) => r.do === "xp").map((r) => ({ where: `npcs.${k}.gives`, id: r.share }))),

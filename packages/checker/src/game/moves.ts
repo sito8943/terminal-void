@@ -1,48 +1,29 @@
-import { PASSIVE } from "@terminal-void/engine";
+import { enemyCan, type Effect } from "@terminal-void/engine";
 import { isObj, list, num, rowsOf, str, type Obj } from "../data";
 import { error, suggestion, warning } from "../report";
 import type { Problem } from "../types";
-import { ENEMY_BLOCKS, REWARDS, SKILL_COSTS } from "./constants";
+import { REWARDS, SKILL_COSTS } from "./constants";
 import { blocks as blockRules, uses as usesRules } from "./blocks";
-import { namedCondition } from "./conditions";
-import { effects, isUsed, toOf } from "./effects";
+import { effects, isUsed, kindOf, momentOf, ruleOf, toOf } from "./effects";
 import { concentrationRule, heroesOnly, hurtsHero, spellFields, usefulSpell } from "./spellFields";
-import { blocksOf, givesOf, learnersOf, maxLevelOf, mechanicsOf, rewardsOf, savesOf } from "./utils";
-
-const PASSIVE_BLOCKS: ReadonlySet<unknown> = PASSIVE;
+import { blocksOf, givesOf, learnersOf, maxLevelOf, mechanicsOf, rewardsOf } from "./utils";
 
 const unknown = (where: string, what: string, value: unknown, known: readonly string[]): Problem[] => {
   const name = str(value) ?? "";
   return known.includes(name) ? [] : [error(where, `There is no ${what} "${name}". ${suggestion(name, known)}`)];
 };
 
-/** Why an enemy can't use a block yet, or null if it can. */
+/** It works by itself: nobody picks it. What happens when the damage of the same skill lands isn't one of them. */
+const worksAlone = (b: Obj): boolean => ruleOf(b) !== undefined && !isUsed(b) && kindOf(b) !== "heal.hit" && kindOf(b) !== "condition.hit";
+
+/** What an enemy can't use yet, as it is written, or null if it can. A kind there isn't has its own problem. */
 const enemyCant = (b: Obj): string | null =>
-  !ENEMY_BLOCKS.includes(str(b.do) ?? "") || (b.do === "extraDamage" && b.when !== "wounded")
-    ? `"${str(b.do) ?? ""}"${b.do === "extraDamage" ? ` with when "${String(b.when)}"` : ""}`
-    : null;
+  ruleOf(b) === undefined || enemyCan(b as unknown as Effect) ? null : `"${str(b.do) ?? ""}"${isUsed(b) ? "" : ` with when: "${momentOf(b) ?? ""}"${b.if === undefined ? "" : ` and if: "${String(b.if)}"`}`}`;
 
 /** The fields of each effect, and calling others, which only enemies do. */
 function fields(game: Obj, where: string, s: Obj): Problem[] {
-  const blocks = blocksOf(s);
-  const out: Problem[] = [];
-  blocks.forEach((b, i) => {
-    if (b.do !== "shove") return;
-    const at = `${where}.effects[${i}]`;
-    out.push(...namedCondition(game, `${at}.condition`, b.condition));
-    const saves = list(b.saves);
-    if (saves.length === 0 || saves.some((save) => !savesOf(game).includes(str(save) ?? ""))) out.push(error(`${at}.saves`, `The saves the enemy picks the best of: ids like ["str", "dex"]. Use: ${savesOf(game).join(", ")}.`));
-    if (str(b.stat) === undefined) out.push(error(`${at}.stat`, `The stat of the DC (8 + its modifier + proficiency): an id like "str".`));
-  });
-  blocks.forEach((b, i) => {
-    const at = `${where}.effects[${i}]`;
-    if (b.do === "moreAttacks" && !(Number.isInteger(b.count) && Number(b.count) > 0)) out.push(error(`${at}.count`, "How many more attacks: a whole number, 1 or more."));
-    if (b.do === "missDamage" && str(b.stat) === undefined) out.push(error(`${at}.stat`, `The stat whose modifier a miss still does: an id like "str".`));
-    if (b.do === "gainCondition") out.push(...namedCondition(game, `${at}.condition`, b.condition));
-    if (b.do === "extraDamage" && b.while !== undefined) out.push(...namedCondition(game, `${at}.while`, b.while));
-  });
-  out.push(...blockRules(game, where, s));
-  blocks.forEach((b, i) => {
+  const out = blockRules(game, where, s);
+  blocksOf(s).forEach((b, i) => {
     if (b.do !== "summon") return;
     if (list(b.enemies).length === 0) out.push(error(`${where}.effects[${i}].enemies`, `It calls nobody. Add enemy ids to "enemies".`));
     if (learnersOf(s).length > 0) out.push(error(`${where}.effects[${i}]`, `Only enemies can call others. Remove the "classes", or the "summon" effect.`));
@@ -56,11 +37,11 @@ function skill(game: Obj, key: string, s: Obj, enemyHas: boolean): Problem[] {
   const out = unknown(`${where}.cost`, "cost", s.cost, SKILL_COSTS);
   out.push(...effects(where, s, "skill"));
   const byItself = s.cost === "passive" || s.cost === "reaction";
-  if (byItself && !blocks.some((b) => PASSIVE_BLOCKS.has(b.do))) {
-    out.push(error(`${where}.effects`, `It works by itself (cost "${String(s.cost)}") but has no passive block, so it never does anything. Add one, or change the cost to "bonus" or "free".`));
+  if (byItself && !blocks.some(worksAlone)) {
+    out.push(error(`${where}.effects`, `It works by itself (cost "${String(s.cost)}") but all it has is for when the player uses it, so it never does anything. Say when it happens (like when: "always" or "hit"), or change the cost to "bonus" or "free".`));
   }
-  if (!byItself && !blocks.some((b) => !PASSIVE_BLOCKS.has(b.do))) {
-    out.push(error(`${where}.effects`, `The player uses it, but it has no block to use. Add one (like "heal" or "aim"), or change the cost to "passive".`));
+  if (!byItself && blocks.every(worksAlone)) {
+    out.push(error(`${where}.effects`, `The player uses it, but it has no effect to use. Add one (like "heal"), or change the cost to "passive".`));
   }
   if (s.target !== undefined) {
     out.push(error(`${where}.target`, `Each effect says who it is for now. Remove this, and where it isn't clear, write "to" in the effect: "ally" (its user, for now), "enemy" or "enemies".`));
@@ -68,11 +49,11 @@ function skill(game: Obj, key: string, s: Obj, enemyHas: boolean): Problem[] {
   out.push(...fields(game, where, s), ...learners(where, s));
   out.push(...usesRules(game, key, s));
   if (blocks.some((b) => b.do === "summon") && s.uses === undefined && s.sharesUses === undefined) out.push(warning(`${where}.uses`, "It calls others on every turn, so the battle may never end. Say how many times it can."));
-  if (blocks.some((b) => b.do === "packTactics") && learnersOf(s).length > 0) out.push(error(`${where}.effects`, `"packTactics" is for enemies: the hero has no pack. Remove the "classes", or the block.`));
+  if (blocks.some((b) => b.do === "roll" && b.if === "pack") && learnersOf(s).length > 0) out.push(error(`${where}.effects`, `if: "pack" is for enemies: the hero has no pack. Remove the "classes", or the effect.`));
   if (enemyHas) {
     out.push(...blocks.flatMap((b, i) => {
       const cant = enemyCant(b);
-      return cant === null ? [] : [error(`${where}.effects[${i}]`, `An enemy lists it, but enemies can't use ${cant} yet. Take it off the enemy, or use another block.`)];
+      return cant === null ? [] : [error(`${where}.effects[${i}]`, `An enemy lists it, but enemies can't use ${cant} yet. Take it off the enemy, or use another effect.`)];
     }));
     if (s.cost === "reaction") out.push(error(`${where}.cost`, `An enemy lists it, but enemies have no reactions yet. Use another cost, or take it off the enemy.`));
   }

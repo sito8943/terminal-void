@@ -18,7 +18,7 @@ const OLD: Readonly<Record<string, string>> = {
   heals: `{ "do": "heal", "to": "ally", "dice": … }`,
   drain: `{ "do": "heal", "when": "hit", "share": … }`,
   marks: `{ "do": "mark", "dice": … }`,
-  shield: `{ "do": "armor", "ac": … }`,
+  shield: `{ "do": "armor", "when": "hurt", "ac": … }`,
   lingers: `another "damage" effect with "when": "turnEnd"`,
   summon: `{ "do": "summon", "enemies": [ … ] }`,
   condition: `{ "do": "condition", "condition": …, "save": … }`,

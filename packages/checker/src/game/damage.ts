@@ -4,6 +4,7 @@ import { idsOf, isObj, num, obj, rowsOf, str, type Obj } from "../data";
 import { attacksOf, extraListsOf, extraPartsOf } from "./attacks";
 import { error, warning } from "../report";
 import type { Problem } from "../types";
+import { momentOf } from "./effects";
 import { blockTypesOf, effectsIn } from "./utils";
 
 /** A damage type's group: another type, with no group itself (one level). Whether it is there at all, references say. */
@@ -35,6 +36,9 @@ function dealtGroups(game: Obj): Problem[] {
   });
 }
 
+/** Damage of its own, not on top of a weapon's hit or miss, whose type it takes. */
+const dealsOwn = (b: Obj): boolean => b.do === "damage" && momentOf(b) !== "hit" && momentOf(b) !== "miss";
+
 /** Extra damage: a list of parts, each with its dice and its type; in an effect, only "damage" uses it. */
 function extras(game: Obj): Problem[] {
   const shapes = extraListsOf(game).flatMap(({ where, parts }) => {
@@ -42,7 +46,7 @@ function extras(game: Obj): Problem[] {
     return fine ? [] : [error(where, `A list of the damage that comes on top of a hit, each with its dice and its type: [{ "damage": "1d4", "damageType": "fire" }].`)];
   });
   const unused = effectsIn(game).flatMap(({ where, b }) =>
-    b.extraDamage !== undefined && b.do !== "damage" ? [warning(`${where}.extraDamage`, `Only "damage" effects deal damage: this extra damage never comes. Move it to one, or remove it.`)] : [],
+    b.extraDamage !== undefined && !dealsOwn(b) ? [warning(`${where}.extraDamage`, `Only "damage" effects with their own hits have extra damage: this extra damage never comes. Move it to one, or remove it.`)] : [],
   );
   const aimed = extraPartsOf(game).flatMap(({ where, part: { against } }) => {
     if (against === undefined) return [];
@@ -60,7 +64,7 @@ export function damage(game: Obj): Problem[] {
   }
   for (const { where, b } of effectsIn(game)) {
     // The engine takes damage with no type as plain damage, so this is a warning: it works, but nothing can ever resist it.
-    if (typed && b.do === "damage" && b.damageType === undefined) {
+    if (typed && dealsOwn(b) && b.damageType === undefined) {
       out.push(warning(`${where}.damageType`, `Damage without a type: nothing is weak to it or resists it. Add "damageType" (an id of "damageTypes").`));
     }
   }
