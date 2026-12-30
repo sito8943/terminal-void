@@ -45,7 +45,7 @@ const use = (id: string) => ({ type: "skill", skill: id }) as const;
 const aimed = (id: string, target: AimTarget = 0) => ({ type: "skill", skill: id, target }) as const;
 
 /** The hero keeps a die of "word". */
-const inspired = (foe: Partial<Enemy>) => facing({}, { foe, effects: { ...NO_EFFECTS, inspired: { skill: "word", dice: dice(1, 6) } } });
+const inspired = (foe: Partial<Enemy>) => facing({}, { foe, effects: { ...NO_EFFECTS, inspired: { by: { ref: "skill", id: "word" }, dice: dice(1, 6) } } });
 /** The hero has this condition. */
 const under = (condition: string) => facing({}, { effects: { ...NO_EFFECTS, heroConditions: [condition] } });
 /** A number a message says. */
@@ -150,7 +150,7 @@ describe("a spell after a hit (Divine Smite)", () => {
 describe("spells that grow with their caster", () => {
   const beams = spell("beams", { cantrip: "hits", effects: [{ do: "damage", dice: dice(1, 10), roll: "attack" }] });
   const word = spell("word", { effects: [{ do: "heal", to: "ally", dice: dice(2, 4), stat: "main" }] });
-  const agony = skill("agony", "passive", [{ do: "spellBonus", spell: "beams", stat: "cha" }]);
+  const agony = skill("agony", "passive", [{ do: "damage", when: "hit", spell: "beams", stat: "cha" }]);
   const flame = spell("flame", { effects: [{ do: "damage", dice: flat(8), save: "dex", onSave: "none" }] });
   const bolt = spell("bolt", { effects: [{ do: "damage", dice: flat(5), roll: "attack" }, { do: "condition", when: "hit", condition: "lit" }] });
   const conditions = { lit: { id: "lit", attacksAgainst: "advantage", ends: ["attacked", { turns: 2 }] } } as const;
@@ -179,9 +179,9 @@ describe("spells that grow with their caster", () => {
 });
 
 describe("uses", () => {
-  const word = skill("word", "bonus", [{ do: "inspire", dice: dice(1, 6), byLevel: { "5": dice(1, 8) } }], { uses: { stat: "cha" } });
-  const cut = skill("cut", "reaction", [{ do: "cutRoll", dice: dice(1, 6) }], { sharesUses: "word" });
-  const quick = skill("quick", "free", [{ do: "quicken" }], { uses: { perLevel: 1 }, spends: 2 });
+  const word = skill("word", "bonus", [{ do: "roll", dice: dice(1, 6), byLevel: { "5": dice(1, 8) } }], { uses: { stat: "cha" } });
+  const cut = skill("cut", "reaction", [{ do: "roll", when: "hurt", dice: dice(1, 6) }], { sharesUses: "word" });
+  const quick = skill("quick", "free", [{ do: "moreActions", spell: "bonus" }], { uses: { perLevel: 1 }, spends: 2 });
   const hands = skill("hands", "bonus", [{ do: "heal", points: true }], { uses: { perLevel: 5 } });
   const life = skill("life", "action", [{ do: "heal", perLevel: 5, stat: "wis", upTo: 0.5 }]);
   const { step, skillUsesLeft, skillUses, armorClass } = createEngine(game([word, cut, quick, hands, life]));
@@ -215,12 +215,12 @@ describe("uses", () => {
 });
 
 describe("a die for a failed d20 (Bardic Inspiration)", () => {
-  const word = skill("word", "bonus", [{ do: "inspire", dice: dice(1, 6) }]);
+  const word = skill("word", "bonus", [{ do: "roll", dice: dice(1, 6) }]);
   const { step } = createEngine(game([word]));
 
   it("turns a miss into a hit, once", () => {
     const given = step(facing(), use("word"), never);
-    expect(battle(given.state).effects.inspired).toEqual({ skill: "word", dice: dice(1, 6) });
+    expect(battle(given.state).effects.inspired).toEqual({ by: { ref: "skill", id: "word" }, dice: dice(1, 6) });
     const r = step(inspired({ ac: 18 }), ATTACK, seq(d(10), 0.99));
     expect(r.messages.slice(0, 2)).toMatchObject([{ key: "battle.skill.inspired", params: { more: 6 } }, { key: "battle.hit" }]);
     expect(battle(r.state).effects.inspired).toBeNull();
@@ -237,7 +237,7 @@ describe("a die for a failed d20 (Bardic Inspiration)", () => {
 
 describe("shapeshift and temporary HP", () => {
   const shape = skill("shape", "bonus", [{ do: "shapeshift", forms: { "1": "rat", "5": "ogre" }, perLevel: 3 }], { uses: 1 });
-  const feast = skill("feast", "passive", [{ do: "healOnKill", stat: "cha", perLevel: 1, temporary: true }]);
+  const feast = skill("feast", "passive", [{ do: "heal", when: "kill", stat: "cha", perLevel: 1, temporary: true }]);
   const { step } = createEngine(game([shape, feast], [blast]));
   const beast = TERMINAL_VOID.enemies.ogre!;
 
@@ -267,8 +267,8 @@ describe("shapeshift and temporary HP", () => {
 
 describe("a monk's body", () => {
   const arts = skill("arts", "bonus", [{ do: "moreAttacks", count: 1, damage: flat(1), byLevel: { "5": flat(9) }, damageType: "physical" }]);
-  const skin = skill("skin", "passive", [{ do: "unarmored", base: 10, stats: ["dex", "wis"] }]);
-  const deflect = skill("deflect", "reaction", [{ do: "reduceHit", dice: flat(1), stat: "dex", types: ["physical"] }]);
+  const skin = skill("skin", "passive", [{ do: "armor", base: 10, stats: ["dex", "wis"] }]);
+  const deflect = skill("deflect", "reaction", [{ do: "lessDamage", dice: flat(1), stat: "dex", types: ["physical"] }]);
   const { step, armorClass } = createEngine(game([arts, skin, deflect]));
 
   it("unarmed strikes have their own dice, after the weapon", () => {
@@ -328,7 +328,7 @@ describe("a skill whose effects are for different targets (Divine Spark)", () =>
   const harm = { do: "damage", to: "enemy", dice: flat(5), damageType: "fire", save: "con", dcStat: "wis" } as const;
   const both = skill("spark", "action", [{ do: "heal", to: "ally", dice: flat(5) }, harm], { uses: 2 });
   const mend = skill("mend", "bonus", [{ do: "heal", to: "ally", dice: flat(5) }]);
-  const storm = skill("storm", "bonus", [{ ...harm, to: "enemies" }, { do: "aim" }]);
+  const storm = skill("storm", "bonus", [{ ...harm, to: "enemies" }, { do: "roll", gives: "advantage" }]);
   const { step, skillAims, skillError } = createEngine(game([both, mend, storm]));
 
   it("does only what is for the one it is used on", () => {
@@ -396,7 +396,7 @@ describe("a hit sent back (Deflect Attacks)", () => {
   const BACK = "battle.skill.sendBack";
   const sendsBack = { dice: flat(6), byLevel: { "5": flat(9) }, stat: "dex", save: "dex", dcStat: "wis", spends: "flurry" } as const;
   const flurry = skill("flurry", "bonus", [{ do: "moreAttacks", count: 2 }], { uses: 1 });
-  const deflect = skill("deflect", "reaction", [{ do: "reduceHit", dice: flat(4), types: ["physical"], sendsBack }]);
+  const deflect = skill("deflect", "reaction", [{ do: "lessDamage", dice: flat(4), types: ["physical"], sendsBack }]);
   const { step } = createEngine(game([flurry, deflect]));
 
   it("with nothing left of the hit, its attacker saves or takes the dice, for a use of another skill", () => {
@@ -449,7 +449,7 @@ describe("conditions of the hero's own magic", () => {
 });
 
 describe("a quickened spell", () => {
-  const quick = skill("quick", "free", [{ do: "quicken" }]);
+  const quick = skill("quick", "free", [{ do: "moreActions", spell: "bonus" }]);
   const burst = spell("burst", { cost: 2, effects: [{ do: "damage", to: "enemies", dice: flat(4), save: "dex" }] });
   const { step } = createEngine(game([quick], [blast, burst]));
 

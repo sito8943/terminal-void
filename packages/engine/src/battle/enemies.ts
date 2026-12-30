@@ -3,13 +3,14 @@
 import { enemyCheck } from "../checks";
 import { enemyTypeOf, healingOf, typeAndGroup } from "../damage";
 import { critDice, d20, formatDice, rollDice } from "../dice";
-import type { Effect, EffectKind, EffectOf, EffectTarget } from "../effects/types";
-import { effectDice, enemyUser, healLimit, heroUser, isAttack, isUsed, toOf } from "../effects/utils";
+import type { Effect, EffectTarget, LessDamage, PassiveEffects } from "../effects/types";
+import { isPassive, isUsed, toOf } from "../effects/moments";
+import { effectDice, enemyUser, healLimit, heroUser, isAttack } from "../effects/utils";
 import { lookup, type GameData } from "../game-data";
 import { msg, nameOf, ref } from "../messages";
 import { pick, type Rng } from "../rng";
 import type { KnownEffect } from "../skills/types";
-import { knownEffects, spendUses, usesFor, usesLeftOf } from "../skills/utils";
+import { knownEffects, passivesIn, spendUses, usesFor, usesLeftOf } from "../skills/utils";
 import { spellsOf } from "../spells";
 import { maxHp } from "../stats";
 import type { Enemy, EnemyAttackOption, Mechanic, MechanicCondition, Skill } from "../types";
@@ -32,8 +33,7 @@ function shieldFor(game: GameData, turn: Turn, total: number, ac: number): { key
   if (turn.effects.form || !canReact(game, turn)) return null;
   const shields = spellsOf(game, c).flatMap((key) => {
     const { reaction, effects, cost } = lookup(game, "spells", key);
-    const armor = reaction ? effects.find((effect) => effect.do === "armor") : undefined;
-    return armor ? [{ key, ac: armor.ac, cost }] : [];
+    return reaction ? effects.flatMap((effect) => (isPassive(effect, "armor.hurt") ? [{ key, ac: effect.ac, cost }] : [])) : [];
   });
   return shields.find((s) => total < ac + s.ac && c.mp >= s.cost) ?? null;
 }
@@ -46,7 +46,7 @@ function chooseAttack({ attack }: Enemy, rng: Rng): Omit<EnemyAttackOption, "nam
 }
 
 /** One attack on the hero. Returns whether it hit, its damage type, and the reaction that took all of its own damage off. */
-function enemyAttack(game: GameData, before: Turn, index: number, enemy: Enemy, base: Advantage, crit: number, rng: Rng): { turn: Turn; hit: boolean; damageType?: string; stopped?: KnownEffect<"reduceHit"> } {
+function enemyAttack(game: GameData, before: Turn, index: number, enemy: Enemy, base: Advantage, crit: number, rng: Rng): { turn: Turn; hit: boolean; damageType?: string; stopped?: KnownEffect<LessDamage> } {
   let turn = before;
   const c = turn.character;
   const { bonus, damage: power, damageType, extraDamage: parts, name, ranged, onHit } = chooseAttack(enemy, rng);
@@ -78,20 +78,21 @@ function enemyAttack(game: GameData, before: Turn, index: number, enemy: Enemy, 
   const diceRoll = rollDice(rng, dice);
   const plus = conditionDamage(game, conditions[index] ?? []);
   const total = Math.max(diceRoll + plus, 0);
-  const reaction = readyReaction(game, turn, "softenHit");
-  const soften = reaction?.effect;
-  if (reaction) {
-    const params = { hero: c.name, attacker: nameOf(enemy), share: reaction.effect.takes };
+  const stops = ({ types }: LessDamage) => !types || (damageType !== undefined && typeAndGroup(game, damageType).some((id) => types.includes(id)));
+  const reaction = readyReaction(game, turn, "lessDamage.hurt", (effect) => effect.takes !== undefined && stops(effect));
+  const takes = reaction?.effect.takes;
+  if (reaction && takes !== undefined) {
+    const params = { hero: c.name, attacker: nameOf(enemy), share: takes };
     turn = say(react(game, turn, reaction.key), msg("battle.skill.dodge", params, "good"));
   }
-  const deflect = reaction ? undefined : readyReaction(game, turn, "reduceHit", ({ types }) => !types || (damageType !== undefined && typeAndGroup(game, damageType).some((id) => types.includes(id))));
+  const deflect = reaction ? undefined : readyReaction(game, turn, "lessDamage.hurt", (effect) => effect.takes === undefined && stops(effect));
   const lessDice = deflect && effectDice(deflect.effect, heroUser(game, c));
   const less = lessDice ? Math.max(rollDice(rng, lessDice), 0) : 0;
   if (deflect) turn = say(react(game, turn, deflect.key), msg("battle.skill.deflect", { hero: c.name, skill: ref("skill", deflect.key), attacker: nameOf(enemy), less }, "good"));
-  const damage = Math.max((soften ? Math.floor(total * soften.takes) : total) - less, 0);
+  const damage = Math.max((takes === undefined ? total : Math.floor(total * takes)) - less, 0);
   const params = { ...names, damage, plus, ...check, dice: formatDice(dice), diceRoll };
   const message = result === "crit" ? msg("battle.crit", params, "warn") : msg("battle.hit", params);
-  const hurt = extraParts(game, hurtHero(game, say(turn, message), damage, damageType).turn, "hero", parts, rng, { crit: result === "crit", share: soften?.takes ?? 1, less: Math.max(less - total, 0) });
+  const hurt = extraParts(game, hurtHero(game, say(turn, message), damage, damageType).turn, "hero", parts, rng, { crit: result === "crit", share: takes ?? 1, less: Math.max(less - total, 0) });
   return { turn: onHit ? hitHero(game, hurt, onHit, rng) : hurt, hit: true, damageType, ...(less >= total && { stopped: deflect }) };
 }
 
@@ -122,11 +123,8 @@ function regenerate(turn: Turn, index: number, enemy: Enemy): Turn {
 /** The skills the enemy lists, in its order. */
 const enemySkills = (game: GameData, enemy: Enemy): Skill[] => (enemy.skills ?? []).map((key) => lookup(game, "skills", key));
 
-/** The blocks of this kind in the enemy's skills. */
-function knownToEnemy<K extends EffectKind>(game: GameData, enemy: Enemy, kind: K): KnownEffect<K>[] {
-  const ofKind = (effect: Effect): effect is EffectOf<K> => effect.do === kind;
-  return enemySkills(game, enemy).flatMap(({ id, effects }) => effects.filter(ofKind).map((effect) => ({ key: id, effect })));
-}
+/** The effects of this kind that work by themselves at this moment in the enemy's skills. */
+const knownToEnemy = <K extends keyof PassiveEffects>(game: GameData, enemy: Enemy, kind: K): KnownEffect<PassiveEffects[K]>[] => passivesIn(game, enemy.skills ?? [], kind);
 
 /** Pack Tactics: another enemy of the battle still stands and can act (asleep or paralyzed ones don't count; prone ones do). */
 const hasAlly = (game: GameData, turn: Turn, index: number): boolean =>
@@ -137,14 +135,13 @@ function isUseful(game: GameData, turn: Turn, index: number, enemy: Enemy, budge
   switch (effect.do) {
     // At full HP, or on an enemy whose type heals nothing, it would be wasted.
     case "heal":
-      return enemy.hp < healLimit(effect, enemy.maxHp) && healingOf(game, enemy) > 0;
+      return effect.when !== "hit" && enemy.hp < healLimit(effect, enemy.maxHp) && healingOf(game, enemy) > 0;
     case "summon":
       return roomFor(turn) > 0;
     case "condition":
+      if (toOf(effect) === "self") return !enemyHas(turn, index, effect.condition) && (budget.actions > 0 || !isForAttacksNow(game, effect.condition));
       return !heroHas(turn, effect.condition) && !heroImmune(game, turn, effect.condition);
-    case "gainCondition":
-      return !enemyHas(turn, index, effect.condition) && (budget.actions > 0 || !isForAttacksNow(game, effect.condition));
-    case "conceal":
+    case "hide":
       return !turn.effects.enemyHidden[index];
     default:
       return true;
@@ -169,14 +166,14 @@ function isReady(game: GameData, turn: Turn, index: number, enemy: Enemy, budget
   return paid && useful && enemy.hp > hp && left > 0 && enemy.hp <= enemy.maxHp * (below ?? 1);
 }
 
-/** The enemy at `index` uses a skill: pays it, counts the use, and does every block of it, in order. */
+/** The enemy at `index` uses a skill: pays it, counts the use, and does every effect of it, in order. */
 function useEnemySkill(game: GameData, before: Turn, index: number, budget: EnemyBudget, skill: Skill, rng: Rng, free = false): EnemyMove {
   const { id, cost, effects, hp: price = 0 } = skill;
   const hp = free ? 0 : price;
   const own = before.effects.enemyUsed[index] ?? {};
   const payer = before.enemies[index];
   // It takes a pool of points whole.
-  const amount = payer && effects.some((effect) => effect.do === "heal" && effect.points) ? (usesFor(game, skill, enemyUser(payer)) ?? 1) : undefined;
+  const amount = payer && effects.some((effect) => effect.do === "heal" && "points" in effect && effect.points) ? (usesFor(game, skill, enemyUser(payer)) ?? 1) : undefined;
   const used = withEffects(before, { enemyUsed: { ...before.effects.enemyUsed, [index]: spendUses(game, own, skill, amount) as Record<string, number> } });
   const counted = hp && payer ? say({ ...used, enemies: used.enemies.map((e, i) => (i === index ? { ...e, hp: e.hp - hp } : e)) }, msg("battle.paysHp", { hero: nameOf(payer), hp }, "good")) : used;
   const paid = free ? budget : { ...budget, bonus: budget.bonus && cost !== "bonus", actions: budget.actions - (cost === "action" ? 1 : 0) };
@@ -189,8 +186,8 @@ function useEnemySkill(game: GameData, before: Turn, index: number, budget: Enem
 function extraDamage(game: GameData, before: Turn, index: number, enemy: Enemy, wounded: boolean, budget: EnemyBudget, rng: Rng, damageType?: string): EnemyMove {
   let turn = before;
   let left = budget;
-  for (const { key, effect } of knownToEnemy(game, enemy, "extraDamage")) {
-    if (effect.when !== "wounded" || !wounded || (effect.while !== undefined && !enemyHas(turn, index, effect.while)) || (effect.oncePerTurn && !left.extra) || turn.character.hp <= 0) continue;
+  for (const { key, effect } of knownToEnemy(game, enemy, "damage.hit")) {
+    if (effect.if !== "wounded" || effect.spell !== undefined || !wounded || (effect.while !== undefined && !enemyHas(turn, index, effect.while)) || (effect.oncePerTurn && !left.extra) || turn.character.hp <= 0) continue;
     const dice = effectDice(effect, enemyUser(enemy));
     if (!dice) continue;
     const damage = rollDice(rng, dice);
@@ -214,10 +211,11 @@ function search(game: GameData, turn: Turn, enemy: Enemy, rng: Rng): Turn {
 /** One action of attacks: as many as its attack or its skills give. */
 function attackAction(game: GameData, seeking: Turn, index: number, enemy: Enemy, budget: EnemyBudget, rng: Rng): EnemyMove {
   const before = search(game, seeking, enemy, rng);
-  const count = Math.max(enemy.attack.count, ...knownToEnemy(game, enemy, "attacks").map(({ effect }) => effect.count));
-  const crit = Math.min(game.rules.critRoll, ...knownToEnemy(game, enemy, "critFrom").map(({ effect }) => effect.roll));
-  const wary = knownEffects(game, before.character, "guardAfterHit").length > 0;
-  const pack = knownToEnemy(game, enemy, "packTactics").length > 0;
+  const count = Math.max(enemy.attack.count, ...knownToEnemy(game, enemy, "moreAttacks.always").map(({ effect }) => effect.perAction));
+  const steady = knownToEnemy(game, enemy, "roll.always");
+  const crit = Math.min(game.rules.critRoll, ...steady.flatMap(({ effect }) => effect.critFrom ?? []));
+  const wary = knownEffects(game, before.character, "roll.hurt").some(({ effect }) => effect.gives === "disadvantage");
+  const pack = steady.some(({ effect }) => effect.if === "pack");
   let now = { turn: before, budget };
   let wasHit = false;
   // The hero may answer a hit and bring it down: it attacks no more.
@@ -288,7 +286,7 @@ function useMechanics(game: GameData, start: EnemyMove, index: number, rng: Rng)
 }
 
 /** Skills that only hide wait until it has attacked, like a goblin that shoots and then slips away. */
-const hides = (skill: Skill): boolean => skill.effects.length > 0 && skill.effects.every((effect) => effect.do === "conceal");
+const hides = (skill: Skill): boolean => skill.effects.length > 0 && skill.effects.every((effect) => effect.do === "hide");
 
 /** The enemy at `index` takes its whole turn: its mechanics, each skill it can use, in its order, then a spell or its attacks with each action left. */
 export function enemyTurn(game: GameData, before: Turn, index: number, rng: Rng): Turn {

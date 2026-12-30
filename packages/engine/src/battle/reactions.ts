@@ -1,8 +1,8 @@
 // The reaction skills the hero uses by themselves when an enemy attacks.
 
 import { diceMost, rollDice } from "../dice";
-import type { EffectKind, EffectOf } from "../effects/types";
-import { effectDice, heroUser, sentBackDice } from "../effects/utils";
+import type { LessDamage, PassiveEffects, RollHarm } from "../effects/types";
+import { effectDice, heroUser, NO_DICE, sentBackDice } from "../effects/utils";
 import { lookup, type GameData } from "../game-data";
 import { msg, nameOf, ref } from "../messages";
 import type { Rng } from "../rng";
@@ -14,8 +14,8 @@ import { saveOrHurt } from "./damage";
 import type { Turn } from "./types";
 import { isStanding, say, spend, withEffects } from "./utils";
 
-/** The first block of this kind the hero can react with now: their reaction is free, its skill has uses left, and it would help. */
-export function readyReaction<K extends EffectKind>(game: GameData, turn: Turn, kind: K, helps: (effect: EffectOf<K>) => boolean = () => true): KnownEffect<K> | undefined {
+/** The first effect of this kind the hero can react with now: their reaction is free, its skill has uses left, and it would help. */
+export function readyReaction<K extends "lessDamage.hurt" | "roll.hurt">(game: GameData, turn: Turn, kind: K, helps: (effect: PassiveEffects[K]) => boolean): KnownEffect<PassiveEffects[K]> | undefined {
   if (!canReact(game, turn)) return undefined;
   return knownEffects(game, turn.character, kind).find(({ key, effect }) => skillUsesLeft(game, turn.character, turn, key) !== 0 && helps(effect));
 }
@@ -30,8 +30,8 @@ export const react = (game: GameData, turn: Turn, key: string): Turn =>
  */
 export function cutRoll<C extends { roll: number; bonus: number; ac: number }>(game: GameData, turn: Turn, enemy: Enemy, check: C, rng: Rng): { turn: Turn; check: C; missed: boolean } {
   const over = check.roll + check.bonus - check.ac;
-  const diceOf = (effect: EffectOf<"cutRoll">) => effectDice(effect, heroUser(game, turn.character)) ?? effect.dice;
-  const cut = readyReaction(game, turn, "cutRoll", (effect) => diceMost(diceOf(effect)) > over);
+  const diceOf = (effect: RollHarm) => effectDice(effect, heroUser(game, turn.character)) ?? NO_DICE;
+  const cut = readyReaction(game, turn, "roll.hurt", (effect) => effect.dice !== undefined && diceMost(diceOf(effect)) > over);
   if (!cut) return { turn, check, missed: false };
   const less = rollDice(rng, diceOf(cut.effect));
   const spent = react(game, turn, cut.key);
@@ -41,7 +41,7 @@ export function cutRoll<C extends { roll: number; bonus: number; ac: number }>(g
 }
 
 /** Deflect Attacks took everything off a hit: it goes back to the enemy at `index`, when the skill can and there is a use to pay it. */
-export function sendBack(game: GameData, before: Turn, { key, effect: { sendsBack } }: KnownEffect<"reduceHit">, index: number, damageType: string | undefined, rng: Rng): Turn {
+export function sendBack(game: GameData, before: Turn, { key, effect: { sendsBack } }: KnownEffect<LessDamage>, index: number, damageType: string | undefined, rng: Rng): Turn {
   const enemy = before.enemies[index];
   const c = before.character;
   if (!sendsBack || !enemy || !isStanding(before.enemies, index)) return before;

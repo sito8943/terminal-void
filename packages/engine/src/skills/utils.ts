@@ -1,5 +1,6 @@
+import { isPassive } from "../effects/moments";
 import { aimError, aimsOf, effectDice, heroUser } from "../effects/utils";
-import type { AimTarget, Effect, EffectKind, EffectOf, EffectUser } from "../effects/types";
+import type { AimTarget, Effect, EffectUser, PassiveEffects } from "../effects/types";
 import { learnLevel, lookup, type GameData } from "../game-data";
 import { line, msg, ref } from "../messages";
 import { weaponCrit } from "../stats";
@@ -14,23 +15,26 @@ export const classSkills = (game: GameData, c: Character): string[] =>
 export const skillsOf = (game: GameData, c: Character): string[] =>
   classSkills(game, c).filter((k) => (learnLevel(lookup(game, "skills", k), c.stats.id) ?? 1) <= c.level);
 
-/** The blocks of this kind in the skills the hero knows, in the order of the game's table. */
-export function knownEffects<K extends EffectKind>(game: GameData, c: Character, kind: K): KnownEffect<K>[] {
-  const ofKind = (effect: Effect): effect is EffectOf<K> => effect.do === kind;
-  return skillsOf(game, c).flatMap((key) => lookup(game, "skills", key).effects.filter(ofKind).map((effect) => ({ key, effect })));
+/** The effects of this kind that work by themselves at this moment, in these skills. */
+export function passivesIn<K extends keyof PassiveEffects>(game: GameData, skills: readonly string[], kind: K): KnownEffect<PassiveEffects[K]>[] {
+  const ofKind = (effect: Effect): effect is PassiveEffects[K] => isPassive(effect, kind);
+  return skills.flatMap((key) => lookup(game, "skills", key).effects.filter(ofKind).map((effect) => ({ key, effect })));
 }
 
-/** What a skill rolls for this hero (its first block that rolls), or null. */
+/** The same in the skills the hero knows, in the order of the game's table. */
+export const knownEffects = <K extends keyof PassiveEffects>(game: GameData, c: Character, kind: K): KnownEffect<PassiveEffects[K]>[] => passivesIn(game, skillsOf(game, c), kind);
+
+/** What a skill rolls for this hero (its first effect that rolls), or null. */
 export const skillDice = (game: GameData, c: Character, key: string): Dice | null =>
   lookup(game, "skills", key).effects.map((e) => effectDice(e, heroUser(game, c))).find((dice) => dice !== null) ?? null;
 
 /** Attacks in one attack action. */
 export const attacksPerAction = (game: GameData, c: Character): number =>
-  Math.max(1, ...knownEffects(game, c, "attacks").map(({ effect }) => effect.count));
+  Math.max(1, ...knownEffects(game, c, "moreAttacks.always").map(({ effect }) => effect.perAction));
 
 /** Lowest attack d20 that is a critical hit for this hero. */
 export const critRoll = (game: GameData, c: Character): number =>
-  Math.min(weaponCrit(game, c), ...knownEffects(game, c, "critFrom").map(({ effect }) => effect.roll));
+  Math.min(weaponCrit(game, c), ...knownEffects(game, c, "roll.always").flatMap(({ effect }) => effect.critFrom ?? []));
 
 /** The skill whose uses this one spends: another's, or its own. */
 const poolOf = (game: GameData, { id, sharesUses }: Skill): Skill => lookup(game, "skills", sharesUses ?? id);
@@ -79,5 +83,5 @@ export function skillError(game: GameData, c: Character, battle: BattlePhase, ke
   if (cost === "bonus" && !battle.budget.bonus) return line("error.noBonus", "warn");
   if (cost === "action" && battle.budget.actions <= 0) return line("error.noAction", "warn");
   if (hp && c.hp <= hp) return msg("error.notEnoughHp", { cost: hp }, "error");
-  return aimError(game, c, battle, effects, target);
+  return aimError(game, c, battle, { ref: "skill", id: key }, target);
 }

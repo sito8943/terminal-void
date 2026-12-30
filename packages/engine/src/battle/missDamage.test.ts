@@ -5,7 +5,7 @@ import { d, heroOf, inBattle, keysOf, seq, TERMINAL_VOID } from "../test/helpers
 import type { BattlePhase, Enemy, GameState, Skill } from "../types";
 
 /** Terminal Void with D&D's Graze for its warrior, and nothing else of it. */
-const graze: Skill = { id: "graze", classes: { warrior: 1 }, cost: "passive", effects: [{ do: "missDamage", stat: "str" }] };
+const graze: Skill = { id: "graze", classes: { warrior: 1 }, cost: "passive", effects: [{ do: "damage", when: "miss", stat: "str" }] };
 const GAME: GameData = { ...TERMINAL_VOID, skills: { graze }, stats: { str: {} } , damageTypes: { slashing: {} } };
 const { step } = createEngine(GAME);
 const ATTACK = { type: "attack" } as const;

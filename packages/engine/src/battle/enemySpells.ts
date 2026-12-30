@@ -1,7 +1,7 @@
 // The spells enemies cast: which one, what it costs, and the hero's answer.
 
 import type { Effect } from "../effects/types";
-import { isUsed, toOf } from "../effects/utils";
+import { isUsed, toOf } from "../effects/moments";
 import { lookup, type GameData } from "../game-data";
 import { msg, nameOf } from "../messages";
 import type { Rng } from "../rng";
@@ -16,7 +16,7 @@ import { say } from "./utils";
 
 /** Whether this effect of a spell is for the hero and would do something to them now: hurt them, or leave a condition they don't have and can get. */
 const worksOnHero = (game: GameData, turn: Turn, effect: Effect): boolean =>
-  isUsed(effect) && (effect.do === "damage" || (effect.do === "condition" && !heroHas(turn, effect.condition) && !heroImmune(game, turn, effect.condition)));
+  isUsed(effect) && (effect.do === "damage" || (effect.do === "condition" && toOf(effect) !== "self" && !heroHas(turn, effect.condition) && !heroImmune(game, turn, effect.condition)));
 
 /** The first spell the enemy can cast at the hero now: not a reaction nor on itself, with the MP for it, and something for it to do. */
 export function readySpell(game: GameData, turn: Turn, enemy: Enemy): string | undefined {

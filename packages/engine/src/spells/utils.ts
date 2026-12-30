@@ -3,7 +3,6 @@ import type { AimTarget, Effect } from "../effects/types";
 import { learnLevel, lookup, type GameData } from "../game-data";
 import { line, msg, ref } from "../messages";
 import { knownEffects } from "../skills/utils";
-import { heroModifier } from "../stats";
 import type { BattlePhase, Character, Dice, Message, Spell } from "../types";
 
 /** Every spell of the hero's class, learned or not. */
@@ -25,7 +24,7 @@ export function spellPower(game: GameData, c: Character, key: string, effect: Ef
   const power = effectDice(effect, heroUser(game, c));
   if (!power) return null;
   const more = lookup(game, "spells", key).cantrip === true ? cantripSteps(game, c.level) : 0;
-  const bonus = effect.do === "damage" ? knownEffects(game, c, "spellBonus").filter((known) => known.effect.spell === key).reduce((sum, known) => sum + heroModifier(game, c, known.effect.stat), 0) : 0;
+  const bonus = effect.do === "damage" ? knownEffects(game, c, "damage.hit").filter((known) => known.effect.spell === key).reduce((sum, known) => sum + (effectDice(known.effect, heroUser(game, c))?.bonus ?? 0), 0) : 0;
   return { ...power, count: power.count + more, bonus: power.bonus + bonus };
 }
 
@@ -35,12 +34,12 @@ export const spellDice = (game: GameData, c: Character, key: string): Dice | nul
 
 /** How many times an effect of a spell hits, cast at this level. */
 export const hitsAt = (game: GameData, { cantrip }: Pick<Spell, "cantrip">, effect: Effect, level: number): number =>
-  (effect.do === "damage" ? (effect.hits ?? 1) : 1) + (cantrip === "hits" ? cantripSteps(game, level) : 0);
+  ("hits" in effect ? (effect.hits ?? 1) : 1) + (cantrip === "hits" ? cantripSteps(game, level) : 0);
 
 /** How many times a spell hits for this hero: each one can have its own target. */
 export function spellHits(game: GameData, c: Character, key: string): number {
   const spell = lookup(game, "spells", key);
-  return Math.max(1, ...spell.effects.filter((effect) => effect.do === "damage" && effect.save === undefined).map((effect) => hitsAt(game, spell, effect, c.level)));
+  return Math.max(1, ...spell.effects.filter((effect) => effect.do === "damage" && !("save" in effect && effect.save !== undefined)).map((effect) => hitsAt(game, spell, effect, c.level)));
 }
 
 /** Who its caster has to choose among to cast this spell: allies (themselves), enemies, both, or nobody. */
@@ -74,5 +73,5 @@ export function spellError(game: GameData, c: Character, battle: BattlePhase, ke
   if (c.mp < cost) return msg("error.notEnoughMana", { cost }, "error");
   if (hp && c.hp <= hp) return msg("error.notEnoughHp", { cost: hp }, "error");
   // One that follows a hit goes at the enemy that was hit, whoever is named.
-  return aimError(game, c, battle, spell.effects, afterHit && budget.hit ? budget.hit.index : target);
+  return aimError(game, c, battle, { ref: "spell", id: key }, afterHit && budget.hit ? budget.hit.index : target);
 }

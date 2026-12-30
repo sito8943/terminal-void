@@ -1,4 +1,4 @@
-import type { Effect, EffectKind, EffectOf } from "../effects/types";
+import type { Effect } from "../effects/types";
 
 /** What a class learns at a level: a spell or a skill. */
 export interface Learnable {
@@ -28,8 +28,8 @@ export interface Skill extends Learnable {
   effects: readonly Effect[];
 }
 
-/** A block and the skill it comes from. */
-export interface KnownEffect<K extends EffectKind> {
+/** An effect and the skill it comes from. */
+export interface KnownEffect<E extends Effect = Effect> {
   key: string;
-  effect: EffectOf<K>;
+  effect: E;
 }

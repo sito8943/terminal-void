@@ -1,7 +1,8 @@
 // The hero uses their skills and spells: what each one costs is paid here; battle.ts checks it first, and heroEffects.ts does the rest.
 
 import type { AimTarget, Source } from "../effects/types";
-import { isUsed, type Aim } from "../effects/utils";
+import { isUsed } from "../effects/moments";
+import { type Aim } from "../effects/utils";
 import { lookup, type GameData } from "../game-data";
 import { msg } from "../messages";
 import type { Rng } from "../rng";
@@ -27,7 +28,7 @@ export function heroSkill(game: GameData, before: Turn, key: string, target: Aim
   const skill = lookup(game, "skills", key);
   const { cost, effects, hp } = skill;
   // A pool of points pays what it heals, and leaving a form is free.
-  const free = effects.some((effect) => (effect.do === "heal" && effect.points) || (effect.do === "shapeshift" && before.effects.form));
+  const free = effects.some((effect) => (effect.do === "heal" && "points" in effect && effect.points) || (effect.do === "shapeshift" && before.effects.form));
   const used = free ? before.effects.used : spendUses(game, before.effects.used, skill);
   const costs = { bonus: { bonus: false }, action: { actions: before.budget.actions - 1 } };
   const paid = payHp(spend(withEffects(before, { used }), cost === "bonus" || cost === "action" ? costs[cost] : {}), hp);

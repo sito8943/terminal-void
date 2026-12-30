@@ -4,8 +4,9 @@ import { heal } from "../character";
 import { hasCheck, rollCheck } from "../checks";
 import { defend, isConditionImmune } from "../damage";
 import { critDice, formatDice, rollDice } from "../dice";
-import type { Effect, EffectOf, Source } from "../effects/types";
-import { effectDice, effectsOf, formAt, healLimit, heroUser, isUsed, momentOf, reach, wasted, type Aim } from "../effects/utils";
+import type { Effect, Harm, Healing, Hide, Inflict, Shapeshift, Source } from "../effects/types";
+import { isUsed, momentOf, toOf } from "../effects/moments";
+import { effectDice, effectsOf, formAt, healLimit, heroUser, reach, wasted, type Aim } from "../effects/utils";
 import { lookup, type GameData } from "../game-data";
 import { msg, nameOf, namesOf, ref } from "../messages";
 import type { Rng } from "../rng";
@@ -14,7 +15,7 @@ import { hitsAt, spellPower } from "../spells/utils";
 import { maxHp, spellAttack, spellDc } from "../stats";
 import type { Dice, SaveKey } from "../types";
 import { keptBy } from "./concentration";
-import { checkEdge, combine, conditionAdvantage, conditionDefenses, conditionSave, conditionSpellDc, enemyHas, endByAttack, gainCondition, shove, skillDc, spellEdge, withCondition } from "./conditions";
+import { bestSave, checkEdge, combine, conditionAdvantage, conditionDefenses, conditionSave, conditionSpellDc, enemyHas, endByAttack, gainCondition, skillDc, spellEdge, withCondition } from "./conditions";
 import { extraParts, gainTempHp, hurtEnemy, type PartRoll } from "./damage";
 import { inspireAttack } from "./inspire";
 import { extraDamages, heroAdvantage, revealed, seek } from "./strikes";
@@ -35,7 +36,7 @@ interface Use {
 export function heroEffects(game: GameData, paid: Turn, use: Use, rng: Rng, before: Pick<Turn, "character" | "budget">): Turn {
   return effectsOf(game, use.source).filter(isUsed).reduce((turn, effect) => {
     // One that would do nothing now (healing at full HP) stays out.
-    const reached = reach(effect, turn.enemies, use.aim).filter((index) => wasted(game, before.character, { ...turn, budget: before.budget }, effect, index) === null);
+    const reached = reach(effect, turn.enemies, use.aim).filter((index) => wasted(game, before.character, { ...turn, budget: before.budget }, use.source, effect, index) === null);
     return reached.length > 0 ? useEffect(game, turn, use, effect, reached, rng) : turn;
   }, paid);
 }
@@ -47,39 +48,35 @@ function useEffect(game: GameData, turn: Turn, use: Use, effect: Effect, reached
   const each = (act: (now: Turn, index: number) => Turn): Turn => reached.reduce(act, turn);
   switch (effect.do) {
     case "damage":
-      return harm(game, turn, use, effect, reached, rng);
+      return effect.when === "hit" || effect.when === "miss" ? turn : harm(game, turn, use, effect, reached, rng);
     case "heal":
-      return healHero(game, turn, source, effect, rng);
+      return effect.when === "hit" ? turn : healHero(game, turn, source, effect, rng);
     case "condition":
-      return each((now, index) => curse(game, now, source, effect, index, rng));
+      return toOf(effect) === "self" ? gainCondition(turn, "hero", effect.condition, { turns: 0, ...keptBy(game, source) }) : each((now, index) => curse(game, now, source, effect, index, rng));
     case "mark":
-      return each((now, index) => say(withEffects(now, { marked: index }), msg("battle.spell.mark", { hero, target: nameOf(now.enemies[index]!), spell: source }, "good")));
-    case "extraActions":
-      return say(spend(turn, { actions: turn.budget.actions + effect.count }), msg("battle.skill.surge", { hero }, "good"));
+      return each((now, index) => {
+        const target = nameOf(now.enemies[index]!);
+        return say(withEffects(now, { marked: index }), source.ref === "spell" ? msg("battle.spell.mark", { hero, target, spell: source }, "good") : msg("battle.skill.mark", { hero, target }, "good"));
+      });
+    case "moreActions":
+      if (effect.spell !== undefined) return say(spend(turn, { quickened: true }), msg("battle.skill.quicken", { hero, skill: source }, "good"));
+      return say(spend(turn, { actions: turn.budget.actions + (effect.count ?? 1) }), msg("battle.skill.surge", { hero }, "good"));
+    case "roll": {
+      const dice = effectDice(effect, heroUser(game, turn.character));
+      if (!dice) return say(withEffects(turn, { aiming: true }), msg("battle.skill.aim", { hero }, "good"));
+      return say(withEffects(turn, { inspired: { by: source, dice } }), msg("battle.skill.inspire", { hero, skill: source, dice: formatDice(dice) }, "good"));
+    }
     case "moreAttacks": {
+      if (effect.when === "hit" || effect.when === "always") return turn;
       const { count, damageType } = effect;
       const damage = effectDice(effect, heroUser(game, turn.character));
       const more = damage ? { unarmed: { count: (turn.budget.unarmed?.count ?? 0) + count, damage, damageType } } : { attacks: turn.budget.attacks + count };
       return say(spend(turn, more), msg("battle.skill.attacks", { hero, skill: source, count }, "good"));
     }
-    case "inspire": {
-      const dice = effectDice(effect, heroUser(game, turn.character)) ?? effect.dice;
-      return say(withEffects(turn, { inspired: { skill: source.id, dice } }), msg("battle.skill.inspire", { hero, skill: source, dice: formatDice(dice) }, "good"));
-    }
-    case "quicken":
-      return say(spend(turn, { quickened: true }), msg("battle.skill.quicken", { hero, skill: source }, "good"));
     case "shapeshift":
-      return shapeshift(turn, source.id, effect);
-    case "markEnemy":
-      return each((now, index) => say(withEffects(now, { marked: index }), msg("battle.skill.mark", { hero, target: nameOf(now.enemies[index]!) }, "good")));
-    case "conceal":
-      return conceal(game, turn, effect, rng);
-    case "shove":
-      return each((now, index) => shove(game, now, effect, index, rng));
-    case "gainCondition":
-      return gainCondition(turn, "hero", effect, { turns: 0, ...keptBy(game, source) });
-    case "aim":
-      return say(withEffects(turn, { aiming: true }), msg("battle.skill.aim", { hero }, "good"));
+      return shapeshift(turn, source, effect);
+    case "hide":
+      return hide(game, turn, effect, rng);
     default:
       return turn;
   }
@@ -94,7 +91,7 @@ const saveDc = (game: GameData, { character, effects }: Turn, stat: string | und
   stat === undefined ? spellDc(game, character) + conditionSpellDc(game, effects.heroConditions) : skillDc(game, character, stat);
 
 /** Hurts the enemies at `reached`: each one saves, or the hits land on them. */
-function harm(game: GameData, turn: Turn, use: Use, effect: EffectOf<"damage">, reached: readonly number[], rng: Rng): Turn {
+function harm(game: GameData, turn: Turn, use: Use, effect: Harm, reached: readonly number[], rng: Rng): Turn {
   const { source, aim, announced } = use;
   const power = powerOf(game, turn, source, effect);
   if (!power) return turn;
@@ -119,7 +116,7 @@ function harm(game: GameData, turn: Turn, use: Use, effect: EffectOf<"damage">, 
 }
 
 /** The save of the enemy at `index` against damage already rolled (`diceRoll`). */
-function saveOrHarm(game: GameData, before: Turn, source: Source, effect: EffectOf<"damage">, index: number, power: Dice, diceRoll: number, rng: Rng): Turn {
+function saveOrHarm(game: GameData, before: Turn, source: Source, effect: Harm, index: number, power: Dice, diceRoll: number, rng: Rng): Turn {
   const enemy = before.enemies[index];
   if (!enemy || enemy.hp <= 0 || effect.save === undefined) return before;
   const dc = saveDc(game, before, effect.dcStat);
@@ -133,7 +130,7 @@ function saveOrHarm(game: GameData, before: Turn, source: Source, effect: Effect
 }
 
 /** One hit that rolls to attack, or that always lands. */
-function strike(game: GameData, before: Turn, { source, crit: afterCrit = false }: Use, effect: EffectOf<"damage">, power: Dice, index: number, rng: Rng): Turn {
+function strike(game: GameData, before: Turn, { source, crit: afterCrit = false }: Use, effect: Harm, power: Dice, index: number, rng: Rng): Turn {
   const { character: c, enemies } = before;
   const enemy = enemies[index];
   if (!enemy) return before;
@@ -165,13 +162,13 @@ interface Save {
 }
 
 /** Damage already rolled and said lands on the enemy at `index`, with its extra parts rolled as `parts` say; then what the source does when it hits. */
-function land(game: GameData, before: Turn, source: Source, { damageType, extraDamage }: EffectOf<"damage">, index: number, rolled: number, rng: Rng, parts: PartRoll, save?: Save): Turn {
+function land(game: GameData, before: Turn, source: Source, { damageType, extraDamage }: Harm, index: number, rolled: number, rng: Rng, parts: PartRoll, save?: Save): Turn {
   const enemy = before.enemies[index];
   if (!enemy) return before;
   const dealt = Math.min(Math.max(defend(game, enemy, rolled, damageType, conditionDefenses(game, before.effects.conditions[index] ?? [])).damage, 0), enemy.hp);
   const turn = extraParts(game, hurtEnemy(game, before, index, rolled, rng, damageType), index, extraDamage, rng, parts);
   return effectsOf(game, source).filter((effect) => momentOf(effect) === "hit").reduce((now, effect) => {
-    if (effect.do === "heal") return effect.share === undefined ? healHero(game, now, source, effect, rng) : drain(game, now, dealt * effect.share);
+    if (effect.do === "heal" && effect.when === "hit") return drain(game, now, dealt * effect.share);
     return effect.do === "condition" && isStanding(now.enemies, index) && !save?.saved ? curse(game, now, source, effect, index, rng, save) : now;
   }, turn);
 }
@@ -184,7 +181,7 @@ function drain(game: GameData, turn: Turn, amount: number): Turn {
 }
 
 /** The enemy at `index` gets a condition, unless it saves. `after`: it failed this save against the damage, which ends the condition too. */
-function curse(game: GameData, before: Turn, source: Source, { condition, save, dcStat }: EffectOf<"condition">, index: number, rng: Rng, after?: Save): Turn {
+function curse(game: GameData, before: Turn, source: Source, { condition, save, dcStat }: Inflict, index: number, rng: Rng, after?: Save): Turn {
   const enemy = before.enemies[index];
   if (!enemy || isConditionImmune(game, enemy, condition)) return before;
   const target = nameOf(enemy);
@@ -194,23 +191,27 @@ function curse(game: GameData, before: Turn, source: Source, { condition, save, 
   }
   if (enemyHas(before, index, condition)) return before;
   const dc = saveDc(game, before, dcStat);
-  const { turn, check, saved } = conditionSave(game, before, index, save, dc, rng);
-  if (saved) return say(turn, msg("battle.spell.resist", { target, condition, ...check }, "warn"));
-  return say(withCondition(turn, index, condition, true, { save, dc, turns: 0, ...kept }), msg("battle.spell.condition", { hero: turn.character.name, target, condition, ...check }, "good"));
+  const best = bestSave(game, before, index, save);
+  if (best === undefined) return before;
+  const { turn, check, saved } = conditionSave(game, before, index, best, dc, rng);
+  // A skill says what happened to the enemy; a spell, that it took hold.
+  const isSpell = source.ref === "spell";
+  if (saved) return say(turn, msg(isSpell ? "battle.spell.resist" : "battle.condition.resist", { target, condition, ...check }, "warn"));
+  return say(withCondition(turn, index, condition, true, { save: best, dc, turns: 0, ...kept }), isSpell ? msg("battle.spell.condition", { hero: turn.character.name, target, condition, ...check }, "good") : msg("battle.condition.gain", { target, condition, ...check }, "good"));
 }
 
 /** The hero becomes the beast of their level, with its temporary HP, or themselves again. */
-function shapeshift(turn: Turn, key: string, effect: EffectOf<"shapeshift">): Turn {
+function shapeshift(turn: Turn, source: Source, effect: Shapeshift): Turn {
   const { name: hero, level } = turn.character;
   if (turn.effects.form) return say(withEffects(turn, { form: null }), msg("battle.skill.unshape", { hero }, "good"));
   const form = formAt(effect, level);
   if (form === undefined) return turn;
   const shaped = say(withEffects(turn, { form }), msg("battle.skill.shape", { hero, form: ref("enemy", form) }, "good"));
-  return gainTempHp(shaped, key, (effect.perLevel ?? 0) * level);
+  return gainTempHp(shaped, source, (effect.perLevel ?? 0) * level);
 }
 
 /** The hero gets HP back: what it rolls, or out of a pool, exactly what is missing. */
-function healHero(game: GameData, before: Turn, source: Source, effect: EffectOf<"heal">, rng: Rng): Turn {
+function healHero(game: GameData, before: Turn, source: Source, effect: Healing, rng: Rng): Turn {
   const c = before.character;
   const most = healLimit(effect, maxHp(game, c.stats, c.level));
   // The pool pays it.
@@ -219,13 +220,14 @@ function healHero(game: GameData, before: Turn, source: Source, effect: EffectOf
   const power = points === undefined ? powerOf(game, before, source, effect) : { count: 0, sides: 0, bonus: points };
   if (!power) return turn;
   const diceRoll = rollDice(rng, power);
+  if (effect.temporary) return gainTempHp(turn, source, diceRoll);
   const healed = heal(game, c, diceRoll);
   const character = { ...healed, hp: Math.max(Math.min(healed.hp, most), c.hp) };
   const said = { hero: c.name, hp: character.hp - c.hp, dice: formatDice(power), diceRoll };
   return say({ ...turn, character }, source.ref === "spell" ? msg("battle.spell.heal", { ...said, spell: source }, "good") : msg("battle.skill.heal", { ...said, skill: source }, "good"));
 }
 
-function conceal(game: GameData, turn: Turn, effect: EffectOf<"conceal">, rng: Rng): Turn {
+function hide(game: GameData, turn: Turn, effect: Hide, rng: Rng): Turn {
   if (!hasCheck(game, effect.check)) return turn;
   const hero = turn.character.name;
   const { success, ...check } = rollCheck(game, turn.character, effect.check, rng, alive(turn.enemies), effect.target, checkEdge(game, turn.effects.heroConditions));
@@ -239,7 +241,7 @@ export function linger(game: GameData, turn: Turn, index: number, rng: Rng): Tur
   if (!key) return turn;
   const source: Source = { ref: "spell", id: key };
   return effectsOf(game, source).reduce((now, effect) => {
-    if (effect.do !== "damage" || momentOf(effect) !== "turnEnd" || now.character.hp <= 0 || !reach(effect, now.enemies, [index]).includes(index)) return now;
+    if (effect.do !== "damage" || effect.when !== "turnEnd" || now.character.hp <= 0 || !reach(effect, now.enemies, [index]).includes(index)) return now;
     return harm(game, say(now, msg("battle.spell.lingers", { spell: source })), { source, aim: [index], announced: true }, effect, [index], rng);
   }, turn);
 }

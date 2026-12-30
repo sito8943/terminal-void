@@ -3,12 +3,14 @@
 import { addDefeated, gainXp, heal, takeDamage } from "../character";
 import { defend, healingOf, typeAndGroup, type DamagePart, type Defended } from "../damage";
 import { critDice, formatDice, rollDice } from "../dice";
+import type { Source } from "../effects/types";
+import { effectDice, healLimit, heroUser } from "../effects/utils";
 import type { GameData } from "../game-data";
 import { line, msg, nameOf, ref } from "../messages";
 import { levelUpMessages } from "../progress";
 import type { Rng } from "../rng";
 import { knownEffects } from "../skills/utils";
-import { heroModifier, maxHp } from "../stats";
+import { maxHp } from "../stats";
 import type { Dice, Enemy, Item, Message, Name, SaveKey, Tone } from "../types";
 import { conditionDefenses, conditionSave, endByDamage, skillDc } from "./conditions";
 import { collectDrops } from "./drops";
@@ -149,28 +151,31 @@ const dropMessage = (enemy: Enemy, { id, type }: Item): Message =>
   enemy.boss && type === "weapon" ? msg("boss.loot", { weapon: ref("item", id) }, "good") : msg("battle.drop", { enemy: nameOf(enemy), item: ref("item", id) }, "good");
 
 /** Temporary HP for the hero: the most of what they have and what they get, as in D&D. */
-export function gainTempHp(turn: Turn, key: string, hp: number): Turn {
+export function gainTempHp(turn: Turn, skill: Source, hp: number): Turn {
   if (hp <= (turn.effects.tempHp ?? 0)) return turn;
-  return say(withEffects(turn, { tempHp: hp }), msg("battle.skill.tempHp", { hero: turn.character.name, skill: ref("skill", key), hp }, "good"));
+  return say(withEffects(turn, { tempHp: hp }), msg("battle.skill.tempHp", { hero: turn.character.name, skill, hp }, "good"));
 }
 
 /** What the hero gets back because an enemy fell (D&D's Dark One's Blessing). Nothing for one who has fallen too. */
-const feed = (game: GameData, before: Turn): Turn =>
-  knownEffects(game, before.character, "healOnKill").reduce((turn, { key, effect: { hp = 0, perLevel = 0, stat, temporary } }) => {
+const feed = (game: GameData, before: Turn, rng: Rng): Turn =>
+  knownEffects(game, before.character, "heal.kill").reduce((turn, { key, effect }) => {
     const c = turn.character;
-    if (c.hp <= 0) return turn;
-    const amount = hp + perLevel * c.level + (stat === undefined ? 0 : heroModifier(game, c, stat));
-    if (temporary) return gainTempHp(turn, key, amount);
-    const character = heal(game, c, amount);
+    const power = effectDice(effect, heroUser(game, c));
+    if (c.hp <= 0 || !power) return turn;
+    const amount = rollDice(rng, power);
+    const source: Source = { ref: "skill", id: key };
+    if (effect.temporary) return gainTempHp(turn, source, amount);
+    const healed = heal(game, c, amount);
+    const character = { ...healed, hp: Math.max(Math.min(healed.hp, healLimit(effect, maxHp(game, c.stats, c.level))), c.hp) };
     const back = character.hp - c.hp;
-    return back > 0 ? say({ ...turn, character }, msg("battle.skill.feed", { hero: c.name, skill: ref("skill", key), hp: back }, "good")) : turn;
+    return back > 0 ? say({ ...turn, character }, msg("battle.skill.feed", { hero: c.name, skill: source, hp: back }, "good")) : turn;
   }, before);
 
 /** XP, gold, what it drops and, for a boss, the title. Theirs to keep even if the hero then loses or flees. */
 function reward(game: GameData, fallen: Turn, enemy: Enemy, rng: Rng): Turn {
   // A sparring opponent gives nothing of its own (the battle's end gives the XP) and is not a defeated enemy.
   if (enemy.hero) return fallen;
-  const turn = feed(game, fallen);
+  const turn = feed(game, fallen, rng);
   const { xpReward: xp, goldReward: gold } = enemy;
   const before = turn.character;
   const leveled = gainXp(game, before, xp);

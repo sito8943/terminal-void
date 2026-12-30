@@ -2,12 +2,14 @@
 
 import { hasCheck, rollCheck } from "../checks";
 import { critDice, formatDice, rollDice } from "../dice";
+import type { HitDamage } from "../effects/types";
 import { effectDice, heroUser } from "../effects/utils";
 import { lookup, type GameData } from "../game-data";
 import { msg, nameOf, ref } from "../messages";
 import type { Rng } from "../rng";
-import { attacksPerAction, critRoll, knownEffects } from "../skills/utils";
-import { armorClass, attackBonus, damageBonus, heroModifier, mainBonus, proficiency } from "../stats";
+import type { KnownEffect } from "../skills/types";
+import { attacksPerAction, critRoll, knownEffects, skillsOf } from "../skills/utils";
+import { armorClass, attackBonus, damageBonus, mainBonus, proficiency } from "../stats";
 import type { ConditionHit, DamageCondition, DamagePart, Dice, Ref, UnarmedStrikes } from "../types";
 import { checkEdge, combine, conditionAdvantage, conditionAttack, conditionDamage, endByAttack, heroHas, hitEnemy, isHeldUpClose } from "./conditions";
 import { DAMAGE_PRIORITY } from "./constants";
@@ -50,13 +52,15 @@ function extraDamage(game: GameData, turn: Turn, source: Ref, power: Dice | null
 function markDamage(game: GameData, turn: Turn, strike: Strike, rng: Rng): Turn {
   const key = turn.effects.concentration;
   const mark = key ? lookup(game, "spells", key).effects.find((effect) => effect.do === "mark") : undefined;
-  if (!key || !mark || turn.effects.marked !== strike.index || (strike.spell && !mark.spells)) return turn;
+  if (!key || !mark?.dice || turn.effects.marked !== strike.index || (strike.spell && !mark.spells)) return turn;
   return extraDamage(game, turn, ref("spell", key), mark.dice, mark.damageType, strike, rng);
 }
 
 /** Whether the condition of extra damage holds for this hit. */
-function applies(turn: Turn, { index, advantage, wounded }: Strike, when: DamageCondition): boolean {
+function applies(turn: Turn, { index, advantage, wounded }: Strike, when: DamageCondition | undefined): boolean {
   switch (when) {
+    case undefined:
+      return true;
     case "marked":
       return turn.effects.marked === index;
     case "advantage":
@@ -66,11 +70,17 @@ function applies(turn: Turn, { index, advantage, wounded }: Strike, when: Damage
   }
 }
 
+/** What lands on every hit goes first. */
+const priorityOf = (effect: HitDamage): number => (effect.if === undefined ? -1 : DAMAGE_PRIORITY.indexOf(effect.if));
+
 /** Everything that lands on top of a hit, in the order of DAMAGE_PRIORITY; only one of the once-per-turn ones. */
 export function extraDamages(game: GameData, before: Turn, strike: Strike, rng: Rng): Turn {
-  const extras = knownEffects(game, before.character, "extraDamage")
-    .filter(({ effect }) => (!strike.spell || effect.spells) && applies(before, strike, effect.when) && (effect.while === undefined || heroHas(before, effect.while)))
-    .toSorted((a, b) => DAMAGE_PRIORITY.indexOf(a.effect.when) - DAMAGE_PRIORITY.indexOf(b.effect.when));
+  // What a mark of a skill does is damage on a hit too: on the marked one.
+  const marks: KnownEffect<HitDamage>[] = skillsOf(game, before.character).flatMap((key) => lookup(game, "skills", key).effects.flatMap((mark) => (mark.do === "mark" && mark.dice ? [{ key, effect: { ...mark, do: "damage", when: "hit", if: "marked" } }] : [])));
+  const extras = [...marks, ...knownEffects(game, before.character, "damage.hit")]
+    // The damage of one spell is in what that spell rolls.
+    .filter(({ effect }) => effect.spell === undefined && (!strike.spell || effect.spells) && applies(before, strike, effect.if) && (effect.while === undefined || heroHas(before, effect.while)))
+    .toSorted((a, b) => priorityOf(a.effect) - priorityOf(b.effect));
   const always = extras.filter(({ effect }) => !effect.oncePerTurn);
   const user = heroUser(game, before.character);
   const turn = always.reduce((t, { key, effect }) => extraDamage(game, t, ref("skill", key), effectDice(effect, user), effect.damageType, strike, rng), markDamage(game, before, strike, rng));
@@ -83,8 +93,9 @@ export function extraDamages(game: GameData, before: Turn, strike: Strike, rng: 
 function graze(game: GameData, turn: Turn, index: number, rng: Rng): Turn {
   const { character: c, enemies } = turn;
   const enemy = enemies[index];
-  const skill = knownEffects(game, c, "missDamage")[0];
-  const damage = skill ? heroModifier(game, c, skill.effect.stat) : 0;
+  const skill = knownEffects(game, c, "damage.miss")[0];
+  const power = skill && effectDice(skill.effect, heroUser(game, c));
+  const damage = power ? rollDice(rng, power) : 0;
   if (!enemy || !skill || damage <= 0) return turn;
   const params = { skill: ref("skill", skill.key), hero: c.name, target: nameOf(enemy), damage };
   return hurtEnemy(game, say(turn, msg("battle.skill.graze", params)), index, damage, rng, c.weapon.damageType);
@@ -150,7 +161,7 @@ function weaponStrike(game: GameData, start: Turn, index: number, rng: Rng, unar
 
 /** Once per turn, a skill like Horde Breaker attacks the first other enemy standing too, for free. */
 function secondStrike(game: GameData, turn: Turn, index: number, rng: Rng): Turn {
-  const skill = knownEffects(game, turn.character, "secondTarget")[0];
+  const skill = knownEffects(game, turn.character, "moreAttacks.hit")[0];
   const other = turn.enemies.findIndex((_, i) => i !== index && isStanding(turn.enemies, i));
   if (!skill || !turn.budget.second || other < 0 || turn.character.hp <= 0) return turn;
   const target = nameOf(turn.enemies[other]!);

@@ -68,7 +68,7 @@ export function checkTarget(game: GameData, key: string, enemies: readonly Enemy
 
 /** Lowest d20 that counts: some skills never roll low in a check the hero is proficient or expert in. */
 const lowestRoll = (game: GameData, c: Character, key: string): number =>
-  checkLevel(game, c, key) !== undefined ? Math.max(1, ...knownEffects(game, c, "minimumRoll").map(({ effect }) => effect.roll)) : 1;
+  checkLevel(game, c, key) !== undefined ? Math.max(1, ...knownEffects(game, c, "roll.always").flatMap(({ effect }) => effect.atLeast ?? [])) : 1;
 
 /** Chance of success, 0–1, against these enemies if the check is opposed. */
 export function checkChance(game: GameData, c: Character, key: string, enemies: readonly Enemy[] = []): number {

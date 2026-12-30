@@ -83,7 +83,7 @@ describe("damage", () => {
   });
 
   it("when an enemy's turn ends, while the hero keeps the spell up", () => {
-    const aura = spell("aura", [{ do: "damage", to: "enemies", when: "turnEnd", dice: flat(6) }, { do: "gainCondition", condition: "blessed" }], { concentration: true });
+    const aura = spell("aura", [{ do: "damage", to: "enemies", when: "turnEnd", dice: flat(6) }, { do: "condition", to: "self", condition: "blessed" }], { concentration: true });
     const engine = createEngine(game([], [aura]));
     // With nothing left to do, the turn passes to the ogre.
     const r = engine.step(facing(), cast("aura"), seq(d(5)));
@@ -112,7 +112,7 @@ describe("what happens on a hit", () => {
 });
 
 describe("a condition the hero keeps up with a spell", () => {
-  const bless = spell("bless", [{ do: "gainCondition", condition: "blessed" }], { concentration: true });
+  const bless = spell("bless", [{ do: "condition", to: "self", condition: "blessed" }], { concentration: true });
   const other = spell("other", [{ do: "condition", condition: "asleep", save: "wis" }], { concentration: true });
   const engine = createEngine(game([], [bless, other]));
 
@@ -130,6 +130,47 @@ describe("a condition the hero keeps up with a spell", () => {
     expect(r.state.character?.mp).toBe(20);
     expect(hps(r.state)).toEqual([40]);
     expect(keysOf(r)[0]).toMatch(/^error\./);
+  });
+});
+
+const passive = (effect: Effect) => skill("trait", [effect], { cost: "passive" });
+/** Half of the hits of these types of damage. */
+const dodging = (types: string[]) => createEngine(game([skill("dodge", [{ do: "lessDamage", takes: 0.5, types }], { cost: "reaction" })]));
+/** What a hit of 10 takes from the hero who dodges those types. */
+const lost = (types: string[]) => 30 - (dodging(types).step(facing(1, { attack: { bonus: 5, damage: flat(10), damageType: "physical", count: 1 } }), END, seq(d(15))).state.character?.hp ?? 0);
+
+describe("the same effect at another moment, or with other fields", () => {
+  const ATTACK = { type: "attack", target: 0 } as const;
+
+  it("HP back can be temporary when it is used, at full HP too", () => {
+    const own = createEngine(game([skill("vigor", [{ do: "heal", dice: flat(5), temporary: true }], { cost: "bonus" })]));
+    const full = facing();
+    const r = own.step({ ...full, character: { ...full.character!, hp: own.maxHp(full.character!.stats, 1) } }, use("vigor"), seq());
+    expect(battle(r.state).effects.tempHp).toBe(5);
+  });
+
+  it("a mark of a skill has damage of its own, until the enemy falls", () => {
+    const own = createEngine(game([skill("mark", [{ do: "mark", dice: flat(3) }], { cost: "bonus" })]));
+    const marked = own.step(facing(2), use("mark", 0), seq()).state;
+    const [weapon, extra] = [own.step(facing(2), ATTACK, seq(d(15), 0)), own.step(marked, ATTACK, seq(d(15), 0))];
+    expect((hps(weapon.state)[0] ?? 0) - (hps(extra.state)[0] ?? 0)).toBe(3);
+    expect(keysOf(extra)).toContain("battle.skill.extra");
+  });
+
+  it("damage on every hit needs no condition, and may be only a stat", () => {
+    const own = createEngine(game([passive({ do: "damage", when: "hit", stat: "cha" })]));
+    const plain = createEngine(game([]));
+    expect((hps(plain.step(facing(), ATTACK, seq(d(15), 0)).state)[0] ?? 0) - (hps(own.step(facing(), ATTACK, seq(d(15), 0)).state)[0] ?? 0)).toBe(4);
+  });
+
+  it("more armor goes on top of any", () => {
+    const c = facing().character!;
+    const armorWith = (...effects: Effect[]) => createEngine(game(effects.map((effect, i) => ({ ...passive(effect), id: `trait${i}` })))).armorClass(c);
+    expect([armorWith({ do: "armor", ac: 1 }) - armorWith(), armorWith({ do: "armor", base: 20 }, { do: "armor", ac: 1 })]).toEqual([1, 21]);
+  });
+
+  it("a share of the hit can be only for some types of damage", () => {
+    expect([lost(["physical"]), lost(["fire"])]).toEqual([5, 10]);
   });
 });
 

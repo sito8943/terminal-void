@@ -5,8 +5,9 @@ import { raceOf } from "../character";
 import { checkBonus, enemyCheck, hasCheck } from "../checks";
 import { PASSIVE_BASE } from "../checks/constants";
 import { critDice, formatDice, rollDice } from "../dice";
-import type { Effect, EffectOf, Source } from "../effects/types";
-import { effectDice, effectsOf, enemyUser, healLimit, momentOf } from "../effects/utils";
+import type { Effect, Harm, Healing, Hide, Inflict, Source } from "../effects/types";
+import { momentOf, toOf } from "../effects/moments";
+import { effectDice, effectsOf, enemyUser, healLimit } from "../effects/utils";
 import { lookup, type GameData } from "../game-data";
 import { msg, nameOf } from "../messages";
 import type { Rng } from "../rng";
@@ -14,7 +15,7 @@ import { usesFor } from "../skills/utils";
 import { cantripSteps, hitsAt } from "../spells/utils";
 import { enemySpellDc, heroSave } from "../stats";
 import type { Condition, Dice, Enemy, SaveKey } from "../types";
-import { checkEdge, combine, conditionAdvantage, endByAttack, enemySkillDc, gainCondition, heroHas, saveEdge, withCondition } from "./conditions";
+import { bestSave, checkEdge, combine, conditionAdvantage, endByAttack, enemySkillDc, gainCondition, heroHas, saveEdge, withCondition } from "./conditions";
 import { extraParts, healEnemy, hurtHero, type PartRoll } from "./damage";
 import { inspire } from "./inspire";
 import { cutRoll } from "./reactions";
@@ -49,17 +50,16 @@ export function enemyEffects(game: GameData, start: EnemyMove, index: number, so
       case "summon":
         return { ...now, turn: summon(game, now.turn, enemy, source, effect.enemies) };
       case "damage":
-        return { ...now, turn: harm(game, now.turn, index, source, effect, rng) };
+        return effect.when === "hit" || effect.when === "miss" ? now : { ...now, turn: harm(game, now.turn, index, source, effect, rng) };
       case "condition":
-        return { ...now, turn: curse(game, now.turn, index, source, effect, rng) };
+        return { ...now, turn: toOf(effect) === "self" ? gainCondition(now.turn, index, effect.condition) : curse(game, now.turn, index, source, effect, rng) };
       case "heal":
-        return { ...now, turn: healSelf(game, now.turn, index, source, effect, rng) };
-      case "extraActions":
+        return effect.when === "hit" ? now : { ...now, turn: healSelf(game, now.turn, index, source, effect, rng) };
+      case "moreActions":
+        if (effect.count === undefined) return now;
         return { turn: say(now.turn, msg("battle.skill.surge", { hero: nameOf(enemy) }, "bad")), budget: { ...now.budget, actions: now.budget.actions + effect.count } };
-      case "gainCondition":
-        return { ...now, turn: gainCondition(now.turn, index, effect) };
-      case "conceal":
-        return { ...now, turn: enemyConceal(game, now.turn, index, effect, rng) };
+      case "hide":
+        return { ...now, turn: enemyHide(game, now.turn, index, effect, rng) };
       default:
         // The checker says which effects an enemy can't use yet.
         return now;
@@ -96,7 +96,7 @@ function heroSaves(game: GameData, turn: Turn, save: SaveKey, dc: number, rng: R
 }
 
 /** The enemy at `index` hurts the hero: they save, or its hits land on them. */
-function harm(game: GameData, before: Turn, index: number, source: Source, effect: EffectOf<"damage">, rng: Rng): Turn {
+function harm(game: GameData, before: Turn, index: number, source: Source, effect: Harm, rng: Rng): Turn {
   const enemy = before.enemies[index];
   const power = enemy && powerOf(game, enemy, source, effect);
   if (!enemy || !power || before.character.hp <= 0) return before;
@@ -121,7 +121,7 @@ function harm(game: GameData, before: Turn, index: number, source: Source, effec
 }
 
 /** One hit that rolls to attack the hero, or that always lands. */
-function strike(game: GameData, start: Turn, index: number, source: Source, effect: EffectOf<"damage">, power: Dice, rng: Rng): Turn {
+function strike(game: GameData, start: Turn, index: number, source: Source, effect: Harm, power: Dice, rng: Rng): Turn {
   let before = start;
   const enemy = before.enemies[index];
   if (!enemy) return before;
@@ -153,11 +153,11 @@ interface Save {
 }
 
 /** Damage already rolled and said lands on the hero, with its extra parts rolled as `parts` say; then what the source does when it hits. */
-function land(game: GameData, before: Turn, index: number, source: Source, { damageType, extraDamage }: EffectOf<"damage">, rolled: number, rng: Rng, parts: PartRoll = {}, save?: Save): Turn {
+function land(game: GameData, before: Turn, index: number, source: Source, { damageType, extraDamage }: Harm, rolled: number, rng: Rng, parts: PartRoll = {}, save?: Save): Turn {
   const hurt = hurtHero(game, before, rolled, damageType);
   const turn = extraParts(game, hurt.turn, "hero", extraDamage, rng, parts);
   return effectsOf(game, source).filter((effect) => momentOf(effect) === "hit").reduce((now, effect) => {
-    if (effect.do === "heal") return effect.share === undefined ? healSelf(game, now, index, source, effect, rng) : drain(game, now, index, hurt.lost * effect.share);
+    if (effect.do === "heal" && effect.when === "hit") return drain(game, now, index, hurt.lost * effect.share);
     return effect.do === "condition" && now.character.hp > 0 && !save?.saved ? curse(game, now, index, source, effect, rng, save) : now;
   }, turn);
 }
@@ -170,19 +170,22 @@ function drain(game: GameData, before: Turn, index: number, amount: number): Tur
 }
 
 /** The hero gets a condition, unless they save. `after`: they failed this save against the damage, which ends the condition too. */
-function curse(game: GameData, before: Turn, index: number, source: Source, { condition, save, dcStat }: EffectOf<"condition">, rng: Rng, after?: Save): Turn {
+function curse(game: GameData, before: Turn, index: number, source: Source, { condition, save, dcStat }: Inflict, rng: Rng, after?: Save): Turn {
   const enemy = before.enemies[index];
   const target = before.character.name;
   if (!enemy || before.character.hp <= 0 || heroHas(before, condition) || heroImmune(game, before, condition)) return before;
   if (save === undefined) return say(withCondition(before, "hero", condition, true, { ...(after && { save: after.save, dc: after.dc }), turns: 0 }), msg("battle.condition.start", { target, condition }, "bad"));
-  const { turn, check, saved } = heroSaves(game, before, save, saveDc(game, enemy, dcStat), rng, helpAgainst(game, before, source));
-  if (saved) return say(turn, msg("battle.spell.resist", { target, condition, ...check }, "good"));
+  const best = bestSave(game, before, "hero", save);
+  if (best === undefined) return before;
+  const { turn, check, saved } = heroSaves(game, before, best, saveDc(game, enemy, dcStat), rng, helpAgainst(game, before, source));
+  const isSpell = source.ref === "spell";
+  if (saved) return say(turn, msg(isSpell ? "battle.spell.resist" : "battle.condition.resist", { target, condition, ...check }, "good"));
   // The same save, against the same DC, ends it.
-  return say(withCondition(turn, "hero", condition, true, { save, dc: check.dc, turns: 0 }), msg("battle.spell.condition", { hero: nameOf(enemy), target, condition, ...check }, "bad"));
+  return say(withCondition(turn, "hero", condition, true, { save: best, dc: check.dc, turns: 0 }), isSpell ? msg("battle.spell.condition", { hero: nameOf(enemy), target, condition, ...check }, "bad") : msg("battle.condition.gain", { target, condition, ...check }, "bad"));
 }
 
 /** An enemy's healing. Out of a pool of `points`, it takes the whole pool at once. */
-function healSelf(game: GameData, turn: Turn, index: number, source: Source, effect: EffectOf<"heal">, rng: Rng): Turn {
+function healSelf(game: GameData, turn: Turn, index: number, source: Source, effect: Healing, rng: Rng): Turn {
   const enemy = turn.enemies[index];
   const pool = enemy && effect.points ? usesFor(game, lookup(game, "skills", source.id), enemyUser(enemy)) : null;
   const power = enemy && (pool === null ? powerOf(game, enemy, source, effect) : { count: 0, sides: 0, bonus: pool });
@@ -193,7 +196,7 @@ function healSelf(game: GameData, turn: Turn, index: number, source: Source, eff
 }
 
 /** Nimble Escape: its check (sneak) against the effect's `target` (D&D's Hide: 15), or else 10 + the hero's opposing one (spot). */
-function enemyConceal(game: GameData, turn: Turn, index: number, effect: EffectOf<"conceal">, rng: Rng): Turn {
+function enemyHide(game: GameData, turn: Turn, index: number, effect: Hide, rng: Rng): Turn {
   const enemy = turn.enemies[index];
   // A skill of a check the game doesn't have does nothing (the checker says so).
   if (!enemy || !hasCheck(game, effect.check)) return turn;

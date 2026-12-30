@@ -1,5 +1,4 @@
 import { raceOf } from "../character";
-import type { EffectOf } from "../effects/types";
 import { enemyUser } from "../effects/utils";
 import type { GameData } from "../game-data";
 import { msg, nameOf } from "../messages";
@@ -146,6 +145,12 @@ export function conditionSave(game: GameData, turn: Turn, who: Holder, save: Sav
   return { turn: helped.turn, check: helped.check, saved: helped.passed };
 }
 
+/** Of the saves an effect lets its target choose from, the one they are best at (D&D 2024's Shove: STR or DEX). */
+export function bestSave(game: GameData, turn: Turn, who: Holder, saves: SaveKey | readonly SaveKey[]): SaveKey | undefined {
+  const all = [saves].flat();
+  return all.reduce((best, key) => (saveBonus(game, turn, who, key) > saveBonus(game, turn, who, best) ? key : best), all[0]!);
+}
+
 /** A hit that may leave a condition on the hero (the wolf's Bite): they save against it. */
 export function hitHero(game: GameData, turn: Turn, { condition, save, dc }: ConditionHit, rng: Rng): Turn {
   const c = turn.character;
@@ -158,7 +163,7 @@ export function hitHero(game: GameData, turn: Turn, { condition, save, dc }: Con
 }
 
 /** The hero or an enemy gives itself a condition (Rage): no save, and no use if it has it. */
-export function gainCondition(turn: Turn, who: Holder, { condition }: EffectOf<"gainCondition">, lasting: ConditionSave = { turns: 0 }): Turn {
+export function gainCondition(turn: Turn, who: Holder, condition: Condition, lasting: ConditionSave = { turns: 0 }): Turn {
   const target = holderName(turn, who);
   if (target === undefined || conditionsOn(turn, who).includes(condition)) return turn;
   return say(withCondition(turn, who, condition, true, lasting), msg("battle.condition.start", { target, condition }, who === "hero" ? "good" : "bad"));
@@ -194,14 +199,3 @@ export const enemySkillDc = (game: GameData, enemy: Enemy, stat: string): number
   const { level, modifier } = enemyUser(enemy);
   return DC_BASE + modifier(stat) + proficiency(game, level);
 };
-
-/** The hero shoves the enemy at `index` (D&D 2024): it saves with its best of `saves` against 8 + the stat's modifier + proficiency. */
-export function shove(game: GameData, turn: Turn, { condition, stat, saves }: EffectOf<"shove">, index: number, rng: Rng): Turn {
-  const enemy = turn.enemies[index];
-  if (!enemy) return turn;
-  const dc = skillDc(game, turn.character, stat);
-  const [first] = saves;
-  if (first === undefined) return turn;
-  const save = saves.reduce((best, key) => (enemySave(game, enemy, key) > enemySave(game, enemy, best) ? key : best), first);
-  return hitEnemy(game, turn, index, { condition, save, dc }, rng);
-}

@@ -1,40 +1,44 @@
-import type { EffectRule, EffectKind } from "./types";
+import type { EffectKind, EffectMoment, EffectRule } from "./types";
 
-/** Every kind of effect and what is always true of it. The checker and the studio read it too, so a kind is described only here. */
-export const EFFECTS: Readonly<Record<EffectKind, EffectRule>> = {
-  heal: { to: ["self", "ally"], when: ["use", "hit"], enemies: true },
-  damage: { to: ["enemy", "enemies"], when: ["use", "turnEnd"], enemies: true },
-  condition: { to: ["enemy", "enemies"], when: ["use", "hit"], enemies: true },
-  mark: { to: ["enemy"], when: ["use"], only: "spell" },
-  armor: { to: ["self"], when: ["hurt"], only: "spell" },
-  extraActions: { to: ["self"], when: ["use"], enemies: true },
-  moreAttacks: { to: ["self"], when: ["use"] },
-  markEnemy: { to: ["enemy"], when: ["use"], only: "skill" },
-  conceal: { to: ["self"], when: ["use"], enemies: true },
-  aim: { to: ["self"], when: ["use"] },
-  gainCondition: { to: ["self"], when: ["use"], enemies: true },
-  shove: { to: ["enemy", "enemies"], when: ["use"] },
-  inspire: { to: ["self"], when: ["use"], only: "skill" },
-  quicken: { to: ["self"], when: ["use"], only: "skill" },
-  shapeshift: { to: ["self"], when: ["use"], only: "skill" },
-  critFrom: { to: ["self"], when: ["always"], only: "skill", enemies: true },
-  attacks: { to: ["self"], when: ["always"], only: "skill", enemies: true },
-  extraDamage: { to: ["self"], when: ["hit"], only: "skill", enemies: true },
-  missDamage: { to: ["self"], when: ["miss"], only: "skill" },
-  spellBonus: { to: ["self"], when: ["always"], only: "skill" },
-  unarmored: { to: ["self"], when: ["always"], only: "skill" },
-  healOnKill: { to: ["self"], when: ["kill"], only: "skill" },
-  guardAfterHit: { to: ["self"], when: ["hurt"], only: "skill" },
-  secondTarget: { to: ["self"], when: ["hit"], only: "skill" },
-  minimumRoll: { to: ["self"], when: ["always"], only: "skill" },
-  softenHit: { to: ["self"], when: ["hurt"], only: "skill" },
-  reduceHit: { to: ["self"], when: ["hurt"], only: "skill" },
-  cutRoll: { to: ["self"], when: ["hurt"], only: "skill" },
-  packTactics: { to: ["self"], when: ["always"], only: "skill", enemies: true },
-  summon: { to: ["self"], when: ["use"], enemies: true },
+/**
+ * Every kind of effect, the moments it can happen at (its `when`) and what is always true of it at each one. Without a `when`, it
+ * happens at the first one. All but `use` work by themselves: nobody picks them. The checker and the studio read it too, so a kind is
+ * described only here.
+ */
+export const EFFECTS: Readonly<Record<EffectKind, Readonly<Partial<Record<EffectMoment, EffectRule>>>>> = {
+  damage: {
+    use: { to: ["enemy", "enemies"], enemies: true },
+    hit: { to: ["enemy"], only: "skill", enemies: true },
+    miss: { to: ["enemy"], only: "skill" },
+    turnEnd: { to: ["enemy", "enemies"], only: "spell" },
+  },
+  heal: {
+    use: { to: ["self", "ally"], enemies: true },
+    hit: { to: ["self"], enemies: true },
+    kill: { to: ["self"], only: "skill" },
+  },
+  condition: {
+    use: { to: ["enemy", "enemies", "self"], enemies: true },
+    hit: { to: ["enemy"], enemies: true },
+  },
+  mark: { use: { to: ["enemy"] } },
+  hide: { use: { to: ["self"], enemies: true } },
+  armor: {
+    always: { to: ["self"], only: "skill" },
+    hurt: { to: ["self"], only: "spell" },
+  },
+  lessDamage: { hurt: { to: ["self"], only: "skill" } },
+  roll: {
+    use: { to: ["self"] },
+    always: { to: ["self"], only: "skill", enemies: true },
+    hurt: { to: ["self"], only: "skill" },
+  },
+  moreAttacks: {
+    use: { to: ["self"] },
+    always: { to: ["self"], only: "skill", enemies: true },
+    hit: { to: ["self"], only: "skill" },
+  },
+  moreActions: { use: { to: ["self"], enemies: true } },
+  shapeshift: { use: { to: ["self"], only: "skill" } },
+  summon: { use: { to: ["self"], enemies: true } },
 };
-
-const kinds = Object.keys(EFFECTS) as EffectKind[];
-
-/** Effects that work by themselves; the player uses the rest. */
-export const PASSIVE: ReadonlySet<EffectKind> = new Set(kinds.filter((kind) => EFFECTS[kind].when[0] !== "use"));

@@ -9,10 +9,10 @@ import { NO_EFFECTS } from "./constants";
 /** Terminal Void with a warlock's pact for its mage, and nothing else of it. */
 const hex: Skill = {
   id: "hex", classes: { mage: 1 }, cost: "bonus",
-  effects: [{ do: "markEnemy" }, { do: "extraDamage", dice: flat(3), when: "marked", damageType: "necrotic", spells: true }],
+  effects: [{ do: "mark" }, { do: "damage", when: "hit", dice: flat(3), if: "marked", damageType: "necrotic", spells: true }],
 };
-const cunning: Skill = { id: "cunning", classes: { mage: 1 }, cost: "passive", effects: [{ do: "extraDamage", dice: flat(2), when: "marked" }] };
-const blessing: Skill = { id: "blessing", classes: { mage: 3 }, cost: "passive", effects: [{ do: "healOnKill", hp: 3, perLevel: 1 }] };
+const cunning: Skill = { id: "cunning", classes: { mage: 1 }, cost: "passive", effects: [{ do: "damage", when: "hit", dice: flat(2), if: "marked" }] };
+const blessing: Skill = { id: "blessing", classes: { mage: 3 }, cost: "passive", effects: [{ do: "heal", when: "kill", dice: flat(3), perLevel: 1 }] };
 const blast: Spell = { id: "blast", classes: { mage: 1 }, cost: 0, effects: [{ do: "damage", dice: flat(5), damageType: "force", roll: "attack" }] };
 const wave: Spell = { id: "wave", classes: { mage: 1 }, cost: 0, effects: [{ do: "damage", to: "enemies", dice: flat(4), damageType: "force", save: "con" }] };
 const rebuke: Spell = { id: "rebuke", classes: { mage: 1 }, cost: 2, reaction: true, effects: [{ do: "damage", dice: flat(10), damageType: "fire", save: "dex" }] };

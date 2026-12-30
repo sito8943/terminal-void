@@ -1,6 +1,7 @@
 import type { Character } from "../character/types";
 import type { Defenses } from "../damage/types";
 import type { Dice } from "../dice/types";
+import type { Source } from "../effects/types";
 import type { Enemy } from "../enemies/types";
 import type { Message } from "../messages/types";
 import type { SaveKey } from "../stats/types";
@@ -109,7 +110,7 @@ export interface BattleEffects {
   /** HP that go before the hero's own; they don't add up, and end with the battle. */
   tempHp?: number;
   /** The die the hero keeps for a d20 that fails, and the skill that gave it. */
-  inspired?: { readonly skill: string; readonly dice: Dice } | null;
+  inspired?: { readonly by: Source; readonly dice: Dice } | null;
   /** The beast the hero is: an id of `enemies`. */
   form?: string | null;
 }

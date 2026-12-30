@@ -1,3 +1,4 @@
-export { aimsOf, attacksLeft } from "./utils";
+export { momentsOf } from "./moments";
+export { aimsOf, attacksLeft, enemyCan, harmOf } from "./utils";
 export type * from "./types";
-export { EFFECTS, PASSIVE } from "./constants";
+export { EFFECTS } from "./constants";

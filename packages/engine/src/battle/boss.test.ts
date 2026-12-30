@@ -102,7 +102,7 @@ describe("boss fight", () => {
 
   it("never sleeps", () => {
     const mage = facing("mage");
-    expect(step(mage, { type: "cast", spell: "sleep" }, never)).toMatchObject({ state: mage, messages: [{ key: "error.unshakable" }] });
+    expect(step(mage, { type: "cast", spell: "sleep" }, never)).toMatchObject({ state: mage, messages: [{ key: "error.conditionImmune" }] });
   });
 });
 

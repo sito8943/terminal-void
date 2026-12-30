@@ -37,7 +37,7 @@ describe("casting", () => {
     ["fireball", [1], "error.unknownSpell"],
     ["magic_missile", [1, "ogre", { mp: 1 }], "error.notEnoughMana"],
     ["shield", [1], "error.reaction"],
-    ["sleep", [2, "skeleton"], "error.unshakable"],
+    ["sleep", [2, "skeleton"], "error.conditionImmune"],
     ["sleep", [2, "ogre", {}, { conditions: { 0: ["asleep"] } }], "error.alreadyHas"],
   ])("%s refused: %#", (spell, args, key) => {
     const s0 = fighting(...args);
@@ -115,7 +115,7 @@ describe("damage", () => {
       const damage = (SPELLS[k] as Spell).effects.find((effect) => effect.do === "damage");
       if (!damage) continue;
       const r = step(fighting(9, "troll", { hp: 5 }), cast(k), low(d(15)));
-      expect(battle(r.state).effects.burned[0] ?? false, k).toBe(damage.damageType === "fire");
+      expect(battle(r.state).effects.burned[0] ?? false, k).toBe("damageType" in damage && damage.damageType === "fire");
     }
   });
 });

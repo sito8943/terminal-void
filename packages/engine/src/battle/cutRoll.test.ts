@@ -8,7 +8,7 @@ import { NO_EFFECTS } from "./constants";
 
 /** Terminal Void with a bard's Cutting Words for its warrior (and nothing else of it), against ogres that do 5 damage. */
 const { ogre } = TERMINAL_VOID.enemies;
-const cutting: Skill = { id: "cutting", classes: { warrior: 1 }, cost: "reaction", uses: 2, effects: [{ do: "cutRoll", dice: dice(1, 6) }] };
+const cutting: Skill = { id: "cutting", classes: { warrior: 1 }, cost: "reaction", uses: 2, effects: [{ do: "roll", when: "hurt", dice: dice(1, 6) }] };
 const bolt: Spell = { id: "bolt", cost: 0, effects: [{ do: "damage", dice: dice(0, 1, 5), roll: "attack" }] };
 const gameWith = (skills: Record<string, Skill>, spells: string[] = []): GameData => ({
   ...TERMINAL_VOID,
@@ -82,7 +82,7 @@ describe("cutRoll (Cutting Words)", () => {
     const { uses: _, ...endless } = cutting;
     const free = facing({ skills: { cutting: endless } });
     expect(free.step(free.state, END, seq(d(toHitBy(0)), d6(1))).messages[0]?.params).not.toHaveProperty("left");
-    const dodge: Skill = { ...cutting, id: "dodge", uses: 1, effects: [{ do: "softenHit", takes: 0 }] };
+    const dodge: Skill = { ...cutting, id: "dodge", uses: 1, effects: [{ do: "lessDamage", takes: 0 }] };
     const once = facing({ skills: { dodge } });
     const first = once.step(once.state, END, seq(d(19)));
     expect(first.state.character?.hp).toBe(99);

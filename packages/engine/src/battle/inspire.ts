@@ -2,7 +2,7 @@
 
 import { diceMost, rollDice } from "../dice";
 import type { GameData } from "../game-data";
-import { msg, ref } from "../messages";
+import { msg } from "../messages";
 import type { Rng } from "../rng";
 import type { AttackOutcome, Turn } from "./types";
 import { say, withEffects } from "./utils";
@@ -16,7 +16,7 @@ export function inspire<C extends { roll: number; bonus: number }>(turn: Turn, c
   const short = target - check.roll - check.bonus;
   if (!inspired || diceMost(inspired.dice) < short) return { turn, check, passed: false };
   const more = rollDice(rng, inspired.dice);
-  const spent = say(withEffects(turn, { inspired: null }), msg("battle.skill.inspired", { hero: turn.character.name, skill: ref("skill", inspired.skill), more }, "good"));
+  const spent = say(withEffects(turn, { inspired: null }), msg("battle.skill.inspired", { hero: turn.character.name, skill: inspired.by, more }, "good"));
   return { turn: spent, check: { ...check, bonus: check.bonus + more }, passed: more >= short };
 }
 

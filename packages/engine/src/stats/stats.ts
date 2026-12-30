@@ -1,6 +1,8 @@
 // Numbers that depend on class, level and weapon. Formulas from the D&D SRD 5.2.1.
 
 import { casterLevel } from "../challenge";
+import { isPassive } from "../effects/moments";
+import type { OwnArmor } from "../effects/types";
 import { learnLevel, type GameData, type StatRole } from "../game-data";
 import type { Character, ClassStats, Enemy, SaveKey } from "../types";
 
@@ -92,18 +94,21 @@ export const MAIN_STAT = "main";
 /** The modifier of one of the hero's stats, or of their class's main one. */
 export const heroModifier = (game: GameData, c: Character, stat: string): number => (stat === MAIN_STAT ? mainBonus(game, c) : statModifier(statScore(game, c, stat)));
 
-/** The armor a skill the hero knows gives by itself (`unarmored`); 0 without one. */
-const unarmored = (game: GameData, c: Character): number =>
-  Math.max(0, ...Object.values(game.skills).filter((skill) => c.level >= (learnLevel(skill, c.stats.id) ?? Infinity)).flatMap(({ effects }) => effects.flatMap((effect) =>
-    effect.do === "unarmored" ? [effect.stats.reduce((sum, stat) => sum + heroModifier(game, c, stat), effect.base)] : [])));
+/** The `armor` of the skills the hero knows. */
+const ownArmor = (game: GameData, c: Character): OwnArmor[] =>
+  Object.values(game.skills)
+    .filter((skill) => c.level >= (learnLevel(skill, c.stats.id) ?? Infinity))
+    .flatMap(({ effects }) => effects.flatMap((effect) => (isPassive(effect, "armor.always") ? [effect] : [])));
 
 /**
  * The class's armor at the level, plus the modifier of `statFor.armor` (DEX) up to the class's `armorStatMax` (heavy armor: 0); or
- * the one of an `unarmored` skill, if it is better.
+ * the `base` of an `armor` skill plus its `stats`, if it is better. The `ac` of those skills comes on top.
  */
 export function armorClass(game: GameData, c: Character): number {
   const bonus = roleModifier(game, c.stats, c.level, "armor") ?? 0;
-  return Math.max(atLevel(c.stats.armor, c.level) + Math.min(bonus, c.stats.armorStatMax ?? Infinity), unarmored(game, c));
+  const own = ownArmor(game, c);
+  const bases = own.flatMap(({ base, stats = [] }) => (base === undefined ? [] : [stats.reduce((sum, stat) => sum + heroModifier(game, c, stat), base)]));
+  return Math.max(atLevel(c.stats.armor, c.level) + Math.min(bonus, c.stats.armorStatMax ?? Infinity), ...bases) + own.reduce((sum, { ac = 0 }) => sum + ac, 0);
 }
 
 /** Added to the d20 of spell attacks. */

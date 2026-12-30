@@ -130,13 +130,11 @@ export interface MessageParams {
   "error.noAction": None;
   "error.noBonus": None;
   "error.alreadyHas": { enemy: Name; condition: Condition };
-  "error.unshakable": { enemy: Name };
+  "error.conditionImmune": { enemy: Name };
   "error.unknownSkill": None;
   "error.skillSpent": { skill: Name };
   "error.skillPassive": { skill: Name };
   "error.alreadyHidden": None;
-  "error.alreadyProne": None;
-  "error.conditionImmune": None;
   "error.alreadyMarked": None;
   /** Aiming with no attack left to use it. */
   "error.nothingToAim": None;
