@@ -1,3 +1,4 @@
+import { SCREEN_IDS } from "@terminal-void/look";
 import { suggestion, warning } from "../report";
 import type { Problem } from "../types";
 import { CAMP_OPTIONS } from "./constants";
@@ -10,6 +11,16 @@ export function campOnly({ look }: Subject): Problem[] {
   if (!Array.isArray(list)) return [warning("campOnly", 'It has to be a list, like ["save", "log"].')];
   return list.flatMap((id: unknown, i) =>
     typeof id === "string" && CAMP_OPTIONS.includes(id) ? [] : [warning(`campOnly[${i}]`, `"${String(id)}" can't be kept for the camp, so it stays in the menu. ${suggestion(String(id), CAMP_OPTIONS)}`)],
+  );
+}
+
+/** Screens with no picture: only ids of the app's screens. */
+export function blackScreens({ look }: Subject): Problem[] {
+  const list = look.blackScreens;
+  if (list === undefined) return [];
+  if (!Array.isArray(list)) return [warning("blackScreens", 'It has to be a list, like ["character", "inventory"].')];
+  return list.flatMap((id: unknown, i) =>
+    typeof id === "string" && (SCREEN_IDS as readonly string[]).includes(id) ? [] : [warning(`blackScreens[${i}]`, `"${String(id)}" is not a screen of the app, so nothing changes. ${suggestion(String(id), SCREEN_IDS)}`)],
   );
 }
 

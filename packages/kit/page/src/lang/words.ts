@@ -1156,6 +1156,9 @@ export const WORDS = {
     whole: "For the whole game",
     backgrounds: "Background pictures",
     backgroundsHint: "Optional, one for each screen. In Explore the place's picture comes first; elsewhere the screen's own does.",
+    blackScreen: "Black screen",
+    blackHint: "No picture behind it: neither its own nor the place's. Fights still show the place's.",
+    blackOn: "Not shown: this screen is black.",
     backgroundNames: {
       title: "Title",
       textSpeed: "Text speed",
@@ -1208,6 +1211,7 @@ export const WORDS = {
     camp: "Only in camp",
     campOf: (name: string) => `${name}, only in camp`,
     keepsText: "Its text changes, so players need to read it: it can't be only an icon.",
+    blackScreen: "Black screen",
     autoSave: "Auto-save after each battle",
     autoSaves: { "": "Off, and new players aren't asked", true: "Ask new players, with “on” first", false: "Ask new players, with “off” first" },
     changed: (error: string) => `${error}. The page now shows what it says: choose again.`,

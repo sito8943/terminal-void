@@ -3,7 +3,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Button } from "@sito/ui";
 import { OPTION_LABELS } from "@terminal-void/web/options";
 import { Fragment, useEffect, useState } from "react";
-import { FieldGroup, GameText, InfoTip, Link, Tabs, type Tab } from "@/shared/components";
+import { FieldGroup, GameText, InfoTip, Link, Switch, Tabs, type Tab } from "@/shared/components";
 import { PictureWell } from "@/features/things/ThingsView/PictureWell";
 import { OptionRow } from "@/features/screens/components/OptionRow";
 import type { MenusActions } from "@/features/screens/hooks/useMenus";
@@ -213,9 +213,21 @@ export function ScreenDetail({ screen, project, actions, onBack }: ScreenDetailP
               <InfoTip text={words.backgroundsHint} />
             </span>
             <div className={screen.backgrounds.length > 1 ? "detail__portraits" : "detail__portraits detail__portraits--one"}>
-              {screen.backgrounds.map((id) => (
-                <PictureWell key={id} table="screens" pictureId={id} name={words.backgroundNames[id] ?? id} label={words.backgroundNames[id] ?? id} picture={project.editing.pictures.screens?.[id]} />
-              ))}
+              {screen.backgrounds.map((id) => {
+                const isBlack = menus?.blackScreens?.includes(id) ?? false;
+                return (
+                  <div key={id} className="field">
+                    <PictureWell table="screens" pictureId={id} name={words.backgroundNames[id] ?? id} label={words.backgroundNames[id] ?? id} picture={project.editing.pictures.screens?.[id]} />
+                    {actions && (
+                      <span className="field__head">
+                        <Switch label={words.blackScreen} data-key={`black-${id}`} isOn={isBlack} onChange={(on) => actions.setBlack(id, on)} />
+                        <InfoTip text={words.blackHint} />
+                      </span>
+                    )}
+                    {isBlack && <p className="hint">{words.blackOn}</p>}
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}

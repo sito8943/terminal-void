@@ -75,6 +75,6 @@ export function editingOf({ look, texts, data, pictures, wanted, blanksAt, icons
     screenPlaces: isRecord(studio) && isRecord(studio.screens) ? studio.screens : null,
     pictures: addressesOf(pictures, pictureUrl),
     texts: textRows(texts, wanted, blanksAt),
-    menus: isRecord(look) ? { options: look.options ?? null, campOnly: look.campOnly ?? null, autoSave: look.autoSave ?? null, colors: look.colors ?? {}, icons, keepText, campOptions } : null,
+    menus: isRecord(look) ? { options: look.options ?? null, campOnly: look.campOnly ?? null, autoSave: look.autoSave ?? null, blackScreens: Array.isArray(look.blackScreens) ? look.blackScreens : null, colors: look.colors ?? {}, icons, keepText, campOptions } : null,
   };
 }
