@@ -108,6 +108,23 @@ export const FORMS: FormRules = {
       maxTargets: null,
     },
   },
+  "runAway.use": {
+    about: "Makes an enemy run from its user for a moment. It takes its reaction, and its user strikes at it as it goes: one attack with a melee weapon, by itself, if their own reaction is free. One that can't move or react (asleep, grappled) stays.",
+    example: { do: "runAway", save: "wis" },
+    fields: {
+      save: { type: "saves", about: "It stays if it saves. With a list, the best one it has. Without it, it always runs" },
+      dcStat, maxTargets,
+    },
+  },
+  "runAway.hit": {
+    about: "The same, for whoever the `damage` of the same skill or spell lands on. One that saved from the damage stays.",
+    example: { do: "runAway", when: "hit" },
+    fields: {
+      save: { type: "saves", about: "A save of its own, besides the one of the damage. With a list, the best one it has" },
+      dcStat,
+      maxTargets: null,
+    },
+  },
   "mark.use": {
     about: "Marks an enemy: each weapon hit of the hero on it does more. In a spell it needs `concentration` and `dice`, and lasts while the hero keeps it up; in a skill, until the enemy falls.",
     example: { do: "mark", dice: "1d6" },

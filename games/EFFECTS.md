@@ -64,7 +64,7 @@ With effects for `ally` and others for `enemy`, the player picks anyone, and onl
 |---|---|
 | `use` | The skill or the spell is used |
 | `always` | All the time |
-| `hit` | An attack of its user hits; for `heal` and `condition`, the `damage` of the same skill or spell lands |
+| `hit` | An attack of its user hits; for `heal`, `condition` and `runAway`, the `damage` of the same skill or spell lands |
 | `miss` | An attack of its user misses |
 | `hurt` | An enemy hits its user |
 | `kill` | An enemy falls |
@@ -248,6 +248,33 @@ For (`to`): `"enemy"`.
 
 ```json
 { "do": "condition", "when": "hit", "condition": "prone" }
+```
+
+### `runAway`
+
+**`"when": "use"`**, or without `when`. Makes an enemy run from its user for a moment. It takes its reaction, and its user strikes at it as it goes: one attack with a melee weapon, by itself, if their own reaction is free. One that can't move or react (asleep, grappled) stays.
+For (`to`): `"enemy"` (without it), `"enemies"`.
+
+| Field | Value | What it does |
+|---|---|---|
+| `save` | a save, or a list like `["str", "dex"]` | It stays if it saves. With a list, the best one it has. Without it, it always runs. |
+| `dcStat` | a stat, or `"main"` (the main one of the hero's class) | The save is against 8 + the modifier of this stat + proficiency. Without it, against the save DC of its user's spells. Needs `save`. |
+| `maxTargets` | a whole number, 1 or more | This many at most. Only with `to`: `"enemies"`. |
+
+```json
+{ "do": "runAway", "save": "wis" }
+```
+
+**`"when": "hit"`**. The same, for whoever the `damage` of the same skill or spell lands on. One that saved from the damage stays.
+For (`to`): `"enemy"`.
+
+| Field | Value | What it does |
+|---|---|---|
+| `save` | a save, or a list like `["str", "dex"]` | A save of its own, besides the one of the damage. With a list, the best one it has. |
+| `dcStat` | a stat, or `"main"` (the main one of the hero's class) | The save is against 8 + the modifier of this stat + proficiency. Without it, against the save DC of its user's spells. Needs `save`. |
+
+```json
+{ "do": "runAway", "when": "hit" }
 ```
 
 ### `mark`

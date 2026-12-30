@@ -189,6 +189,9 @@ function block(game: Obj, where: string, at: string, s: Obj, b: Obj): Problem[] 
     case "condition.use":
     case "condition.hit":
       return [...namedCondition(game, `${at}.condition`, b.condition), ...optionalSave(game, at, b, true), ...reach(at, b)];
+    case "runAway.use":
+    case "runAway.hit":
+      return [...optionalSave(game, at, b, true), ...reach(at, b)];
     case "mark.use":
       return mark(where, at, s, b, where.startsWith("spells."));
     case "armor.always":

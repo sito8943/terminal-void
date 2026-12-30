@@ -98,10 +98,16 @@ export const saveEdge = (game: GameData, list: readonly Condition[], save: SaveK
 export const canReact = (game: GameData, turn: Turn): boolean =>
   turn.effects.reactions && turn.budget.reaction && !anyOf(game, turn.effects.heroConditions, (one) => one.skipsTurn === true || one.noReactions === true);
 
+/** It can move and still has its reaction, which running away takes. The hero has no say in it: their reactions may be off. */
+export function canRun(game: GameData, turn: Pick<Turn, "character" | "budget" | "effects" | "enemies">, who: Holder): boolean {
+  const hasReaction = who === "hero" ? turn.budget.reaction : !turn.effects.ran?.includes(who);
+  return hasReaction && !anyOf(game, conditionsOn(turn, who), (one) => one.skipsTurn === true || one.noReactions === true || one.cantFlee === true);
+}
+
 /** Who has a condition: the hero, or the enemy at that position. */
 export type Holder = "hero" | number;
 
-export const conditionsOn = (turn: Turn, who: Holder): readonly Condition[] => (who === "hero" ? turn.effects.heroConditions : (turn.effects.conditions[who] ?? []));
+export const conditionsOn = (turn: Pick<Turn, "effects">, who: Holder): readonly Condition[] => (who === "hero" ? turn.effects.heroConditions : (turn.effects.conditions[who] ?? []));
 
 export const lastingOn = (turn: Turn, who: Holder): Readonly<Partial<Record<Condition, ConditionSave>>> => (who === "hero" ? turn.effects.heroSaves : (turn.effects.enemySaves[who] ?? {}));
 

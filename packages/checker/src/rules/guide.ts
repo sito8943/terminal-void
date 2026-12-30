@@ -46,7 +46,7 @@ const TARGETS: readonly (readonly [string, string])[] = [
 const MOMENTS: readonly (readonly [string, string])[] = [
   ["use", "The skill or the spell is used"],
   ["always", "All the time"],
-  ["hit", "An attack of its user hits; for `heal` and `condition`, the `damage` of the same skill or spell lands"],
+  ["hit", "An attack of its user hits; for `heal`, `condition` and `runAway`, the `damage` of the same skill or spell lands"],
   ["miss", "An attack of its user misses"],
   ["hurt", "An enemy hits its user"],
   ["kill", "An enemy falls"],

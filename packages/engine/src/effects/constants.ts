@@ -21,6 +21,10 @@ export const EFFECTS: Readonly<Record<EffectKind, Readonly<Partial<Record<Effect
     use: { to: ["enemy", "enemies", "all", "self"], enemies: true },
     hit: { to: ["enemy"], enemies: true },
   },
+  runAway: {
+    use: { to: ["enemy", "enemies"], enemies: true },
+    hit: { to: ["enemy"], enemies: true },
+  },
   mark: { use: { to: ["enemy"] } },
   hide: { use: { to: ["self"], enemies: true } },
   armor: {

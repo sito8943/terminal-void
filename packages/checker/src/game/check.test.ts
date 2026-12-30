@@ -160,6 +160,14 @@ describe("checkGame", () => {
     expectOne(casting([{ ...fire, roll: undefined, save: ["con", "dex"] }]), "error", "spells.bolt.effects[0].save", "one save");
   });
 
+  it("knows who runs away", () => {
+    const at = "spells.bolt.effects";
+    expect(found(casting([fire, { do: "runAway", when: "hit" }]))).toEqual([]);
+    expect(found(casting([{ do: "runAway", to: "enemies", save: ["con"], maxTargets: 2 }]))).toEqual([]);
+    expectOne(casting([{ do: "runAway", when: "hit" }]), "error", `${at}[0].when`, 'there is no "damage" effect');
+    expectOne(casting([fire, { do: "runAway", when: "hit", save: "cno" }]), "error", `${at}[1].save`, 'Did you mean "con"');
+  });
+
   it("knows HP back when an enemy falls", () => {
     expect(found(feeding({ dice: d6, perLevel: 1 }))).toEqual([]);
     expectOne(feeding({}), "error", "skills.brace.effects[0]", "heals nothing");

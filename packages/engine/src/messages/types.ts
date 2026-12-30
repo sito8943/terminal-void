@@ -131,6 +131,8 @@ export interface MessageParams {
   "error.noBonus": None;
   "error.alreadyHas": { enemy: Name; condition: Condition };
   "error.conditionImmune": { enemy: Name };
+  /** It can't move, or has no reaction left. */
+  "error.cantRun": { enemy: Name };
   "error.unknownSkill": None;
   "error.skillSpent": { skill: Name };
   "error.skillPassive": { skill: Name };
@@ -256,6 +258,10 @@ export interface MessageParams {
   "battle.spell.answer": { hero: string; spell: Name; cost: number };
   /** The save works, and the spell does nothing on one. */
   "battle.spell.saved": { target: Name } & SaveRoll;
+  /** Somebody runs from who used a skill or a spell, after failing a save if there was one; a strike of who they leave behind may follow. */
+  "battle.runAway": { target: Name; from: Name } & Partial<SaveRoll>;
+  "battle.runAway.saved": { target: Name } & SaveRoll;
+  "battle.runAway.strike": { attacker: Name; target: Name };
   /** A spell marks an enemy (Hex). */
   "battle.spell.mark": { hero: string; target: Name; spell: Name };
   /** A spell that stays hurts again; the save follows. */

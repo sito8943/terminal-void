@@ -168,10 +168,11 @@ export function EffectFields({ table, id, block, index, choices, moments, projec
     ] as const;
   };
   const inflict = () => {
-    if (block.to === "self") return [[condition()]] as const;
+    const what = block.do === "condition" && condition();
+    if (block.to === "self") return [[what]] as const;
     const several = <PickSwitches key="saves" label={saves.length > 1 ? words.fields.backSave : words.fields.orSaves} info={words.fields.orSavesInfo} options={statOptions} picked={saves} dataKey={key("saves")} onChange={(next) => onChange(withSaves(block, next))} />;
     const one = select("save", words.fields.backSave, [{ value: "", label: words.fields.noSave }, ...statOptions], undefined, (next) => onChange(withSaves(block, next === "" ? [] : [next])));
-    return [[condition(), saves.length > 1 ? several : one], [saves.length > 0 && dcStat(), saves.length === 1 && several, maxTargets()]] as const;
+    return [[what, saves.length > 1 ? several : one], [saves.length > 0 && dcStat(), saves.length === 1 && several, maxTargets()]] as const;
   };
   const less = () =>
     [
@@ -204,6 +205,8 @@ export function EffectFields({ table, id, block, index, choices, moments, projec
     "damage.miss": () => [[optionalStat(words.fields.healStat), dice(true)], [perLevel(words.fields.perLevelDamage), others()]],
     "condition.use": inflict,
     "condition.hit": inflict,
+    "runAway.use": inflict,
+    "runAway.hit": inflict,
     "mark.use": () => [[dice(table === "skills"), damageType(words.fields.damageTypeInfo)], [toggle("spells", words.fields.alsoOn, words.fields.spells)]],
     "hide.use": () => [
       [select("check", words.fields.check, checks.map((check) => ({ value: check, label: actions.nameOf(check, "checks") })))],

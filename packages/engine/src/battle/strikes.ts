@@ -11,7 +11,7 @@ import type { KnownEffect } from "../skills/types";
 import { attacksPerAction, critRoll, knownEffects, skillsOf } from "../skills/utils";
 import { armorClass, attackBonus, damageBonus, mainBonus, proficiency } from "../stats";
 import type { ConditionHit, DamageCondition, DamagePart, Dice, Ref, UnarmedStrikes } from "../types";
-import { checkEdge, combine, conditionAdvantage, conditionAttack, conditionDamage, endByAttack, heroHas, hitEnemy, isHeldUpClose } from "./conditions";
+import { canReact, cantAttack, checkEdge, combine, conditionAdvantage, conditionAttack, conditionDamage, endByAttack, heroHas, hitEnemy, isHeldUpClose } from "./conditions";
 import { DAMAGE_PRIORITY } from "./constants";
 import { extraParts, hurtEnemy } from "./damage";
 import { inspireAttack } from "./inspire";
@@ -167,6 +167,14 @@ function secondStrike(game: GameData, turn: Turn, index: number, rng: Rng): Turn
   const target = nameOf(turn.enemies[other]!);
   const said = say(spend(turn, { second: false }), msg("battle.skill.second", { skill: ref("skill", skill.key), hero: turn.character.name, target }, "good"));
   return weaponStrike(game, said, other, rng);
+}
+
+/** The enemy at `index` runs from the hero, who strikes at it with a melee weapon if their reaction is free. */
+export function partingStrike(game: GameData, turn: Turn, index: number, rng: Rng): Turn {
+  const { character: c, effects, enemies } = turn;
+  const enemy = enemies[index];
+  if (!enemy || c.hp <= 0 || !canReact(game, turn) || cantAttack(game, effects.heroConditions) !== undefined || armsOf(game, turn).ranged) return turn;
+  return weaponStrike(game, say(spend(turn, { reaction: false }), msg("battle.runAway.strike", { attacker: c.name, target: nameOf(enemy) }, "good")), index, rng);
 }
 
 /** One attack on the enemy at `index`: one of the attack action's (or its first), and after them, an unarmed strike a skill gave. */

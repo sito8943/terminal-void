@@ -11,7 +11,7 @@ import { levelUpMessages } from "../progress";
 import type { Rng } from "../rng";
 import { knownEffects } from "../skills/utils";
 import { maxHp } from "../stats";
-import type { Dice, Enemy, Item, Message, Name, SaveKey, Tone } from "../types";
+import type { Dice, Enemy, Item, Message, MessageKey, MessageParams, Name, SaveKey, Tone } from "../types";
 import { conditionDefenses, conditionSave, endByDamage, skillDc } from "./conditions";
 import { collectDrops } from "./drops";
 import type { Turn } from "./types";
@@ -20,10 +20,15 @@ import { say, show, withEffects } from "./utils";
 const ENEMY_TONE: Record<Defended, Tone> = { weak: "good", resists: "warn", immune: "warn", absorbs: "bad" };
 const HERO_TONE: Record<Defended, Tone> = { weak: "bad", resists: "good", immune: "good", absorbs: "good" };
 
+/** The messages of damage, which can say how a defense changed it. */
+type HitMessage = { [K in MessageKey]: "defense" extends keyof MessageParams[K] ? { key: K; params: MessageParams[K]; tone: Tone } : never }[MessageKey];
+
+const isHit = (message: Message, rolled: number): message is HitMessage => "damage" in message.params && message.params.damage === rolled;
+
 /** The hit line a defense belongs to: the last one, if it dealt this damage. */
-const hitLine = (turn: Turn, rolled: number): Message | undefined => {
+const hitLine = (turn: Turn, rolled: number): HitMessage | undefined => {
   const last = turn.messages.at(-1);
-  return last && "damage" in last.params && last.params.damage === rolled ? last : undefined;
+  return last && isHit(last, rolled) ? last : undefined;
 };
 
 /**
@@ -36,7 +41,7 @@ function sayDefended(turn: Turn, target: Name, rolled: number, { damage, defende
   const type = ref("damageType", damageType);
   if (!hit) return say(turn, msg(`battle.${defended}`, { enemy: target, damageType: type, damage: Math.abs(damage) }, tones[defended]));
   const defense = { defense: defended, damageType: type, damage: Math.max(damage, 0), ...(damage < 0 && { healed: -damage }) };
-  const amended = { ...hit, params: { ...hit.params, ...defense } } as Message;
+  const amended = { ...hit, params: { ...hit.params, ...defense } } as HitMessage;
   const swap = (lines: readonly Message[]) => [...lines.slice(0, -1), amended];
   return { ...turn, messages: swap(turn.messages), log: turn.log.at(-1) === hit ? swap(turn.log) : turn.log };
 }

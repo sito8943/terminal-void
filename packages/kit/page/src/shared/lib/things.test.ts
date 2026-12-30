@@ -629,6 +629,13 @@ describe("effects of skills and spells", () => {
     expect([{ do: "lessDamage" }, { do: "roll", when: "hurt", dice: "1d6" }, { do: "roll", when: "hurt", gives: "disadvantage" }].map((block) => needs("skills", block, passive))).toEqual([[["cost", "reaction"]], [["cost", "reaction"]], []]);
   });
 
+  it("who runs away when the damage lands has saved from it already", () => {
+    const fright = firstBlock("runAway", FEW, "spells");
+    expect(fright).toEqual({ do: "runAway", save: "con" });
+    expect(moved(fright, "hit", "spells")).toEqual({ do: "runAway", when: "hit" });
+    expect(moved({ do: "runAway", when: "hit" }, "use", "spells")).toEqual(fright);
+  });
+
   it("damage changes how it lands, without what only goes with the other ways", () => {
     const burst = { do: "damage", dice: "3d6", save: "wis", onSave: "none" } as const;
     expect(withLanding(burst, "attack", FEW.stats)).toEqual({ do: "damage", dice: "3d6", roll: "attack" });
