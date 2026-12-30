@@ -125,7 +125,7 @@ high to low. Whoever is surprised rolls with disadvantage. The menu only opens o
 |---|---|
 | Action | Attack (two hits from level 5 for warrior and hunter), spells, flee (11 or more on a d20) |
 | Bonus action | Potion, Second Wind, Hunter's Mark, Hide, Steady Aim |
-| Reaction, by itself on the enemies' turns | Shield, when it stops the hit; Uncanny Dodge, on the first hit |
+| Reaction, by itself on the enemies' turns | Shield, when it stops the hit of a weapon or a spell, or a Magic Missile; Uncanny Dodge, on the first hit |
 | Free | Action Surge: one extra action, once per battle |
 
 - **Attack:** d20 + bonus against the target's armor (AC). 1 misses; 20 is a critical hit and rolls the damage dice twice.
@@ -170,7 +170,7 @@ Mage spells by level:
 |---|---|---|---|
 | 1 | Fire Bolt | 0 | Attack, 1d10 (2d10 from level 5). Fire |
 | 1 | Magic Missile | 2 | Three darts of 1d4+1, never miss. Each can have its own target |
-| 1 | Shield | 2 | Reaction: +5 AC until your next turn |
+| 1 | Shield | 2 | Reaction: +5 AC until your next turn, and Magic Missile does nothing |
 | 2 | Sleep | 2 | One enemy sleeps until it saves or is hurt. Not the undead |
 | 2 | Burning Hands | 2 | 3d6 to two enemies. Fire |
 | 3 | Scorching Ray | 3 | Three attacks of 2d6, each with its own target. Fire |
