@@ -95,6 +95,7 @@ export const ui: GenericUiTexts = {
     useOn: (name, enemy) => `${name} ${enemy}`,
     attackWho: "Attack which enemy?",
     useOnWho: (name) => `${name}: which enemy?`,
+    useOnAnyone: (name) => `${name}: on whom?`,
     splitWho: (name, n, hits, aimed) => `${name}, ${n} of ${hits}${aimed && ` (so far: ${aimed})`}: which enemy?`,
     restAt: (enemy) => `The rest at ${enemy}`,
     pickSkill: "Which skill?",

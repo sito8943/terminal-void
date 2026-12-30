@@ -1,7 +1,7 @@
 import { attacksLeft, entryOf, formatDice, type Action, type BattlePhase, type Character } from "@terminal-void/engine";
 import type { BattleMove, GameLook } from "@terminal-void/look";
 import { conditionName, resolveName, type Locale } from "@/lang";
-import { attacksPerAction, dataOf, skillError, skillsOf, skillUsesLeft, spellCost, spellError, spellHits, spellsOf } from "@/shared/lib/engine";
+import { attacksPerAction, dataOf, maxHp, skillAims, skillError, skillsOf, skillUsesLeft, spellCost, spellError, spellHits, spellsOf } from "@/shared/lib/engine";
 import { LOOK } from "@/shared/lib/game";
 import { BATTLE_ROOT } from "@/shared/views/constants";
 import type { BattleMenu, Option, ScreenView } from "@/shared/views/types";
@@ -34,6 +34,7 @@ export function battleView(
   const aim = (say: (enemy: string) => string, action: (target: number) => Action, who = standing): Option[] =>
     who.map((s) => actOption(foeLine(s), action(s.target), say(s.name)));
 
+  const ownLine = sheet.fighterHp(c.name, c.hp, maxHp(c.stats, c.level));
   const attackTargets = aim(lines.attackTarget, (target) => ({ type: "attack", target }));
   const form = effects.form ? dataOf("enemies", effects.form) : undefined;
   const attacks = attacksLeft(budget) + budget.actions * ((form?.attack.count ?? attacksPerAction(c)) - 1);
@@ -65,22 +66,30 @@ export function battleView(
   });
 
   const skills = skillsOf(c)
-    .map((skill) => ({ skill, valid: standing.filter((s) => skillError(c, battle, skill, s.target) === null) }))
+    .map((skill) => {
+      const aims = skillAims(skill);
+      // Who it could be for: the hero, the enemies standing, or nobody to pick (then any of them does for the check).
+      const who = [
+        ...(aims.ally ? [{ target: "hero" as const, label: ownLine, name: c.name }] : []),
+        ...(aims.enemy || !aims.ally ? standing.map((s) => ({ target: s.target, label: foeLine(s), name: s.name })) : []),
+      ];
+      return { skill, isForAllies: aims.ally, isAimed: (aims.ally || aims.enemy) && who.length > 1, valid: who.filter(({ target }) => skillError(c, battle, skill, target) === null) };
+    })
     .filter(({ valid }) => valid.length > 0)
-    .map(({ skill, valid }) => {
+    .map(({ skill, isForAllies, isAimed, valid }) => {
       const name = resolveName(t, { ref: "skill", id: skill });
       const description = entryOf(t.content.skills, skill)?.description;
       const left = skillUsesLeft(c, battle, skill);
-      const { hp, target } = dataOf("skills", skill);
+      const { hp } = dataOf("skills", skill);
       const counted = left === null ? name : lines.usesLeft(name, left);
       const label = hp ? sheet.hpCost(counted, hp) : counted;
-      const aimed = target === "enemy" && !single;
-      const option = aimed ? openMenu(label, { kind: "skill", skill }) : actOption(label, { type: "skill", skill }, name);
+      const option = isAimed ? openMenu(label, { kind: "skill", skill }) : actOption(label, { type: "skill", skill }, name);
       return {
         skill,
         name,
+        isForAllies,
         option: { ...option, detail: description, picture: abilityPicture("skills", skill) },
-        targets: aimed ? aim((e) => lines.useOn(name, e), (to) => ({ type: "skill", skill, target: to }), valid) : [],
+        targets: isAimed ? valid.map((one) => actOption(one.label, { type: "skill", skill, target: one.target }, lines.useOn(name, one.name))) : [],
       };
     });
 
@@ -152,7 +161,7 @@ export function battleView(
         return { question: lines.pickSpell, options: [...spells.map((s) => s.option), back(BATTLE_ROOT)] };
       case "skill": {
         const picked = skills.find((s) => s.skill === menu.skill);
-        return picked ? { question: lines.useOnWho(picked.name), options: [...picked.targets, back({ kind: "skills" })] } : root;
+        return picked ? { question: picked.isForAllies ? lines.useOnAnyone(picked.name) : lines.useOnWho(picked.name), options: [...picked.targets, back({ kind: "skills" })] } : root;
       }
       case "throw": {
         const picked = throwables.find((th) => th.id === menu.item);
