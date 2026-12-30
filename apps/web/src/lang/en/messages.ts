@@ -57,6 +57,7 @@ export const messages: GenericMessageTexts = {
   "error.noAction": () => "You already used your action this turn.",
   "error.noBonus": () => "You already used your bonus action this turn.",
   "error.alreadyHas": ({ enemy }, _, { condition }) => `${enemy} is already ${lower(condition?.name ?? "")}.`,
+  "error.cantRun": ({ enemy }) => `${enemy} can't run away now.`,
   "error.conditionImmune": ({ enemy }) => `${enemy} is immune to that.`,
   "error.unknownSkill": () => "You don't know that skill.",
   "error.skillSpent": ({ skill }) => `${skill} is spent for this battle.`,
@@ -142,6 +143,10 @@ export const messages: GenericMessageTexts = {
   "battle.spell.mark": ({ hero, target, spell }) => `${hero} casts ${spell} on ${target}!`,
   "battle.spell.lingers": ({ spell }) => `${spell} is still there!`,
   "battle.concentration.stays": (p, show) => `${lead(show.attack && dice.save(p))}${p.hero} keeps ${p.spell} up.`,
+  "battle.runAway": ({ target, from, roll, bonus, dc }, show) =>
+    `${lead(show.attack && roll !== undefined && bonus !== undefined && dc !== undefined && dice.save({ roll, bonus, dc }))}${target} runs from ${from} for a moment!`,
+  "battle.runAway.saved": (p, show) => `${lead(show.attack && dice.save(p))}${p.target} doesn't run.`,
+  "battle.runAway.strike": ({ attacker, target }) => `Reaction! ${attacker} strikes at ${target} on the way out.`,
   "battle.concentration.end": ({ hero, spell, roll, bonus, dc }, show) =>
     `${lead(show.attack && roll !== undefined && bonus !== undefined && dc !== undefined && dice.save({ roll, bonus, dc }))}${hero}'s ${spell} ends.`,
   "battle.spell.condition": (p, show, { condition }) =>

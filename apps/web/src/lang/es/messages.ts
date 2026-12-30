@@ -57,6 +57,7 @@ export const messages: GenericMessageTexts = {
   "error.noAction": () => "Ya usaste tu acción este turno.",
   "error.noBonus": () => "Ya usaste tu acción adicional este turno.",
   "error.alreadyHas": ({ enemy }, _, { condition }) => `${enemy} ya está ${lower(condition?.name ?? "")}.`,
+  "error.cantRun": ({ enemy }) => `${enemy} no puede huir ahora.`,
   "error.conditionImmune": ({ enemy }) => `${enemy} es inmune a eso.`,
   "error.unknownSkill": () => "No conoces esa habilidad.",
   "error.skillSpent": ({ skill }) => `Ya no te quedan usos de ${skill} en este combate.`,
@@ -142,6 +143,10 @@ export const messages: GenericMessageTexts = {
   "battle.spell.mark": ({ hero, target, spell }) => `¡${hero} lanza ${spell} sobre ${target}!`,
   "battle.spell.lingers": ({ spell }) => `¡${spell} sigue ahí!`,
   "battle.concentration.stays": (p, show) => `${lead(show.attack && dice.save(p))}${p.hero} mantiene ${p.spell}.`,
+  "battle.runAway": ({ target, from, roll, bonus, dc }, show) =>
+    `${lead(show.attack && roll !== undefined && bonus !== undefined && dc !== undefined && dice.save({ roll, bonus, dc }))}¡${target} huye de ${from} por un momento!`,
+  "battle.runAway.saved": (p, show) => `${lead(show.attack && dice.save(p))}${p.target} no huye.`,
+  "battle.runAway.strike": ({ attacker, target }) => `¡Reacción! ${attacker} golpea a ${target} mientras se aleja.`,
   "battle.concentration.end": ({ hero, spell, roll, bonus, dc }, show) =>
     `${lead(show.attack && roll !== undefined && bonus !== undefined && dc !== undefined && dice.save({ roll, bonus, dc }))}Se acaba ${spell} de ${hero}.`,
   "battle.spell.condition": (p, show, { condition }) =>
