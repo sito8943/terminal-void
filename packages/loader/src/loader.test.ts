@@ -94,7 +94,7 @@ describe("the shares and limits of the data in the texts", () => {
     },
   };
   const data = {
-    spells: { bite: { drain: 0.5 } },
+    spells: { bite: { effects: [{ do: "damage", dice: "1d4" }, { do: "heal", when: "hit", share: 0.5 }] } },
     skills: { dodge: { effects: [{ do: "softenHit", takes: 0.07 }] }, stab: { effects: [{ do: "extraDamage", dice: "1d6", moreDieEvery: 2 }] }, toll: { uses: 1, below: 0.125, effects: [] }, feed: { effects: [{ do: "healOnKill", hp: 3 }] }, plain: { effects: [] } },
     items: { flask: { damage: "2d8" }, rum: { effect: { hp: "1d6" } } },
   };
@@ -128,7 +128,7 @@ describe("the numbers of the class rules in the texts", () => {
     },
   };
   const data = {
-    spells: { hex: { marks: { dice: "1d6" } } },
+    spells: { hex: { effects: [{ do: "mark", dice: "1d6" }] } },
     skills: {
       hands: { uses: { perLevel: 5 }, effects: [{ do: "heal", points: true }] },
       life: { effects: [{ do: "heal", perLevel: 5, upTo: 0.5 }] },
@@ -151,24 +151,24 @@ describe("the numbers of the class rules in the texts", () => {
 
   it("reads the dice inside blocks and marks, and leaves the ids of the forms", () => {
     const game = gameFrom({
-      spells: { hex: { marks: { dice: "1d6" } } },
+      spells: { hex: { effects: [{ do: "mark", dice: "1d6" }] } },
       skills: { arts: { effects: [{ do: "moreAttacks", damage: "1d6", byLevel: { "5": "1d8" } }, { do: "shapeshift", forms: { "2": "wolf" } }] } },
     });
-    expect(game.spells.hex?.marks).toEqual({ dice: oneDie(6) });
+    expect(game.spells.hex?.effects).toEqual([{ do: "mark", dice: oneDie(6) }]);
     expect(game.skills.arts?.effects).toEqual([{ do: "moreAttacks", damage: oneDie(6), byLevel: { "5": oneDie(8) } }, { do: "shapeshift", forms: { "2": "wolf" } }]);
   });
 });
 
 describe("the numbers of the data in the texts", () => {
   const data = {
-    spells: { darts: { hits: 3, cost: 2, power: "1d4+1" }, ward: { reaction: true, cost: 4, shield: { ac: 5 } }, wave: { maxTargets: 2, summon: ["crab", "crab", "eel"] } },
-    skills: { flurry: { effects: [{ do: "attacks", count: 2 }, { do: "summon", enemies: ["crab", "eel"] }] }, barb: { effects: [{ do: "critFrom", roll: 19 }, { do: "extraDamage", dice: "1d4" }, { do: "heal", dice: "1d8" }] } },
+    spells: { darts: { cost: 2, effects: [{ do: "damage", dice: "1d4+1", hits: 3 }] }, ward: { reaction: true, cost: 4, effects: [{ do: "armor", ac: 5 }] }, wave: { effects: [{ do: "damage", to: "enemies", dice: "1d6", maxTargets: 2 }, { do: "summon", enemies: ["crab", "crab", "eel"] }] } },
+    skills: { flurry: { effects: [{ do: "attacks", count: 2 }, { do: "summon", enemies: ["crab", "eel"] }] }, barb: { effects: [{ do: "damage", dice: "1d4", roll: "attack", hits: 2 }, { do: "critFrom", roll: 19 }, { do: "heal", dice: "1d8" }] } },
     items: { rum: { effect: { hp: "1d6+2", mp: "1d6" } }, flask: { damage: "2d8" } },
   };
   const written = {
     content: {
       spells: { darts: { description: "{hits} darts of {dice}" }, ward: { description: "+{ac} armor" }, wave: { description: "{targets} hit, {summons} join" } },
-      skills: { flurry: { description: "{count} attacks, {summons} join" }, barb: { description: "{roll} or more, +{dice}" } },
+      skills: { flurry: { description: "{count} attacks, {summons} join" }, barb: { description: "{roll} or more, +{dice}, {hits} times" } },
       items: { rum: { description: "{hp} HP, {mp} MP" }, flask: { description: "{damage}, {hp}" }, lost: { description: "{hp}" } },
     },
     words: { ui: { lines: { reactionsDetail: "for {cost} MP" } } },
@@ -187,7 +187,7 @@ describe("the numbers of the data in the texts", () => {
     const { content, words } = textsFrom(written, data) as Filled;
     expect([content.spells.darts.description("1d4+1"), content.spells.ward.description("")]).toEqual(["3 darts of 1d4+1", "+5 armor"]);
     expect(content.spells.wave.description("")).toBe("2 hit, 3 join");
-    expect(content.skills.barb.description).toBe("19 or more, +1d4");
+    expect(content.skills.barb.description).toBe("19 or more, +1d4, 2 times");
     expect(content.skills.flurry.description).toBe("2 attacks, 2 join");
     expect(Object.values(content.items)).toEqual([{ description: "1d6+2 HP, 1d6 MP" }, { description: "2d8, {hp}" }, { description: "{hp}" }]);
     expect(words.ui.lines.reactionsDetail).toBe("for 4 MP");
@@ -278,7 +278,7 @@ it("never throws, whatever the files hold", () => {
 it("says which blanks a place has", () => {
   expect(blanksAt(["story", "boss.appears"])).toEqual(["enemy"]);
   expect(blanksAt(["content", "spells", "any", "description"])).toEqual(["dice", "hits", "targets", "cost", "ac", "summons", "drain", "extra"]);
-  expect(blanksAt(["content", "spells", "ward", "description"], { spells: { ward: { cost: 2, shield: { ac: 5 } } } })).toEqual(["dice", "cost", "ac"]);
+  expect(blanksAt(["content", "spells", "ward", "description"], { spells: { ward: { cost: 2, effects: [{ do: "armor", ac: 5 }] } } })).toEqual(["dice", "cost", "ac"]);
   expect(blanksAt(["words", "ui", "update", "steps"])).toEqual(["hero"]);
   expect(blanksAt(["content", "rooms", "any", "name"])).toEqual([]);
 });

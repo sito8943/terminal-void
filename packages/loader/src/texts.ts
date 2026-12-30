@@ -53,8 +53,20 @@ const sizeOf = (list: unknown): number | undefined => (Array.isArray(list) ? lis
 /** A share of the data (0.5) as the percent a text says (50). */
 const percentOf = (share: unknown): number | undefined => (typeof share === "number" ? Number((share * 100).toFixed(1)) : undefined);
 
+const effectsOf = (effects: unknown): Obj[] => (Array.isArray(effects) ? effects : []).map(obj);
+
+/** The numbers any effect can have, of a skill or a spell. `first`: the first effect that has a field gives it. */
+function effectNumbers(effects: unknown) {
+  const all = effectsOf(effects);
+  const first = (key: string) => all.map((effect) => effect[key]).find(isNumber);
+  return { first, hits: first("hits"), targets: first("maxTargets"), drain: percentOf(first("share")), summons: sizeOf(all.find((effect) => effect.do === "summon")?.enemies) };
+}
+
 /** The numbers of a spell that its description can say. Its dice depend on the hero, so the app fills `{dice}`. */
-const spellNumbers = (spell: Obj): Obj => ({ hits: spell.hits, targets: spell.maxTargets, cost: spell.cost, ac: obj(spell.shield).ac, summons: sizeOf(spell.summon), drain: percentOf(spell.drain), extra: obj(spell.marks).dice });
+function spellNumbers({ cost, effects }: Obj): Obj {
+  const { first, ...numbers } = effectNumbers(effects);
+  return { ...numbers, cost, ac: first("ac"), extra: effectsOf(effects).find((effect) => effect.do === "mark")?.dice };
+}
 
 /** What a language says of the rolls, for the descriptions. */
 interface Said {
@@ -90,19 +102,20 @@ function saidIn(texts: unknown, lang: string, data: Obj = {}): Said {
 
 const isText = (value: unknown): value is string => typeof value === "string";
 
-/** The numbers of a skill and of its effects, and its saves. The first effect that has each one gives it. */
+/** The numbers of a skill and of its effects, and its saves. */
 function skillNumbers({ effects, uses, spends, below }: Obj, { anyOf, advantage, disadvantage }: Said): Obj {
-  const all = (Array.isArray(effects) ? effects : []).map(obj);
-  const first = (key: string) => all.map((effect) => effect[key]).find(isNumber);
+  const { first, ...numbers } = effectNumbers(effects);
+  const all = effectsOf(effects);
   const saves = all.map((effect) => effect.saves).find(Array.isArray)?.filter(isText) ?? [];
   return {
+    ...numbers,
     // Unarmed strikes roll their `damage`.
     dice: first("dice") ?? first("damage"),
-    roll: first("roll"),
+    // The roll of an attack is no number.
+    roll: all.map(({ roll }) => roll).find((roll) => typeof roll === "number"),
     target: first("target"),
     count: first("count"),
     hp: first("hp"),
-    summons: sizeOf(all.find((effect) => effect.do === "summon")?.enemies),
     takes: percentOf(first("takes")),
     every: first("moreDieEvery"),
     // Only a plain number: one that grows depends on the hero.
@@ -144,7 +157,7 @@ const reactionNumbers = (data: Obj): Obj => ({ cost: Object.values(obj(data.spel
 /** Lines that say numbers of `data/`, by place: they are filled when the game loads, so they can't disagree with the rules. */
 const NUMBERS: readonly { at: readonly string[]; blanks: readonly string[]; from: (data: Obj, id: string, said: Said) => Obj }[] = [
   { at: ["content", "spells", "*", "description"], blanks: ["hits", "targets", "cost", "ac", "summons", "drain", "extra"], from: (data, id) => spellNumbers(rowOf(data, "spells", id)) },
-  { at: ["content", "skills", "*", "description"], blanks: ["dice", "roll", "target", "count", "hp", "summons", "takes", "every", "uses", "perLevel", "upTo", "spends", "base", "below", "saves", "advantage", "disadvantage"], from: (data, id, said) => skillNumbers(rowOf(data, "skills", id), said) },
+  { at: ["content", "skills", "*", "description"], blanks: ["dice", "roll", "target", "count", "hp", "summons", "takes", "every", "uses", "perLevel", "upTo", "spends", "base", "below", "saves", "hits", "targets", "drain", "advantage", "disadvantage"], from: (data, id, said) => skillNumbers(rowOf(data, "skills", id), said) },
   { at: ["content", "items", "*", "description"], blanks: ["hp", "mp", "damage", "weak"], from: (data, id) => itemNumbers(rowOf(data, "items", id), data) },
   { at: ["content", "conditions", "*", "description"], blanks: ["turns", "dice", "spellDc"], from: (data, id) => conditionNumbers(rowOf(data, "conditions", id)) },
   { at: ["words", "ui", "lines", "reactionsDetail"], blanks: ["cost"], from: reactionNumbers },
