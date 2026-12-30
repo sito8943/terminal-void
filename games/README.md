@@ -413,7 +413,7 @@ Skills and spells can also be triggered by a condition, with no need of their co
 What enemies can use for now: `summon` (only enemies: these enemies join the battle and act from the next round), `damage`,
 `moreActions` with `count`, `heal` (`perLevel` counts its caster level, from its challenge rating) and, as passives on its attacks, `moreAttacks` with `perAction`, `roll` with `critFrom`, `damage` on a `hit` with
 `if: "wounded"`, and `roll` with `if: "pack"` (only enemies, like the SRD's Pack Tactics: advantage on its attacks while another enemy of the battle
-stands and can act; asleep or paralyzed ones don't count, prone ones do). `condition` too, on the hero, or on itself as soon as it doesn't have it, and `hide` (the SRD goblin's Nimble Escape): a
+stands and can act; asleep or paralyzed ones don't count, prone ones do). `condition` too, on the hero, or on itself as soon as it doesn't have it, `runAway` (the hero runs, with their reaction, and it strikes at them), and `hide` (the SRD goblin's Nimble Escape): a
 skill with only `hide` waits until the enemy has attacked, then it rolls its check against its `target` (or 10 + the hero's
 opposing one); hidden, the hero attacks it with disadvantage and its next attack has advantage. Before attacking it, the hero looks
 for it: their `spot` against its roll; finding it ends the hiding. The checker says which effects an enemy can't use yet.

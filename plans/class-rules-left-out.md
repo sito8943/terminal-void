@@ -8,7 +8,9 @@ against fiends and undead, Divine Spark's damage.
 1. (Done) Shield: +5 armor against spells that roll to attack too, and `stops`, the spells that do nothing to the hero while it is up
    (Magic Missile). Enemies don't cast at the hero a spell that is being stopped. Still not here: a hero met as an opponent never
    raises it, as enemies have no reactions.
-2. Dissonant Whispers: the enemy that fails its save doesn't flee.
+2. (Done) Dissonant Whispers: a new effect, `runAway`. Who fails the save runs for a moment, with its reaction, and who it leaves behind
+   strikes at it once with a melee weapon, with theirs. It works on the hero too, when an opponent casts it. There are no distances, so
+   it doesn't have to come back; one that can't move or react stays.
 3. Sleep: one save, not two.
 4. Mind Spike: no concentration.
 5. Hunter's Mark (Favored Enemy): no free casts. Uses are per battle, so they would always be free.
