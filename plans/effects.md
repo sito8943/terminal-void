@@ -55,10 +55,12 @@ The same data always means the same thing: no free text and no formula is ever i
 
 ## The builder
 
-- An effect reads as a sentence whose words are the controls: "When used, deal [1d8] + [WIS] [radiant] damage to [one enemy]".
-- Optional parts are buttons under it (+ Add per level), so a simple effect stays short.
-- Start from a ready one, or from a grid of the 12 effects.
-- Try it beside the form: the player's button, who can be chosen, and what happens.
+Simple first: a first try with the sentence's words as controls showed too much at once.
+
+- A skill is a short list, one line for each effect (Heal, 1d8 + WIS, You or an ally), under the moment it happens (When used).
+- A click opens one line, never two: who, how much, and its type. The rest (when, a save, more per level) is in "More options".
+- "+ Add effect" shows the 12 effects by name.
+- "Try it" opens the player's button under the list, who can be chosen, and what happens.
 
 ## Steps
 
@@ -67,5 +69,5 @@ Each step ends with every test green, and with the same seeds giving the same ba
 1. Who: `to` on each effect, the hero as a target in the actions and the menu, Divine Spark as one skill.
 2. Spells use the same `effects` list as skills.
 3. When: the triggers, and the 27 blocks become the 12 of the table.
-4. Studio: one effect builder for skills and spells (when, who, what), with a sentence that says what it does.
+4. Studio: the builder above, for skills and spells.
 5. The data of every game changes to the new form with a script; the checker explains the old fields. One form, no old one kept.
