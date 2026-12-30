@@ -22,7 +22,7 @@ function helpNumbers(): HelpNumbers {
     maxLevel,
     advantageDice: "dice" in advantage ? advantage.dice : 1,
     advantageBonus: "bonus" in advantage ? advantage.bonus : 0,
-    sureSpells: spells.some((s) => Object.keys(s.classes ?? {}).length > 0 && s.roll === "none" && s.target !== "self"),
+    sureSpells: spells.some((s) => Object.keys(s.classes ?? {}).length > 0 && s.effects.some((e) => e.do === "damage" && !e.roll && !e.save)),
     reactionSpells: spells.some((s) => s.reaction),
   };
 }

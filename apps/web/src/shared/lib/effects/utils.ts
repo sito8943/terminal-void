@@ -1,4 +1,4 @@
-import { entryOf, type Message, type Name, type Ref } from "@terminal-void/engine";
+import { entryOf, type Effect, type Message, type Name, type Ref } from "@terminal-void/engine";
 import type { HistoryEntry } from "@/shared/lib/session";
 import { GAME, LOOK } from "@/shared/lib/game";
 import { ARRIVAL_KEYS, MAX_SOUNDS, MINOR_SOUNDS } from "./constants";
@@ -9,8 +9,12 @@ const isEnemy = (name: Name): name is Ref => typeof name !== "string" && name.re
 /** The element the look gives a damage type, if any. */
 const typeElement = (type?: string): Element | undefined => (type === undefined ? undefined : entryOf<Element>(LOOK.damageElements, type));
 
-/** A spell's element comes from its damage type; with none, or none in the look, there is none (the caller falls back to "force"). */
-const elementOf = (spell: Name): Element | undefined => (typeof spell === "string" ? undefined : typeElement(entryOf(GAME.spells, spell.id)?.damageType));
+/** The element of a spell (or of a skill that hits like one) comes from its damage type; with none, or none in the look, there is none (the caller falls back to "force"). */
+function elementOf(source: Name): Element | undefined {
+  if (typeof source === "string") return undefined;
+  const row = entryOf<{ effects: readonly Effect[] }>(source.ref === "skill" ? GAME.skills : GAME.spells, source.id);
+  return typeElement(row?.effects.find((effect) => effect.do === "damage")?.damageType);
+}
 
 /** An attack that lands: on an enemy it flashes, on the hero the screen shakes. */
 const strike = (target: Name, damage: number, sound: SoundKey, critical = false, element?: Element): GameEffect =>

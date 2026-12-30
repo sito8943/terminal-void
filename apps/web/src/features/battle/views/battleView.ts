@@ -1,7 +1,7 @@
 import { attacksLeft, entryOf, formatDice, type Action, type BattlePhase, type Character } from "@terminal-void/engine";
 import type { BattleMove, GameLook } from "@terminal-void/look";
 import { conditionName, resolveName, type Locale } from "@/lang";
-import { attacksPerAction, dataOf, maxHp, skillAims, skillError, skillsOf, skillUsesLeft, spellCost, spellError, spellHits, spellsOf } from "@/shared/lib/engine";
+import { attacksPerAction, dataOf, maxHp, skillAims, skillError, skillsOf, skillUsesLeft, spellAims, spellCost, spellError, spellHits, spellsOf } from "@/shared/lib/engine";
 import { LOOK } from "@/shared/lib/game";
 import { BATTLE_ROOT } from "@/shared/views/constants";
 import type { BattleMenu, Option, ScreenView } from "@/shared/views/types";
@@ -46,33 +46,37 @@ export function battleView(
     if (reaction || form || (afterHit && spellError(c, battle, k, -1) !== null)) return false;
     return bonusAction || budget.quickened ? budget.bonus : budget.actions > 0;
   });
+  /** Who a move with these aims could be for: the hero, the enemies standing, or nobody to pick (then any enemy does for the check). */
+  const whoFor = ({ ally, enemy }: ReturnType<typeof skillAims>) => [
+    ...(ally ? [{ target: "hero" as const, label: ownLine, name: c.name }] : []),
+    ...(enemy || !ally ? standing.map((s) => ({ target: s.target, label: foeLine(s), name: s.name })) : []),
+  ];
+
   const spells = castable.map((spell) => {
     const name = resolveName(t, { ref: "spell", id: spell });
-    const { target, hp, afterHit } = dataOf("spells", spell);
+    const { hp, afterHit } = dataOf("spells", spell);
+    const aims = spellAims(spell);
+    const who = whoFor(aims);
     const cost = spellCost(battle, spell);
     const withMp = cost > 0 ? sheet.spellCost(name, cost) : name;
     const label = hp ? sheet.hpCost(withMp, hp) : withMp;
-    const valid = standing.filter((s) => spellError(c, battle, spell, s.target) === null);
-    // When no enemy works (not enough MP, everyone asleep) it goes straight to the engine, which explains why not.
+    const valid = who.filter(({ target }) => spellError(c, battle, spell, target) === null);
+    // When nobody works (not enough MP, everyone asleep) it goes straight to the engine, which explains why not.
     // One that follows a hit goes at the enemy that was hit.
-    const aimed = target === "enemy" && !afterHit && !single && valid.length > 0;
+    const aimed = (aims.ally || aims.enemy) && !afterHit && who.length > 1 && valid.length > 0;
     const option = aimed ? openMenu(label, { kind: "spell", spell }) : actOption(label, { type: "cast", spell }, name);
     return {
       spell,
       name,
       option: { ...option, detail: spellDetail(t, c, spell), picture: abilityPicture("spells", spell) },
-      targets: aimed ? aim((e) => lines.useOn(name, e), (to) => ({ type: "cast", spell, target: to }), valid) : [],
+      targets: aimed ? valid.map((one) => actOption(one.label, { type: "cast", spell, target: one.target }, lines.useOn(name, one.name))) : [],
     };
   });
 
   const skills = skillsOf(c)
     .map((skill) => {
       const aims = skillAims(skill);
-      // Who it could be for: the hero, the enemies standing, or nobody to pick (then any of them does for the check).
-      const who = [
-        ...(aims.ally ? [{ target: "hero" as const, label: ownLine, name: c.name }] : []),
-        ...(aims.enemy || !aims.ally ? standing.map((s) => ({ target: s.target, label: foeLine(s), name: s.name })) : []),
-      ];
+      const who = whoFor(aims);
       return { skill, isForAllies: aims.ally, isAimed: (aims.ally || aims.enemy) && who.length > 1, valid: who.filter(({ target }) => skillError(c, battle, skill, target) === null) };
     })
     .filter(({ valid }) => valid.length > 0)

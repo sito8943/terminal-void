@@ -201,8 +201,8 @@ export function featureText(t: Locale, game: GameState): { line: string; options
 export function spellDetail(t: Locale, c: Character, key: string): string {
   const power = spellDice(c, key);
   const text = entryOf(t.content.spells, key)?.description(power ? formatDice(power) : "") ?? "";
-  const { damageType, extraDamage } = dataOf("spells", key);
-  const type = power ? [damageTypeName(t, damageType), extraText(t, extraDamage).slice(1)].filter(Boolean).join(" ") : "";
+  const damage = dataOf("spells", key).effects.find((effect) => effect.do === "damage");
+  const type = power && damage ? [damageTypeName(t, damage.damageType), extraText(t, damage.extraDamage).slice(1)].filter(Boolean).join(" ") : "";
   return type ? `${text} (${type})` : text;
 }
 
