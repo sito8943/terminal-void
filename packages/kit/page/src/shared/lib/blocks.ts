@@ -333,8 +333,14 @@ function sentBackWithout(block: BlockData, stat: string): BlockData {
   return withField(block, "sendsBack", sendsBack.save === stat || sendsBack.dcStat === stat ? null : withField(sendsBack, "stat", null));
 }
 
-/** What was part of the damage of a deleted spell goes with it. */
-export const withoutHitSpell = (data: GameTables, spell: string): Edit[] => blockEdits(data, (block) => (block.do === "damage" && block.spell === spell ? null : block));
+/** What was part of the damage of a deleted spell goes with it, and no shield stops it any more. */
+export const withoutSpellInBlocks = (data: GameTables, spell: string): Edit[] =>
+  blockEdits(data, (block) => {
+    if (block.do === "damage" && block.spell === spell) return null;
+    if (!block.stops?.includes(spell)) return block;
+    const left = block.stops.filter((one) => one !== spell);
+    return withField(block, "stops", left.length > 0 ? left : null);
+  });
 
 /** A deleted enemy stops being a form. */
 export const withoutForm = (data: GameTables, enemy: string): Edit[] =>

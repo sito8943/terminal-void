@@ -12,6 +12,7 @@ import { ExtraDamage } from "./ExtraDamage";
 import { LevelRows } from "./LevelRows";
 import { PickSwitches } from "./PickSwitches";
 import { SendsBackFields } from "./SendsBackFields";
+import { SpellLinks } from "./SpellLinks";
 
 const IF = ["advantage", "marked", "wounded"] as const;
 const LANDINGS: readonly Landing[] = ["attack", "save", "always"];
@@ -215,7 +216,18 @@ export function EffectFields({ table, id, block, index, choices, moments, projec
       ],
       [count("ac", words.fields.moreArmor, 1, 20, false, words.fields.moreArmorInfo)],
     ],
-    "armor.hurt": () => [[count("ac", words.fields.armor, 1, 20)]],
+    "armor.hurt": () => [
+      [count("ac", words.fields.armor, 1, 20)],
+      [
+        <div key="stops" className="effect__wide">
+          <span className="field__head">
+            <span className="field__label">{words.fields.stops}</span>
+            <InfoTip text={words.fields.stopsInfo} />
+          </span>
+          <SpellLinks spells={textsOf(block.stops)} dataKey={key("stops")} words={{ add: words.fields.addStopped, remove: words.fields.removeStopped }} project={project} actions={actions} onChange={(next) => set("stops")(next.length > 0 ? next : null)} />
+        </div>,
+      ],
+    ],
     "lessDamage.hurt": less,
     "roll.use": dieOrNothing,
     "roll.hurt": dieOrNothing,

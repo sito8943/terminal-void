@@ -1,9 +1,9 @@
-import { FieldGroup, SelectField } from "@/shared/components";
+import { FieldGroup } from "@/shared/components";
 import { WORDS } from "@/lang";
-import { idsOf, setSpells, spellsOf, thingAt, valueAt } from "@/shared/lib";
+import { setSpells, spellsOf, thingAt, valueAt } from "@/shared/lib";
 import { NumberIn } from "@/features/things/ThingsView/fields";
 import type { FormProps } from "@/features/things/ThingsView/types";
-import { ThingLinks } from "./UsedBy";
+import { SpellLinks } from "./SpellLinks";
 
 /** The spells an enemy casts, as cards in its order, and what it pays them with. */
 export function EnemySpells(props: FormProps) {
@@ -11,9 +11,7 @@ export function EnemySpells(props: FormProps) {
   const { data } = project.editing;
   const words = WORDS.things.enemy;
   const spells = spellsOf(data, id);
-  const nameOf = (spell: string) => actions.nameOf(spell, "spells");
   const change = (next: readonly string[]) => void actions.run(id, setSpells(data, id, next), words.spells);
-  const others = idsOf(data.spells).filter((spell) => !spells.includes(spell));
   const costOf = (spell: string) => {
     const { cost } = thingAt(data, "spells", spell);
     return typeof cost === "number" ? WORDS.things.facts.mp(cost) : undefined;
@@ -25,17 +23,7 @@ export function EnemySpells(props: FormProps) {
         <NumberIn {...props} path={["regeneratesMp"]} label={words.regeneratesMp} hint={words.regeneratesMpHint} min={0.01} max={1} isDecimal isOptional />
         <NumberIn {...props} path={["spellDc"]} label={words.spellDc} hint={words.spellDcHint(valueAt(data.rules, ["spellDcBase"]))} min={0} isOptional />
       </div>
-      <ThingLinks groups={[{ label: "", table: "spells", ids: spells, detailOf: costOf }]} project={project} actions={actions} removeLabel={words.uncast} onRemove={(spell) => change(spells.filter((one) => one !== spell))} />
-      {others.length > 0 && (
-        <SelectField
-          label={words.cast}
-          isLabelHidden
-          data-key="spell"
-          value=""
-          options={[{ value: "", label: words.cast }, ...others.map((spell) => ({ value: spell, label: nameOf(spell) }))]}
-          onChange={(spell) => spell && change([...spells, spell])}
-        />
-      )}
+      <SpellLinks spells={spells} dataKey="spell" words={{ add: words.cast, remove: words.uncast }} detailOf={costOf} project={project} actions={actions} onChange={change} />
     </FieldGroup>
   );
 }

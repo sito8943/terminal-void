@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { doesOf, endKeepingUp, firstBlock, firstSendsBack, fromLevelRows, kindOf, landingOf, levelRows, momentsFor, neededBy, passiveKinds, poolsFor, setPool, setSharedUses, usedKinds, withDice, withDoes, withField, withHitSpell, withLanding, withMoment, withOwnDamage, withPool, withSaves, withTarget, withUse } from "./blocks";
+import { withoutSpellInBlocks, doesOf, endKeepingUp, firstBlock, firstSendsBack, fromLevelRows, kindOf, landingOf, levelRows, momentsFor, neededBy, passiveKinds, poolsFor, setPool, setSharedUses, usedKinds, withDice, withDoes, withField, withHitSpell, withLanding, withMoment, withOwnDamage, withPool, withSaves, withTarget, withUse } from "./blocks";
 import type { EffectMoment } from "@terminal-void/engine";
 import { changedData } from "./data";
 import { withEdit } from "./project";
@@ -607,6 +607,10 @@ describe("the blocks of the class rules", () => {
     const without = (stat: string) => (withoutStat(hurting, stat).reduce(changedData, hurting) as Deep).skills.spark.effects;
     const { stat: _, ...plain } = spark;
     expect([without("wis"), without("con")]).toEqual([[plain], undefined]);
+    const warded: GameTables = { skills: {}, spells: { ward: { effects: [{ do: "armor", when: "hurt", ac: 5, stops: ["darts", "bolt"] }] }, darts: {}, bolt: {} } };
+    const noDarts = withoutSpellInBlocks(warded, "darts").reduce(changedData, warded);
+    expect((noDarts as Deep).spells.ward.effects).toEqual([{ do: "armor", when: "hurt", ac: 5, stops: ["bolt"] }]);
+    expect((withoutSpellInBlocks(noDarts, "bolt").reduce(changedData, noDarts) as Deep).spells.ward.effects).toEqual([{ do: "armor", when: "hurt", ac: 5 }]);
     expect(edited(withoutDamageType(rules, "cold")).spells.hex).toEqual({ concentration: true, effects: [{ do: "mark", dice: "1d6" }] });
   });
 });
