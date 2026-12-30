@@ -19,7 +19,7 @@
     "spells": {
       "firebolt": { "name": "Fire Bolt", "description": "attack: {dice} damage" },
       "magic_missile": { "name": "Magic Missile", "description": "{hits} darts of {dice} damage; never misses" },
-      "shield": { "name": "Shield", "description": "reaction: +{ac} armor until your next turn, by itself when it stops a hit" },
+      "shield": { "name": "Shield", "description": "reaction: +{ac} armor until your next turn, by itself when it stops a hit or a Magic Missile" },
       "sleep": { "name": "Sleep", "description": "an enemy that fails its save sleeps; damage wakes it up" },
       "burning_hands": { "name": "Burning Hands", "description": "{dice} damage to the first {targets} enemies, half if they save" },
       "scorching_ray": { "name": "Scorching Ray", "description": "{hits} attacks of {dice} damage" },
