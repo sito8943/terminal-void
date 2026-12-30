@@ -34,50 +34,26 @@ In any effect, `stat` and `dcStat` are an id of `stats`, or `"main"`: the main s
 
 A skill the player uses is only refused if all it does would be wasted (healing at full HP, hiding when already hidden…).
 
-An effect says what it does (`do`), when (`when`) and who it is for (`to`). There are 12 kinds, the same for skills and spells. Without
-a `when` it happens at the first moment of its table row; without a `to`, it is for the usual one.
+An effect says what it does (`do`), when (`when`) and who it is for (`to`). There are 12 kinds, the same for skills and spells:
+**[EFFECTS.md](EFFECTS.md) has every one, with its fields, what each takes, and an example.** That file comes from the rules the
+checker uses, so it is always right.
 
-| `when` | The moment |
+```json
+{ "do": "damage", "to": "enemies", "dice": "8d6", "damageType": "fire", "save": "dex" }
+{ "do": "damage", "when": "hit", "if": "advantage", "dice": "1d6", "oncePerTurn": true }
+{ "do": "condition", "to": "self", "condition": "raging" }
+```
+
+To write them by hand, or to give the rules to an AI:
+
+| Command | What it gives |
 |---|---|
-| `use` | The skill or the spell is used |
-| `always` | All the time |
-| `hit`, `miss` | An attack of its user hits or misses; for `heal` and `condition`, the `damage` of the same skill or spell lands |
-| `hurt` | An enemy hits its user |
-| `kill` | An enemy falls |
-| `turnEnd` | The end of the turn of each enemy it is for, while the hero keeps the spell up |
+| `pnpm --silent game-rules glass-hill` | The same rules, with the ids your game has (its stats, conditions, enemies…) |
+| `pnpm --silent game-rules glass-hill --schema skills` (or `spells`) | A JSON schema of that file, for an editor or an AI that takes one |
+| `pnpm check-game glass-hill` | What is wrong in what was written, where, and how to fix it |
+| `pnpm upgrade-game glass-hill` | Rewrites the skills and spells of an older game (`extraDamage`, `aim`, spells with `power`…) the way they are now, and checks it. `--dry-run` only says what would change |
 
-All but `use` work by themselves, so a `passive` or `reaction` skill needs one of them, and the player never picks them.
-
-| `do` | `when` | What it does | Example |
-|---|---|---|---|
-| `damage` | `use`, `turnEnd` (spells) | Hurts an enemy, or all of them with `to: "enemies"` (`maxTargets`: this many at most): `dice`, plus `perLevel` for each level and the modifier of `stat` (at least one of the three), of its `damageType`; `byLevel` changes the dice. It lands in one of three ways: with `roll: "attack"`, a d20 against their armor; with `save`, unless they save, for half (`onSave: "none"`: for nothing), against 8 + the modifier of `dcStat` + proficiency, or the user's spell save DC without it; with neither, always. `hits`: this many times, each at the enemy you pick (not with `save`; D&D's Magic Missile). `extraDamage`: see [Damage types](#damage-types). An enemy that has it hurts the hero | `{ "do": "damage", "dice": "1d8", "stat": "wis", "damageType": "radiant", "save": "con", "dcStat": "wis" }` |
-| | `hit` (skills) | More damage on a weapon hit: `dice`, `perLevel`, `stat`, `byLevel`. `if`: only on the `"marked"` enemy, with `"advantage"`, or on a `"wounded"` one; `while`: only with that condition on you. Of the hit's damage type, or its own `damageType`; with `spells: true` it lands on spells that roll to attack too (not for enemies) | `{ "do": "damage", "when": "hit", "if": "advantage", "dice": "1d6", "oncePerTurn": true, "moreDieEvery": 2 }` |
-| | `hit` with `spell` (skills) | Part of the damage of each hit of that spell: `stat` and `perLevel`, no dice (D&D's Agonizing Blast) | `{ "do": "damage", "when": "hit", "spell": "eldritch_blast", "stat": "cha" }` |
-| | `miss` (skills) | A weapon attack that misses still does this, of the weapon's type (D&D's Graze) | `{ "do": "damage", "when": "miss", "stat": "str" }` |
-| `heal` | `use` | HP back: `dice`, `perLevel`, `stat`, at least one. `upTo`: never above this share of the max HP (D&D's Preserve Life: `0.5`). `temporary: true`: as temporary HP (not for enemies) | `{ "do": "heal", "dice": "1d10", "perLevel": 1 }` |
-| | `use` with `points` | The skill's `uses` are a pool of HP: it gives back what is missing while some are left, and takes no `dice`, `perLevel` or `stat` (D&D's Lay on Hands). An enemy takes the whole pool at once | `{ "do": "heal", "points": true }` |
-| | `hit` | For each enemy the `damage` of the same skill or spell lands on, this `share` of what it did (D&D's Vampiric Touch) | `{ "do": "heal", "when": "hit", "share": 0.5 }` |
-| | `kill` (skills) | Each time an enemy falls, the same fields as with `use` (D&D's Dark One's Blessing) | `{ "do": "heal", "when": "kill", "stat": "cha", "perLevel": 1, "temporary": true }` |
-| `condition` | `use` | Leaves one of the [conditions](#conditions) on an enemy, or on all of them with `to: "enemies"` (`maxTargets` too). With `save`, unless they make it, and the same save, at each of their turns, ends it (D&D's Sleep); a list of saves is the best one they have (D&D's Shove); without it, always. With `dcStat`, against 8 + its modifier + proficiency. `sleepless` enemies never get `asleep` | `{ "do": "condition", "condition": "prone", "save": ["str", "dex"], "dcStat": "str" }` |
-| | `use` with `to: "self"` | You give it to yourself, with no save; it lasts what the condition says (Rage, Reckless Attack) | `{ "do": "condition", "to": "self", "condition": "raging" }` |
-| | `hit` | On each enemy the `damage` of the same skill or spell lands on (Guiding Bolt) | `{ "do": "condition", "when": "hit", "condition": "guided" }` |
-| `mark` | `use` | Marks an enemy: each of your weapon hits on it does these `dice` more, of the hit's type or its own `damageType`; `spells: true`: spells that roll to attack too (D&D's Hex). In a spell it needs `concentration` and lasts while you keep it up; in a skill, until the enemy falls, and without dice it is only for damage with `if: "marked"` | `{ "do": "mark", "dice": "1d6" }` |
-| `hide` | `use` | A check to hide: advantage for you, disadvantage against you. `target`: a fixed difficulty (D&D's Hide: 15). Each enemy looks for you before attacking: its `spot` against your roll; finding you ends it | `{ "do": "hide", "check": "sneak", "target": 15 }` |
-| `armor` | `always` (skills) | `base` plus your modifiers in `stats` is your armor, when that is better than your class's (D&D's Unarmored Defense). `ac`: more armor on top of any (D&D's Defense) | `{ "do": "armor", "base": 10, "stats": ["dex", "wis"] }` |
-| | `hurt` (`reaction` spells) | Raised by itself when it turns a hit into a miss, until your next turn (D&D's Shield) | `{ "do": "armor", "when": "hurt", "ac": 5 }` |
-| `lessDamage` | `hurt` (`reaction` skills) | You take only this share of a hit (`takes`, D&D's Uncanny Dodge), or `dice`, `perLevel` and `stat` come off it (D&D's Deflect Attacks). `types`: only of these damage types or groups | `{ "do": "lessDamage", "takes": 0.5 }` |
-| | with `sendsBack` | When nothing of the hit is left, extra damage included, its attacker makes the save `save` against 8 + the modifier of `dcStat` + proficiency, or takes `dice` (`byLevel` changes them) plus the modifier of `stat`, of the hit's type. `spends`: a skill that pays with one of its uses (without any left, nothing goes back); missing, it is free | `{ "do": "lessDamage", "dice": "1d10", "sendsBack": { "dice": "2d6", "byLevel": { "5": "2d8" }, "stat": "dex", "save": "dex", "dcStat": "wis", "spends": "flurry_of_blows" } }` |
-| `roll` | `use` | One of: `gives: "advantage"` on your next attack this turn; or `dice`, a die kept for your next attack or save that fails by little enough; `byLevel` changes it (D&D's Bardic Inspiration) | `{ "do": "roll", "dice": "1d6", "byLevel": { "5": "1d8" } }` |
-| | `always` (skills) | One of: `critFrom`, critical hits from this d20 on; `atLeast`, never roll under this in the checks your class is best at (not for enemies); or `gives: "advantage"` with `if: "pack"`, for enemies only, while another enemy stands and can act | `{ "do": "roll", "when": "always", "critFrom": 19 }` |
-| | `hurt` (skills) | One of: `dice` that come off the attack roll of an enemy that hits (weapon or spell), as a `reaction`, only when that could make it miss and never off a critical hit (D&D's Cutting Words); or `gives: "disadvantage"` on its other attacks that turn | `{ "do": "roll", "when": "hurt", "dice": "1d6", "byLevel": { "5": "1d8" } }` |
-| `moreAttacks` | `use` | More attacks this turn (`count`), on top of the action: with the weapon, or with `damage`, unarmed strikes with dice of their own, after the attacks of the action. With `damage`: `byLevel` changes the dice and `damageType` says their type (D&D's Martial Arts and Flurry of Blows) | `{ "do": "moreAttacks", "count": 1, "damage": "1d6", "byLevel": { "5": "1d8" } }` |
-| | `always` (skills) | Attacks in one attack action | `{ "do": "moreAttacks", "when": "always", "perAction": 2 }` |
-| | `hit` (skills) | Once per turn, after a weapon attack, hit or miss, one more at another enemy standing (D&D's Horde Breaker) | `{ "do": "moreAttacks", "when": "hit" }` |
-| `moreActions` | `use` | One of: `count` more actions this turn; or `spell: "bonus"`, your next spell this turn that would take the action takes the bonus action; not with another spell that costs MP in the same turn (D&D's Quickened Spell) | `{ "do": "moreActions", "count": 1 }` |
-| `shapeshift` | `use` (skills) | You take the armor and attack of an enemy of `data/enemies.json`, by the level it comes at, and cast nothing; using it again leaves the form for free. `perLevel`: temporary HP for each level (D&D's Wild Shape) | `{ "do": "shapeshift", "forms": { "2": "wolf", "5": "bear" }, "perLevel": 3 }` |
-| `summon` | `use` | Enemies only: these enemies join the battle and act from the next round | `{ "do": "summon", "enemies": ["rat", "rat"] }` |
-
-An older game with the kinds there were before (`extraDamage`, `aim`, `shove`…): `pnpm check-game` says how each is written now.
+In a game of its own: `terminal-void rules`, `check` and `upgrade`.
 
 Damage on a hit lands in this order: with no `if`, then `marked`, `advantage`, `wounded`. Of the `oncePerTurn` ones, only the first of those
 lands each turn. `moreDieEvery: 2` adds a die at levels 3, 5, 7…
@@ -124,24 +100,7 @@ A spell has what casting it takes, and in `effects` what it does: the same effec
 ] }
 ```
 
-| Field | What it says | Example |
-|---|---|---|
-| `cost` | MP; `0` is free | `"cost": 2` |
-| `hp` | HP it costs too: it can't be cast with that much HP or less | `"hp": 3` |
-| `bonusAction` | Takes the hero's bonus action, so they can still attack or cast another | `"bonusAction": true` |
-| `cantrip` | Grows at the levels of `rules.cantripLevels`: `true` is one more die (D&D's Fire Bolt), `"hits"` one more hit (Eldritch Blast) | `"cantrip": "hits"` |
-| `concentration` | The hero keeps it up, one at a time: it ends when they cast another, lose a turn, or are hurt and fail the save, and takes its mark or condition with it (see below) | `"concentration": true` |
-| `repeats` | With `concentration`: casting it again while it is up costs no MP (D&D's Call Lightning) | `"repeats": true` |
-| `afterHit` | Cast right after a weapon hit of this turn, at the enemy it hit, with twice the dice after a critical: `"melee"` (not after a ranged one) or `"any"`. Needs a `damage` that doesn't roll to attack; not a `reaction`, and not for enemies (D&D's Divine Smite) | `"afterHit": "melee"` |
-| `reaction` | Cast by itself, once until the hero's next turn: with `armor`, when it turns a hit into a miss (D&D's Shield); with an effect for an enemy, at the one that has just hurt them with an attack or a spell (Hellish Rebuke) | `"reaction": true` |
-
-These effects are only for spells, or say something more in them:
-
-| Effect | What it does | Example |
-|---|---|---|
-| `damage` with `when: "turnEnd"` | With `concentration`: it hurts each enemy at the end of that enemy's turn (D&D's Spirit Guardians) | `{ "do": "damage", "when": "turnEnd", "to": "enemies", "dice": "3d8", "save": "wis" }` |
-| `mark` | With `concentration`: the hero's weapon hits on that enemy do `dice` more, of the hit's type or its own `damageType`; with `spells: true`, so do the spells that roll to attack (D&D's Hex and Hunter's Mark). Not for enemies | `{ "do": "mark", "dice": "1d6" }` |
-| `armor` | With `reaction: true`: this much more armor until the hero's next turn | `{ "do": "armor", "ac": 5 }` |
+Its fields are in [EFFECTS.md](EFFECTS.md#spells) too: `cost` in MP, `cantrip`, `bonusAction`, `reaction`, `concentration`, `repeats` and `afterHit`.
 
 Without `dcStat`, enemies save against the spell save DC of the hero.
 

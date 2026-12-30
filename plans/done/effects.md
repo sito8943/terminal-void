@@ -1,6 +1,6 @@
 # Effects: one set of pieces for skills and spells
 
-Status: in progress
+Status: done
 
 Skills had 27 blocks, many made for one ability, and spells did the same things with other fields (`power`, `heals`, `drain`,
 `marks`, `lingers`...). The target belonged to the whole skill, so Divine Spark needed two skills: one heals, one hurts.
@@ -73,5 +73,9 @@ Each step ends with every test green, and with the same seeds giving the same ba
    for, whether only skills or spells have it, and whether enemies can use it. The checker explains each old kind (`OLD_KINDS`), and
    the builder asks when an effect happens and, for the kinds that do one thing or another (`DOES`), which one.
 4. (Done) Studio: the builder above, one for skills and spells (`MoveEffects`). It reads `EFFECTS`.
-5. A script that changes the data of any game to the new form (the ones of this repo have it). A list of the rules and a JSON schema for
-   an AI, from the same table, with the fields of each effect. `to: "all"`.
+5. (Done) `pnpm upgrade-game` (`terminal-void upgrade`) writes the skills and spells of any older game the way they are now. Every
+   field of every effect is in one table, `packages/checker/src/rules`, tied to the engine's types: the checker explains a field that
+   isn't there, and `pnpm game-rules` (`terminal-void rules`) gives the rules as a guide (`games/EFFECTS.md`) or as a JSON schema, with
+   the ids of a game. `to: "all"`: damage and conditions for everyone in the battle, their user too.
+
+An agent that had read only the guide wrote four skills and four spells: the checker found no error in them.
