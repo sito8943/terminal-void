@@ -24,10 +24,15 @@ export const isUsed = (b: Obj): boolean => momentOf(b) === "use";
 export const toOf = (b: Obj): string | undefined => str(b.to) ?? ruleOf(b)?.to[0];
 export const isForEnemies = (b: Obj): boolean => ["enemy", "enemies", "all"].includes(toOf(b) ?? "");
 
+/** The kinds that at `hit` go with the damage of the same skill or spell. */
+const LANDS: readonly string[] = ["heal", "condition", "runAway"];
+/** It happens because the damage of the same skill or spell lands. */
+export const isLanding = (b: Obj): boolean => momentOf(b) === "hit" && LANDS.includes(str(b.do) ?? "");
+
 /** What an effect needs around it to happen at its moment. */
 function moment(at: string, b: Obj, row: Obj, kind: "skill" | "spell"): Problem[] {
   const name = str(b.do) ?? "";
-  if (b.when === "hit" && (name === "heal" || name === "condition") && !blocksOf(row).some((other) => other.do === "damage" && isUsed(other))) {
+  if (b.when === "hit" && LANDS.includes(name) && !blocksOf(row).some((other) => other.do === "damage" && isUsed(other))) {
     return [error(`${at}.when`, `It happens when the damage lands, and there is no "damage" effect. Add one, or remove "when".`)];
   }
   if (b.when !== "turnEnd" || row.concentration === true) return [];

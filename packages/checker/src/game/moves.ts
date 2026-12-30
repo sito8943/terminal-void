@@ -4,7 +4,7 @@ import { error, suggestion, warning } from "../report";
 import type { Problem } from "../types";
 import { REWARDS, SKILL_COSTS } from "./constants";
 import { blocks as blockRules, uses as usesRules } from "./blocks";
-import { effects, isUsed, kindOf, momentOf, rowFields, ruleOf, toOf } from "./effects";
+import { effects, isLanding, isUsed, momentOf, rowFields, ruleOf, toOf } from "./effects";
 import { concentrationRule, heroesOnly, hurtsHero, OLD, spellFields, usefulSpell } from "./spellFields";
 import { blocksOf, givesOf, learnersOf, maxLevelOf, mechanicsOf, rewardsOf } from "./utils";
 
@@ -14,7 +14,7 @@ const unknown = (where: string, what: string, value: unknown, known: readonly st
 };
 
 /** It works by itself: nobody picks it. What happens when the damage of the same skill lands isn't one of them. */
-const worksAlone = (b: Obj): boolean => ruleOf(b) !== undefined && !isUsed(b) && kindOf(b) !== "heal.hit" && kindOf(b) !== "condition.hit";
+const worksAlone = (b: Obj): boolean => ruleOf(b) !== undefined && !isUsed(b) && !isLanding(b);
 
 /** What an enemy can't use yet, as it is written, or null if it can. A kind there isn't has its own problem. */
 const enemyCant = (b: Obj): string | null =>
@@ -91,7 +91,7 @@ function enemySpells(game: Obj): Problem[] {
         `enemies.${key}.spells`,
         s.reaction === true
           ? `An enemy lists "${id}", but enemies can't cast reactions yet. Take it off the enemy.`
-          : `An enemy lists "${id}", but by itself it only casts spells that do something to the hero ("damage" or "condition"). Move it to the "mechanics" of the enemy.`,
+          : `An enemy lists "${id}", but by itself it only casts spells that do something to the hero ("damage", "condition" or "runAway"). Move it to the "mechanics" of the enemy.`,
       ),
     );
     const costly = own.filter(([id, s]) => !cant.some(([c]) => c === id) && (num(s.cost) ?? 0) > 0);
