@@ -688,7 +688,7 @@ export const WORDS = {
         lessDamage: { label: "Less damage", info: "Reaction: the hero takes a share of a hit (Uncanny Dodge: 50%), or dice come off its damage (Deflect Attacks)." },
         roll: { label: "Rolls", info: "When used, for the hero's next roll: a die for one that fails (Bardic Inspiration), or advantage (Steady Aim). Always: more critical hits (Improved Critical), or a lowest roll in checks (Reliable Talent). Against an enemy that hits: dice off its roll (Cutting Words), or disadvantage on its other attacks." },
         moreAttacks: { label: "More attacks", info: "When used, more attacks this turn, with the weapon or unarmed (Flurry of Blows). Always: attacks in each attack action (Extra Attack). On a hit, once per turn: after a weapon attack, hit or miss, one more at another enemy (Horde Breaker)." },
-        moreActions: { label: "More actions", info: "More actions this turn (Action Surge), or the next spell takes the bonus action, though not with another spell that costs MP in the same turn (Quickened Spell)." },
+        moreActions: { label: "More actions", info: "More actions this turn (Action Surge), or the next spell takes the bonus action (Quickened Spell)." },
         shapeshift: { label: "Change shape", info: "The hero takes the armor and the attack of an enemy and casts nothing; used again, they leave the form for free (Wild Shape)." },
         summon: { label: "Call enemies", info: "Only for enemies: these enemies join the battle and act from the next round." },
       } satisfies Record<EffectKind, { label: string; info: string }>,
