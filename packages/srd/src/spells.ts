@@ -22,6 +22,9 @@ const SKIPPED = new Set([
   "mass-suggestion", "modify-memory", "suggestion", "telekinesis",
 ]);
 
+/** Who fails the save against its damage runs away. */
+const DRIVES_AWAY = new Set(["dissonant-whispers"]);
+
 /** What a spell does: the "effects" of its row. */
 type Effects = readonly Readonly<Record<string, unknown>>[];
 
@@ -81,6 +84,7 @@ export function spellOf(spell: Spell): Entry | undefined {
         ...(hits > 1 ? { hits } : {}),
       },
       ...(drain ? [{ do: "heal", when: "hit", share: drain }] : []),
+      ...(DRIVES_AWAY.has(index) ? [{ do: "runAway", when: "hit" }] : []),
     ];
     said = spell.attack_type
       ? hits > 1
@@ -91,6 +95,7 @@ export function spellOf(spell: Spell): Entry | undefined {
       : isForAll
         ? "{dice} damage to every enemy, half if they save"
         : "{dice} damage to one enemy, half if it saves";
+    if (DRIVES_AWAY.has(index)) said += "; if it fails, it runs, and you strike at it with your melee weapon if your reaction is free";
     if (lasts) cut.push(`It lasts (${lower(duration)}): here it hurts once`);
     if (!spell.attack_type && !/half as much damage/i.test(description)) cut.push("No damage on a save: here, half");
     const others = [...description.matchAll(/the (\w+) condition/gi)].map(([, word]) => word?.toLowerCase() ?? "").filter((word) => CONDITION_IDS.includes(word));
