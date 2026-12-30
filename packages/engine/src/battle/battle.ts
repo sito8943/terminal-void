@@ -6,7 +6,8 @@ import { lookup, type GameData } from "../game-data";
 import { canUseItem, drink, itemWasted, potionMessage } from "../inventory/utils";
 import { fail, line, msg, nameOf, namesOf, ref } from "../messages";
 import type { Rng } from "../rng";
-import { attacksLeft, skillError } from "../skills";
+import { attacksLeft, skillAims, skillError } from "../skills";
+import type { SkillTarget } from "../skills/types";
 import { spellError } from "../spells";
 import type { StepResult } from "../step/types";
 import type { BattlePhase, Character, Enemy, GameState, Message } from "../types";
@@ -57,10 +58,11 @@ export function cast(game: GameData, state: GameState, c: Character, battle: Bat
 }
 
 /** Uses a class feature, if possible (see skillError). */
-export function useSkill(game: GameData, state: GameState, c: Character, battle: BattlePhase, skill: string, target: number | undefined, rng: Rng): StepResult {
-  const index = target ?? firstAlive(battle.enemies);
-  const error = skillError(game, c, battle, skill, index);
-  return error ? fail(state, error) : afterMove(game, state, heroSkill(game, openTurn(c, battle), skill, index, rng), rng);
+export function useSkill(game: GameData, state: GameState, c: Character, battle: BattlePhase, skill: string, target: SkillTarget | undefined, rng: Rng): StepResult {
+  const { ally, enemy } = skillAims(game, skill);
+  const aimed = target ?? (ally && !enemy ? "hero" : firstAlive(battle.enemies));
+  const error = skillError(game, c, battle, skill, aimed);
+  return error ? fail(state, error) : afterMove(game, state, heroSkill(game, openTurn(c, battle), skill, aimed, rng), rng);
 }
 
 /** Drinks a potion as a bonus action: the first one with this id, or the first one. */

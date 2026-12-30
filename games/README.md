@@ -36,13 +36,13 @@ A skill the player uses is only refused if all it does would be wasted (healing 
 |---|---|---|
 | `heal` | Heals: `dice`, plus `perLevel` for each level of its user, plus the modifier of `stat`; at least one of the three. `upTo`: never above this share of the max HP (D&D's Preserve Life: `0.5`) | `{ "do": "heal", "dice": "1d10", "perLevel": 1 }` |
 | `heal` with `points` | The skill's `uses` are a pool of HP: it gives back what is missing while some are left, and takes no `dice`, `perLevel` or `stat` (D&D's Lay on Hands). An enemy takes the whole pool at once | `{ "do": "heal", "points": true }` |
-| `damage` | Hurts the enemy it aims at (the skill's `target` is `"enemy"`): the dice, plus `perLevel` for each level and the modifier of `stat`, of its `damageType`; `byLevel` changes the dice. The enemy makes the save `save` against 8 + the modifier of `dcStat` + proficiency for half, or for nothing with `onSave: "none"` (D&D's Divine Spark). Not for enemies yet | `{ "do": "damage", "dice": "1d8", "stat": "wis", "damageType": "radiant", "save": "con", "dcStat": "wis" }` |
+| `damage` | Hurts an enemy, or all of them with `to: "enemies"`: the dice, plus `perLevel` for each level and the modifier of `stat`, of its `damageType`; `byLevel` changes the dice. The enemy makes the save `save` against 8 + the modifier of `dcStat` + proficiency for half, or for nothing with `onSave: "none"` (D&D's Divine Spark). An enemy that has it hurts the hero | `{ "do": "damage", "dice": "1d8", "stat": "wis", "damageType": "radiant", "save": "con", "dcStat": "wis" }` |
 | `extraActions` | More actions this turn | `{ "do": "extraActions", "count": 1 }` |
 | `moreAttacks` | More attacks this turn, on top of the action: with the weapon, or with `damage`, unarmed strikes with dice of their own, after the attacks of the action. With `damage`: `byLevel` changes the dice and `damageType` says their type (D&D's Martial Arts and Flurry of Blows) | `{ "do": "moreAttacks", "count": 1, "damage": "1d6", "byLevel": { "5": "1d8" } }` |
 | `inspire` | Keeps a die for your next attack or save that fails by little enough; `byLevel` changes it (D&D's Bardic Inspiration) | `{ "do": "inspire", "dice": "1d6", "byLevel": { "5": "1d8" } }` |
 | `shapeshift` | You take the armor and attack of an enemy of `data/enemies.json`, by the level it comes at, and cast nothing; using it again leaves the form for free. `perLevel`: temporary HP for each level (D&D's Wild Shape) | `{ "do": "shapeshift", "forms": { "2": "wolf", "5": "bear" }, "perLevel": 3 }` |
 | `quicken` | Your next spell this turn that would take the action takes the bonus action; not with another spell that costs MP in the same turn (D&D's Quickened Spell) | `{ "do": "quicken" }` |
-| `markEnemy` | Marks an enemy (the skill's `target` is `"enemy"`) | `{ "do": "markEnemy" }` |
+| `markEnemy` | Marks an enemy | `{ "do": "markEnemy" }` |
 | `conceal` | A check to hide: advantage for you, disadvantage against you. `target`: a fixed difficulty (D&D's Hide: 15). Each enemy looks for you before attacking: its `spot` against your roll; finding you ends it | `{ "do": "conceal", "check": "sneak", "target": 15 }` |
 | `aim` | Advantage on your next attack this turn | `{ "do": "aim" }` |
 | `gainCondition` | You give yourself one of the [conditions](#conditions), with no save; it lasts what the condition says (Rage, Reckless Attack) | `{ "do": "gainCondition", "condition": "raging" }` |
@@ -74,7 +74,7 @@ one's uses instead of its own (D&D's Cutting Words spends Bardic Inspirations); 
 `spends` is how many it takes each time, `1` if missing (D&D's Quickened Spell: `2` sorcery points).
 
 ```json
-"hunters_mark": { "classes": { "hunter": 1 }, "target": "enemy", "cost": "bonus",
+"hunters_mark": { "classes": { "hunter": 1 }, "cost": "bonus",
   "effects": [{ "do": "markEnemy" }, { "do": "extraDamage", "dice": "1d6", "when": "marked" }] },
 ```
 
@@ -236,7 +236,7 @@ Where the conditions come from, each by its id:
 - A race's `"conditionImmunities": ["paralyzed"]`: its heroes never get them, from anything (Terminal Void's elves). An enemy's
   too: a wraith is never knocked prone, so Shove is refused.
 - `"ranged": true` on a weapon or an enemy attack (bows, slings, javelins): from afar, for prone.
-- The skill block `{ "do": "shove", "condition": "prone", "stat": "str", "saves": ["str", "dex"] }` (target `"enemy"`): the enemy
+- The skill block `{ "do": "shove", "condition": "prone", "stat": "str", "saves": ["str", "dex"] }` (for an enemy, or `"to": "enemies"`): the enemy
   saves with the best of `saves` against 8 + the modifier of `stat` + proficiency (D&D 2024's Shove).
 - A spell's `condition` (see [Spells](#spells)): the Sleep spell's `"asleep"`.
 

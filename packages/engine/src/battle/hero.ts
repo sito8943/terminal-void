@@ -7,8 +7,8 @@ import { critDice, formatDice, rollDice } from "../dice";
 import { lookup, type GameData } from "../game-data";
 import { msg, nameOf, ref } from "../messages";
 import type { Rng } from "../rng";
-import type { EffectOf } from "../skills/types";
-import { attacksPerAction, critRoll, effectDice, formAt, healLimit, heroUser, knownEffects, skillUsesLeft, spendUses, wasted } from "../skills/utils";
+import type { EffectOf, SkillTarget } from "../skills/types";
+import { aimedEffects, attacksPerAction, critRoll, effectDice, formAt, healLimit, heroUser, knownEffects, skillUsesLeft, spendUses, wasted } from "../skills/utils";
 import { spellCondition, spellCost, spellDice, spellHits, spellsOf } from "../spells/utils";
 import { armorClass, attackBonus, damageBonus, heroModifier, mainBonus, maxHp, proficiency, spellAttack, spellDc } from "../stats";
 import type { ConditionHit, DamageCondition, DamagePart, Dice, Ref, SkillEffect, UnarmedStrikes } from "../types";
@@ -260,7 +260,7 @@ function conceal(game: GameData, turn: Turn, effect: EffectOf<"conceal">, rng: R
 }
 
 /** Uses a feature the hero can use (see skillError): pays its cost and counts the use. */
-export function heroSkill(game: GameData, before: Turn, key: string, index: number, rng: Rng): Turn {
+export function heroSkill(game: GameData, before: Turn, key: string, target: SkillTarget, rng: Rng): Turn {
   const skill = lookup(game, "skills", key);
   const { cost, effects, hp } = skill;
   // A pool of points pays what it heals, and leaving a form is free.
@@ -269,8 +269,8 @@ export function heroSkill(game: GameData, before: Turn, key: string, index: numb
   const costs = { bonus: { bonus: false }, action: { actions: before.budget.actions - 1 } };
   const paid = payHp(spend(withEffects(before, { used }), cost === "bonus" || cost === "action" ? costs[cost] : {}), hp);
   // A block that would do nothing now (healing at full HP) stays out; skillError refuses the skill if they all would.
-  const useful = effects.filter((effect) => !wasted(game, before.character, before, effect, index));
-  return useful.reduce((turn, effect) => useEffect(game, turn, key, effect, index, rng), paid);
+  const useful = aimedEffects(game, before.enemies, key, target).filter(({ effect, index }) => !wasted(game, before.character, before, effect, index));
+  return useful.reduce((turn, { effect, index }) => useEffect(game, turn, key, effect, index, rng), paid);
 }
 
 /**

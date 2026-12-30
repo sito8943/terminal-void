@@ -14,7 +14,7 @@ import { npcName, npcsIn } from "./npcs";
 import { deserialize } from "./save";
 import { canUseItem } from "./inventory";
 import { buy, sell, sellPrice, shopHere, shopOffers } from "./shop";
-import { attacksPerAction, classSkills, critRoll, skillDice, skillError, skillsOf, skillUses, skillUsesLeft } from "./skills";
+import { attacksPerAction, classSkills, critRoll, skillAims, skillDice, skillError, skillsOf, skillUses, skillUsesLeft } from "./skills";
 import { classSpells, isCaster, spellCost, spellDice, spellError, spellHits, spellsOf } from "./spells";
 import { abilityBonus, armorClass, enemyInitiative, heroInitiative, heroModifier, hpBonus, mainBonus, statScore, statScores, attackBonus, damageBonus, enemySave, enemySpellDc, heroSave, maxHp, maxMp, proficiency, spellAttack, spellDc, weaponCrit, xpToNextLevel } from "./stats";
 import { sparOpponent, sparRules } from "./spar";
@@ -26,7 +26,7 @@ const FUNCTIONS = {
   checkChance, checkFoe, checkLevel, checkTarget, enemyCheck, hasCheck, classSkills, classSpells, createCharacter, createEnemy, createGame, createItem,
   createPotion, createWeapon, critRoll, damageBonus, deserialize, explore, exploreThresholds, featureChecks, featureHere, featureHurtDice, featureHurtMax, fight, gainXp,
   genderOf, groupsIn, guessVisited, heal, isCaster, isRoomKey, maxHp, maxMp, move, nameFor, newGame, npcName, npcsIn, pathTo, proficiency, raceOf, rest, restoreMp, rollCheck, rollEvent, sell,
-  sellPrice, shopHere, shopOffers, skillDice, sparOpponent, sparRules, skillError, skillsOf, skillUses, skillUsesLeft, sneak, spellAttack, spellCost, spellDc, spellDice, spellError, spellHits,
+  sellPrice, shopHere, shopOffers, skillAims, skillDice, sparOpponent, sparRules, skillError, skillsOf, skillUses, skillUsesLeft, sneak, spellAttack, spellCost, spellDc, spellDice, spellError, spellHits,
   spellsOf, step, subracesOf, heroRacesOf, isPlayable, playableSubracesOf, tryFeature, titlesOf, weaponCrit, xpToNextLevel,
 };
 

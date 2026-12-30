@@ -8,7 +8,7 @@ import { NO_EFFECTS } from "./constants";
 
 /** Terminal Void with a bard's Cutting Words for its warrior (and nothing else of it), against ogres that do 5 damage. */
 const { ogre } = TERMINAL_VOID.enemies;
-const cutting: Skill = { id: "cutting", classes: { warrior: 1 }, target: "self", cost: "reaction", uses: 2, effects: [{ do: "cutRoll", dice: dice(1, 6) }] };
+const cutting: Skill = { id: "cutting", classes: { warrior: 1 }, cost: "reaction", uses: 2, effects: [{ do: "cutRoll", dice: dice(1, 6) }] };
 const bolt: Spell = { id: "bolt", target: "enemy", cost: 0, roll: "attack", power: dice(0, 1, 5) };
 const gameWith = (skills: Record<string, Skill>, spells: string[] = []): GameData => ({
   ...TERMINAL_VOID,

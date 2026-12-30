@@ -34,10 +34,10 @@ const TINY: GameData = {
     ward: { id: "ward", classes: { witch: 1 }, target: "self", cost: 2, roll: "none", reaction: true, shield: { ac: 7 } },
   },
   skills: {
-    grit: { id: "grit", classes: { knight: 1 }, target: "self", cost: "bonus", effects: [{ do: "heal", dice: flat(3), perLevel: 2 }] },
-    flurry: { id: "flurry", classes: { knight: 1 }, target: "self", cost: "passive", effects: [{ do: "attacks", count: 3 }] },
-    gouge: { id: "gouge", classes: { knight: 1 }, target: "self", cost: "passive", effects: [{ do: "extraDamage", dice: flat(7), when: "wounded", oncePerTurn: true }] },
-    brace: { id: "brace", classes: { knight: 1 }, target: "self", cost: "reaction", effects: [{ do: "softenHit", takes: 0.25 }] },
+    grit: { id: "grit", classes: { knight: 1 }, cost: "bonus", effects: [{ do: "heal", dice: flat(3), perLevel: 2 }] },
+    flurry: { id: "flurry", classes: { knight: 1 }, cost: "passive", effects: [{ do: "attacks", count: 3 }] },
+    gouge: { id: "gouge", classes: { knight: 1 }, cost: "passive", effects: [{ do: "extraDamage", dice: flat(7), when: "wounded", oncePerTurn: true }] },
+    brace: { id: "brace", classes: { knight: 1 }, cost: "reaction", effects: [{ do: "softenHit", takes: 0.25 }] },
     swarm: { id: "swarm", cost: "action", uses: 1, below: 0.5, effects: [{ do: "summon", enemies: ["rat", "rat"] }] },
   },
   items: {
@@ -163,7 +163,7 @@ describe("a made-up game's own building blocks", () => {
   it("a skill and a spell several classes share, each from its own level", () => {
     const shared: GameData = {
       ...TINY,
-      skills: { ...TINY.skills, grit: { id: "grit", classes: { knight: 1, witch: 3 }, target: "self", cost: "bonus", effects: [{ do: "heal", dice: flat(3) }] } },
+      skills: { ...TINY.skills, grit: { id: "grit", classes: { knight: 1, witch: 3 }, cost: "bonus", effects: [{ do: "heal", dice: flat(3) }] } },
       spells: { ...TINY.spells, spark: { id: "spark", classes: { witch: 1, knight: 2 }, target: "enemy", cost: 0, roll: "attack", power: dice(1, 8) } },
     };
     const own = createEngine(shared);

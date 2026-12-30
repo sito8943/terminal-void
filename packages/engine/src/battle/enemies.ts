@@ -6,8 +6,8 @@ import { critDice, d20, formatDice, rollDice } from "../dice";
 import { lookup, type GameData } from "../game-data";
 import { msg, nameOf, ref } from "../messages";
 import { pick, type Rng } from "../rng";
-import type { EffectOf, KnownEffect, SkillEffectKind } from "../skills/types";
-import { effectDice, enemyUser, healLimit, heroUser, knownEffects, spendUses, usesFor, usesLeftOf } from "../skills/utils";
+import type { EffectOf, EffectTarget, KnownEffect, SkillEffectKind } from "../skills/types";
+import { effectDice, enemyUser, healLimit, heroUser, knownEffects, spendUses, toOf, usesFor, usesLeftOf } from "../skills/utils";
 import { spellsOf } from "../spells";
 import { maxHp } from "../stats";
 import type { Enemy, EnemyAttackOption, Mechanic, MechanicCondition, Skill, SkillEffect } from "../types";
@@ -17,7 +17,7 @@ import { keepFocus, wasHurt } from "./concentration";
 import { heroAnswer, heroArmor } from "./hero";
 import { roomFor, summon } from "./summon";
 import type { Advantage, Turn } from "./types";
-import { enemySpell, readySpell } from "./enemySpells";
+import { enemyHarm, enemySpell, readySpell } from "./enemySpells";
 import { canReact, cantAttack, checkEdge, combine, conditionAdvantage, conditionDamage, endByAttack, enemyHas, gainCondition, hitHero, isForAttacksNow, isHeldUpClose, skipsTurn } from "./conditions";
 import { cutRoll, react, readyReaction, sendBack } from "./reactions";
 import { conditionsAtStart } from "./turnStart";
@@ -136,18 +136,38 @@ function enemyEffects<K extends SkillEffectKind>(game: GameData, enemy: Enemy, k
 const hasAlly = (game: GameData, turn: Turn, index: number): boolean =>
   turn.enemies.some((other, i) => i !== index && other.hp > 0 && !skipsTurn(game, turn.effects.conditions[i] ?? []));
 
-/** Whether the enemy at `index` can use this skill now: uses left, low enough HP, and the part of its turn it takes. */
+/** Whether this effect would do something now, used by the enemy at `index`. */
+function isUseful(game: GameData, turn: Turn, index: number, enemy: Enemy, budget: EnemyBudget, effect: SkillEffect): boolean {
+  switch (effect.do) {
+    // At full HP, or on an enemy whose type heals nothing, it would be wasted.
+    case "heal":
+      return enemy.hp < healLimit(effect, enemy.maxHp) && healingOf(game, enemy) > 0;
+    case "summon":
+      return roomFor(turn) > 0;
+    case "gainCondition":
+      return !enemyHas(turn, index, effect.condition) && (budget.actions > 0 || !isForAttacksNow(game, effect.condition));
+    case "conceal":
+      return !turn.effects.enemyHidden[index];
+    default:
+      return true;
+  }
+}
+
+const isFor = (to: EffectTarget) => (effect: SkillEffect): boolean => toOf(effect) === to;
+
+/** What an enemy's skill does now. One that can be for an ally or for its enemy (D&D's Divine Spark) is for itself while that helps, and then for the hero. */
+function chosenEffects(game: GameData, turn: Turn, index: number, enemy: Enemy, budget: EnemyBudget, { effects }: Skill): readonly SkillEffect[] {
+  if (!effects.some(isFor("ally")) || !effects.some(isFor("enemy"))) return effects;
+  const helps = effects.some((effect) => isFor("ally")(effect) && isUseful(game, turn, index, enemy, budget, effect));
+  return effects.filter((effect) => !isFor(helps ? "enemy" : "ally")(effect));
+}
+
+/** Whether the enemy at `index` can use this skill now: uses left, low enough HP, the part of its turn it takes, and something for it to do. */
 function isReady(game: GameData, turn: Turn, index: number, enemy: Enemy, budget: EnemyBudget, skill: Skill): boolean {
-  const { cost, below, effects, hp = 0 } = skill;
+  const { cost, below, hp = 0 } = skill;
   const left = usesLeftOf(game, skill, enemyUser(enemy), turn.effects.enemyUsed[index] ?? {}) ?? Infinity;
   const paid = cost === "free" || (cost === "bonus" && budget.bonus) || (cost === "action" && budget.actions > 0);
-  // Healing at full HP, or on an enemy whose type heals nothing, would be wasted, and so would hiding when it is hidden calling others to a full battle, or a condition it has: it waits.
-  const useful = effects.some((effect) => {
-    if (effect.do === "heal") return enemy.hp < healLimit(effect, enemy.maxHp) && healingOf(game, enemy) > 0;
-    if (effect.do === "summon") return roomFor(turn) > 0;
-    if (effect.do === "gainCondition") return !enemyHas(turn, index, effect.condition) && (budget.actions > 0 || !isForAttacksNow(game, effect.condition));
-    return effect.do !== "conceal" || !turn.effects.enemyHidden[index];
-  });
+  const useful = chosenEffects(game, turn, index, enemy, budget, skill).some((effect) => isUseful(game, turn, index, enemy, budget, effect));
   return paid && useful && enemy.hp > hp && left > 0 && enemy.hp <= enemy.maxHp * (below ?? 1);
 }
 
@@ -187,13 +207,16 @@ function useEnemySkill(game: GameData, before: Turn, index: number, budget: Enem
   const used = withEffects(before, { enemyUsed: { ...before.effects.enemyUsed, [index]: spendUses(game, own, skill, amount) as Record<string, number> } });
   const counted = hp && payer ? say({ ...used, enemies: used.enemies.map((e, i) => (i === index ? { ...e, hp: e.hp - hp } : e)) }, msg("battle.paysHp", { hero: nameOf(payer), hp }, "good")) : used;
   const paid = free ? budget : { ...budget, bonus: budget.bonus && cost !== "bonus", actions: budget.actions - (cost === "action" ? 1 : 0) };
-  return effects.reduce(
+  const chosen = payer ? chosenEffects(game, before, index, payer, budget, skill) : effects;
+  return chosen.reduce(
     (now, effect) => {
       const enemy = now.turn.enemies[index];
       if (!enemy) return now;
       switch (effect.do) {
         case "summon":
           return { ...now, turn: summon(game, now.turn, enemy, ref("skill", id), effect.enemies) };
+        case "damage":
+          return { ...now, turn: enemyHarm(game, now.turn, index, id, effect, rng) };
         case "heal":
           return { ...now, turn: enemyHeal(game, now.turn, index, id, effect, rng) };
         case "extraActions":

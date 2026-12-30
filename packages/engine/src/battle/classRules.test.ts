@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { dice, flat } from "../dice";
 import { createEngine } from "../engine";
 import type { GameData } from "../game-data";
+import type { SkillTarget } from "../skills/types";
 import { d, heroOf, inBattle, keysOf, never, seq, TERMINAL_VOID } from "../test/helpers";
 import type { BattlePhase, Character, Enemy, GameState, Skill, SkillEffect, Spell } from "../types";
 import { FULL_BUDGET, NO_EFFECTS } from "./constants";
@@ -9,7 +10,7 @@ import { FULL_BUDGET, NO_EFFECTS } from "./constants";
 // The rules of D&D's classes that a skill or a spell can say: each one with a made-up class, on ogres that do 4.
 
 const SCORES = { str: 10, dex: 14, con: 10, int: 16, wis: 12, cha: 18 };
-const skill = (id: string, cost: Skill["cost"], effects: SkillEffect[], more: Partial<Skill> = {}): Skill => ({ id, classes: { mage: 1 }, target: "self", cost, effects, ...more });
+const skill = (id: string, cost: Skill["cost"], effects: SkillEffect[], more: Partial<Skill> = {}): Skill => ({ id, classes: { mage: 1 }, cost, effects, ...more });
 const spell = (id: string, more: Partial<Spell>): Spell => ({ id, classes: { mage: 1 }, target: "enemy", cost: 0, roll: "attack", ...more });
 
 const byId = <T extends { id: string }>(rows: T[]): Record<string, T> => Object.fromEntries(rows.map((row) => [row.id, row]));
@@ -41,7 +42,7 @@ const ATTACK = { type: "attack", target: 0 } as const;
 const END = { type: "endTurn" } as const;
 const cast = (id: string, target = 0) => ({ type: "cast", spell: id, target }) as const;
 const use = (id: string) => ({ type: "skill", skill: id }) as const;
-const aimed = (id: string, target = 0) => ({ type: "skill", skill: id, target }) as const;
+const aimed = (id: string, target: SkillTarget = 0) => ({ type: "skill", skill: id, target }) as const;
 
 /** The hero keeps a die of "word". */
 const inspired = (foe: Partial<Enemy>) => facing({}, { foe, effects: { ...NO_EFFECTS, inspired: { skill: "word", dice: dice(1, 6) } } });
@@ -296,8 +297,8 @@ describe("a monk's body", () => {
 describe("a skill that hurts (Divine Spark)", () => {
   const harm = { do: "damage", dice: flat(5), byLevel: { "5": flat(9) }, perLevel: 1, stat: "wis", damageType: "fire", save: "con", dcStat: "wis" } as const;
   const spark = skill("spark", "action", [{ do: "heal", dice: flat(5) }], { uses: 2 });
-  const hurts = skill("hurts", "action", [harm], { target: "enemy", sharesUses: "spark" });
-  const strict = skill("strict", "action", [{ ...harm, onSave: "none" }], { target: "enemy" });
+  const hurts = skill("hurts", "action", [harm], { sharesUses: "spark" });
+  const strict = skill("strict", "action", [{ ...harm, onSave: "none" }]);
   const { step, skillDice, skillUsesLeft } = createEngine(game([spark, hurts, strict]));
 
   it("the enemy saves for half, with the uses of the other skill", () => {
@@ -320,6 +321,53 @@ describe("a skill that hurts (Divine Spark)", () => {
     const r = step(facing({}, { foe: { hp: 3 } }), aimed("hurts"), seq(d(2)));
     expect(keysOf(r)).toContain("battle.victory");
     expect(r.state.phase.kind).not.toBe("battle");
+  });
+});
+
+describe("a skill whose effects are for different targets (Divine Spark)", () => {
+  const harm = { do: "damage", to: "enemy", dice: flat(5), damageType: "fire", save: "con", dcStat: "wis" } as const;
+  const both = skill("spark", "action", [{ do: "heal", to: "ally", dice: flat(5) }, harm], { uses: 2 });
+  const mend = skill("mend", "bonus", [{ do: "heal", to: "ally", dice: flat(5) }]);
+  const storm = skill("storm", "bonus", [{ ...harm, to: "enemies" }, { do: "aim" }]);
+  const { step, skillAims, skillError } = createEngine(game([both, mend, storm]));
+
+  it("does only what is for the one it is used on", () => {
+    const hurt = facing({ hp: 10 }, { count: 2 });
+    const own = step(hurt, aimed("spark", "hero"), seq());
+    expect([own.state.character!.hp, foeHp(own.state, 0), foeHp(own.state, 1)]).toEqual([15, 40, 40]);
+    const other = step(hurt, aimed("spark", 1), seq(d(2)));
+    expect([other.state.character!.hp, foeHp(other.state, 0), foeHp(other.state, 1)]).toEqual([10, 40, 35]);
+  });
+
+  it("without a target it goes for the first enemy, or the hero when it has nothing for enemies", () => {
+    expect(foeHp(step(facing({ hp: 10 }), use("spark"), seq(d(2))).state)).toBe(35);
+    expect(step(facing({ hp: 10 }), use("mend"), seq()).state.character!.hp).toBe(15);
+  });
+
+  it("says who can be picked, and refuses who can't", () => {
+    expect([skillAims("spark"), skillAims("mend"), skillAims("storm")]).toEqual([{ ally: true, enemy: true }, { ally: true, enemy: false }, { ally: false, enemy: false }]);
+    const { character: c, phase } = facing({ hp: 100 });
+    const now = phase as Extract<typeof phase, { kind: "battle" }>;
+    expect(skillError(c!, now, "spark", "hero")).toMatchObject({ key: "inventory.hpFull" });
+    expect(skillError(c!, now, "spark", 0)).toBeNull();
+    expect(skillError(c!, now, "spark", 5)).toMatchObject({ key: "error.noTarget" });
+    expect(skillError(c!, now, "mend", 0)).toMatchObject({ key: "error.noTarget" });
+  });
+
+  it("an effect for all enemies hurts each one standing, and one for its user always happens", () => {
+    const r = step(facing({}, { count: 2 }), use("storm"), seq(d(2), d(20)));
+    expect([foeHp(r.state, 0), foeHp(r.state, 1)]).toEqual([35, 38]);
+    expect(battle(r.state).effects.aiming).toBe(true);
+  });
+
+  it("an enemy that has it heals itself when hurt, and else hurts the hero, who saves", () => {
+    const by = (hp: number) => step(facing({}, { foe: { hp, maxHp: 40, skills: ["spark"], attack: { bonus: -20, count: 1, damage: flat(1) } } }), { type: "endTurn" }, seq(d(2)));
+    const healed = by(20);
+    expect(foeHp(healed.state)).toBe(25);
+    expect(healed.state.character!.hp).toBe(facing().character!.hp);
+    const hurt = by(40);
+    expect(keysOf(hurt)).toContain("battle.skill.harm");
+    expect(hurt.state.character!.hp).toBe(facing().character!.hp - 5);
   });
 });
 

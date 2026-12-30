@@ -4,8 +4,8 @@ import { line, msg, ref } from "../messages";
 import { casterLevel } from "../challenge";
 import { heroModifier, maxHp, statModifier, weaponCrit } from "../stats";
 import type { BattlePhase, Character, Dice, DiceByLevel, Enemy, Message, Skill, SkillEffect, TurnBudget } from "../types";
-import { PASSIVE } from "./constants";
-import type { EffectOf, KnownEffect, SendsBack, SkillEffectKind, SkillUser } from "./types";
+import { EFFECTS, PASSIVE } from "./constants";
+import type { EffectOf, EffectTarget, KnownEffect, SendsBack, SkillEffectKind, SkillTarget, SkillUser } from "./types";
 
 /** Every skill of the hero's class, learned or not. */
 export const classSkills = (game: GameData, c: Character): string[] =>
@@ -153,10 +153,37 @@ export function wasted(game: GameData, c: Character, { budget, effects, enemies 
   }
 }
 
-/** Why the hero can't use this skill now, or null if they can. `target` only matters for skills aimed at one enemy. */
-export function skillError(game: GameData, c: Character, battle: BattlePhase, key: string, target: number): Message | null {
+/** Who this effect is for. */
+export const toOf = (effect: SkillEffect): EffectTarget => ("to" in effect ? effect.to : undefined) ?? EFFECTS[effect.do].to[0];
+
+/** Who its user has to choose among to use this skill: allies (themselves), enemies, both, or nobody. */
+export function skillAims(game: GameData, key: string): { ally: boolean; enemy: boolean } {
+  const aims = lookup(game, "skills", key).effects.filter((e) => !PASSIVE.has(e.do)).map(toOf);
+  return { ally: aims.includes("ally"), enemy: aims.includes("enemy") };
+}
+
+/** An effect that happens when a skill is used, and the enemy it happens to (-1 when it is for its user). */
+export interface AimedEffect {
+  effect: SkillEffect;
+  index: number;
+}
+
+/** What happens when the hero uses this skill on `target`: only the effects for that target, and the ones that need none. */
+export function aimedEffects(game: GameData, enemies: readonly Enemy[], key: string, target: SkillTarget): AimedEffect[] {
+  const standing = enemies.flatMap(({ hp }, index) => (hp > 0 ? [index] : []));
+  const aimed: Record<EffectTarget, readonly number[]> = {
+    self: [-1],
+    ally: target === "hero" ? [-1] : [],
+    enemy: standing.filter((index) => index === target),
+    enemies: standing,
+  };
+  return lookup(game, "skills", key).effects.filter((e) => !PASSIVE.has(e.do)).flatMap((effect) => aimed[toOf(effect)].map((index) => ({ effect, index })));
+}
+
+/** Why the hero can't use this skill now, or null if they can. `target` only matters for skills with something to aim (see skillAims). */
+export function skillError(game: GameData, c: Character, battle: BattlePhase, key: string, target: SkillTarget): Message | null {
   if (!skillsOf(game, c).includes(key)) return line("error.unknownSkill", "error");
-  const { cost, target: aim, effects, hp } = lookup(game, "skills", key);
+  const { cost, effects, hp } = lookup(game, "skills", key);
   if (cost === "passive" || cost === "reaction") return msg("error.skillPassive", { skill: ref("skill", key) }, "warn");
   // Leaving a form costs no use.
   const leaves = !!battle.effects.form && effects.some((e) => e.do === "shapeshift");
@@ -164,8 +191,10 @@ export function skillError(game: GameData, c: Character, battle: BattlePhase, ke
   if (cost === "bonus" && !battle.budget.bonus) return line("error.noBonus", "warn");
   if (cost === "action" && battle.budget.actions <= 0) return line("error.noAction", "warn");
   if (hp && c.hp <= hp) return msg("error.notEnoughHp", { cost: hp }, "error");
-  if (aim === "enemy" && !((battle.enemies[target]?.hp ?? 0) > 0)) return line("error.noTarget", "error");
+  const aims = skillAims(game, key);
+  const isAimed = target === "hero" ? aims.ally : aims.enemy && (battle.enemies[target]?.hp ?? 0) > 0;
+  if ((aims.ally || aims.enemy) && !isAimed) return line("error.noTarget", "error");
   // Refused only if nothing it does would work.
-  const errors = effects.filter((e) => !PASSIVE.has(e.do)).map((e) => wasted(game, c, battle, e, target));
+  const errors = aimedEffects(game, battle.enemies, key, target).map(({ effect, index }) => wasted(game, c, battle, effect, index));
   return errors.every((e) => e !== null) ? (errors[0] ?? null) : null;
 }

@@ -9,9 +9,9 @@ import { NO_EFFECTS } from "./constants";
 /** Terminal Void with a barbarian's skills for its warrior (and nothing else of it), slashing goblins and a physical group. */
 const { ogre } = TERMINAL_VOID.enemies;
 const SKILLS: Record<string, Skill> = {
-  rage: { id: "rage", classes: { warrior: 1 }, target: "self", cost: "bonus", uses: 1, effects: [{ do: "gainCondition", condition: "raging" }] },
-  reckless: { id: "reckless", classes: { warrior: 1 }, target: "self", cost: "free", effects: [{ do: "gainCondition", condition: "reckless" }] },
-  frenzy: { id: "frenzy", classes: { warrior: 1 }, target: "self", cost: "passive", effects: [{ do: "extraDamage", dice: dice(2, 6), when: "advantage", while: "raging", oncePerTurn: true }] },
+  rage: { id: "rage", classes: { warrior: 1 }, cost: "bonus", uses: 1, effects: [{ do: "gainCondition", condition: "raging" }] },
+  reckless: { id: "reckless", classes: { warrior: 1 }, cost: "free", effects: [{ do: "gainCondition", condition: "reckless" }] },
+  frenzy: { id: "frenzy", classes: { warrior: 1 }, cost: "passive", effects: [{ do: "extraDamage", dice: dice(2, 6), when: "advantage", while: "raging", oncePerTurn: true }] },
 };
 const GAME: GameData = {
   ...TERMINAL_VOID,

@@ -6,17 +6,19 @@ import { critDice, formatDice, rollDice } from "../dice";
 import { lookup, type GameData } from "../game-data";
 import { msg, nameOf, ref } from "../messages";
 import type { Rng } from "../rng";
+import type { EffectOf } from "../skills/types";
+import { effectDice, enemyUser } from "../skills/utils";
 import { enemySpellDc, heroSave } from "../stats";
 import { cantripSteps, spellCondition } from "../spells/utils";
-import type { Condition, Dice, Enemy } from "../types";
+import type { Condition, Dice, Enemy, SaveKey } from "../types";
 import { extraParts, healEnemy, hurtHero, type PartRoll } from "./damage";
 import { keepFocus, wasHurt } from "./concentration";
 import { heroAnswer, heroArmor } from "./hero";
 import { inspire } from "./inspire";
-import { combine, conditionAdvantage, endByAttack, heroHas, saveEdge, withCondition } from "./conditions";
+import { combine, conditionAdvantage, endByAttack, enemySkillDc, heroHas, saveEdge, withCondition } from "./conditions";
 import { cutRoll } from "./reactions";
 import { roomFor, summon } from "./summon";
-import type { Turn } from "./types";
+import type { Advantage, Turn } from "./types";
 import { rollAttack, rollD20, say } from "./utils";
 
 /** What each hit of an enemy's spell rolls: cantrips grow with its caster level (from its CR), as with heroes. */
@@ -84,6 +86,36 @@ function spellHit(game: GameData, start: Turn, index: number, key: string, rng: 
   return say(withCondition(hurt, "hero", condition, true, { turns: 0 }), msg("battle.condition.start", { target: c.name, condition }, "bad"));
 }
 
+/** The hero saves against an enemy, with what helps them against this one; a die kept for it may turn it. */
+function heroSaves(game: GameData, turn: Turn, save: SaveKey, dc: number, rng: Rng, { edge: own = 0, bonus = 0 }: { edge?: Advantage; bonus?: number } = {}) {
+  // Its conditions may make it worse, or fail it (paralyzed against a DEX save).
+  const edge = saveEdge(game, turn.effects.heroConditions, save);
+  const d = rollD20(game, rng, combine(own, edge === "fail" ? 0 : edge));
+  const rolled = { ...d, bonus: heroSave(game, turn.character, save) + bonus + (d.flat ?? 0), dc };
+  const passed = edge !== "fail" && rolled.roll + rolled.bonus >= rolled.dc;
+  if (passed || edge === "fail") return { turn, check: rolled, saved: passed };
+  const { passed: saved, ...helped } = inspire(turn, rolled, rolled.dc, rng);
+  return { ...helped, saved };
+}
+
+/** The enemy at `index` hurts the hero with a skill (D&D's Divine Spark): they save, against 8 + the modifier of its stat + its proficiency. They may answer it. */
+export function enemyHarm(game: GameData, before: Turn, index: number, skill: string, effect: EffectOf<"damage">, rng: Rng): Turn {
+  const enemy = before.enemies[index];
+  const power = enemy && effectDice(effect, enemyUser(enemy));
+  if (!enemy || !power || before.character.hp <= 0) return before;
+  const target = before.character.name;
+  const said = say(before, msg("battle.skill.harm", { hero: nameOf(enemy), skill: ref("skill", skill), target }, "bad"));
+  const { turn, check, saved } = heroSaves(game, said, effect.save, enemySkillDc(game, enemy, effect.dcStat), rng);
+  if (saved && effect.onSave === "none") return say(turn, msg("battle.spell.saved", { target, ...check }, "good"));
+  const diceRoll = rollDice(rng, power);
+  const full = Math.max(diceRoll, 0);
+  const damage = saved ? Math.floor(full / 2) : full;
+  const params = { target, damage, ...check, dice: formatDice(power), diceRoll };
+  const hurt = hurtHero(game, say(turn, msg(saved ? "battle.spell.half" : "battle.spell.burst", params, saved ? "warn" : "bad")), damage, effect.damageType).turn;
+  const after = keepFocus(game, before, hurt, rng);
+  return wasHurt(before, after) ? heroAnswer(game, after, index, rng) : after;
+}
+
 /** The enemy at `index` casts a spell at the hero (see castAtHero), who may answer it once if it hurt them. */
 export function enemySpell(game: GameData, before: Turn, index: number, key: string, rng: Rng, free = false): Turn {
   const turn = keepFocus(game, before, castAtHero(game, before, index, key, rng, free), rng);
@@ -110,17 +142,12 @@ function castAtHero(game: GameData, before: Turn, index: number, key: string, rn
     return turn;
   }
 
-  const c = turn.character;
+  const race = raceOf(game, turn.character.race);
   // The race may save better against magic: with advantage, and with a bonus of its own.
-  const race = raceOf(game, c.race);
-  // Its conditions may make it worse, or fail it (paralyzed against a DEX save).
-  const edge = saveEdge(game, turn.effects.heroConditions, roll);
-  const d = rollD20(game, rng, combine(race?.magicResistance ? 1 : 0, edge === "fail" ? 0 : edge));
-  const rolled = { ...d, bonus: heroSave(game, c, roll) + (race?.spellSaves ?? 0) + (d.flat ?? 0), dc: enemySpellDc(game, enemy) };
-  const passed = edge !== "fail" && rolled.roll + rolled.bonus >= rolled.dc;
-  const helped = passed || edge === "fail" ? { turn, check: rolled, passed } : inspire(turn, rolled, rolled.dc, rng);
-  const { check, passed: saved } = helped;
+  const helped = heroSaves(game, turn, roll, enemySpellDc(game, enemy), rng, { edge: race?.magicResistance ? 1 : 0, bonus: race?.spellSaves ?? 0 });
+  const { check, saved } = helped;
   ({ turn } = helped);
+  const c = turn.character;
   if (condition) {
     if (saved) return say(turn, msg("battle.spell.resist", { target: c.name, condition, ...check }, "good"));
     // The same save, against the same DC, ends it.

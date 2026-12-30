@@ -19,8 +19,6 @@ export type DiceByLevel = Readonly<Record<string, Dice>>;
 
 /** What heroes and enemies can do besides attacking and casting: a class learns it at a level, an enemy lists it in its `skills`. */
 export interface Skill extends Learnable {
-  /** `self` if missing. */
-  target?: "enemy" | "self";
   /** What it takes from the turn. `action`: instead of attacking. `passive` and `reaction` work by themselves; nobody picks them. */
   cost: "action" | "bonus" | "free" | "passive" | "reaction";
   /** Times it can be used in one battle, reactions too (no limit, if missing). */
@@ -49,6 +47,22 @@ export interface SendsBack {
   spends?: string;
 }
 
+/** Who an effect is for: its user; its user or an ally (only the user, until there is a party); one enemy or all of them, seen from its user. */
+export type EffectTarget = "self" | "ally" | "enemy" | "enemies";
+
+/** Who the player aims a skill at: themselves, or the enemy at that position in the battle. */
+export type SkillTarget = "hero" | number;
+
+/** What is always true of a kind of effect. */
+export interface EffectRule {
+  /** Who it can be for (its `to`); the first one, if it doesn't say. */
+  to: readonly [EffectTarget, ...EffectTarget[]];
+  /** It works by itself: nobody picks it. */
+  passive?: boolean;
+  /** Enemies know how to use it. */
+  enemies?: boolean;
+}
+
 /** The building blocks of a skill (games/README.md shows each one). The first five are used by the player; `summon` only by enemies. */
 export type SkillEffect =
   /** These enemies join the battle. They act from the next round. Only for enemies. */
@@ -57,7 +71,7 @@ export type SkillEffect =
    * Heals its user: the dice, plus `perLevel` for every level, plus the modifier of `stat`. `upTo`: never above this share of the
    * max HP (D&D's Preserve Life: half). `points`: the skill's uses are HP, and it gives back what is missing while some are left (D&D's Lay on Hands).
    */
-  | { do: "heal"; dice?: Dice; perLevel?: number; stat?: string; upTo?: number; points?: boolean }
+  | { do: "heal"; to?: "self" | "ally"; dice?: Dice; perLevel?: number; stat?: string; upTo?: number; points?: boolean }
   /** More actions this turn. */
   | { do: "extraActions"; count: number }
   /**
@@ -119,9 +133,9 @@ export type SkillEffect =
   /** Reaction, by itself (D&D's Cutting Words): these dice off the attack roll of an enemy that hits, when they could make it miss. Not off a critical hit. */
   | { do: "cutRoll"; dice: Dice; byLevel?: DiceByLevel }
   /** Knocks the enemy down (D&D 2024's Shove): it saves with the best of `saves` against 8 + the modifier of `stat` + proficiency. */
-  | { do: "shove"; condition: Condition; stat: string; saves: readonly SaveKey[] }
-  /** Hurts the enemy aimed at (D&D's Divine Spark): it saves against 8 + the modifier of `dcStat` + proficiency for half, or for nothing with `onSave`. */
-  | { do: "damage"; dice: Dice; byLevel?: DiceByLevel; perLevel?: number; stat?: string; damageType?: string; save: SaveKey; dcStat: string; onSave?: "none" }
+  | { do: "shove"; to?: "enemy" | "enemies"; condition: Condition; stat: string; saves: readonly SaveKey[] }
+  /** Hurts an enemy (D&D's Divine Spark): it saves against 8 + the modifier of `dcStat` + proficiency for half, or for nothing with `onSave`. */
+  | { do: "damage"; to?: "enemy" | "enemies"; dice: Dice; byLevel?: DiceByLevel; perLevel?: number; stat?: string; damageType?: string; save: SaveKey; dcStat: string; onSave?: "none" }
   /** Enemies only (Pack Tactics): advantage on its attacks while another enemy of the battle stands and can act. */
   | { do: "packTactics" };
 
