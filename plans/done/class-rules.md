@@ -12,6 +12,7 @@ balance decision (Rage at 25%, Frenzy at 1d6, Second Wind once) stay.
 |---|---|---|
 | Hex and Hunter's Mark as skills | Spells: bonus action, MP, concentration, moved for free when the target falls | spell `marks`, `concentration`, `repeats` |
 | Divine Smite as an attack of its own | After a melee hit: no roll, twice the dice on a critical | spell `afterHit` |
+| Divine Smite, the same on everyone | 1d8 more on fiends and undead | `against` in a part of `extraDamage` |
 | Eldritch Blast "1d10+3", more dice | More beams; Agonizing Blast adds CHA to each | `cantrip: "hits"`, skill block `spellBonus` |
 | Healing Word "2d4+3", Divine Spark "1d8+3" | The caster's modifier | spell `addsStat`, `stat` of `heal` |
 | Spirit Guardians and Moonbeam hurt once | They stay: a save at the end of each enemy's turn | spell `lingers`, `concentration` |
@@ -41,7 +42,7 @@ balance decision (Rage at 25%, Frenzy at 1d6, Second Wind once) stay.
 
 ## Left out
 
-- Divine Smite's extra die against fiends and undead, Divine Spark's damage, Shield against
+- Divine Spark's damage, Shield against
   Magic Missile, Dissonant Whispers' forced move, Sleep's second save, Mind Spike's concentration.
 - Favored Enemy's free casts (uses are per battle, so they would always be free) and one spell with a slot per turn (only with
   Quickened Spell).

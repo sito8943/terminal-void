@@ -308,7 +308,9 @@ Put a `damageType` on what hurts: a weapon (`data/items.json`), a spell with `po
 nobody resists. `check-game` warns about a damage spell without a type. The app shows the type next to the weapon's and the spell's dice.
 
 A hit can deal more than one type: `extraDamage` on a weapon, a throwable, a spell with `power` or an attack (its `or` ones too)
-lists more damage that comes with it, each part with its dice and a type (not a group).
+lists more damage that comes with it, each part with its dice and a type (not a group). With `against`, a list of ids of
+`data/enemyTypes.json`, a part only comes against enemies of those types (D&D's Divine Smite:
+`{ "damage": "1d8", "damageType": "radiant", "against": ["fiend", "undead"] }`); never against the hero.
 
 ```json
 "leafblade": { "type": "weapon", "damage": "1d8", "damageType": "slashing", "extraDamage": [{ "damage": "1d4", "damageType": "nature" }] }
