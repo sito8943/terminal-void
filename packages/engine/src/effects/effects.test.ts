@@ -27,6 +27,7 @@ const game = (skills: Skill[], spells: Spell[] = [], more: Partial<GameData> = {
 const die = (face: number, sides: number): number => (face - 0.5) / sides;
 const battle = (s: GameState) => s.phase as BattlePhase;
 const withEffects = (s: GameState, effects: Partial<BattlePhase["effects"]>): GameState => ({ ...s, phase: { ...battle(s), effects: { ...battle(s).effects, ...effects } } });
+const on = (s: GameState) => battle(s).effects;
 const hps = (s: GameState) => battle(s).enemies.map((e) => e.hp);
 
 function facing(count = 1, foe: Partial<Enemy> = {}, hero: Partial<Character> = {}): GameState {
@@ -122,6 +123,78 @@ describe("running away", () => {
     const spent = armed(1, foe);
     const stays = engine.step({ ...spent, phase: { ...battle(spent), budget: { ...battle(spent).budget, reaction: false } } }, END, seq(d(2), d(10)));
     expect(keysOf(stays)).toEqual(["battle.spell.cast", "battle.spell.burst", "battle.turn"]);
+  });
+});
+
+describe("a condition that becomes another", () => {
+  const nap = spell("nap", [{ do: "condition", to: "enemies", condition: "drowsy", becomes: "asleep", save: "wis" }], { concentration: true });
+  const blow = spell("blow", [{ do: "damage", dice: flat(1) }]);
+  const venom = spell("venom", [{ do: "damage", dice: flat(1), save: "con" }, { do: "condition", when: "hit", condition: "drowsy", becomes: "held", save: "wis" }]);
+  const conditions = { ...TERMINAL_VOID.conditions, drowsy: { id: "drowsy", skipsTurn: true, ends: ["save"] }, held: { id: "held", ends: ["save"] }, asleep: { id: "asleep", skipsTurn: true, ends: ["damage", "save", { turns: 3 }] } } as GameData["conditions"];
+  const engine = createEngine(game([], [nap, blow, venom], { conditions }));
+  const drowsy = (s = facing(1)): GameState => engine.step(s, cast("nap"), seq(d(2), d(1))).state;
+  const lulled = withEffects(facing(), { conditions: { 0: ["drowsy"] }, enemySaves: { 0: { drowsy: { save: "wis", dc: 13, turns: 0, becomes: "asleep", spell: "nap" } } }, concentration: "nap" });
+
+  it("one that fails its save again has the other one, and loses that turn", () => {
+    const r = engine.step(lulled, END, seq(d(2)));
+    expect(keysOf(r)).toEqual(["battle.condition.gain", "battle.turn"]);
+    expect(r.messages[0]).toMatchObject({ params: { condition: "asleep", roll: 2, dc: 13 } });
+    expect(on(r.state).conditions[0]).toEqual(["asleep"]);
+  });
+
+  it("then it has no more saves: it lasts its turns, or until the spell ends", () => {
+    let s = engine.step(lulled, END, seq(d(2))).state;
+    expect(on(s).enemySaves[0]).toEqual({ asleep: { turns: 0, spell: "nap" } });
+    for (const turns of [1, 2]) {
+      const r = engine.step(s, END, seq(d(20)));
+      expect(keysOf(r)).toEqual(["battle.turn"]);
+      s = r.state;
+      expect(on(s).enemySaves[0]).toMatchObject({ asleep: { turns } });
+    }
+    expect(keysOf(engine.step(s, END, seq(d(20))))).toEqual(["battle.condition.end", "battle.turn"]);
+  });
+
+  it("one that makes the second save is free, though that turn is lost", () => {
+    const r = engine.step(lulled, END, seq(d(19)));
+    expect(keysOf(r)).toEqual(["battle.condition.end", "battle.turn"]);
+    expect(on(r.state).conditions[0]).toEqual([]);
+  });
+
+  it("the spell leaves the first one, with what it becomes", () => {
+    const s = facing(1);
+    const more = { ...s, phase: { ...battle(s), budget: { ...battle(s).budget, actions: 2 } } };
+    const r = engine.step(more, cast("nap"), seq(d(2)));
+    expect(on(r.state).conditions[0]).toEqual(["drowsy"]);
+    expect(on(r.state).enemySaves[0]).toMatchObject({ drowsy: { save: "wis", becomes: "asleep", spell: "nap", turns: 0 } });
+    // With no action left, the enemy's turn comes at once.
+    expect(on(drowsy()).conditions[0]).toEqual(["asleep"]);
+  });
+
+  it("being hurt ends the first one if it ends the second", () => {
+    expect(keysOf(engine.step(lulled, cast("blow", 0), seq()))).toContain("battle.condition.end");
+    const poisoned = withEffects(facing(), { conditions: { 0: ["drowsy"] }, enemySaves: { 0: { drowsy: { save: "wis", dc: 13, turns: 0, becomes: "held" } } } });
+    const r = engine.step(poisoned, cast("blow", 0), seq(d(2)));
+    expect(keysOf(r)).not.toContain("battle.condition.end");
+    expect(on(r.state).conditions[0]).toEqual(["held"]);
+  });
+
+  it("one that never gets the second gets none, and one that has either gets no more", () => {
+    expect(keysOf(engine.step(facing(1, { sleepless: true }), cast("nap"), seq()))).toEqual(["error.conditionImmune"]);
+    expect(keysOf(engine.step(withEffects(facing(), { conditions: { 0: ["asleep"] } }), cast("nap"), seq()))).toEqual(["error.alreadyHas"]);
+  });
+
+  it("goes with the damage that lands, too", () => {
+    const r = engine.step(facing(), cast("venom", 0), seq(d(2), d(2), d(2)));
+    expect(keysOf(r)).toEqual(["battle.spell.cast", "battle.spell.burst", "battle.spell.condition", "battle.condition.gain", "battle.turn"]);
+    expect(on(r.state).conditions[0]).toEqual(["held"]);
+  });
+
+  it("a hero under it loses the turn, and saves too", () => {
+    const foe = { spells: ["nap"], spellDc: 15, attack: { bonus: -30, damage: flat(1), count: 1 } };
+    // It fails both, and a hit wakes them.
+    const r = engine.step(facing(1, foe), END, seq(d(1), d(1), d(20)));
+    expect(keysOf(r).slice(0, 3)).toEqual(["battle.spell.condition", "battle.condition.gain", "battle.crit"]);
+    expect(on(r.state).heroConditions).not.toContain("drowsy");
   });
 });
 

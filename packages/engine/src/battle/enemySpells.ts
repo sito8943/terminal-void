@@ -7,10 +7,10 @@ import { msg, nameOf } from "../messages";
 import type { Rng } from "../rng";
 import type { Enemy } from "../types";
 import { keepFocus, wasHurt } from "./concentration";
-import { canRun, heroHas } from "./conditions";
+import { canRun } from "./conditions";
 import { enemyEffects, type EnemyMove } from "./enemyEffects";
 import { heroAnswer } from "./hero";
-import { heroImmune } from "./landing";
+import { canCurseHero } from "./landing";
 import { isStopped } from "./reactions";
 import { roomFor } from "./summon";
 import type { Turn } from "./types";
@@ -18,7 +18,7 @@ import { say } from "./utils";
 
 /** Whether this effect of a spell is for the hero and would do something to them now: hurt them, make them run, or leave a condition they don't have and can get. */
 const worksOnHero = (game: GameData, turn: Turn, effect: Effect): boolean =>
-  isUsed(effect) && (effect.do === "damage" || (effect.do === "runAway" && canRun(game, turn, "hero")) || (effect.do === "condition" && toOf(effect) !== "self" && !heroHas(turn, effect.condition) && !heroImmune(game, turn, effect.condition)));
+  isUsed(effect) && (effect.do === "damage" || (effect.do === "runAway" && canRun(game, turn, "hero")) || (effect.do === "condition" && toOf(effect) !== "self" && canCurseHero(game, turn, effect)));
 
 /** The first spell the enemy can cast at the hero now: not a reaction, nor on itself, nor one the shield that is up stops, with the MP for it, and something for it to do. */
 export function readySpell(game: GameData, turn: Turn, enemy: Enemy): string | undefined {

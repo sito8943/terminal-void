@@ -67,6 +67,8 @@ export interface ConditionSave {
   save?: SaveKey;
   dc?: number;
   turns: number;
+  /** What it turns into if its creature fails the save at the start of its next turn. */
+  becomes?: Condition;
   /** The spell the hero keeps up that left it: it goes when that one ends. */
   spell?: string;
 }
