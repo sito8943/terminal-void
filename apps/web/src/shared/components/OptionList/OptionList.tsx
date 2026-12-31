@@ -116,13 +116,14 @@ export function OptionList<T extends ListedOption>({ options, selected, onChoose
       </ol>
       {small.length > 0 && (
         // As wide as the panel, to its border: its background covers the text under it from edge to edge, not as a box of its own.
-        <div className={`sticky -bottom-3 -mx-4 -mb-3 flex items-center gap-x-[3ch] px-4 ${overText ? "bg-bg" : ""} pb-3 short:-bottom-2 short:-mb-2 short:pb-2 pointer-coarse:-mx-2 pointer-coarse:px-2`}>
-          <ol className="flex shrink-0 list-none flex-wrap gap-x-[2ch] p-0 pointer-coarse:mt-2 pointer-coarse:w-full pointer-coarse:gap-2">
+        <div className={`sticky -bottom-3 -mx-4 -mb-3 flex flex-wrap items-center gap-x-[3ch] px-4 ${overText ? "bg-bg" : ""} pb-3 short:-bottom-2 short:-mb-2 short:pb-2 pointer-coarse:-mx-2 pointer-coarse:px-2`}>
+          <ol className="flex min-w-0 list-none flex-wrap gap-x-[2ch] p-0 pointer-coarse:mt-2 pointer-coarse:w-full pointer-coarse:gap-2">
             {small.map(({ option, i }) => (
               <li key={i} className="pointer-coarse:min-w-11 pointer-coarse:flex-1">
                 <button
                   {...events(option, i)}
                   aria-label={option.label}
+                  title={option.label}
                   className={`flex cursor-pointer items-center whitespace-pre py-1 font-mono focus-visible:outline-none pointer-coarse:min-h-11 pointer-coarse:w-full pointer-coarse:justify-center pointer-coarse:border pointer-coarse:border-dim pointer-coarse:active:border-accent pointer-coarse:active:bg-accent/20 ${color(i)}`}
                 >
                   <span className="pointer-coarse:hidden">{mark(i)}</span>
@@ -131,9 +132,8 @@ export function OptionList<T extends ListedOption>({ options, selected, onChoose
               </li>
             ))}
           </ol>
-          {/* After the row, and as tall without a name, so nothing moves under the mouse. */}
-          {/* On the row's line even when it is long: cut short, not moved under the icons. */}
-          <span aria-hidden className="min-h-[1lh] min-w-0 truncate font-mono text-dim pointer-coarse:hidden">{current?.label}</span>
+          {/* On a line of its own under the icons, as tall without a name, so nothing moves under the mouse and the icons wrap freely. */}
+          <span aria-hidden className="min-h-[1lh] w-full truncate font-mono text-dim pointer-coarse:hidden">{current?.label}</span>
         </div>
       )}
       {small.length > 0 && <span ref={endRef} aria-hidden className="block h-px" />}
