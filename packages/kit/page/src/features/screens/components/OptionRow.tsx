@@ -52,6 +52,7 @@ export function OptionRow({ id, name, menus, usual, problems, onOption, onCamp, 
       <div className="option__show">
         <SelectField
           label={words.showsAs}
+          info={keepsText ? words.keepsText : undefined}
           aria-label={words.howShows(name)}
           data-key={`show-${id}`}
           value={parts.show ?? ""}
@@ -79,7 +80,6 @@ export function OptionRow({ id, name, menus, usual, problems, onOption, onCamp, 
           <Switch label={words.hidden} data-key={`hidden-${id}`} isOn={hidden.includes(id)} onChange={(on) => onHidden(campList(hidden, id, on, menus.hideableOptions), words.hiddenOf(name))} />
         )}
       </div>
-      {keepsText && <p className="hint option__note">{words.keepsText}</p>}
       {problemsAt(problems, `options.${id}`).map((problem) => (
         <div key={problem.where + problem.message} className="option__note">
           <ProblemNote problem={problem} />
