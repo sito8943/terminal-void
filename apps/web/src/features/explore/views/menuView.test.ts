@@ -93,7 +93,7 @@ describe("menuView", () => {
     expect(menuView(LOCALES.en, game, [], [], false).options.map((o) => o.label)).not.toContain("Spar");
     const en = menuView(LOCALES.en, game, [], [], true);
     expect(en.options.map((o) => o.label).slice(0, 3)).toEqual([expect.stringMatching(/^Walk/), "Spar", "Make camp"]);
-    expect(matchCommand(en, "spar")).toMatchObject({ icon: "attack", effect: { kind: "action", action: { type: "spar" } } });
+    expect(matchCommand(en, "spar")).toMatchObject({ icon: "spar", effect: { kind: "action", action: { type: "spar" } } });
     expect(matchCommand(menuView(LOCALES.es, game, [], [], true), "combate")).toMatchObject({ label: "Combate de práctica", effect: { action: { type: "spar" } } });
   });
 
@@ -101,6 +101,7 @@ describe("menuView", () => {
     const offered = { ...at("edge_of_void"), offer: { npc: "clerk", quest: "rats" } };
     const en = menuView(LOCALES.en, offered);
     expect(en.options.map((o) => o.label).slice(0, 3)).toEqual(["Accept", "Not now", expect.stringMatching(/^Walk/)]);
+    expect(en.options.map((o) => o.icon).slice(0, 2)).toEqual(["accept", "decline"]);
     expect(matchCommand(en, "accept")?.effect).toEqual({ kind: "action", action: { type: "acceptQuest" } });
     expect(matchCommand(en, "decline")?.effect).toEqual({ kind: "action", action: { type: "declineQuest" } });
     expect(matchCommand(en, "not now")?.effect).toEqual({ kind: "action", action: { type: "declineQuest" } });

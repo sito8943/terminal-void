@@ -83,6 +83,7 @@ export interface OptionParts {
   show?: string | undefined;
   wide?: boolean | undefined;
   icon?: readonly string[] | undefined;
+  size?: number | undefined;
 }
 
 /** `null`: look.json doesn't say it. */

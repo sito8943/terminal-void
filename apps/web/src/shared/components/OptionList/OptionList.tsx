@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { showOf } from "@/shared/lib/icons";
+import { showOf, sizeOf } from "@/shared/lib/icons";
 import { OptionIcon } from "@/shared/components/OptionIcon";
 import { useLocale } from "@/shared/providers";
 import type { ListedOption, OptionListProps } from "./types";
@@ -24,6 +24,9 @@ export function OptionList<T extends ListedOption>({ options, selected, onChoose
   const hasPictures = written.some(({ option }) => option.picture);
   const current = small.find(({ i }) => i === selected)?.option;
   const hasRow = small.length > 0;
+  // Icons of different sizes sit in a place as wide as the biggest, so the names still line up.
+  const sizes = written.flatMap(({ option, show }) => (option.icon && show === "both" ? [sizeOf(option.icon)] : []));
+  const widest = sizes.some((size) => size !== undefined) ? Math.max(...sizes.map((size) => size ?? 20)) : undefined;
   // The row of icons only needs a solid background while text scrolls under it, which is when the end of the list is
   // out of view; the rest of the time it lets the picture behind the panel show, like the panel does.
   const endRef = useRef<HTMLSpanElement>(null);
@@ -69,14 +72,19 @@ export function OptionList<T extends ListedOption>({ options, selected, onChoose
               <span className="pointer-coarse:hidden">{mark(i)}</span>
               {/* The ones without a picture leave its place, so the names line up; their icon, if any, takes it. */}
               {hasPictures && (
-                <span className="mr-2 inline-flex size-10 items-center justify-center align-middle pointer-coarse:hidden">
-                  {option.picture ? <img src={option.picture} alt="" className="size-full object-contain" /> : option.icon && show === "both" && <OptionIcon icon={option.icon} className="size-5" />}
+                <span style={widest !== undefined && widest > 40 ? { width: widest, height: widest } : undefined} className="mr-2 inline-flex size-10 items-center justify-center align-middle pointer-coarse:hidden">
+                  {option.picture ? <img src={option.picture} alt="" className="size-10 object-contain" /> : option.icon && show === "both" && <OptionIcon icon={option.icon} size={sizeOf(option.icon)} className="size-5" />}
                 </span>
               )}
-              {option.icon && show === "both" && !hasPictures && <OptionIcon icon={option.icon} className="mr-2 inline-block size-5 align-[-0.25em] pointer-coarse:hidden" />}
+              {option.icon && show === "both" && !hasPictures && widest === undefined && <OptionIcon icon={option.icon} className="mr-2 inline-block size-5 align-[-0.25em] pointer-coarse:hidden" />}
+              {option.icon && show === "both" && !hasPictures && widest !== undefined && (
+                <span style={{ width: widest }} className="mr-2 inline-flex justify-center align-middle pointer-coarse:hidden">
+                  <OptionIcon icon={option.icon} size={sizeOf(option.icon)} className="size-5" />
+                </span>
+              )}
               <span className="pointer-coarse:hidden">{option.label}</span>
               <span className="hidden items-center gap-2 pointer-coarse:flex">
-                {option.icon && show === "both" && <OptionIcon icon={option.icon} className="size-5 shrink-0" />}
+                {option.icon && show === "both" && <OptionIcon icon={option.icon} size={sizeOf(option.icon)} className="size-5 shrink-0" />}
                 <span className="flex flex-wrap gap-x-[2ch]">
                   {labelParts(option.label).map((part) => <span key={part}>{part}</span>)}
                 </span>
@@ -107,23 +115,25 @@ export function OptionList<T extends ListedOption>({ options, selected, onChoose
         ))}
       </ol>
       {small.length > 0 && (
-        <div className={`sticky -bottom-3 -mb-3 flex flex-wrap items-center gap-x-[3ch] ${overText ? "bg-bg" : ""} pb-3 short:-bottom-2 short:-mb-2 short:pb-2`}>
-          <ol className="flex list-none flex-wrap gap-x-[2ch] p-0 pointer-coarse:mt-2 pointer-coarse:w-full pointer-coarse:gap-2">
+        // As wide as the panel, to its border: its background covers the text under it from edge to edge, not as a box of its own.
+        <div className={`sticky -bottom-3 -mx-4 -mb-3 flex flex-wrap items-center gap-x-[3ch] px-4 ${overText ? "bg-bg" : ""} pb-3 short:-bottom-2 short:-mb-2 short:pb-2 pointer-coarse:-mx-2 pointer-coarse:px-2`}>
+          <ol className="flex min-w-0 list-none flex-wrap gap-x-[2ch] p-0 pointer-coarse:mt-2 pointer-coarse:w-full pointer-coarse:gap-2">
             {small.map(({ option, i }) => (
               <li key={i} className="pointer-coarse:min-w-11 pointer-coarse:flex-1">
                 <button
                   {...events(option, i)}
                   aria-label={option.label}
+                  title={option.label}
                   className={`flex cursor-pointer items-center whitespace-pre py-1 font-mono focus-visible:outline-none pointer-coarse:min-h-11 pointer-coarse:w-full pointer-coarse:justify-center pointer-coarse:border pointer-coarse:border-dim pointer-coarse:active:border-accent pointer-coarse:active:bg-accent/20 ${color(i)}`}
                 >
                   <span className="pointer-coarse:hidden">{mark(i)}</span>
-                  {option.icon && <OptionIcon icon={option.icon} className="size-5 pointer-coarse:size-6" />}
+                  {option.icon && <OptionIcon icon={option.icon} size={sizeOf(option.icon)} className="size-5 pointer-coarse:size-6" />}
                 </button>
               </li>
             ))}
           </ol>
-          {/* After the row, and as tall without a name, so nothing moves under the mouse. */}
-          <span aria-hidden className="min-h-[1lh] font-mono text-dim pointer-coarse:hidden">{current?.label}</span>
+          {/* On a line of its own under the icons, as tall without a name, so nothing moves under the mouse and the icons wrap freely. */}
+          <span aria-hidden className="min-h-[1lh] w-full truncate font-mono text-dim pointer-coarse:hidden">{current?.label}</span>
         </div>
       )}
       {small.length > 0 && <span ref={endRef} aria-hidden className="block h-px" />}

@@ -35,15 +35,15 @@ export function menuView(t: Locale, game: GameState, campOnly: readonly CampOpti
   // Just offered a quest: the answer comes first.
   const answer: Option[] = game.offer
     ? [
-        { label: t.ui.options.acceptQuest, effect: { kind: "action", action: { type: "acceptQuest" } } },
-        { label: t.ui.options.declineQuest, effect: { kind: "action", action: { type: "declineQuest" } } },
+        { label: t.ui.options.acceptQuest, icon: "accept", effect: { kind: "action", action: { type: "acceptQuest" } } },
+        { label: t.ui.options.declineQuest, icon: "decline", effect: { kind: "action", action: { type: "declineQuest" } } },
       ]
     : [];
   const options: Option[] = [
     ...answer,
     ...walk,
     ...talk,
-    ...(canSpar ? [{ label: t.ui.options.spar, icon: "attack" as const, effect: { kind: "action" as const, action: { type: "spar" as const } } }] : []),
+    ...(canSpar ? [{ label: t.ui.options.spar, icon: "spar" as const, effect: { kind: "action" as const, action: { type: "spar" as const } } }] : []),
     ...(feature?.options ?? []),
     ...(canCampIn(room) ? [{ label: t.ui.options.makeCamp, icon: "camp" as const, effect: { kind: "action" as const, action: { type: "makeCamp" as const } } }] : []),
     { label: t.ui.options.map, icon: "map", effect: { kind: "go", screen: SCREENS.map } },

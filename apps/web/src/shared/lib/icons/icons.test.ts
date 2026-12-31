@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Option, ScreenView } from "@/shared/views";
 import { ICONS, SVG_ADDRESS } from "./constants";
-import { besideInRow, drawingOf, iconsLast, pathOf, pictureOf, showOf, wantsWide } from "./utils";
+import { besideInRow, drawingOf, iconsLast, pathOf, pictureOf, showOf, sizeOf, wantsWide } from "./utils";
 
 const option = (label: string, extra: Partial<Option> = {}): Option => ({ label, effect: { kind: "save" }, ...extra });
 
@@ -35,6 +35,14 @@ describe("showOf", () => {
 it("a game can bring its own drawing", () => {
   expect(drawingOf("camp", { camp: { icon: ["#."] } })).toEqual(["#."]);
   expect(drawingOf("camp", { camp: "both" })).toBe(ICONS.camp);
+});
+
+it("an icon has its own size, or the one for all, or the app's", () => {
+  expect(sizeOf("map", { size: 28, map: { size: 36 } })).toBe(36);
+  expect(sizeOf("log", { size: 28, log: "both" })).toBe(28);
+  expect(sizeOf("map", { map: { wide: true } })).toBeUndefined();
+  expect(sizeOf("map", { map: { size: -1 } })).toBeUndefined();
+  expect(sizeOf("map", undefined)).toBeUndefined();
 });
 
 it("a game can ask for wide buttons", () => {

@@ -721,10 +721,12 @@ button with only the icon). Without it, everything is text.
 ```
 
 The options are `walk`, `leave` (walk to another area), `boss` (walk to a boss the hero knows is there), `search` (what there is to try
-in a room), `camp`, `rest`, `map`, `character`, `inventory`, `shop`, `log`, `help`, `save`, `mainMenu`, `back`, `continue`, `newGame`,
+in a room), `camp`, `rest`, `map`, `character`, `inventory`, `shop`, `quests`, `accept` and `decline` (the answer to a quest), `spar`, `log`, `help`, `save`, `mainMenu`, `back`, `continue`, `newGame`,
 `heroes`, `delete`, `settings`, `credits`, `attack`, `skills`, `spells`, `potion`, `flee`, `sneak` and `endTurn`.
 
 - `default` is for the ones not listed. `wide` is, on a phone, a button as wide as the list.
+- `size` is how big the icon is in the menus, in pixels, from 12 to 64 (20 if not said): `"map": { "size": 28 }` for one, and
+  `"size": 28` next to `default` for every option that doesn't say its own.
 - `icon` is your own drawing: 16 texts of 16 characters: `#` is painted in the color of the text, `.` is not. The engine's are in
   `apps/web/src/shared/lib/icons/constants.ts`.
 - Options with only an icon go to the end of the list, together in one row. With a mouse the name of the highlighted one is written

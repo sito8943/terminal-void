@@ -292,10 +292,10 @@ export type BattleMove = "attack" | "skills" | "spells" | "potions" | "flee" | "
 
 /**
  * An option with an icon. `leave`: walk to another area. `boss`: walk to a room with a boss the hero knows is there.
- * `search`: what there is to try in a room.
+ * `search`: what there is to try in a room. `accept`, `decline`: the answer to a quest someone offers. `spar`: a practice fight.
  */
 export type OptionIcon =
-  | "walk" | "leave" | "boss" | "search" | "camp" | "rest" | "map" | "character" | "inventory" | "shop" | "log" | "help" | "save" | "mainMenu" | "back"
+  | "walk" | "leave" | "boss" | "search" | "camp" | "rest" | "map" | "character" | "inventory" | "shop" | "quests" | "accept" | "decline" | "spar" | "log" | "help" | "save" | "mainMenu" | "back"
   | "continue" | "newGame" | "heroes" | "delete" | "settings" | "credits"
   | "attack" | "skills" | "spells" | "potion" | "flee" | "sneak" | "endTurn";
 
@@ -305,15 +305,17 @@ export type OptionShow = "text" | "both" | "icon";
 /**
  * `icon`: a drawing instead of the engine's, 16 texts of 16 characters: "#" is painted in the text's color, "." is not.
  * `wide`: on a phone, a button as wide as the list, instead of two side by side.
+ * `size`: the icon's width and height in the menus, in CSS pixels (20 if it isn't said).
  */
 export interface OptionLook {
   show?: OptionShow;
   wide?: boolean;
   icon?: readonly string[];
+  size?: number;
 }
 
-/** `default`: the options not listed ("text" if it isn't said). */
-export type OptionLooks = { default?: OptionShow } & Partial<Record<OptionIcon, OptionShow | OptionLook>>;
+/** `default`: how the options not listed show ("text" if it isn't said). `size`: the icon size of those that don't say theirs. */
+export type OptionLooks = { default?: OptionShow; size?: number } & Partial<Record<OptionIcon, OptionShow | OptionLook>>;
 
 /** Options that are both in the game menu and in camp. */
 export type CampOption = Extract<OptionIcon, "character" | "inventory" | "log" | "save">;

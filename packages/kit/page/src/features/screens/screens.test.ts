@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { OPTION_LABELS } from "@terminal-void/web/options";
 import { describe, expect, it } from "vitest";
 import { OPTION_GROUPS } from "@/lang";
-import { FLOWS, SCREENS } from "./constants";
+import { FLOWS, LABELS_OF_OPTION, SCREENS } from "./constants";
 import { atOf, foundIn, missingOf, moveScreens, resetScreens, waysOf } from "./ScreensView/utils";
 import { isOn, LABELS_AT, screenOf, screensTo, songId } from "./utils";
 
@@ -61,6 +61,14 @@ it("every option of the menus is on a screen", () => {
   const shown = new Set(SCREENS.flatMap(({ options }) => options));
   const options = OPTION_GROUPS.flatMap(([, names]) => Object.keys(names));
   expect(options.filter((id) => !shown.has(id))).toEqual([]);
+});
+
+it("an option's label is written in its row: each label named for an option is one of its screen's", () => {
+  const explore = SCREENS.find(({ id }) => id === "explore");
+  for (const id of ["camp", "accept", "decline", "spar", "quests"]) {
+    expect(explore?.options).toContain(id);
+    for (const key of LABELS_OF_OPTION[id] ?? [id]) expect(explore?.labels).toContain(key);
+  }
 });
 
 it("screens lead to screens, with options they show, and two never share a place on the map", () => {

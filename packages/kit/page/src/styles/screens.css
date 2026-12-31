@@ -203,10 +203,7 @@
   margin: 0;
 }
 .screen-panel__option {
-  border-bottom: 1px solid var(--sito-ui-color-border);
-}
-.screen-panel__option .option {
-  border-bottom: 0;
+  min-width: 0;
 }
 .screen-panel__links {
   display: grid;

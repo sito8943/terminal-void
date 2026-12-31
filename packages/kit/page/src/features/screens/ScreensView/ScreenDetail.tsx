@@ -136,6 +136,7 @@ export function ScreenDetail({ screen, project, actions, onBack }: ScreenDetailP
         <>
           {menus && actions && options.length > 0 && (
             <FieldGroup label={words.options} info={WORDS.menus.icon.hint}>
+              <div className="option-grid">
               {options.map((id) => {
                 const own = labelsOf(id);
                 const now = own[0]?.values[lang ?? ""];
@@ -163,6 +164,7 @@ export function ScreenDetail({ screen, project, actions, onBack }: ScreenDetailP
                   </div>
                 );
               })}
+              </div>
             </FieldGroup>
           )}
           {otherLabels.length > 0 && (

@@ -5,10 +5,15 @@ export const FLOWS: readonly FlowId[] = ["start", "hero", "adventure", "battle",
 /** What the file picker offers for a song. */
 export const SONG_ACCEPT = ".mp3,.ogg,audio/mpeg,audio/ogg";
 
-/** Backgrounds that are a picture shared by several screens of the app, not a screen of its own (`SCREEN_GROUPS` in the look): they can't be black. */
 /** The labels an option's button has, when they aren't just its own id: Continue says Start Game while there is no hero. */
-export const LABELS_OF_OPTION: Readonly<Record<string, readonly string[]>> = { continue: ["continueGame", "startGame"] };
+export const LABELS_OF_OPTION: Readonly<Record<string, readonly string[]>> = {
+  continue: ["continueGame", "startGame"],
+  camp: ["makeCamp"],
+  accept: ["acceptQuest"],
+  decline: ["declineQuest"],
+};
 
+/** Backgrounds that are a picture shared by several screens of the app, not a screen of its own (`SCREEN_GROUPS` in the look): they can't be black. */
 export const SHARED_BACKGROUNDS: readonly string[] = ["newHero"];
 
 /** The screens of the game, in the order the maker meets them. The engine decides where each one goes: the maker can't change it. */
@@ -50,7 +55,7 @@ export const SCREENS: readonly Screen[] = [
     at: [4, 1],
     texts: ["story.game.", "story.explore.nothing.", "words.ui.lines.bossNear", "content.features."],
     labels: ["spar", "makeCamp", "map", "character", "inventory", "quests", "acceptQuest", "declineQuest", "shop", "log", "help", "save", "mainMenu"],
-    options: ["walk", "leave", "search", "boss", "camp", "map", "character", "inventory", "shop", "log", "help", "save", "mainMenu"],
+    options: ["walk", "leave", "search", "boss", "accept", "decline", "spar", "camp", "map", "character", "inventory", "shop", "quests", "log", "help", "save", "mainMenu"],
     goes: [
       { to: "encounter" },
       { to: "treasure" },
@@ -62,7 +67,7 @@ export const SCREENS: readonly Screen[] = [
     things: ["map", "areas", "scenarios"],
   },
   { id: "shop", flow: "adventure", backgrounds: ["shop", "bought"], at: [4, 0], texts: [], labels: ["equipYes", "equipNo", "back"], options: ["back"], goes: [{ to: "explore", by: "back" }], things: ["items"] },
-  { id: "camp", flow: "adventure", backgrounds: [], at: [4, 2], texts: ["story.camp."], labels: ["rest", "breakCamp", "character", "inventory", "quests", "log", "save"], options: ["rest", "character", "inventory", "log", "save", "back"], goes: [{ to: "explore", by: "back" }] },
+  { id: "camp", flow: "adventure", backgrounds: [], at: [4, 2], texts: ["story.camp."], labels: ["rest", "breakCamp", "character", "inventory", "quests", "log", "save"], options: ["rest", "character", "inventory", "quests", "log", "save", "back"], goes: [{ to: "explore", by: "back" }] },
   {
     id: "encounter",
     flow: "adventure", backgrounds: [],
