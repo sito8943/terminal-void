@@ -3,11 +3,16 @@ import type { PictureKind } from "@/shared/lib";
 /** What the file picker offers: the kinds of picture a game can have. */
 export const PICTURE_ACCEPT = ".webp,.png,.svg,.jpg,.jpeg,.gif,.avif,image/webp,image/png,image/svg+xml,image/jpeg,image/gif,image/avif";
 
+/** An option's icon: a drawing, or a picture that may be see-through. */
+export const ICON_ACCEPT = ".svg,.png,.webp,image/svg+xml,image/png,image/webp";
+
 /** The longest side, in pixels, a picture of each kind needs: the game never shows it bigger. */
 export const PICTURE_MAX: Readonly<Record<PictureKind, number>> = {
   areas: 1344,
   scenarios: 1344,
   screens: 1344,
+  // Shown small: this is plenty for any screen.
+  icons: 128,
   enemies: 512,
   npcs: 320,
   // Quests have no pictures: this is only so that every table has a size.

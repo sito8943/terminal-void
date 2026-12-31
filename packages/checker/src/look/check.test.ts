@@ -140,6 +140,12 @@ describe("checkLook", () => {
     expect(check({ "pictures.conditions": { proen: src } }).map((p) => p.where)).toContain("pictures.conditions.proen");
   });
 
+  it("any option may have a picture as its icon, of one there is", () => {
+    const src = { src: "i.svg" };
+    expect(check({ "pictures.icons": { map: src } }).map((p) => p.where)).not.toContain("pictures.icons.map");
+    expect(check({ "pictures.icons": { mapa: src } }).map((p) => p.where)).toContain("pictures.icons.mapa");
+  });
+
   it("any scenario may have a picture, of one the game has", () => {
     const src = { src: "p.svg" };
     expect(check({ "pictures.scenarios": { damp: src } }).map((p) => p.where)).not.toContain("pictures.scenarios.damp");

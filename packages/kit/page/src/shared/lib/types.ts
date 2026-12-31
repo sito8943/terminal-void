@@ -466,7 +466,7 @@ export interface QuestData {
   rewards?: readonly unknown[];
 }
 /** Kinds of pictures: the folders of `pictures/`. Those of things are their tables. */
-export type PictureKind = ThingTable | "screens";
+export type PictureKind = ThingTable | "screens" | "icons";
 
 export type ThingTable = "areas" | "scenarios" | "npcs" | "enemies" | "skills" | "spells" | "items" | "classes" | "races" | "genders" | "stats" | "checks" | "damageTypes" | "enemyTypes" | "conditions" | "quests";
 

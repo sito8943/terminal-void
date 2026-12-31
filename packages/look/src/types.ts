@@ -260,6 +260,8 @@ export interface GamePictures {
   scenarios?: Record<string, AreaPicture>;
   /** Any screen of the app may have one (ids in `SCREEN_IDS`): its background; on the menu the place's comes first. */
   screens?: Record<string, AreaPicture>;
+  /** Any option of the menus may have one (`pictures/icons/<option>`): shown as its icon, over any drawing. An svg takes the color of the text. */
+  icons?: Partial<Record<OptionIcon, SquarePicture>>;
 }
 
 /** What a spell is made of: decides its sound and its color. A game gives one to each damage type (`damageElements`); spells with none are "force". */

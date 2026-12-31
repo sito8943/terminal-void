@@ -1,5 +1,8 @@
 import type { OptionIcon } from "@terminal-void/look";
 
+/** The address of an svg picture: as an icon, it is painted in the text's color. The studio asks the same. */
+export const SVG_ADDRESS = /^data:image\/svg\+xml|\.svg([?#]|$)/i;
+
 /** The engine's own icons: 16×16, "#" is painted in the text's color. */
 export const ICONS: Readonly<Record<OptionIcon, readonly string[]>> = {
   walk: [
