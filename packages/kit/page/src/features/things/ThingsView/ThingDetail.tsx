@@ -21,7 +21,7 @@ interface ThingDetailProps extends FormProps {
   onDelete: () => void;
 }
 
-/** One enemy, area or class in a page of its own: its picture big, what to know of it, and its form. Without auto-save, its changes wait for Save. */
+/** One enemy, area, class or quest in a page of its own: its picture big (if it has one), what to know of it, and its form. Without auto-save, its changes wait for Save. */
 export function ThingDetail({ shape, portraits, onDelete, id, project, actions }: ThingDetailProps) {
   const { autoSave } = useStudio();
   const name = actions.nameOf(id);
@@ -35,11 +35,13 @@ export function ThingDetail({ shape, portraits, onDelete, id, project, actions }
   return (
     <article className={`detail detail--${shape}`} aria-label={name}>
       <header className="detail__head">
-        <div className={portraits.length > 1 ? "detail__portraits" : "detail__portraits detail__portraits--one"}>
-          {portraits.map(({ pictureId, label, picture }) => (
-            <PictureWell key={pictureId} table={actions.table} pictureId={pictureId} name={name} label={label} picture={picture} />
-          ))}
-        </div>
+        {portraits.length > 0 && (
+          <div className={portraits.length > 1 ? "detail__portraits" : "detail__portraits detail__portraits--one"}>
+            {portraits.map(({ pictureId, label, picture }) => (
+              <PictureWell key={pictureId} table={actions.table} pictureId={pictureId} name={name} label={label} picture={picture} />
+            ))}
+          </div>
+        )}
         <div className="detail__heading">
           <h1 className="detail__title">
             {name}

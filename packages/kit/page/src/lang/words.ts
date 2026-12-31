@@ -123,6 +123,7 @@ export const WORDS = {
     /** The tabs of each page, by table: what each part of its form is about. */
     parts: {
       npcs: { overview: "Overview", lines: "Lines", quests: "Quests", gives: "Gives", shop: "Shop" },
+      quests: { overview: "Overview", lines: "Lines", objectives: "Objectives", rewards: "Rewards" },
       areas: { overview: "Overview", groups: "Groups of enemies", scenarios: "Scenarios" },
       enemies: { overview: "Overview", combat: "Combat", defenses: "Type and defenses", powers: "Skills and spells", mechanics: "Mechanics", loot: "Loot", places: "Places" },
       classes: { overview: "Overview", weapon: "Starting gear", armor: "Armor", saves: "Good saves", skills: "Skills", spells: "Spells" },

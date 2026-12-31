@@ -193,6 +193,9 @@ export const partShown =
 /** The tables whose rows can have a picture: they open in a page of their own, with its place to drop one. */
 export const PICTURE_TABLES: readonly ThingTable[] = ["areas", "enemies", "classes", "races", "items", "skills", "spells", "damageTypes", "enemyTypes", "conditions", "scenarios", "npcs"];
 
+/** Those that open in a page of their own: the ones with pictures, and quests, whose form is long. */
+export const PAGE_TABLES: readonly ThingTable[] = [...PICTURE_TABLES, "quests"];
+
 export const shapeOf = (table: ThingTable): ThingShape => (table === "areas" || table === "scenarios" ? "banner" : table === "enemies" || table === "classes" || table === "races" || table === "npcs" ? "portrait" : "row");
 
 /** Its pictures: one, and with genders one more for each (warrior_female), as the game shows them. */
