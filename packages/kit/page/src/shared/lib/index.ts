@@ -10,6 +10,7 @@ export * from "./menus";
 export * from "./names";
 export * from "./places";
 export * from "./project";
+export * from "./quests";
 export * from "./routes";
 export * from "./srd";
 export * from "./texts";

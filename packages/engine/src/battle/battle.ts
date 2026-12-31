@@ -26,7 +26,7 @@ import { alive, firstAlive, isStanding, openTurn, record, say, show, spend, with
 export function startBattle(game: GameData, state: GameState, c: Character, enemies: Enemy[], rng: Rng, { surprised, intro, spar }: BattleIntro): StepResult {
   const opened = show(openTurn(c, { enemies, order: ["hero"], budget: FULL_BUDGET, effects: NO_EFFECTS, ...(spar && { spar }) }), ...intro);
   const started = record(opened, msg("log.started", { hero: c.name, enemy: namesOf(enemies) }));
-  return resolve(game, state, openRound(game, rollInitiative(game, surprise(game, started, surprised), surprised, rng), rng));
+  return resolve(game, state, openRound(game, rollInitiative(game, surprise(game, started, surprised), surprised, rng), rng), rng);
 }
 
 /** An ambush: the hero may spot it in time (skill check); if not, they are surprised. Without a spot check, it is a plain battle. */
@@ -113,15 +113,15 @@ export function flee(game: GameData, state: GameState, c: Character, battle: Bat
   const check = { roll: d20(rng), target: game.rules.fleeTarget };
   if (check.roll < check.target) return afterMove(game, state, record(show(turn, msg("battle.fleeFailed", check)), msg("log.fleeFailed", names)), rng);
   const escaped = show(turn, msg("battle.flee.1", check, "warn"), line("battle.flee.2", "warn"));
-  return resolve(game, state, { ...record(escaped, msg("log.fled", names)), escaped: true });
+  return resolve(game, state, { ...record(escaped, msg("log.fled", names)), escaped: true }, rng);
 }
 
 export const endTurn = (game: GameData, state: GameState, c: Character, battle: BattlePhase, rng: Rng): StepResult =>
-  resolve(game, state, passTurn(game, openTurn(c, battle), rng));
+  resolve(game, state, passTurn(game, openTurn(c, battle), rng), rng);
 
 /** The hero stops using reactions, or uses them again. Takes nothing from the turn. */
-export function toggleReactions(game: GameData, state: GameState, c: Character, battle: BattlePhase): StepResult {
+export function toggleReactions(game: GameData, state: GameState, c: Character, battle: BattlePhase, rng: Rng): StepResult {
   const reactions = !battle.effects.reactions;
   const turn = withEffects(openTurn(c, battle), { reactions });
-  return resolve(game, state, show(turn, line(reactions ? "battle.reactions.on" : "battle.reactions.off", "good")));
+  return resolve(game, state, show(turn, line(reactions ? "battle.reactions.on" : "battle.reactions.off", "good")), rng);
 }

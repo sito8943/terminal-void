@@ -70,6 +70,20 @@ export interface AttackTexts {
   used?: (p: { enemy: string; target: string; damage: number }) => string;
 }
 
+/**
+ * A quest's words. `offer`: what its giver says, line after line, before the hero answers. `talk`: by NPC id, what one says when
+ * talking to it is an objective. `objectives`: a label for each one, instead of the app's.
+ */
+export interface QuestTexts {
+  name: string;
+  description?: string;
+  offer: string[];
+  reminder?: string;
+  done?: string;
+  talk?: Record<string, string>;
+  objectives?: string[];
+}
+
 /** Ids are plain text here. A game narrows them with its own, so a missing text doesn't compile. */
 export interface ContentTexts {
   /** A name, or a name and what players read about it in battle. */
@@ -100,8 +114,10 @@ export interface ContentTexts {
   scenarios: Record<string, string>;
   rooms: Record<string, { name: string; description: string }>;
   features: Record<string, AnyFeatureTexts>;
-  /** Only in games with `npcs`. Without a `name`, the dictionary names it. `lines`: what it says, one picked each time. */
-  npcs?: Record<string, { name?: string; description?: string; lines?: string[] }>;
+  /** Only in games with `npcs`. Without a `name`, the dictionary names it. `lines`: what it says, one picked each time; `after`: the same, once its quests are done. */
+  npcs?: Record<string, { name?: string; description?: string; lines?: string[]; after?: string[] }>;
+  /** Only in games with `quests`. */
+  quests?: Record<string, QuestTexts>;
 }
 
 // --- Story: engine messages that tell this game's story ---

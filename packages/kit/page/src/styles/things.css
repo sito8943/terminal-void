@@ -1323,3 +1323,37 @@
   font-size: 0.875em;
   white-space: nowrap;
 }
+
+/* Rows whose order counts: a quest's objectives, a person's quests. */
+.ordered {
+  display: grid;
+  gap: var(--sito-ui-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ordered__row {
+  display: grid;
+  gap: var(--sito-ui-space-2);
+  padding: var(--sito-ui-space-2) var(--sito-ui-space-3);
+  border: 1px solid var(--sito-ui-color-border, currentColor);
+  border-radius: 0.5rem;
+}
+.ordered__content {
+  display: grid;
+  gap: var(--sito-ui-space-2);
+  min-width: 0;
+}
+.ordered__tools {
+  display: flex;
+  justify-content: flex-end;
+}
+/* In the narrow side panel, a row with its own fields has them under its name. */
+.panel .removable__item:has(> .numbers) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.panel .removable__item > .numbers {
+  grid-row: 2;
+  grid-column: 1 / -1;
+}

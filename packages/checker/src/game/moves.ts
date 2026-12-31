@@ -174,6 +174,7 @@ export function moves(game: Obj): Problem[] {
     ...rowsOf(game.spells).flatMap(([key, row]) => spell(game, key, row)),
     ...rowsOf(game.features).flatMap(([key, f]) => rewardsOf(f).flatMap((r, i) => unknown(`features.${key}.rewards[${i}].do`, "reward", r.do, REWARDS))),
     ...rowsOf(game.npcs).flatMap(([key, n]) => givesOf(n).flatMap((r, i) => unknown(`npcs.${key}.gives[${i}].do`, "reward", r.do, REWARDS))),
+    ...rowsOf(game.quests).flatMap(([key, q]) => rewardsOf(q).flatMap((r, i) => unknown(`quests.${key}.rewards[${i}].do`, "reward", r.do, REWARDS))),
     ...enemySpells(game),
     ...mechanics(game),
     ...concentrationRule(game),

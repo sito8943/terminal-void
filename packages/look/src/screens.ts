@@ -4,7 +4,7 @@
  */
 export const SCREEN_IDS = [
   "title", "name", "race", "subrace", "gender", "class", "heroes", "deleteHero", "confirmDelete", "menu", "character", "skills", "spells",
-  "inventory", "shop", "map", "bought", "log", "credits", "help", "textSpeed", "autoSave", "settings", "diceDetails",
+  "inventory", "quests", "shop", "map", "bought", "log", "credits", "help", "textSpeed", "autoSave", "settings", "diceDetails",
 ] as const;
 
 /**

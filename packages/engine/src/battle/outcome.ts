@@ -5,6 +5,8 @@ import { appendLog } from "../log";
 import { line, msg, namesOf, ref } from "../messages";
 import { gainXp } from "../character";
 import { levelUpMessages } from "../progress";
+import { defeatedQuests } from "../quests/quests";
+import type { Rng } from "../rng";
 import { maxHp, maxMp, xpToNextLevel } from "../stats";
 import type { StepResult } from "../step/types";
 import type { Character, Enemy, GameState, Message } from "../types";
@@ -12,7 +14,7 @@ import type { BattleSpar, Turn } from "./types";
 import { alive } from "./utils";
 
 /** Ends the step: escape, victory, defeat, or the battle goes on. Rewards were already given as each enemy fell (damage.ts). */
-export function resolve(game: GameData, state: GameState, t: Turn): StepResult {
+export function resolve(game: GameData, state: GameState, t: Turn, rng: Rng): StepResult {
   const log = appendLog(state.log, ...t.log);
   const beaten = t.enemies.some((e) => e.final && e.hp <= 0);
   if (t.escaped) {
@@ -22,7 +24,7 @@ export function resolve(game: GameData, state: GameState, t: Turn): StepResult {
     return withEnding({ state: { ...state, character: t.character, phase: { kind: "explore" }, room, log }, messages: [...t.messages, ...back] }, beaten);
   }
   // Everyone may fall at once, to something for everyone: then the hero has fallen.
-  if (alive(t.enemies).length === 0 && t.character.hp > 0) return withEnding(t.spar ? sparWon(game, state, t.character, t.enemies, t.spar, t.messages, log) : victory(state, t.character, t.enemies, t.messages, log), beaten);
+  if (alive(t.enemies).length === 0 && t.character.hp > 0) return withEnding(t.spar ? sparWon(game, state, t.character, t.enemies, t.spar, t.messages, log) : won(game, state, t, log, rng), beaten);
   if (t.character.hp <= 0) {
     const lost = t.spar?.onLoss === "keep" ? sparLost(game, state, t.character, t.enemies, t.messages, log) : defeat(game, state, t.character, alive(t.enemies).length > 0 ? alive(t.enemies) : t.enemies, t.messages, log);
     return withEnding(lost, beaten);
@@ -31,6 +33,13 @@ export function resolve(game: GameData, state: GameState, t: Turn): StepResult {
     state: { ...state, character: t.character, phase: { kind: "battle", enemies: t.enemies, order: t.order, budget: t.budget, effects: t.effects, ...(t.spar && { spar: t.spar }) }, log },
     messages: t.messages,
   };
+}
+
+/** A victory, and what it does for the quests. */
+function won(game: GameData, state: GameState, t: Turn, log: Message[], rng: Rng): StepResult {
+  const result = victory(state, t.character, t.enemies, t.messages, log);
+  const quests = defeatedQuests(game, result.state, t.character, t.enemies.map((e) => e.id), rng);
+  return { state: quests.state, messages: [...result.messages, ...quests.messages] };
 }
 
 /** The story's ending once the boss has fallen, however the fight with its dead went. */

@@ -46,10 +46,10 @@ export const SCREENS: readonly Screen[] = [
 
   {
     id: "explore",
-    flow: "adventure", backgrounds: ["menu", "map", "character", "skills", "spells", "inventory", "log", "help"],
+    flow: "adventure", backgrounds: ["menu", "map", "character", "skills", "spells", "inventory", "quests", "log", "help"],
     at: [4, 1],
     texts: ["story.game.", "story.explore.nothing.", "words.ui.lines.bossNear", "content.features."],
-    labels: ["spar", "makeCamp", "map", "character", "inventory", "shop", "log", "help", "save", "mainMenu"],
+    labels: ["spar", "makeCamp", "map", "character", "inventory", "quests", "acceptQuest", "declineQuest", "shop", "log", "help", "save", "mainMenu"],
     options: ["walk", "leave", "search", "boss", "camp", "map", "character", "inventory", "shop", "log", "help", "save", "mainMenu"],
     goes: [
       { to: "encounter" },
@@ -62,7 +62,7 @@ export const SCREENS: readonly Screen[] = [
     things: ["map", "areas", "scenarios"],
   },
   { id: "shop", flow: "adventure", backgrounds: ["shop", "bought"], at: [4, 0], texts: [], labels: ["equipYes", "equipNo", "back"], options: ["back"], goes: [{ to: "explore", by: "back" }], things: ["items"] },
-  { id: "camp", flow: "adventure", backgrounds: [], at: [4, 2], texts: ["story.camp."], labels: ["rest", "breakCamp", "character", "inventory", "log", "save"], options: ["rest", "character", "inventory", "log", "save", "back"], goes: [{ to: "explore", by: "back" }] },
+  { id: "camp", flow: "adventure", backgrounds: [], at: [4, 2], texts: ["story.camp."], labels: ["rest", "breakCamp", "character", "inventory", "quests", "log", "save"], options: ["rest", "character", "inventory", "log", "save", "back"], goes: [{ to: "explore", by: "back" }] },
   {
     id: "encounter",
     flow: "adventure", backgrounds: [],

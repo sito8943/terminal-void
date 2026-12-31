@@ -40,7 +40,7 @@ missing, so you can follow its list.
 | 1 | Rooms: areas, scenarios, exits, the start room | `data/areas.json`, `scenarios.json`, `rooms.json`, `game.json`; their names in `texts/` |
 | 2 | Enemies: numbers, what they leave, groups per area, the boss | `data/enemies.json`, `areas.json`, `game.json` (`titles`) |
 | 3 | [Stats](README.md#stats) (D&D's six, or your own), classes (their scores and main stat) and their weapons, the shop, and [races](README.md#races), [genders](README.md#genders) and [damage types](README.md#damage-types) if you want them | `data/stats.json`, `classes.json`, `items.json`, `races.json`, `genders.json`, `damageTypes.json`, `enemyTypes.json`, `game.json`, and `names.json` ([names](README.md#names), optional) |
-| 4 | Skills, spells, potions, checks, room features, [conditions](README.md#conditions) (prone, paralyzed, asleep, or your own) | `data/skills.json`, `spells.json`, `items.json`, `checks.json`, `features.json`, `conditions.json`, and `npcs.json` ([NPCs](README.md#npcs), optional: people who talk, give and run shops) ([the building blocks](README.md)) |
+| 4 | Skills, spells, potions, checks, room features, [conditions](README.md#conditions) (prone, paralyzed, asleep, or your own) | `data/skills.json`, `spells.json`, `items.json`, `checks.json`, `features.json`, `conditions.json`, and `npcs.json` ([NPCs](README.md#npcs), optional: people who talk, give and run shops), `quests.json` ([quests](README.md#quests), optional) ([the building blocks](README.md)) |
 | 5 | Story, words and credits | `texts/` (`story`, `words`), `look.json` (`credits`) |
 | 6 | Pictures, colors, sounds, icon | `pictures/`, `look.json`, `public/` |
 
@@ -50,6 +50,7 @@ what they are.
 
 Things to know:
 
+- NPCs can ask for [quests](README.md#quests): defeat enemies, go to a room or talk to someone, for a reward.
 - `sneak` and `spot` are optional checks: without them there is no sneaking past, and ambushes are never a surprise. Say who is good at a check with `"checks": { "<id>": "proficient" | "expert" }` on classes and races.
 - A room with `"canCamp": false` doesn't let the hero make camp there (the option isn't offered; typing it says so). Left out, they can.
 - A room with `"spar": {}` lets the hero fight a made-up hero there (the "Spar" option). `levels`, `onLoss` and `xpShare` change it: [README](README.md#sparring).

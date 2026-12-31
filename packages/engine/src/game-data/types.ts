@@ -93,6 +93,24 @@ export interface NpcData {
   shop?: readonly string[];
   /** What it gives the first time the hero talks to it, like a feature's rewards. */
   gives?: readonly FeatureReward[];
+  /** Ids of the quests it gives, in order of preference. A quest has one giver at most. */
+  quests?: readonly string[];
+}
+
+/** One thing to do in a quest: defeat an enemy (`count` times, default 1), go to a room or talk to an NPC. */
+export type QuestObjective = { defeat: string; count?: number } | { go: string } | { talk: string };
+
+/** Something an NPC asks for. */
+export interface QuestData {
+  objectives: readonly QuestObjective[];
+  /** Only the first objective not met yet can progress (default: any order). */
+  inOrder?: boolean;
+  /** Completed by talking to its giver (default: when the last objective is met). */
+  deliver?: boolean;
+  /** Quests to complete before this one is offered. */
+  after?: readonly string[];
+  /** Given on completion, like what an NPC gives. */
+  rewards?: readonly FeatureReward[];
 }
 
 /** Something to try in a room: a check, what a failure costs and what success gives. */
@@ -219,6 +237,8 @@ export interface GameData extends ContentTables {
   readonly names?: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>>;
   /** People who stand in rooms, by id, in the order the game lists them. */
   readonly npcs?: Readonly<Record<string, NpcData>>;
+  /** What the NPCs ask for, by id. */
+  readonly quests?: Readonly<Record<string, QuestData>>;
   /** The gender of heroes that have none: the ones saved before the game had genders. Needed with `genders`. */
   readonly defaultGender?: string;
   /** Where new heroes start, and where defeated heroes wake up until they make camp somewhere. */

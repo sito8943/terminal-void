@@ -48,6 +48,17 @@ describe("checkLook", () => {
     expect(checkLook(game(dictionary), look({ "texts.en.content.npcs": { clerk: { lines: ["Hi"] } } })).filter(({ where }) => where.endsWith("clerk.name"))).toEqual([]);
   });
 
+  it("quests: warns without a name or offer lines, which must be a list", () => {
+    const data = { npcs: { clerk: { room: "gate", quests: ["rats"] } }, quests: { rats: { objectives: [{ go: "hall" }] } } };
+    const mine = (texts: unknown) => check({ "texts.en.content.quests": texts, "texts.en.content.npcs": { clerk: { name: "Mara", lines: ["Hi"] } } }, data).filter(({ where }) => where.includes("quests"));
+    const words = { name: "Rats", offer: ["Listen.", "Rats!"], talk: { clerk: "Well?" } };
+    expect(mine({ rats: words })).toEqual([]);
+    expect(mine({ rats: { name: "Rats", offer: [] } })).toEqual([{ level: "warning", where: "texts.en.content.quests.rats.offer", message: expect.any(String) }]);
+    expect(mine({}).map((p) => [p.level, p.where])).toEqual([["warning", "texts.en.content.quests.rats.name"], ["warning", "texts.en.content.quests.rats.offer"]]);
+    expect(mine({ rats: { ...words, offer: "Rats!" } })).toContainEqual({ level: "error", where: "texts.en.content.quests.rats.offer", message: expect.any(String) });
+    expect(mine({ rats: words, ghost: words }).map((p) => p.where)).toEqual(["texts.en.content.quests.ghost"]);
+  });
+
   it("asks for the name and the short name of each stat", () => {
     const data = { stats: { str: {} } };
     expect(check({}, data)).toContainEqual({ level: "error", where: "texts.en.content.stats.str", message: expect.any(String) });

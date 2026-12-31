@@ -445,11 +445,27 @@ export interface NpcData {
   class?: string;
   shop?: readonly string[];
   gives?: readonly unknown[];
+  quests?: readonly string[];
+}
+export type ObjectiveKind = "defeat" | "go" | "talk";
+/** One of `defeat`, `go` and `talk`; `count` only with `defeat`. */
+export interface ObjectiveData {
+  defeat?: string;
+  go?: string;
+  talk?: string;
+  count?: number;
+}
+export interface QuestData {
+  objectives?: readonly unknown[];
+  inOrder?: boolean;
+  deliver?: boolean;
+  after?: readonly string[];
+  rewards?: readonly unknown[];
 }
 /** Kinds of pictures: the folders of `pictures/`. Those of things are their tables. */
 export type PictureKind = ThingTable | "screens";
 
-export type ThingTable = "areas" | "scenarios" | "npcs" | "enemies" | "skills" | "spells" | "items" | "classes" | "races" | "genders" | "stats" | "checks" | "damageTypes" | "enemyTypes" | "conditions";
+export type ThingTable = "areas" | "scenarios" | "npcs" | "enemies" | "skills" | "spells" | "items" | "classes" | "races" | "genders" | "stats" | "checks" | "damageTypes" | "enemyTypes" | "conditions" | "quests";
 
 export interface DataTable {
   name: string;

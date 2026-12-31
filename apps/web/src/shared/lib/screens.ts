@@ -24,6 +24,8 @@ export const SCREENS = {
   skills: "skills",
   spells: "spells",
   inventory: "inventory",
+  /** The journal: the quests taken and completed. Only in games with quests. */
+  quests: "quests",
   shop: "shop",
   map: "map",
   /** Right after buying a weapon: equip it or not. */

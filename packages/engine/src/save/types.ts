@@ -1,4 +1,4 @@
-import type { Character, Message } from "../types";
+import type { Character, GameState, Message } from "../types";
 
 export type Obj = Record<string, unknown>;
 
@@ -13,5 +13,10 @@ export interface SaveFile {
   searched?: string[];
   /** Missing in saves made before NPCs. */
   given?: readonly string[];
+  /** Missing in saves made before quests, like the three below. */
+  quests?: GameState["quests"];
+  questsDone?: readonly string[];
+  declined?: readonly string[];
+  offer?: GameState["offer"];
   log: Message[];
 }

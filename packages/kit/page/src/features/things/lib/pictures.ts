@@ -10,6 +10,8 @@ export const PICTURE_MAX: Readonly<Record<PictureKind, number>> = {
   screens: 1344,
   enemies: 512,
   npcs: 320,
+  // Quests have no pictures: this is only so that every table has a size.
+  quests: 320,
   races: 320,
   classes: 320,
   genders: 256,

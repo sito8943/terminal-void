@@ -3,7 +3,7 @@ import type { Condition } from "../battle/types";
 import type { Defended } from "../damage/defenses";
 
 /** Content that the UI translates by id. */
-export type RefKind = "enemy" | "spell" | "skill" | "item" | "class" | "race" | "gender" | "area" | "scenario" | "room" | "feature" | "npc" | "fighter" | "damageType" | "enemyType" | "attack";
+export type RefKind = "enemy" | "spell" | "skill" | "item" | "class" | "race" | "gender" | "area" | "scenario" | "room" | "feature" | "npc" | "quest" | "fighter" | "damageType" | "enemyType" | "attack";
 
 export interface Ref {
   ref: RefKind;
@@ -120,6 +120,7 @@ export interface MessageParams {
   "error.noExit": None;
   "error.noFeature": None;
   "error.noNpc": None;
+  "error.noOffer": None;
   "error.noSparHere": None;
   /** `hp`: what a failed try could cost. */
   "error.tooHurt": { hp: number };
@@ -208,6 +209,18 @@ export interface MessageParams {
 
   // NPCs: `roll` picks one of their lines (the UI knows how many there are)
   "npc.talk": { npc: Name; roll: number };
+  /** Said once every quest the NPC gives is done. */
+  "npc.after": { npc: Name; roll: number };
+  "quest.offer": { npc: Name; quest: Name };
+  "quest.start": { quest: Name };
+  "quest.declined": { quest: Name };
+  /** `index`: of the objective just met. */
+  "quest.objective": { quest: Name; index: number };
+  "quest.ready": { quest: Name; npc: Name };
+  "quest.done": { quest: Name };
+  "quest.reminder": { npc: Name; quest: Name };
+  /** The NPC was one of the quest's objectives. */
+  "quest.talk": { npc: Name; quest: Name };
 
   // sparring: a fight against another hero, made up for it
   "spar.start": { enemy: Name };

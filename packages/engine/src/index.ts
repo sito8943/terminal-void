@@ -16,6 +16,7 @@ export * from "./explore";
 export * from "./camp";
 export * from "./names";
 export { npcName, npcsIn } from "./npcs";
+export * from "./quests";
 export { canUseItem } from "./inventory";
 export type * from "./inventory";
 export * from "./shop";

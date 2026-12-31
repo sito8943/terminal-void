@@ -55,6 +55,29 @@ describe("checkGame", () => {
     expectOne({ ...set, names: ["x"] }, "error", "names", "by race");
   });
 
+  it("checks quests: what they ask for, their rewards and the ids they name", () => {
+    const rewards = [{ do: "loot", item: "tonic", itemFrom: 10, gold: { count: 1, sides: 6, bonus: 0 } }, { do: "xp", share: 0.25 }];
+    const npcs = { clerk: { room: "gate", quests: ["rats", "report"] } };
+    const quests = { rats: { objectives: [{ defeat: "rat", count: 3 }, { go: "hall" }, { talk: "clerk" }], inOrder: true, deliver: true, rewards }, report: { objectives: [{ go: "gate" }], after: ["rats"] } };
+    expect(found({ npcs, quests })).toEqual([]);
+    const one = (quest: object, where: string, message: string) => expectOne({ npcs, quests: { ...quests, rats: quest } }, "error", where, message);
+    one({ objectives: [] }, "quests.rats.objectives", "at least one objective");
+    one({ objectives: [{ go: "hall", talk: "clerk" }] }, "quests.rats.objectives[0]", "one of");
+    one({ objectives: [{}] }, "quests.rats.objectives[0]", "one of");
+    one({ objectives: [{ defeat: "rat", count: 0 }] }, "quests.rats.objectives[0].count", "whole number");
+    one({ objectives: [{ defeat: "rta" }] }, "quests.rats.objectives[0].defeat", 'Did you mean "rat"');
+    one({ objectives: [{ go: "hal" }] }, "quests.rats.objectives[0].go", 'Did you mean "hall"');
+    one({ objectives: [{ talk: "ghost" }] }, "quests.rats.objectives[0].talk", 'There is no NPC "ghost"');
+    one({ objectives: [{ go: "hall" }], after: ["nope"] }, "quests.rats.after[0]", 'There is no quest "nope"');
+    one({ objectives: [{ go: "hall" }], deliver: "yes" }, "quests.rats.deliver", "true or false");
+    one({ objectives: [{ go: "hall" }], rewards: [{ do: "fly" }] }, "quests.rats.rewards[0].do", 'There is no reward "fly"');
+    one({ objectives: [{ go: "hall" }], rewards: [{ do: "loot", item: "nope", itemFrom: 1, gold: { count: 1, sides: 6, bonus: 0 } }] }, "quests.rats.rewards", 'There is no item "nope"');
+    one({ objectives: [{ go: "hall" }], after: ["report"] }, "quests.rats.after", "wait for each other");
+    expectOne({ npcs: { clerk: { room: "gate", quests: ["nope"] } } }, "error", "npcs.clerk.quests[0]", 'There is no quest "nope"');
+    expectOne({ npcs: { ...npcs, cook: { room: "gate", quests: ["rats"] } }, quests }, "error", "npcs.cook.quests[0]", "already gives");
+    expectOne({ quests }, "warning", "quests.report", "No NPC gives it");
+  });
+
   it("checks NPCs: their room, race, gender, class and what they give", () => {
     const gives = [{ do: "loot", item: "tonic", itemFrom: 10, gold: { count: 1, sides: 6, bonus: 0 } }, { do: "xp", share: 0.25 }];
     expect(found({ npcs: { clerk: { room: "gate", class: "knight", gives } } })).toEqual([]);
