@@ -221,6 +221,9 @@ describe("checkLook", () => {
     expect(wrong({ camp: { icon: ["##"] } })).toEqual([expect.stringMatching(/^options\.camp\.icon: An icon is a list of 16/)]);
     expect(wrong({ walk: { wide: true } })).toEqual([]);
     expect(wrong({ walk: { wide: "yes" } })).toEqual(["options.walk.wide: It has to be true or false."]);
+    expect(wrong({ size: 28, quests: { size: 12 }, accept: "both", decline: { size: 64 }, spar: { show: "icon" } })).toEqual([]);
+    expect(wrong({ size: "big" })).toEqual([expect.stringMatching(/^options\.size: An icon's size .* 12 to 64/)]);
+    expect(wrong({ map: { size: 200 } })).toEqual([expect.stringMatching(/^options\.map\.size:/)]);
     expect(wrong("both")).toEqual([expect.stringMatching(/^options: It is not a table/)]);
   });
 

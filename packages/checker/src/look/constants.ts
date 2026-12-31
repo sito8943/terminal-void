@@ -84,6 +84,10 @@ export const OPTION_ICONS: Readonly<Record<string, boolean>> = {
   character: false,
   inventory: false,
   shop: false,
+  quests: false,
+  accept: false,
+  decline: false,
+  spar: false,
   log: false,
   help: false,
   save: false,
@@ -111,6 +115,9 @@ export const CAMP_OPTIONS: readonly string[] = Object.keys({ character: true, in
 
 /** The options a game can take out of its menus. */
 export const HIDEABLE_OPTIONS: readonly string[] = Object.keys({ log: true } satisfies Record<HideableOption, true>);
+
+/** The sizes an icon can have in the menus, in CSS pixels. */
+export const ICON_PIXELS = { min: 12, max: 64 } as const;
 
 export const ICON_SIZE = 16;
 export const ICON_ROW = /^[#.]{16}$/;

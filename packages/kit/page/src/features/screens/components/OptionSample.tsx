@@ -8,28 +8,31 @@ interface OptionSampleProps {
   icon: readonly string[];
   /** The address of the game's picture of this icon. */
   picture?: string;
+  /** The icon's size in the menus, in CSS pixels. */
+  size: number;
 }
 
 /** The icon as the game shows it: an svg in the text's color, another picture in its own colors. */
-function SampleIcon({ icon, picture }: Pick<OptionSampleProps, "icon" | "picture">) {
+function SampleIcon({ icon, picture, size }: Pick<OptionSampleProps, "icon" | "picture" | "size">) {
+  const box = { width: size, height: size };
   if (picture && SVG_ADDRESS.test(picture)) {
     const mask = `url(${JSON.stringify(picture)}) center / contain no-repeat`;
-    return <span className="sample__icon sample__icon--tinted" style={{ mask, WebkitMask: mask }} aria-hidden="true" />;
+    return <span className="sample__icon sample__icon--tinted" style={{ ...box, mask, WebkitMask: mask }} aria-hidden="true" />;
   }
-  if (picture) return <img className="sample__icon" src={picture} alt="" />;
+  if (picture) return <img className="sample__icon" style={box} src={picture} alt="" />;
   return (
-    <svg className="sample__icon" viewBox="0 0 16 16" aria-hidden="true">
+    <svg className="sample__icon" style={box} viewBox="0 0 16 16" aria-hidden="true">
       <path d={pathOf(icon)} />
     </svg>
   );
 }
 
 /** An option as players see it. */
-export function OptionSample({ name, show, icon, picture }: OptionSampleProps) {
+export function OptionSample({ name, show, icon, picture, size }: OptionSampleProps) {
   return (
     <span className="sample">
       <span className="sample__button">
-        {show !== "text" && <SampleIcon icon={icon} picture={picture} />}
+        {show !== "text" && <SampleIcon icon={icon} picture={picture} size={size} />}
         {show !== "icon" && name}
       </span>
     </span>

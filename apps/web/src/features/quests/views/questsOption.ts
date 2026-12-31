@@ -6,4 +6,4 @@ import type { Option } from "@/shared/views/types";
 
 /** The way into the journal; nothing in a game without quests. */
 export const questsOption = (t: Locale, data: GameData = GAME): Option[] =>
-  Object.keys(data.quests ?? {}).length > 0 ? [{ label: t.ui.options.quests, effect: { kind: "go", screen: SCREENS.quests } }] : [];
+  Object.keys(data.quests ?? {}).length > 0 ? [{ label: t.ui.options.quests, icon: "quests", effect: { kind: "go", screen: SCREENS.quests } }] : [];

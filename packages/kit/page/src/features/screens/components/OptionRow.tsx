@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { WORDS } from "@/lang";
-import { campList, optionValue, partsOf, problemsAt, type Menus, type OptionParts, type Problem } from "@/shared/lib";
+import { campList, optionValue, partsOf, problemsAt, sizeIn, sizesBeside, usualSize, type Menus, type OptionParts, type Problem } from "@/shared/lib";
 import { SelectField, Switch } from "@/shared/components/core";
 import { IconUpload } from "./IconUpload";
 import { OptionSample } from "./OptionSample";
@@ -26,6 +26,8 @@ interface OptionRowProps {
 
 const SHOWS = Object.entries(WORDS.menus.shows).map(([value, label]) => ({ value, label }));
 
+const sizeName = (px: number) => WORDS.menus.sizeOption(px, WORDS.menus.sizeNames[px]);
+
 /** An option of the menus, with how it shows and where. */
 export function OptionRow({ id, name, menus, usual, problems, onOption, onCamp, onHidden, text, says, picture }: OptionRowProps) {
   const words = WORDS.menus;
@@ -35,23 +37,39 @@ export function OptionRow({ id, name, menus, usual, problems, onOption, onCamp, 
   const camp = menus.campOnly ?? [];
   const hidden = menus.hiddenOptions ?? [];
   const usualName = SHOWS.find(({ value }) => value === usual)?.label ?? usual;
+  const ownSize = sizeIn(parts.size);
+  const gameSize = sizeIn(menus.options?.size);
+  const sizes = sizesBeside(usualSize, ownSize, gameSize !== undefined);
   const set = (more: OptionParts) => onOption(id, optionValue({ ...parts, ...more }), name);
 
   return (
     <div className="option">
       <div className="option__look">
-        <OptionSample name={says || name} show={show} icon={parts.icon ?? menus.icons[id] ?? []} picture={picture} />
+        <OptionSample name={says || name} show={show} icon={parts.icon ?? menus.icons[id] ?? []} picture={picture} size={ownSize ?? gameSize ?? usualSize} />
         <IconUpload id={id} name={name} hasPicture={picture !== undefined} />
       </div>
       {text ? <div className="option__text">{text}</div> : <strong>{name}</strong>}
-      <SelectField
-        label={words.howShows(name)}
-        isLabelHidden
-        data-key={`show-${id}`}
-        value={parts.show ?? ""}
-        options={[{ value: "", label: words.likeRest(usualName) }, ...SHOWS.filter(({ value }) => value !== "icon" || !keepsText || parts.show === "icon")]}
-        onChange={(way) => set({ show: way || undefined })}
-      />
+      <div className="option__show">
+        <SelectField
+          label={words.howShows(name)}
+          isLabelHidden
+          data-key={`show-${id}`}
+          value={parts.show ?? ""}
+          options={[{ value: "", label: words.likeRest(usualName) }, ...SHOWS.filter(({ value }) => value !== "icon" || !keepsText || parts.show === "icon")]}
+          onChange={(way) => set({ show: way || undefined })}
+        />
+        {show !== "text" && (
+          <SelectField
+            label={words.iconSize}
+            info={words.iconSizeHint}
+            aria-label={words.iconSizeOf(name)}
+            data-key={`size-${id}`}
+            value={ownSize === undefined ? "" : String(ownSize)}
+            options={[{ value: "", label: gameSize === undefined ? sizeName(usualSize) : words.likeRest(sizeName(gameSize)) }, ...sizes.map((px) => ({ value: String(px), label: sizeName(px) }))]}
+            onChange={(px) => set({ size: px ? Number(px) : undefined })}
+          />
+        )}
+      </div>
       <div className="option__switches">
         <Switch label={words.wide} data-key={`wide-${id}`} isOn={parts.wide === true} disabled={show === "icon"} onChange={(wide) => set({ wide })} />
         {menus.campOptions.includes(id) && (

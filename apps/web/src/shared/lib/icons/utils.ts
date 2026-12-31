@@ -21,6 +21,13 @@ export function drawingOf(icon: OptionIcon, looks: Looks = LOOK.options): readon
   return (typeof own === "object" ? own.icon : undefined) ?? ICONS[icon];
 }
 
+/** The size the game gives an option's icon, in CSS pixels: its own, or the one for all. Nothing: the app's usual one. */
+export function sizeOf(icon: OptionIcon, looks: Looks = LOOK.options): number | undefined {
+  const own = looks?.[icon];
+  const size: unknown = (typeof own === "object" ? own.size : undefined) ?? looks?.size;
+  return typeof size === "number" && size > 0 ? size : undefined;
+}
+
 /** The game's own picture of an icon, if it has one: shown instead of any drawing. */
 export function pictureOf(icon: OptionIcon, pictures: GameLook["pictures"]["icons"] = LOOK.pictures.icons): string | undefined {
   return pictures?.[icon]?.src;

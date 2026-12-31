@@ -389,6 +389,10 @@ h2 {
 .option__switches label {
   white-space: nowrap;
 }
+.option__show {
+  display: grid;
+  gap: var(--sito-ui-space-2);
+}
 .option__text {
   display: grid;
   gap: var(--sito-ui-space-1);

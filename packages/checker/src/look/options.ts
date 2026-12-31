@@ -1,7 +1,7 @@
 import { isObj, obj } from "../data";
 import { suggestion, warning } from "../report";
 import type { Problem } from "../types";
-import { ICON_ROW, ICON_SIZE, OPTION_ICONS, OPTION_SHOWS } from "./constants";
+import { ICON_PIXELS, ICON_ROW, ICON_SIZE, OPTION_ICONS, OPTION_SHOWS } from "./constants";
 import type { Subject } from "./types";
 
 /** How the options are shown: options and ways that don't exist, icons that can't be told apart alone, and broken drawings. */
@@ -11,13 +11,20 @@ export function options({ look }: Subject): Problem[] {
   const ids = Object.keys(OPTION_ICONS);
   return Object.entries(obj(look.options)).flatMap(([id, value]) => {
     const where = `options.${id}`;
+    if (id === "size") return wrongSize(where, value);
     const show = isObj(value) ? obj(value).show : value;
     const ways = show === undefined && isObj(value) ? [] : wrongShow(where, id, show);
     if (id === "default") return ways;
     if (!ids.includes(id)) return [warning(where, `No option is called "${id}", so it is never used. ${suggestion(id, ids)}`)];
     const wide = isObj(value) && !["undefined", "boolean"].includes(typeof obj(value).wide) ? [warning(`${where}.wide`, "It has to be true or false.")] : [];
-    return [...ways, ...wide, ...(isObj(value) && obj(value).icon !== undefined ? wrongDrawing(`${where}.icon`, obj(value).icon) : [])];
+    const size = isObj(value) && obj(value).size !== undefined ? wrongSize(`${where}.size`, obj(value).size) : [];
+    return [...ways, ...wide, ...size, ...(isObj(value) && obj(value).icon !== undefined ? wrongDrawing(`${where}.icon`, obj(value).icon) : [])];
   });
+}
+
+function wrongSize(where: string, size: unknown): Problem[] {
+  const { min, max } = ICON_PIXELS;
+  return typeof size === "number" && size >= min && size <= max ? [] : [warning(where, `An icon's size is a number of pixels from ${min} to ${max}. Without it, 20.`)];
 }
 
 function wrongShow(where: string, id: string, show: unknown): Problem[] {

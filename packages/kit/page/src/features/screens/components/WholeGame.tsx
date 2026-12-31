@@ -1,7 +1,7 @@
 import { ProblemNote, SelectField } from "@/shared/components";
 import type { MenusActions } from "@/features/screens/hooks/useMenus";
 import { WORDS } from "@/lang";
-import { problemsAt, type Menus, type Problem } from "@/shared/lib";
+import { problemsAt, sizeIn, sizesBeside, usualSize, type Menus, type Problem } from "@/shared/lib";
 
 interface WholeGameProps {
   menus: Menus;
@@ -12,6 +12,8 @@ interface WholeGameProps {
 /** How the options show everywhere, and auto-save. */
 export function WholeGame({ menus, actions: { usual, setOption, setAutoSave }, problems }: WholeGameProps) {
   const words = WORDS.menus;
+  const size = sizeIn(menus.options?.size);
+  const sizeName = (px: number) => words.sizeOption(px, words.sizeNames[px]);
   return (
     <>
       <div className="settings">
@@ -25,6 +27,14 @@ export function WholeGame({ menus, actions: { usual, setOption, setAutoSave }, p
           onChange={(way) => setOption("default", way, words.show)}
         />
         <SelectField
+          label={words.iconSize}
+          info={words.iconSizeHint}
+          data-key="size"
+          value={size === undefined ? "" : String(size)}
+          options={[{ value: "", label: sizeName(usualSize) }, ...sizesBeside(usualSize, size, false).map((px) => ({ value: String(px), label: sizeName(px) }))]}
+          onChange={(px) => setOption("size", px ? Number(px) : null, words.iconSize)}
+        />
+        <SelectField
           label={words.autoSave}
           data-key="autoSave"
           value={menus.autoSave === null ? "" : String(menus.autoSave)}
@@ -33,7 +43,7 @@ export function WholeGame({ menus, actions: { usual, setOption, setAutoSave }, p
           onChange={(answer) => setAutoSave(answer === "" ? null : answer === "true")}
         />
       </div>
-      {["options.default", "campOnly", "hiddenOptions", "autoSave"]
+      {["options.default", "options.size", "campOnly", "hiddenOptions", "autoSave"]
         .flatMap((where) => problemsAt(problems, where))
         .map((problem) => (
           <ProblemNote key={problem.where + problem.message} problem={problem} />
