@@ -9,7 +9,7 @@ export const PUBLIC_FOLDER = "public";
 /** Only for the studio: where the maker put each room on the map. The game never reads it, and it may not be there yet. */
 export const STUDIO_FILE = "studio.json";
 /** Each has one picture per id, named like it: pictures/enemies/goblin.webp. */
-export const PICTURE_KINDS = ["areas", "enemies", "races", "classes", "items", "skills", "spells", "damageTypes", "enemyTypes", "conditions", "scenarios", "npcs", "screens"];
+export const PICTURE_KINDS = ["areas", "enemies", "races", "classes", "items", "skills", "spells", "damageTypes", "enemyTypes", "conditions", "scenarios", "npcs", "screens", "icons"];
 export const PICTURE_TYPES = [".webp", ".png", ".svg", ".jpg", ".jpeg", ".gif", ".avif"];
 /** A song is named like its id: songs/tavern.mp3. */
 export const SONGS_FOLDER = "songs";

@@ -21,6 +21,11 @@ export function drawingOf(icon: OptionIcon, looks: Looks = LOOK.options): readon
   return (typeof own === "object" ? own.icon : undefined) ?? ICONS[icon];
 }
 
+/** The game's own picture of an icon, if it has one: shown instead of any drawing. */
+export function pictureOf(icon: OptionIcon, pictures: GameLook["pictures"]["icons"] = LOOK.pictures.icons): string | undefined {
+  return pictures?.[icon]?.src;
+}
+
 /** Whether the game wants the option's button as wide as the list on a phone. */
 export function wantsWide(icon: OptionIcon, looks: Looks = LOOK.options): boolean {
   const own = looks?.[icon];

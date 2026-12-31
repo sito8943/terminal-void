@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { WORDS } from "@/lang";
 import { campList, optionValue, partsOf, problemsAt, type Menus, type OptionParts, type Problem } from "@/shared/lib";
 import { SelectField, Switch } from "@/shared/components/core";
+import { IconUpload } from "./IconUpload";
 import { OptionSample } from "./OptionSample";
 import { ProblemNote } from "@/shared/components/ProblemNote";
 
@@ -19,12 +20,14 @@ interface OptionRowProps {
   text?: ReactNode;
   /** What its button says now, for the sample. */
   says?: string;
+  /** The address of the game's own picture of its icon. */
+  picture?: string;
 }
 
 const SHOWS = Object.entries(WORDS.menus.shows).map(([value, label]) => ({ value, label }));
 
 /** An option of the menus, with how it shows and where. */
-export function OptionRow({ id, name, menus, usual, problems, onOption, onCamp, onHidden, text, says }: OptionRowProps) {
+export function OptionRow({ id, name, menus, usual, problems, onOption, onCamp, onHidden, text, says, picture }: OptionRowProps) {
   const words = WORDS.menus;
   const parts = partsOf(menus.options?.[id]);
   const show = parts.show ?? usual;
@@ -36,7 +39,10 @@ export function OptionRow({ id, name, menus, usual, problems, onOption, onCamp, 
 
   return (
     <div className="option">
-      <OptionSample name={says || name} show={show} icon={parts.icon ?? menus.icons[id] ?? []} />
+      <div className="option__look">
+        <OptionSample name={says || name} show={show} icon={parts.icon ?? menus.icons[id] ?? []} picture={picture} />
+        <IconUpload id={id} name={name} hasPicture={picture !== undefined} />
+      </div>
       {text ? <div className="option__text">{text}</div> : <strong>{name}</strong>}
       <SelectField
         label={words.howShows(name)}

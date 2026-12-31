@@ -4,6 +4,7 @@ import { suggestion, warning } from "../report";
 import { conditionsIn } from "../game/conditions";
 import { effectsIn } from "../game/utils";
 import type { Problem } from "../types";
+import { OPTION_ICONS } from "./constants";
 import type { Subject } from "./types";
 
 /** Portraits of races or classes: one for each gender, or one for all. Optional as a whole: only when some have one is another without it a mistake. */
@@ -60,6 +61,7 @@ export function pictures({ game, look }: Subject): Problem[] {
     { where: "pictures.npcs", entries: obj(all.npcs), ids: idsOf(game.npcs) },
     { where: "pictures.scenarios", entries: obj(all.scenarios), ids: idsOf(game.scenarios) },
     { where: "pictures.screens", entries: obj(all.screens), ids: [...SCREEN_IDS, ...Object.keys(SCREEN_GROUPS)] },
+    { where: "pictures.icons", entries: obj(all.icons), ids: Object.keys(OPTION_ICONS) },
     { where: "damageElements", entries: elements, ids: idsOf(game.damageTypes) },
   ].flatMap(({ where, entries, ids }) =>
     Object.keys(entries)

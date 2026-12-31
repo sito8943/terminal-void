@@ -10,7 +10,7 @@ export const DATA_FOLDER = "data";
 export const TEXTS_FOLDER = "texts";
 export const PICTURES_FOLDER = "pictures";
 /** Each has one picture per id, named like it: pictures/enemies/goblin.webp. */
-export const PICTURE_KINDS = ["areas", "enemies", "races", "classes", "items", "skills", "spells", "damageTypes", "enemyTypes", "conditions", "scenarios", "npcs", "screens"];
+export const PICTURE_KINDS = ["areas", "enemies", "races", "classes", "items", "skills", "spells", "damageTypes", "enemyTypes", "conditions", "scenarios", "npcs", "screens", "icons"];
 export const PICTURE_TYPES = [".webp", ".png", ".svg", ".jpg", ".jpeg", ".gif", ".avif"];
 /** A song is named like its id: songs/tavern.mp3. */
 export const SONGS_FOLDER = "songs";

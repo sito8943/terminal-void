@@ -3,10 +3,10 @@ import { mapValues, obj, type Obj } from "./data";
 import { textsFrom } from "./texts";
 
 /** By kind and id, the address of each picture. A picture is found by the name of its file. */
-export type PictureFiles = Readonly<Record<"areas" | "enemies" | "races" | "classes" | "items", Readonly<Record<string, string>>>> & Partial<Readonly<Record<"skills" | "spells" | "damageTypes" | "enemyTypes" | "conditions" | "scenarios" | "npcs" | "screens", Readonly<Record<string, string>>>>>;
+export type PictureFiles = Readonly<Record<"areas" | "enemies" | "races" | "classes" | "items", Readonly<Record<string, string>>>> & Partial<Readonly<Record<"skills" | "spells" | "damageTypes" | "enemyTypes" | "conditions" | "scenarios" | "npcs" | "screens" | "icons", Readonly<Record<string, string>>>>>;
 
 /** For the pictures `look.json` says nothing about. */
-const DEFAULTS = { areas: { focus: "50% 50%" }, enemies: { height: 1 }, races: {}, classes: {}, items: {}, skills: {}, spells: {}, damageTypes: {}, enemyTypes: {}, conditions: {}, scenarios: { focus: "50% 50%" }, npcs: {}, screens: { focus: "50% 50%" } } as const;
+const DEFAULTS = { areas: { focus: "50% 50%" }, enemies: { height: 1 }, races: {}, classes: {}, items: {}, skills: {}, spells: {}, damageTypes: {}, enemyTypes: {}, conditions: {}, scenarios: { focus: "50% 50%" }, npcs: {}, screens: { focus: "50% 50%" }, icons: {} } as const;
 
 /** `look`: what look.json holds. `texts`: each file of `texts/`, by language. `data`: each file of `data/`, by name, for the numbers the texts say. `songs`: by id, the address of each file of `songs/`. */
 export function lookFrom(look: unknown, texts: Obj, files: PictureFiles, data: Obj, songs: Readonly<Record<string, string>> = {}): GameLook {
@@ -23,6 +23,6 @@ export function lookFrom(look: unknown, texts: Obj, files: PictureFiles, data: O
     ...rest,
     songFiles: songs,
     texts: mapValues(texts, (words, lang) => textsFrom(words, data, lang)),
-    pictures: { areas: table("areas"), enemies: table("enemies"), races: table("races"), classes: table("classes"), items: table("items"), skills: table("skills"), spells: table("spells"), damageTypes: table("damageTypes"), enemyTypes: table("enemyTypes"), conditions: table("conditions"), scenarios: table("scenarios"), npcs: table("npcs"), screens: table("screens") },
+    pictures: { areas: table("areas"), enemies: table("enemies"), races: table("races"), classes: table("classes"), items: table("items"), skills: table("skills"), spells: table("spells"), damageTypes: table("damageTypes"), enemyTypes: table("enemyTypes"), conditions: table("conditions"), scenarios: table("scenarios"), npcs: table("npcs"), screens: table("screens"), icons: table("icons") },
   } as unknown as GameLook;
 }

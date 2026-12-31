@@ -1289,6 +1289,14 @@ export const WORDS = {
   },
   menus: {
     broken: "look.json can't be read. The checker says what is wrong.",
+    icon: {
+      hint: "Upload your own icon for an option: svg, png or webp. An svg takes the color of the text; the others keep theirs. It is seen where the option shows its icon.",
+      upload: (name: string) => `${name}: upload an icon`,
+      remove: (name: string) => `${name}: remove its icon`,
+      ask: (name: string) => `Remove the icon of ${name}?`,
+      yes: "Remove it",
+      gone: "Its file is taken out of the game's folder, and the usual icon shows again.",
+    },
     show: "Options show",
     shows: { text: "Text", both: "Icon and text", icon: "Only the icon" } satisfies Record<Show, string>,
     likeRest: (way: string) => `Like the rest (${way})`,

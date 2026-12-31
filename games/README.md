@@ -731,3 +731,5 @@ in a room), `camp`, `rest`, `map`, `character`, `inventory`, `shop`, `log`, `hel
   under them, but a phone has no way to show it: use `"icon"` for drawings everybody knows.
 - `walk`, `leave`, `boss`, `search`, `attack` and `potion` need their text, because it changes: the check says so.
 - An option with an explanation under it keeps its text.
+
+An option can also have its own picture as icon, `pictures/icons/<option>.svg` (or `.png`, `.webp`; the studio uploads it): it shows over any drawing, an svg in the text's color and the others in their own.

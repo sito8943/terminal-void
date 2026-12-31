@@ -264,6 +264,7 @@ it("joins each picture with what the look says about it", () => {
     scenarios: { cave: { src: "/cave.svg", focus: "50% 50%" } },
     npcs: { clerk: { src: "/clerk.svg" } },
     screens: { title: { src: "/title.svg", focus: "50% 50%" } },
+    icons: {},
   });
 });
 

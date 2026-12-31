@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Option, ScreenView } from "@/shared/views";
-import { ICONS } from "./constants";
-import { besideInRow, drawingOf, iconsLast, pathOf, showOf, wantsWide } from "./utils";
+import { ICONS, SVG_ADDRESS } from "./constants";
+import { besideInRow, drawingOf, iconsLast, pathOf, pictureOf, showOf, wantsWide } from "./utils";
 
 const option = (label: string, extra: Partial<Option> = {}): Option => ({ label, effect: { kind: "save" }, ...extra });
 
@@ -63,4 +63,15 @@ it("left and right move along the row of icons, round its ends, and nowhere else
   expect(besideInRow(options, 0, 1, looks)).toBeUndefined();
   expect(besideInRow(options, 2, 1, {})).toBeUndefined();
   expect(besideInRow(options.slice(0, 2), 1, 1, looks)).toBeUndefined();
+});
+
+it("a game's picture of an icon, if it has one", () => {
+  expect(pictureOf("map", { map: { src: "map.svg" } })).toBe("map.svg");
+  expect(pictureOf("log", { map: { src: "map.svg" } })).toBeUndefined();
+  expect(pictureOf("map", {})).toBeUndefined();
+});
+
+it("tells an svg by its address, also built into the page or with a version", () => {
+  for (const address of ["/a/map.svg", "asset://localhost/map.SVG?v=2", "data:image/svg+xml,%3csvg/%3e"]) expect(address).toMatch(SVG_ADDRESS);
+  for (const address of ["/a/map.png", "/svg/map.webp", "data:image/png;base64,x"]) expect(address).not.toMatch(SVG_ADDRESS);
 });
