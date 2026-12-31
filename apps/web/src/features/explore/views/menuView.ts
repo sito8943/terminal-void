@@ -2,35 +2,26 @@ import { entryOf, type Direction, type GameState } from "@terminal-void/engine";
 import type { CampOption, HideableOption } from "@terminal-void/look";
 import { questsOption } from "@/features/quests";
 import { resolveName, type Locale } from "@/lang";
-import { areaOf, bossIn, bossNear, canCampIn, dataOf, directionOf, npcsIn, shopHere, sparRules } from "@/shared/lib/engine";
+import { bossNear, canCampIn, dataOf, directionOf, npcsIn, shopHere, sparRules } from "@/shared/lib/engine";
 import { GAME, LOOK } from "@/shared/lib/game";
 import { SCREENS } from "@/shared/lib/screens";
 import type { Option, ScreenView } from "@/shared/views/types";
 import { featureText, heroLine } from "@/shared/views/utils";
-import { DIRECTION_WORDS } from "./constants";
+import { waysOut } from "./utils";
 
-/** Game menu = the room the hero stands in: where it is, what it looks like, its exits, who there is to talk to, a sparring fight where the room has one, what there is to try, then the usual options (less the ones the game keeps for the camp or hides). */
+/** Game menu = the room the hero stands in: where it is, what it looks like, the ways out, who there is to talk to, a sparring fight where the room has one, what there is to try, then the usual options (less the ones the game keeps for the camp or hides). */
 export function menuView(t: Locale, game: GameState, campOnly: readonly CampOption[] = LOOK.campOnly ?? [], npcs: readonly string[] = npcsIn(game.room), canSpar: boolean = sparRules(game.room) !== undefined, hiddenOptions: readonly HideableOption[] = LOOK.hiddenOptions ?? [], directionTo: (to: string) => Direction | undefined = (to) => directionOf(game.room, to)): ScreenView {
   const { room, character: c } = game;
-  const { scenario, exits } = dataOf("rooms", room);
+  const { scenario } = dataOf("rooms", room);
   const name = resolveName(t, { ref: "room", id: room });
   const description = entryOf(t.content.rooms, room)?.description ?? "";
   const areaName = (id: string) => resolveName(t, { ref: "area", id });
-  const ways = exits.map((to) => {
-    const direction = directionTo(to);
-    const place = resolveName(t, { ref: "room", id: to });
-    const mark = c && bossIn(to, c) ? ("boss" as const) : areaOf(to) !== areaOf(room) ? ("leave" as const) : undefined;
-    const option: Option = {
-      label: direction ? `${t.ui.options[DIRECTION_WORDS[direction]]} · ${place}` : t.ui.lines.walkTo(place),
-      ...(areaOf(to) !== areaOf(room) && { detail: t.ui.lines.areaLevels(areaName(areaOf(to)), ...dataOf("areas", areaOf(to)).levels) }),
-      // With a direction, the icon says the way, and what else it is goes apart.
-      icon: direction ? DIRECTION_WORDS[direction] : (mark ?? "walk"),
-      ...(direction && mark && { mark }),
-      effect: { kind: "action", action: { type: "move", to } },
-    };
-    return { option, shortcut: direction ? { label: t.ui.lines.walkTo(place), effect: option.effect } : undefined };
-  });
-  const walk = ways.map(({ option }) => option);
+  const ways = waysOut(t, game, directionTo);
+  // The ways with a direction are each an option; the rest are behind one, that asks where to.
+  const walk: Option[] = [
+    ...ways.filter(({ directed }) => directed).map(({ option }) => option),
+    ...(ways.some(({ directed }) => !directed) ? [{ label: t.ui.options.walk, icon: "walk" as const, effect: { kind: "go" as const, screen: SCREENS.walk } }] : []),
+  ];
   const talk = npcs.map(
     (id): Option => ({ label: t.ui.lines.talkTo(resolveName(t, { ref: "npc", id })), icon: "heroes", effect: { kind: "action", action: { type: "talk", npc: id } } }),
   );
@@ -61,7 +52,10 @@ export function menuView(t: Locale, game: GameState, campOnly: readonly CampOpti
     tone: "info",
     lines: [t.ui.sheet.location(areaName(dataOf("scenarios", scenario).area), resolveName(t, { ref: "scenario", id: scenario })), description, ...(c ? [heroLine(t, c)] : []), ...(feature ? [feature.line] : []), ...(c && bossNear(room, c) ? [t.ui.lines.bossNear] : [])],
     options: options.filter(({ icon }) => ![...campOnly, ...hiddenOptions].some((id) => id === icon)),
-    // A way with a direction can also be typed by its room.
-    shortcuts: ways.flatMap(({ shortcut }) => shortcut ?? []),
+    // Every way can be walked from here by typing where to.
+    shortcuts: ways.flatMap(({ option, place, directed }) => {
+      const label = t.ui.lines.walkTo(place);
+      return [{ label, effect: option.effect }, { label: place, echo: directed ? option.label : label, effect: option.effect }];
+    }),
   };
 }

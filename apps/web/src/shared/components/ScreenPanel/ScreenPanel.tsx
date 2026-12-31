@@ -15,7 +15,7 @@ export function ScreenPanel({ view, lines, reveal, showOptions, onSkip, hidden, 
   return (
     <>
       {/* Who is speaking stands on the box, resting on its top edge. */}
-      {speaker && <img key={speaker} src={speaker} alt="" className="mx-auto -mb-2 size-24 shrink-0 object-contain motion-safe:animate-fade-in sm:-mb-4 sm:size-40 short:size-20" />}
+      {speaker && <img key={speaker} src={speaker} alt="" className="mx-auto -mb-2 size-[min(55vw,30dvh,18rem)] shrink-0 object-contain motion-safe:animate-fade-in sm:-mb-4" />}
       {/* `key`: text to read starts at the top, wherever the screen before was scrolled. */}
       <section key={view.fromTop ? view.title : undefined} className={`my-2 max-h-[50dvh] overflow-y-auto border px-4 py-3 sm:my-4 short:py-2 pointer-coarse:mb-0 pointer-coarse:px-2 pointer-coarse:max-h-[58dvh] ${TONE_BORDER[view.tone]}`} onClick={onSkip}>
         {portrait && (

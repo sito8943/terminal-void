@@ -20,6 +20,8 @@ export const SCREENS = {
   deleteHero: "deleteHero",
   confirmDelete: "confirmDelete",
   menu: "menu",
+  /** "Where to?": the ways out of the room that have no direction. */
+  walk: "walk",
   character: "character",
   skills: "skills",
   spells: "spells",
@@ -42,3 +44,7 @@ export const SCREENS = {
 } as const;
 
 export type Screen = (typeof SCREENS)[keyof typeof SCREENS];
+
+/** Whether a list of screens of the game's look has this one. "Where to?" is still the menu: it goes where the menu goes. */
+export const listsScreen = (list: readonly string[] | undefined, screen: Screen): boolean =>
+  list !== undefined && (list.includes(screen) || (screen === SCREENS.walk && list.includes(SCREENS.menu)));

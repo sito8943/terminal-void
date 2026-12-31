@@ -19,6 +19,8 @@ export function chooseOption(ctx: SessionContext, session: Session, option: Opti
   const turn = runEffect(ctx, session, option.effect);
   // Moving through the battle menus is not a move: only the final choice goes to the history. Settings are not part of the story.
   if (option.effect.kind === "battleMenu" || option.effect.kind === "setting" || option.effect.kind === "heard") return turn;
+  // Neither is asking where to walk, nor going back from it: only the walk is.
+  if (option.effect.kind === "go" && (option.effect.screen === SCREENS.walk || session.screen === SCREENS.walk)) return turn;
   return { ...turn, entries: [echo((option.echo ?? option.label).trim()), ...turn.entries] };
 }
 

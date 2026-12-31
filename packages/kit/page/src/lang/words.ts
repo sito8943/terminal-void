@@ -1265,6 +1265,7 @@ export const WORDS = {
       gender: "Gender",
       class: "Class",
       menu: "Explore menu",
+      walk: "Where to?",
       map: "Map",
       character: "Character",
       skills: "Skills",

@@ -379,7 +379,8 @@ Optional. A room can say which way some of its exits go, in `rooms.json`:
   for one exit only, so a room has six at most.
 - The option of that exit says the way ("Left · Library"), and typing the direction or "walk to Library" takes it. On the web it is
   a button of the pad at the bottom right.
-- An exit without a direction is in the list by its name, as always.
+- An exit without a direction is behind the "Walk" option of the menu, that asks "Where to?". Typing "walk to Library" or just
+  "Library" from the menu walks there too.
 - The way back is its own: give `library` `{ "hall": "right" }`. `check-game` warns when the two are not opposite (forward and
   back, left and right, up and down).
 

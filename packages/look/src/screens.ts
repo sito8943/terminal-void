@@ -3,7 +3,7 @@
  * Keep in sync with SCREENS in apps/web/src/shared/lib/screens.ts (a web test checks it).
  */
 export const SCREEN_IDS = [
-  "title", "name", "race", "subrace", "gender", "class", "heroes", "deleteHero", "confirmDelete", "menu", "character", "skills", "spells",
+  "title", "name", "race", "subrace", "gender", "class", "heroes", "deleteHero", "confirmDelete", "menu", "walk", "character", "skills", "spells",
   "inventory", "quests", "shop", "map", "bought", "log", "credits", "help", "textSpeed", "autoSave", "settings", "diceDetails",
 ] as const;
 

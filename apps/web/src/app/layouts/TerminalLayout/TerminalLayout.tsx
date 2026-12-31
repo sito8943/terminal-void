@@ -13,6 +13,7 @@ import { useOptionCursor, useTypewriter } from "@/shared/hooks";
 import { haveArrived } from "@/shared/lib/effects";
 import { areaOf, scenarioOf } from "@/shared/lib/engine";
 import { LOOK } from "@/shared/lib/game";
+import { listsScreen } from "@/shared/lib/screens";
 import { TEXT_SPEEDS } from "@/shared/lib/settings";
 import { hasFinePointer, parseMarked, renderLine } from "@/shared/lib/utils";
 import { useLocale, useSettings, useSound } from "@/shared/providers";
@@ -63,7 +64,7 @@ export function TerminalLayout() {
 
   const fighting = game.phase.kind === "battle" || game.phase.kind === "encounter";
   // Some screens keep their picture clear above the menu: the shade covers only the menu at the bottom.
-  const menuShadeOnly = !fighting && !view.map && (LOOK.shadeMenuOnly?.includes(screen) ?? false);
+  const menuShadeOnly = !fighting && !view.map && listsScreen(LOOK.shadeMenuOnly, screen);
   const breakpoint = useBreakpoint();
   const placed = useMemo(() => placeOptions(view.options, fighting ? undefined : GROUP_CORNERS[breakpoint]), [view.options, fighting, breakpoint]);
   const [topRef, topRoom] = useCornerRoom("top", columnRef, placed);

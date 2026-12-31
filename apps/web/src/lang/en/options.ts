@@ -12,6 +12,7 @@ export const options = {
   confirmNo: "No, go back",
   back: "Back",
   rest: "Rest",
+  walk: "Walk",
   makeCamp: "Make camp",
   breakCamp: "Break camp",
   map: "Map",

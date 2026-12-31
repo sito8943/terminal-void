@@ -4,6 +4,7 @@ import type { CampOption } from "@terminal-void/look";
 import { createCharacter, createGame } from "@/shared/lib/engine";
 import { LOCALES } from "@/lang";
 import { menuView } from "./menuView";
+import { walkView } from "./walkView";
 import { matchCommand } from "@/shared/views/utils";
 
 const icons = (...rest: [] | [readonly CampOption[]]) => menuView(LOCALES.en, at("edge_of_void"), ...rest).options.map((o) => o.icon);
@@ -74,12 +75,12 @@ describe("menuView", () => {
   });
 
   it("tells the levels of another area before walking into it", () => {
-    const exits = menuView(LOCALES.en, at("cache_shrine")).options.filter((o) => o.label.startsWith("Walk"));
+    const exits = walkView(LOCALES.en, at("cache_shrine")).options.filter((o) => o.echo?.startsWith("Walk"));
     expect(exits.map((o) => o.detail)).toEqual([undefined, "Deep Net: levels 3–6"]);
   });
 
   it("each way out has its icon: a room, another area, or a boss until it is defeated", () => {
-    const walkIcons = (game: ReturnType<typeof at>) => menuView(LOCALES.en, game).options.filter((o) => o.label.startsWith("Walk")).map((o) => o.icon);
+    const walkIcons = (game: ReturnType<typeof at>) => walkView(LOCALES.en, game).options.filter((o) => o.echo?.startsWith("Walk")).map((o) => o.icon);
     expect(walkIcons(at("cache_shrine"))).toEqual(["walk", "leave"]);
     const door = at("core_dump");
     expect(walkIcons(door)).toContain("boss");
@@ -97,7 +98,7 @@ describe("menuView", () => {
   it("one option per NPC in the room, with its name, and a typed command that finds it", () => {
     const withNpcs = { ...LOCALES.en, content: { ...LOCALES.en.content, npcs: { clerk: { name: "Mara" } } } };
     const view = menuView(withNpcs, at("edge_of_void"), [], ["clerk", "guard"]);
-    expect(view.options.map((o) => o.label).slice(0, 3)).toEqual([expect.stringMatching(/^Walk to/), "Talk to Mara", "Talk to guard"]);
+    expect(view.options.map((o) => o.label).slice(0, 3)).toEqual(["Walk", "Talk to Mara", "Talk to guard"]);
     expect(matchCommand(view, "talk to mara")).toMatchObject({ icon: "heroes", effect: { kind: "action", action: { type: "talk", npc: "clerk" } } });
     expect(menuView(LOCALES.es, at("edge_of_void"), [], ["clerk"]).options.some((o) => o.label === "Hablar con clerk")).toBe(true);
     expect(menuView(withNpcs, at("edge_of_void")).options.some((o) => o.label.startsWith("Talk"))).toBe(false);
@@ -112,4 +113,27 @@ describe("menuView", () => {
     expect(matchCommand(menuView(LOCALES.es, game, [], [], true), "combate")).toMatchObject({ label: "Combate de práctica", effect: { action: { type: "spar" } } });
   });
 
+
+  it("asks where to with one option; a room can still be typed from the menu", () => {
+    const game = at("cache_shrine");
+    const view = menuView(LOCALES.en, game);
+    expect(view.options[0]).toEqual({ label: "Walk", icon: "walk", effect: { kind: "go", screen: "walk" } });
+    expect(view.options.some((o) => o.label.startsWith("Walk to"))).toBe(false);
+    expect(matchCommand(view, "walk")).toBe(view.options[0]);
+    const where = walkView(LOCALES.en, game);
+    expect(where.title).toBe("Where to?");
+    expect(where.options.at(-1)?.label).toBe("Back");
+    const [first] = where.options;
+    // Under "Where to?" only the room's name; the history still says "Walk to …".
+    const place = first!.label;
+    expect(first!.echo).toBe(`Walk to ${place}`);
+    for (const typed of [`walk to ${place}`, place]) expect(matchCommand(view, typed)).toMatchObject({ effect: { action: { type: "move" } } });
+    for (const typed of [`walk to ${place}`, place]) expect(matchCommand(where, typed)).toMatchObject({ echo: first!.echo, effect: { next: "menu" } });
+  });
+
+  it("has no Walk option when every way has a direction", () => {
+    const view = menuView(LOCALES.en, at("cache_shrine"), [], [], false, [], () => "up");
+    expect(view.options.map((o) => o.label)).not.toContain("Walk");
+    expect(walkView(LOCALES.en, at("cache_shrine"), () => "up").options.map((o) => o.label)).toEqual(["Back"]);
+  });
 });

@@ -21,7 +21,7 @@ import { helpView } from "@/features/history";
 import { inventoryView } from "@/features/shop";
 import { logView } from "@/features/history";
 import { mapView } from "@/features/explore";
-import { menuView } from "@/features/explore";
+import { menuView, walkView } from "@/features/explore";
 import { nameView } from "@/features/hero";
 import { offerView, questsView, toldView } from "@/features/quests";
 import { raceView } from "@/features/hero";
@@ -110,6 +110,8 @@ export function buildView(
       return c ? questsView(t, game) : menuView(t, game);
     case SCREENS.shop:
       return c && shopHere(game.room) ? shopView(t, c, game.room) : menuView(t, game);
+    case SCREENS.walk:
+      return c ? walkView(t, game) : menuView(t, game);
     case SCREENS.map:
       return c ? mapView(t, game, mapArea) : menuView(t, game);
     case SCREENS.bought:
