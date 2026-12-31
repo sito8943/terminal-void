@@ -2,7 +2,9 @@ import { column } from "@/lang/format";
 import type { GenericFeedbackTexts, GenericUiTexts } from "@/lang/types";
 import { help } from "./help";
 import { options } from "./options";
+import { settings, settingsTitles } from "./settings";
 import { tips } from "./tips";
+import { tradeWith } from "./shop";
 import { update } from "./update";
 
 export const ui: GenericUiTexts = {
@@ -26,46 +28,12 @@ export const ui: GenericUiTexts = {
     skills: "Skills",
     spells: "Spells",
     credits: "Credits",
-    settings: "Settings",
-    diceDetails: "Dice details",
+    settings: settingsTitles.settings,
+    diceDetails: settingsTitles.diceDetails,
     help: "How to play",
   },
   options,
-  settings: {
-    language: (name) => `Language: ${name}`,
-    switchHere: "Switch to English",
-    textSpeed: (speed) => `Text speed: ${speed}`,
-    speeds: { slow: "Slow", normal: "Normal", fast: "Fast", instant: "Instant" },
-    firstSpeed: {
-      hint: "Move through the speeds to try them. You can change it later in Settings.",
-    },
-    firstAutoSave: {
-      title: "Save automatically?",
-      story: "The game can save itself after every battle. If not, remember to save it yourself in camp.",
-      hint: "You can change it later in Settings.",
-      yes: "Yes",
-      no: "No",
-    },
-    battleLog: (fights) => `Battle log: ${fights === "all" ? "all" : "last fight"}`,
-    battleLogDetail: "Which fights you see in Log",
-    dice: (shown, total) => `Dice details: ${shown === total ? "all" : shown === 0 ? "none" : `${shown} of ${total}`}`,
-    sound: (on) => `Sound: ${on ? "on" : "off"}`,
-    sfxVolume: (percent) => `Effects volume: ${percent}%`,
-    uiVolume: (percent) => `Typing and menus: ${percent ? `${percent}%` : "off"}`,
-    musicVolume: (percent) => `Music: ${percent ? `${percent}%` : "off"}`,
-    effects: (on) => `Screen effects: ${on ? "on" : "off"}`,
-    autoSave: (on) => `Auto-save: ${on ? "on" : "off"}`,
-    autoSaveDetail: "Saves your game after every battle",
-    tips: (on) => `Tips: ${on ? "on" : "off"}`,
-    lessMotion: "Your device asks for less motion",
-    showAll: "Show all",
-    hideAll: "Hide all",
-    kinds: {
-      explore: "Exploring", initiative: "Initiative", attack: "Attack", damage: "Damage", healing: "Healing", watch: "Night watch",
-      flee: "Fleeing", treasure: "Treasure",
-    },
-    diceKind: (kind, shown) => `${kind}: ${shown ? "shown" : "hidden"}`,
-  },
+  settings,
   update,
   help,
   terminal: { exit: "Exit" },
@@ -80,7 +48,7 @@ export const ui: GenericUiTexts = {
     logEmpty: "The log is empty.",
     walkTo: (room) => `Walk to ${room}`,
     talkTo: (npc) => `Talk to ${npc}`,
-    tradeWith: (npc) => `Trade with ${npc}`,
+    tradeWith,
     declineCommand: "Decline",
     objective: {
       defeat: (enemy, count) => (count > 1 ? `Defeat ${enemy} ×${count}` : `Defeat ${enemy}`),

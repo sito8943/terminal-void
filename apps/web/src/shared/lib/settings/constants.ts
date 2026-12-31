@@ -1,17 +1,8 @@
 import { LOOK } from "@/shared/lib/game";
-import type { BattleLog, DiceCategory, Settings, TextSpeed, VolumeChannel } from "./types";
+import { DICE_CATEGORIES } from "./categories";
+import type { BattleLog, Settings, TextSpeed, VolumeChannel } from "./types";
 
-export const DICE_CATEGORIES: readonly DiceCategory[] = [
-  "explore",
-  "initiative",
-  "attack",
-  "damage",
-  "healing",
-  "watch",
-  "flee",
-  "treasure",
-  "check",
-];
+export { DICE_CATEGORIES };
 
 /** Delay per letter in ms. Normal is the Python game's slow_print. */
 export const TEXT_SPEEDS: Record<TextSpeed, number> = { slow: 55, normal: 30, fast: 12, instant: 0 };

@@ -1,12 +1,12 @@
 import type { LayoutBreakpoint, LayoutCorner, OptionLayout } from "@terminal-void/look";
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { WORDS } from "@/lang";
 import { CornerGroup } from "./CornerGroup";
 import { CORNER_ROWS, FRAMES } from "./constants";
 import { PreviewList } from "./PreviewList";
 import { PreviewStage } from "./PreviewStage";
-import type { OptionView } from "./types";
-import { useHeight } from "./useHeight";
+import type { AppPanel, OptionView } from "./types";
+import { useCornerRoom } from "./useCornerRoom";
 
 interface PreviewProps {
   breakpoint: LayoutBreakpoint;
@@ -22,6 +22,9 @@ interface PreviewProps {
   background: string | undefined;
   /** The dark shade only behind the menu, not the whole column. */
   isMenuShade: boolean;
+  /** What the app's own view puts in the panel; none for the other screens. */
+  app: AppPanel | undefined;
+  onRow: (text: readonly string[]) => void;
   onOption: (id: string) => void;
   onBox: () => void;
   /** The title and the story; none when the screen has no texts to write. */
@@ -36,12 +39,13 @@ interface PreviewProps {
 }
 
 /** A screen of the game at the size of a phone, tablet or computer, shrunk to fit: the text column, the panel, the prompt and the corners. */
-export function Preview({ breakpoint, layout, corners, pad, listed, optionOf, lines, title, background, isMenuShade, onOption, onBox, onText, onBackground, backgroundLabel, onDropPicture, actions }: PreviewProps) {
+export function Preview({ breakpoint, layout, corners, pad, listed, optionOf, lines, title, background, isMenuShade, app, onRow, onOption, onBox, onText, onBackground, backgroundLabel, onDropPicture, actions }: PreviewProps) {
   const words = WORDS.layout;
   const { width, height } = FRAMES[breakpoint];
   // As in the game, the text column leaves room for the corners.
-  const [topRef, topHeight] = useHeight();
-  const [bottomRef, bottomHeight] = useHeight();
+  const columnRef = useRef<HTMLDivElement>(null);
+  const [topRef, topHeight] = useCornerRoom("top", columnRef);
+  const [bottomRef, bottomHeight] = useCornerRoom("bottom", columnRef);
   const rowRefs = { top: topRef, bottom: bottomRef };
   return (
     <PreviewStage width={width} height={height} actions={actions}>
@@ -70,6 +74,7 @@ export function Preview({ breakpoint, layout, corners, pad, listed, optionOf, li
             />
           )}
           <div
+            ref={columnRef}
             className={isMenuShade ? "layout-column layout-column--clear" : "layout-column"}
             // The shade of the menu reaches 16px past it, down into the room of the corners.
             style={{ paddingTop: topHeight || undefined, paddingBottom: isMenuShade ? Math.max(0, bottomHeight - 16) : bottomHeight || undefined }}
@@ -90,7 +95,9 @@ export function Preview({ breakpoint, layout, corners, pad, listed, optionOf, li
                     {title}
                   </button>
                 </h2>
-                <PreviewList options={listed.map(optionOf)} isTouch={breakpoint !== "desktop"} onPick={onOption} />
+                {app?.lines.map((line) => <p key={line}>{line}</p>)}
+                <PreviewList rows={app?.rows} onRow={onRow} options={listed.map(optionOf)} isTouch={breakpoint !== "desktop"} onPick={onOption} />
+                {app?.question && <p>{app.question}</p>}
               </section>
               <p className="layout-prompt" aria-hidden="true">
                 &gt; <span />

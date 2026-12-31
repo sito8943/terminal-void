@@ -1,17 +1,9 @@
+import type { DICE_CATEGORIES } from "./categories";
 import type { LangCode } from "@/lang";
 import type { TipId } from "@/shared/lib/tips";
 
 /** Kinds of dice detail the player can show or hide. */
-export type DiceCategory =
-  | "explore"
-  | "initiative"
-  | "attack"
-  | "damage"
-  | "healing"
-  | "watch"
-  | "flee"
-  | "treasure"
-  | "check";
+export type DiceCategory = (typeof DICE_CATEGORIES)[number];
 
 export type DiceVisibility = Record<DiceCategory, boolean>;
 

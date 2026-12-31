@@ -3,6 +3,7 @@ import { OptionRow } from "@/features/screens/components/OptionRow";
 import type { MenusActions } from "@/features/screens/hooks/useMenus";
 import { appLabel, labelKeysOf } from "@/features/screens/utils";
 import { optionName, WORDS } from "@/lang";
+import { InfoTip } from "@/shared/components/core";
 import { FieldGroup, GameText } from "@/shared/components";
 import type { Menus, Project, TextRow } from "@/shared/lib";
 
@@ -19,10 +20,12 @@ interface OptionsTabProps {
   /** The options that stand in a corner at the width shown. */
   cornered: readonly string[];
   onButtonLook: () => void;
+  /** What to know of an option in this game; `isOff`: it never shows. */
+  notes: Readonly<Record<string, { text: string; isOff: boolean } | undefined>>;
 }
 
 /** The screen's options as cards, one under the other, then the labels of its other buttons. */
-export function OptionsTab({ project, menus, actions, options, labels, picked, cornered, onButtonLook }: OptionsTabProps) {
+export function OptionsTab({ project, menus, actions, options, labels, picked, cornered, onButtonLook, notes }: OptionsTabProps) {
   const words = WORDS.screens;
   const { lang } = project.editing;
   // An option's label is written in its own card; the labels of no option of the screen stay in a list of their own.
@@ -37,8 +40,16 @@ export function OptionsTab({ project, menus, actions, options, labels, picked, c
             {options.map((id) => {
               const own = labelsOf(id);
               const now = own[0]?.values[lang ?? ""];
+              const note = notes[id];
+              const classes = ["screen-panel__option", id === picked && "screen-panel__option--picked", note?.isOff && "screen-panel__option--off"];
               return (
-                <div key={id} className={id === picked ? "screen-panel__option screen-panel__option--picked" : "screen-panel__option"} data-card={id} tabIndex={-1}>
+                <div key={id} className={classes.filter(Boolean).join(" ")} data-card={id} tabIndex={-1}>
+                  {note && (
+                    <span className="field__head">
+                      <span className="hint">{optionName(id)}</span>
+                      <InfoTip text={note.text} />
+                    </span>
+                  )}
                   <OptionRow
                     id={id}
                     name={optionName(id)}

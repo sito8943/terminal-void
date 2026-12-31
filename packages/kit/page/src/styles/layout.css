@@ -547,3 +547,22 @@ button.layout-pad__key {
 .layout-dialog--touch li small {
   padding-left: 0;
 }
+
+/* The rows the app puts in a panel: only the ones the game names can be pressed. */
+.layout-list__one small {
+  display: block;
+  padding-left: 0;
+  color: var(--game-dim, currentColor);
+  font-size: inherit;
+}
+.layout-panel p {
+  margin: 0 0 8px;
+}
+span.layout-option.layout-list__one {
+  cursor: default;
+}
+
+/* An option this game never shows. */
+.screen-panel__option--off .option {
+  opacity: 0.55;
+}

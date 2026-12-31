@@ -2,7 +2,7 @@ import { GROUP_CORNERS, LAYOUT_CORNERS, OPTION_GROUPS, type BoxLook, type Layout
 import type { Screen } from "@/features/screens/types";
 import { isTable } from "@/shared/lib";
 import { ENCOUNTER_SCREEN, FIGHT_FLOW, MAX_ZOOM, MENU_SCREEN, MIN_ZOOM, NO_COLOR, PLACE_FIRST } from "./constants";
-import type { Point, Size, View } from "./types";
+import type { Point, Shop, Size, View } from "./types";
 
 const boxOf = (value: unknown): BoxLook | undefined => {
   if (!isTable(value)) return undefined;
@@ -120,4 +120,15 @@ export function zoomAt(view: View, zoom: number, point: Point, base: Size, place
   const next = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
   const share = next / view.zoom;
   return clampView({ zoom: next, x: point.x - (point.x - view.x) * share, y: point.y - (point.y - view.y) * share }, base, place);
+}
+
+const tableIn = (value: unknown): Readonly<Record<string, unknown>> => (isTable(value) ? value : {});
+
+/** The engine's `shopHere`, for the whole game: with shop NPCs (the one in the room shown first), else if it sells or buys something. */
+export function shopOf(data: Readonly<Record<string, unknown>>, room: string): Shop {
+  const keepers = Object.entries(tableIn(data.npcs)).filter(([, npc]) => tableIn(npc).shop !== undefined);
+  const keeper = keepers.find(([, npc]) => tableIn(npc).room === room) ?? keepers[0];
+  if (keeper) return { at: "npc", npc: keeper[0] };
+  const { shopItems, sellValues } = tableIn(data.game);
+  return Object.keys(tableIn(shopItems)).length > 0 || Object.keys(tableIn(sellValues)).length > 0 ? { at: "everywhere" } : { at: "none" };
 }

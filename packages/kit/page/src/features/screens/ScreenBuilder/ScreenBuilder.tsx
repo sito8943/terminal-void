@@ -14,6 +14,7 @@ import { Tabs, UndoTools, type Tab } from "@/shared/components";
 import { InfoTip, Note, SelectField } from "@/shared/components/core";
 import { useStudio } from "@/shared/hooks";
 import { isMissing, keyOf, problemsAt, rowAt, setTabInAddress, tabInAddress, type Menus, type Project } from "@/shared/lib";
+import { appPanelOf } from "./appPanel";
 import { BackgroundActions } from "./BackgroundActions";
 import { MAP_STEP, PAD, PLACE_FIRST } from "./constants";
 import { CornersTab } from "./CornersTab";
@@ -28,7 +29,7 @@ import { ThingsTab } from "./ThingsTab";
 import type { BoxPart } from "./types";
 import { useRequest } from "./useRequest";
 import { isFight, pictureTarget, readLayout, screenPlaces } from "./utils";
-import { backgroundOf, dialogOf, linesOf, optionViewOf, stepsOf, titleOf } from "./views";
+import { backgroundOf, dialogOf, linesOf, optionViewOf, shopIn, stepsOf, titleOf, tradeOption } from "./views";
 
 /** The icon of each width, smallest first. */
 const WIDTH_ICONS: Readonly<Record<LayoutBreakpoint, typeof faDesktop>> = { phone: faMobileScreen, tablet: faTabletScreenButton, desktop: faDesktop };
@@ -59,7 +60,18 @@ export function ScreenBuilder({ screen, project, menus, actions, onBack }: Scree
   const [pickedBox, setPickedBox] = useState<BoxPart>();
   const wantBox = useRequest(focusBox);
   // Where the app puts the options; the corners' fields are only for screens that have something in one.
-  const places = menus && screenPlaces(screen, menus, breakpoint);
+  // As the game does: no shop option where there is no shop, and a shop NPC's is named after them.
+  const shop = shopIn(project);
+  const shown = shop.at === "none" ? { ...screen, options: screen.options.filter((id) => id !== "shop") } : screen;
+  const places = menus && screenPlaces(shown, menus, breakpoint);
+  const viewOf = (id: string, own: Menus) => {
+    const option = optionViewOf(id, project, own);
+    return id === "shop" && shop.at === "npc" ? tradeOption(option, project, shop.npc) : option;
+  };
+  const notes = {
+    ...(shop.at === "none" && { shop: { text: words.noShop, isOff: true } }),
+    ...(shop.at === "npc" && { shop: { text: words.shopByNpc, isOff: false } }),
+  };
   const cornered = places ? Object.values(places.corners).flat() : [];
   const hasPad = places?.pad !== undefined;
   const hasCorners = cornered.length > 0 || hasPad;
@@ -112,7 +124,7 @@ export function ScreenBuilder({ screen, project, menus, actions, onBack }: Scree
       />
     ) }] : []),
     ...(menus && (options.length > 0 || labels.length > 0)
-      ? [{ key: "options", label: tabWords.options, content: <OptionsTab project={project} menus={menus} actions={actions} options={options} labels={labels} picked={picked} cornered={hasPad ? [...cornered, ...PAD] : cornered} onButtonLook={() => pickBox("button")} /> }]
+      ? [{ key: "options", label: tabWords.options, content: <OptionsTab project={project} menus={menus} actions={actions} options={options} labels={labels} picked={picked} notes={notes} cornered={hasPad ? [...cornered, ...PAD] : cornered} onButtonLook={() => pickBox("button")} /> }]
       : []),
     ...(hasTexts ? [{ key: "texts", label: tabWords.texts, content: <TextsTab rows={rows} unwritten={unwritten} onWrite={writeMissing} /> }] : []),
     { key: "leads", label: tabWords.leads, content: <LeadsTab screen={screen} /> },
@@ -135,7 +147,8 @@ export function ScreenBuilder({ screen, project, menus, actions, onBack }: Scree
 
   const name = nameOf(screen.id);
   const about = [screenWords.flows[screen.flow], screenWords.about[screen.id], screen.id].filter(Boolean).join(" · ");
-  const title = titleOf(project, screen, step);
+  const app = menus ? appPanelOf(project, menus, step) : undefined;
+  const title = app?.title || titleOf(project, screen, step);
   const behind = menus ? backgroundOf(project, menus, screen, step) : undefined;
   const targetName = target === undefined ? "" : (screenWords.backgroundNames[target] ?? target);
   // Why the preview may not show the picture changed here.
@@ -180,11 +193,16 @@ export function ScreenBuilder({ screen, project, menus, actions, onBack }: Scree
             corners={places.corners}
             pad={places.pad}
             listed={places.listed}
-            optionOf={(id) => optionViewOf(id, project, menus)}
+            optionOf={(id) => viewOf(id, menus)}
             lines={linesOf(project, screen, step, title)}
             title={title}
             background={behind}
             isMenuShade={isShaded}
+            app={app}
+            onRow={(text) => {
+              setPart("texts");
+              wantText(keyOf(lang ?? "", [...text]));
+            }}
             onOption={pickOption}
             onBox={() => pickBox("corner")}
             onText={has("texts") ? () => setPart("texts") : undefined}
