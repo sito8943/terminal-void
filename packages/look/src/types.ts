@@ -372,6 +372,8 @@ export type GameLook = AppLook & GameLanguages & {
   layout?: OptionLayout;
   /** Screens of the app (ids in `SCREEN_IDS`) with no background picture at all: neither their own nor the place's. Fights still show the place's. Without it, none. */
   blackScreens?: readonly string[];
+  /** Screens of the app (ids in `SCREEN_IDS`) where the dark shade that keeps the text readable covers only the menu at the bottom, not the whole text column, so the picture shows above it. Without it, none. */
+  shadeMenuOnly?: readonly string[];
   /**
    * A song that loops while a screen is open: screen id (`SCREEN_IDS`) or group (`SCREEN_GROUPS`) → song id, the name of a file of `songs/`
    * (.mp3 or .ogg). A screen's own wins over its group's; one with none is silent, and so are fights. Without it, no music.

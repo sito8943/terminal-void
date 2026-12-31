@@ -100,6 +100,8 @@ export interface Menus {
   songs: Record<string, string> | null;
   /** Screens with no background picture at all. */
   blackScreens: string[] | null;
+  /** Screens shaded only behind the menu. */
+  shadeMenuOnly: string[] | null;
   /** Whether a new hero is asked the name after the race, gender and class. */
   colors: Record<string, unknown>;
   icons: Record<string, readonly string[]>;

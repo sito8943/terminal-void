@@ -165,6 +165,8 @@ describe("checkLook", () => {
   it("black screens are ids of the app's screens", () => {
     expect(check({ blackScreens: ["shop", "inventory"] })).toEqual([]);
     expect(check({ blackScreens: ["shpo"] }).map((p) => p.where)).toEqual(["blackScreens[0]"]);
+    expect(check({ shadeMenuOnly: ["title"] })).toEqual([]);
+    expect(check({ shadeMenuOnly: ["titel"] }).map((p) => p.where)).toEqual(["shadeMenuOnly[0]"]);
     expect(check({ blackScreens: "shop" }).map((p) => p.where)).toEqual(["blackScreens"]);
   });
 

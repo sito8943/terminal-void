@@ -1,7 +1,7 @@
 import type { BattleMove, CampOption, HideableOption, OptionIcon, OptionShow } from "@terminal-void/look";
 import type { Rule } from "../report";
 import { battleOrder } from "./battle";
-import { blackScreens, campOnly, hiddenOptions, switches } from "./camp";
+import { blackScreens, campOnly, hiddenOptions, shadeMenuOnly, switches } from "./camp";
 import { colors } from "./colors";
 import { layout } from "./layout";
 import { options } from "./options";
@@ -20,6 +20,7 @@ export const LOOK_RULES: readonly Rule<Subject>[] = [
   { topic: "camp", find: campOnly },
   { topic: "hidden options", find: hiddenOptions },
   { topic: "black screens", find: blackScreens },
+  { topic: "shade only behind the menu", find: shadeMenuOnly },
   { topic: "songs", find: songs },
   { topic: "switches", find: switches },
 ];

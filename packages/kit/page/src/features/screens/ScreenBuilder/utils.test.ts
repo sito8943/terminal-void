@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { changedBox, joinColor, layoutEdit, pictureBehind, pictureTarget, readLayout, screenPlaces, splitColor } from "./utils";
+import { changedBox, joinColor, layoutEdit, pictureBehind, pictureTarget, readLayout, zoomAt, screenPlaces, splitColor } from "./utils";
 
 it("reads only the boxes of the layout", () => {
   expect(readLayout({ desktop: { topRight: ["map"] }, button: { radius: "6", background: "#000000" } })).toEqual({ button: { background: "#000000" } });
@@ -56,4 +56,14 @@ it("changes the shared picture while every step shows it, else the step's own", 
   expect(pictureTarget({ ...base, isSplit: true })).toMatchObject({ target: "race", isOne: false });
   expect(pictureTarget({ ...base, pictures: { name: "n.webp" } })).toEqual({ target: "race", isOne: false, stepsWithOwn: ["name"] });
   expect(pictureTarget({ ...base, shared: undefined })).toMatchObject({ target: "race", isOne: undefined });
+});
+
+it("zooms around a point, within its limits and never leaving a gap", () => {
+  const base = { width: 400, height: 200 };
+  const place = { width: 400, height: 200 };
+  const near = zoomAt({ zoom: 1, x: 0, y: 0 }, 2, { x: 100, y: 0 }, base, place);
+  expect(near).toEqual({ zoom: 2, x: -100, y: 0 });
+  expect(zoomAt(near, 100, { x: 0, y: 0 }, base, place).zoom).toBe(4);
+  expect(zoomAt(near, 0.1, { x: 0, y: 0 }, base, place)).toEqual({ zoom: 0.5, x: 0, y: 0 });
+  expect(zoomAt({ zoom: 1, x: 0, y: 0 }, 2, { x: 900, y: 900 }, base, place)).toEqual({ zoom: 2, x: -200, y: -100 });
 });

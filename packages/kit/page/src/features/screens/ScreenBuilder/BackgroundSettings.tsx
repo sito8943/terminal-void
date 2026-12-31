@@ -1,8 +1,9 @@
 import { useToast } from "@sito/ui";
 import { useState } from "react";
 import { WORDS } from "@/lang";
-import { ConfirmDialog, InfoTip, Switch } from "@/shared/components";
+import { ConfirmDialog, InfoTip, ProblemNote, Switch } from "@/shared/components";
 import { useStudio } from "@/shared/hooks";
+import type { Problem } from "@/shared/lib";
 
 interface BackgroundSettingsProps {
   /** Whether the steps of the screen share a picture; none when they can't. */
@@ -15,10 +16,15 @@ interface BackgroundSettingsProps {
   isBlack: boolean | undefined;
   step: string | undefined;
   onBlack: (on: boolean) => void;
+  /** Whether the step shown is shaded only behind its menu; none where the game shades the whole column anyway. */
+  isShadedBelow: boolean | undefined;
+  onShade: (on: boolean) => void;
+  /** What is wrong with the list of screens shaded that way. */
+  problems: readonly Problem[];
 }
 
 /** What is chosen about the background besides the picture itself, which is changed in the preview. */
-export function BackgroundSettings({ isOne, stepsWithOwn, onSplit, isBlack, step, onBlack }: BackgroundSettingsProps) {
+export function BackgroundSettings({ isOne, stepsWithOwn, onSplit, isBlack, step, onBlack, isShadedBelow, onShade, problems }: BackgroundSettingsProps) {
   const words = WORDS.screens;
   const { setPicture } = useStudio();
   const toast = useToast();
@@ -61,6 +67,15 @@ export function BackgroundSettings({ isOne, stepsWithOwn, onSplit, isBlack, step
           <InfoTip text={words.blackHint} />
         </span>
       )}
+      {isShadedBelow !== undefined && (
+        <span className="field__head">
+          <Switch label={words.shadeMenuOnly} data-key={`shade-${step}`} isOn={isShadedBelow} onChange={onShade} />
+          <InfoTip text={words.shadeHint} />
+        </span>
+      )}
+      {problems.map((problem) => (
+        <ProblemNote key={problem.where + problem.message} problem={problem} place />
+      ))}
       {isAsking && (
         <ConfirmDialog
           title={words.oneForAllAsk}

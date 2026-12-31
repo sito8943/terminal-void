@@ -13,9 +13,9 @@ import { WORDS } from "@/lang";
 import { Tabs, UndoTools, type Tab } from "@/shared/components";
 import { InfoTip, Note, SelectField } from "@/shared/components/core";
 import { useStudio } from "@/shared/hooks";
-import { isMissing, keyOf, rowAt, setTabInAddress, tabInAddress, type Menus, type Project } from "@/shared/lib";
+import { isMissing, keyOf, problemsAt, rowAt, setTabInAddress, tabInAddress, type Menus, type Project } from "@/shared/lib";
 import { BackgroundActions } from "./BackgroundActions";
-import { PAD, PLACE_FIRST } from "./constants";
+import { MAP_STEP, PAD, PLACE_FIRST } from "./constants";
 import { CornersTab } from "./CornersTab";
 import { focusBox, focusCard, focusText } from "./dom";
 import { LeadsTab } from "./LeadsTab";
@@ -26,7 +26,7 @@ import { TextsTab } from "./TextsTab";
 import { ThingsTab } from "./ThingsTab";
 import type { BoxPart } from "./types";
 import { useRequest } from "./useRequest";
-import { pictureTarget, readLayout, screenPlaces } from "./utils";
+import { isFight, pictureTarget, readLayout, screenPlaces } from "./utils";
 import { backgroundOf, linesOf, optionViewOf, stepsOf, titleOf } from "./views";
 
 /** The icon of each width, smallest first. */
@@ -77,7 +77,14 @@ export function ScreenBuilder({ screen, project, menus, actions, onBack }: Scree
   const fileRef = useRef<HTMLInputElement>(null);
   const choosePicture = () => fileRef.current?.click();
   const canUpload = picture.canChange && target !== undefined;
+  // The card over the preview's background; another width or picture closes it.
+  const cardKey = `${breakpoint} ${target}`;
+  const [openCard, setOpenCard] = useState<string>();
   const isBlack = step !== undefined && (menus?.blackScreens?.includes(step) ?? false);
+
+  // As in the game: never in a fight, over the map or without a picture.
+  const canShade = step !== undefined && step !== MAP_STEP && !isFight(screen) && !isBlack;
+  const isShaded = canShade && (menus?.shadeMenuOnly?.includes(step) ?? false);
 
   const rows = rowsOn(screen, project.editing.texts);
   const unwritten = Object.entries(missingOf(project, rows));
@@ -100,7 +107,7 @@ export function ScreenBuilder({ screen, project, menus, actions, onBack }: Scree
         project={project}
         menus={menus}
         actions={menus ? actions : undefined}
-        background={{ isOne, stepsWithOwn, onSplit: setIsSplit, step, isBlack: menus && step !== undefined ? isBlack : undefined, onBlack: (on) => step !== undefined && actions.setBlack(step, on) }}
+        background={{ isOne, stepsWithOwn, onSplit: setIsSplit, step, isBlack: menus && step !== undefined ? isBlack : undefined, onBlack: (on) => step !== undefined && actions.setBlack(step, on), isShadedBelow: menus && canShade ? isShaded : undefined, onShade: (on) => step !== undefined && actions.setShade(step, on), problems: problemsAt(project.problems, "shadeMenuOnly") }}
       />
     ) }] : []),
     ...(menus && (options.length > 0 || labels.length > 0)
@@ -163,6 +170,8 @@ export function ScreenBuilder({ screen, project, menus, actions, onBack }: Scree
       <div className="builder__body">
         {menus && places ? (
           <Preview
+            // Another width starts fitted again.
+            key={breakpoint}
             breakpoint={breakpoint}
             layout={readLayout(menus.layout)}
             corners={places.corners}
@@ -172,13 +181,14 @@ export function ScreenBuilder({ screen, project, menus, actions, onBack }: Scree
             lines={linesOf(project, screen, step, title)}
             title={title}
             background={behind}
+            isMenuShade={isShaded}
             onOption={pickOption}
             onBox={() => pickBox("corner")}
             onText={has("texts") ? () => setPart("texts") : undefined}
-            onBackground={canUpload ? choosePicture : has("look") ? () => setPart("look") : undefined}
+            onBackground={canUpload ? () => setOpenCard(cardKey) : has("look") ? () => setPart("look") : undefined}
             backgroundLabel={canUpload ? words.changeBehind(targetName) : words.editLook}
             onDropPicture={canUpload ? (file) => void picture.put(file) : undefined}
-            actions={canUpload && <BackgroundActions key={target} picture={picture} fileRef={fileRef} onChoose={choosePicture} name={targetName} note={note} hasOwn={pictures[target] !== undefined} />}
+            actions={canUpload && openCard === cardKey && <BackgroundActions picture={picture} fileRef={fileRef} onChoose={choosePicture} name={targetName} note={note} hasOwn={pictures[target] !== undefined} onClose={() => setOpenCard(undefined)} />}
           />
         ) : (
           <Note tone="warning">{WORDS.menus.broken}</Note>

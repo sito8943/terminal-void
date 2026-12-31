@@ -57,6 +57,8 @@ export function TerminalLayout() {
   const damage = useDamageTyped(foes, history, typedId);
 
   const fighting = game.phase.kind === "battle" || game.phase.kind === "encounter";
+  // Some screens keep their picture clear above the menu: the shade covers only the menu at the bottom.
+  const menuShadeOnly = !fighting && !view.map && (LOOK.shadeMenuOnly?.includes(screen) ?? false);
   const breakpoint = useBreakpoint();
   const placed = useMemo(() => placeOptions(view.options, fighting ? undefined : GROUP_CORNERS[breakpoint]), [view.options, fighting, breakpoint]);
   const [topRef, topRoom] = useCornerRoom("top", columnRef, placed);
@@ -158,7 +160,7 @@ export function TerminalLayout() {
         />
         <main
           ref={columnRef}
-          className="mx-auto flex h-dvh max-w-[80ch] flex-col bg-bg/80 px-4 pt-4"
+          className={`mx-auto flex h-dvh max-w-[80ch] flex-col px-4 pt-4 ${menuShadeOnly ? "" : "bg-bg/80"}`}
           // Room for the corners over the column: the bottom already has 1rem of its own.
           style={{ paddingTop: topRoom || undefined, paddingBottom: bottomRoom ? `calc(${bottomRoom}px - 1rem)` : undefined }}
           onClick={refocus}
@@ -167,7 +169,7 @@ export function TerminalLayout() {
           <div ref={historyRef} className={map ? "hidden" : "min-h-0 flex-1 overflow-y-auto"}>
             <HistoryLog lines={visible} onClick={typewriter.done ? undefined : typewriter.skip} />
           </div>
-          <div className={map ? "flex min-h-0 flex-1 flex-col pb-4" : "shrink-0 pb-4"}>
+          <div className={map ? "flex min-h-0 flex-1 flex-col pb-4" : `shrink-0 pb-4 ${menuShadeOnly ? "-mx-4 bg-bg/80 px-4 pt-2" : ""}`}>
             {map && <MapPanel view={view} map={map} hidden={placed.cornered} selected={cursor.index} onChoose={chooseAndRefocus} onHover={cursor.select} />}
             {typewriter.done && !map && (
               <ScreenPanel

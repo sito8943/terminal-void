@@ -1,7 +1,8 @@
 import { GROUP_CORNERS, LAYOUT_CORNERS, OPTION_GROUPS, type BoxLook, type LayoutBreakpoint, type LayoutCorner, type OptionGroup, type OptionLayout } from "@terminal-void/look";
 import type { Screen } from "@/features/screens/types";
 import { isTable } from "@/shared/lib";
-import { ENCOUNTER_SCREEN, FIGHT_FLOW, MENU_SCREEN, NO_COLOR, PLACE_FIRST } from "./constants";
+import { ENCOUNTER_SCREEN, FIGHT_FLOW, MAX_ZOOM, MENU_SCREEN, MIN_ZOOM, NO_COLOR, PLACE_FIRST } from "./constants";
+import type { Point, Size, View } from "./types";
 
 const boxOf = (value: unknown): BoxLook | undefined => {
   if (!isTable(value)) return undefined;
@@ -104,4 +105,19 @@ export function pictureTarget({ shared, steps, step, pictures, isSplit }: { shar
   const stepsWithOwn = steps.filter((id) => pictures[id] !== undefined);
   const isOne = shared === undefined ? undefined : !isSplit && stepsWithOwn.length === 0;
   return { target: isOne ? shared : step, isOne, stepsWithOwn };
+}
+
+/** A value no further from 0 than the room to spare: 0 when there is none. */
+const within = (value: number, spare: number): number => (spare > 0 ? Math.min(spare, Math.max(-spare, value)) : 0);
+
+/** A view that keeps the preview in its place: centered on the sides it fits, and never leaving a gap on the ones it doesn't. */
+export function clampView({ zoom, x, y }: View, base: Size, place: Size): View {
+  return { zoom, x: within(x, (base.width * zoom - place.width) / 2), y: within(y, (base.height * zoom - place.height) / 2) };
+}
+
+/** Zooms keeping what is under the point where it is. */
+export function zoomAt(view: View, zoom: number, point: Point, base: Size, place: Size): View {
+  const next = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
+  const share = next / view.zoom;
+  return clampView({ zoom: next, x: point.x - (point.x - view.x) * share, y: point.y - (point.y - view.y) * share }, base, place);
 }

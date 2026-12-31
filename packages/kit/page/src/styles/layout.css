@@ -62,12 +62,33 @@
   width: 3rem;
   font-variant-numeric: tabular-nums;
 }
-.layout-stage {
+.layout-view {
   display: grid;
-  place-items: center;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--sito-ui-space-2);
   min-width: 0;
   min-height: 0;
-  overflow: hidden;
+}
+.layout-stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  /* Not hidden: focusing a part out of sight must not scroll it. */
+  overflow: clip;
+  touch-action: pan-x pan-y;
+}
+.layout-stage[data-bigger="true"] {
+  touch-action: none;
+}
+.layout-stage--grab,
+.layout-stage--grab * {
+  cursor: grab !important;
+}
+.layout-zoom {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--sito-ui-space-2);
 }
 
 /* The game, in its own colors. */
@@ -291,7 +312,7 @@
   .builder__body {
     grid-template-columns: minmax(0, 1fr);
   }
-  .builder .layout-stage {
+  .builder .layout-view {
     height: 70vh;
   }
   .builder__side {
@@ -376,39 +397,30 @@ button.layout-pad__key {
 
 /* What can be done with the background, over the preview at its own size. */
 .layout-wrap {
-  position: relative;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+}
+.layout-float {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
 }
 .layout-actions {
   position: absolute;
-  z-index: 1;
   top: 50%;
   left: var(--sito-ui-space-2);
   display: grid;
   justify-items: start;
   gap: var(--sito-ui-space-2);
+  width: max-content;
   max-width: 14rem;
   padding: var(--sito-ui-space-2);
   border: 1px solid var(--sito-ui-color-border);
   border-radius: var(--sito-ui-space-2);
   background: color-mix(in srgb, #111 90%, transparent);
   color: #fff;
-  opacity: 0;
-  pointer-events: none;
   transform: translateY(-50%);
-  /* The delay leaves time to reach it from the background. */
-  transition: opacity 0.15s 0.3s;
-}
-.layout-wrap:has(.layout-behind:hover, .layout-behind:focus-visible) .layout-actions,
-.layout-actions:hover,
-.layout-actions:focus-within {
-  opacity: 1;
-  pointer-events: auto;
-  transition-delay: 0s;
-}
-@media (prefers-reduced-motion: reduce) {
-  .layout-actions {
-    transition-duration: 0s;
-  }
 }
 .builder__behind {
   display: grid;
@@ -441,4 +453,26 @@ button.layout-pad__key {
 }
 .builder__box--picked {
   border-color: var(--studio-accent);
+}
+
+/* The panel and the prompt: nothing of its own, until the shade is only behind them. */
+.layout-menu {
+  display: contents;
+}
+.layout-column--clear {
+  background: none;
+}
+.layout-column--clear .layout-menu {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  max-height: 70%;
+  margin: 0 -16px;
+  padding: 8px 16px 16px;
+  background: color-mix(in srgb, var(--game-bg, #000) 80%, transparent);
+}
+.layout-column--clear .layout-panel {
+  flex: 0 1 auto;
+  max-height: none;
+  min-height: 0;
 }

@@ -7,6 +7,9 @@ export const MENU_SCREEN = "explore";
 export const FIGHT_FLOW = "battle";
 export const ENCOUNTER_SCREEN = "encounter";
 
+/** The app's screen with the map, shaded whole as the game does. */
+export const MAP_STEP = "map";
+
 /** The app's screen that shows the picture of the place before its own. */
 export const PLACE_FIRST = "menu";
 
@@ -36,3 +39,11 @@ export const CORNER_ROWS = [
 
 /** The exits of the movement pad; each one's place is in the styles. */
 export const PAD: readonly OptionIcon[] = ["goForward", "goLeft", "goRight", "goBack", "goUp", "goDown"];
+
+/** How far the preview zooms, as a share of the size that fits. */
+export const MIN_ZOOM = 0.5;
+export const MAX_ZOOM = 4;
+/** What one press of − or + multiplies or divides the zoom by. */
+export const ZOOM_STEP = 1.25;
+/** How far the pointer goes before a press is a drag, in pixels. */
+export const DRAG_SLACK = 4;

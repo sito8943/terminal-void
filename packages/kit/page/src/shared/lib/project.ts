@@ -14,6 +14,7 @@ function changedMenus(menus: Menus, [part, id]: readonly string[], value: unknow
     return { ...menus, layout: value === null ? others : { ...others, [id]: value } };
   }
   if (part === "blackScreens") return { ...menus, blackScreens: value as string[] | null };
+  if (part === "shadeMenuOnly") return { ...menus, shadeMenuOnly: value as string[] | null };
   if (part === "songs") return { ...menus, songs: value as Record<string, string> | null };
   if (part === "autoSave") return { ...menus, autoSave: value as boolean | null };
   if (part !== "options" || id === undefined) return menus;

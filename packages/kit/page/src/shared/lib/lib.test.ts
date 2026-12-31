@@ -64,7 +64,7 @@ it("keeps the camp's options in order", () => {
 });
 
 it("shows a saved change before the files are read again", () => {
-  const menus = { options: { save: "icon" }, campOnly: null, hiddenOptions: null, layout: null, autoSave: null, blackScreens: null, colors: {}, icons: {}, keepText: [], campOptions: [], hideableOptions: [] };
+  const menus = { options: { save: "icon" }, campOnly: null, hiddenOptions: null, layout: null, autoSave: null, blackScreens: null, shadeMenuOnly: null, colors: {}, icons: {}, keepText: [], campOptions: [], hideableOptions: [] };
   const project: Project = { name: "x", tables: [], settings: [], rules: [], problems: [], editing: { langs: ["en", "es"], mainLang: "en", lang: "en", texts: rows, menus, data: {}, places: null, screenPlaces: null, credits: null, pictures: {}, songs: {} } };
   const after = (file: string, path: Path, value: unknown) => withEdit(project, { file, path, value }).editing;
   expect(after("texts/es.json", ["content", "enemies", "rat"], "Rata").texts[1]?.values).toEqual({ en: null, es: "Rata" });
@@ -73,6 +73,7 @@ it("shows a saved change before the files are read again", () => {
   expect(after("look.json", ["campOnly"], ["log"]).menus?.campOnly).toEqual(["log"]);
   expect(after("look.json", ["hiddenOptions"], ["log"]).menus?.hiddenOptions).toEqual(["log"]);
   expect(after("look.json", ["blackScreens"], ["shop"]).menus?.blackScreens).toEqual(["shop"]);
+  expect(after("look.json", ["shadeMenuOnly"], ["title"]).menus?.shadeMenuOnly).toEqual(["title"]);
   expect(after("look.json", ["layout"], { button: {} }).menus?.layout).toEqual({ button: {} });
   expect(after("look.json", ["layout", "corner"], { radius: 4 }).menus?.layout).toEqual({ corner: { radius: 4 } });
   expect(after("texts/fr.json", ["a"], "b")).toEqual(project.editing);
