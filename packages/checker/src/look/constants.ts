@@ -1,7 +1,7 @@
-import type { BattleMove, CampOption, OptionIcon, OptionShow } from "@terminal-void/look";
+import type { BattleMove, CampOption, HideableOption, OptionIcon, OptionShow } from "@terminal-void/look";
 import type { Rule } from "../report";
 import { battleOrder } from "./battle";
-import { blackScreens, campOnly, switches } from "./camp";
+import { blackScreens, campOnly, hiddenOptions, switches } from "./camp";
 import { colors } from "./colors";
 import { options } from "./options";
 import { pictures } from "./pictures";
@@ -16,6 +16,7 @@ export const LOOK_RULES: readonly Rule<Subject>[] = [
   { topic: "battle order", find: battleOrder },
   { topic: "options", find: options },
   { topic: "camp", find: campOnly },
+  { topic: "hidden options", find: hiddenOptions },
   { topic: "black screens", find: blackScreens },
   { topic: "songs", find: songs },
   { topic: "switches", find: switches },
@@ -107,6 +108,9 @@ export const OPTION_SHOWS: readonly string[] = Object.keys({ text: true, both: t
 
 /** The options a game can keep for the camp. */
 export const CAMP_OPTIONS: readonly string[] = Object.keys({ character: true, inventory: true, log: true, save: true } satisfies Record<CampOption, true>);
+
+/** The options a game can take out of its menus. */
+export const HIDEABLE_OPTIONS: readonly string[] = Object.keys({ log: true } satisfies Record<HideableOption, true>);
 
 export const ICON_SIZE = 16;
 export const ICON_ROW = /^[#.]{16}$/;

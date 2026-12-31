@@ -89,6 +89,8 @@ export interface OptionParts {
 export interface Menus {
   options: Record<string, unknown> | null;
   campOnly: string[] | null;
+  /** Options no menu has. */
+  hiddenOptions: string[] | null;
   autoSave: boolean | null;
   /** Screen (or group) → the id of the song that loops on it. */
   songs: Record<string, string> | null;
@@ -100,6 +102,7 @@ export interface Menus {
   icons: Record<string, readonly string[]>;
   keepText: readonly string[];
   campOptions: readonly string[];
+  hideableOptions: readonly string[];
 }
 
 export interface RoomData {

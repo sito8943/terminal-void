@@ -699,6 +699,7 @@ Optional, both in `look.json`:
 - `campOnly`: any of those four, that are then not in the game menu. Without it, they are both in the game menu and in camp.
 - `autoSave`: the game saves itself after each battle. `false` also asks new players, with "No" first; without it, it starts off and
   nobody is asked. Players can always change it in Settings.
+- `hiddenOptions`: options no menu has, neither the game menu nor camp. Only `"log"` can be hidden, as in `"hiddenOptions": ["log"]`.
 
 ### The name of a new hero
 

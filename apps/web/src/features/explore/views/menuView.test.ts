@@ -19,6 +19,12 @@ describe("menuView", () => {
     expect(icons()).toEqual(["walk", "camp", "map", "shop", "help", "mainMenu"]);
   });
 
+  it("leaves out what the game hides", () => {
+    const view = menuView(LOCALES.en, at("edge_of_void"), [], [], false, ["log"]);
+    expect(view.options.map((o) => o.icon)).toEqual(["walk", "camp", "map", "character", "inventory", "shop", "help", "save", "mainMenu"]);
+    expect(matchCommand(view, "log")).toBeUndefined();
+  });
+
   it("offers the chest with this hero's chance and risk", () => {
     const view = menuView(LOCALES.en, at("heap_wastes"));
     expect(view.lines).toContain("There is a locked chest here.");

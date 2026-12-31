@@ -1,13 +1,15 @@
 import type { Character } from "@terminal-void/engine";
+import type { HideableOption } from "@terminal-void/look";
 import { questsOption } from "@/features/quests";
 import type { Locale } from "@/lang";
 import { ambushMax, isCaster, maxHp, maxMp } from "@/shared/lib/engine";
+import { LOOK } from "@/shared/lib/game";
 import { SCREENS } from "@/shared/lib/screens";
 import { WATCH_DIE_PERCENT } from "@/shared/views/constants";
 import type { ScreenView } from "@/shared/views/types";
 
-export function campView(t: Locale, c: Character, turns: number): ScreenView {
-  return {
+export function campView(t: Locale, c: Character, turns: number, hiddenOptions: readonly HideableOption[] = LOOK.hiddenOptions ?? []): ScreenView {
+  const view: ScreenView = {
     title: t.ui.titles.camp,
     tone: "story",
     lines: [
@@ -26,4 +28,5 @@ export function campView(t: Locale, c: Character, turns: number): ScreenView {
       { label: t.ui.options.breakCamp, icon: "walk", effect: { kind: "action", action: { type: "breakCamp" } } },
     ],
   };
+  return { ...view, options: view.options.filter(({ icon }) => !hiddenOptions.some((id) => id === icon)) };
 }

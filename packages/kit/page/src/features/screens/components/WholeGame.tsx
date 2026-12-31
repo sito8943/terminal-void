@@ -33,7 +33,7 @@ export function WholeGame({ menus, actions: { usual, setOption, setAutoSave }, p
           onChange={(answer) => setAutoSave(answer === "" ? null : answer === "true")}
         />
       </div>
-      {["options.default", "campOnly", "autoSave"]
+      {["options.default", "campOnly", "hiddenOptions", "autoSave"]
         .flatMap((where) => problemsAt(problems, where))
         .map((problem) => (
           <ProblemNote key={problem.where + problem.message} problem={problem} />

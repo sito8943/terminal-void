@@ -14,6 +14,7 @@ interface OptionRowProps {
   problems: readonly Problem[];
   onOption: (id: string, value: unknown, label: string) => void;
   onCamp: (list: string[] | null, label: string) => void;
+  onHidden: (list: string[] | null, label: string) => void;
   /** Where its words are written, in place of its name: the field of its label, when the screen has one. */
   text?: ReactNode;
   /** What its button says now, for the sample. */
@@ -23,12 +24,13 @@ interface OptionRowProps {
 const SHOWS = Object.entries(WORDS.menus.shows).map(([value, label]) => ({ value, label }));
 
 /** An option of the menus, with how it shows and where. */
-export function OptionRow({ id, name, menus, usual, problems, onOption, onCamp, text, says }: OptionRowProps) {
+export function OptionRow({ id, name, menus, usual, problems, onOption, onCamp, onHidden, text, says }: OptionRowProps) {
   const words = WORDS.menus;
   const parts = partsOf(menus.options?.[id]);
   const show = parts.show ?? usual;
   const keepsText = menus.keepText.includes(id);
   const camp = menus.campOnly ?? [];
+  const hidden = menus.hiddenOptions ?? [];
   const usualName = SHOWS.find(({ value }) => value === usual)?.label ?? usual;
   const set = (more: OptionParts) => onOption(id, optionValue({ ...parts, ...more }), name);
 
@@ -44,10 +46,15 @@ export function OptionRow({ id, name, menus, usual, problems, onOption, onCamp, 
         options={[{ value: "", label: words.likeRest(usualName) }, ...SHOWS.filter(({ value }) => value !== "icon" || !keepsText || parts.show === "icon")]}
         onChange={(way) => set({ show: way || undefined })}
       />
-      <Switch label={words.wide} data-key={`wide-${id}`} isOn={parts.wide === true} disabled={show === "icon"} onChange={(wide) => set({ wide })} />
-      {menus.campOptions.includes(id) && (
-        <Switch label={words.camp} data-key={`camp-${id}`} isOn={camp.includes(id)} onChange={(on) => onCamp(campList(camp, id, on, menus.campOptions), words.campOf(name))} />
-      )}
+      <div className="option__switches">
+        <Switch label={words.wide} data-key={`wide-${id}`} isOn={parts.wide === true} disabled={show === "icon"} onChange={(wide) => set({ wide })} />
+        {menus.campOptions.includes(id) && (
+          <Switch label={words.camp} data-key={`camp-${id}`} isOn={camp.includes(id)} onChange={(on) => onCamp(campList(camp, id, on, menus.campOptions), words.campOf(name))} />
+        )}
+        {menus.hideableOptions.includes(id) && (
+          <Switch label={words.hidden} data-key={`hidden-${id}`} isOn={hidden.includes(id)} onChange={(on) => onHidden(campList(hidden, id, on, menus.hideableOptions), words.hiddenOf(name))} />
+        )}
+      </div>
       {keepsText && <p className="hint option__note">{words.keepsText}</p>}
       {problemsAt(problems, `options.${id}`).map((problem) => (
         <div key={problem.where + problem.message} className="option__note">
