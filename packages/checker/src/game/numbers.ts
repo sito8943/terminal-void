@@ -28,6 +28,7 @@ const diceOf = (game: Obj): { where: string; dice: unknown }[] => [
   ...effectsIn(game).flatMap(effectDice),
   ...rowsOf(game.features).flatMap(([k, f]) => rewardsOf(f).filter((r) => r.do === "loot").map((r) => ({ where: `features.${k}.rewards`, dice: r.gold }))),
   ...rowsOf(game.npcs).flatMap(([k, n]) => givesOf(n).filter((r) => r.do === "loot").map((r) => ({ where: `npcs.${k}.gives`, dice: r.gold }))),
+  ...rowsOf(game.quests).flatMap(([k, q]) => rewardsOf(q).filter((r) => r.do === "loot").map((r) => ({ where: `quests.${k}.rewards`, dice: r.gold }))),
   { where: "rules.treasureDice", dice: obj(game.rules).treasureDice },
   ...rowsOf(game.conditions).flatMap(([k, c]) => (obj(c.hurts).dice === undefined ? [] : [{ where: `conditions.${k}.hurts.dice`, dice: obj(c.hurts).dice }])),
 ];
@@ -40,6 +41,7 @@ const facesOf = (game: Obj): Reference[] => [
     ...rewardsOf(f).filter((r) => r.do === "mana").map((r) => ({ where: `features.${k}.rewards`, id: r.sides })),
   ]),
   ...rowsOf(game.npcs).flatMap(([k, n]) => givesOf(n).filter((r) => r.do === "mana").map((r) => ({ where: `npcs.${k}.gives`, id: r.sides }))),
+  ...rowsOf(game.quests).flatMap(([k, q]) => rewardsOf(q).filter((r) => r.do === "mana").map((r) => ({ where: `quests.${k}.rewards`, id: r.sides }))),
   { where: "rules.restManaSides", id: obj(game.rules).restManaSides },
 ];
 
@@ -52,6 +54,7 @@ const sharesOf = (game: Obj): Reference[] => {
     ...effectsIn(game).flatMap(({ where, b }) => (b.do === "heal" && b.share !== undefined ? [{ where: `${where}.share`, id: b.share }] : [])),
     ...rowsOf(game.features).flatMap(([k, f]) => rewardsOf(f).filter((r) => r.do === "xp").map((r) => ({ where: `features.${k}.rewards`, id: r.share }))),
     ...rowsOf(game.npcs).flatMap(([k, n]) => givesOf(n).filter((r) => r.do === "xp").map((r) => ({ where: `npcs.${k}.gives`, id: r.share }))),
+    ...rowsOf(game.quests).flatMap(([k, q]) => rewardsOf(q).filter((r) => r.do === "xp").map((r) => ({ where: `quests.${k}.rewards`, id: r.share }))),
     ...rowsOf(game.rooms).flatMap(([k, r]) => (isObj(r.spar) && r.spar.xpShare !== undefined ? [{ where: `rooms.${k}.spar.xpShare`, id: r.spar.xpShare }] : [])),
     ...rowsOf(game.enemies).flatMap(([k, e]) =>
       mechanicsOf(e).flatMap(([i, m]) => (isObj(m.when) && m.when.hpBelow !== undefined ? [{ where: `enemies.${k}.mechanics[${i}].when.hpBelow`, id: m.when.hpBelow }] : [])),

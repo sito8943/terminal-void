@@ -559,6 +559,24 @@ Optional. `data/npcs.json`: people who stand in a room and talk. One row each, i
   names it once from its id (so it never changes), else it shows as its race and class, else its id. The words of what it gives are the app's.
 - Picture: `pictures/npcs/<id>.webp`, optional, a square portrait (the web app doesn't show it yet).
 
+## Quests
+
+Optional. `data/quests.json`: what NPCs ask for. An NPC gives the ones in its `quests` (a quest has one giver), in order of preference:
+
+```json
+{ "rats": { "objectives": [{ "go": "cellar" }, { "defeat": "rat", "count": 3 }, { "talk": "cook" }], "inOrder": true, "deliver": true, "rewards": [{ "do": "xp", "share": 0.25 }] } }
+```
+
+- `objectives` (needed): each one is `defeat` (an enemy; `count`, default 1, counts the ones beaten in won battles after the quest is accepted), `go` (a room) or `talk` (an NPC).
+- `inOrder` (default `false`): only the first objective not met yet can progress.
+- `deliver` (default `false`): the quest ends by talking to its giver. Else it ends when its last objective is met.
+- `after`: quests to complete before this one is offered.
+- `rewards`: like a [room feature](#room-features)'s (`loot`, `mana`, `xp`, `only`).
+- Talking to the giver offers the next quest, to accept or not now (those come last next time); with none to offer it reminds of an
+  open one, and once all of its quests are done it says its `after` lines.
+- Texts: `content.quests.<id>` = `{ "name", "description"?, "offer": [...], "reminder"?, "done"?, "talk"?: { "<npc id>": "..." }, "objectives"?: [...] }`.
+  `offer` is the lines the giver says before the answer. NPC texts can have `after`: the lines once its quests are done.
+
 ## Sparring
 
 Optional. A room with `spar` in `rooms.json` lets the hero fight another hero, made up for each fight (the menu shows "Spar", also typed):

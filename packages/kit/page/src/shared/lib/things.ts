@@ -3,18 +3,20 @@ import { partsWithoutFoe, withoutFoeInBlocks, withoutForm, withoutSharing, witho
 import { BUILT_IN_CONDITIONS, skillsWith, spellsWith, withoutCondition } from "./conditions";
 import { changesSomething, dataEdit, GAME, idsOf, listOf, tableOf, textsOf, valueAt } from "./data";
 import { isTable } from "./menus";
+import { firstObjectives, questsAbout, questsRewarding, withoutQuest, withoutTalker } from "./quests";
 import { textsFile, withoutWords } from "./texts";
-import type { CheckData, CheckLevel, StatData, AreaData, ClassData, ConditionData, DamagePartData, DamageTypeData, OtherAttack, Defense, DefensesData, DropData, Edit, EnemyData, MechanicCost, MechanicData, MechanicWhen, MoveTable, EnemyTypeData, GameTables, GroupData, ItemData, ItemType, NpcData, RaceData, ScenarioData, SkillCost, SkillData, SpellData, TextRow, ThingTable } from "./types";
+import type { CheckData, CheckLevel, StatData, AreaData, ClassData, ConditionData, DamagePartData, DamageTypeData, OtherAttack, Defense, DefensesData, DropData, Edit, EnemyData, MechanicCost, MechanicData, MechanicWhen, MoveTable, EnemyTypeData, GameTables, GroupData, ItemData, ItemType, NpcData, QuestData, RaceData, ScenarioData, SkillCost, SkillData, SpellData, TextRow, ThingTable } from "./types";
 
 /** What the studio has a form for, besides rooms. */
-export const THING_TABLES: readonly ThingTable[] = ["areas", "scenarios", "npcs", "enemies", "skills", "spells", "items", "classes", "races", "genders", "stats", "checks", "damageTypes", "enemyTypes", "conditions"];
+export const THING_TABLES: readonly ThingTable[] = ["areas", "scenarios", "npcs", "quests", "enemies", "skills", "spells", "items", "classes", "races", "genders", "stats", "checks", "damageTypes", "enemyTypes", "conditions"];
 /** Games may not have these files: a missing one is an empty table, and the first row creates it. */
-export const OPTIONAL_TABLES: readonly ThingTable[] = ["stats", "checks", "damageTypes", "enemyTypes", "races", "genders", "conditions", "npcs"];
+export const OPTIONAL_TABLES: readonly ThingTable[] = ["stats", "checks", "damageTypes", "enemyTypes", "races", "genders", "conditions", "npcs", "quests"];
 
 interface Rows {
   areas: AreaData;
   scenarios: ScenarioData;
   npcs: NpcData;
+  quests: QuestData;
   enemies: EnemyData;
   skills: SkillData;
   spells: SpellData;
@@ -431,6 +433,7 @@ const PLAIN = {
   areas: { levels: [1, 3], groups: [] },
   scenarios: {},
   npcs: {},
+  quests: { objectives: [] },
   enemies: { hp: 8, ac: 12, initiative: 0, attack: { bonus: 3, damage: "1d6", count: 1 }, xpReward: 25, goldReward: 3 },
   skills: { cost: "bonus", effects: [{ do: "heal", dice: "1d6" }] },
   spells: { cost: 2, effects: [{ do: "damage", dice: "1d8", roll: "attack" }] },
@@ -502,7 +505,7 @@ export function addSubrace(data: GameTables, texts: readonly TextRow[], race: st
 export const takenIds = (data: GameTables, table: ThingTable): string[] => [...idsOf(data[table]), ...(table === "enemies" ? idsOf(inGame(data, "renamedEnemies")) : [])];
 
 /** What each table says besides the name: the others are only a name in the texts. */
-export const TEXT_PARTS: Partial<Record<ThingTable, readonly string[]>> = { enemies: ["description"], damageTypes: ["description"], enemyTypes: ["description"], items: ["description"], stats: ["short", "description"], conditions: ["description"], npcs: ["description"], skills: ["description", "used"], spells: ["description", "used"] };
+export const TEXT_PARTS: Partial<Record<ThingTable, readonly string[]>> = { enemies: ["description"], damageTypes: ["description"], enemyTypes: ["description"], items: ["description"], stats: ["short", "description"], conditions: ["description"], npcs: ["description"], quests: ["description"], skills: ["description", "used"], spells: ["description", "used"] };
 
 /** Tables whose texts can be a name alone, until something else is said. */
 const NAME_ALONE: readonly ThingTable[] = ["enemies", "damageTypes", "enemyTypes"];
@@ -510,7 +513,7 @@ const NAME_ALONE: readonly ThingTable[] = ["enemies", "damageTypes", "enemyTypes
 export function addThing(data: GameTables, texts: readonly TextRow[], { table, id, names, like, type = "weapon", area, room, shorts = {} }: NewThing): Edit[] {
   // One of each is special; a copy isn't.
   const first = idsOf(data.classes)[0];
-  const plain = table === "spells" ? { ...(first !== undefined && { classes: { [first]: 1 } }), ...PLAIN.spells } : PLAIN[table === "items" ? type : table];
+  const plain = table === "spells" ? { ...(first !== undefined && { classes: { [first]: 1 } }), ...PLAIN.spells } : table === "quests" ? { objectives: firstObjectives(data) } : PLAIN[table === "items" ? type : table];
   const { boss: _, drops: __, ...numbers } = { ...(like === undefined ? plain : thingAt(data, table, like)) } as EnemyData;
   const row = table === "scenarios" ? { ...numbers, area } : table === "npcs" ? { ...numbers, room } : numbers;
   // What it says besides its name. An enemy or a type with nothing else is only its name.
@@ -553,7 +556,7 @@ function builtInsWith(data: GameTables, table: ThingTable, id: string, names: Re
 
 /** What needs it, so it can't go yet. */
 export interface Blocker {
-  why: "starts" | "default" | "carried" | "found" | "last" | "checks" | "scenarios" | "rooms" | "subraces" | "shoves" | "leaves";
+  why: "starts" | "default" | "carried" | "found" | "last" | "checks" | "scenarios" | "rooms" | "subraces" | "shoves" | "leaves" | "quests";
   ids: readonly string[];
 }
 
@@ -584,8 +587,9 @@ export function blockersOf(data: GameTables, table: ThingTable, id: string): Blo
   const found: Record<ThingTable, () => Blocker[]> = {
     areas: () => [{ why: "scenarios", ids: scenariosIn(data, id) }],
     scenarios: () => [{ why: "rooms", ids: roomsIn(data, id) }],
-    npcs: () => [],
-    enemies: () => [],
+    npcs: () => [{ why: "quests", ids: questsAbout(data, "talk", id) }],
+    quests: () => [],
+    enemies: () => [{ why: "quests", ids: questsAbout(data, "defeat", id) }],
     skills: () => [],
     spells: () => [],
     damageTypes: () => [],
@@ -598,6 +602,7 @@ export function blockersOf(data: GameTables, table: ThingTable, id: string): Blo
       { why: "starts", ids: keysWith(data, "starterWeapons", id) },
       { why: "carried", ids: inGame(data, "potionItem") === id ? [id] : [] },
       { why: "found", ids: rowsWith(data.features, ({ rewards }) => listOf(rewards).some((reward) => tableOf(reward).item === id)) },
+      { why: "quests", ids: questsRewarding(data, id) },
     ],
     stats: () => [],
     checks: () => [],
@@ -621,7 +626,8 @@ export function removeThing(data: GameTables, texts: readonly TextRow[], langs: 
   const own: Record<ThingTable, () => Edit[]> = {
     areas: () => [],
     scenarios: () => enemiesIn(data, id).flatMap((enemy) => setScenariosOf(data, enemy, scenariosOfEnemy(data, enemy).filter((one) => one !== id))),
-    npcs: () => [],
+    npcs: () => withoutTalker(data, texts, langs, id),
+    quests: () => withoutQuest(data, id),
     enemies: () => {
       const titles = keysWith(data, "titles", id);
       return [

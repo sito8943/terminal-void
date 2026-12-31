@@ -15,7 +15,9 @@ export function npcs(game: Obj): Problem[] {
         : [error(`${where}.gives`, `This is a list of rewards, like the "rewards" of a room feature.`)];
     const kinds = (["race", "gender", "class"] as const).flatMap((key) => (npc[key] === undefined || str(npc[key]) !== undefined ? [] : [error(`${where}.${key}`, `This is the id of a ${key}, as text.`)]));
     const shop = shopProblems(npc, where, priced, items);
-    return [...gives, ...kinds, ...shop];
+    const quests =
+      npc.quests === undefined || (Array.isArray(npc.quests) && npc.quests.every((q) => str(q) !== undefined)) ? [] : [error(`${where}.quests`, "This is a list of quest ids, the ones it gives.")];
+    return [...gives, ...kinds, ...shop, ...quests];
   });
   return [...rows, ...unsold(game)];
 }

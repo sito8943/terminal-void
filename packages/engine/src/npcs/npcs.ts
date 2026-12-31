@@ -1,12 +1,10 @@
-import { isWasted } from "../features/utils";
-import { giveReward } from "../features/rewards";
-import type { Rewarded } from "../features/types";
+import { giveRewards } from "../features/rewards";
 import type { GameData } from "../game-data";
 import { entryOf } from "../game-data";
 import { fail, line, msg, ref } from "../messages";
 import { nameFor } from "../names";
+import { advanceQuests, doneQuests, handIn, nextOffer, questsOf } from "../quests/quests";
 import { createRng, randInt, type Rng } from "../rng";
-import { isCaster } from "../spells";
 import type { StepResult } from "../step/types";
 import type { Character, GameState } from "../types";
 
@@ -26,21 +24,36 @@ export function npcName(game: GameData, id: string): string | undefined {
   return npc && nameFor(game, npc.race, npc.gender, createRng(hashOf(id)));
 }
 
-/** Talks to an NPC in the hero's room: a line (the UI picks it with `roll`) and, the first time, what it gives. */
+/** What the NPC says about quests, or else its usual line (`after`, once every quest it gives is done). */
+function answer(game: GameData, state: GameState, rng: Rng, id: string, quiet: boolean): StepResult {
+  const who = ref("npc", id);
+  const offered = nextOffer(game, state, id);
+  if (offered !== undefined) {
+    return { state: { ...state, offer: { npc: id, quest: offered } }, messages: [msg("quest.offer", { npc: who, quest: ref("quest", offered) }, "info")] };
+  }
+  // It just spoke for a quest objective: no more to say.
+  if (quiet) return { state, messages: [] };
+  const own = questsOf(game, id);
+  const active = own.find((quest) => entryOf(state.quests ?? {}, quest));
+  if (active !== undefined) return { state, messages: [msg("quest.reminder", { npc: who, quest: ref("quest", active) }, "info")] };
+  const done = own.length > 0 && own.every((quest) => doneQuests(state).includes(quest));
+  return { state, messages: [msg(done ? "npc.after" : "npc.talk", { npc: who, roll: randInt(rng, 0, 999999) }, "info")] };
+}
+
+/**
+ * Talks to an NPC in the hero's room: the objectives that ask for this talk are met, then its ready quests are handed in, then it
+ * offers a quest, or (when nothing of that happened) reminds of one or says a line (the UI picks it with `roll`), and, the first time, it gives what it gives.
+ */
 export function talk(game: GameData, state: GameState, c: Character, rng: Rng, id: string): StepResult {
   const npc = entryOf(game.npcs ?? {}, id);
   if (!npc || npc.room !== state.room) return fail(state, line("error.noNpc", "error"));
-  const who = ref("npc", id);
-  const said = msg("npc.talk", { npc: who, roll: randInt(rng, 0, 999999) }, "info");
-  const given = state.given ?? [];
-  if (!npc.gives || given.includes(id)) return { state, messages: [said] };
+  const met = advanceQuests(game, state, c, { kind: "talk", npc: id }, rng);
+  const handed = handIn(game, met.state, met.state.character ?? c, id, rng);
+  const said = answer(game, handed.state, rng, id, met.messages.length > 0 || handed.messages.length > 0);
+  const messages = [...met.messages, ...handed.messages, ...said.messages];
+  const given = said.state.given ?? [];
+  if (!npc.gives || given.includes(id)) return { state: said.state, messages };
 
-  const kind = isCaster(game, c) ? "casters" : "others";
-  const rewards = npc.gives.filter((r) => (r.only === undefined || r.only === kind) && !isWasted(game, c, r));
-  const start: Rewarded = { character: c, messages: [said] };
-  const { character, messages } = rewards.reduce((got, reward) => {
-    const next = giveReward(game, got.character, who, reward, rng);
-    return { character: next.character, messages: [...got.messages, ...next.messages] };
-  }, start);
-  return { state: { ...state, character, given: [...given, id] }, messages };
+  const gift = giveRewards(game, said.state.character ?? c, ref("npc", id), npc.gives, rng);
+  return { state: { ...said.state, character: gift.character, given: [...given, id] }, messages: [...messages, ...gift.messages] };
 }

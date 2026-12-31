@@ -16,6 +16,9 @@ export type Action =
   | { type: "tryFeature"; check?: string }
   /** Talks to an NPC in the room. */
   | { type: "talk"; npc: string }
+  /** Takes the quest just offered (`state.offer`), or says not now. */
+  | { type: "acceptQuest" }
+  | { type: "declineQuest" }
   /** Fights a hero made up for it, in a room with `spar`. */
   | { type: "spar" }
   | { type: "makeCamp" }

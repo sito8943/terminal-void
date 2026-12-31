@@ -70,4 +70,4 @@ export function canAct(game: GameData, { character: c, enemies, order, budget, e
 
 /** After a move: the turn passes by itself when nothing is left to do. */
 export const afterMove = (game: GameData, state: GameState, turn: Turn, rng: Rng): StepResult =>
-  resolve(game, state, goesOn(turn) && !canAct(game, turn) ? passTurn(game, turn, rng) : turn);
+  resolve(game, state, goesOn(turn) && !canAct(game, turn) ? passTurn(game, turn, rng) : turn, rng);

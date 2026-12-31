@@ -5,9 +5,10 @@ import { canReceive, createItem, genderOf, raceOf, receive } from "../character"
 import { withRace } from "../character/utils";
 import { flat } from "../dice";
 import { entryOf, type GameData } from "../game-data";
+import type { QuestProgress } from "../quests/types";
 import { sellPrice } from "../shop";
 import { maxHp, maxMp, xpToNextLevel } from "../stats";
-import type { BagItem, Character, ClassStats, Dice, Item, Message, Potion, Weapon } from "../types";
+import type { BagItem, Character, ClassStats, Dice, GameState, Item, Message, Potion, Weapon } from "../types";
 import { ADDED_PARAMS, OLD_XP_PER_LEVEL, TONES } from "./constants";
 import type { Obj } from "./types";
 
@@ -195,4 +196,39 @@ export function fromPythonSave(game: GameData, d: Obj): Character | null {
     defeatedEnemies: Array.isArray(d.defeated_enemies) ? d.defeated_enemies : [],
   });
   return imported && rescale(game, imported);
+}
+
+type Quests = Pick<GameState, "quests" | "questsDone" | "declined" | "offer">;
+
+const isStrings = (v: unknown): v is string[] => Array.isArray(v) && v.every(isStr);
+
+/** One quest's progress, fitted to the objectives the quest has now. Null if it isn't one. */
+function parseProgress(objectives: number, v: unknown): QuestProgress | null {
+  if (!isObject(v) || !Array.isArray(v.met) || !v.met.every((m) => typeof m === "boolean") || !Array.isArray(v.kills) || !v.kills.every(isNum)) return null;
+  const { met, kills } = v;
+  return { met: Array.from({ length: objectives }, (_, i) => met[i] === true), kills: Array.from({ length: objectives }, (_, i) => (kills[i] as number | undefined) ?? 0) };
+}
+
+/** The quest fields of a save (all missing in older ones). Null if one has a wrong shape; quests the game no longer has are dropped. */
+export function parseQuests(game: GameData, data: Obj): Quests | null {
+  const { quests = {}, questsDone = [], declined = [], offer } = data;
+  if (!isObject(quests) || !isStrings(questsDone) || !isStrings(declined)) return null;
+  if (offer !== undefined && !(isObject(offer) && isStr(offer.npc) && isStr(offer.quest))) return null;
+  const known = (ids: string[]) => [...new Set(ids)].filter((id) => entryOf(game.quests ?? {}, id) !== undefined);
+  const done = known(questsDone);
+  const active = Object.entries(quests).flatMap(([id, value]) => {
+    const quest = entryOf(game.quests ?? {}, id);
+    return quest && !done.includes(id) ? [[id, parseProgress(quest.objectives.length, value)] as const] : [];
+  });
+  if (active.some(([, progress]) => progress === null)) return null;
+  const notNow = known(declined);
+  const offered = offer && { npc: offer.npc as string, quest: offer.quest as string };
+  // The offer stands only if that NPC still gives the quest and the hero neither has it nor did it.
+  const stands = offered && entryOf(game.npcs ?? {}, offered.npc)?.quests?.includes(offered.quest) && known([offered.quest]).length > 0 && !done.includes(offered.quest) && !active.some(([id]) => id === offered.quest);
+  return {
+    ...(active.length > 0 && { quests: Object.fromEntries(active) as Record<string, QuestProgress> }),
+    ...(done.length > 0 && { questsDone: done }),
+    ...(notNow.length > 0 && { declined: notNow }),
+    ...(stands && { offer: offered }),
+  };
 }

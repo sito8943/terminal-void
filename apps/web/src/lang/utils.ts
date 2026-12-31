@@ -1,6 +1,6 @@
 import type { AttackTexts } from "@terminal-void/look";
-import { entryOf, type Defense, type Message, type Name, type Names } from "@terminal-void/engine";
-import { npcName } from "@/shared/lib/engine";
+import { entryOf, type Defense, type Message, type Name, type Names, type QuestObjective } from "@terminal-void/engine";
+import { npcName, questGiver } from "@/shared/lib/engine";
 import { GAME } from "@/shared/lib/game";
 import type { DiceVisibility } from "@/shared/lib/settings";
 import { DEFAULT_LANG, LANGS } from "./constants";
@@ -60,6 +60,8 @@ export function resolveName(t: Locale, name: Name): string {
       return lookup(t.content.scenarios, name.id);
     case "npc":
       return npcLabel(t, name.id);
+    case "quest":
+      return entryOf(t.content.quests ?? {}, name.id)?.name ?? name.id;
     case "fighter":
       return [name.race && resolveName(t, { ref: "race", id: name.race, gender: name.gender }), resolveName(t, { ref: "class", id: name.id, gender: name.gender })].filter(Boolean).join(" ");
     case "feature":
@@ -74,7 +76,7 @@ export function resolveName(t: Locale, name: Name): string {
 }
 
 /** An NPC's words in a language: its name, description and lines. */
-export const npcTexts = (t: Locale, id: string): { name?: string; description?: string; lines?: string[] } => entryOf(t.content.npcs ?? {}, id) ?? {};
+export const npcTexts = (t: Locale, id: string): { name?: string; description?: string; lines?: string[]; after?: string[] } => entryOf(t.content.npcs ?? {}, id) ?? {};
 
 /** What an NPC is called: its name in the texts, else the one the dictionary gave it, else what it is ("Elf Wizard"), else its id. */
 function npcLabel(t: Locale, id: string): string {
@@ -90,6 +92,30 @@ export const resolveNames = (t: Locale, names: Names): string =>
 /** A condition's name: the game's, else the app's for the built-in ones, else its id. */
 export const conditionName = (t: Locale, id: string): string => t.content.conditions?.[id]?.name ?? t.ui.sheet.conditions[id] ?? id;
 
+/** What a quest objective asks for: the game's own label, else one made from the objective. */
+export function objectiveLabel(t: Locale, objective: QuestObjective, written?: string): string {
+  if (written) return written;
+  const { objective: label } = t.ui.lines;
+  if ("go" in objective) return label.go(resolveName(t, { ref: "room", id: objective.go }));
+  if ("talk" in objective) return label.talk(resolveName(t, { ref: "npc", id: objective.talk }));
+  return label.defeat(resolveName(t, { ref: "enemy", id: objective.defeat }), objective.count ?? 1);
+}
+
+/** A quest's words in a language: `talk` is the line of the message's NPC, `objective` the label of the one at `index`. */
+function questTexts(t: Locale, id: string, npc: Name | undefined, index: number | undefined): MessageExtra["quest"] {
+  const words = entryOf(t.content.quests ?? {}, id);
+  const objective = index === undefined ? undefined : GAME.quests?.[id]?.objectives[index];
+  const giver = GAME.quests?.[id]?.deliver ? questGiver(id) : undefined;
+  return {
+    offer: words?.offer,
+    reminder: words?.reminder,
+    talk: typeof npc === "object" ? words?.talk?.[npc.id] : undefined,
+    objective: index !== undefined && objective ? objectiveLabel(t, objective, words?.objectives?.[index]) : undefined,
+    done: words?.done,
+    giver: giver === undefined ? undefined : npcLabel(t, giver),
+  };
+}
+
 /** What an NPC says when it gives something, in the app's own words: it has no feature texts. */
 const npcRewardTexts = (t: Locale, npc: string): AnyFeatureTexts => {
   const { npcGives } = t.ui.lines;
@@ -102,12 +128,13 @@ const npcRewardTexts = (t: Locale, npc: string): AnyFeatureTexts => {
 };
 
 const extraOf = (t: Locale, params: object): MessageExtra => {
-  const { feature, skill, condition, weapon, npc } = params as { feature?: Name; skill?: Name; condition?: unknown; weapon?: Name; npc?: Name };
+  const { feature, skill, condition, weapon, npc, quest, index } = params as { feature?: Name; skill?: Name; condition?: unknown; weapon?: Name; npc?: Name; quest?: Name; index?: number };
   return {
     attack: typeof weapon === "object" && weapon.ref === "attack" ? attackTexts(t, weapon.id) : undefined,
     condition: typeof condition === "string" ? { ...t.content.conditions?.[condition], name: conditionName(t, condition) } : undefined,
     feature: feature === undefined ? undefined : typeof feature === "object" && feature.ref === "npc" ? npcRewardTexts(t, npcLabel(t, feature.id)) : featureTexts(t.content.features, feature),
-    npc: typeof npc === "object" && npc.ref === "npc" ? { lines: npcTexts(t, npc.id).lines } : undefined,
+    npc: typeof npc === "object" && npc.ref === "npc" ? { lines: npcTexts(t, npc.id).lines, after: npcTexts(t, npc.id).after } : undefined,
+    quest: typeof quest === "object" ? questTexts(t, quest.id, npc, index) : undefined,
     skill: typeof skill !== "object" ? undefined : skill.ref === "spell" ? t.content.spells[skill.id] : skill.ref === "skill" ? (t.content.skills[skill.id] ?? t.content.spells[skill.id]) : undefined,
   };
 };

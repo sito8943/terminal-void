@@ -49,7 +49,18 @@ export interface MessageExtra {
   /** The room feature the message is about. */
   feature?: AnyFeatureTexts;
   /** The NPC the message is about: its words. */
-  npc?: { lines?: readonly string[] };
+  npc?: { lines?: readonly string[]; after?: readonly string[] };
+  /** The quest the message is about: its words, with `talk` the line of the message's NPC. */
+  quest?: {
+    offer?: readonly string[];
+    reminder?: string | undefined;
+    talk?: string | undefined;
+    /** The label of the objective the message is about. */
+    objective?: string | undefined;
+    done?: string | undefined;
+    /** Who the quest is handed in to, when it is. */
+    giver?: string | undefined;
+  };
   /** The skill or spell the message is about. */
   skill?: Pick<SkillTexts, "used">;
   /** The condition the message is about: its name (the game's, the app's for prone and paralyzed, or its id) and the game's own lines. */
@@ -63,7 +74,7 @@ export interface MessageExtra {
  * a message that is only a roll returns "" when hidden.
  */
 export type MessageTexts = {
-  [K in MessageKey]: K extends "battle.hit" | "battle.crit" | `feature.${string}` | "npc.talk" | "boss.raises" | `battle.condition.${string}` | "battle.spell.condition" | "battle.spell.resist" | "error.cantAttack" | "error.cantFlee" | "error.alreadyHas"
+  [K in MessageKey]: K extends "battle.hit" | "battle.crit" | `feature.${string}` | "npc.talk" | "npc.after" | "quest.offer" | "quest.reminder" | "quest.talk" | "quest.objective" | "quest.done" | "boss.raises" | `battle.condition.${string}` | "battle.spell.condition" | "battle.spell.resist" | "error.cantAttack" | "error.cantFlee" | "error.alreadyHas"
     ? (p: Resolved<MessageParams[K]>, show: DiceVisibility, extra: MessageExtra) => string
     : (p: Resolved<MessageParams[K]>, show: DiceVisibility) => string;
 };
@@ -100,12 +111,12 @@ export type FeedbackTexts = { [K in FeedbackKey]: (p: FeedbackParams[K]) => stri
 
 export interface UiTexts {
   titles: Record<
-    "title" | "heroes" | "deleteHero" | "name" | "race" | "gender" | "class" | "character" | "map" | "inventory" | "shop" | "log" | "menu" | "battle" | "encounter" | "camp" | "credits" | "skills" | "spells" | "settings" | "diceDetails" | "help",
+    "title" | "heroes" | "deleteHero" | "name" | "race" | "gender" | "class" | "character" | "map" | "inventory" | "shop" | "log" | "menu" | "battle" | "encounter" | "camp" | "quests" | "credits" | "skills" | "spells" | "settings" | "diceDetails" | "help",
     string
   >;
   options: Record<
     | "continueGame" | "startGame" | "newGame" | "newHero" | "heroes" | "deleteHero" | "confirmYes" | "confirmNo" | "back"
-    | "makeCamp" | "breakCamp" | "rest" | "map" | "character" | "inventory" | "shop" | "log" | "save" | "mainMenu" | "credits" | "attack" | "skills" | "spells" | "flee" | "endTurn" | "reactionsOff" | "reactionsOn" | "equipYes" | "equipNo" | "fight" | "sneak" | "spar" | "settings" | "help",
+    | "makeCamp" | "breakCamp" | "rest" | "map" | "character" | "inventory" | "quests" | "acceptQuest" | "declineQuest" | "shop" | "log" | "save" | "mainMenu" | "credits" | "attack" | "skills" | "spells" | "flee" | "endTurn" | "reactionsOff" | "reactionsOn" | "equipYes" | "equipNo" | "fight" | "sneak" | "spar" | "settings" | "help",
     string
   >;
   /** Settings screen: every option says its value, so labels must fit in a narrow phone (settingsView.test.ts checks it). */
@@ -175,6 +186,22 @@ export interface UiTexts {
     talkTo: (npc: string) => string;
     /** Option: open the shop of an NPC in the room. */
     tradeWith: (npc: string) => string;
+    /** Typed to turn a quest down, besides its button. */
+    declineCommand: string;
+    /** What a quest asks for, when the game's texts don't label it. */
+    objective: {
+      defeat: (enemy: string, count: number) => string;
+      go: (room: string) => string;
+      talk: (npc: string) => string;
+    };
+    /** The journal. */
+    quests: {
+      empty: string;
+      /** Heading of the completed ones. */
+      done: string;
+      from: (npc: string, room: string) => string;
+      ready: (npc: string) => string;
+    };
     /** What an NPC gives when the game's texts don't say it, by kind of reward. */
     npcGives: {
       gold: (npc: string, gold: number, total: number) => string;

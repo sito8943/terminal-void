@@ -1,4 +1,5 @@
 import type { Character } from "@terminal-void/engine";
+import { questsOption } from "@/features/quests";
 import type { Locale } from "@/lang";
 import { ambushMax, isCaster, maxHp, maxMp } from "@/shared/lib/engine";
 import { SCREENS } from "@/shared/lib/screens";
@@ -19,6 +20,7 @@ export function campView(t: Locale, c: Character, turns: number): ScreenView {
       { label: t.ui.options.rest, icon: "rest", effect: { kind: "action", action: { type: "rest" } } },
       { label: t.ui.options.inventory, icon: "inventory", effect: { kind: "go", screen: SCREENS.inventory } },
       { label: t.ui.options.character, icon: "character", effect: { kind: "go", screen: SCREENS.character } },
+      ...questsOption(t),
       { label: t.ui.options.log, icon: "log", effect: { kind: "go", screen: SCREENS.log } },
       { label: t.ui.options.save, icon: "save", effect: { kind: "save" } },
       { label: t.ui.options.breakCamp, icon: "walk", effect: { kind: "action", action: { type: "breakCamp" } } },

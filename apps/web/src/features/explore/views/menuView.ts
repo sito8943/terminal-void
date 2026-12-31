@@ -1,5 +1,6 @@
 import { entryOf, type GameState } from "@terminal-void/engine";
 import type { CampOption } from "@terminal-void/look";
+import { questsOption } from "@/features/quests";
 import { resolveName, type Locale } from "@/lang";
 import { areaOf, bossIn, bossNear, canCampIn, dataOf, npcsIn, shopHere, sparRules } from "@/shared/lib/engine";
 import { GAME, LOOK } from "@/shared/lib/game";
@@ -31,7 +32,15 @@ export function menuView(t: Locale, game: GameState, campOnly: readonly CampOpti
     ? [{ label: trader === undefined ? t.ui.options.shop : t.ui.lines.tradeWith(resolveName(t, { ref: "npc", id: trader })), icon: "shop", effect: { kind: "go", screen: SCREENS.shop } }]
     : [];
   const feature = featureText(t, game);
+  // Just offered a quest: the answer comes first.
+  const answer: Option[] = game.offer
+    ? [
+        { label: t.ui.options.acceptQuest, effect: { kind: "action", action: { type: "acceptQuest" } } },
+        { label: t.ui.options.declineQuest, effect: { kind: "action", action: { type: "declineQuest" } } },
+      ]
+    : [];
   const options: Option[] = [
+    ...answer,
     ...walk,
     ...talk,
     ...(canSpar ? [{ label: t.ui.options.spar, icon: "attack" as const, effect: { kind: "action" as const, action: { type: "spar" as const } } }] : []),
@@ -41,6 +50,7 @@ export function menuView(t: Locale, game: GameState, campOnly: readonly CampOpti
     { label: t.ui.options.character, icon: "character", effect: { kind: "go", screen: SCREENS.character } },
     { label: t.ui.options.inventory, icon: "inventory", effect: { kind: "go", screen: SCREENS.inventory } },
     ...shop,
+    ...questsOption(t),
     { label: t.ui.options.log, icon: "log", effect: { kind: "go", screen: SCREENS.log } },
     { label: t.ui.options.help, icon: "help", effect: { kind: "help", from: SCREENS.menu } },
     { label: t.ui.options.save, icon: "save", effect: { kind: "save" } },
@@ -51,5 +61,7 @@ export function menuView(t: Locale, game: GameState, campOnly: readonly CampOpti
     tone: "info",
     lines: [t.ui.sheet.location(areaName(dataOf("scenarios", scenario).area), resolveName(t, { ref: "scenario", id: scenario })), description, ...(c ? [heroLine(t, c)] : []), ...(feature ? [feature.line] : []), ...(c && bossNear(room, c) ? [t.ui.lines.bossNear] : [])],
     options: options.filter(({ icon }) => !campOnly.some((id) => id === icon)),
+    // "Not now" can also be typed as a plain no.
+    ...(game.offer && { shortcuts: [{ label: t.ui.lines.declineCommand, effect: { kind: "action", action: { type: "declineQuest" } } }] }),
   };
 }

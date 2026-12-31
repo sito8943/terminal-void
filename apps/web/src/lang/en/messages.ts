@@ -50,6 +50,7 @@ export const messages: GenericMessageTexts = {
   "error.noExit": () => "You can't walk there from here.",
   "error.noFeature": () => "There is nothing to try here.",
   "error.noNpc": () => "There is nobody like that here.",
+  "error.noOffer": () => "There is no offer to answer.",
   "error.noSparHere": () => "There is nobody to spar with here.",
   "error.tooHurt": ({ hp }) => `You're too hurt to try: a failure can cost ${hp} HP.`,
   "error.noTarget": () => "There's no such enemy to attack.",
@@ -93,6 +94,21 @@ export const messages: GenericMessageTexts = {
   "check.spot.fail": (p, show) => `${lead(show.check && dice.check(p))}You see it too late!`,
 
   "npc.talk": ({ npc, roll }, _show, { npc: words }) => (words?.lines?.length ? `${npc}: “${words.lines[roll % words.lines.length]}”` : `${npc} has nothing to say.`),
+  "quest.offer": ({ npc, quest }, _show, { quest: words }) => (words?.offer?.length ? words.offer.map((line) => `${npc}: “${line}”`).join("\n") : `${npc} has a quest for you: ${quest}.`),
+  "quest.start": ({ quest }) => `New quest: ${quest}.`,
+  "quest.declined": ({ quest }) => `Not now: ${quest} can wait.`,
+  "quest.objective": ({ quest }, _show, { quest: words }) => `Objective complete: ${words?.objective ?? quest}.`,
+  "quest.ready": ({ quest, npc }) => `${quest}: go back to ${npc}.`,
+  "quest.done": ({ quest }, _show, { quest: words }) => {
+    const said = words?.done && (words.giver === undefined ? words.done : `${words.giver}: “${words.done}”`);
+    return [said, `Quest completed: ${quest}.`].filter(Boolean).join("\n");
+  },
+  "quest.reminder": ({ npc, quest }, _show, { quest: words }) => (words?.reminder ? `${npc}: “${words.reminder}”` : `${npc} is still waiting: ${quest}.`),
+  "quest.talk": ({ npc, quest }, _show, { quest: words }) => (words?.talk ? `${npc}: “${words.talk}”` : `You talk to ${npc} about ${quest}.`),
+  "npc.after": ({ npc, roll }, _show, { npc: words }) => {
+    const lines = words?.after?.length ? words.after : words?.lines;
+    return lines?.length ? `${npc}: “${lines[roll % lines.length]}”` : `${npc} has nothing to say.`;
+  },
 
   "spar.start": ({ enemy }) => `You square up to ${enemy} for a practice fight, rested and ready.`,
   "spar.won": ({ enemy, xp }) => `${enemy} yields: you win the bout${xp > 0 ? ` and learn from it (+${xp} XP)` : ""}.`,

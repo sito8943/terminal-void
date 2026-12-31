@@ -6,11 +6,11 @@ import type { GameState } from "../types";
 import { guessVisited, isRoomKey } from "../world";
 import { DND_VERSION, SAVE_VERSION } from "./constants";
 import type { SaveFile } from "./types";
-import { fromPythonSave, isNum, isObject, parseCharacter, parseLog, rescale, roomRef } from "./utils";
+import { fromPythonSave, isNum, isObject, parseCharacter, parseLog, parseQuests, rescale, roomRef } from "./utils";
 
 export function serialize(state: GameState): string {
   if (!state.character) throw new Error("Nothing to save: no character.");
-  const save: SaveFile = { version: SAVE_VERSION, character: state.character, room: state.room, respawn: state.respawn, visited: state.visited, searched: state.searched, given: state.given ?? [], log: state.log };
+  const save: SaveFile = { version: SAVE_VERSION, character: state.character, room: state.room, respawn: state.respawn, visited: state.visited, searched: state.searched, given: state.given ?? [], quests: state.quests, questsDone: state.questsDone, declined: state.declined, offer: state.offer, log: state.log };
   return JSON.stringify(save);
 }
 
@@ -42,7 +42,9 @@ export function deserialize(game: GameData, text: string): GameState | null {
   const roomsIn = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.map((r) => roomRef(game, r)).filter((r): r is string => isRoomKey(game, r)))] : []);
   const npcsIn = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.filter((id): id is string => typeof id === "string" && Object.hasOwn(game.npcs ?? {}, id)))] : []);
   const given = npcsIn(data.given);
-  const loadedState = { character, phase: { kind: "explore" as const }, room, respawn, searched: roomsIn(data.searched), log, ...(given.length > 0 && { given }) };
+  const quests = parseQuests(game, data);
+  if (!quests) return null;
+  const loadedState = { character, phase: { kind: "explore" as const }, room, respawn, searched: roomsIn(data.searched), log, ...(given.length > 0 && { given }), ...quests };
   // The room the hero stands in always counts.
   const visited = Array.isArray(data.visited) ? [...new Set([...roomsIn(data.visited), room])] : guessVisited(game, loadedState);
   return { ...loadedState, visited };

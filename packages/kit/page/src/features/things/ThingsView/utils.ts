@@ -1,6 +1,6 @@
 import { WORDS } from "@/lang";
 import { MAIN_STAT } from "@terminal-void/engine";
-import { BUILT_IN_WORDS, kindOf, blockersOf, challengeOf, conditionAt, conditionsIn, type ConditionData, enemyGroupsOf, roomsIn, scenariosIn, calledBy, castersOf, dropsOf, enemiesOfType, enemiesWith, hasSpells, inGame, isDefault, isPlayable, raceAbove, subracesIn, savesOf, spellsOf, usersOfDamage, groupOf, typesInGroup, itemsOf, ITEM_TYPES, idsOf, learnersOf, problemsAt, scoresOf, partIn, shortIn, signed, tableOf, thingAt, percentOf, type BlockData, type GameTables, type Problem, type Project, type ThingTable } from "@/shared/lib";
+import { BUILT_IN_WORDS, kindOf, blockersOf, challengeOf, conditionAt, conditionsIn, type ConditionData, enemyGroupsOf, roomsIn, scenariosIn, calledBy, castersOf, dropsOf, enemiesOfType, enemiesWith, hasSpells, inGame, isDefault, isPlayable, raceAbove, subracesIn, savesOf, spellsOf, usersOfDamage, groupOf, typesInGroup, itemsOf, ITEM_TYPES, idsOf, learnersOf, giverOf, objectivesOf, questsOf, problemsAt, scoresOf, partIn, shortIn, signed, tableOf, thingAt, percentOf, type BlockData, type GameTables, type Problem, type Project, type ThingTable } from "@/shared/lib";
 import type { Portrait, ThingShape } from "./types";
 
 type NameOf = (id: string, table?: string) => string;
@@ -13,6 +13,7 @@ export function problemsOfThing({ problems }: Project, table: ThingTable, id: st
     areas: [`pictures.areas.${id}`],
     scenarios: [`pictures.scenarios.${id}`],
     npcs: [`pictures.npcs.${id}`],
+    quests: [],
     enemies: [`pictures.enemies.${id}`],
     skills: [`pictures.skills.${id}`],
     spells: [`pictures.spells.${id}`],
@@ -66,7 +67,12 @@ export function factsOf({ editing: { data, texts, lang } }: Project, table: Thin
     scenarios: () => [words.rooms(names(roomsIn(data, id), "rooms"))],
     npcs: () => {
       const { room } = thingAt(data, "npcs", id);
-      return [typeof room === "string" && words.standsIn(nameOf(room, "rooms"))];
+      const quests = names(questsOf(data, id), "quests");
+      return [typeof room === "string" && words.standsIn(nameOf(room, "rooms")), quests && words.gives(quests)];
+    },
+    quests: () => {
+      const giver = giverOf(data, id);
+      return [giver === undefined ? words.noGiver : words.givenBy(nameOf(giver, "npcs")), words.objectives(objectivesOf(data, id).length), thingAt(data, "quests", id).deliver === true && words.handedIn];
     },
     enemies: () => {
       const { hp, ac, attack, type, xpReward } = thingAt(data, "enemies", id);
@@ -156,7 +162,7 @@ export function badgesOf(project: Project, table: ThingTable, id: string): strin
   return table === "classes" && hasSpells(project.editing.data, id) ? [WORDS.things.badges.spells] : [];
 }
 
-const BLOCKER_TABLES = { default: "races", subraces: "races", shoves: "skills", leaves: "spells", starts: "classes", carried: "items", found: "features", last: "classes", spells: "spells", skills: "skills", checks: "checks", scenarios: "scenarios", rooms: "rooms" };
+const BLOCKER_TABLES = { quests: "quests", default: "races", subraces: "races", shoves: "skills", leaves: "spells", starts: "classes", carried: "items", found: "features", last: "classes", spells: "spells", skills: "skills", checks: "checks", scenarios: "scenarios", rooms: "rooms" };
 
 /** Why it can't be deleted, in sentences. */
 export const whyNotDelete = ({ editing: { data } }: Project, table: ThingTable, id: string, nameOf: NameOf): string[] =>

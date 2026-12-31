@@ -4,6 +4,7 @@ import { hasCheck, rollCheck } from "../checks";
 import { formatDice, rollDice } from "../dice";
 import { lookup, type GameData } from "../game-data";
 import { fail, line, msg, nameOf, namesOf } from "../messages";
+import { advanceQuests } from "../quests/quests";
 import type { Rng } from "../rng";
 import type { StepResult } from "../step/types";
 import type { Character, Enemy, GameState } from "../types";
@@ -13,8 +14,10 @@ import { exploreThresholds, rollEvent } from "./utils";
 /** Walks through one of the current room's exits; entering the room rolls the explore d20. */
 export function move(game: GameData, state: GameState, c: Character, to: string, rng: Rng): StepResult {
   if (!isRoomKey(game, to) || !lookup(game, "rooms", state.room).exits.includes(to)) return fail(state, line("error.noExit", "error"));
-  const entered = explore(game, { ...state, room: to, visited: state.visited.includes(to) ? state.visited : [...state.visited, to] }, c, rng);
-  return { state: entered.state, messages: [...arrival(game, state.room, to), ...entered.messages] };
+  const there = { ...state, room: to, visited: state.visited.includes(to) ? state.visited : [...state.visited, to] };
+  const quests = advanceQuests(game, there, c, { kind: "go", room: to }, rng);
+  const entered = explore(game, quests.state, quests.state.character ?? c, rng);
+  return { state: entered.state, messages: [...arrival(game, state.room, to), ...quests.messages, ...entered.messages] };
 }
 
 /** A boss that waits here always fights. A quiet room has nothing else. Otherwise d20 decides: ambush, encounter (fight or sneak past), nothing or treasure. */

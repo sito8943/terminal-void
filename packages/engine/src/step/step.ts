@@ -6,6 +6,8 @@ import { fight, move, sneak } from "../explore";
 import { tryFeature } from "../features";
 import { newGame } from "../game";
 import { talk } from "../npcs";
+import { acceptQuest, declineQuest } from "../quests/quests";
+import { withoutOffer } from "../quests/utils";
 import type { GameData } from "../game-data";
 import { equip, useItem } from "../inventory";
 import { breakCamp, makeCamp, rest } from "../camp";
@@ -16,7 +18,9 @@ import { startSpar } from "../spar";
 import type { GameState } from "../types";
 import type { Action, StepResult } from "./types";
 
-export function step(game: GameData, state: GameState, action: Action, rng: Rng): StepResult {
+export function step(game: GameData, before: GameState, action: Action, rng: Rng): StepResult {
+  // An offer is only there to be answered: any other action drops it.
+  const state = action.type === "acceptQuest" || action.type === "declineQuest" ? before : withoutOffer(before);
   if (action.type === "newGame") return newGame(game, state, action.name, action.classKey, action.raceKey, action.genderKey);
 
   const c = state.character;
@@ -40,7 +44,7 @@ export function step(game: GameData, state: GameState, action: Action, rng: Rng)
       case "endTurn":
         return endTurn(game, state, c, battle, rng);
       case "toggleReactions":
-        return toggleReactions(game, state, c, battle);
+        return toggleReactions(game, state, c, battle, rng);
       default:
         return fail(state, line("error.inBattle", "error"));
     }
@@ -81,6 +85,10 @@ export function step(game: GameData, state: GameState, action: Action, rng: Rng)
       return tryFeature(game, state, c, rng, action.check);
     case "talk":
       return talk(game, state, c, rng, action.npc);
+    case "acceptQuest":
+      return acceptQuest(game, state, c, rng);
+    case "declineQuest":
+      return declineQuest(game, state);
     case "spar":
       return startSpar(game, state, c, rng);
     case "makeCamp":

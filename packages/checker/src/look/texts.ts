@@ -68,6 +68,36 @@ function byGender(game: Obj, where: string, table: Obj): Problem[] {
   ];
 }
 
+/** Each of a list's lines is some text. */
+const lineProblems = (where: string, lines: unknown): Problem[] => list(lines).flatMap((line, i) => (str(line)?.trim() ? [] : [error(`${where}[${i}]`, "A line is some text, not empty.")]));
+
+/** A quest's optional texts. */
+const QUEST_EXTRAS = ["description", "reminder", "done"];
+
+/** A quest needs a name and the lines that offer it (warnings: the app copes without); what else is there has to be text. */
+function questWords(game: Obj, where: string, entries: Obj): Problem[] {
+  return idsOf(game.quests).flatMap((id) => {
+    const entry = obj(entries[id]);
+    const at = `${where}.${id}`;
+    const { offer } = entry;
+    const offered =
+      offer === undefined || (Array.isArray(offer) && offer.length === 0)
+        ? [warning(`${at}.offer`, "Its giver has nothing to say when offering it. Add \"offer\": [\"...\"].")]
+        : !Array.isArray(offer) || offer.some((line) => typeof line !== "string")
+          ? [error(`${at}.offer`, "This is a list of lines, said one after the other.")]
+          : lineProblems(`${at}.offer`, offer);
+    return [
+      ...(str(entry.name)?.trim() ? [] : [warning(`${at}.name`, "It has no name. Add one.")]),
+      ...offered,
+      ...QUEST_EXTRAS.flatMap((key) => (entry[key] === undefined ? [] : fields(`${at}.${key}`, entry[key], "text"))),
+      ...rowsOf({ talk: entry.talk }).flatMap(([, talk]) => [
+        ...Object.entries(talk).flatMap(([npc, line]) => fields(`${at}.talk.${npc}`, line, "text")),
+        ...extra(`${at}.talk`, talk, idsOf(game.npcs), 'row of "npcs"'),
+      ]),
+    ];
+  });
+}
+
 /** An NPC has lines to say, and a name of its own or one from the dictionary. Only warnings: the app copes without. */
 function npcWords(game: Obj, where: string, entries: Obj): Problem[] {
   return rowsOf(game.npcs).flatMap(([id, npc]) => {
@@ -77,7 +107,7 @@ function npcWords(game: Obj, where: string, entries: Obj): Problem[] {
     const named = str(entry.name)?.trim() || nameFor(game as unknown as GameData, str(npc.race), str(npc.gender), () => 0) !== undefined;
     return [
       ...(lines.length > 0 ? [] : [warning(`${at}.lines`, "It has nothing to say. Add \"lines\": [\"...\"].")]),
-      ...(entry.lines === undefined ? [] : lines.flatMap((line, i) => (str(line)?.trim() ? [] : [error(`${at}.lines[${i}]`, "A line is some text, not empty.")]))),
+      ...(["lines", "after"] as const).flatMap((key) => (entry[key] === undefined ? [] : lineProblems(`${at}.${key}`, entry[key]))),
       ...(named ? [] : [warning(`${at}.name`, "It has no name, and the dictionary of names has none for its race and gender. Add a name here or in \"names\".")]),
     ];
   });
@@ -101,6 +131,7 @@ function language(game: Obj, lang: string, words: Obj): Problem[] {
     ];
   });
   const npcEntries = obj(content.npcs);
+  const questEntries = obj(content.quests);
   const named = attackNames(game);
   const attacks = obj(content.attacks);
   const where = `texts.${lang}.content.attacks`;
@@ -111,6 +142,8 @@ function language(game: Obj, lang: string, words: Obj): Problem[] {
     ...extra(where, attacks, named, "enemy's attack"),
     ...npcWords(game, `texts.${lang}.content.npcs`, npcEntries),
     ...extra(`texts.${lang}.content.npcs`, npcEntries, idsOf(game.npcs), 'row of "npcs"'),
+    ...questWords(game, `texts.${lang}.content.quests`, questEntries),
+    ...extra(`texts.${lang}.content.quests`, questEntries, idsOf(game.quests), 'row of "quests"'),
     ...byGender(game, `texts.${lang}.content.byGender`, obj(content.byGender)),
   ];
 }
@@ -123,6 +156,7 @@ export function wantedTexts(data: unknown): string[][] {
   const game = obj(data);
   return [
     ...Object.entries(CONTENT).flatMap(([table, wanted]) => idsOf(game[table]).flatMap((id) => places(["content", table, id], wordsOf(game, table, id, wanted)))),
+    ...idsOf(game.quests).flatMap((id) => ["name", "offer", ...QUEST_EXTRAS].map((key) => ["content", "quests", id, key])),
     ...attackNames(game).map((name) => ["content", "attacks", name]),
     ...callers(game, "skills").map((id) => ["content", "skills", id, "used"]),
     ...callers(game, "spells").map((id) => ["content", "spells", id, "used"]),

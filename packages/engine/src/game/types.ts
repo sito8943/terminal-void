@@ -2,6 +2,7 @@ import type { BattleState } from "../battle/types";
 import type { Character } from "../character/types";
 import type { Enemy } from "../enemies/types";
 import type { Message } from "../messages/types";
+import type { QuestOffer, QuestProgress } from "../quests/types";
 
 /**
  * `encounter`: enemies that haven't seen the hero, who can fight or sneak past.
@@ -30,6 +31,14 @@ export interface GameState {
   searched: string[];
   /** NPCs that already gave what they give (missing: none). */
   given?: readonly string[];
+  /** Quests accepted and not completed, by id (missing: none). */
+  quests?: Readonly<Record<string, QuestProgress>>;
+  /** Completed quests. */
+  questsDone?: readonly string[];
+  /** Quests the hero said "not now" to: they are offered after the others. */
+  declined?: readonly string[];
+  /** The quest an NPC just offered. Any action but accept or decline clears it. */
+  offer?: QuestOffer;
   /** Battle log, oldest first, capped at LOG_LIMIT entries. */
   log: Message[];
 }

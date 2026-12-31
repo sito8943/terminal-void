@@ -21,6 +21,7 @@ export const ui: GenericUiTexts = {
     battle: "Battle",
     encounter: "Encounter",
     camp: "Camp",
+    quests: "Quests",
     skills: "Skills",
     spells: "Spells",
     credits: "Credits",
@@ -86,6 +87,18 @@ export const ui: GenericUiTexts = {
     walkTo: (room) => `Walk to ${room}`,
     talkTo: (npc) => `Talk to ${npc}`,
     tradeWith: (npc) => `Trade with ${npc}`,
+    declineCommand: "Decline",
+    objective: {
+      defeat: (enemy, count) => (count > 1 ? `Defeat ${enemy} ×${count}` : `Defeat ${enemy}`),
+      go: (room) => `Go to ${room}`,
+      talk: (npc) => `Talk to ${npc}`,
+    },
+    quests: {
+      empty: "You have no quests yet.",
+      done: "Completed:",
+      from: (npc, room) => `From ${npc} (${room})`,
+      ready: (npc) => `Ready to hand in to ${npc}.`,
+    },
     npcGives: {
       gold: (npc, gold, total) => `${npc} gives you ${gold} gold (you have ${total}).`,
       item: (npc, item) => `${npc} gives you ${item}.`,

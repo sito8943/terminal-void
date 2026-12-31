@@ -22,7 +22,7 @@ export function newGame(game: GameData, state: GameState, rawName: string, class
 
   const character = createCharacter(game, name, classKey, raceKey, genderKey);
   const { gender } = character;
-  const { given: _given, ...rest } = state;
+  const { given: _given, quests: _quests, questsDone: _done, declined: _declined, offer: _offer, ...rest } = state;
   return {
     state: { ...rest, character, phase: { kind: "explore" }, room: game.startRoom, respawn: game.startRoom, visited: [game.startRoom], searched: [] },
     messages: [

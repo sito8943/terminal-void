@@ -5,7 +5,7 @@ import { GAME } from "@/shared/lib/game";
 
 export const {
   armorClass, statScores, ambushMax, areaOf, scenarioOf, attackBonus, attacksPerAction, bossIn, bossNear, canCampIn, canUseItem, checkChance, checkFoe, hasCheck, classSkills, classSpells,
-  createCharacter, createEnemy, createGame, createWeapon, deserialize, featureChecks, featureHere, featureHurtMax, genderOf, guessVisited, heroSave, isCaster, maxHp, maxMp, npcName, npcsIn, pathTo, heroRacesOf, playableSubracesOf, raceChoicesOf, raceOf, sellPrice,
+  createCharacter, createEnemy, createGame, createWeapon, deserialize, featureChecks, featureHere, featureHurtMax, genderOf, guessVisited, heroSave, isCaster, maxHp, maxMp, npcName, npcsIn, pathTo, questGiver, heroRacesOf, playableSubracesOf, raceChoicesOf, raceOf, sellPrice,
   shopHere, shopOffers, skillAims, skillError, skillsOf, skillUses, skillUsesLeft, sparRules, spellAims, spellCost, spellDice, spellError, spellHits, spellsOf, step, titlesOf, xpToNextLevel,
 } = createEngine(GAME);
 

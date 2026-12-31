@@ -133,3 +133,13 @@ it("creates the damage types, enemy types and races files with their first row, 
   expect(await status({ file: "data/races.json", path: ["elf"], value: {}, was: null })).toBe(200);
   expect(await status({ file: "data/spells.json", path: ["spark"], value: {}, was: null })).toBe(404);
 });
+
+it("creates the quests file with its first quest, and writes a talk line under it", async () => {
+  await applyEdits(folder, [
+    { file: "data/quests.json", path: ["walk"], value: { objectives: [{ go: "gate" }] } },
+    { file: "texts/en.json", path: ["content", "quests", "walk"], value: { name: "Walk" } },
+    { file: "texts/en.json", path: ["content", "quests", "walk", "talk", "bo"], value: "Hi." },
+  ]);
+  expect(JSON.parse(read("data/quests.json"))).toEqual({ walk: { objectives: [{ go: "gate" }] } });
+  expect(JSON.parse(read("texts/en.json")).content.quests.walk).toEqual({ name: "Walk", talk: { bo: "Hi." } });
+});

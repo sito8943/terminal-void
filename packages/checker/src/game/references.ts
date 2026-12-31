@@ -13,6 +13,13 @@ import { blockTypesOf, defenseIds, dropsOf, effectsIn, formsOf, givesOf, learner
 const statsIn = (where: string, b: Obj): Reference[] =>
   ["stat", "dcStat"].flatMap((name) => (typeof b[name] === "string" && b[name] !== MAIN_STAT ? [{ where: `${where}.${name}`, id: b[name] }] : []));
 
+/** The objectives of every quest that ask for this, with what they name. */
+const askedBy = (game: Obj, ask: "defeat" | "go" | "talk"): Reference[] =>
+  rowsOf(game.quests).flatMap(([k, q]) => list(q.objectives).flatMap((o, i) => (obj(o)[ask] === undefined ? [] : [{ where: `quests.${k}.objectives[${i}].${ask}`, id: obj(o)[ask] }])));
+
+/** A list of ids in a row. */
+const listed = (value: unknown, where: string): Reference[] => list(value).flatMap((id, i) => (typeof id === "string" ? [{ where: `${where}[${i}]`, id }] : []));
+
 /** Places that name a row of the `to` table. */
 const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) => Reference[] }[] = [
   {
@@ -44,6 +51,7 @@ const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) =>
       ...rowsOf(g.features).flatMap(([k, f]) => rewardsOf(f).filter((r) => r.do === "loot").map((r) => ({ where: `features.${k}.rewards`, id: r.item }))),
       ...rowsOf(g.npcs).flatMap(([k, n]) => givesOf(n).filter((r) => r.do === "loot").map((r) => ({ where: `npcs.${k}.gives`, id: r.item }))),
       ...rowsOf(g.npcs).flatMap(([k, n]) => list(n.shop).flatMap((id, i) => (typeof id === "string" ? [{ where: `npcs.${k}.shop[${i}]`, id }] : []))),
+      ...rowsOf(g.quests).flatMap(([k, q]) => rewardsOf(q).filter((r) => r.do === "loot").map((r) => ({ where: `quests.${k}.rewards`, id: r.item }))),
     ],
   },
   {
@@ -54,6 +62,7 @@ const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) =>
       ...effectsIn(g).flatMap(({ where, b }) => (b.do === "shapeshift" ? formsOf(b).map(([level, id]) => ({ where: `${where}.forms.${level}`, id })) : [])),
       ...rowsOf(g.rooms).flatMap(([k, r]) => (r.boss === undefined ? [] : [{ where: `rooms.${k}.boss`, id: r.boss }])),
       ...Object.entries(obj(g.titles)).map(([k, id]) => ({ where: `titles.${k}`, id })),
+      ...askedBy(g, "defeat"),
       ...Object.entries(obj(g.renamedEnemies)).map(([k, id]) => ({ where: `renamedEnemies.${k}`, id })),
     ],
   },
@@ -128,8 +137,14 @@ const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) =>
       ...Object.entries(obj(g.renamedRooms)).map(([k, id]) => ({ where: `renamedRooms.${k}`, id })),
       ...rowsOf(g.rooms).flatMap(([k, r]) => textsOf(r.exits, `rooms.${k}.exits`)),
       ...rowsOf(g.npcs).map(([k, n]) => ({ where: `npcs.${k}.room`, id: n.room })),
+      ...askedBy(g, "go"),
       ...rowsOf(g.areas).flatMap(([k, a]) => list(a.groups).flatMap((group, i) => textsOf(obj(group).rooms, `areas.${k}.groups[${i}].rooms`))),
     ],
+  },
+  { to: "npcs", find: (g) => askedBy(g, "talk") },
+  {
+    to: "quests",
+    find: (g) => [...rowsOf(g.npcs).flatMap(([k, n]) => listed(n.quests, `npcs.${k}.quests`)), ...rowsOf(g.quests).flatMap(([k, q]) => listed(q.after, `quests.${k}.after`))],
   },
   { to: "features", find: (g) => rowsOf(g.rooms).flatMap(([k, r]) => (r.feature === undefined ? [] : [{ where: `rooms.${k}.feature`, id: r.feature }])) },
   {
