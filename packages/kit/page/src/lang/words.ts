@@ -1334,6 +1334,7 @@ export const WORDS = {
     placeShown: "The place's picture shows first.",
     editTexts: "Edit the texts",
     editBox: "Edit the corner box",
+    dialogHint: "A dialog: it opens over the screen the player is on, with that screen's background.",
     zoomIs: (share: number) => `Zoom ${share}%: fit again`,
     zoomHint: "Ctrl or ⌘ with the wheel, or pinch, to zoom. Once zoomed in, scroll, Space+drag or the middle button move it.",
     buttonLook: "Corner button style",

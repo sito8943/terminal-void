@@ -28,3 +28,10 @@ export interface Point {
 export interface View extends Point {
   zoom: number;
 }
+
+/** What a dialog of the game says, and its buttons. */
+export interface DialogView {
+  title: string;
+  lines: readonly string[];
+  buttons: readonly { label: string; detail: string }[];
+}

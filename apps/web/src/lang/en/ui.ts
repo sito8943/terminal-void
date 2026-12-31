@@ -3,6 +3,7 @@ import type { GenericFeedbackTexts, GenericUiTexts } from "@/lang/types";
 import { help } from "./help";
 import { options } from "./options";
 import { tips } from "./tips";
+import { update } from "./update";
 
 export const ui: GenericUiTexts = {
   titles: {
@@ -65,14 +66,7 @@ export const ui: GenericUiTexts = {
     },
     diceKind: (kind, shown) => `${kind}: ${shown ? "shown" : "hidden"}`,
   },
-  update: {
-    title: "System update",
-    now: "Update now",
-    nowDetail: (hero) => (hero ? `${hero}'s game is saved first` : "It only takes a moment"),
-    later: "Later",
-    laterDetail: "It installs itself when you close the game and open it again",
-    failed: "Your game could not be saved, so nothing was updated.",
-  },
+  update,
   help,
   terminal: { exit: "Exit" },
   lines: {

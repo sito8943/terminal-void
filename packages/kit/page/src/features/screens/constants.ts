@@ -101,6 +101,6 @@ export const SCREENS: readonly Screen[] = [
     goes: [{ to: "explore" }],
   },
 
-  { id: "update", flow: "system", backgrounds: [], at: [0, 3], texts: ["words.ui.update.", "words.feedback.updated"], options: [], goes: [{ to: "home" }] },
+  { id: "update", flow: "system", dialog: true, backgrounds: [], at: [0, 3], texts: ["words.ui.update.", "words.feedback.updated"], options: [], goes: [{ to: "home" }] },
   { id: "goodbye", flow: "system", backgrounds: [], at: [1, 3], texts: ["words.ui.terminal."], options: [], goes: [] },
 ];

@@ -1,4 +1,5 @@
 import { SCREEN_GROUPS, type BoxLook } from "@terminal-void/look";
+import { UPDATE_TEXTS } from "@terminal-void/web/update";
 import { SHARED_BACKGROUNDS } from "@/features/screens/constants";
 import { nameOf } from "@/features/screens/ScreensView/utils";
 import type { Screen } from "@/features/screens/types";
@@ -6,7 +7,7 @@ import { appLabel, isOn, labelKeysOf, LABELS_AT } from "@/features/screens/utils
 import { optionName } from "@/lang";
 import { isTable, nameIn, partsOf, rowAt, sizeIn, usualSize, type Menus, type Project } from "@/shared/lib";
 import { MENU_SCREEN, SAMPLE_LINES } from "./constants";
-import type { OptionView } from "./types";
+import type { DialogView, OptionView } from "./types";
 import { pictureBehind } from "./utils";
 
 /** An option as the preview draws it: the game's words and icon, or the app's. */
@@ -69,3 +70,17 @@ export const styleOf = (box: BoxLook | undefined) => ({ background: box?.backgro
 
 /** The texts of things say which one they are of. */
 export const labelOf = ({ id, label }: { id?: string | undefined; label: string }): string => [id, label].filter(Boolean).join(" · ");
+
+/** The dialog of a new version: what the game writes of it, else the app's own words. */
+export function dialogOf({ editing: { texts, lang } }: Project, screen: Screen): DialogView {
+  const said = (key: string) => rowAt(texts, ["words", "ui", screen.id, key]).values[lang ?? ""];
+  const app = lang === "es" ? UPDATE_TEXTS.es : UPDATE_TEXTS.en;
+  return {
+    title: textOf(said("title")) ?? app.title,
+    lines: [said("story")].flat().flatMap((line) => textOf(line) ?? []),
+    buttons: [
+      { label: textOf(said("now")) ?? app.now, detail: textOf(said("nowDetail")) ?? app.nowDetail(null) },
+      { label: textOf(said("later")) ?? app.later, detail: textOf(said("laterDetail")) ?? app.laterDetail },
+    ],
+  };
+}

@@ -17,6 +17,7 @@ import { isMissing, keyOf, problemsAt, rowAt, setTabInAddress, tabInAddress, typ
 import { BackgroundActions } from "./BackgroundActions";
 import { MAP_STEP, PAD, PLACE_FIRST } from "./constants";
 import { CornersTab } from "./CornersTab";
+import { DialogPreview } from "./DialogPreview";
 import { focusBox, focusCard, focusText } from "./dom";
 import { LeadsTab } from "./LeadsTab";
 import { LookTab } from "./LookTab";
@@ -27,7 +28,7 @@ import { ThingsTab } from "./ThingsTab";
 import type { BoxPart } from "./types";
 import { useRequest } from "./useRequest";
 import { isFight, pictureTarget, readLayout, screenPlaces } from "./utils";
-import { backgroundOf, linesOf, optionViewOf, stepsOf, titleOf } from "./views";
+import { backgroundOf, dialogOf, linesOf, optionViewOf, stepsOf, titleOf } from "./views";
 
 /** The icon of each width, smallest first. */
 const WIDTH_ICONS: Readonly<Record<LayoutBreakpoint, typeof faDesktop>> = { phone: faMobileScreen, tablet: faTabletScreenButton, desktop: faDesktop };
@@ -148,7 +149,7 @@ export function ScreenBuilder({ screen, project, menus, actions, onBack }: Scree
         </Button>
         <span className="field__head">
           <h1 className="detail__title">{name}</h1>
-          <InfoTip text={about} />
+          <InfoTip text={screen.dialog ? `${words.dialogHint} (${about})` : about} />
         </span>
         <div className="builder__widths" role="group" aria-label={words.screen}>
           {LAYOUT_BREAKPOINTS.map((width) => (
@@ -168,7 +169,9 @@ export function ScreenBuilder({ screen, project, menus, actions, onBack }: Scree
         </div>
       </header>
       <div className="builder__body">
-        {menus && places ? (
+        {screen.dialog ? (
+          <DialogPreview key={breakpoint} breakpoint={breakpoint} dialog={dialogOf(project, screen)} background={behind} onText={has("texts") ? () => setPart("texts") : undefined} />
+        ) : menus && places ? (
           <Preview
             // Another width starts fitted again.
             key={breakpoint}
