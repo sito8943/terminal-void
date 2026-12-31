@@ -91,6 +91,14 @@ describe("shops run by NPCs", () => {
     expect(step({ ...withHero({ gold: 999 }), room: "core_dump" }, { type: "buy", key: "potion" }, never).messages[0]?.key).toBe("shop.bought");
   });
 
+  it("a game that sells and buys nothing has no shop", () => {
+    const empty = createEngine({ ...TERMINAL_VOID, shopItems: {}, sellValues: {} });
+    expect(empty.shopHere("core_dump")).toBe(false);
+    expect(empty.step({ ...withHero({ gold: 999 }), room: "core_dump" }, { type: "buy", key: "potion" }, never).messages[0]?.key).toBe("error.noShopHere");
+    // Buying back is enough for a shop.
+    expect(createEngine({ ...TERMINAL_VOID, shopItems: {} }).shopHere("core_dump")).toBe(true);
+  });
+
   it("the shop is only in the rooms where a shop NPC stands", () => {
     expect(game.shopHere("prompt_plaza")).toBe(true);
     expect(game.shopHere("heap_wastes")).toBe(false);
