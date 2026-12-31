@@ -14,7 +14,7 @@ import { NewThingCard } from "./NewThingCard";
 import { ThingCard } from "./ThingCard";
 import { ThingDetail } from "./ThingDetail";
 import { ThingPanel } from "./ThingPanel";
-import { cardOf, groupsOf, PICTURE_TABLES, portraitsOf, problemsOfThing, shapeOf } from "./utils";
+import { cardOf, groupsOf, PAGE_TABLES, PICTURE_TABLES, portraitsOf, problemsOfThing, shapeOf } from "./utils";
 
 /** The areas, the scenarios, the enemies, their skills, the items or the classes as cards, and the open one's form at the side. */
 export function ThingsView({ project, view, item }: ViewProps) {
@@ -55,8 +55,8 @@ export function ThingsView({ project, view, item }: ViewProps) {
     if ((await actions.remove(deleting)) && deleting === selected) open();
   };
 
-  // Those that can have a picture open in a page of their own; the others in the panel next to their cards.
-  const isPage = selected !== undefined && PICTURE_TABLES.includes(table);
+  // Those that can have a picture (and quests) open in a page of their own; the others in the panel next to their cards.
+  const isPage = selected !== undefined && PAGE_TABLES.includes(table);
 
   return (
     <div className="things">
@@ -67,7 +67,7 @@ export function ThingsView({ project, view, item }: ViewProps) {
           project={project}
           actions={actions}
           shape={shape}
-          portraits={portraitsOf(project, table, selected, actions.nameOf)}
+          portraits={PICTURE_TABLES.includes(table) ? portraitsOf(project, table, selected, actions.nameOf) : []}
           onDelete={() => setDeleting(selected)}
         />
       ) : (
