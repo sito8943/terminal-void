@@ -36,4 +36,4 @@ export function blackScreens({ look }: Subject): Problem[] {
 
 /** The things of the look that are only yes or no. */
 export const switches = ({ look }: Subject): Problem[] =>
-  ["autoSave", "nameLast"].filter((key) => look[key] !== undefined && typeof look[key] !== "boolean").map((key) => warning(key, "It has to be true or false."));
+  ["autoSave"].filter((key) => look[key] !== undefined && typeof look[key] !== "boolean").map((key) => warning(key, "It has to be true or false."));

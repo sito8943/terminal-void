@@ -1,7 +1,7 @@
 import { GROUP_CORNERS, LAYOUT_CORNERS, OPTION_GROUPS, type BoxLook, type LayoutBreakpoint, type LayoutCorner, type OptionGroup, type OptionLayout } from "@terminal-void/look";
-import { SCREENS } from "@/features/screens/constants";
+import type { Screen } from "@/features/screens/types";
 import { isTable } from "@/shared/lib";
-import { NO_COLOR, PREVIEW_SCREEN } from "./constants";
+import { ENCOUNTER_SCREEN, FIGHT_FLOW, MENU_SCREEN, NO_COLOR, PLACE_FIRST } from "./constants";
 
 const boxOf = (value: unknown): BoxLook | undefined => {
   if (!isTable(value)) return undefined;
@@ -52,19 +52,56 @@ const GROUP_ORDER: readonly OptionGroup[] = ["hero", "system"];
 
 const groupOf = (id: string): OptionGroup | undefined => (OPTION_GROUPS as Readonly<Record<string, OptionGroup | undefined>>)[id];
 
+export const isFight = ({ id, flow }: Pick<Screen, "id" | "flow">): boolean => flow === FIGHT_FLOW || id === ENCOUNTER_SCREEN;
+
 /**
- * Where the app puts the options of the game's menu on a width: the ones of a group in its corner, the rest in the list. Camp-only and
- * hidden ones are not on the menu; the exits with a direction are the movement pad.
+ * Where the app puts the options of a screen on a width: the ones of a group in its corner (none in a fight), the rest in the list.
+ * Hidden ones are nowhere, and camp-only ones are not on the game menu, where the exits with a direction are the movement pad.
  */
-export function menuPlaces({ icons, hiddenOptions, campOnly }: { icons: Record<string, unknown>; hiddenOptions: readonly string[] | null; campOnly: readonly string[] | null }, breakpoint: LayoutBreakpoint) {
-  const offered = (SCREENS.find(({ id }) => id === PREVIEW_SCREEN)?.options ?? []).filter(
-    (id) => Object.hasOwn(icons, id) && !hiddenOptions?.includes(id) && !campOnly?.includes(id),
-  );
+export function screenPlaces(
+  screen: Pick<Screen, "id" | "flow" | "options">,
+  { icons, hiddenOptions, campOnly }: { icons: Record<string, unknown>; hiddenOptions: readonly string[] | null; campOnly: readonly string[] | null },
+  breakpoint: LayoutBreakpoint,
+) {
+  const isMenu = screen.id === MENU_SCREEN;
+  const offered = screen.options.filter((id) => Object.hasOwn(icons, id) && !hiddenOptions?.includes(id) && !(isMenu && campOnly?.includes(id)));
+  const groupAt = isFight(screen) ? () => undefined : groupOf;
   const inCorner = (corner: LayoutCorner) =>
-    GROUP_ORDER.filter((group) => GROUP_CORNERS[breakpoint][group] === corner).flatMap((group) => offered.filter((id) => groupOf(id) === group));
+    GROUP_ORDER.filter((group) => GROUP_CORNERS[breakpoint][group] === corner).flatMap((group) => offered.filter((id) => groupAt(id) === group));
   return {
-    listed: offered.filter((id) => groupOf(id) === undefined),
+    listed: offered.filter((id) => groupAt(id) === undefined),
     corners: Object.fromEntries(LAYOUT_CORNERS.map((corner) => [corner, inCorner(corner)])) as Record<LayoutCorner, string[]>,
-    pad: GROUP_CORNERS[breakpoint].move,
+    pad: isMenu ? GROUP_CORNERS[breakpoint].move : undefined,
   };
+}
+
+/** Pictures by kind and id, as the page gets them. */
+type Pictures = Readonly<Record<string, Readonly<Record<string, string>>>>;
+
+interface Behind {
+  screen: Pick<Screen, "id" | "flow">;
+  /** The screen of the app shown; none for those with no picture of their own. */
+  step: string | undefined;
+  /** The group whose picture the step takes when it has none. */
+  group: string | undefined;
+  place: { scenario: string; area: string };
+  pictures: Pictures;
+  black: readonly string[] | null;
+}
+
+/** The picture behind a screen, chosen as the game chooses it. */
+export function pictureBehind({ screen, step, group, place, pictures, black }: Behind): string | undefined {
+  const fromPlace = pictures.scenarios?.[place.scenario] ?? pictures.areas?.[place.area];
+  if (isFight(screen)) return fromPlace;
+  if (step === undefined) return fromPlace;
+  if (black?.includes(step)) return undefined;
+  const own = pictures.screens?.[step] ?? (group === undefined ? undefined : pictures.screens?.[group]);
+  return step === PLACE_FIRST ? (fromPlace ?? own) : (own ?? fromPlace);
+}
+
+/** The picture changed from the preview: the shared one while every step shows it, else the own one of the step shown. */
+export function pictureTarget({ shared, steps, step, pictures, isSplit }: { shared: string | undefined; steps: readonly string[]; step: string | undefined; pictures: Readonly<Record<string, string>>; isSplit: boolean }) {
+  const stepsWithOwn = steps.filter((id) => pictures[id] !== undefined);
+  const isOne = shared === undefined ? undefined : !isSplit && stepsWithOwn.length === 0;
+  return { target: isOne ? shared : step, isOne, stepsWithOwn };
 }

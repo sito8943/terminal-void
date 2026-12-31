@@ -10,10 +10,11 @@ interface MovePadProps {
   optionOf: (id: string) => OptionView;
   box: BoxLook | undefined;
   button: BoxLook | undefined;
+  onPick: (id: string) => void;
 }
 
 /** The exits with a direction: forward, left, right and back as a pad, up and down beside it. */
-export function MovePad({ optionOf, box, button }: MovePadProps) {
+export function MovePad({ optionOf, box, button, onPick }: MovePadProps) {
   return (
     <div className={box ? "layout-pad layout-corner__box--boxed" : "layout-pad"} style={styleOf(box)} role="group" aria-label={WORDS.layout.pad}>
       <div className="layout-pad__grid">
@@ -21,11 +22,10 @@ export function MovePad({ optionOf, box, button }: MovePadProps) {
         {PAD.map((id) => {
           const { says, icon, picture, size } = optionOf(id);
           return (
-            <span key={id} className={`layout-option layout-pad__key layout-pad__key--${id}`} style={styleOf(button)} title={says}>
+            <button type="button" key={id} className={`layout-option layout-hit layout-pad__key layout-pad__key--${id}`} style={styleOf(button)} aria-label={WORDS.layout.editOption(says)} title={says} onClick={() => onPick(id)}>
               {/* The pad's icons are a size bigger than the list's. */}
               <SampleIcon icon={icon} picture={picture} size={size === usualSize ? PAD_ICON : size} />
-              <span className="layout-option__hidden">{says}</span>
-            </span>
+            </button>
           );
         })}
       </div>

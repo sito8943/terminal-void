@@ -1,5 +1,5 @@
 import { InfoTip } from "@/shared/components/core";
-import { faList, faMobileScreen, faObjectGroup, faSliders, faTableCellsLarge } from "@fortawesome/free-solid-svg-icons";
+import { faList, faMobileScreen, faSliders, faTableCellsLarge } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { IconButton, Tooltip } from "@sito/ui";
 import { Background, BackgroundVariant, ConnectionMode, MarkerType, MiniMap, ReactFlow, useNodesState, useReactFlow } from "@xyflow/react";
@@ -33,14 +33,12 @@ interface CanvasProps {
   onLook: (look: CardLook) => void;
   /** Nothing: closes the open one. */
   onOpen: (id?: string) => void;
-  /** Opens the layout builder; none when look.json can't be read. */
-  onLayout: (() => void) | undefined;
   /** Shows or hides what is the same on every screen; none when look.json can't be read. */
   onWhole: (() => void) | undefined;
 }
 
 /** The screens on a grid, where they lead, and the tools to look at them. The maker arranges the cards; where each one leads, the game decides. */
-export function Canvas({ project, look, selected, found, onLook, onOpen, onLayout, onWhole }: CanvasProps) {
+export function Canvas({ project, look, selected, found, onLook, onOpen, onWhole }: CanvasProps) {
   const flow = useReactFlow<ScreenCard, ScreenWay>();
   const words = WORDS.screens;
   const change = useChange();
@@ -114,11 +112,6 @@ export function Canvas({ project, look, selected, found, onLook, onOpen, onLayou
             <IconButton aria-label={words[one]} aria-pressed={look === one} variant={look === one ? "submit" : undefined} color={look === one ? "primary" : undefined} icon={<FontAwesomeIcon icon={icon} />} onClick={() => onLook(one)} />
           </Tooltip>
         ))}
-        {onLayout && (
-          <Tooltip label={words.layout}>
-            <IconButton aria-label={words.layout} icon={<FontAwesomeIcon icon={faObjectGroup} />} onClick={onLayout} />
-          </Tooltip>
-        )}
         {onWhole && (
           <Tooltip label={words.whole}>
             <IconButton aria-label={words.whole} icon={<FontAwesomeIcon icon={faSliders} />} onClick={onWhole} />

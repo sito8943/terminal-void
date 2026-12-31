@@ -1,7 +1,7 @@
 import { useToast } from "@sito/ui";
 import type { BoxLook } from "@terminal-void/look";
 import { useStudio } from "@/shared/hooks";
-import { layoutEdit } from "@/features/screens/LayoutBuilder/utils";
+import { layoutEdit } from "@/features/screens/ScreenBuilder/utils";
 import { WORDS } from "@/lang";
 import { LOOK_FILE, type Menus } from "@/shared/lib";
 
@@ -46,7 +46,6 @@ export function useMenus(menus: Menus | null) {
       void change(["songs"], Object.keys(next).length > 0 ? next : null, menus?.songs ?? null, words.song);
     },
     /** Whether a new hero is asked the name last; the field goes when it is off. */
-    setNameLast: (on: boolean) => void change(["nameLast"], on ? true : null, menus?.nameLast ?? null, words.nameLast),
     setAutoSave: (on: boolean | null) => void change(["autoSave"], on, menus?.autoSave ?? null, words.autoSave),
   };
 }

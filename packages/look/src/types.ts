@@ -379,8 +379,6 @@ export type GameLook = AppLook & GameLanguages & {
   songs?: Readonly<Record<string, string>>;
   /** By id, the address of each file of `songs/`. Not written in look.json: the loader finds them, like the pictures. */
   songFiles?: Readonly<Record<string, string>>;
-  /** Asks the name of a new hero after everything else. Without it, first. */
-  nameLast?: boolean;
   /** Whether auto-save starts on. New players are asked about it, with this answer first. Without it, it starts off and nobody is asked. */
   autoSave?: boolean;
   /** Notes that replace a standard sound. */

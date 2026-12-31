@@ -1,5 +1,5 @@
-/* The layout builder: a page with the preview of the game beside its settings. */
-.layout-page {
+/* A screen's page: the preview of the game, and beside it its fields in tabs. */
+.builder {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   gap: var(--sito-ui-space-4);
@@ -7,34 +7,42 @@
   min-height: 0;
   padding: var(--sito-ui-space-4);
 }
-.layout-page__head,
-.layout-page__tools,
-.layout-page__widths {
+.builder__head,
+.builder__tools,
+.builder__widths {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sito-ui-space-4);
 }
-.layout-page__widths {
+.builder__widths,
+.builder__tools {
   gap: var(--sito-ui-space-2);
 }
-.layout-page__widths .field {
+.builder__widths .field {
   grid-auto-flow: column;
   align-items: center;
 }
-.layout-page__body {
+.builder__step {
+  width: 12rem;
+}
+.builder__body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 18rem;
+  grid-template-columns: minmax(0, 1fr) 24rem;
   gap: var(--sito-ui-space-4);
   min-height: 0;
 }
-.layout-side {
-  display: grid;
-  align-content: start;
-  gap: var(--sito-ui-space-4);
+.builder__side {
   min-height: 0;
   padding-right: var(--sito-ui-space-2);
   overflow-y: auto;
+}
+.builder__side .option-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.screen-panel__option--picked .option {
+  border-color: var(--studio-accent);
+  box-shadow: 0 0 0 2px var(--studio-accent);
 }
 .control--color {
   max-width: 6rem;
@@ -93,10 +101,6 @@
   justify-content: flex-end;
   min-height: 0;
   overflow: hidden;
-}
-.layout-history p {
-  margin: 0 0 4px;
-  color: var(--game-story, var(--game-fg, #fff));
 }
 .layout-panel {
   flex: none;
@@ -279,15 +283,19 @@
   grid-area: down;
   margin-left: 8px;
 }
-@media (max-width: 48rem) {
-  .layout-page {
+@media (max-width: 68.75rem) {
+  .builder {
+    grid-template-rows: auto auto;
     height: auto;
   }
-  .layout-page__body {
+  .builder__body {
     grid-template-columns: minmax(0, 1fr);
   }
-  .layout-stage {
+  .builder .layout-stage {
     height: 70vh;
+  }
+  .builder__side {
+    overflow-y: visible;
   }
 }
 /* As in the game, the icons stay in sight at the foot of a panel that scrolls. */
@@ -295,4 +303,142 @@
   position: sticky;
   bottom: -12px;
   background: var(--game-bg, #000);
+}
+
+/* In the preview, what can be pressed shows it under the pointer. */
+.layout-hit {
+  font: inherit;
+  cursor: pointer;
+}
+.layout-hit:disabled {
+  cursor: default;
+}
+.layout-hit:hover:enabled {
+  outline: 2px dashed var(--game-accent, #fff);
+  outline-offset: 1px;
+}
+.layout-hit:focus-visible {
+  outline: 2px solid var(--game-accent, #fff);
+  outline-offset: 1px;
+}
+button.layout-option {
+  background: none;
+}
+button.layout-corner__button,
+button.layout-pad__key {
+  background: color-mix(in srgb, var(--game-bg, #000) 80%, transparent);
+}
+.layout-behind {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: none;
+}
+.layout-behind.layout-hit:hover,
+.layout-behind.layout-hit:focus-visible {
+  outline-offset: -4px;
+}
+.layout-column {
+  position: relative;
+  pointer-events: none;
+}
+.layout-column button,
+.layout-panel {
+  pointer-events: auto;
+}
+.layout-text {
+  display: grid;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--game-story, var(--game-fg, #fff));
+  text-align: left;
+}
+.layout-title {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: 700;
+}
+/* Six tabs in a narrow panel: all in sight, on two lines when they don't fit. */
+.builder__side .tab-set__list {
+  flex-wrap: wrap;
+}
+.builder__side .tab-set__list {
+  gap: 0;
+}
+.builder__side .tab-set__tab {
+  padding-inline: var(--sito-ui-space-2);
+  font-size: 0.8125rem;
+}
+
+/* What can be done with the background, over the preview at its own size. */
+.layout-wrap {
+  position: relative;
+}
+.layout-actions {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: var(--sito-ui-space-2);
+  display: grid;
+  justify-items: start;
+  gap: var(--sito-ui-space-2);
+  max-width: 14rem;
+  padding: var(--sito-ui-space-2);
+  border: 1px solid var(--sito-ui-color-border);
+  border-radius: var(--sito-ui-space-2);
+  background: color-mix(in srgb, #111 90%, transparent);
+  color: #fff;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%);
+  /* The delay leaves time to reach it from the background. */
+  transition: opacity 0.15s 0.3s;
+}
+.layout-wrap:has(.layout-behind:hover, .layout-behind:focus-visible) .layout-actions,
+.layout-actions:hover,
+.layout-actions:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .layout-actions {
+    transition-duration: 0s;
+  }
+}
+.builder__behind {
+  display: grid;
+  justify-items: start;
+  gap: var(--sito-ui-space-2);
+}
+
+/* Around a corner's group, a little past it, so its box can be pressed even with no padding of its own. */
+.layout-corner {
+  position: relative;
+}
+.layout-corner__hit {
+  position: absolute;
+  inset: -6px;
+  border: 0;
+  background: none;
+}
+.layout-corner > div,
+.layout-corner > div div {
+  position: relative;
+  pointer-events: none;
+}
+.layout-corner .layout-option {
+  pointer-events: auto;
+}
+.builder__box {
+  border: 2px solid transparent;
+  border-radius: var(--sito-ui-space-2);
+  padding: var(--sito-ui-space-2);
+}
+.builder__box--picked {
+  border-color: var(--studio-accent);
 }

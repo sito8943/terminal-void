@@ -9,3 +9,6 @@ export interface OptionView {
   picture: string | undefined;
   size: number;
 }
+
+/** The two things of a corner with a look of their own: the box of a group, and its buttons. */
+export type BoxPart = "corner" | "button";

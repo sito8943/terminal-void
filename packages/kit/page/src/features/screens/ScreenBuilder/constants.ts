@@ -1,10 +1,14 @@
 import type { LayoutBreakpoint, OptionIcon } from "@terminal-void/look";
 
-/** The address of the builder among the screens: no screen of the game has this id. */
-export const LAYOUT_PAGE = "layout";
+/** The screen of the game menu: the only one with the exits' pad, and where camp-only options are not. */
+export const MENU_SCREEN = "explore";
 
-/** The screen the preview draws: the game's menu. */
-export const PREVIEW_SCREEN = "explore";
+/** A screen of the flows of fights keeps every option in the list, as the game does; so does what is met before one. */
+export const FIGHT_FLOW = "battle";
+export const ENCOUNTER_SCREEN = "encounter";
+
+/** The app's screen that shows the picture of the place before its own. */
+export const PLACE_FIRST = "menu";
 
 /** The size of the preview of each width, in CSS pixels: a common phone, tablet and computer. */
 export const FRAMES: Readonly<Record<LayoutBreakpoint, { width: number; height: number }>> = {

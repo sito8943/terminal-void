@@ -751,7 +751,7 @@ is in the list. The terminal version has no corners.
 
 ### The name of a new hero
 
-Optional, in `look.json`: `"nameLast": true` asks it after the race, the gender and the class. Without it, it is the first thing asked.
+It is asked last, after the race, the gender and the class.
 
 ### Option icons
 

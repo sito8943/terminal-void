@@ -74,11 +74,10 @@ describe("session", () => {
     expect(lines("male")).toEqual(expect.arrayContaining(["Raza: Elfo", "Clase: Mago"]));
   });
 
-  it("asks only what the game has, and the name first or last, as it says", () => {
+  it("asks only what the game has, and the name last", () => {
     const table = { a: { id: "a" } };
-    expect(newHeroSteps({ races: table, genders: table }, { nameLast: true })).toEqual(["race", "gender", "class", "name"]);
-    expect(newHeroSteps({ races: table, genders: table }, {})).toEqual(["name", "race", "gender", "class"]);
-    expect(newHeroSteps({}, {})).toEqual(["name", "class"]);
+    expect(newHeroSteps({ races: table, genders: table })).toEqual(["race", "gender", "class", "name"]);
+    expect(newHeroSteps({})).toEqual(["class", "name"]);
   });
 
   it("a hero kept without a race reads as human", () => {

@@ -79,6 +79,6 @@ export function editingOf({ look, texts, data, pictures, songs, wanted, blanksAt
     pictures: addressesOf(pictures, pictureUrl),
     songs: addressed(songs, pictureUrl),
     texts: textRows(texts, wanted, blanksAt),
-    menus: isRecord(look) ? { options: look.options ?? null, campOnly: look.campOnly ?? null, hiddenOptions: Array.isArray(look.hiddenOptions) ? look.hiddenOptions : null, autoSave: look.autoSave ?? null, layout: isRecord(look.layout) ? look.layout : null, blackScreens: Array.isArray(look.blackScreens) ? look.blackScreens : null, songs: isRecord(look.songs) ? look.songs : null, nameLast: typeof look.nameLast === "boolean" ? look.nameLast : null, colors: look.colors ?? {}, icons, keepText, campOptions, hideableOptions } : null,
+    menus: isRecord(look) ? { options: look.options ?? null, campOnly: look.campOnly ?? null, hiddenOptions: Array.isArray(look.hiddenOptions) ? look.hiddenOptions : null, autoSave: look.autoSave ?? null, layout: isRecord(look.layout) ? look.layout : null, blackScreens: Array.isArray(look.blackScreens) ? look.blackScreens : null, songs: isRecord(look.songs) ? look.songs : null, colors: look.colors ?? {}, icons, keepText, campOptions, hideableOptions } : null,
   };
 }
