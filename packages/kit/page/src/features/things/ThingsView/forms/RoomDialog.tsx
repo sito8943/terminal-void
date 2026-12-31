@@ -5,7 +5,7 @@ import { CLOSE_ICON, FormActions } from "@/shared/components";
 import type { ThingActions } from "@/features/things/hooks/useThings";
 import { useStudio } from "@/shared/hooks";
 import { WORDS } from "@/lang";
-import { connect, disconnect, mapOf, nameIn, setInRoom, withEdit, type Edit, type GameMap, type Project, type Result } from "@/shared/lib";
+import { connect, disconnect, mapOf, nameIn, setDirection, setInRoom, withEdit, type Edit, type GameMap, type Project, type Result } from "@/shared/lib";
 import { StudioContext, type Studio } from "@/shared/providers/StudioContext";
 
 interface RoomDialogProps {
@@ -77,6 +77,7 @@ export function RoomDialog({ room, scenario, owner = scenario, project, map, act
             onSet={(key, value) => keep(setInRoom(shownMap, room, key, value))}
             onConnect={(to) => keep(connect(shownMap, room, to))}
             onDisconnect={(to) => keep(disconnect(shownMap, room, to))}
+            onDirection={(to, direction) => keep(setDirection(shownMap, room, to, direction))}
           />
         </div>
       </StudioContext>

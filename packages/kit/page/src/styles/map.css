@@ -230,3 +230,7 @@
   gap: var(--sito-ui-space-1);
   color: var(--sito-ui-color-text-muted);
 }
+/* A path's direction: all as wide, so the rooms' names don't break letter by letter. */
+.removable__item > .field:has(select[data-key^="direction-"]) {
+  flex: 0 0 9.5rem;
+}

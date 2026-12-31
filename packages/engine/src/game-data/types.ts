@@ -30,10 +30,15 @@ export interface ScenarioData {
   area: string;
 }
 
+/** Which way an exit goes, seen from its room: fixed per room, the hero has no facing. */
+export type Direction = "forward" | "back" | "left" | "right" | "up" | "down";
+
 /** A room belongs to one scenario; `exits` are the rooms the hero can walk to from here. */
 export interface RoomData {
   scenario: string;
   exits: readonly string[];
+  /** By exit (a room of `exits`), the way it goes; one exit per direction. An exit without one is walked to by its name. */
+  directions?: Readonly<Record<string, Direction>>;
   /** Something to try in this room (an id of `features`). */
   feature?: string;
   /** Waits here, instead of the explore roll, until the hero defeats it. */

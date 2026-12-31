@@ -1,5 +1,7 @@
 import { useToast } from "@sito/ui";
+import type { BoxLook } from "@terminal-void/look";
 import { useStudio } from "@/shared/hooks";
+import { layoutEdit } from "@/features/screens/LayoutBuilder/utils";
 import { WORDS } from "@/lang";
 import { LOOK_FILE, type Menus } from "@/shared/lib";
 
@@ -17,7 +19,14 @@ export function useMenus(menus: Menus | null) {
     if (result.conflict) reload();
   };
 
+  const setLayout = (key: "corner" | "button", value: unknown, label: string) => {
+    const edit = layoutEdit(menus?.layout ?? null, key, value);
+    if (edit) void change(edit.path, edit.value, edit.was, label);
+  };
+
   return {
+    /** How the corners' boxes or their buttons look; `null`: as the game has them. */
+    setBox: (part: "corner" | "button", box: BoxLook | null, label: string) => setLayout(part, box, label),
     /** How the options that say nothing show. */
     usual: typeof menus?.options?.default === "string" ? menus.options.default : "text",
     setOption: (id: string, value: unknown, label: string) => void change(["options", id], value, menus?.options?.[id] ?? null, label),

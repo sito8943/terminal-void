@@ -217,6 +217,9 @@ importers:
       '@terminal-void/loader':
         specifier: workspace:*
         version: link:../loader
+      '@terminal-void/look':
+        specifier: workspace:*
+        version: link:../look
       '@terminal-void/srd':
         specifier: workspace:*
         version: link:../srd

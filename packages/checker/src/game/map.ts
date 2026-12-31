@@ -1,4 +1,4 @@
-import { MAX_GROUP } from "@terminal-void/engine";
+import { MAX_GROUP, type Direction } from "@terminal-void/engine";
 import { isObj, list, num, obj, rowsOf, str, type Obj } from "../data";
 import { error, suggestion, warning } from "../report";
 import type { Problem } from "../types";
@@ -14,6 +14,34 @@ function exits(rooms: Obj): Problem[] {
       return [error(where, `The way to "${String(to)}" has no way back. Add "${key}" to rooms.${String(to)}.exits.`)];
     }),
   );
+}
+
+const OPPOSITE: Readonly<Record<Direction, Direction>> = { forward: "back", back: "forward", left: "right", right: "left", up: "down", down: "up" };
+
+/** `directions`: by exit, one of the ways, each used once. Warns when the way back doesn't go the opposite one. */
+function directions(rooms: Obj): Problem[] {
+  return rowsOf(rooms).flatMap(([key, room]) => {
+    if (room.directions === undefined) return [];
+    const where = `rooms.${key}.directions`;
+    if (!isObj(room.directions)) return [error(where, `This is a table by exit, like { "library": "left" }. It is ${JSON.stringify(room.directions)}.`)];
+    const ways = list(room.exits);
+    const used = new Map<string, string>();
+    return Object.entries(obj(room.directions)).flatMap(([to, way]) => {
+      const at = `${where}.${to}`;
+      if (!ways.includes(to)) return [error(at, `"${to}" is not an exit of this room. Add it to rooms.${key}.exits, or remove this direction.`)];
+      const direction = str(way);
+      if (direction === undefined || !Object.hasOwn(OPPOSITE, direction)) {
+        return [error(at, `There is no direction "${String(way)}". ${suggestion(String(way), Object.keys(OPPOSITE))}`)];
+      }
+      const taken = used.get(direction);
+      if (taken !== undefined) return [error(at, `"${taken}" already goes ${direction}. Only one exit goes each way.`)];
+      used.set(direction, to);
+      const back = str(obj(obj(obj(rooms)[to]).directions)[key]);
+      const opposite = OPPOSITE[direction as Direction];
+      if (back === undefined || !Object.hasOwn(OPPOSITE, back) || back === opposite) return [];
+      return [warning(at, `This goes ${direction}, but the way back from "${to}" goes ${back}. Its opposite is ${opposite}.`)];
+    });
+  });
 }
 
 /** Every room can be walked to from the start. */
@@ -152,5 +180,5 @@ function sparring(game: Obj): Problem[] {
 
 export function map(game: Obj): Problem[] {
   const rooms = obj(game.rooms);
-  return [...exits(rooms), ...unreachable(game, rooms), ...groupPlaces(game), ...camping(rooms), ...quietness(rooms), ...sparring(game), ...bosses(game), ...finalBoss(game), ...scenariosOfEnemies(game)];
+  return [...exits(rooms), ...directions(rooms), ...unreachable(game, rooms), ...groupPlaces(game), ...camping(rooms), ...quietness(rooms), ...sparring(game), ...bosses(game), ...finalBoss(game), ...scenariosOfEnemies(game)];
 }

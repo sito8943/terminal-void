@@ -1,6 +1,8 @@
+import { GROUP_CORNERS } from "@terminal-void/look";
 import { useMemo, useRef } from "react";
 import { CommandPrompt } from "@/app/components/CommandPrompt";
-import { useAutoScroll, lastTypedId, useDamageTyped, useLineEffects, useMapSound, useScreenSeq, useScreenSong, useSettled, useTypingSound, useVolumeSample } from "@/app/hooks";
+import { OptionCorners, besidePlaced, firstListed, placeOptions } from "@/app/components/OptionCorners";
+import { useAutoScroll, useBreakpoint, lastTypedId, useDamageTyped, useCornerRoom, useLineEffects, useMapSound, useScreenSeq, useScreenSong, useSettled, useTypingSound, useVolumeSample } from "@/app/hooks";
 import { useGame } from "@/app/providers";
 import { EnemyScene } from "@/features/battle";
 import { Background, MapPanel } from "@/features/explore";
@@ -10,7 +12,7 @@ import { ScreenPanel } from "@/shared/components";
 import { useOptionCursor, useTypewriter } from "@/shared/hooks";
 import { haveArrived } from "@/shared/lib/effects";
 import { areaOf, scenarioOf } from "@/shared/lib/engine";
-import { besideInRow } from "@/shared/lib/icons";
+import { LOOK } from "@/shared/lib/game";
 import { TEXT_SPEEDS } from "@/shared/lib/settings";
 import { hasFinePointer, parseMarked, renderLine } from "@/shared/lib/utils";
 import { useLocale, useSettings, useSound } from "@/shared/providers";
@@ -25,6 +27,8 @@ import { canInterrupt } from "./utils";
  * Any Enter, arrow or click skips all typing.
  * On touch screens the options are buttons, and the prompt only shows to ask for a name.
  * The map takes the place of the history and the panel.
+ * Outside fights, some groups of options (the game's, the hero's, the ways with a direction) stand in the corners of the
+ * screen instead of in the list, and the column leaves them room where they reach over it.
  * The enemies stand on top of the history, where nothing moves them while the text grows.
  * The picture of the screen or of the current place is behind everything; the text column darkens it so the text stays readable.
  */
@@ -52,7 +56,13 @@ export function TerminalLayout() {
   const foes = useSettled(view.foes, (shown) => typewriter.done || (!shown && haveArrived(history, typedId)));
   const damage = useDamageTyped(foes, history, typedId);
 
-  const cursor = useOptionCursor(view.options.length, view.cursorKey ?? `${view.title}|${view.options.map((o) => o.label).join("|")}`, view.startAt);
+  const fighting = game.phase.kind === "battle" || game.phase.kind === "encounter";
+  const breakpoint = useBreakpoint();
+  const placed = useMemo(() => placeOptions(view.options, fighting ? undefined : GROUP_CORNERS[breakpoint]), [view.options, fighting, breakpoint]);
+  const [topRef, topRoom] = useCornerRoom("top", columnRef, placed);
+  const [bottomRef, bottomRoom] = useCornerRoom("bottom", columnRef, placed);
+
+  const cursor = useOptionCursor(view.options.length, view.cursorKey ?? `${view.title}|${view.options.map((o) => o.label).join("|")}`, firstListed(view.options.length, placed, view.startAt));
   // Options with a preview stay in view while it types, so the highlight can move on at once.
   const preview = view.options[cursor.index]?.preview;
   const lines = preview?.lines ?? view.lines;
@@ -70,7 +80,6 @@ export function TerminalLayout() {
   const showOptions = panelTyper.done || preview !== undefined;
   const map = typewriter.done ? view.map : undefined;
   useMapSound(map !== undefined);
-  const fighting = game.phase.kind === "battle" || game.phase.kind === "encounter";
   useScreenSong(screen, fighting);
   const canChoose = typewriter.done && showOptions;
   const skipAll = () => {
@@ -84,6 +93,8 @@ export function TerminalLayout() {
     typewriter.progress,
     panelTyper.progress,
     allDone,
+    topRoom,
+    bottomRoom,
   ]);
 
   // Once asked, it stays until answered; it never opens in the middle of a fight or of a text.
@@ -124,7 +135,7 @@ export function TerminalLayout() {
 
   const onSideArrow = (delta: -1 | 1) => {
     if (!canChoose) return skipAll();
-    const next = besideInRow(view.options, cursor.index, delta);
+    const next = besidePlaced(view.options, placed, cursor.index, delta);
     if (next === undefined) return;
     playSound("move");
     cursor.select(next);
@@ -145,13 +156,19 @@ export function TerminalLayout() {
           place={{ area: areaOf(game.room), scenario: scenarioOf(game.room) }}
           fighting={fighting}
         />
-        <main ref={columnRef} className="mx-auto flex h-dvh max-w-[80ch] flex-col bg-bg/80 px-4 pt-4" onClick={refocus}>
+        <main
+          ref={columnRef}
+          className="mx-auto flex h-dvh max-w-[80ch] flex-col bg-bg/80 px-4 pt-4"
+          // Room for the corners over the column: the bottom already has 1rem of its own.
+          style={{ paddingTop: topRoom || undefined, paddingBottom: bottomRoom ? `calc(${bottomRoom}px - 1rem)` : undefined }}
+          onClick={refocus}
+        >
           {foes && <EnemyScene foes={foes} damage={damage} />}
           <div ref={historyRef} className={map ? "hidden" : "min-h-0 flex-1 overflow-y-auto"}>
             <HistoryLog lines={visible} onClick={typewriter.done ? undefined : typewriter.skip} />
           </div>
           <div className={map ? "flex min-h-0 flex-1 flex-col pb-4" : "shrink-0 pb-4"}>
-            {map && <MapPanel view={view} map={map} selected={cursor.index} onChoose={chooseAndRefocus} onHover={cursor.select} />}
+            {map && <MapPanel view={view} map={map} hidden={placed.cornered} selected={cursor.index} onChoose={chooseAndRefocus} onHover={cursor.select} />}
             {typewriter.done && !map && (
               <ScreenPanel
                 view={view}
@@ -159,6 +176,7 @@ export function TerminalLayout() {
                 reveal={panelTyper.reveal}
                 showOptions={showOptions}
                 onSkip={panelTyper.done ? undefined : skipAll}
+                hidden={placed.cornered}
                 selected={cursor.index}
                 onChoose={chooseAndRefocus}
                 onHover={cursor.select}
@@ -176,6 +194,18 @@ export function TerminalLayout() {
             />
           )}
         </main>
+        <OptionCorners
+          options={view.options}
+          placed={placed}
+          visible={typewriter.done && (map !== undefined || showOptions)}
+          corner={LOOK.layout?.corner}
+          button={LOOK.layout?.button}
+          selected={cursor.index}
+          onChoose={chooseAndRefocus}
+          onHover={cursor.select}
+          topRef={topRef}
+          bottomRef={bottomRef}
+        />
       </div>
     </div>
   );

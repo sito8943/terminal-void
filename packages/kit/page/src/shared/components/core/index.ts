@@ -2,6 +2,7 @@
 export { Card } from "./Card";
 export { CLOSE_ICON } from "./CloseIcon";
 export { ChoiceField } from "./ChoiceField";
+export { ColorField } from "./ColorField";
 export { ConfirmDialog } from "./ConfirmDialog";
 export { Field } from "./Field";
 export { FieldGroup } from "./FieldGroup";
@@ -11,6 +12,7 @@ export { Note } from "./Note";
 export { NumberField } from "./NumberField";
 export { PathCrumbs, type PathCrumb } from "./PathCrumbs";
 export { PathInput, type PathItem } from "./PathInput";
+export { RangeField } from "./RangeField";
 export { RemovableList } from "./RemovableList";
 export { SearchField } from "./SearchField";
 export { SelectField } from "./SelectField";

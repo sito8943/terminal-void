@@ -20,10 +20,10 @@ import { classSpells, isCaster, spellAims, spellCost, spellDice, spellError, spe
 import { abilityBonus, armorClass, enemyInitiative, heroInitiative, heroModifier, hpBonus, mainBonus, statScore, statScores, attackBonus, damageBonus, enemySave, enemySpellDc, heroSave, maxHp, maxMp, proficiency, spellAttack, spellDc, weaponCrit, xpToNextLevel } from "./stats";
 import { sparOpponent, sparRules } from "./spar";
 import { step } from "./step";
-import { areaOf, arrival, scenarioOf, bossIn, bossNear, groupsIn, guessVisited, isRoomKey, pathTo } from "./world";
+import { areaOf, arrival, directionOf, scenarioOf, bossIn, bossNear, groupsIn, guessVisited, isRoomKey, pathTo } from "./world";
 
 const FUNCTIONS = {
-  abilityBonus, armorClass, enemyInitiative, heroInitiative, heroModifier, hpBonus, mainBonus, statScore, statScores, ambushMax, applyItem, enemySave, enemySpellDc, heroSave, areaOf, scenarioOf, arrival, attackBonus, attacksPerAction, bossIn, bossNear, buy, canCampIn, canUseItem, checkBonus,
+  abilityBonus, armorClass, enemyInitiative, heroInitiative, heroModifier, hpBonus, mainBonus, statScore, statScores, ambushMax, applyItem, enemySave, enemySpellDc, heroSave, areaOf, scenarioOf, arrival, directionOf, attackBonus, attacksPerAction, bossIn, bossNear, buy, canCampIn, canUseItem, checkBonus,
   checkChance, checkFoe, checkLevel, checkTarget, enemyCheck, hasCheck, classSkills, classSpells, createCharacter, createEnemy, createGame, createItem,
   createPotion, createWeapon, critRoll, damageBonus, deserialize, explore, exploreThresholds, featureChecks, featureHere, featureHurtDice, featureHurtMax, fight, gainXp,
   genderOf, groupsIn, guessVisited, heal, isCaster, isRoomKey, maxHp, maxMp, move, isQuestAvailable, isQuestReady, nameFor, newGame, npcName, npcsIn, objectivesOf, questGiver, questsOf, pathTo, proficiency, raceOf, rest, restoreMp, rollCheck, rollEvent, sell,

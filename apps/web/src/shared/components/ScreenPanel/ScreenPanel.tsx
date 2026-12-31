@@ -4,7 +4,7 @@ import { OptionList } from "@/shared/components/OptionList";
 import { RichText } from "@/shared/components/RichText";
 import type { ScreenPanelProps } from "./types";
 
-export function ScreenPanel({ view, lines, reveal, showOptions, onSkip, selected, onChoose, onHover }: ScreenPanelProps) {
+export function ScreenPanel({ view, lines, reveal, showOptions, onSkip, hidden, selected, onChoose, onHover }: ScreenPanelProps) {
   // An option without a picture (Back) keeps the last one of this screen: the picture going would move the text and the options.
   const last = useRef<{ title: string; src: string }>(undefined);
   const own = view.options[selected]?.portrait;
@@ -28,7 +28,7 @@ export function ScreenPanel({ view, lines, reveal, showOptions, onSkip, selected
         );
       })}
       {showOptions && view.question && <p className="mt-2 font-mono text-dim">{view.question}</p>}
-      {showOptions && <OptionList follow={!view.fromTop} options={view.options} selected={selected} onChoose={onChoose} onHover={onHover} />}
+      {showOptions && <OptionList follow={!view.fromTop} options={view.options} hidden={hidden} selected={selected} onChoose={onChoose} onHover={onHover} />}
     </section>
   );
 }

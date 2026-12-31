@@ -54,8 +54,8 @@ export const SCREENS: readonly Screen[] = [
     flow: "adventure", backgrounds: ["menu", "map", "character", "skills", "spells", "inventory", "quests", "log", "help"],
     at: [4, 1],
     texts: ["story.game.", "story.explore.nothing.", "words.ui.lines.bossNear", "content.features."],
-    labels: ["spar", "makeCamp", "map", "character", "inventory", "quests", "acceptQuest", "declineQuest", "shop", "log", "help", "save", "mainMenu"],
-    options: ["walk", "leave", "search", "boss", "accept", "decline", "spar", "camp", "map", "character", "inventory", "shop", "quests", "log", "help", "save", "mainMenu"],
+    labels: ["goForward", "goBack", "goLeft", "goRight", "goUp", "goDown", "spar", "makeCamp", "map", "character", "inventory", "quests", "acceptQuest", "declineQuest", "shop", "log", "help", "save", "mainMenu"],
+    options: ["walk", "leave", "goForward", "goBack", "goLeft", "goRight", "goUp", "goDown", "search", "boss", "accept", "decline", "spar", "camp", "map", "character", "inventory", "shop", "quests", "log", "help", "save", "mainMenu"],
     goes: [
       { to: "encounter" },
       { to: "treasure" },

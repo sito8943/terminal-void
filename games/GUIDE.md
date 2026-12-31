@@ -37,7 +37,7 @@ missing, so you can follow its list.
 
 | Step | What | Files in `games/glass-hill/` |
 |---|---|---|
-| 1 | Rooms: areas, scenarios, exits, the start room | `data/areas.json`, `scenarios.json`, `rooms.json`, `game.json`; their names in `texts/` |
+| 1 | Rooms: areas, scenarios, exits (and, if you want, the way each goes: `directions`), the start room | `data/areas.json`, `scenarios.json`, `rooms.json`, `game.json`; their names in `texts/` |
 | 2 | Enemies: numbers, what they leave, groups per area, the boss | `data/enemies.json`, `areas.json`, `game.json` (`titles`) |
 | 3 | [Stats](README.md#stats) (D&D's six, or your own), classes (their scores and main stat) and their weapons, the shop, and [races](README.md#races), [genders](README.md#genders) and [damage types](README.md#damage-types) if you want them | `data/stats.json`, `classes.json`, `items.json`, `races.json`, `genders.json`, `damageTypes.json`, `enemyTypes.json`, `game.json`, and `names.json` ([names](README.md#names), optional) |
 | 4 | Skills, spells, potions, checks, room features, [conditions](README.md#conditions) (prone, paralyzed, asleep, or your own) | `data/skills.json`, `spells.json`, `items.json`, `checks.json`, `features.json`, `conditions.json`, and `npcs.json` ([NPCs](README.md#npcs), optional: people who talk, give and run shops), `quests.json` ([quests](README.md#quests), optional) ([the building blocks](README.md)) |

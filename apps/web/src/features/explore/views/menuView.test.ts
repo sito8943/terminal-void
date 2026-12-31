@@ -19,6 +19,21 @@ describe("menuView", () => {
     expect(icons()).toEqual(["walk", "camp", "map", "shop", "help", "mainMenu"]);
   });
 
+  it("a way with a direction says it, and can be typed by the direction or by its room", () => {
+    const view = menuView(LOCALES.en, at("cache_shrine"), [], [], false, [], (to) => (to === "deep_net_gate" ? undefined : "left"));
+    const [left, other] = view.options;
+    expect(left).toMatchObject({ icon: "goLeft", label: expect.stringMatching(/^Left · /) });
+    const place = left!.label.slice("Left · ".length);
+    expect(matchCommand(view, "left")).toBe(left);
+    expect(matchCommand(view, `walk to ${place}`)?.effect).toEqual(left!.effect);
+    expect(other?.label).toMatch(/^(Walk to|Left · )/);
+  });
+
+  it("keeps what else a way with a direction is", () => {
+    const view = menuView(LOCALES.es, at("cache_shrine"), [], [], false, [], () => "up");
+    expect(view.options.filter((o) => o.icon === "goUp").map((o) => [o.label.split(" · ")[0], o.mark])).toEqual([["Subir", undefined], ["Subir", "leave"]]);
+  });
+
   it("leaves out what the game hides", () => {
     const view = menuView(LOCALES.en, at("edge_of_void"), [], [], false, ["log"]);
     expect(view.options.map((o) => o.icon)).toEqual(["walk", "camp", "map", "character", "inventory", "shop", "help", "save", "mainMenu"]);

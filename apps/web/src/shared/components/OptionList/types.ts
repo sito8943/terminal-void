@@ -5,6 +5,8 @@ export type ListedOption = Pick<Option, "label" | "detail" | "tip" | "show" | "p
 
 export interface OptionListProps<T extends ListedOption> {
   options: T[];
+  /** Indices of the options drawn elsewhere: left out, while the others keep their numbers. */
+  hidden?: ReadonlySet<number> | undefined;
   /** Highlighted option (keyboard cursor). */
   selected: number;
   onChoose: (option: T) => void;

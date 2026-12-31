@@ -3,6 +3,7 @@ import type { Rule } from "../report";
 import { battleOrder } from "./battle";
 import { blackScreens, campOnly, hiddenOptions, switches } from "./camp";
 import { colors } from "./colors";
+import { layout } from "./layout";
 import { options } from "./options";
 import { pictures } from "./pictures";
 import { songs } from "./songs";
@@ -15,6 +16,7 @@ export const LOOK_RULES: readonly Rule<Subject>[] = [
   { topic: "pictures and elements", find: pictures },
   { topic: "battle order", find: battleOrder },
   { topic: "options", find: options },
+  { topic: "layout", find: layout },
   { topic: "camp", find: campOnly },
   { topic: "hidden options", find: hiddenOptions },
   { topic: "black screens", find: blackScreens },
@@ -106,6 +108,12 @@ export const OPTION_ICONS: Readonly<Record<string, boolean>> = {
   flee: false,
   sneak: false,
   endTurn: false,
+  goForward: true,
+  goBack: true,
+  goLeft: true,
+  goRight: true,
+  goUp: true,
+  goDown: true,
 } satisfies Record<OptionIcon, boolean>;
 
 export const OPTION_SHOWS: readonly string[] = Object.keys({ text: true, both: true, icon: true } satisfies Record<OptionShow, true>);
@@ -115,6 +123,11 @@ export const CAMP_OPTIONS: readonly string[] = Object.keys({ character: true, in
 
 /** The options a game can take out of its menus. */
 export const HIDEABLE_OPTIONS: readonly string[] = Object.keys({ log: true } satisfies Record<HideableOption, true>);
+
+/** A color of a box of the layout: #rrggbb, or #rrggbbaa with its opacity. */
+export const BOX_COLOR = /^#([0-9a-f]{6}|[0-9a-f]{8})$/i;
+/** How round a box of the layout can be, in CSS pixels. */
+export const RADIUS_PIXELS = { min: 0, max: 64 } as const;
 
 /** The sizes an icon can have in the menus, in CSS pixels. */
 export const ICON_PIXELS = { min: 12, max: 64 } as const;

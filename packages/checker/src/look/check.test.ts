@@ -239,6 +239,15 @@ describe("checkLook", () => {
     expect(check({ hiddenOptions: "log" }).map((p) => p.where)).toEqual(["hiddenOptions"]);
   });
 
+  it("says what is wrong in the layout of the corners", () => {
+    expect(check({ layout: { corner: { background: "#1a1208cc", radius: 8 }, button: { background: "#3A2A10", radius: 0 } } })).toEqual([]);
+    const where = (layout: unknown) => check({ layout }).map((p) => p.where);
+    expect(where("corners")).toEqual(["layout"]);
+    expect(where({ desktop: { topRight: ["map"] } })).toEqual(["layout.desktop"]);
+    expect(where({ corner: { background: "#fff", radius: 65, color: "#000000" }, button: 4 })).toEqual(["layout.corner.background", "layout.corner.radius", "layout.corner.color", "layout.button"]);
+    expect(where({ button: { radius: "6" } })).toEqual(["layout.button.radius"]);
+  });
+
   it("asks for the names of the races, when there are any", () => {
     const data = { races: { elf: { id: "elf" } }, defaultRace: "elf" };
     expect(check({}, data).map((p) => p.where)).toEqual(["texts.en.content.races.elf"]);
@@ -255,6 +264,8 @@ describe("checkLook", () => {
       expect(() => check({ options: value })).not.toThrow();
       expect(() => check({ campOnly: value })).not.toThrow();
       expect(() => check({ hiddenOptions: value })).not.toThrow();
+      expect(() => check({ layout: value })).not.toThrow();
+      expect(() => check({ layout: { phone: value, corner: value, button: { radius: value } } })).not.toThrow();
     }
   });
 });

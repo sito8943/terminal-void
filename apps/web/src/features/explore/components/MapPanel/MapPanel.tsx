@@ -5,7 +5,7 @@ import { MapWay } from "./MapWay";
 import type { MapPanelProps } from "./types";
 
 /** The map takes the whole screen: it scrolls on its own, starting where the hero is, and the options stay below. */
-export function MapPanel({ view, map, selected, onChoose, onHover }: MapPanelProps) {
+export function MapPanel({ view, map, hidden, selected, onChoose, onHover }: MapPanelProps) {
   const mapRef = useRef<HTMLDivElement>(null);
   const [area, ...legend] = view.lines;
 
@@ -25,7 +25,7 @@ export function MapPanel({ view, map, selected, onChoose, onHover }: MapPanelPro
         {map.map((way, i) => <MapWay key={i} way={way} />)}
       </div>
       <div className="shrink-0">
-        <OptionList options={view.options} selected={selected} onChoose={onChoose} onHover={onHover} />
+        <OptionList options={view.options} hidden={hidden} selected={selected} onChoose={onChoose} onHover={onHover} />
       </div>
     </section>
   );

@@ -1,0 +1,298 @@
+/* The layout builder: a page with the preview of the game beside its settings. */
+.layout-page {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--sito-ui-space-4);
+  height: 100%;
+  min-height: 0;
+  padding: var(--sito-ui-space-4);
+}
+.layout-page__head,
+.layout-page__tools,
+.layout-page__widths {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sito-ui-space-4);
+}
+.layout-page__widths {
+  gap: var(--sito-ui-space-2);
+}
+.layout-page__widths .field {
+  grid-auto-flow: column;
+  align-items: center;
+}
+.layout-page__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18rem;
+  gap: var(--sito-ui-space-4);
+  min-height: 0;
+}
+.layout-side {
+  display: grid;
+  align-content: start;
+  gap: var(--sito-ui-space-4);
+  min-height: 0;
+  padding-right: var(--sito-ui-space-2);
+  overflow-y: auto;
+}
+.control--color {
+  max-width: 6rem;
+  padding: var(--sito-ui-space-1);
+}
+.range {
+  display: flex;
+  align-items: center;
+  gap: var(--sito-ui-space-2);
+}
+.range input {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--studio-accent);
+}
+.range output {
+  width: 3rem;
+  font-variant-numeric: tabular-nums;
+}
+.layout-stage {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* The game, in its own colors. */
+.layout-frame {
+  position: relative;
+  overflow: hidden;
+  outline: 1px solid var(--sito-ui-color-border);
+  background-color: var(--game-bg, #000);
+  background-position: center;
+  background-size: cover;
+  color: var(--game-fg, #fff);
+  font-family: ui-monospace, monospace;
+  font-size: 16px;
+  line-height: 1.5;
+  text-align: left;
+  transform-origin: top left;
+}
+.layout-column {
+  display: flex;
+  flex-direction: column;
+  max-width: 80ch;
+  height: 100%;
+  margin: 0 auto;
+  padding: 16px 16px 16px;
+  background: color-mix(in srgb, var(--game-bg, #000) 80%, transparent);
+}
+.layout-history {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 0;
+  overflow: hidden;
+}
+.layout-history p {
+  margin: 0 0 4px;
+  color: var(--game-story, var(--game-fg, #fff));
+}
+.layout-panel {
+  flex: none;
+  max-height: 58%;
+  margin: 16px 0;
+  padding: 12px 16px;
+  overflow-y: auto;
+  border: 1px solid var(--game-dim, currentColor);
+}
+.layout-panel h2 {
+  margin: 0 0 8px;
+  color: var(--game-accent, #fff);
+  font-size: 16px;
+}
+.layout-prompt {
+  display: flex;
+  gap: 1ch;
+  margin: 0;
+  color: var(--game-accent, #fff);
+}
+.layout-prompt span {
+  width: 1ch;
+  background: currentColor;
+}
+
+/* An option, wherever it is. */
+.layout-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  color: var(--game-fg, #fff);
+  white-space: nowrap;
+}
+.layout-option__hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.layout-list__written,
+.layout-list__icons {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.layout-list__icons {
+  flex-flow: row wrap;
+  gap: 4px 16px;
+  margin-top: 4px;
+}
+.layout-list--touch .layout-list__written {
+  display: grid;
+  grid-auto-flow: dense;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.layout-list--touch .layout-list__icons {
+  gap: 8px;
+  margin-top: 8px;
+}
+.layout-list--touch .layout-list__one {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-color: var(--game-dim, currentColor);
+  white-space: normal;
+}
+.layout-list--touch .layout-list__one--wide {
+  grid-column: span 2;
+}
+.layout-list--touch .layout-list__icons .layout-list__one {
+  flex: 1;
+  justify-content: center;
+  min-width: 44px;
+}
+/* The rows of corners, as the game has them: over everything, at the top and bottom edges. */
+.layout-row {
+  position: absolute;
+  right: 0;
+  left: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px;
+  pointer-events: none;
+}
+.layout-row--top {
+  top: 0;
+  align-items: flex-start;
+}
+.layout-row--bottom {
+  bottom: 0;
+  align-items: flex-end;
+}
+.layout-corner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  pointer-events: auto;
+}
+.layout-corner:nth-child(2) {
+  align-items: flex-end;
+  margin-left: auto;
+}
+.layout-corner__box {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.layout-corner:nth-child(2) .layout-corner__box {
+  justify-content: flex-end;
+}
+.layout-corner__box--boxed {
+  padding: 4px;
+}
+.layout-corner__button {
+  justify-content: center;
+  min-width: 36px;
+  border-color: var(--game-dim, currentColor);
+  background: color-mix(in srgb, var(--game-bg, #000) 80%, transparent);
+}
+.layout-frame:not(.layout-frame--desktop) .layout-corner__button {
+  min-width: 44px;
+  min-height: 44px;
+}
+/* Forward on top, left and right in the middle, back under; up and down in a column of their own. */
+.layout-pad {
+  display: flex;
+  flex-direction: column;
+}
+.layout-pad__grid {
+  display: grid;
+  grid-template-areas:
+    ". forward . up"
+    "left . right ."
+    ". back . down";
+  grid-template-columns: repeat(3, 44px) 52px;
+  grid-auto-rows: 44px;
+  gap: 4px;
+}
+.layout-pad__center {
+  grid-area: 2 / 2;
+  place-self: center;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--game-dim, currentColor);
+}
+.layout-pad__name {
+  height: 2lh;
+}
+.layout-pad__key {
+  justify-content: center;
+  padding: 0;
+  border-color: var(--game-dim, currentColor);
+  background: color-mix(in srgb, var(--game-bg, #000) 80%, transparent);
+}
+.layout-pad__key--goForward {
+  grid-area: forward;
+}
+.layout-pad__key--goBack {
+  grid-area: back;
+}
+.layout-pad__key--goLeft {
+  grid-area: left;
+}
+.layout-pad__key--goRight {
+  grid-area: right;
+}
+.layout-pad__key--goUp {
+  grid-area: up;
+  margin-left: 8px;
+}
+.layout-pad__key--goDown {
+  grid-area: down;
+  margin-left: 8px;
+}
+@media (max-width: 48rem) {
+  .layout-page {
+    height: auto;
+  }
+  .layout-page__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .layout-stage {
+    height: 70vh;
+  }
+}
+/* As in the game, the icons stay in sight at the foot of a panel that scrolls. */
+.layout-panel .layout-list__icons {
+  position: sticky;
+  bottom: -12px;
+  background: var(--game-bg, #000);
+}

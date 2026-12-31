@@ -1,16 +1,15 @@
 import { faArrowLeft, faBolt } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Button } from "@sito/ui";
-import { OPTION_LABELS } from "@terminal-void/web/options";
 import { Fragment, useEffect, useState } from "react";
 import { FieldGroup, GameText, InfoTip, Link, Switch, Tabs, type Tab } from "@/shared/components";
 import { OptionRow } from "@/features/screens/components/OptionRow";
 import { ScreenBackgrounds } from "@/features/screens/components/ScreenBackgrounds";
 import { SongBox } from "@/features/screens/components/SongBox";
 import type { MenusActions } from "@/features/screens/hooks/useMenus";
-import { LABELS_OF_OPTION, SHARED_BACKGROUNDS } from "@/features/screens/constants";
+import { SHARED_BACKGROUNDS } from "@/features/screens/constants";
 import type { Screen } from "@/features/screens/types";
-import { LABELS_AT, screensTo } from "@/features/screens/utils";
+import { appLabel, labelKeysOf, LABELS_AT, screensTo } from "@/features/screens/utils";
 import { langName, optionName, placeOf, WORDS } from "@/lang";
 import { useStudio } from "@/shared/hooks/useStudio";
 import { addressOf, isMissing, keyOf, rowAt, setTabInAddress, tabInAddress, type Project, type TextRow } from "@/shared/lib";
@@ -22,15 +21,6 @@ interface ScreenDetailProps {
   actions: MenusActions | undefined;
   onBack: () => void;
 }
-
-/** The app's own label of a button, in a language: what players read when the game writes none. */
-const appLabel = (key: string, lang: string | null): string | undefined => {
-  const all: Readonly<Record<string, Readonly<Record<string, string>>>> = OPTION_LABELS;
-  return all[lang ?? ""]?.[key] ?? all.en?.[key];
-};
-
-/** The labels of an option: its own id, or the ones it has instead. */
-const keysOf = (id: string): readonly string[] => LABELS_OF_OPTION[id] ?? [id];
 
 const isLabel = ({ path }: TextRow) => LABELS_AT.every((key, i) => path[i] === key);
 
@@ -97,7 +87,7 @@ export function ScreenDetail({ screen, project, actions, onBack }: ScreenDetailP
   };
 
   // An option's label is written in its own row; the labels of no option of the screen stay in a list of their own.
-  const labelsOf = (id: string) => (menus && actions ? keysOf(id).flatMap((key) => labels.filter(({ path }) => path.at(-1) === key)) : []);
+  const labelsOf = (id: string) => (menus && actions ? labelKeysOf(id).flatMap((key) => labels.filter(({ path }) => path.at(-1) === key)) : []);
   const inRows = new Set(options.flatMap(labelsOf));
   const otherLabels = labels.filter((row) => !inRows.has(row));
   const tabs: Tab[] = [];
@@ -152,7 +142,7 @@ export function ScreenDetail({ screen, project, actions, onBack }: ScreenDetailP
                       onOption={actions.setOption}
                       onCamp={actions.setCamp}
                       onHidden={actions.setHidden}
-                      says={typeof now === "string" && now !== "" ? now : appLabel(keysOf(id)[0] ?? id, lang)}
+                      says={typeof now === "string" && now !== "" ? now : appLabel(labelKeysOf(id)[0] ?? id, lang)}
                       text={
                         own.length > 0 &&
                         own.map((row) => {
