@@ -1301,6 +1301,7 @@ export const WORDS = {
     shows: { text: "Text", both: "Icon and text", icon: "Only the icon" } satisfies Record<Show, string>,
     likeRest: (way: string) => `Like the rest (${way})`,
     howShows: (name: string) => `${name}: how it shows`,
+    showsAs: "Shows as",
     wide: "Full width on a phone",
     iconSize: "Icon size",
     iconSizeOf: (name: string) => `${name}: icon size`,

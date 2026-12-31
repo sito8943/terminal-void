@@ -28,7 +28,7 @@ const SHOWS = Object.entries(WORDS.menus.shows).map(([value, label]) => ({ value
 
 const sizeName = (px: number) => WORDS.menus.sizeOption(px, WORDS.menus.sizeNames[px]);
 
-/** An option of the menus, with how it shows and where. */
+/** An option of the menus as a card: how it looks on top, its words, how it shows, and where. */
 export function OptionRow({ id, name, menus, usual, problems, onOption, onCamp, onHidden, text, says, picture }: OptionRowProps) {
   const words = WORDS.menus;
   const parts = partsOf(menus.options?.[id]);
@@ -43,16 +43,16 @@ export function OptionRow({ id, name, menus, usual, problems, onOption, onCamp, 
   const set = (more: OptionParts) => onOption(id, optionValue({ ...parts, ...more }), name);
 
   return (
-    <div className="option">
+    <article className="option" aria-label={name}>
       <div className="option__look">
         <OptionSample name={says || name} show={show} icon={parts.icon ?? menus.icons[id] ?? []} picture={picture} size={ownSize ?? gameSize ?? usualSize} />
         <IconUpload id={id} name={name} hasPicture={picture !== undefined} />
       </div>
-      {text ? <div className="option__text">{text}</div> : <strong>{name}</strong>}
+      {text ? <div className="option__text">{text}</div> : <strong className="option__name">{name}</strong>}
       <div className="option__show">
         <SelectField
-          label={words.howShows(name)}
-          isLabelHidden
+          label={words.showsAs}
+          aria-label={words.howShows(name)}
           data-key={`show-${id}`}
           value={parts.show ?? ""}
           options={[{ value: "", label: words.likeRest(usualName) }, ...SHOWS.filter(({ value }) => value !== "icon" || !keepsText || parts.show === "icon")]}
@@ -85,6 +85,6 @@ export function OptionRow({ id, name, menus, usual, problems, onOption, onCamp, 
           <ProblemNote problem={problem} />
         </div>
       ))}
-    </div>
+    </article>
   );
 }

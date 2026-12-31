@@ -341,23 +341,46 @@ h2 {
 .studio-settings .hint {
   margin: 0;
 }
-.option {
+/* The options of a screen: a grid of cards, as many side by side as fit. */
+.option-grid {
   display: grid;
-  grid-template-columns: 17rem minmax(11rem, 18rem) 16rem 1fr;
-  align-items: center;
-  gap: var(--sito-ui-space-1) var(--sito-ui-space-4);
-  padding-block: var(--sito-ui-space-2);
-  border-bottom: 1px solid var(--sito-ui-color-border);
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: var(--sito-ui-space-4);
 }
-/* The sample and, beside it, what changes its icon. */
-.option__look {
+.option {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sito-ui-space-2);
+  flex-direction: column;
+  gap: var(--sito-ui-space-3);
+  height: 100%;
+  padding: var(--sito-ui-space-3);
+  border: 1px solid var(--sito-ui-color-border);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, currentColor 3%, transparent);
+  transition: border-color 0.15s;
+}
+.option:hover,
+.option:focus-within {
+  border-color: color-mix(in srgb, var(--studio-accent) 60%, var(--sito-ui-color-border));
+}
+/* On top, the button as players see it, on the game's background; what changes its icon in its corner. */
+.option__look {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 5.5rem;
+  border-radius: 0.5rem;
+  background: var(--game-bg, #000);
 }
 .option__look .sample {
-  min-width: 0;
+  max-width: calc(100% - 5.5rem);
+  padding: 0;
+  background: none;
+}
+.option__look .option__tools {
+  position: absolute;
+  top: var(--sito-ui-space-1);
+  right: var(--sito-ui-space-1);
+  color: var(--game-fg, #fff);
 }
 .option__tools {
   display: flex;
@@ -377,21 +400,8 @@ h2 {
 .option__upload:focus-within {
   background: color-mix(in srgb, currentColor 12%, transparent);
 }
-.option__note {
-  grid-column: 2 / -1;
-}
-/* One switch under the other, so their labels don't break word by word. */
-.option__switches {
-  display: grid;
-  justify-items: start;
-  gap: var(--sito-ui-space-2);
-}
-.option__switches label {
-  white-space: nowrap;
-}
-.option__show {
-  display: grid;
-  gap: var(--sito-ui-space-2);
+.option__name {
+  font-size: 0.9375rem;
 }
 .option__text {
   display: grid;
@@ -400,6 +410,30 @@ h2 {
 .option__text .game-text textarea {
   min-height: 2.5rem;
   resize: none;
+}
+.option__show {
+  display: grid;
+  gap: var(--sito-ui-space-2);
+}
+/* At the foot of the card, one under the other, so their labels don't break word by word. */
+.option__switches {
+  display: grid;
+  justify-items: start;
+  gap: var(--sito-ui-space-2);
+  margin-top: auto;
+  padding-top: var(--sito-ui-space-3);
+  border-top: 1px solid var(--sito-ui-color-border);
+}
+.option__switches label {
+  white-space: nowrap;
+}
+.option__note {
+  margin: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .option {
+    transition: none;
+  }
 }
 /* In the game's colors, not the studio's. */
 .sample {
@@ -445,14 +479,6 @@ h2 {
   vertical-align: top;
 }
 
-@media (max-width: 62rem) {
-  .option {
-    grid-template-columns: 1fr;
-  }
-  .option__note {
-    grid-column: 1;
-  }
-}
 @media (max-width: 48rem) {
   .shell {
     grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr);
