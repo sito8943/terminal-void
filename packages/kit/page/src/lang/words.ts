@@ -1334,6 +1334,8 @@ export const WORDS = {
     placeShown: "The place's picture shows first.",
     editTexts: "Edit the texts",
     editBox: "Edit the corner box",
+    noShop: "This game has no shop: give an NPC a shop to have one.",
+    shopByNpc: "It only shows in rooms where a shop NPC stands.",
     dialogHint: "A dialog: it opens over the screen the player is on, with that screen's background.",
     zoomIs: (share: number) => `Zoom ${share}%: fit again`,
     zoomHint: "Ctrl or ⌘ with the wheel, or pinch, to zoom. Once zoomed in, scroll, Space+drag or the middle button move it.",

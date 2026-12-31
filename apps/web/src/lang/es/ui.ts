@@ -2,7 +2,9 @@ import { column } from "@/lang/format";
 import type { GenericFeedbackTexts, GenericUiTexts } from "@/lang/types";
 import { help } from "./help";
 import { options } from "./options";
+import { settings, settingsTitles } from "./settings";
 import { tips } from "./tips";
+import { tradeWith } from "./shop";
 import { update } from "./update";
 
 export const ui: GenericUiTexts = {
@@ -26,46 +28,12 @@ export const ui: GenericUiTexts = {
     skills: "Habilidades",
     spells: "Hechizos",
     credits: "Créditos",
-    settings: "Ajustes",
-    diceDetails: "Detalles de los dados",
+    settings: settingsTitles.settings,
+    diceDetails: settingsTitles.diceDetails,
     help: "Cómo se juega",
   },
   options,
-  settings: {
-    language: (name) => `Idioma: ${name}`,
-    switchHere: "Cambiar a español",
-    textSpeed: (speed) => `Velocidad: ${{ slow: "lenta", normal: "normal", fast: "rápida", instant: "al instante" }[speed]}`,
-    speeds: { slow: "Lenta", normal: "Normal", fast: "Rápida", instant: "Al instante" },
-    firstSpeed: {
-      hint: "Muévete por las velocidades para probarlas. Puedes cambiarla luego en Ajustes.",
-    },
-    firstAutoSave: {
-      title: "¿Guardar automáticamente?",
-      story: "La partida puede guardarse sola tras cada combate. Si no, recuerda guardarla tú en el campamento.",
-      hint: "Puedes cambiarlo luego en Ajustes.",
-      yes: "Sí",
-      no: "No",
-    },
-    battleLog: (fights) => `Combates: ${fights === "all" ? "todos" : "el último"}`,
-    battleLogDetail: "Los que ves en el Registro",
-    dice: (shown, total) => `Dados visibles: ${shown === total ? "todos" : shown === 0 ? "no" : `${shown} de ${total}`}`,
-    sound: (on) => `Sonido: ${on ? "sí" : "no"}`,
-    sfxVolume: (percent) => `Vol. efectos: ${percent}%`,
-    uiVolume: (percent) => `Texto y menús: ${percent ? `${percent}%` : "no"}`,
-    musicVolume: (percent) => `Música: ${percent ? `${percent}%` : "no"}`,
-    effects: (on) => `Efectos visuales: ${on ? "sí" : "no"}`,
-    autoSave: (on) => `Autoguardado: ${on ? "sí" : "no"}`,
-    autoSaveDetail: "Guarda la partida tras cada combate",
-    tips: (on) => `Consejos: ${on ? "sí" : "no"}`,
-    lessMotion: "Tu dispositivo pide menos movimiento",
-    showAll: "Mostrar todos",
-    hideAll: "Ocultar todos",
-    kinds: {
-      explore: "Exploración", initiative: "Iniciativa", attack: "Ataque", damage: "Daño", healing: "Curación", watch: "Guardia",
-      flee: "Huida", treasure: "Tesoro",
-    },
-    diceKind: (kind, shown) => `${kind}: ${shown ? "visible" : "oculto"}`,
-  },
+  settings,
   update,
   help,
   terminal: { exit: "Salir" },
@@ -80,7 +48,7 @@ export const ui: GenericUiTexts = {
     logEmpty: "El registro está vacío.",
     walkTo: (room) => `Ir a ${room}`,
     talkTo: (npc) => `Hablar con ${npc}`,
-    tradeWith: (npc) => `Comerciar con ${npc}`,
+    tradeWith,
     declineCommand: "Rechazar",
     objective: {
       defeat: (enemy, count) => (count > 1 ? `Derrota a ${enemy} ×${count}` : `Derrota a ${enemy}`),

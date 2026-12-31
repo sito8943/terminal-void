@@ -12,7 +12,6 @@ export const LOCALES: Record<LangCode, Locale> = localesOf(GENERIC_LOCALES, LOOK
 /** The languages this game offers. */
 export const LANGS: readonly LangCode[] = offeredLangs(GENERIC_LOCALES, LOOK);
 
-/** Each language in its own words. */
-export const LANG_NAMES: Record<LangCode, string> = { en: "English", es: "Español" };
+export { LANG_NAMES } from "./settings";
 
 export const DEFAULT_LANG: LangCode = LOOK.defaultLang;

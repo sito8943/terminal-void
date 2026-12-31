@@ -35,3 +35,21 @@ export interface DialogView {
   lines: readonly string[];
   buttons: readonly { label: string; detail: string }[];
 }
+
+/** A row of a panel the app builds itself. `text`: where the game writes its name. */
+export interface AppRow {
+  label: string;
+  detail?: string | undefined;
+  text?: readonly string[] | undefined;
+}
+
+/** What the app's own views put in a panel, with sample values. */
+export interface AppPanel {
+  title: string;
+  lines: readonly string[];
+  rows: readonly AppRow[];
+  question?: string | undefined;
+}
+
+/** Where a game has a shop, as the game decides it: nowhere, only where a shop NPC stands, or everywhere. */
+export type Shop = { at: "none" } | { at: "npc"; npc: string } | { at: "everywhere" };

@@ -40,6 +40,9 @@
     "./icons": "./src/shared/lib/icons/constants.ts",
     "./options": "./src/lang/options.ts",
     "./update": "./src/lang/update.ts",
+    "./settings": "./src/lang/settings.ts",
+    "./shop": "./src/lang/shop.ts",
+    "./dice": "./src/shared/lib/settings/categories.ts",
     "./theme": "./pwa/utils.ts",
     "./run": "./run.mjs"
   },

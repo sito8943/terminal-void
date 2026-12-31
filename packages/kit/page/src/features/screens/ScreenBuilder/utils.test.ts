@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { changedBox, joinColor, layoutEdit, pictureBehind, pictureTarget, readLayout, zoomAt, screenPlaces, splitColor } from "./utils";
+import { changedBox, joinColor, layoutEdit, pictureBehind, pictureTarget, readLayout, zoomAt, screenPlaces, shopOf, splitColor } from "./utils";
 
 it("reads only the boxes of the layout", () => {
   expect(readLayout({ desktop: { topRight: ["map"] }, button: { radius: "6", background: "#000000" } })).toEqual({ button: { background: "#000000" } });
@@ -66,4 +66,12 @@ it("zooms around a point, within its limits and never leaving a gap", () => {
   expect(zoomAt(near, 100, { x: 0, y: 0 }, base, place).zoom).toBe(4);
   expect(zoomAt(near, 0.1, { x: 0, y: 0 }, base, place)).toEqual({ zoom: 0.5, x: 0, y: 0 });
   expect(zoomAt({ zoom: 1, x: 0, y: 0 }, 2, { x: 900, y: 900 }, base, place)).toEqual({ zoom: 2, x: -200, y: -100 });
+});
+
+it("has a shop where the game would", () => {
+  const npcs = { ann: { room: "hall" }, bo: { room: "yard", shop: [] }, cy: { room: "hall", shop: [] } };
+  expect(shopOf({ npcs, game: {} }, "hall")).toEqual({ at: "npc", npc: "cy" });
+  expect(shopOf({ npcs, game: {} }, "cave")).toEqual({ at: "npc", npc: "bo" });
+  expect(shopOf({ game: { shopItems: { potion: 1 }, sellValues: {} } }, "hall")).toEqual({ at: "everywhere" });
+  expect(shopOf({ npcs: { ann: {} }, game: { shopItems: {}, sellValues: {} } }, "hall")).toEqual({ at: "none" });
 });
