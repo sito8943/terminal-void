@@ -312,54 +312,6 @@
   }
 }
 
-/* A screen in a page of its own: its backgrounds side by side, then its name and tabs. */
-.detail--screen {
-  height: 100%;
-  grid-template: "head" auto "body" 1fr / minmax(0, 60rem);
-}
-.detail.detail--screen .detail__head {
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-}
-.detail__backgrounds {
-  display: grid;
-  gap: var(--sito-ui-space-2);
-}
-/* On wide pages, the backgrounds beside the name; on narrow ones, above it. */
-.detail.detail--screen .detail__head {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sito-ui-space-5);
-}
-.detail.detail--screen .detail__backgrounds {
-  flex: 1 1 26rem;
-  min-width: min(100%, 18rem);
-}
-.detail.detail--screen .detail__backgrounds:has(.detail__portraits--one) {
-  flex-grow: 0;
-}
-/* Several pictures: one row that scrolls sideways. */
-.detail.detail--screen .detail__portraits.detail__portraits--strip {
-  grid-auto-columns: minmax(14rem, 17rem);
-  grid-auto-flow: column;
-  grid-template-columns: none;
-  overflow-x: auto;
-  padding-bottom: var(--sito-ui-space-2);
-  scroll-snap-type: x proximity;
-  overscroll-behavior-x: contain;
-}
-.detail__portraits--strip > .screen-media {
-  scroll-snap-align: start;
-}
-.detail.detail--screen .detail__heading {
-  position: sticky;
-  top: var(--sito-ui-space-3);
-  flex: 1 1 20rem;
-  align-self: flex-start;
-  max-width: 30rem;
-  min-width: 0;
-}
-
 /* One background: its picture, then what else the screen has, in one panel. */
 .screen-media {
   display: grid;
@@ -521,16 +473,6 @@
   .song__play:hover:not(:disabled) {
     transform: none;
   }
-}
-.detail.detail--screen .detail__portraits {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
-}
-.detail.detail--screen .detail__portraits--one {
-  grid-template-columns: minmax(0, 26rem);
-}
-.detail.detail--screen .detail__portraits .detail__picture {
-  padding: 0;
-  font-size: 2rem;
 }
 .screen-song {
   margin-top: var(--sito-ui-space-2);

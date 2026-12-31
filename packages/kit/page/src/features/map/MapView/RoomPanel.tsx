@@ -49,6 +49,7 @@ export function RoomPanel({ id, project, map, actions, onClose, onDelete }: Room
         onSet={(key, value) => void actions.set(id, key, value)}
         onConnect={(to) => void actions.connect(id, to)}
         onDisconnect={(to) => void actions.disconnect(id, to)}
+        onDirection={(to, direction) => void actions.direct(id, to, direction)}
       />
     </SidePanel>
   );

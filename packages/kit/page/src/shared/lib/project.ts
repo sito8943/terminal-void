@@ -8,9 +8,14 @@ import type { Edit, Menus, Path, Places, TextRow, TextValue } from "./types";
 function changedMenus(menus: Menus, [part, id]: readonly string[], value: unknown): Menus {
   if (part === "campOnly") return { ...menus, campOnly: value as string[] | null };
   if (part === "hiddenOptions") return { ...menus, hiddenOptions: value as string[] | null };
+  if (part === "layout") {
+    if (id === undefined) return { ...menus, layout: value as Record<string, unknown> | null };
+    const { [id]: _, ...others } = menus.layout ?? {};
+    return { ...menus, layout: value === null ? others : { ...others, [id]: value } };
+  }
   if (part === "blackScreens") return { ...menus, blackScreens: value as string[] | null };
+  if (part === "shadeMenuOnly") return { ...menus, shadeMenuOnly: value as string[] | null };
   if (part === "songs") return { ...menus, songs: value as Record<string, string> | null };
-  if (part === "nameLast") return { ...menus, nameLast: value as boolean | null };
   if (part === "autoSave") return { ...menus, autoSave: value as boolean | null };
   if (part !== "options" || id === undefined) return menus;
   const { [id]: _, ...others } = isTable(menus.options) ? menus.options : {};

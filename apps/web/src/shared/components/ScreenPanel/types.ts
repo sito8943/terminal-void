@@ -10,6 +10,8 @@ export interface ScreenPanelProps {
   showOptions: boolean;
   /** Click on the panel while typing shows everything. */
   onSkip?: () => void;
+  /** Options that stand elsewhere, not in the list. */
+  hidden?: ReadonlySet<number>;
   /** Highlighted option (keyboard cursor). */
   selected: number;
   onChoose: (option: Option) => void;

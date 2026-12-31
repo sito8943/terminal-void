@@ -25,6 +25,8 @@ const feeding = (more: object) => ({ "skills.brace.cost": "passive", "skills.bra
 /** A skill that gives more attacks. */
 const moreAttacks = (count?: number) => ({ "skills.grit.effects": [{ do: "moreAttacks", ...(count !== undefined && { count }) }] });
 
+/** A room with two ways out, each with its way back, and these directions. */
+const ways = (directions: unknown, rest: Record<string, unknown> = {}) => ({ "rooms.gate.exits": ["hall", "throne"], "rooms.hall.exits": ["gate"], "rooms.throne.exits": ["gate"], "rooms.gate.directions": directions, ...rest });
 const d6 = { count: 1, sides: 6, bonus: 0 };
 /** A game with stats. */
 const scored = { stats: { str: {}, wis: {}, cha: {} }, "classes.knight.mainStat": "str", "classes.witch.mainStat": "cha" };
@@ -105,6 +107,16 @@ describe("checkGame", () => {
     expectOne({ "rooms.gate.spar": { xpShare: "half" } }, "error", "rooms.gate.spar.xpShare", "from 0 to 1");
     expectOne({ classes: {}, "rooms.gate.spar": {} }, "error", "rooms.gate.spar", "has none");
     expectOne({ "rooms.gate.spar": { level: [0, 0] } }, "warning", "rooms.gate.spar.level", 'Did you mean "levels"');
+  });
+
+  it("checks directions: exits of the room, one each way, and the opposite way back", () => {
+    const at = "rooms.gate.directions";
+    expect(found(ways({ hall: "up", throne: "left" }, { "rooms.hall.directions": { gate: "down" } }))).toEqual([]);
+    expectOne(ways("up"), "error", at, "table by exit");
+    expectOne(ways({ cellar: "up" }), "error", `${at}.cellar`, "not an exit");
+    expectOne(ways({ hall: "north" }), "error", `${at}.hall`, 'no direction "north"');
+    expectOne(ways({ hall: "up", throne: "up" }), "error", `${at}.throne`, "Only one exit");
+    expectOne(ways({ hall: "forward" }, { "rooms.hall.directions": { gate: "left" } }), "warning", `${at}.hall`, "opposite is back");
   });
 
   it("checks NPC shops: items that exist and have a price, and prices nobody can reach", () => {

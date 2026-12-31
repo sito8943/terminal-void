@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { changedData } from "./data";
 import { idFrom } from "./ids";
-import { sparWith, addRoom, areConnected, beforeAt, connect, disconnect, mapOf, moveRoom, moveRooms, placesOf, removeRoom, setInRoom, startIn, STUDIO_FILE } from "./map";
+import { sparWith, addRoom, areConnected, beforeAt, connect, disconnect, mapOf, moveRoom, moveRooms, placesOf, removeRoom, setDirection, setInRoom, startIn, STUDIO_FILE } from "./map";
 import type { Edit, Editing, GameMap, Places, TextRow } from "./types";
 
 const data = {
@@ -131,4 +131,26 @@ it("sorts the rooms of a scenario in the file, and undoing puts them back", () =
   expect(Object.keys(undone(moveRoom(map, "gate", "stair")).rooms)).toEqual(Object.keys(map.rooms));
   // Where it already is: nothing.
   expect(moveRoom(map, "hall", beforeAt(map, yard, "hall", 1))).toEqual([]);
+});
+
+it("gives the way back the opposite direction, only where none is said", () => {
+  const edits = setDirection(map, "gate", "hall", "forward");
+  expect(after(edits).rooms.gate?.directions).toEqual({ hall: "forward" });
+  expect(after(edits).rooms.hall?.directions).toEqual({ gate: "back" });
+  expect(undone(edits).rooms.hall?.directions).toBeUndefined();
+  // Changed: what the way back says stays.
+  expect(after(setDirection(after(edits), "gate", "hall", "left"), after(edits)).rooms.hall?.directions).toEqual({ gate: "back" });
+  // Another exit of the room back already goes that way.
+  const taken = after(setDirection(map, "hall", "pit", "back"));
+  expect(after(setDirection(taken, "gate", "hall", "forward"), taken).rooms.hall?.directions).toEqual({ pit: "back" });
+  expect(setDirection(map, "gate", "hall", null)).toEqual([]);
+});
+
+it("takes the direction away with the path or the room", () => {
+  const set = after([...setDirection(map, "gate", "hall", "forward")]);
+  const apart = after(disconnect(set, "gate", "hall"), set);
+  expect(apart.rooms.gate?.directions).toBeUndefined();
+  expect(apart.rooms.hall?.directions).toBeUndefined();
+  const gone = after(removeRoom(set, [], [], "gate"), set);
+  expect(gone.rooms.hall?.directions).toBeUndefined();
 });

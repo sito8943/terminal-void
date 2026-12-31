@@ -1,4 +1,4 @@
-import { entryOf, lookup, type GameData, type GroupData } from "../game-data";
+import { entryOf, lookup, type Direction, type GameData, type GroupData } from "../game-data";
 import { msg, ref } from "../messages";
 import type { Character, GameState, Message } from "../types";
 
@@ -26,6 +26,12 @@ export function groupsIn(game: GameData, room: string, level: number): GroupData
   return lookup(game, "areas", areaOf(game, room)).groups.filter(
     (group) => level >= (group.minLevel ?? 1) && level <= (group.maxLevel ?? Infinity) && placedIn(group, room, scenario) && group.enemies.every((enemy) => comesTo(game, enemy, scenario)),
   );
+}
+
+/** The way the exit of `from` to `to` goes, seen from `from`; undefined for an exit without one. */
+export function directionOf(game: GameData, from: string, to: string): Direction | undefined {
+  const { exits, directions } = lookup(game, "rooms", from);
+  return directions && exits.includes(to) ? entryOf(directions, to) : undefined;
 }
 
 /** The boss waiting in this room, or null if there is none or the hero already defeated it. */

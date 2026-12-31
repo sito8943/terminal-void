@@ -26,4 +26,6 @@ export interface Screen {
   backgrounds: readonly string[];
   /** The parts of the studio where the things it shows are written (their names and descriptions). */
   things?: readonly ViewId[];
+  /** Not a screen of its own: a dialog over whatever screen the player is on. */
+  dialog?: true;
 }

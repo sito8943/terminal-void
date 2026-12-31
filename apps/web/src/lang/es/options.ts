@@ -38,4 +38,10 @@ export const options = {
   spar: "Combate de práctica",
   sneak: "Pasar a escondidas",
   settings: "Ajustes",
+  goForward: "Adelante",
+  goBack: "Atrás",
+  goLeft: "Izquierda",
+  goRight: "Derecha",
+  goUp: "Subir",
+  goDown: "Bajar",
 };

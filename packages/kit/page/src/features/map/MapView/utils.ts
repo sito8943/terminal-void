@@ -1,4 +1,4 @@
-import { areaOf, exitsOf, nameIn, placesOf, problemsAt, type GameMap, type Point, type Project } from "@/shared/lib";
+import { areaOf, DIRECTIONS, exitsOf, nameIn, placesOf, problemsAt, type GameMap, type Point, type Project } from "@/shared/lib";
 import { WORDS } from "@/lang";
 import { TONES } from "./constants";
 import type { RoomCard, Way } from "./types";
@@ -55,3 +55,19 @@ export function waysOf(map: GameMap, cards: readonly RoomCard[]): Way[] {
 
 /** Something the file says and the game doesn't have stays in the list, or it would look like another one. */
 export const withOwn = (ids: readonly string[], own: string | undefined) => (own === undefined || ids.includes(own) ? ids : [own, ...ids]);
+
+/** The directions a path can have, with the ones other paths of the room took marked and off. What the file says stays listed. */
+export function directionOptions(directions: Readonly<Record<string, string>>, to: string, roomName: (id: string) => string) {
+  const words = WORDS.map;
+  const own = directions[to];
+  const odd = own === undefined || (DIRECTIONS as readonly string[]).includes(own) ? [] : [{ value: own, label: own }];
+  return [
+    { value: "", label: words.noDirection },
+    ...DIRECTIONS.map((direction) => {
+      const other = Object.keys(directions).find((exit) => exit !== to && directions[exit] === direction);
+      const name = words.directions[direction];
+      return other === undefined ? { value: direction, label: name } : { value: direction, label: words.directionTaken(name, roomName(other)), disabled: true };
+    }),
+    ...odd,
+  ];
+}

@@ -1,7 +1,9 @@
+import type { Direction } from "@terminal-void/engine";
 import { FieldGroup, GameText, ProblemNote, RemovableList, SelectField } from "@/shared/components";
 import { Switch } from "@/shared/components/core";
 import { WORDS } from "@/lang";
-import { exitsOf, nameIn, problemsAt, rowAt, type GameMap, type Project, type SparData } from "@/shared/lib";
+import { directionsOf, exitsOf, nameIn, problemsAt, rowAt, type GameMap, type Project, type SparData } from "@/shared/lib";
+import { DirectionField } from "./DirectionField";
 import { ScenarioPicker } from "./ScenarioPicker";
 import { SparFields } from "./SparFields";
 import { withOwn } from "./utils";
@@ -13,10 +15,11 @@ export interface RoomFieldsProps {
   onSet: (key: "scenario" | "feature" | "boss" | "canCamp" | "quiet" | "spar", value: string | boolean | SparData | null) => void;
   onConnect: (to: string) => void;
   onDisconnect: (to: string) => void;
+  onDirection: (to: string, direction: Direction | null) => void;
 }
 
 /** Everything about one room that can be written: in the map's panel, and in a scenario's dialog. */
-export function RoomFields({ id, project, map, onSet, onConnect, onDisconnect }: RoomFieldsProps) {
+export function RoomFields({ id, project, map, onSet, onConnect, onDisconnect, onDirection }: RoomFieldsProps) {
   const { texts, lang } = project.editing;
   const words = WORDS.map;
   const room = map.rooms[id];
@@ -24,6 +27,7 @@ export function RoomFields({ id, project, map, onSet, onConnect, onDisconnect }:
   const exits = exitsOf(map, id);
   const named = (table: string, ids: readonly string[]) => ids.map((one) => ({ value: one, label: nameIn(texts, lang, table, one) }));
   const roomName = (one: string) => nameIn(texts, lang, "rooms", one);
+  const directions = directionsOf(map, id);
   const others = Object.keys(map.rooms).filter((other) => other !== id && !exits.includes(other));
 
   // A boss waits in one room only: those waiting elsewhere aren't offered.
@@ -58,9 +62,9 @@ export function RoomFields({ id, project, map, onSet, onConnect, onDisconnect }:
       <Switch label={words.quiet} info={words.quietInfo} data-key="quiet" isOn={room.quiet === true} onChange={(on) => onSet("quiet", on ? true : null)} />
       <Switch label={words.spar.on} data-key="spar" isOn={room.spar !== undefined} onChange={(on) => onSet("spar", on ? {} : null)} />
       {room.spar !== undefined && <SparFields spar={room.spar} onChange={(spar) => onSet("spar", spar)} />}
-      <FieldGroup label={words.fields.paths}>
+      <FieldGroup label={words.fields.paths} info={words.pathsInfo}>
         {exits.length === 0 && <p className="hint">{words.noPaths}</p>}
-        <RemovableList items={exits.map((to) => ({ id: to, name: roomName(to) }))} removeLabel={words.removePath} onRemove={(to) => onDisconnect(to)} />
+        <RemovableList items={exits.map((to) => ({ id: to, name: roomName(to), field: <DirectionField name={roomName(to)} to={to} directions={directions} roomName={roomName} onChange={(direction) => onDirection(to, direction)} /> }))} removeLabel={words.removePath} onRemove={(to) => onDisconnect(to)} />
         {others.length > 0 && (
           <SelectField
             label={words.connectTo}

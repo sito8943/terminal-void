@@ -293,11 +293,13 @@ export type BattleMove = "attack" | "skills" | "spells" | "potions" | "flee" | "
 /**
  * An option with an icon. `leave`: walk to another area. `boss`: walk to a room with a boss the hero knows is there.
  * `search`: what there is to try in a room. `accept`, `decline`: the answer to a quest someone offers. `spar`: a practice fight.
+ * `goForward`…`goDown`: an exit that has that direction (`back` is the Back button of the menus).
  */
 export type OptionIcon =
   | "walk" | "leave" | "boss" | "search" | "camp" | "rest" | "map" | "character" | "inventory" | "shop" | "quests" | "accept" | "decline" | "spar" | "log" | "help" | "save" | "mainMenu" | "back"
   | "continue" | "newGame" | "heroes" | "delete" | "settings" | "credits"
-  | "attack" | "skills" | "spells" | "potion" | "flee" | "sneak" | "endTurn";
+  | "attack" | "skills" | "spells" | "potion" | "flee" | "sneak" | "endTurn"
+  | "goForward" | "goBack" | "goLeft" | "goRight" | "goUp" | "goDown";
 
 /** `icon`: only the icon, in a small button at the end of the list. The terminal version always writes the text. */
 export type OptionShow = "text" | "both" | "icon";
@@ -323,6 +325,30 @@ export type CampOption = Extract<OptionIcon, "character" | "inventory" | "log" |
 /** Options a game can take out of its menus. */
 export type HideableOption = Extract<OptionIcon, "log">;
 
+/** A corner of the whole screen, where the app puts a group of options. */
+export type LayoutCorner = "topLeft" | "topRight" | "bottomLeft" | "bottomRight";
+
+/** Screen widths: `phone` under 640px, `tablet` 640-1023px, `desktop` 1024px and more. */
+export type LayoutBreakpoint = "phone" | "tablet" | "desktop";
+
+/**
+ * Options the app takes out of the list and puts together in a corner, by what they are about: `system` (map, help, main menu…),
+ * `hero` (character, inventory, quests) and `move` (the exits of a room that have a direction, as a pad). The game doesn't choose where.
+ */
+export type OptionGroup = "system" | "hero" | "move";
+
+/** How a box looks: `background` is a color with its opacity (#rrggbbaa or #rrggbb), `radius` its corners in CSS pixels. */
+export interface BoxLook {
+  background?: string;
+  radius?: number;
+}
+
+/** How the groups in the corners look. `corner`: the box of each group. `button`: each option in one. */
+export interface OptionLayout {
+  corner?: BoxLook;
+  button?: BoxLook;
+}
+
 // --- The whole look ---
 
 /** At least one language; `defaultLang` is one of them. */
@@ -342,8 +368,12 @@ export type GameLook = AppLook & GameLanguages & {
   campOnly?: readonly CampOption[];
   /** Options no menu has, neither the game menu nor camp. Without it, none. */
   hiddenOptions?: readonly HideableOption[];
+  /** How the groups of options in the corners of the screen look. Without it, the app's own look. */
+  layout?: OptionLayout;
   /** Screens of the app (ids in `SCREEN_IDS`) with no background picture at all: neither their own nor the place's. Fights still show the place's. Without it, none. */
   blackScreens?: readonly string[];
+  /** Screens of the app (ids in `SCREEN_IDS`) where the dark shade that keeps the text readable covers only the menu at the bottom, not the whole text column, so the picture shows above it. Without it, none. */
+  shadeMenuOnly?: readonly string[];
   /**
    * A song that loops while a screen is open: screen id (`SCREEN_IDS`) or group (`SCREEN_GROUPS`) → song id, the name of a file of `songs/`
    * (.mp3 or .ogg). A screen's own wins over its group's; one with none is silent, and so are fights. Without it, no music.
@@ -351,8 +381,6 @@ export type GameLook = AppLook & GameLanguages & {
   songs?: Readonly<Record<string, string>>;
   /** By id, the address of each file of `songs/`. Not written in look.json: the loader finds them, like the pictures. */
   songFiles?: Readonly<Record<string, string>>;
-  /** Asks the name of a new hero after everything else. Without it, first. */
-  nameLast?: boolean;
   /** Whether auto-save starts on. New players are asked about it, with this answer first. Without it, it starts off and nobody is asked. */
   autoSave?: boolean;
   /** Notes that replace a standard sound. */

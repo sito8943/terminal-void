@@ -1,3 +1,4 @@
+import type { Direction } from "@terminal-void/engine";
 import { dataFile, GAME, idsOf, tableOf, valueAt } from "./data";
 import { isTable } from "./menus";
 import { textsFile, withoutWords } from "./texts";
@@ -11,6 +12,9 @@ export const STUDIO_FILE = "studio.json";
 export const COLUMN = 280;
 export const ROW = 190;
 export const GRID = 20;
+
+export const DIRECTIONS: readonly Direction[] = ["forward", "back", "left", "right", "up", "down"];
+const OPPOSITES: Readonly<Record<Direction, Direction>> = { forward: "back", back: "forward", left: "right", right: "left", up: "down", down: "up" };
 
 /** The rooms as their file has them, and what can go in one. Undefined: they can't be read. */
 export function mapOf({ data: { rooms, scenarios, areas, features, enemies, game }, places }: Pick<Editing, "data" | "places">): GameMap | undefined {
@@ -29,6 +33,11 @@ export function mapOf({ data: { rooms, scenarios, areas, features, enemies, game
 export const exitsOf = (map: GameMap, id: string): readonly string[] => {
   const exits: unknown = map.rooms[id]?.exits;
   return Array.isArray(exits) ? exits.filter((to): to is string => typeof to === "string") : [];
+};
+/** By exit, the way it goes, as the file says it. */
+export const directionsOf = (map: GameMap, id: string): Readonly<Record<string, Direction>> => {
+  const directions: unknown = map.rooms[id]?.directions;
+  return isTable(directions) ? (directions as Record<string, Direction>) : {};
 };
 export const areaOf = (map: GameMap, id: string): string => map.scenarios[map.rooms[id]?.scenario ?? ""]?.area ?? "";
 
@@ -161,11 +170,32 @@ export const connect = (map: GameMap, a: string, b: string): Edit[] =>
     ? []
     : ([[a, b], [b, a]] as const).filter(([from, to]) => !exitsOf(map, from).includes(to)).map(([from, to]) => roomEdit(map, from, "exits", [...exitsOf(map, from), to]));
 
-const without = (map: GameMap, from: string, to: string): Edit[] =>
-  exitsOf(map, from).includes(to)
-    ? [roomEdit(map, from, "exits", exitsOf(map, from).filter((id) => id !== to))]
-    : [];
+/** The room's directions with the one to `to` changed; a room with none left says nothing. */
+function directionEdit(map: GameMap, from: string, to: string, direction: Direction | null): Edit {
+  const { [to]: _, ...others } = directionsOf(map, from);
+  const next = direction === null ? others : { ...others, [to]: direction };
+  return roomEdit(map, from, "directions", Object.keys(next).length > 0 ? next : null);
+}
+
+const without = (map: GameMap, from: string, to: string): Edit[] => [
+  ...(exitsOf(map, from).includes(to) ? [roomEdit(map, from, "exits", exitsOf(map, from).filter((id) => id !== to))] : []),
+  ...(Object.hasOwn(directionsOf(map, from), to) ? [directionEdit(map, from, to, null)] : []),
+];
 export const disconnect = (map: GameMap, a: string, b: string): Edit[] => [...without(map, a, b), ...without(map, b, a)];
+
+/**
+ * The way the exit from `from` to `to` goes (`null`: none). The way back gets the opposite one when it has none and no other exit
+ * of that room goes there; what is already said stays.
+ */
+export function setDirection(map: GameMap, from: string, to: string, direction: Direction | null): Edit[] {
+  if ((directionsOf(map, from)[to] ?? null) === direction) return [];
+  const edit = directionEdit(map, from, to, direction);
+  if (direction === null || !exitsOf(map, to).includes(from)) return [edit];
+  const back = directionsOf(map, to);
+  const opposite = OPPOSITES[direction];
+  const isFree = !Object.hasOwn(back, from) && !Object.values(back).includes(opposite);
+  return isFree ? [edit, directionEdit(map, to, from, opposite)] : [edit];
+}
 
 /** `null` takes it out of the room. */
 export const setInRoom = (map: GameMap, id: string, key: "scenario" | "feature" | "boss" | "canCamp" | "quiet" | "spar", value: string | boolean | SparData | null): Edit[] => [roomEdit(map, id, key, value)];

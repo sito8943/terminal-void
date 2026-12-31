@@ -1,3 +1,4 @@
+import type { Direction } from "@terminal-void/engine";
 export type Path = readonly string[];
 export type TextValue = string | string[];
 
@@ -92,13 +93,16 @@ export interface Menus {
   campOnly: string[] | null;
   /** Options no menu has. */
   hiddenOptions: string[] | null;
+  /** How the groups of options in the corners of the screen look, as look.json has it. */
+  layout: Record<string, unknown> | null;
   autoSave: boolean | null;
   /** Screen (or group) → the id of the song that loops on it. */
   songs: Record<string, string> | null;
   /** Screens with no background picture at all. */
   blackScreens: string[] | null;
+  /** Screens shaded only behind the menu. */
+  shadeMenuOnly: string[] | null;
   /** Whether a new hero is asked the name after the race, gender and class. */
-  nameLast: boolean | null;
   colors: Record<string, unknown>;
   icons: Record<string, readonly string[]>;
   keepText: readonly string[];
@@ -109,6 +113,8 @@ export interface Menus {
 export interface RoomData {
   scenario: string;
   exits: readonly string[];
+  /** By exit, the way it goes; one exit per direction. */
+  directions?: Readonly<Record<string, Direction>>;
   feature?: string;
   boss?: string;
   /** false: the hero can't make camp here. */

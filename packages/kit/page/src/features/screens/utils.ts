@@ -1,5 +1,6 @@
+import { OPTION_LABELS } from "@terminal-void/web/options";
 import type { Path } from "@/shared/lib";
-import { SCREENS } from "./constants";
+import { LABELS_OF_OPTION, SCREENS } from "./constants";
 import type { Screen } from "./types";
 
 /** Where a game writes over the label of a button. */
@@ -33,3 +34,16 @@ export function clockOf(seconds: number): string {
   const whole = Math.max(0, Math.floor(seconds));
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
 }
+
+/** The app's own label of a button, in a language: what players read when the game writes none. */
+export const appLabel = (key: string, lang: string | null): string | undefined => {
+  const all: Readonly<Record<string, Readonly<Record<string, string>>>> = OPTION_LABELS;
+  return all[lang ?? ""]?.[key] ?? all.en?.[key];
+};
+
+/** The labels of an option: its own id, or the ones it has instead. */
+export const labelKeysOf = (id: string): readonly string[] => LABELS_OF_OPTION[id] ?? [id];
+
+/** The game's own colors, for the previews. */
+export const colorsOf = (colors: Record<string, unknown> | undefined): Record<string, string> =>
+  Object.fromEntries(["bg", "fg", "dim", "accent", "story"].flatMap((key) => (typeof colors?.[key] === "string" ? [[`--game-${key}`, colors[key]]] : [])));

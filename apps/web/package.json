@@ -39,6 +39,7 @@
     "./tooling": "./tooling/index.ts",
     "./icons": "./src/shared/lib/icons/constants.ts",
     "./options": "./src/lang/options.ts",
+    "./update": "./src/lang/update.ts",
     "./theme": "./pwa/utils.ts",
     "./run": "./run.mjs"
   },

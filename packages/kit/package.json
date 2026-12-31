@@ -29,6 +29,7 @@
     "@sito/ui": "0.18.0",
     "@terminal-void/engine": "workspace:*",
     "@terminal-void/loader": "workspace:*",
+    "@terminal-void/look": "workspace:*",
     "@terminal-void/srd": "workspace:*",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",

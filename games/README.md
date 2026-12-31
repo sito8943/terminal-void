@@ -363,6 +363,26 @@ In `look.json`, `damageElements` gives each damage type its sound and color (see
 A weapon of another class, or one the hero already has, never drops: a boss can have one for each class, all with `"chance": 1`.
 The weapon of a boss is told with `boss.loot` of the story; the rest, with the app's own words.
 
+## Directions of the exits
+
+Optional. A room can say which way some of its exits go, in `rooms.json`:
+
+```json
+"hall": {
+  "scenario": "school",
+  "exits": ["library", "armory", "courtyard", "cellar"],
+  "directions": { "library": "left", "armory": "right", "courtyard": "forward" }
+}
+```
+
+- The directions are `forward`, `back`, `left`, `right`, `up` and `down`, as seen from that room: the hero has no facing. Each one is
+  for one exit only, so a room has six at most.
+- The option of that exit says the way ("Left · Library"), and typing the direction or "walk to Library" takes it. On the web it is
+  a button of the pad at the bottom right.
+- An exit without a direction is in the list by its name, as always.
+- The way back is its own: give `library` `{ "hall": "right" }`. `check-game` warns when the two are not opposite (forward and
+  back, left and right, up and down).
+
 ## Where enemies show up
 
 An area's `groups` bring enemies to every room of its scenarios. `scenarios` on an enemy keeps it to some of them:
@@ -661,7 +681,7 @@ Write these blanks, not the numbers: when `data/` changes, the text does too.
 |---|---|---|
 | Area | `pictures/areas/boot_sector.webp` | In `look.json`, `"pictures": { "areas": { "boot_sector": { "focus": "68% 50%" } } }`: what stays in view on a phone (a CSS `object-position`; the center without it) |
 | Scenario | `pictures/scenarios/sewers.webp` | The same as an area, and optional: while the hero is in one of its rooms it is the background instead of its area's |
-| Screen | `pictures/screens/title.webp` | The same, and optional: the background of that screen of the app, over the place's (on `menu`, the explore screen, the place's comes first). Ids: `newHero` (shared: the background of every step of creating a hero, `name`, `race`, `subrace`, `gender` and `class`, that has no picture of its own), `title`, `name`, `race`, `subrace`, `gender`, `class`, `heroes`, `deleteHero`, `confirmDelete`, `menu`, `character`, `skills`, `spells`, `inventory`, `shop`, `map`, `bought`, `log`, `credits`, `help`, `textSpeed`, `autoSave`, `settings`, `diceDetails`. Battles show the place's. To leave a screen with no picture at all (neither its own nor the place's), list its id in `look.json`: `"blackScreens": ["character", "inventory"]` |
+| Screen | `pictures/screens/title.webp` | The same, and optional: the background of that screen of the app, over the place's (on `menu`, the explore screen, the place's comes first). Ids: `newHero` (shared: the background of every step of creating a hero, `name`, `race`, `subrace`, `gender` and `class`, that has no picture of its own), `title`, `name`, `race`, `subrace`, `gender`, `class`, `heroes`, `deleteHero`, `confirmDelete`, `menu`, `character`, `skills`, `spells`, `inventory`, `shop`, `map`, `bought`, `log`, `credits`, `help`, `textSpeed`, `autoSave`, `settings`, `diceDetails`. Battles show the place's. To leave a screen with no picture at all (neither its own nor the place's), list its id in `look.json`: `"blackScreens": ["character", "inventory"]`. To keep a screen's picture clear above its menu (the dark shade only behind the menu at the bottom, not the whole text column): `"shadeMenuOnly": ["title"]` |
 | Enemy | `pictures/enemies/slime.webp` | `"enemies": { "slime": { "height": 0.55 } }`: next to the tallest one (1) |
 | Race | `pictures/races/dwarf.webp`, or `dwarf_female.webp` in a game with genders | Square and transparent |
 | Class | `pictures/classes/mage.webp`, or `mage_female.webp` in a game with genders | The same. Shown while picking the class and, without portraits of races, on the character sheet |
@@ -701,9 +721,37 @@ Optional, both in `look.json`:
   nobody is asked. Players can always change it in Settings.
 - `hiddenOptions`: options no menu has, neither the game menu nor camp. Only `"log"` can be hidden, as in `"hiddenOptions": ["log"]`.
 
+### Buttons in the corners of the screen
+
+Outside fights, the web game takes some options out of the list and puts them in the corners of the whole screen, by what they are.
+There is nothing to set up:
+
+| Group | Options | Desktop and tablet (640px and more) | Phone |
+| --- | --- | --- | --- |
+| The hero's | `character`, `inventory`, `quests` | top left | top right, before the game's |
+| The game's | `map`, `help`, `settings`, `credits`, `log`, `save`, `mainMenu` | top right | top right |
+| Ways out | the exits with a direction (see "Directions of the exits") | bottom right, as a pad | bottom right, as a pad |
+
+Each is in its corner only while the screen open has it, and the others keep their numbers in the list. A game's button shows the
+icon, the text or both, as `options` says; the pad always shows the icon (`goForward`, `goBack`, `goLeft`, `goRight`, `goUp`,
+`goDown`: draw them or give them a picture like any other) and, under it, where the highlighted way leads. In a fight everything
+is in the list. The terminal version has no corners.
+
+`layout` (optional, in `look.json`) says how they look:
+
+```json
+"layout": {
+  "corner": { "background": "#1a1208cc", "radius": 8 },
+  "button": { "background": "#3a2a10", "radius": 6 }
+}
+```
+
+`corner` is the box around each corner and `button` each button: `background` is `#rrggbb`, or `#rrggbbaa` with its opacity, and
+`radius` is from 0 to 64 pixels.
+
 ### The name of a new hero
 
-Optional, in `look.json`: `"nameLast": true` asks it after the race, the gender and the class. Without it, it is the first thing asked.
+It is asked last, after the race, the gender and the class.
 
 ### Option icons
 

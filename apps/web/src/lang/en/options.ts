@@ -38,4 +38,10 @@ export const options = {
   sneak: "Sneak past",
   spar: "Spar",
   settings: "Settings",
+  goForward: "Forward",
+  goBack: "Go back",
+  goLeft: "Left",
+  goRight: "Right",
+  goUp: "Up",
+  goDown: "Down",
 };

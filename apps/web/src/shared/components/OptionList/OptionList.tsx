@@ -11,13 +11,13 @@ import { fullRows, labelParts } from "./utils";
  * view at the bottom of a panel that scrolls (so the list has no box of its own: the panel holds the row). An option's tip
  * waits behind an info button at its right, so long explanations don't take the screen.
  */
-export function OptionList<T extends ListedOption>({ options, selected, onChoose, onHover, follow = true }: OptionListProps<T>) {
+export function OptionList<T extends ListedOption>({ options, hidden, selected, onChoose, onHover, follow = true }: OptionListProps<T>) {
   const { t } = useLocale();
   const listRef = useRef<HTMLDivElement>(null);
   const [tipOpen, setTipOpen] = useState<number>();
   // Another screen, another list: no tip stays open.
   useEffect(() => setTipOpen(undefined), [options]);
-  const numbered = options.map((option, i) => ({ option, i, show: showOf(option) }));
+  const numbered = options.flatMap((option, i) => (hidden?.has(i) ? [] : [{ option, i, show: showOf(option) }]));
   const small = numbered.filter(({ show }) => show === "icon");
   const written = numbered.filter(({ show }) => show !== "icon");
   const full = fullRows(written.map(({ option }) => option));

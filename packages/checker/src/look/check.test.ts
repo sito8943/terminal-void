@@ -165,6 +165,8 @@ describe("checkLook", () => {
   it("black screens are ids of the app's screens", () => {
     expect(check({ blackScreens: ["shop", "inventory"] })).toEqual([]);
     expect(check({ blackScreens: ["shpo"] }).map((p) => p.where)).toEqual(["blackScreens[0]"]);
+    expect(check({ shadeMenuOnly: ["title"] })).toEqual([]);
+    expect(check({ shadeMenuOnly: ["titel"] }).map((p) => p.where)).toEqual(["shadeMenuOnly[0]"]);
     expect(check({ blackScreens: "shop" }).map((p) => p.where)).toEqual(["blackScreens"]);
   });
 
@@ -228,15 +230,24 @@ describe("checkLook", () => {
   });
 
   it("says which options can't be kept for the camp", () => {
-    expect(check({ campOnly: ["save", "log", "inventory", "character"], autoSave: true, nameLast: false })).toEqual([]);
+    expect(check({ campOnly: ["save", "log", "inventory", "character"], autoSave: true })).toEqual([]);
     expect(check({ campOnly: ["sav", "shop"] }).map((p) => p.where)).toEqual(["campOnly[0]", "campOnly[1]"]);
-    expect(check({ campOnly: "save", autoSave: "yes", nameLast: 1 }).map((p) => p.where)).toEqual(["campOnly", "autoSave", "nameLast"]);
+    expect(check({ campOnly: "save", autoSave: "yes" }).map((p) => p.where)).toEqual(["campOnly", "autoSave"]);
   });
 
   it("says which options can't be hidden", () => {
     expect(check({ hiddenOptions: ["log"] })).toEqual([]);
     expect(check({ hiddenOptions: ["lgo", "save"] }).map((p) => p.where)).toEqual(["hiddenOptions[0]", "hiddenOptions[1]"]);
     expect(check({ hiddenOptions: "log" }).map((p) => p.where)).toEqual(["hiddenOptions"]);
+  });
+
+  it("says what is wrong in the layout of the corners", () => {
+    expect(check({ layout: { corner: { background: "#1a1208cc", radius: 8 }, button: { background: "#3A2A10", radius: 0 } } })).toEqual([]);
+    const where = (layout: unknown) => check({ layout }).map((p) => p.where);
+    expect(where("corners")).toEqual(["layout"]);
+    expect(where({ desktop: { topRight: ["map"] } })).toEqual(["layout.desktop"]);
+    expect(where({ corner: { background: "#fff", radius: 65, color: "#000000" }, button: 4 })).toEqual(["layout.corner.background", "layout.corner.radius", "layout.corner.color", "layout.button"]);
+    expect(where({ button: { radius: "6" } })).toEqual(["layout.button.radius"]);
   });
 
   it("asks for the names of the races, when there are any", () => {
@@ -255,6 +266,8 @@ describe("checkLook", () => {
       expect(() => check({ options: value })).not.toThrow();
       expect(() => check({ campOnly: value })).not.toThrow();
       expect(() => check({ hiddenOptions: value })).not.toThrow();
+      expect(() => check({ layout: value })).not.toThrow();
+      expect(() => check({ layout: { phone: value, corner: value, button: { radius: value } } })).not.toThrow();
     }
   });
 });

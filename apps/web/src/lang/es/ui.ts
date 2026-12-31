@@ -3,6 +3,7 @@ import type { GenericFeedbackTexts, GenericUiTexts } from "@/lang/types";
 import { help } from "./help";
 import { options } from "./options";
 import { tips } from "./tips";
+import { update } from "./update";
 
 export const ui: GenericUiTexts = {
   titles: {
@@ -65,14 +66,7 @@ export const ui: GenericUiTexts = {
     },
     diceKind: (kind, shown) => `${kind}: ${shown ? "visible" : "oculto"}`,
   },
-  update: {
-    title: "Actualización del sistema",
-    now: "Actualizar ahora",
-    nowDetail: (hero) => (hero ? `Antes se guarda la partida de ${hero}` : "Es solo un momento"),
-    later: "Más tarde",
-    laterDetail: "Se instala sola cuando cierres el juego y lo vuelvas a abrir",
-    failed: "No se pudo guardar tu partida, así que no se actualizó nada.",
-  },
+  update,
   help,
   terminal: { exit: "Salir" },
   lines: {

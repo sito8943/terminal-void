@@ -1,20 +1,17 @@
 import { ReactFlowProvider } from "@xyflow/react";
-import { useMemo, useState, type CSSProperties } from "react";
+import { useMemo, useState } from "react";
 import { SCREENS } from "@/features/screens/constants";
 import { useMenus } from "@/features/screens/hooks/useMenus";
+import { ScreenBuilder } from "@/features/screens/ScreenBuilder";
+import { colorsOf } from "@/features/screens/utils";
 import { addressOf, goTo, type Menus, type Project, type ViewProps } from "@/shared/lib";
 import { Canvas } from "./Canvas";
-import { ScreenDetail } from "./ScreenDetail";
 import { ScreenSearch } from "./ScreenSearch";
 import type { CardLook } from "./types";
 import { foundIn } from "./utils";
 import { WholePanel } from "./WholePanel";
 
 const open = (id?: string) => goTo(addressOf("screens", id));
-
-/** The game's own colors, for the previews. */
-const colorsOf = (colors: Record<string, unknown> | undefined) =>
-  Object.fromEntries(["bg", "fg", "accent", "story"].flatMap((key) => (typeof colors?.[key] === "string" ? [[`--game-${key}`, colors[key]]] : []))) as CSSProperties;
 
 interface EditorProps {
   project: Project;
@@ -32,7 +29,7 @@ function Editor({ project, menus, selected }: EditorProps) {
   const actions = useMenus(menus);
   const screen = SCREENS.find(({ id }) => id === selected);
   // A screen open takes the place of the map; the map comes back when it closes.
-  if (screen) return <ScreenDetail key={screen.id} screen={screen} project={project} actions={menus ? actions : undefined} onBack={() => open()} />;
+  if (screen) return <ScreenBuilder key={screen.id} screen={screen} project={project} menus={menus} actions={actions} onBack={() => open()} />;
   return (
     <div className="map" style={colorsOf(menus?.colors)}>
       <ScreenSearch search={search} found={found} lang={lang} onSearch={setSearch} onOpen={open} />

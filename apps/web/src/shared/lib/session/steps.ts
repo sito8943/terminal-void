@@ -1,17 +1,15 @@
 import type { GameData } from "@terminal-void/engine";
-import type { GameLook } from "@terminal-void/look";
-import { GAME, LOOK } from "@/shared/lib/game";
+import { GAME } from "@/shared/lib/game";
 import { SCREENS, type Screen } from "@/shared/lib/screens";
 
 const hasRows = (table: object | undefined): boolean => Object.keys(table ?? {}).length > 0;
 
-/** What a new hero is asked, in order: only what the game has, and the name first or last, as it says. */
-export function newHeroSteps({ races, genders }: Pick<GameData, "races" | "genders">, { nameLast = false }: Pick<GameLook, "nameLast">): readonly Screen[] {
-  const picks = [...(hasRows(races) ? [SCREENS.race] : []), ...(hasRows(genders) ? [SCREENS.gender] : []), SCREENS.class];
-  return nameLast ? [...picks, SCREENS.name] : [SCREENS.name, ...picks];
+/** What a new hero is asked, in order: only what the game has, and the name last. */
+export function newHeroSteps({ races, genders }: Pick<GameData, "races" | "genders">): readonly Screen[] {
+  return [...(hasRows(races) ? [SCREENS.race] : []), ...(hasRows(genders) ? [SCREENS.gender] : []), SCREENS.class, SCREENS.name];
 }
 
-const STEPS = newHeroSteps(GAME, LOOK);
+const STEPS = newHeroSteps(GAME);
 
 export const FIRST_STEP: Screen = STEPS[0] ?? SCREENS.name;
 
