@@ -316,6 +316,9 @@ export type OptionLooks = { default?: OptionShow } & Partial<Record<OptionIcon, 
 /** Options that are both in the game menu and in camp. */
 export type CampOption = Extract<OptionIcon, "character" | "inventory" | "log" | "save">;
 
+/** Options a game can take out of its menus. */
+export type HideableOption = Extract<OptionIcon, "log">;
+
 // --- The whole look ---
 
 /** At least one language; `defaultLang` is one of them. */
@@ -333,6 +336,8 @@ export type GameLook = AppLook & GameLanguages & {
   options?: OptionLooks;
   /** Options the game menu leaves out, so the hero has to camp for them. Without it, they are in both. */
   campOnly?: readonly CampOption[];
+  /** Options no menu has, neither the game menu nor camp. Without it, none. */
+  hiddenOptions?: readonly HideableOption[];
   /** Screens of the app (ids in `SCREEN_IDS`) with no background picture at all: neither their own nor the place's. Fights still show the place's. Without it, none. */
   blackScreens?: readonly string[];
   /**

@@ -1,5 +1,5 @@
 // Everything the studio's page shows and edits of a game, read from its folder.
-import { CAMP_OPTIONS, OPTION_ICONS, wantedTexts } from "@terminal-void/checker";
+import { CAMP_OPTIONS, HIDEABLE_OPTIONS, OPTION_ICONS, wantedTexts } from "@terminal-void/checker";
 import { blanksAt, STORY_KEYS } from "@terminal-void/loader";
 import { LOOK_FILE, readGameFiles } from "./files";
 import { inspectGame, type WhichGame } from "./inspect";
@@ -31,6 +31,7 @@ export async function readProject(folder: GameFolder, { id, external, icons, stu
     /** The options whose text players need to read, because it changes. */
     keepText: Object.keys(OPTION_ICONS).filter((option) => OPTION_ICONS[option as keyof typeof OPTION_ICONS]),
     campOptions: CAMP_OPTIONS,
+    hideableOptions: HIDEABLE_OPTIONS,
   };
   return {
     project: { ...snapshotOf(found, id), editing: editingOf(editable, studio, pictureUrl) },

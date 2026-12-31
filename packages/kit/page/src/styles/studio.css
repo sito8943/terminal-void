@@ -343,7 +343,7 @@ h2 {
 }
 .option {
   display: grid;
-  grid-template-columns: 13rem minmax(11rem, 18rem) 16rem max-content 1fr;
+  grid-template-columns: 13rem minmax(11rem, 18rem) 16rem 1fr;
   align-items: center;
   gap: var(--sito-ui-space-1) var(--sito-ui-space-4);
   padding-block: var(--sito-ui-space-2);
@@ -351,6 +351,15 @@ h2 {
 }
 .option__note {
   grid-column: 2 / -1;
+}
+/* One switch under the other, so their labels don't break word by word. */
+.option__switches {
+  display: grid;
+  justify-items: start;
+  gap: var(--sito-ui-space-2);
+}
+.option__switches label {
+  white-space: nowrap;
 }
 .option__text {
   display: grid;

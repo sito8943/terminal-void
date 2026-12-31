@@ -224,6 +224,12 @@ describe("checkLook", () => {
     expect(check({ campOnly: "save", autoSave: "yes", nameLast: 1 }).map((p) => p.where)).toEqual(["campOnly", "autoSave", "nameLast"]);
   });
 
+  it("says which options can't be hidden", () => {
+    expect(check({ hiddenOptions: ["log"] })).toEqual([]);
+    expect(check({ hiddenOptions: ["lgo", "save"] }).map((p) => p.where)).toEqual(["hiddenOptions[0]", "hiddenOptions[1]"]);
+    expect(check({ hiddenOptions: "log" }).map((p) => p.where)).toEqual(["hiddenOptions"]);
+  });
+
   it("asks for the names of the races, when there are any", () => {
     const data = { races: { elf: { id: "elf" } }, defaultRace: "elf" };
     expect(check({}, data).map((p) => p.where)).toEqual(["texts.en.content.races.elf"]);
@@ -239,6 +245,7 @@ describe("checkLook", () => {
       expect(() => check({ battleOrder: value })).not.toThrow();
       expect(() => check({ options: value })).not.toThrow();
       expect(() => check({ campOnly: value })).not.toThrow();
+      expect(() => check({ hiddenOptions: value })).not.toThrow();
     }
   });
 });

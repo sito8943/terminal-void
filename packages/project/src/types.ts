@@ -59,6 +59,7 @@ export interface Editable {
   icons: unknown;
   keepText: unknown;
   campOptions: unknown;
+  hideableOptions: unknown;
 }
 
 /**

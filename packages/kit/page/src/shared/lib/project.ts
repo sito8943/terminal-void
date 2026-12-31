@@ -7,6 +7,7 @@ import type { Edit, Menus, Path, Places, TextRow, TextValue } from "./types";
 
 function changedMenus(menus: Menus, [part, id]: readonly string[], value: unknown): Menus {
   if (part === "campOnly") return { ...menus, campOnly: value as string[] | null };
+  if (part === "hiddenOptions") return { ...menus, hiddenOptions: value as string[] | null };
   if (part === "blackScreens") return { ...menus, blackScreens: value as string[] | null };
   if (part === "songs") return { ...menus, songs: value as Record<string, string> | null };
   if (part === "nameLast") return { ...menus, nameLast: value as boolean | null };

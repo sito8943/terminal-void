@@ -22,6 +22,7 @@ export function useMenus(menus: Menus | null) {
     usual: typeof menus?.options?.default === "string" ? menus.options.default : "text",
     setOption: (id: string, value: unknown, label: string) => void change(["options", id], value, menus?.options?.[id] ?? null, label),
     setCamp: (list: string[] | null, label: string) => void change(["campOnly"], list, menus?.campOnly ?? null, label),
+    setHidden: (list: string[] | null, label: string) => void change(["hiddenOptions"], list, menus?.hiddenOptions ?? null, label),
     /** Whether a screen of the app shows no picture at all; the field goes when no screen is left. */
     setBlack: (id: string, on: boolean) => {
       const list = (menus?.blackScreens ?? []).filter((one) => one !== id);

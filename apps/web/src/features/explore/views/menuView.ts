@@ -1,5 +1,5 @@
 import { entryOf, type GameState } from "@terminal-void/engine";
-import type { CampOption } from "@terminal-void/look";
+import type { CampOption, HideableOption } from "@terminal-void/look";
 import { questsOption } from "@/features/quests";
 import { resolveName, type Locale } from "@/lang";
 import { areaOf, bossIn, bossNear, canCampIn, dataOf, npcsIn, shopHere, sparRules } from "@/shared/lib/engine";
@@ -8,8 +8,8 @@ import { SCREENS } from "@/shared/lib/screens";
 import type { Option, ScreenView } from "@/shared/views/types";
 import { featureText, heroLine } from "@/shared/views/utils";
 
-/** Game menu = the room the hero stands in: where it is, what it looks like, its exits, who there is to talk to, a sparring fight where the room has one, what there is to try, then the usual options (less the ones the game keeps for the camp). */
-export function menuView(t: Locale, game: GameState, campOnly: readonly CampOption[] = LOOK.campOnly ?? [], npcs: readonly string[] = npcsIn(game.room), canSpar: boolean = sparRules(game.room) !== undefined): ScreenView {
+/** Game menu = the room the hero stands in: where it is, what it looks like, its exits, who there is to talk to, a sparring fight where the room has one, what there is to try, then the usual options (less the ones the game keeps for the camp or hides). */
+export function menuView(t: Locale, game: GameState, campOnly: readonly CampOption[] = LOOK.campOnly ?? [], npcs: readonly string[] = npcsIn(game.room), canSpar: boolean = sparRules(game.room) !== undefined, hiddenOptions: readonly HideableOption[] = LOOK.hiddenOptions ?? []): ScreenView {
   const { room, character: c } = game;
   const { scenario, exits } = dataOf("rooms", room);
   const name = resolveName(t, { ref: "room", id: room });
@@ -60,7 +60,7 @@ export function menuView(t: Locale, game: GameState, campOnly: readonly CampOpti
     title: name,
     tone: "info",
     lines: [t.ui.sheet.location(areaName(dataOf("scenarios", scenario).area), resolveName(t, { ref: "scenario", id: scenario })), description, ...(c ? [heroLine(t, c)] : []), ...(feature ? [feature.line] : []), ...(c && bossNear(room, c) ? [t.ui.lines.bossNear] : [])],
-    options: options.filter(({ icon }) => !campOnly.some((id) => id === icon)),
+    options: options.filter(({ icon }) => ![...campOnly, ...hiddenOptions].some((id) => id === icon)),
     // "Not now" can also be typed as a plain no.
     ...(game.offer && { shortcuts: [{ label: t.ui.lines.declineCommand, effect: { kind: "action", action: { type: "declineQuest" } } }] }),
   };

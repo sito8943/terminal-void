@@ -21,7 +21,7 @@ const DICE_RULES = ["exploreTable", "treasureDice", "critRoll", "fumbleRoll", "f
 
 /** By file, the places the studio can change. */
 const ALLOWED: Record<string, (path: Path) => boolean> = {
-  "look.json": ([part = ""]) => ["options", "campOnly", "autoSave", "credits", "blackScreens", "songs", "nameLast"].includes(part),
+  "look.json": ([part = ""]) => ["options", "campOnly", "hiddenOptions", "autoSave", "credits", "blackScreens", "songs", "nameLast"].includes(part),
   ...Object.fromEntries(["rooms", "areas", "scenarios", "enemies", "skills", "spells", "items", "classes", "races", "genders", "conditions", "stats", "checks", "damageTypes", "enemyTypes", "names", "npcs", "quests"].map((table) => [`data/${table}.json`, () => true])),
   "data/game.json": ([part = ""]) => GAME_PARTS.includes(part),
   // Which stat goes on armor, HP and initiative, and the dice: the other rules stay by hand.

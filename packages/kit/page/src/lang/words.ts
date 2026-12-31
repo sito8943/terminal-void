@@ -1296,6 +1296,8 @@ export const WORDS = {
     wide: "Full width on a phone",
     camp: "Only in camp",
     campOf: (name: string) => `${name}, only in camp`,
+    hidden: "Hidden",
+    hiddenOf: (name: string) => `${name}, hidden`,
     keepsText: "Its text changes, so players need to read it: it can't be only an icon.",
     blackScreen: "Black screen",
     song: "Song",

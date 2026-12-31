@@ -149,6 +149,7 @@ export function ScreenDetail({ screen, project, actions, onBack }: ScreenDetailP
                       problems={project.problems}
                       onOption={actions.setOption}
                       onCamp={actions.setCamp}
+                      onHidden={actions.setHidden}
                       says={typeof now === "string" && now !== "" ? now : appLabel(keysOf(id)[0] ?? id, lang)}
                       text={
                         own.length > 0 &&

@@ -13,7 +13,7 @@ export function optionValue(parts: OptionParts): string | OptionParts | null {
   return show === undefined ? rest : { show, ...rest };
 }
 
-/** In the order the game lists them; an empty list is not written. */
+/** For the camp's options and the hidden ones. In the order the game lists them; an empty list is not written. */
 export function campList(list: readonly string[], id: string, on: boolean, order: readonly string[]): string[] | null {
   const chosen = order.filter((option) => (option === id ? on : list.includes(option)));
   return chosen.length > 0 ? chosen : null;
