@@ -469,6 +469,7 @@ export interface QuestData {
   objectives?: readonly unknown[];
   inOrder?: boolean;
   deliver?: boolean;
+  declinable?: boolean;
   after?: readonly string[];
   rewards?: readonly unknown[];
 }

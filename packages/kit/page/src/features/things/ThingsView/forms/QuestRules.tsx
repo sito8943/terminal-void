@@ -1,9 +1,9 @@
 import { FieldGroup, RemovableList, SelectField, Switch } from "@/shared/components";
 import { WORDS } from "@/lang";
-import { idsOf, questsBefore, setQuestsBefore, setQuestSwitch, thingAt } from "@/shared/lib";
+import { idsOf, questsBefore, questSwitch, setQuestsBefore, setQuestSwitch, thingAt } from "@/shared/lib";
 import type { FormProps } from "@/features/things/ThingsView/types";
 
-const SWITCHES = ["inOrder", "deliver"] as const;
+const SWITCHES = ["inOrder", "deliver", "declinable"] as const;
 
 /** How it goes: in order or not, handed in or not, and which quests come first. */
 export function QuestRules({ id, project, actions }: FormProps) {
@@ -18,7 +18,7 @@ export function QuestRules({ id, project, actions }: FormProps) {
     <>
       {SWITCHES.map((key) => (
         <div key={key} className="field">
-          <Switch label={words[key].label} info={words[key].info} data-key={key} isOn={quest[key] === true} onChange={(isOn) => void actions.run(id, setQuestSwitch(data, id, key, isOn), words[key].label)} />
+          <Switch label={words[key].label} info={words[key].info} data-key={key} isOn={questSwitch(quest, key)} onChange={(isOn) => void actions.run(id, setQuestSwitch(data, id, key, isOn), words[key].label)} />
         </div>
       ))}
       <FieldGroup label={words.after} info={words.afterInfo}>

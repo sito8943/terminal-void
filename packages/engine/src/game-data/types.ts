@@ -112,6 +112,8 @@ export interface QuestData {
   inOrder?: boolean;
   /** Completed by talking to its giver (default: when the last objective is met). */
   deliver?: boolean;
+  /** `false`: it can't be turned down, so it starts as soon as its giver tells it (default: it is offered). */
+  declinable?: boolean;
   /** Quests to complete before this one is offered. */
   after?: readonly string[];
   /** Given on completion, like what an NPC gives. */

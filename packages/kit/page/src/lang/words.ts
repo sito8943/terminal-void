@@ -346,6 +346,7 @@ export const WORDS = {
       down: (name: string) => `Move ${name} down`,
       inOrder: { label: "Objectives in order", info: "Only the first one not done yet can progress." },
       deliver: { label: "Hand in to the person", info: "Completed by talking to who gave it, not when the last objective is met." },
+      declinable: { label: "Players can turn it down", info: "Off: the quest starts as soon as the NPC tells it." },
       after: "Comes after",
       afterInfo: "Quests to complete before this one is offered.",
       noAfter: "Nothing: it can be offered from the start.",

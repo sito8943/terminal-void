@@ -6,6 +6,11 @@ export const OBJECTIVE_KINDS: readonly ObjectiveKind[] = ["defeat", "go", "talk"
 /** The table each kind of objective picks its target from. */
 export const TARGET_TABLES = { defeat: "enemies", go: "rooms", talk: "npcs" } as const satisfies Record<ObjectiveKind, string>;
 
+type QuestSwitch = "inOrder" | "deliver" | "declinable";
+
+/** What a quest without the switch does. */
+const QUEST_SWITCH_DEFAULTS: Readonly<Record<QuestSwitch, boolean>> = { inOrder: false, deliver: false, declinable: true };
+
 const questAt = (data: GameTables, id: string): QuestData => tableOf(tableOf(data.quests)[id]);
 const npcAt = (data: GameTables, id: string): NpcData => tableOf(tableOf(data.npcs)[id]);
 
@@ -31,7 +36,10 @@ export const giverOf = (data: GameTables, quest: string): string | undefined => 
 /** The quests to complete before this one. */
 export const questsBefore = (data: GameTables, quest: string): readonly string[] => textsOf(questAt(data, quest).after);
 export const setQuestsBefore = (data: GameTables, quest: string, before: readonly string[]): Edit[] => [dataEdit(data, "quests", [quest, "after"], before.length > 0 ? before : null)];
-export const setQuestSwitch = (data: GameTables, quest: string, key: "inOrder" | "deliver", isOn: boolean): Edit[] => [dataEdit(data, "quests", [quest, key], isOn ? true : null)];
+export const setQuestSwitch = (data: GameTables, quest: string, key: QuestSwitch, isOn: boolean): Edit[] => [dataEdit(data, "quests", [quest, key], isOn === QUEST_SWITCH_DEFAULTS[key] ? null : isOn)];
+
+/** A switch of a quest, as the game reads it. */
+export const questSwitch = (row: QuestData, key: QuestSwitch): boolean => row[key] ?? QUEST_SWITCH_DEFAULTS[key];
 export const rewardsOf = (data: GameTables, quest: string): readonly Readonly<Record<string, unknown>>[] => listOf(questAt(data, quest).rewards).map(tableOf);
 export const setRewards = (data: GameTables, quest: string, rewards: readonly Readonly<Record<string, unknown>>[]): Edit[] => [dataEdit(data, "quests", [quest, "rewards"], rewards.length > 0 ? rewards : null)];
 

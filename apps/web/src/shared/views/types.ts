@@ -30,6 +30,8 @@ export type Effect =
   /** The map of one area. */
   | { kind: "map"; area: string }
   | { kind: "continue" }
+  /** What someone said has been read. */
+  | { kind: "heard" }
   | { kind: "newGame" }
   | { kind: "playHero"; slot: number }
   | { kind: "askDelete"; slot: number }
@@ -117,6 +119,8 @@ export interface ScreenView {
   foes?: readonly Foe[];
   /** Ways through an area, from the start on. The web draws them on the whole screen; the terminal version, as text (`drawWay`). */
   map?: readonly MapStop[][];
+  /** Someone (`title` is their name) speaks to the hero and waits for an answer: the web's panel types these lines, under their picture. The terminal version has said them already. */
+  speech?: { portrait?: string; lines: string[] };
   /** When set, free text is the answer (e.g. the character name). */
   prompt?: "name";
 }

@@ -131,21 +131,37 @@ function meetHere(game: GameData, state: GameState, c: Character, id: string, rn
 }
 
 /** The offered quest, if its NPC is here and can still make the offer. */
-function standingOffer(game: GameData, state: GameState): string | undefined {
+export function standingOffer(game: GameData, state: GameState): string | undefined {
   const { offer } = state;
   if (!offer || entryOf(game.npcs ?? {}, offer.npc)?.room !== state.room) return undefined;
+  // One that can't be turned down is never there to be answered.
+  if (questOf(game, offer.quest)?.declinable === false) return undefined;
   return questsOf(game, offer.npc).includes(offer.quest) && isQuestAvailable(game, state, offer.quest) ? offer.quest : undefined;
 }
 
-/** Takes the offered quest. What is already true counts at once. */
-export function acceptQuest(game: GameData, state: GameState, c: Character, rng: Rng): StepResult {
-  const id = standingOffer(game, state);
-  const quest = id === undefined ? undefined : questOf(game, id);
-  if (id === undefined || !quest) return fail(state, line("error.noOffer", "error"));
+/** The hero takes this quest on. What is already true counts at once. */
+function startQuest(game: GameData, state: GameState, c: Character, id: string, rng: Rng): StepResult {
+  const quest = questOf(game, id);
+  if (!quest) return { state, messages: [] };
   const declined = state.declined?.filter((other) => other !== id);
   const taken = withProgress({ ...withoutOffer(state), ...(declined && { declined }) }, id, newProgress(quest));
   const met = meetHere(game, taken, c, id, rng);
   return { state: met.state, messages: [msg("quest.start", { quest: ref("quest", id) }, "good"), ...met.messages] };
+}
+
+/** An NPC tells the hero of a quest: it waits for an answer or, one that can't be turned down, starts at once. */
+export function offerQuest(game: GameData, state: GameState, c: Character, npc: string, id: string, rng: Rng): StepResult {
+  const told = msg("quest.offer", { npc: ref("npc", npc), quest: ref("quest", id) }, "info");
+  if (questOf(game, id)?.declinable !== false) return { state: { ...state, offer: { npc, quest: id } }, messages: [told] };
+  const started = startQuest(game, state, c, id, rng);
+  return { state: started.state, messages: [told, ...started.messages] };
+}
+
+/** Takes the offered quest. */
+export function acceptQuest(game: GameData, state: GameState, c: Character, rng: Rng): StepResult {
+  const id = standingOffer(game, state);
+  if (id === undefined) return fail(state, line("error.noOffer", "error"));
+  return startQuest(game, state, c, id, rng);
 }
 
 /** Says "not now": the quest is offered again after the others. */

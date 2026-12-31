@@ -38,6 +38,7 @@ export const options = {
   sneak: "Sneak past",
   spar: "Spar",
   settings: "Settings",
+  carryOn: "Continue",
   goForward: "Forward",
   goBack: "Go back",
   goLeft: "Left",

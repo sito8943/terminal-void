@@ -40,15 +40,7 @@ export function menuView(t: Locale, game: GameState, campOnly: readonly CampOpti
     ? [{ label: trader === undefined ? t.ui.options.shop : t.ui.lines.tradeWith(resolveName(t, { ref: "npc", id: trader })), icon: "shop", effect: { kind: "go", screen: SCREENS.shop } }]
     : [];
   const feature = featureText(t, game);
-  // Just offered a quest: the answer comes first.
-  const answer: Option[] = game.offer
-    ? [
-        { label: t.ui.options.acceptQuest, icon: "accept", effect: { kind: "action", action: { type: "acceptQuest" } } },
-        { label: t.ui.options.declineQuest, icon: "decline", effect: { kind: "action", action: { type: "declineQuest" } } },
-      ]
-    : [];
   const options: Option[] = [
-    ...answer,
     ...walk,
     ...talk,
     ...(canSpar ? [{ label: t.ui.options.spar, icon: "spar" as const, effect: { kind: "action" as const, action: { type: "spar" as const } } }] : []),
@@ -69,10 +61,7 @@ export function menuView(t: Locale, game: GameState, campOnly: readonly CampOpti
     tone: "info",
     lines: [t.ui.sheet.location(areaName(dataOf("scenarios", scenario).area), resolveName(t, { ref: "scenario", id: scenario })), description, ...(c ? [heroLine(t, c)] : []), ...(feature ? [feature.line] : []), ...(c && bossNear(room, c) ? [t.ui.lines.bossNear] : [])],
     options: options.filter(({ icon }) => ![...campOnly, ...hiddenOptions].some((id) => id === icon)),
-    // A way with a direction can also be typed by its room, and "Not now" as a plain no.
-    shortcuts: [
-      ...ways.flatMap(({ shortcut }) => shortcut ?? []),
-      ...(game.offer ? [{ label: t.ui.lines.declineCommand, effect: { kind: "action" as const, action: { type: "declineQuest" as const } } }] : []),
-    ],
+    // A way with a direction can also be typed by its room.
+    shortcuts: ways.flatMap(({ shortcut }) => shortcut ?? []),
   };
 }

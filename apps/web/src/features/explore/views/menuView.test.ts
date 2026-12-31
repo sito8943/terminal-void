@@ -112,17 +112,4 @@ describe("menuView", () => {
     expect(matchCommand(menuView(LOCALES.es, game, [], [], true), "combate")).toMatchObject({ label: "Combate de práctica", effect: { action: { type: "spar" } } });
   });
 
-  it("a standing offer puts its answer first; both can be typed", () => {
-    const offered = { ...at("edge_of_void"), offer: { npc: "clerk", quest: "rats" } };
-    const en = menuView(LOCALES.en, offered);
-    expect(en.options.map((o) => o.label).slice(0, 3)).toEqual(["Accept", "Not now", expect.stringMatching(/^Walk/)]);
-    expect(en.options.map((o) => o.icon).slice(0, 2)).toEqual(["accept", "decline"]);
-    expect(matchCommand(en, "accept")?.effect).toEqual({ kind: "action", action: { type: "acceptQuest" } });
-    expect(matchCommand(en, "decline")?.effect).toEqual({ kind: "action", action: { type: "declineQuest" } });
-    expect(matchCommand(en, "not now")?.effect).toEqual({ kind: "action", action: { type: "declineQuest" } });
-    const es = menuView(LOCALES.es, offered);
-    expect(matchCommand(es, "aceptar")?.label).toBe("Aceptar");
-    expect(matchCommand(es, "rechazar")?.effect).toEqual({ kind: "action", action: { type: "declineQuest" } });
-    expect(menuView(LOCALES.en, at("edge_of_void")).options.map((o) => o.label)).not.toContain("Accept");
-  });
 });

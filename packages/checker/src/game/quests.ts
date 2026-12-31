@@ -24,7 +24,7 @@ function shapeProblems(id: string, quest: Obj): Problem[] {
     Array.isArray(objectives) && objectives.length > 0
       ? objectives.flatMap((objective, i) => objectiveProblems(objective, `${where}.objectives[${i}]`))
       : [error(`${where}.objectives`, "A quest needs at least one objective, in a list.")];
-  const switches = ["inOrder", "deliver"].flatMap((key) => (quest[key] === undefined || typeof quest[key] === "boolean" ? [] : [error(`${where}.${key}`, "This is true or false.")]));
+  const switches = ["inOrder", "deliver", "declinable"].flatMap((key) => (quest[key] === undefined || typeof quest[key] === "boolean" ? [] : [error(`${where}.${key}`, "This is true or false.")]));
   const before = after === undefined || (Array.isArray(after) && after.every((other) => str(other) !== undefined)) ? [] : [error(`${where}.after`, "This is a list of quest ids, the ones to complete first.")];
   const given = rewards === undefined || (Array.isArray(rewards) && rewards.every(isObj)) ? [] : [error(`${where}.rewards`, `This is a list of rewards, like the "rewards" of a room feature.`)];
   return [...asked, ...switches, ...before, ...given];
