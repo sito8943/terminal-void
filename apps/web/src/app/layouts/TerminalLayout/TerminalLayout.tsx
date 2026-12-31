@@ -166,8 +166,15 @@ export function TerminalLayout() {
           onClick={refocus}
         >
           {foes && <EnemyScene foes={foes} damage={damage} />}
-          <div ref={historyRef} className={map ? "hidden" : "min-h-0 flex-1 overflow-y-auto"}>
-            <HistoryLog lines={visible} onClick={typewriter.done ? undefined : typewriter.skip} />
+          <div ref={historyRef} className={map ? "hidden" : `min-h-0 flex-1 overflow-y-auto ${menuShadeOnly ? "-mx-4 flex flex-col" : ""}`}>
+            {menuShadeOnly ? (
+              // The story stays readable over a clear picture: it sits on the menu, and the shade grows up behind its lines only.
+              <div className="mt-auto bg-bg/80 px-4 pt-2">
+                <HistoryLog lines={visible} onClick={typewriter.done ? undefined : typewriter.skip} />
+              </div>
+            ) : (
+              <HistoryLog lines={visible} onClick={typewriter.done ? undefined : typewriter.skip} />
+            )}
           </div>
           <div className={map ? "flex min-h-0 flex-1 flex-col pb-4" : `shrink-0 pb-4 ${menuShadeOnly ? "-mx-4 bg-bg/80 px-4 pt-2" : ""}`}>
             {map && <MapPanel view={view} map={map} hidden={placed.cornered} selected={cursor.index} onChoose={chooseAndRefocus} onHover={cursor.select} />}

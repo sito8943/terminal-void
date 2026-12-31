@@ -471,6 +471,15 @@ button.layout-pad__key {
   padding: 8px 16px 16px;
   background: color-mix(in srgb, var(--game-bg, #000) 80%, transparent);
 }
+/* The story above the menu stays readable: the shade grows up behind its lines, and no further. */
+/* The history box clips what sticks out: it reaches to the column's edges itself, as wide as the menu's shade. */
+.layout-column--clear .layout-history {
+  margin: 0 -16px;
+}
+.layout-column--clear .layout-text {
+  padding: 8px 16px 0;
+  background: color-mix(in srgb, var(--game-bg, #000) 80%, transparent);
+}
 .layout-column--clear .layout-panel {
   flex: 0 1 auto;
   max-height: none;
