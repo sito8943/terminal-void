@@ -21,10 +21,11 @@ function isWorse(game: GameData, price: number, weapon: Weapon, owned: Weapon): 
 
 const shopNpcs = (game: GameData) => Object.values(game.npcs ?? {}).filter((npc) => npc.shop !== undefined);
 
-/** Whether there is a shop in a room: everywhere if no NPC in the game has a shop, else only where one stands. */
+/** Whether there is a shop in a room: only where an NPC with a shop stands; if no NPC has one, everywhere, as long as the game sells or buys something. */
 export function shopHere(game: GameData, room: string): boolean {
   const shops = shopNpcs(game);
-  return shops.length === 0 || shops.some((npc) => npc.room === room);
+  if (shops.length > 0) return shops.some((npc) => npc.room === room);
+  return Object.keys(game.shopItems).length > 0 || Object.keys(game.sellValues).length > 0;
 }
 
 /** The item ids the shops of a room sell (the union of its NPCs' lists), or undefined if the whole `shopItems` is sold. */
