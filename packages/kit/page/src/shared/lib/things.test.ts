@@ -699,3 +699,9 @@ describe("effects of skills and spells", () => {
     expect((endKeepingUp(kept, "aura").reduce(changedData, kept) as Deep).spells.aura).toEqual({ effects: [{ do: "damage", dice: "1d8" }] });
   });
 });
+
+it("keeps an enemy that a room's spar names", () => {
+  const yard = { enemies: { dummy: {}, rat: {} }, rooms: { yard: { spar: { enemies: ["dummy"] } }, hall: { spar: {} } } };
+  expect(blockersOf(yard, "enemies", "dummy")).toEqual([{ why: "spars", ids: ["yard"] }]);
+  expect(blockersOf(yard, "enemies", "rat")).toEqual([]);
+});

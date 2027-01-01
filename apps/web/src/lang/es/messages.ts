@@ -110,7 +110,7 @@ export const messages: GenericMessageTexts = {
     return lines?.length ? `${npc}: “${lines[roll % lines.length]}”` : `${npc} no tiene nada que decir.`;
   },
 
-  "spar.start": ({ enemy }) => `Te pones en guardia ante ${enemy} para un combate de práctica, descansado y listo.`,
+  "spar.start": ({ enemy }) => `Combate de práctica contra ${enemy}. Entras descansado y listo.`,
   "spar.won": ({ enemy, xp }) => `${enemy} se rinde: ganas el combate${xp > 0 ? ` y aprendes de él (+${xp} XP)` : ""}.`,
   "spar.lost": ({ enemy }) => `${enemy} gana el combate. Recuperas el aliento, descansado de nuevo, y conservas todo lo que tenías.`,
 

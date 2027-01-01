@@ -607,19 +607,24 @@ Optional. `data/quests.json`: what NPCs ask for. An NPC gives the ones in its `q
 
 ## Sparring
 
-Optional. A room with `spar` in `rooms.json` lets the hero fight another hero, made up for each fight (the menu shows "Spar", also typed):
+Optional. A room with `spar` in `rooms.json` lets the hero fight another hero, made up for each fight, or one of
+the enemies it names (the menu shows "Spar", also typed):
 
 ```json
 "sparring_arena": { …, "spar": { "levels": [-1, 1], "onLoss": "keep", "xpShare": 0.1 } }
 ```
 
-- `levels` (default `[0, 0]`): the opponent's level compared with the hero's, from the lowest to the highest, both included. The result stays between 1 and `rules.maxLevel`.
+- `enemies` (optional): ids of `enemies` to spar against, like a training dummy: `"spar": { "enemies": ["training_dummy"] }`. One is
+  picked with the battle's RNG and built as in any fight, with its own name, picture and numbers, so `levels` doesn't apply to it
+  and the game needs no classes. A `boss` or `final` one is neither here: it can be fled and ends no story. Beating it counts for a
+  quest's `defeat` objective (a made-up hero never does).
+- `levels` (default `[0, 0]`): the made-up opponent's level compared with the hero's, from the lowest to the highest, both included. The result stays between 1 and `rules.maxLevel`.
 - `onLoss` (default `"keep"`): `"keep"` ends the fight at 0 HP, the hero stays in the room and keeps gold and items; `"respawn"` is a normal defeat (wake up at the respawn room, lose part of the gold).
 - The hero goes into a practice fight with full HP and MP, and comes out of it (won or kept) with full HP and MP again.
 - `xpShare` (default 0.1): a win gives this share of the XP the hero needs for their next level (nothing at the last one). No gold, no drops, and it is not a defeated enemy for titles. Fleeing works as in any battle.
-- The opponent is picked with the battle's RNG (the same seed, the same fight): a race a hero could choose (a subrace where the race has some), a class, a gender if the game has them, and a name from [`names`](#names) (without one, the game shows its race and class: "Elf Mage"). It is built like a hero of that level: HP, AC, attack and damage with the class's starter weapon, scores, saves, the race's defenses, and the skills and spells its class knows then that enemies can use (the blocks enemies can use, no reactions like a shield, and no spells with `marks` or `afterHit`). It needs at least one class (the checker says so).
-- It shows the portrait of its race (and gender) or, without one, of its class, from `pictures/races/` or `pictures/classes/`.
-- The studio has a "Sparring here" switch in the room's panel and dialog, with these fields.
+- Without `enemies`, the opponent is picked with the battle's RNG (the same seed, the same fight): a race a hero could choose (a subrace where the race has some), a class, a gender if the game has them, and a name from [`names`](#names) (without one, the game shows its race and class: "Elf Mage"). It is built like a hero of that level: HP, AC, attack and damage with the class's starter weapon, scores, saves, the race's defenses, and the skills and spells its class knows then that enemies can use (the blocks enemies can use, no reactions like a shield, and no spells with `marks` or `afterHit`). It needs at least one class (the checker says so).
+- A made-up hero shows the portrait of its race (and gender) or, without one, of its class, from `pictures/races/` or `pictures/classes/`.
+- The studio has a "Sparring here" switch in the room's panel and dialog, with these fields ("Opponents" for `enemies`); an enemy's Places tab lists the rooms that spar against it.
 
 ## How a game looks and sounds
 

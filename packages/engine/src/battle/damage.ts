@@ -178,8 +178,8 @@ const feed = (game: GameData, before: Turn, rng: Rng): Turn =>
 
 /** XP, gold, what it drops and, for a boss, the title. Theirs to keep even if the hero then loses or flees. */
 function reward(game: GameData, fallen: Turn, enemy: Enemy, rng: Rng): Turn {
-  // A sparring opponent gives nothing of its own (the battle's end gives the XP) and is not a defeated enemy.
-  if (enemy.hero) return fallen;
+  // Nobody gives anything of their own in a sparring fight (the battle's end gives the XP) nor counts as a defeated enemy.
+  if (fallen.spar || enemy.hero) return fallen;
   const turn = feed(game, fallen, rng);
   const { xpReward: xp, goldReward: gold } = enemy;
   const before = turn.character;

@@ -1,8 +1,9 @@
-// Sparring: the hero fights another hero, made up for each fight from the game's races, classes, genders and names.
+// Sparring: the hero fights another hero, made up for each fight from the game's races, classes, genders and names, or one of the
+// enemies the room names.
 
 import { startBattle } from "../battle";
 import type { BattleSpar } from "../battle/types";
-import { createCharacter, heroRacesOf, playableSubracesOf, raceOf } from "../character";
+import { createCharacter, createEnemy, heroRacesOf, playableSubracesOf, raceOf } from "../character";
 import { entryOf, lookup, type GameData, type RoomSpar } from "../game-data";
 import { fail, line, msg, nameOf } from "../messages";
 import { nameFor } from "../names";
@@ -17,10 +18,12 @@ import type { Character, Enemy, GameState, Skill, Spell } from "../types";
 import { SPAR_DEFAULTS } from "./constants";
 
 /** The room's sparring rules with the defaults filled in; undefined where the hero can't spar. */
-export function sparRules(game: GameData, room: string): (Required<RoomSpar>) | undefined {
+export function sparRules(game: GameData, room: string): (Required<Omit<RoomSpar, "enemies">> & Pick<RoomSpar, "enemies">) | undefined {
   const spar = entryOf(game.rooms, room)?.spar;
-  if (!spar || Object.keys(game.classes).length === 0) return undefined;
-  return { levels: spar.levels ?? SPAR_DEFAULTS.levels, onLoss: spar.onLoss ?? SPAR_DEFAULTS.onLoss, xpShare: spar.xpShare ?? SPAR_DEFAULTS.xpShare };
+  // A made-up hero needs a class.
+  const enemies = spar?.enemies?.length ? spar.enemies : undefined;
+  if (!spar || (!enemies && Object.keys(game.classes).length === 0)) return undefined;
+  return { ...(enemies && { enemies }), levels: spar.levels ?? SPAR_DEFAULTS.levels, onLoss: spar.onLoss ?? SPAR_DEFAULTS.onLoss, xpShare: spar.xpShare ?? SPAR_DEFAULTS.xpShare };
 }
 
 
@@ -94,13 +97,19 @@ export function sparOpponent(game: GameData, hero: Character, room: string, rng:
   };
 }
 
-/** Starts a sparring fight in the hero's room, if it has sparring: one opponent made up with the rng, and the usual battle. */
+/** One of the room's enemies, as in any fight, but only for practice: even a boss can be fled, and its fall ends no story. */
+function sparEnemy(game: GameData, enemies: readonly string[], rng: Rng): Enemy {
+  const { boss: _boss, final: _final, ...enemy } = createEnemy(game, pick(rng, enemies));
+  return enemy;
+}
+
+/** Starts a sparring fight in the hero's room, if it has sparring: one opponent picked or made up with the rng, and the usual battle. */
 export function startSpar(game: GameData, state: GameState, c: Character, rng: Rng): StepResult {
   const rules = sparRules(game, state.room);
   if (!rules) return fail(state, line("error.noSparHere", "error"));
   // A practice fight: the hero goes in rested, with full HP and MP.
   const ready = { ...c, hp: maxHp(game, c.stats, c.level), mp: maxMp(game, c.stats, c.level) };
-  const enemy = sparOpponent(game, ready, state.room, rng);
+  const enemy = rules.enemies ? sparEnemy(game, rules.enemies, rng) : sparOpponent(game, ready, state.room, rng);
   const spar: BattleSpar = { onLoss: rules.onLoss, xpShare: rules.xpShare };
   return startBattle(game, { ...state, character: ready }, ready, [enemy], rng, { intro: [msg("spar.start", { enemy: nameOf(enemy) }, "warn")], spar });
 }

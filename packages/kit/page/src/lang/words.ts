@@ -92,6 +92,12 @@ export const WORDS = {
     quietInfo: "Nothing happens here: no exploration roll, no fights, no treasure. A boss still waits.",
     spar: {
       on: "Sparring here",
+      opponents: "Opponents",
+      opponentsInfo: "Enemies to spar against, one picked at random each fight. None: a made-up hero.",
+      madeUpHero: "A made-up hero.",
+      addOpponent: "Add an opponent…",
+      removeOpponent: (name: string) => `Remove ${name}`,
+      levelsUnused: "Opponents have their own levels, so the opponent's level doesn't apply.",
       levels: "Opponent's level",
       levelsInfo: "Compared with the hero's, from the lowest to the highest, both included: -1 to 1 is one below to one above; 0 to 0, the same level.",
       from: "Lowest",
@@ -236,6 +242,7 @@ export const WORDS = {
       shoves: (names: string) => `These skills use it: ${names}. Choose another condition for them first.`,
       leaves: (names: string) => `These spells leave it: ${names}. Choose another condition for them first.`,
       quests: (names: string) => `These quests name it: ${names}. Change them first.`,
+      spars: (names: string) => `Heroes spar against it in: ${names}. Take it out of those rooms' opponents first.`,
     } satisfies Record<Blocker["why"], (names: string) => string>,
     facts: {
       target: (n: number) => `Target ${n}`,
@@ -485,6 +492,7 @@ export const WORDS = {
       moveTo: "Move it to another room…",
       unwait: (room: string) => `Take it out of ${room}`,
       calledByLabel: "Skills that call it",
+      sparsIn: "Rooms where heroes spar against it",
       join: "Add it to an area…",
       leave: (area: string) => `Take it out of ${area}`,
       calledBy: (skill: string) => `Called with ${skill}`,

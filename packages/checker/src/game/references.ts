@@ -60,6 +60,7 @@ const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) =>
     to: "enemies",
     find: (g) => [
       ...rowsOf(g.areas).flatMap(([k, a]) => list(a.groups).flatMap((group, i) => textsOf(obj(group).enemies, `areas.${k}.groups[${i}].enemies`))),
+      ...rowsOf(g.rooms).flatMap(([k, r]) => listed(obj(r.spar).enemies, `rooms.${k}.spar.enemies`)),
       ...effectsIn(g).flatMap(({ where, b }) => (b.do === "summon" ? textsOf(b.enemies, `${where}.enemies`) : [])),
       ...effectsIn(g).flatMap(({ where, b }) => (b.do === "shapeshift" ? formsOf(b).map(([level, id]) => ({ where: `${where}.forms.${level}`, id })) : [])),
       ...rowsOf(g.rooms).flatMap(([k, r]) => (r.boss === undefined ? [] : [{ where: `rooms.${k}.boss`, id: r.boss }])),

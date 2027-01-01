@@ -7,6 +7,7 @@ import { gainXp } from "../character";
 import { levelUpMessages } from "../progress";
 import { defeatedQuests } from "../quests/quests";
 import type { Rng } from "../rng";
+import { sparRules } from "../spar/spar";
 import { maxHp, maxMp, xpToNextLevel } from "../stats";
 import type { StepResult } from "../step/types";
 import type { Character, Enemy, GameState, Message } from "../types";
@@ -24,7 +25,7 @@ export function resolve(game: GameData, state: GameState, t: Turn, rng: Rng): St
     return withEnding({ state: { ...state, character: t.character, phase: { kind: "explore" }, room, log }, messages: [...t.messages, ...back] }, beaten);
   }
   // Everyone may fall at once, to something for everyone: then the hero has fallen.
-  if (alive(t.enemies).length === 0 && t.character.hp > 0) return withEnding(t.spar ? sparWon(game, state, t.character, t.enemies, t.spar, t.messages, log) : won(game, state, t, log, rng), beaten);
+  if (alive(t.enemies).length === 0 && t.character.hp > 0) return withEnding(t.spar ? sparWon(game, state, t.character, t.enemies, t.spar, t.messages, log, rng) : won(game, state, t, log, rng), beaten);
   if (t.character.hp <= 0) {
     const lost = t.spar?.onLoss === "keep" ? sparLost(game, state, t.character, t.enemies, t.messages, log) : defeat(game, state, t.character, alive(t.enemies).length > 0 ? alive(t.enemies) : t.enemies, t.messages, log);
     return withEnding(lost, beaten);
@@ -67,17 +68,18 @@ export function victory(
 /** After a practice fight the hero is rested again: full HP and MP. */
 const rested = (game: GameData, c: Character): Character => ({ ...c, hp: maxHp(game, c.stats, c.level), mp: maxMp(game, c.stats, c.level) });
 
-/** A won sparring fight: a share of the XP to the next level (none at the last one), no gold. */
-function sparWon(game: GameData, state: GameState, c: Character, enemies: Enemy[], { xpShare }: BattleSpar, messages: Message[], log: Message[]): StepResult {
+/** A won sparring fight: a share of the XP to the next level (none at the last one), no gold. Beating an enemy the room names counts for quests. */
+function sparWon(game: GameData, state: GameState, c: Character, enemies: Enemy[], { xpShare }: BattleSpar, messages: Message[], log: Message[], rng: Rng): StepResult {
   const need = xpToNextLevel(game, c.level);
   const xp = Number.isFinite(need) ? Math.floor(need * xpShare) : 0;
   const learned = gainXp(game, c, xp);
   const character = rested(game, learned);
   const names = namesOf(enemies);
-  return {
-    state: { ...state, character, phase: { kind: "explore" }, log: appendLog(log, msg("log.sparWon", { hero: c.name, enemy: names, xp })) },
-    messages: [...messages, msg("spar.won", { enemy: names, xp }, "good"), ...levelUpMessages(game, c, learned)],
-  };
+  const listed = sparRules(game, state.room)?.enemies ?? [];
+  const beaten = enemies.filter((e) => !e.hero && listed.includes(e.id)).map((e) => e.id);
+  const after: GameState = { ...state, character, phase: { kind: "explore" }, log: appendLog(log, msg("log.sparWon", { hero: c.name, enemy: names, xp })) };
+  const quests = defeatedQuests(game, after, character, beaten, rng);
+  return { state: quests.state, messages: [...messages, msg("spar.won", { enemy: names, xp }, "good"), ...levelUpMessages(game, c, learned), ...quests.messages] };
 }
 
 /** A lost sparring fight that costs nothing: the hero stays in the room, rested, and keeps their gold and items. */

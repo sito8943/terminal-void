@@ -101,6 +101,8 @@ it("turns sparring on and off in a room, leaving out what says the default", () 
   const on = after(setInRoom(map, "gate", "spar", { onLoss: "respawn" }));
   expect(after(setInRoom(on, "gate", "spar", null)).rooms.gate).toEqual({ scenario: "yard", exits: ["hall"] });
   expect(sparWith({}, "levels", [-1, 1])).toEqual({ levels: [-1, 1] });
+  expect(sparWith({ onLoss: "respawn" }, "enemies", ["dummy"])).toEqual({ onLoss: "respawn", enemies: ["dummy"] });
+  expect(sparWith({ levels: [-1, 1], enemies: ["dummy"] }, "enemies", [])).toEqual({ levels: [-1, 1] });
   expect(sparWith({ levels: [-1, 1], onLoss: "respawn" }, "levels", [0, 0])).toEqual({ onLoss: "respawn" });
   expect(sparWith({ onLoss: "respawn" }, "onLoss", "keep")).toEqual({});
   expect(sparWith({}, "xpShare", 0.1)).toEqual({});

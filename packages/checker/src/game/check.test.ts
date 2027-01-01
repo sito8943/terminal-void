@@ -114,6 +114,10 @@ describe("checkGame", () => {
     expectOne({ "rooms.gate.spar": { xpShare: "half" } }, "error", "rooms.gate.spar.xpShare", "from 0 to 1");
     expectOne({ classes: {}, "rooms.gate.spar": {} }, "error", "rooms.gate.spar", "has none");
     expectOne({ "rooms.gate.spar": { level: [0, 0] } }, "warning", "rooms.gate.spar.level", 'Did you mean "levels"');
+    expect(found({ classes: {}, "rooms.gate.spar": { enemies: ["rat"] } }).filter((p) => p.includes("rooms.gate.spar"))).toEqual([]);
+    expectOne({ "rooms.gate.spar": { enemies: [] } }, "error", "rooms.gate.spar.enemies", "list of enemy ids");
+    expectOne({ "rooms.gate.spar": { enemies: ["rta"] } }, "error", "rooms.gate.spar.enemies[0]", 'Did you mean "rat"');
+    expectOne({ "rooms.gate.spar": { enemies: ["rat"], levels: [0, 0] } }, "warning", "rooms.gate.spar.levels", "not used");
   });
 
   it("checks directions: exits of the room, one each way, and the opposite way back", () => {

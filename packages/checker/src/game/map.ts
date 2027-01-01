@@ -154,20 +154,24 @@ function camping(rooms: Obj): Problem[] {
 }
 
 const whole = (v: unknown): boolean => num(v) !== undefined && Number.isInteger(v);
-const SPAR_FIELDS = ["levels", "onLoss", "xpShare"];
+const SPAR_FIELDS = ["enemies", "levels", "onLoss", "xpShare"];
 const SPAR_LOSSES = ["keep", "respawn"];
 
-/** `spar`: the opponent's levels (two whole numbers, from the lower), what a loss costs, and the XP share (checked with the other shares). Needs classes to make the opponent from. */
+/** `spar`: the enemies to fight, or else a made-up hero's levels (two whole numbers, from the lower); what a loss costs, and the XP share (checked with the other shares). A made-up hero needs classes. */
 function sparring(game: Obj): Problem[] {
   const hasClasses = rowsOf(game.classes).length > 0;
   return rowsOf(game.rooms).flatMap(([key, room]) => {
     if (room.spar === undefined) return [];
     const where = `rooms.${key}.spar`;
-    if (!isObj(room.spar)) return [error(where, `This is an object: { "levels": [0, 0], "onLoss": "keep", "xpShare": 0.1 }, each one optional. It is ${JSON.stringify(room.spar)}.`)];
-    const { levels, onLoss } = room.spar;
+    if (!isObj(room.spar)) return [error(where, `This is an object: { "enemies": ["dummy"], "levels": [0, 0], "onLoss": "keep", "xpShare": 0.1 }, each one optional. It is ${JSON.stringify(room.spar)}.`)];
+    const { enemies, levels, onLoss } = room.spar;
     const [from, to] = list(levels);
     const problems: Problem[] = [];
-    if (!hasClasses) problems.push(error(where, "The opponent is made from the game's classes, and it has none. Remove spar, or add a class."));
+    if (enemies !== undefined && !(Array.isArray(enemies) && enemies.length > 0 && enemies.every((id) => str(id) !== undefined))) {
+      problems.push(error(`${where}.enemies`, `This is a list of enemy ids, the ones to spar against. Without "enemies", the opponent is a made-up hero.`));
+    }
+    if (enemies === undefined && !hasClasses) problems.push(error(where, `The opponent is made from the game's classes, and it has none. Remove spar, add a class or name the "enemies" to fight.`));
+    if (enemies !== undefined && levels !== undefined) problems.push(warning(`${where}.levels`, `With "enemies" this is not used: an enemy has its own numbers.`));
     if (levels !== undefined && !(Array.isArray(levels) && levels.length === 2 && whole(from) && whole(to) && (from as number) <= (to as number))) {
       problems.push(error(`${where}.levels`, `This is two whole numbers, the lowest and the highest level of the opponent compared with the hero's: [-1, 1]. It is ${JSON.stringify(levels)}.`));
     }

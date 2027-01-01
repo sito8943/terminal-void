@@ -1,5 +1,4 @@
-import { FieldGroup, NumberField, Switch } from "@/shared/components";
-import { PickedList } from "./PickedList";
+import { FieldGroup, NumberField, PickedList, Switch } from "@/shared/components";
 import { WORDS } from "@/lang";
 import { idsOf, questFor, questLevel, questsBefore, questSwitch, setQuestFor, setQuestLevel, setQuestsBefore, setQuestSwitch, thingAt } from "@/shared/lib";
 import type { FormProps } from "@/features/things/ThingsView/types";
