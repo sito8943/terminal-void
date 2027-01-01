@@ -74,17 +74,25 @@ function cycles(game: Obj): Problem[] {
   return found;
 }
 
-/** A hero has one class: a quest and those it comes after (and theirs) need one in common, or nobody gets it. */
+/**
+ * A hero has one class. As in the engine, a quest it comes `after` counts only when that hero can take it, and one of them must:
+ * a class reaches a quest when the quest is for it and, if it waits for others, it reaches one of those. No class: nobody gets it.
+ */
 function noClass(game: Obj): Problem[] {
   const rows = new Map(rowsOf(game.quests));
-  return [...rows.keys()].flatMap((id) => {
-    const chain = new Set([id]);
-    for (const each of chain) for (const { id: before } of textsOf(rows.get(each)?.after, "")) chain.add(String(before));
-    const lists = [...chain].map((each) => list(rows.get(each)?.classes)).filter((classes) => classes.length > 0);
-    const [first, ...rest] = lists;
-    if (!first || first.some((cls) => rest.every((classes) => classes.includes(cls)))) return [];
-    return [warning(`quests.${id}.after`, "No class can take it and every quest before it, so it is never offered.")];
-  });
+  const classes = rowsOf(game.classes).map(([id]) => id);
+  const reaches = (cls: string, id: string, seen: readonly string[]): boolean => {
+    const quest = rows.get(id);
+    if (quest === undefined || seen.includes(id)) return false;
+    const only = list(quest.classes);
+    if (only.length > 0 && !only.includes(cls)) return false;
+    const after = textsOf(quest.after, "").map(({ id: before }) => String(before));
+    return after.length === 0 || after.some((before) => reaches(cls, before, [...seen, id]));
+  };
+  if (classes.length === 0) return [];
+  return [...rows.keys()].flatMap((id) =>
+    classes.some((cls) => reaches(cls, id, [])) ? [] : [warning(`quests.${id}.after`, "No class can take it and every quest before it, so it is never offered.")],
+  );
 }
 
 export const quests = (game: Obj): Problem[] => [...rowsOf(game.quests).flatMap(([id, quest]) => shapeProblems(id, quest)), ...giverProblems(game), ...cycles(game), ...noClass(game)];

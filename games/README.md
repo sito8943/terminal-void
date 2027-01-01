@@ -417,7 +417,18 @@ with DEX). Their option words go in `options` of the feature's texts, by check i
 | `mana` | MP: this die once every two levels | `{ "do": "mana", "sides": 8, "only": "casters" }` |
 | `xp` | This share of the XP to the next level | `{ "do": "xp", "share": 0.33, "only": "others" }` |
 
-`only` gives a reward just to `"casters"` (the classes with spells) or to the `"others"`.
+`only` gives a reward just to `"casters"` (the classes with spells) or to the `"others"`. `classes` gives it just to those classes
+(ids of `classes`); with both, the hero has to match both. A class with any spell is a caster, a ranger or a paladin too, so to
+choose by class use `classes`:
+
+```json
+"rewards": [
+  { "do": "loot", "item": "longbow", "itemFrom": 1, "gold": "1d6", "classes": ["ranger", "fighter"] },
+  { "do": "loot", "item": "shortsword", "itemFrom": 1, "gold": "1d6", "classes": ["rogue", "monk"] }
+]
+```
+
+It works the same in a room feature, in what an NPC `gives` and in a quest's `rewards`.
 
 ```json
 "chest": { "check": "force", "orChecks": ["pick"], "retry": true, "hurt": { "sides": 4 }, "rewards": [{ "do": "loot", "item": "potion", "itemFrom": 11, "gold": "5d6+10" }] },

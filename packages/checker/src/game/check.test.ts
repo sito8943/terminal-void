@@ -8,6 +8,9 @@ const found = (changes: Record<string, unknown>): string[] => checkGame(game(cha
 const expectOne = (changes: Record<string, unknown>, level: Problem["level"], where: string, message: RegExp | string) =>
   expect(checkGame(game(changes))).toContainEqual({ level, where, message: expect.stringMatching(message) });
 
+/** A game whose NPC gives XP, limited like this. */
+const limitedGift = (limits: object) => ({ npcs: { clerk: { room: "gate", gives: [{ do: "xp", share: 0.25, ...limits }] } } });
+
 /** A game whose one race never gets these conditions. */
 const dwarf = (conditionImmunities: unknown) => ({ races: { dwarf: { id: "dwarf", conditionImmunities } }, defaultRace: "dwarf" });
 
@@ -79,6 +82,8 @@ describe("checkGame", () => {
     one({ objectives: [{ go: "hall" }], minLevel: 0 }, "quests.rats.minLevel", "whole number");
     const apart = { rats: { objectives: [{ go: "hall" }], classes: ["a"] }, report: { objectives: [{ go: "gate" }], classes: ["b"], after: ["rats"] } };
     expectOne({ npcs, quests: apart }, "warning", "quests.report.after", "No class");
+    const split = { rats: { objectives: [{ go: "hall" }], classes: ["knight"] }, bats: { objectives: [{ go: "hall" }], classes: ["witch"] }, report: { objectives: [{ go: "gate" }], after: ["rats", "bats"] } };
+    expect(found({ npcs: { clerk: { room: "gate", quests: ["rats", "bats", "report"] } }, quests: split }).filter((line) => line.includes("No class"))).toEqual([]);
     one({ objectives: [{ go: "hall" }], rewards: [{ do: "fly" }] }, "quests.rats.rewards[0].do", 'There is no reward "fly"');
     one({ objectives: [{ go: "hall" }], rewards: [{ do: "loot", item: "nope", itemFrom: 1, gold: { count: 1, sides: 6, bonus: 0 } }] }, "quests.rats.rewards", 'There is no item "nope"');
     one({ objectives: [{ go: "hall" }], after: ["report"] }, "quests.rats.after", "wait for each other");
@@ -100,6 +105,16 @@ describe("checkGame", () => {
     expectOne({ npcs: { clerk: { room: "gate", gives: [{ do: "fly" }] } } }, "error", "npcs.clerk.gives[0].do", 'There is no reward "fly"');
     expectOne({ npcs: { clerk: { room: "gate", gives: "tonic" } } }, "error", "npcs.clerk.gives", "list of rewards");
     expectOne({ npcs: { clerk: "gate" } }, "error", "npcs.clerk", "must be an object");
+  });
+
+  it("checks the classes of a reward", () => {
+    expect(found(limitedGift({ classes: ["knight"], only: "others" }))).toEqual([]);
+    expectOne(limitedGift({ classes: [] }), "error", "npcs.clerk.gives[0].classes", "list of class ids");
+    expectOne(limitedGift({ classes: "knight" }), "error", "npcs.clerk.gives[0].classes", "list of class ids");
+    expectOne(limitedGift({ classes: ["nope"] }), "error", "npcs.clerk.gives[0].classes[0]", 'There is no class "nope"');
+    // The tiny game's knight has no spells, so it is one of the others.
+    expectOne(limitedGift({ classes: ["knight"], only: "casters" }), "warning", "npcs.clerk.gives[0].classes", "Nobody gets it");
+    expectOne(limitedGift({ classes: ["witch"], only: "others" }), "warning", "npcs.clerk.gives[0].classes", "Nobody gets it");
   });
 
   it("checks sparring: levels, what a loss costs, the XP share, and that the game has classes", () => {

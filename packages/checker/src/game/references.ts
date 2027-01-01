@@ -31,6 +31,9 @@ const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) =>
       ...rowsOf(g.checks).flatMap(([k, c]) => (c.expert === undefined ? [] : [{ where: `checks.${k}.expert`, id: c.expert }])),
       ...rowsOf(g.npcs).flatMap(([k, n]) => (n.class === undefined ? [] : [{ where: `npcs.${k}.class`, id: n.class }])),
       ...rowsOf(g.quests).flatMap(([k, q]) => listed(q.classes, `quests.${k}.classes`)),
+      ...rowsOf(g.features).flatMap(([k, f]) => rewardsOf(f).flatMap((r, i) => listed(r.classes, `features.${k}.rewards[${i}].classes`))),
+      ...rowsOf(g.npcs).flatMap(([k, n]) => givesOf(n).flatMap((r, i) => listed(r.classes, `npcs.${k}.gives[${i}].classes`))),
+      ...rowsOf(g.quests).flatMap(([k, q]) => rewardsOf(q).flatMap((r, i) => listed(r.classes, `quests.${k}.rewards[${i}].classes`))),
     ],
   },
   // A game with races says which one older heroes get.
