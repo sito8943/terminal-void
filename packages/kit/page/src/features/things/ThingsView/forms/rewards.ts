@@ -10,4 +10,7 @@ export const firstReward = (kind: RewardKind, item: string | undefined): Reward 
 /** Everyone is the same as not saying it. */
 export const withOnly = (reward: Reward, only: string): Reward => Object.fromEntries([...Object.entries(reward).filter(([key]) => key !== "only"), ...(only === "" ? [] : [["only", only]])]);
 
+/** No class is the same as any, so it isn't written. */
+export const withClasses = (reward: Reward, classes: readonly string[]): Reward => Object.fromEntries([...Object.entries(reward).filter(([key]) => key !== "classes"), ...(classes.length === 0 ? [] : [["classes", classes]])]);
+
 export const numberOf = (value: unknown): number | null => (typeof value === "number" ? value : null);

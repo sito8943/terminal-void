@@ -162,7 +162,7 @@ export function badgesOf(project: Project, table: ThingTable, id: string): strin
   return table === "classes" && hasSpells(project.editing.data, id) ? [WORDS.things.badges.spells] : [];
 }
 
-const BLOCKER_TABLES = { quests: "quests", default: "races", subraces: "races", shoves: "skills", leaves: "spells", starts: "classes", carried: "items", found: "features", last: "classes", spells: "spells", skills: "skills", checks: "checks", scenarios: "scenarios", rooms: "rooms", spars: "rooms" };
+const BLOCKER_TABLES = { quests: "quests", default: "races", subraces: "races", shoves: "skills", leaves: "spells", starts: "classes", carried: "items", found: "features", last: "classes", spells: "spells", skills: "skills", checks: "checks", scenarios: "scenarios", rooms: "rooms", spars: "rooms", gives: "npcs" };
 
 /** Why it can't be deleted, in sentences. */
 export const whyNotDelete = ({ editing: { data } }: Project, table: ThingTable, id: string, nameOf: NameOf): string[] =>

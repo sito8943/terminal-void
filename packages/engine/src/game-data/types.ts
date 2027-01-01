@@ -87,6 +87,8 @@ export type FeatureReward = (
 ) & {
   /** Who gets it (default: everyone). `casters`: classes with spells. */
   only?: "casters" | "others";
+  /** Only heroes of these classes get it (default: any); with `only`, both must hold. */
+  classes?: readonly string[];
 };
 
 /** Someone who stands in a room: talks, and may give something once. */

@@ -156,6 +156,30 @@ function mechanics(game: Obj): Problem[] {
   });
 }
 
+/** Every reward of the room features, of what NPCs give and of the quests, with where it is. */
+const everyReward = (game: Obj): { where: string; reward: Obj }[] =>
+  (
+    [
+      ["features", "rewards", rewardsOf],
+      ["npcs", "gives", givesOf],
+      ["quests", "rewards", rewardsOf],
+    ] as const
+  ).flatMap(([table, field, of]) => rowsOf(game[table]).flatMap(([key, row]) => of(row).map((reward, i) => ({ where: `${table}.${key}.${field}[${i}]`, reward }))));
+
+/** `classes` of a reward names who gets it and, with `only`, leaves someone. The ids are checked with the other references. */
+function rewardClasses(game: Obj): Problem[] {
+  const casters = new Set(rowsOf(game.spells).flatMap(([, s]) => learnersOf(s).map(([id]) => id)));
+  return everyReward(game).flatMap(({ where, reward: { classes, only } }) => {
+    if (classes === undefined) return [];
+    if (!Array.isArray(classes) || classes.length === 0 || !classes.every((id) => str(id) !== undefined)) {
+      return [error(`${where}.classes`, `This is a list of class ids: who gets it. Without "classes", anyone.`)];
+    }
+    if (only !== "casters" && only !== "others") return [];
+    if (classes.some((id) => casters.has(String(id)) === (only === "casters"))) return [];
+    return [warning(`${where}.classes`, `Nobody gets it: none of these classes is ${only === "casters" ? "a caster" : `one of the "others"`}. Remove "only".`)];
+  });
+}
+
 /** Skills, spells and room rewards do something, and can be learned. */
 export function moves(game: Obj): Problem[] {
   const maxLevel = maxLevelOf(game);
@@ -175,6 +199,7 @@ export function moves(game: Obj): Problem[] {
     ...rowsOf(game.features).flatMap(([key, f]) => rewardsOf(f).flatMap((r, i) => unknown(`features.${key}.rewards[${i}].do`, "reward", r.do, REWARDS))),
     ...rowsOf(game.npcs).flatMap(([key, n]) => givesOf(n).flatMap((r, i) => unknown(`npcs.${key}.gives[${i}].do`, "reward", r.do, REWARDS))),
     ...rowsOf(game.quests).flatMap(([key, q]) => rewardsOf(q).flatMap((r, i) => unknown(`quests.${key}.rewards[${i}].do`, "reward", r.do, REWARDS))),
+    ...rewardClasses(game),
     ...enemySpells(game),
     ...mechanics(game),
     ...concentrationRule(game),

@@ -1,9 +1,9 @@
-import { AutocompleteField, FieldGroup, NumberField, RemovableList, SelectField } from "@/shared/components";
+import { AutocompleteField, FieldGroup, NumberField, PickedList, RemovableList, SelectField } from "@/shared/components";
 import { WORDS } from "@/lang";
-import { idsOf, percentOf, shareOf } from "@/shared/lib";
+import { idsOf, percentOf, shareOf, textsOf } from "@/shared/lib";
 import { DiceField } from "@/features/things/components/DiceField";
 import type { FormProps } from "@/features/things/ThingsView/types";
-import { firstReward, numberOf, REWARD_KINDS, REWARD_ONLY, withOnly, type Reward, type RewardKind } from "./rewards";
+import { firstReward, numberOf, REWARD_KINDS, REWARD_ONLY, withClasses, withOnly, type Reward, type RewardKind } from "./rewards";
 
 interface RewardRowsProps extends Pick<FormProps, "project" | "actions"> {
   rewards: readonly Reward[];
@@ -20,6 +20,7 @@ interface RewardRowsProps extends Pick<FormProps, "project" | "actions"> {
 export function RewardRows({ project, actions, rewards, label, info, empty, addLabel, removeLabel, onChange }: RewardRowsProps) {
   const words = WORDS.things.npc;
   const items = idsOf(project.editing.data.items);
+  const classes = idsOf(project.editing.data.classes);
   const edit = (index: number, patch: Reward) => onChange(rewards.map((reward, at) => (at === index ? { ...reward, ...patch } : reward)));
   const names = (reward: Reward) => (typeof reward.do === "string" && reward.do in words.kinds ? words.kinds[reward.do as RewardKind] : String(reward.do));
   const rows = rewards.map((reward, index) => ({
@@ -54,6 +55,18 @@ export function RewardRows({ project, actions, rewards, label, info, empty, addL
           value={typeof reward.only === "string" ? reward.only : ""}
           options={[{ value: "", label: words.everyone }, ...REWARD_ONLY.map((value) => ({ value, label: words[value] }))]}
           onChange={(only) => void onChange(rewards.map((one, at) => (at === index ? withOnly(one, only) : one)))}
+        />
+        <PickedList
+          label={words.classes}
+          info={words.classesInfo}
+          empty={words.anyClass}
+          add={words.addClass}
+          removeLabel={words.removeClass}
+          dataKey={`${index}.classes.add`}
+          picked={textsOf(reward.classes)}
+          all={classes}
+          nameOf={(cls) => actions.nameOf(cls, "classes")}
+          onChange={(next) => void onChange(rewards.map((one, at) => (at === index ? withClasses(one, next) : one)))}
         />
       </div>
     ),

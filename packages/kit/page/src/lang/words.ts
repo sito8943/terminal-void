@@ -242,6 +242,7 @@ export const WORDS = {
       shoves: (names: string) => `These skills use it: ${names}. Choose another condition for them first.`,
       leaves: (names: string) => `These spells leave it: ${names}. Choose another condition for them first.`,
       quests: (names: string) => `These quests name it: ${names}. Change them first.`,
+      gives: (names: string) => `These people give something only to it: ${names}. Change that first.`,
       spars: (names: string) => `Heroes spar against it in: ${names}. Take it out of those rooms' opponents first.`,
     } satisfies Record<Blocker["why"], (names: string) => string>,
     facts: {
@@ -416,6 +417,11 @@ export const WORDS = {
       everyone: "Everyone",
       casters: "Classes with spells",
       others: "The other classes",
+      classes: "Classes",
+      classesInfo: "Only heroes of these classes get it. With “Who gets it” too, a hero has to fit both.",
+      anyClass: "Any class.",
+      addClass: "Add a class…",
+      removeClass: (name: string) => `Remove ${name}`,
     },
     scenario: {
       area: "Area",

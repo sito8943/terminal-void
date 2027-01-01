@@ -4,11 +4,10 @@ import type { FeatureReward, GameData } from "../game-data";
 import { msg, ref } from "../messages";
 import { levelUpMessages } from "../progress";
 import type { Rng } from "../rng";
-import { isCaster } from "../spells";
 import { halfLevel, xpToNextLevel } from "../stats";
 import type { Character, Name } from "../types";
 import type { Rewarded } from "./types";
-import { isWasted } from "./utils";
+import { isWasted, rewardsMeantFor } from "./utils";
 
 type RewardOf<K extends FeatureReward["do"]> = Extract<FeatureReward, { do: K }>;
 
@@ -50,10 +49,9 @@ export function giveReward(game: GameData, c: Character, feature: Name, reward: 
   }
 }
 
-/** The rewards this hero gets from someone, one after the other: the ones for their kind (casters or others) that are of some use. */
+/** The rewards this hero gets from someone, one after the other: the ones meant for them that are of some use. */
 export function giveRewards(game: GameData, c: Character, from: Name, rewards: readonly FeatureReward[], rng: Rng): Rewarded {
-  const kind = isCaster(game, c) ? "casters" : "others";
-  const mine = rewards.filter((r) => (r.only === undefined || r.only === kind) && !isWasted(game, c, r));
+  const mine = rewardsMeantFor(game, c, rewards).filter((r) => !isWasted(game, c, r));
   const start: Rewarded = { character: c, messages: [] };
   return mine.reduce((got, reward) => {
     const next = giveReward(game, got.character, from, reward, rng);

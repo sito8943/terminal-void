@@ -705,3 +705,14 @@ it("keeps an enemy that a room's spar names", () => {
   expect(blockersOf(yard, "enemies", "dummy")).toEqual([{ why: "spars", ids: ["yard"] }]);
   expect(blockersOf(yard, "enemies", "rat")).toEqual([]);
 });
+
+it("keeps a class that a reward names", () => {
+  const rewards = [{ do: "xp", classes: ["mage"] }];
+  const game = { classes: { mage: {}, rogue: {} }, quests: { word: { classes: ["mage"], rewards } }, npcs: { ada: { gives: rewards } }, features: { chest: { rewards } } };
+  expect(blockersOf(game, "classes", "mage")).toEqual([
+    { why: "quests", ids: ["word"] },
+    { why: "gives", ids: ["ada"] },
+    { why: "found", ids: ["chest"] },
+  ]);
+  expect(blockersOf(game, "classes", "rogue")).toEqual([]);
+});

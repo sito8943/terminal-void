@@ -1348,12 +1348,12 @@
   display: flex;
   justify-content: flex-end;
 }
-/* In the narrow side panel, a row with its own fields has them under its name. */
-.panel .removable__item:has(> .numbers) {
+/* A row with its own fields has them under its name: beside them there is no room for it. */
+.removable__item:has(> .numbers) {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
 }
-.panel .removable__item > .numbers {
+.removable__item > .numbers {
   grid-row: 2;
   grid-column: 1 / -1;
 }

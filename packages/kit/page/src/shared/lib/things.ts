@@ -48,6 +48,13 @@ const enemiesOf = (group: GroupData) => textsOf(group.enemies);
 export const areasWith = (data: GameTables, enemy: string): string[] => idsOf(data.areas).filter((area) => enemyGroupsOf(data, area).some((group) => enemiesOf(group).includes(enemy)));
 export const roomsWith = (data: GameTables, boss: string): string[] => idsOf(data.rooms).filter((room) => valueAt(data.rooms, [room, "boss"]) === boss);
 /** The rooms with no boss yet, where one can wait. */
+const isFor = (rewards: unknown, cls: string) => listOf(rewards).some((reward) => listOf(tableOf(reward).classes).includes(cls));
+/** What names a class to say who gets a reward: quests, people's gifts and things to try. */
+export const rewardsForClass = (data: GameTables, cls: string) => ({
+  quests: rowsWith(data.quests, (quest) => isFor(quest.rewards, cls)),
+  npcs: rowsWith(data.npcs, (npc) => isFor(npc.gives, cls)),
+  features: rowsWith(data.features, (feature) => isFor(feature.rewards, cls)),
+});
 /** The rooms where heroes spar against this enemy. */
 export const roomsSparring = (data: GameTables, enemy: string): string[] => idsOf(data.rooms).filter((room) => listOf(valueAt(data.rooms, [room, "spar", "enemies"])).includes(enemy));
 export const roomsWithoutBoss = (data: GameTables): string[] => idsOf(data.rooms).filter((room) => valueAt(data.rooms, [room, "boss"]) === undefined);
@@ -558,7 +565,7 @@ function builtInsWith(data: GameTables, table: ThingTable, id: string, names: Re
 
 /** What needs it, so it can't go yet. */
 export interface Blocker {
-  why: "starts" | "default" | "carried" | "found" | "last" | "checks" | "scenarios" | "rooms" | "subraces" | "shoves" | "leaves" | "quests" | "spars";
+  why: "starts" | "default" | "carried" | "found" | "last" | "checks" | "scenarios" | "rooms" | "subraces" | "shoves" | "leaves" | "quests" | "spars" | "gives";
   ids: readonly string[];
 }
 
@@ -621,7 +628,9 @@ export function blockersOf(data: GameTables, table: ThingTable, id: string): Blo
     classes: () => [
       { why: "last", ids: idsOf(data.classes).length === 1 ? [id] : [] },
       { why: "checks", ids: rowsWith(data.checks, (check) => check.expert === id) },
-      { why: "quests", ids: questsFor(data, "classes", id) },
+      { why: "quests", ids: [...new Set([...questsFor(data, "classes", id), ...rewardsForClass(data, id).quests])] },
+      { why: "gives", ids: rewardsForClass(data, id).npcs },
+      { why: "found", ids: rewardsForClass(data, id).features },
     ],
   };
   return found[table]().filter(({ ids }) => ids.length > 0);

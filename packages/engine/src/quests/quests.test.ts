@@ -304,3 +304,37 @@ describe("what to do next", () => {
     for (const result of [won, talked]) expect(result.messages.filter((m) => m.key === "quest.next" || m.key === "quest.ready")).toEqual([]);
   });
 });
+
+/** XP, limited like this. */
+const xp = (limits: object) => ({ do: "xp", share: 0.5, ...limits });
+/** The XP a hunter (a class without spells) gets from a quest with this reward, done by walking in. */
+const questGives = (limits: object) => {
+  const engine = createEngine({ ...data, quests: { report: { objectives: [{ go: "splash_screen" }], rewards: [xp(limits)] } } as GameData["quests"] });
+  const state = at("prompt_plaza", { quests: { report: progress([false]) } });
+  const done = engine.step(deepFreeze(state), { type: "move", to: "splash_screen" }, seq(0.5));
+  return done.state.character!.xp - state.character!.xp;
+};
+/** The XP a hunter gets from an NPC who gives this to these classes. */
+const gift = (classes: string[]) => {
+  const engine = createEngine({ ...data, npcs: { scout: { room: "splash_screen", gives: [xp({ classes })] } } as GameData["npcs"], quests: {} });
+  const state = at("splash_screen");
+  return engine.step(deepFreeze(state), talk("scout"), seq(0.5)).state.character!.xp - state.character!.xp;
+};
+
+describe("rewards limited to classes", () => {
+  it("a quest reward goes to its classes only", () => {
+    expect(questGives({ classes: ["hunter", "mage"] })).toBeGreaterThan(0);
+    expect(questGives({ classes: ["mage"] })).toBe(0);
+  });
+
+  it("with `only` too, both must hold", () => {
+    expect(questGives({ classes: ["hunter"], only: "others" })).toBeGreaterThan(0);
+    expect(questGives({ classes: ["hunter"], only: "casters" })).toBe(0);
+    expect(questGives({ classes: ["mage"], only: "others" })).toBe(0);
+  });
+
+  it("the same for what an NPC gives", () => {
+    expect(gift(["hunter"])).toBeGreaterThan(0);
+    expect(gift(["mage"])).toBe(0);
+  });
+});

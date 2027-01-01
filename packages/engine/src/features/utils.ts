@@ -29,11 +29,14 @@ export function featureHurtMax(game: GameData, c: Character, key: string): numbe
   return count * sides;
 }
 
-/** The rewards of a feature this hero would get. */
-export function rewardsFor(game: GameData, c: Character, key: string): FeatureReward[] {
+/** The ones meant for this hero: their kind (casters or others) and their class. */
+export function rewardsMeantFor(game: GameData, c: Character, rewards: readonly FeatureReward[]): FeatureReward[] {
   const kind = isCaster(game, c) ? "casters" : "others";
-  return lookup(game, "features", key).rewards.filter((r) => r.only === undefined || r.only === kind);
+  return rewards.filter((r) => (r.only === undefined || r.only === kind) && (r.classes === undefined || r.classes.includes(c.stats.id)));
 }
+
+/** The rewards of a feature this hero would get. */
+export const rewardsFor = (game: GameData, c: Character, key: string): FeatureReward[] => rewardsMeantFor(game, c, lookup(game, "features", key).rewards);
 
 /** It would give this hero nothing right now (MP that is already full). */
 export const isWasted = (game: GameData, c: Character, reward: FeatureReward): boolean =>
