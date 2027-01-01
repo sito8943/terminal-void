@@ -21,6 +21,7 @@ export const ui: GenericUiTexts = {
     shop: "Tienda",
     log: "Registro de combate",
     menu: "Menú de juego",
+    walk: "¿A dónde?",
     battle: "Combate",
     encounter: "Encuentro",
     camp: "Campamento",

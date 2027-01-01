@@ -51,6 +51,20 @@ describe("offers", () => {
     expect(run(again.state, accept).state.declined).toEqual(["cleanup"]);
   });
 
+  it("one that can't be turned down starts as soon as it is told, with what is already true", () => {
+    const sworn = createEngine({ ...data, quests: { ...data.quests, patrol: { ...quests.patrol, declinable: false } } as GameData["quests"] });
+    const told = sworn.step(deepFreeze(at("prompt_plaza", { declined: ["patrol", "cleanup"] })), talk("chief"), seq(0.5));
+    // Its second objective is the room they are in.
+    expect(told.messages.map((m) => m.key)).toEqual(["quest.offer", "quest.start", "quest.objective"]);
+    expect(activeQuests(told.state)).toEqual(["patrol"]);
+    expect(told.state.offer).toBeUndefined();
+    expect(told.state.declined).toEqual(["cleanup"]);
+    for (const answer of [accept, decline]) expect(sworn.step(told.state, answer, seq(0.5)).messages.map((m) => m.key)).toEqual(["error.noOffer"]);
+    // An offer saved before it could not be turned down is not one to answer.
+    const saved = at("prompt_plaza", { offer: { npc: "chief", quest: "patrol" } });
+    expect(sworn.standingOffer(saved)).toBeUndefined();
+  });
+
   it("any other action drops the offer", () => {
     const offered = run(at("prompt_plaza"), talk("chief"));
     const other = run(offered.state, { type: "rest" });

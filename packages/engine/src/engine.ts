@@ -10,7 +10,7 @@ import { featureChecks, featureHere, featureHurtDice, featureHurtMax, tryFeature
 import { createGame, newGame } from "./game";
 import { bindGame, type GameData } from "./game-data";
 import { nameFor } from "./names";
-import { isQuestAvailable, isQuestReady, objectivesOf, questGiver, questsOf } from "./quests";
+import { isQuestAvailable, isQuestReady, objectivesOf, questGiver, questsOf, standingOffer } from "./quests";
 import { npcName, npcsIn } from "./npcs";
 import { deserialize } from "./save";
 import { canUseItem } from "./inventory";
@@ -26,7 +26,7 @@ const FUNCTIONS = {
   abilityBonus, armorClass, enemyInitiative, heroInitiative, heroModifier, hpBonus, mainBonus, statScore, statScores, ambushMax, applyItem, enemySave, enemySpellDc, heroSave, areaOf, scenarioOf, arrival, directionOf, attackBonus, attacksPerAction, bossIn, bossNear, buy, canCampIn, canUseItem, checkBonus,
   checkChance, checkFoe, checkLevel, checkTarget, enemyCheck, hasCheck, classSkills, classSpells, createCharacter, createEnemy, createGame, createItem,
   createPotion, createWeapon, critRoll, damageBonus, deserialize, explore, exploreThresholds, featureChecks, featureHere, featureHurtDice, featureHurtMax, fight, gainXp,
-  genderOf, groupsIn, guessVisited, heal, isCaster, isRoomKey, maxHp, maxMp, move, isQuestAvailable, isQuestReady, nameFor, newGame, npcName, npcsIn, objectivesOf, questGiver, questsOf, pathTo, proficiency, raceOf, rest, restoreMp, rollCheck, rollEvent, sell,
+  genderOf, groupsIn, guessVisited, heal, isCaster, isRoomKey, maxHp, maxMp, move, isQuestAvailable, isQuestReady, nameFor, newGame, npcName, npcsIn, objectivesOf, questGiver, questsOf, standingOffer, pathTo, proficiency, raceOf, rest, restoreMp, rollCheck, rollEvent, sell,
   sellPrice, shopHere, shopOffers, skillAims, skillDice, sparOpponent, sparRules, skillError, skillsOf, skillUses, skillUsesLeft, sneak, spellAttack, spellAims, spellCost, spellDc, spellDice, spellError, spellHits,
   spellsOf, step, subracesOf, heroRacesOf, isPlayable, playableSubracesOf, raceChoicesOf, tryFeature, titlesOf, weaponCrit, xpToNextLevel,
 };

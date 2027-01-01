@@ -13,11 +13,12 @@ import { useOptionCursor, useTypewriter } from "@/shared/hooks";
 import { haveArrived } from "@/shared/lib/effects";
 import { areaOf, scenarioOf } from "@/shared/lib/engine";
 import { LOOK } from "@/shared/lib/game";
+import { listsScreen } from "@/shared/lib/screens";
 import { TEXT_SPEEDS } from "@/shared/lib/settings";
 import { hasFinePointer, parseMarked, renderLine } from "@/shared/lib/utils";
 import { useLocale, useSettings, useSound } from "@/shared/providers";
 import type { Option } from "@/shared/views";
-import { canInterrupt } from "./utils";
+import { canInterrupt, spokenIds } from "./utils";
 
 /**
  * History on top in its own scroll box (typed out like a slow terminal); the screen panel and the prompt stay
@@ -27,6 +28,8 @@ import { canInterrupt } from "./utils";
  * Any Enter, arrow or click skips all typing.
  * On touch screens the options are buttons, and the prompt only shows to ask for a name.
  * The map takes the place of the history and the panel.
+ * Someone speaking of a quest (`view.speech`) says their lines in the panel, under their picture; the history leaves
+ * them out meanwhile, and has them after.
  * Outside fights, some groups of options (the game's, the hero's, the ways with a direction) stand in the corners of the
  * screen instead of in the list, and the column leaves them room where they reach over it.
  * The enemies stand on top of the history, where nothing moves them while the text grows.
@@ -40,10 +43,13 @@ export function TerminalLayout() {
   const update = useAppUpdate();
   const inputRef = useRef<HTMLInputElement>(null);
 
+  // What the panel says in someone's voice (the offer and, started at once, its quest), so the history doesn't too.
+  const speaking = view.speech !== undefined;
+  const spoken = useMemo(() => (speaking ? spokenIds(history) : new Set<number>()), [speaking, history]);
   // Lines that are only a hidden roll render as "" and are skipped.
   const rendered = useMemo(
-    () => history.map((l) => ({ id: l.id, ...renderLine(t, l, settings.dice) })).filter((l) => l.text.length > 0),
-    [history, t, settings.dice],
+    () => history.map((l) => ({ id: l.id, ...renderLine(t, l, settings.dice), ...(spoken.has(l.id) && { instant: true }) })).filter((l) => l.text.length > 0),
+    [history, t, settings.dice, spoken],
   );
   const typewriter = useTypewriter(rendered, TEXT_SPEEDS[settings.textSpeed]);
   const screenRef = useRef<HTMLDivElement>(null);
@@ -58,7 +64,7 @@ export function TerminalLayout() {
 
   const fighting = game.phase.kind === "battle" || game.phase.kind === "encounter";
   // Some screens keep their picture clear above the menu: the shade covers only the menu at the bottom.
-  const menuShadeOnly = !fighting && !view.map && (LOOK.shadeMenuOnly?.includes(screen) ?? false);
+  const menuShadeOnly = !fighting && !view.map && listsScreen(LOOK.shadeMenuOnly, screen);
   const breakpoint = useBreakpoint();
   const placed = useMemo(() => placeOptions(view.options, fighting ? undefined : GROUP_CORNERS[breakpoint]), [view.options, fighting, breakpoint]);
   const [topRef, topRoom] = useCornerRoom("top", columnRef, placed);
@@ -67,7 +73,7 @@ export function TerminalLayout() {
   const cursor = useOptionCursor(view.options.length, view.cursorKey ?? `${view.title}|${view.options.map((o) => o.label).join("|")}`, firstListed(view.options.length, placed, view.startAt));
   // Options with a preview stay in view while it types, so the highlight can move on at once.
   const preview = view.options[cursor.index]?.preview;
-  const lines = preview?.lines ?? view.lines;
+  const lines = view.speech?.lines ?? preview?.lines ?? view.lines;
 
   // Panel text gets new ids whenever the screen or its text changes, so its typewriter starts over.
   const screenSeq = useScreenSeq(`${view.title}\n${lines.join("\n")}`);
@@ -103,6 +109,7 @@ export function TerminalLayout() {
   const askUpdate = useSettled(update.ready, !update.ready || (allDone && canInterrupt(game, view)));
 
   const visible: HistoryLogLine[] = rendered.flatMap((l) => {
+    if (spoken.has(l.id)) return [];
     const text = typewriter.reveal(l);
     return text === null ? [] : [{ id: l.id, line: l, length: text.length, className: l.className }];
   });

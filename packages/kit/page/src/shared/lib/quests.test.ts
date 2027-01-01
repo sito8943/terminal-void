@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { changedData } from "./data";
-import { giverOf, setLabel, setObjectives, setQuests, talkedIn } from "./quests";
+import { giverOf, setLabel, setObjectives, setQuests, talkedIn, questSwitch, setQuestSwitch } from "./quests";
 import { addThing, blockersOf, removeThing } from "./things";
 import type { Edit, GameTables, TextRow } from "./types";
 
@@ -67,5 +67,13 @@ describe("quests", () => {
 
   it("asks to talk to each person once", () => {
     expect(talkedIn(data, "rats")).toEqual(["bo"]);
+  });
+
+  it("writes a quest's switch only when it isn't the usual one", () => {
+    expect(setQuestSwitch(data, "rats", "declinable", false)).toMatchObject([{ path: ["rats", "declinable"], value: false }]);
+    expect(setQuestSwitch(data, "rats", "declinable", true)).toMatchObject([{ value: null }]);
+    expect(setQuestSwitch(data, "rats", "deliver", true)).toMatchObject([{ value: true }]);
+    expect(questSwitch({}, "declinable")).toBe(true);
+    expect(questSwitch({}, "inOrder")).toBe(false);
   });
 });

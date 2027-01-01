@@ -1,4 +1,4 @@
-import type { GameState, Message, Rng, Tone } from "@terminal-void/engine";
+import type { GameState, Message, QuestOffer, Rng, Tone } from "@terminal-void/engine";
 import type { FeedbackKey, FeedbackParams, Locale } from "@/lang";
 import type { BattleMenu, HelpPlace } from "@/shared/views";
 import type { Screen } from "@/shared/lib/screens";
@@ -28,6 +28,8 @@ export interface Session {
   others: Record<number, GameState>;
   /** The hero about to be deleted, while asking. */
   deleting?: number;
+  /** A quest that started as it was told, while what was said is still being read. */
+  told?: QuestOffer;
   screen: Screen;
   battleMenu: BattleMenu;
   /** Area on the map (default: the one the hero is in). */

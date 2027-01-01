@@ -1,7 +1,7 @@
 import { entryOf } from "@terminal-void/engine";
 import type { AreaPicture } from "@terminal-void/look";
 import { LOOK } from "@/shared/lib/game";
-import { groupOf, SCREENS } from "@/shared/lib/screens";
+import { groupOf, listsScreen, SCREENS } from "@/shared/lib/screens";
 import type { BackgroundProps } from "./types";
 
 type Chosen = { key: string; picture: AreaPicture };
@@ -22,6 +22,9 @@ export function chosenBackground({ screen, place, fighting }: BackgroundProps): 
   const fromPlace: Chosen | undefined =
     place === undefined ? undefined : scenario?.src !== undefined ? { key: `scenario:${place.scenario}`, picture: scenario } : area?.src !== undefined ? { key: place.area, picture: area } : undefined;
   if (fighting) return fromPlace;
-  if (LOOK.blackScreens?.includes(screen)) return undefined;
-  return screen === SCREENS.menu ? (fromPlace ?? fromScreen) : (fromScreen ?? fromPlace);
+  if (listsScreen(LOOK.blackScreens, screen)) return undefined;
+  if (screen === SCREENS.menu) return fromPlace ?? fromScreen;
+  // "Where to?" is still the menu: without a picture of its own, it shows what the menu does.
+  if (screen === SCREENS.walk) return fromScreen ?? chosenBackground({ screen: SCREENS.menu, place, fighting });
+  return fromScreen ?? fromPlace;
 }

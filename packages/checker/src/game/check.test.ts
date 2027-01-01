@@ -72,6 +72,7 @@ describe("checkGame", () => {
     one({ objectives: [{ talk: "ghost" }] }, "quests.rats.objectives[0].talk", 'There is no NPC "ghost"');
     one({ objectives: [{ go: "hall" }], after: ["nope"] }, "quests.rats.after[0]", 'There is no quest "nope"');
     one({ objectives: [{ go: "hall" }], deliver: "yes" }, "quests.rats.deliver", "true or false");
+    one({ objectives: [{ go: "hall" }], declinable: "no" }, "quests.rats.declinable", "true or false");
     one({ objectives: [{ go: "hall" }], rewards: [{ do: "fly" }] }, "quests.rats.rewards[0].do", 'There is no reward "fly"');
     one({ objectives: [{ go: "hall" }], rewards: [{ do: "loot", item: "nope", itemFrom: 1, gold: { count: 1, sides: 6, bonus: 0 } }] }, "quests.rats.rewards", 'There is no item "nope"');
     one({ objectives: [{ go: "hall" }], after: ["report"] }, "quests.rats.after", "wait for each other");

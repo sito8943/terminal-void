@@ -379,7 +379,8 @@ Optional. A room can say which way some of its exits go, in `rooms.json`:
   for one exit only, so a room has six at most.
 - The option of that exit says the way ("Left · Library"), and typing the direction or "walk to Library" takes it. On the web it is
   a button of the pad at the bottom right.
-- An exit without a direction is in the list by its name, as always.
+- An exit without a direction is behind the "Walk" option of the menu, that asks "Where to?". Typing "walk to Library" or just
+  "Library" from the menu walks there too.
 - The way back is its own: give `library` `{ "hall": "right" }`. `check-game` warns when the two are not opposite (forward and
   back, left and right, up and down).
 
@@ -591,7 +592,11 @@ Optional. `data/quests.json`: what NPCs ask for. An NPC gives the ones in its `q
 - `inOrder` (default `false`): only the first objective not met yet can progress.
 - `deliver` (default `false`): the quest ends by talking to its giver. Else it ends when its last objective is met.
 - `after`: quests to complete before this one is offered.
+- `declinable` (default `true`): with `false` it can't be turned down, so it starts as soon as the giver tells it.
 - `rewards`: like a [room feature](#room-features)'s (`loot`, `mana`, `xp`, `only`).
+- When a quest is offered, the panel is titled with who offers it, says its `offer` lines under its picture (`pictures/npcs/`) and
+  has only the answers, until it is answered. One that can't be turned down starts right away: the panel says its lines and
+  that it began, with only "Continue".
 - Talking to the giver offers the next quest, to accept or not now (those come last next time); with none to offer it reminds of an
   open one, and once all of its quests are done it says its `after` lines.
 - Texts: `content.quests.<id>` = `{ "name", "description"?, "offer": [...], "reminder"?, "done"?, "talk"?: { "<npc id>": "..." }, "objectives"?: [...] }`.

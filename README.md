@@ -65,6 +65,8 @@ pnpm play --file other.json          # keep another game somewhere else
 
 The same seed and the same commands always give the same game.
 
+`walk` asks where to: follow it with a number (`walk 1`), or type the room from the menu (`"walk to <room>"`, or just its name).
+
 ### Install it and play without internet
 
 `pnpm build` leaves an installable web app in `apps/web/dist`, ready for any static hosting with HTTPS. Open it once with internet and the

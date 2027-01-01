@@ -111,12 +111,12 @@ export type FeedbackTexts = { [K in FeedbackKey]: (p: FeedbackParams[K]) => stri
 
 export interface UiTexts {
   titles: Record<
-    "title" | "heroes" | "deleteHero" | "name" | "race" | "gender" | "class" | "character" | "map" | "inventory" | "shop" | "log" | "menu" | "battle" | "encounter" | "camp" | "quests" | "credits" | "skills" | "spells" | "settings" | "diceDetails" | "help",
+    "title" | "heroes" | "deleteHero" | "name" | "race" | "gender" | "class" | "character" | "map" | "inventory" | "shop" | "log" | "menu" | "battle" | "encounter" | "camp" | "quests" | "credits" | "skills" | "spells" | "settings" | "diceDetails" | "help" | "walk",
     string
   >;
   options: Record<
-    | "continueGame" | "startGame" | "newGame" | "newHero" | "heroes" | "deleteHero" | "confirmYes" | "confirmNo" | "back" | "goForward" | "goBack" | "goLeft" | "goRight" | "goUp" | "goDown"
-    | "makeCamp" | "breakCamp" | "rest" | "map" | "character" | "inventory" | "quests" | "acceptQuest" | "declineQuest" | "shop" | "log" | "save" | "mainMenu" | "credits" | "attack" | "skills" | "spells" | "flee" | "endTurn" | "reactionsOff" | "reactionsOn" | "equipYes" | "equipNo" | "fight" | "sneak" | "spar" | "settings" | "help",
+    | "continueGame" | "startGame" | "newGame" | "newHero" | "heroes" | "deleteHero" | "confirmYes" | "confirmNo" | "back" | "carryOn" | "goForward" | "goBack" | "goLeft" | "goRight" | "goUp" | "goDown"
+    | "walk" | "makeCamp" | "breakCamp" | "rest" | "map" | "character" | "inventory" | "quests" | "acceptQuest" | "declineQuest" | "shop" | "log" | "save" | "mainMenu" | "credits" | "attack" | "skills" | "spells" | "flee" | "endTurn" | "reactionsOff" | "reactionsOn" | "equipYes" | "equipNo" | "fight" | "sneak" | "spar" | "settings" | "help",
     string
   >;
   /** Settings screen: every option says its value, so labels must fit in a narrow phone (settingsView.test.ts checks it). */

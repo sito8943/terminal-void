@@ -3,7 +3,7 @@ import type { GameData } from "../game-data";
 import { entryOf } from "../game-data";
 import { fail, line, msg, ref } from "../messages";
 import { nameFor } from "../names";
-import { advanceQuests, doneQuests, handIn, nextOffer, questsOf } from "../quests/quests";
+import { advanceQuests, doneQuests, handIn, nextOffer, offerQuest, questsOf } from "../quests/quests";
 import { createRng, randInt, type Rng } from "../rng";
 import type { StepResult } from "../step/types";
 import type { Character, GameState } from "../types";
@@ -25,12 +25,10 @@ export function npcName(game: GameData, id: string): string | undefined {
 }
 
 /** What the NPC says about quests, or else its usual line (`after`, once every quest it gives is done). */
-function answer(game: GameData, state: GameState, rng: Rng, id: string, quiet: boolean): StepResult {
+function answer(game: GameData, state: GameState, c: Character, rng: Rng, id: string, quiet: boolean): StepResult {
   const who = ref("npc", id);
   const offered = nextOffer(game, state, id);
-  if (offered !== undefined) {
-    return { state: { ...state, offer: { npc: id, quest: offered } }, messages: [msg("quest.offer", { npc: who, quest: ref("quest", offered) }, "info")] };
-  }
+  if (offered !== undefined) return offerQuest(game, state, c, id, offered, rng);
   // It just spoke for a quest objective: no more to say.
   if (quiet) return { state, messages: [] };
   const own = questsOf(game, id);
@@ -49,7 +47,7 @@ export function talk(game: GameData, state: GameState, c: Character, rng: Rng, i
   if (!npc || npc.room !== state.room) return fail(state, line("error.noNpc", "error"));
   const met = advanceQuests(game, state, c, { kind: "talk", npc: id }, rng);
   const handed = handIn(game, met.state, met.state.character ?? c, id, rng);
-  const said = answer(game, handed.state, rng, id, met.messages.length > 0 || handed.messages.length > 0);
+  const said = answer(game, handed.state, handed.state.character ?? c, rng, id, met.messages.length > 0 || handed.messages.length > 0);
   const messages = [...met.messages, ...handed.messages, ...said.messages];
   const given = said.state.given ?? [];
   if (!npc.gives || given.includes(id)) return { state: said.state, messages };

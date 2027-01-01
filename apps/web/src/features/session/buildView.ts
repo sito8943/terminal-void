@@ -1,4 +1,4 @@
-import type { GameState } from "@terminal-void/engine";
+import type { GameState, QuestOffer } from "@terminal-void/engine";
 import type { Locale } from "@/lang";
 import { SCREENS, type Screen } from "@/shared/lib/screens";
 import type { Hero } from "@/shared/lib/session/types";
@@ -14,16 +14,16 @@ import { creditsView } from "@/features/history";
 import { diceDetailsView } from "@/features/settings";
 import { encounterView } from "@/features/battle";
 import { genderView, subraceView } from "@/features/hero";
-import { shopHere } from "@/shared/lib/engine";
+import { shopHere, standingOffer } from "@/shared/lib/engine";
 import { GAME } from "@/shared/lib/game";
 import { confirmDeleteView, deleteHeroView, heroesView } from "@/features/hero";
 import { helpView } from "@/features/history";
 import { inventoryView } from "@/features/shop";
 import { logView } from "@/features/history";
 import { mapView } from "@/features/explore";
-import { menuView } from "@/features/explore";
+import { menuView, walkView } from "@/features/explore";
 import { nameView } from "@/features/hero";
-import { questsView } from "@/features/quests";
+import { offerView, questsView, toldView } from "@/features/quests";
 import { raceView } from "@/features/hero";
 import { settingsView } from "@/features/settings";
 import { shopView } from "@/features/shop";
@@ -42,6 +42,7 @@ interface ViewExtras {
   heroes?: readonly Hero[];
   /** Slot of the hero about to be deleted. */
   deleting?: number;
+  told?: QuestOffer;
 }
 
 /** Current screen. Battles and encounters override everything while the engine is in that phase. */
@@ -52,7 +53,7 @@ export function buildView(
   show: DiceVisibility,
   menu: BattleMenu = BATTLE_ROOT,
   preferences?: Preferences,
-  { draftRace, draftGender, mapArea, help, heroes = [], deleting }: ViewExtras = {},
+  { draftRace, draftGender, mapArea, help, heroes = [], deleting, told }: ViewExtras = {},
 ): ScreenView {
   const c = game.character;
   if (c && game.phase.kind === "battle") return battleView(t, c, game.phase, menu);
@@ -109,11 +110,15 @@ export function buildView(
       return c ? questsView(t, game) : menuView(t, game);
     case SCREENS.shop:
       return c && shopHere(game.room) ? shopView(t, c, game.room) : menuView(t, game);
+    case SCREENS.walk:
+      return c ? walkView(t, game) : menuView(t, game);
     case SCREENS.map:
       return c ? mapView(t, game, mapArea) : menuView(t, game);
     case SCREENS.bought:
       return c ? boughtView(t, c, game.room) : menuView(t, game);
     case SCREENS.menu:
-      return menuView(t, game);
+      // Someone speaking of a quest: nothing else until it is read or answered.
+      if (c && told) return toldView(t, told);
+      return c && game.offer && standingOffer(game) !== undefined ? offerView(t, game.offer) : menuView(t, game);
   }
 }

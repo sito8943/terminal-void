@@ -1,4 +1,4 @@
-import { validateName, type Action } from "@terminal-void/engine";
+import { validateName, type Action, type GameState, type Message } from "@terminal-void/engine";
 import { BATTLE_ROOT, matchCommand, type Effect, type Option, type ScreenView } from "@/shared/views";
 import { buildView } from "./buildView";
 import { createGame, playableSubracesOf, step } from "@/shared/lib/engine";
@@ -18,7 +18,9 @@ export const sessionView = ({ t, dice, preferences }: Pick<SessionContext, "t" |
 export function chooseOption(ctx: SessionContext, session: Session, option: Option): Turn {
   const turn = runEffect(ctx, session, option.effect);
   // Moving through the battle menus is not a move: only the final choice goes to the history. Settings are not part of the story.
-  if (option.effect.kind === "battleMenu" || option.effect.kind === "setting") return turn;
+  if (option.effect.kind === "battleMenu" || option.effect.kind === "setting" || option.effect.kind === "heard") return turn;
+  // Neither is asking where to walk, nor going back from it: only the walk is.
+  if (option.effect.kind === "go" && (option.effect.screen === SCREENS.walk || session.screen === SCREENS.walk)) return turn;
   return { ...turn, entries: [echo((option.echo ?? option.label).trim()), ...turn.entries] };
 }
 
@@ -73,6 +75,8 @@ function runEffect(ctx: SessionContext, session: Session, effect: Effect): Turn 
       return stay({ ...session, battleMenu: effect.menu });
     case "map":
       return stay({ ...session, mapArea: effect.area, screen: SCREENS.map });
+    case "heard":
+      return stay({ ...session, told: undefined });
     case "continue":
       return stay({ ...session, screen: game.character ? SCREENS.menu : FIRST_STEP });
     case "newGame":
@@ -116,7 +120,14 @@ function runEffect(ctx: SessionContext, session: Session, effect: Effect): Turn 
 
 function dispatch({ rng, preferences }: SessionContext, session: Session, action: Action): Turn {
   const { state, messages } = step(session.game, action, rng);
-  return { session: { ...session, game: state }, entries: messages.map(engineLine), save: preferences?.autoSave && fightEnded(session.game, state, messages) ? [session.slot] : [] };
+  return { session: { ...session, game: state, told: toldBy(action, state, messages) }, entries: messages.map(engineLine), save: preferences?.autoSave && fightEnded(session.game, state, messages) ? [session.slot] : [] };
+}
+
+/** The quest a talk started right as it was told: it is read before going on. */
+function toldBy(action: Action, after: GameState, messages: readonly Message[]): Session["told"] {
+  if (action.type !== "talk" || after.offer) return undefined;
+  const quest = messages.flatMap((m) => (m.key === "quest.offer" ? [m.params.quest] : [])).at(0);
+  return typeof quest === "object" ? { npc: action.npc, quest: quest.id } : undefined;
 }
 
 const stay = (session: Session): Turn => ({ session, entries: [], save: [] });
