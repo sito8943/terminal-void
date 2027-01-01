@@ -57,6 +57,8 @@ export interface MessageExtra {
     talk?: string | undefined;
     /** The label of the objective the message is about. */
     objective?: string | undefined;
+    /** The labels of the objectives left that can be done now. */
+    next?: readonly string[];
     done?: string | undefined;
     /** Who the quest is handed in to, when it is. */
     giver?: string | undefined;
@@ -74,7 +76,7 @@ export interface MessageExtra {
  * a message that is only a roll returns "" when hidden.
  */
 export type MessageTexts = {
-  [K in MessageKey]: K extends "battle.hit" | "battle.crit" | `feature.${string}` | "npc.talk" | "npc.after" | "quest.offer" | "quest.reminder" | "quest.talk" | "quest.objective" | "quest.done" | "boss.raises" | `battle.condition.${string}` | "battle.spell.condition" | "battle.spell.resist" | "error.cantAttack" | "error.cantFlee" | "error.alreadyHas"
+  [K in MessageKey]: K extends "battle.hit" | "battle.crit" | `feature.${string}` | "npc.talk" | "npc.after" | "quest.offer" | "quest.reminder" | "quest.talk" | "quest.objective" | "quest.next" | "quest.done" | "boss.raises" | `battle.condition.${string}` | "battle.spell.condition" | "battle.spell.resist" | "error.cantAttack" | "error.cantFlee" | "error.alreadyHas"
     ? (p: Resolved<MessageParams[K]>, show: DiceVisibility, extra: MessageExtra) => string
     : (p: Resolved<MessageParams[K]>, show: DiceVisibility) => string;
 };

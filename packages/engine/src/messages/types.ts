@@ -216,7 +216,10 @@ export interface MessageParams {
   "quest.declined": { quest: Name };
   /** `index`: of the objective just met. */
   "quest.objective": { quest: Name; index: number };
-  "quest.ready": { quest: Name; npc: Name };
+  /** With objectives left: the ones that can progress now (with `inOrder`, only the next one). */
+  "quest.next": { quest: Name; indexes: readonly number[] };
+  /** All met, to hand in: to whom, and the room they are in. */
+  "quest.ready": { quest: Name; npc: Name; room: Name };
   "quest.done": { quest: Name };
   "quest.reminder": { npc: Name; quest: Name };
   /** The NPC was one of the quest's objectives. */

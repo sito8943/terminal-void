@@ -102,15 +102,19 @@ export function objectiveLabel(t: Locale, objective: QuestObjective, written?: s
 }
 
 /** A quest's words in a language: `talk` is the line of the message's NPC, `objective` the label of the one at `index`. */
-function questTexts(t: Locale, id: string, npc: Name | undefined, index: number | undefined): MessageExtra["quest"] {
+function questTexts(t: Locale, id: string, npc: Name | undefined, index: number | undefined, indexes: readonly number[] = []): MessageExtra["quest"] {
   const words = entryOf(t.content.quests ?? {}, id);
-  const objective = index === undefined ? undefined : GAME.quests?.[id]?.objectives[index];
+  const labelAt = (at: number): string | undefined => {
+    const objective = GAME.quests?.[id]?.objectives[at];
+    return objective && objectiveLabel(t, objective, words?.objectives?.[at]);
+  };
   const giver = GAME.quests?.[id]?.deliver ? questGiver(id) : undefined;
   return {
     offer: words?.offer,
     reminder: words?.reminder,
     talk: typeof npc === "object" ? words?.talk?.[npc.id] : undefined,
-    objective: index !== undefined && objective ? objectiveLabel(t, objective, words?.objectives?.[index]) : undefined,
+    objective: index === undefined ? undefined : labelAt(index),
+    next: indexes.flatMap((at) => labelAt(at) ?? []),
     done: words?.done,
     giver: giver === undefined ? undefined : npcLabel(t, giver),
   };
@@ -128,13 +132,13 @@ const npcRewardTexts = (t: Locale, npc: string): AnyFeatureTexts => {
 };
 
 const extraOf = (t: Locale, params: object): MessageExtra => {
-  const { feature, skill, condition, weapon, npc, quest, index } = params as { feature?: Name; skill?: Name; condition?: unknown; weapon?: Name; npc?: Name; quest?: Name; index?: number };
+  const { feature, skill, condition, weapon, npc, quest, index, indexes } = params as { feature?: Name; skill?: Name; condition?: unknown; weapon?: Name; npc?: Name; quest?: Name; index?: number; indexes?: readonly number[] };
   return {
     attack: typeof weapon === "object" && weapon.ref === "attack" ? attackTexts(t, weapon.id) : undefined,
     condition: typeof condition === "string" ? { ...t.content.conditions?.[condition], name: conditionName(t, condition) } : undefined,
     feature: feature === undefined ? undefined : typeof feature === "object" && feature.ref === "npc" ? npcRewardTexts(t, npcLabel(t, feature.id)) : featureTexts(t.content.features, feature),
     npc: typeof npc === "object" && npc.ref === "npc" ? { lines: npcTexts(t, npc.id).lines, after: npcTexts(t, npc.id).after } : undefined,
-    quest: typeof quest === "object" ? questTexts(t, quest.id, npc, index) : undefined,
+    quest: typeof quest === "object" ? questTexts(t, quest.id, npc, index, indexes) : undefined,
     skill: typeof skill !== "object" ? undefined : skill.ref === "spell" ? t.content.spells[skill.id] : skill.ref === "skill" ? (t.content.skills[skill.id] ?? t.content.spells[skill.id]) : undefined,
   };
 };
@@ -150,7 +154,8 @@ function defenseNote(t: Locale, params: object): string {
 /** Engine message → text in the given locale, with the dice details `show` allows ("" if nothing to show). */
 export function formatMessage(t: Locale, message: Message, show: DiceVisibility): string {
   const params = Object.fromEntries(
-    Object.entries(message.params).map(([k, v]) => [k, typeof v === "number" ? v : resolveNames(t, v as Names)]),
+    // Objectives' places in their quest are numbers, not names.
+    Object.entries(message.params).map(([k, v]) => [k, typeof v === "number" || k === "indexes" ? v : resolveNames(t, v as Names)]),
   );
   const render = t.messages[message.key] as (p: typeof params, s: DiceVisibility, extra: MessageExtra) => string;
   const text = render(params, show, extraOf(t, message.params));
