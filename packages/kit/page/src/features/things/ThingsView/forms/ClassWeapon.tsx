@@ -1,4 +1,4 @@
-import { SelectField } from "@/shared/components";
+import { AutocompleteField } from "@/shared/components";
 import { WORDS } from "@/lang";
 import { inGame, itemsOf, setInGame, thingAt } from "@/shared/lib";
 import type { FormProps } from "@/features/things/ThingsView/types";
@@ -12,7 +12,7 @@ export function ClassWeapon({ id, project, actions }: FormProps) {
   const value = typeof own === "string" ? own : "";
   const weapons = itemsOf(data, "weapon").filter((weapon) => [undefined, id].includes(thingAt(data, "items", weapon).class));
   return (
-    <SelectField
+    <AutocompleteField
       label={words.starter}
       data-key="starterWeapons"
       value={value}

@@ -333,3 +333,48 @@
   background: var(--sito-ui-color-primary-light);
   font-weight: 600;
 }
+
+/* A select searched by typing. */
+.combo__list {
+  position: fixed;
+  inset: auto;
+  max-height: min(16rem, 40vh);
+  margin: 0;
+  padding: var(--sito-ui-space-1);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--sito-ui-color-border);
+  border-radius: 0.5rem;
+  background: var(--sito-ui-color-surface);
+  color: var(--sito-ui-color-text, inherit);
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 35%);
+  list-style: none;
+  font-weight: 400;
+}
+.combo__list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.combo__heading {
+  padding: var(--sito-ui-space-2) var(--sito-ui-space-2) var(--sito-ui-space-1);
+  color: var(--sito-ui-color-text-muted);
+  font-size: 0.8125rem;
+}
+.combo__option {
+  padding: var(--sito-ui-space-2);
+  border-radius: 0.375rem;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.combo__option[aria-selected="true"] {
+  font-weight: 600;
+}
+.combo__option:hover,
+.combo__option--on {
+  background: color-mix(in srgb, var(--studio-accent) 25%, transparent);
+}
+.combo__option[aria-disabled] {
+  cursor: default;
+  opacity: var(--sito-ui-button-disabled-opacity);
+}

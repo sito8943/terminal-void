@@ -1,4 +1,4 @@
-import { FieldGroup, GameText, Note, SelectField } from "@/shared/components";
+import { AutocompleteField, FieldGroup, GameText, Note } from "@/shared/components";
 import { WORDS } from "@/lang";
 import { idsOf, rowAt, thingAt, type NpcData } from "@/shared/lib";
 import type { PartProps } from "@/features/things/ThingsView/types";
@@ -39,10 +39,10 @@ function NpcWho({ id, project, actions }: Omit<PartProps, "part">) {
   return (
     <>
       {rooms.length === 0 && <Note tone="error">{words.noRooms}</Note>}
-      <SelectField label={words.room} hint={words.roomHint} data-key="room" value={room} options={roomChoices} onChange={(next) => set(["room"], next, words.room)} />
+      <AutocompleteField label={words.room} hint={words.roomHint} data-key="room" value={room} options={roomChoices} onChange={(next) => set(["room"], next, words.room)} />
       <div className="numbers">
         {WHO.map(({ key, table }) => (
-          <SelectField
+          <AutocompleteField
             key={key}
             label={words[key]}
             data-key={key}

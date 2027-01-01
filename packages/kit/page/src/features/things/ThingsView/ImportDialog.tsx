@@ -3,7 +3,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Button, Dialog, IconButton, Tooltip } from "@sito/ui";
 import { importOf, needKey, PACK, type Entry, type Picked, type SrdTable } from "@terminal-void/srd";
 import { useMemo, useState } from "react";
-import { CLOSE_ICON, SearchField, SelectField } from "@/shared/components";
+import { AutocompleteField, CLOSE_ICON, SearchField, SelectField } from "@/shared/components";
 import { useStudio } from "@/shared/hooks";
 import { useChange } from "@/shared/hooks/useChange";
 import { WORDS } from "@/lang";
@@ -193,7 +193,7 @@ export function ImportDialog({ project, table, onClose }: ImportDialogProps) {
               ))}
             </div>
           )}
-          {classes.length > 1 && <SelectField label={words.castBy} data-key="class" value={cls} options={[{ value: ALL, label: words.all }, ...classes.map((value) => ({ value, label: value.charAt(0).toUpperCase() + value.slice(1) }))]} onChange={setCls} />}
+          {classes.length > 1 && <AutocompleteField label={words.castBy} data-key="class" value={cls} options={[{ value: ALL, label: words.all }, ...classes.map((value) => ({ value, label: value.charAt(0).toUpperCase() + value.slice(1) }))]} onChange={setCls} />}
           {levels.length > 1 && <SelectField label={words.spellLevel} data-key="level" value={level} options={[{ value: ALL, label: words.all }, ...levels.map((value) => ({ value: String(value), label: words.level(value) }))]} onChange={setLevel} />}
           {table === "enemies" && <SelectField label={words.challenge} data-key="cr" value={band} options={[{ value: ALL, label: words.all }, ...BANDS.map(([value]) => ({ value, label: words.cr(value) }))]} onChange={setBand} />}
         </div>

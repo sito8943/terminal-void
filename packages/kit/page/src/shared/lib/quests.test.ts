@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { changedData } from "./data";
-import { giverOf, setLabel, setObjectives, setQuests, talkedIn, questSwitch, setQuestSwitch } from "./quests";
+import { giverOf, setLabel, setObjectives, setQuests, talkedIn, questSwitch, setQuestSwitch, questFor, questLevel, setQuestFor, setQuestLevel } from "./quests";
 import { addThing, blockersOf, removeThing } from "./things";
 import type { Edit, GameTables, TextRow } from "./types";
 
@@ -50,6 +50,24 @@ describe("quests", () => {
   it("writes a label in its place, and takes the list out with the last one", () => {
     expect(written(setLabel(data, texts, "en", "rats", 0, "Rats!"))).toEqual([["content.quests.rats.objectives", ["Rats!", "Tell Bo"]]]);
     expect(written(setLabel(data, texts, "en", "rats", 1, ""))).toEqual([["content.quests.rats.objectives", null]]);
+  });
+
+  it("is for the classes, races and level it says, and writes nothing for anyone", () => {
+    const edits = [...setQuestFor(data, "word", "classes", ["mage"]), ...setQuestFor(data, "word", "races", ["elf", "human"]), ...setQuestLevel(data, "word", 3)];
+    expect(after(edits).quests?.word).toMatchObject({ classes: ["mage"], races: ["elf", "human"], minLevel: 3 });
+    const next = after(edits) as GameTables;
+    expect([questFor(next, "word", "classes"), questLevel(next, "word")]).toEqual([["mage"], 3]);
+    const cleared = [...setQuestFor(next, "word", "classes", []), ...setQuestFor(next, "word", "races", []), ...setQuestLevel(next, "word", null)];
+    expect(cleared.reduce(changedData, next).quests).toEqual(data.quests);
+    expect(cleared.map(({ value }) => value)).toEqual([null, null, null]);
+    expect(setQuestLevel(next, "word", 1)[0]?.value).toBeNull();
+  });
+
+  it("keeps a class or race that a quest is only for", () => {
+    const only = { ...data, classes: { mage: {}, rogue: {} }, races: { elf: {} }, quests: { word: { classes: ["mage"], races: ["elf"] } } };
+    expect(blockersOf(only, "classes", "mage")).toContainEqual({ why: "quests", ids: ["word"] });
+    expect(blockersOf(only, "races", "elf")).toContainEqual({ why: "quests", ids: ["word"] });
+    expect(blockersOf(only, "classes", "rogue")).toEqual([]);
   });
 
   it("deleted, it leaves its giver and the quests that waited for it", () => {

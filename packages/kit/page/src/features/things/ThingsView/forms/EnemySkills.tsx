@@ -1,4 +1,4 @@
-import { FieldGroup, SelectField } from "@/shared/components";
+import { AutocompleteField, FieldGroup } from "@/shared/components";
 import { WORDS } from "@/lang";
 import { idsOf, setSkills, skillsOf, thingAt } from "@/shared/lib";
 import type { FormProps } from "@/features/things/ThingsView/types";
@@ -21,7 +21,7 @@ export function EnemySkills({ id, project, actions }: FormProps) {
     <FieldGroup label={words.skills} info={words.skillsHint}>
       <ThingLinks groups={[{ label: "", table: "skills", ids: skills, detailOf: costOf }]} project={project} actions={actions} removeLabel={words.unlearn} onRemove={(skill) => change(skills.filter((one) => one !== skill))} />
       {others.length > 0 && (
-        <SelectField
+        <AutocompleteField
           label={words.learn}
           isLabelHidden
           data-key="skill"

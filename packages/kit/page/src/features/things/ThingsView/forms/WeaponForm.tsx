@@ -1,4 +1,4 @@
-import { SelectField } from "@/shared/components";
+import { AutocompleteField } from "@/shared/components";
 import { DiceField } from "@/features/things/components/DiceField";
 import { WORDS } from "@/lang";
 import { ExtraDamage } from "./ExtraDamage";
@@ -24,10 +24,10 @@ export function WeaponForm(props: FormProps) {
         <NumberIn {...props} path={["spellBonus"]} label={words.spellBonus} hint={words.spellBonusHint} isOptional />
       </div>
       {(dealtTypesIn(data).length > 0 || damageType !== undefined) && (
-        <SelectField label={dmg.label} data-key="damageType" value={damageType ?? ""} options={[{ value: "", label: dmg.none }, ...optionsOf(dealtTypesIn(data), damageType, (one) => actions.nameOf(one, "damageTypes"))]} onChange={(next) => void actions.set(id, ["damageType"], next || null, dmg.label)} />
+        <AutocompleteField label={dmg.label} data-key="damageType" value={damageType ?? ""} options={[{ value: "", label: dmg.none }, ...optionsOf(dealtTypesIn(data), damageType, (one) => actions.nameOf(one, "damageTypes"))]} onChange={(next) => void actions.set(id, ["damageType"], next || null, dmg.label)} />
       )}
       <ExtraDamage data={data} parts={extraDamage} nameOf={(type) => actions.nameOf(type, "damageTypes")} foeName={(type) => actions.nameOf(type, "enemyTypes")} dataKey="extraDamage" onChange={(next) => void actions.set(id, ["extraDamage"], next, dmg.extra)} />
-      <SelectField
+      <AutocompleteField
         label={words.users}
         hint={user && words.usersHint}
         data-key="class"

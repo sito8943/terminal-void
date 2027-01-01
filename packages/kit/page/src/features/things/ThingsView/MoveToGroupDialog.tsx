@@ -1,6 +1,6 @@
 import { Dialog } from "@sito/ui";
 import { useState } from "react";
-import { CLOSE_ICON, FormActions, SelectField, TextField } from "@/shared/components";
+import { AutocompleteField, CLOSE_ICON, FormActions, TextField } from "@/shared/components";
 import { useChange } from "@/shared/hooks/useChange";
 import type { ThingActions } from "@/features/things/hooks/useThings";
 import { langName, WORDS } from "@/lang";
@@ -59,7 +59,7 @@ export function MoveToGroupDialog({ project: { editing }, actions, types, onClos
     >
       <div className="form">
         <p>{words.summary(types.length)}</p>
-        <SelectField
+        <AutocompleteField
           label={words.group}
           data-key="group"
           value={choice}

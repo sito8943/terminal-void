@@ -1,4 +1,4 @@
-import { SelectField } from "@/shared/components";
+import { AutocompleteField, SelectField } from "@/shared/components";
 import { WORDS } from "@/lang";
 import { idsOf, thingAt } from "@/shared/lib";
 import { NumberIn } from "@/features/things/ThingsView/fields";
@@ -27,7 +27,7 @@ export function ClassForm({ part, ...props }: PartProps) {
       {shows("overview") && (
         <>
           {(stats.length > 0 || mainStat !== undefined) && (
-            <SelectField
+            <AutocompleteField
               label={words.mainStat}
               hint={words.mainStatHint}
               data-key="mainStat"

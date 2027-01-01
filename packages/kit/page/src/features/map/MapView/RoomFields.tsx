@@ -1,5 +1,5 @@
 import type { Direction } from "@terminal-void/engine";
-import { FieldGroup, GameText, ProblemNote, RemovableList, SelectField } from "@/shared/components";
+import { AutocompleteField, FieldGroup, GameText, ProblemNote, RemovableList } from "@/shared/components";
 import { Switch } from "@/shared/components/core";
 import { WORDS } from "@/lang";
 import { directionsOf, exitsOf, nameIn, problemsAt, rowAt, type GameMap, type Project, type SparData } from "@/shared/lib";
@@ -44,14 +44,14 @@ export function RoomFields({ id, project, map, onSet, onConnect, onDisconnect, o
         </FieldGroup>
       ))}
       <ScenarioPicker project={project} map={map} value={room.scenario} onPick={(scenario) => onSet("scenario", scenario)} />
-      <SelectField
+      <AutocompleteField
         label={words.fields.feature}
         data-key="feature"
         value={room.feature ?? ""}
         options={[{ value: "", label: words.nothing }, ...named("features", withOwn(map.features, room.feature))]}
         onChange={(feature) => onSet("feature", feature || null)}
       />
-      <SelectField
+      <AutocompleteField
         label={words.fields.boss}
         data-key="boss"
         value={room.boss ?? ""}
@@ -66,7 +66,7 @@ export function RoomFields({ id, project, map, onSet, onConnect, onDisconnect, o
         {exits.length === 0 && <p className="hint">{words.noPaths}</p>}
         <RemovableList items={exits.map((to) => ({ id: to, name: roomName(to), field: <DirectionField name={roomName(to)} to={to} directions={directions} roomName={roomName} onChange={(direction) => onDirection(to, direction)} /> }))} removeLabel={words.removePath} onRemove={(to) => onDisconnect(to)} />
         {others.length > 0 && (
-          <SelectField
+          <AutocompleteField
             label={words.connectTo}
             isLabelHidden
             data-key="connect"

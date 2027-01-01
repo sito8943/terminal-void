@@ -1,6 +1,6 @@
 import { Dialog } from "@sito/ui";
 import { useState } from "react";
-import { CLOSE_ICON, FormActions, SelectField, TextField } from "@/shared/components";
+import { AutocompleteField, CLOSE_ICON, FormActions, TextField } from "@/shared/components";
 import type { ThingActions } from "@/features/things/hooks/useThings";
 import { WORDS } from "@/lang";
 import { addRoom, idFrom, nameIn, roomsIn, spotFor, type GameMap, type Project } from "@/shared/lib";
@@ -68,7 +68,7 @@ export function AddRoomDialog({ scenario, owner = scenario, project, map, action
     >
       <div className="form">
         <TextField label={WORDS.map.fields.name} data-key="name" required value={written} onChange={(event) => setWritten(event.target.value)} />
-        <SelectField label={words.pathFrom} hint={words.pathFromHint} data-key="from" value={from} options={fromOptions} onChange={setFrom} />
+        <AutocompleteField label={words.pathFrom} hint={words.pathFromHint} data-key="from" value={from} options={fromOptions} onChange={setFrom} />
       </div>
       <FormActions submitText={words.addRoom} cancelText={WORDS.cancel} onCancel={onClose} isLoading={saving} canSubmit={isReady} />
     </Dialog>

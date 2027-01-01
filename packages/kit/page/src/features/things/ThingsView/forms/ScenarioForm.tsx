@@ -1,4 +1,4 @@
-import { SelectField } from "@/shared/components";
+import { AutocompleteField } from "@/shared/components";
 import { WORDS } from "@/lang";
 import { idsOf, thingAt } from "@/shared/lib";
 import type { FormProps } from "@/features/things/ThingsView/types";
@@ -12,7 +12,7 @@ export function ScenarioForm({ id, project, actions }: FormProps) {
   const { area = "" } = thingAt(data, "scenarios", id);
   return (
     <>
-      <SelectField
+      <AutocompleteField
         label={words.area}
         hint={words.areaHint}
         data-key="area"

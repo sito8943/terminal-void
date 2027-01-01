@@ -1,4 +1,4 @@
-import { NumberField, SelectField } from "@/shared/components";
+import { AutocompleteField, NumberField } from "@/shared/components";
 import { WORDS } from "@/lang";
 import { CHECK_TARGET, checkLevelsOf, idsOf, otherChecks, thingAt } from "@/shared/lib";
 import type { FormProps } from "@/features/things/ThingsView/types";
@@ -27,7 +27,7 @@ export function CheckForm({ id, project, actions }: FormProps) {
         invalidText={WORDS.number(CHECK_TARGET.min, CHECK_TARGET.max)}
         onCommit={(next) => actions.set(id, ["target"], next, words.target)}
       />
-      <SelectField
+      <AutocompleteField
         label={words.stat}
         info={words.statInfo}
         data-key="stat"
@@ -35,7 +35,7 @@ export function CheckForm({ id, project, actions }: FormProps) {
         options={[{ value: "", label: words.statNone }, ...optionsOf(stats, stat, (one) => actions.nameOf(one, "stats"))]}
         onChange={(next) => void actions.set(id, ["stat"], next || null, words.stat)}
       />
-      <SelectField
+      <AutocompleteField
         label={words.opposedBy}
         info={words.opposedByInfo}
         data-key="opposedBy"

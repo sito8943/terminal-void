@@ -3,7 +3,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { IconButton } from "@sito/ui";
 import { MAX_GROUP } from "@terminal-void/engine";
 import { useState } from "react";
-import { NumberField, SelectField, type Option } from "@/shared/components";
+import { AutocompleteField, NumberField, type Option } from "@/shared/components";
 import { WORDS } from "@/lang";
 import { groupIn, groupWith, type Chance, type GroupData } from "@/shared/lib";
 import { GroupPlacesDialog, type GroupPlace } from "./GroupPlacesDialog";
@@ -65,7 +65,7 @@ export function AreaGroup({ group, number, chance, maxLevel, enemies, nameOf, pl
           <span className="group__full">{words.full(MAX_GROUP)}</span>
         ) : (
           <span className="group__join">
-            <SelectField label={words.join} isLabelHidden data-key="join" value="" options={[{ value: "", label: words.join }, ...enemies]} onChange={(enemy) => enemy && more(enemy)} />
+            <AutocompleteField label={words.join} isLabelHidden data-key="join" value="" options={[{ value: "", label: words.join }, ...enemies]} onChange={(enemy) => enemy && more(enemy)} />
           </span>
         )}
       </div>

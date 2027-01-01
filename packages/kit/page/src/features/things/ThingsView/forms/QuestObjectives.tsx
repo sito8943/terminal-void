@@ -1,4 +1,4 @@
-import { FieldGroup, NumberField, SelectField, TextField, useDraft } from "@/shared/components";
+import { AutocompleteField, FieldGroup, NumberField, SelectField, TextField, useDraft } from "@/shared/components";
 import { WORDS } from "@/lang";
 import { idsOf, kindOfObjective, labelsIn, moved, newObjective, OBJECTIVE_KINDS, objectivesOf, setLabel, setObjectives, TARGET_TABLES, targetOf, type ObjectiveData, type ObjectiveKind } from "@/shared/lib";
 import type { FormProps } from "@/features/things/ThingsView/types";
@@ -42,7 +42,7 @@ export function QuestObjectives(props: FormProps) {
                 if (fresh) edit(index, fresh);
               }}
             />
-            <SelectField label={words.targets[kind]} data-key={`objective.${index}.target`} value={target} options={targets(kind, target)} onChange={(next) => edit(index, { ...objective, [kind]: next })} />
+            <AutocompleteField label={words.targets[kind]} data-key={`objective.${index}.target`} value={target} options={targets(kind, target)} onChange={(next) => edit(index, { ...objective, [kind]: next })} />
             {kind === "defeat" && (
               <NumberField label={words.count} data-key={`objective.${index}.count`} value={objective.count ?? 1} min={1} max={99} isRequired invalidText={WORDS.number(1, 99)} onCommit={(next) => next !== null && edit(index, next === 1 ? { defeat: target } : { defeat: target, count: next })} />
             )}

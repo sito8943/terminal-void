@@ -7,7 +7,7 @@ import { useSongPreview } from "@/features/screens/hooks/useSongPreview";
 import { SONG_ACCEPT } from "@/features/screens/constants";
 import { clockOf } from "@/features/screens/utils";
 import { WORDS } from "@/lang";
-import { InfoTip, SelectField } from "@/shared/components";
+import { AutocompleteField, InfoTip } from "@/shared/components";
 
 interface SongBoxProps {
   /** The screen, or the group of screens, the song is of: its key in `songs` of look.json. */
@@ -128,7 +128,7 @@ export function SongBox({ screenKey, name, shared, songs, files, onSong }: SongB
       )}
 
       {ids.length > 0 && (
-        <SelectField label={words.pick} data-key={`song-${screenKey}`} value={chosen} options={options} onChange={(id) => onSong(screenKey, id || null)} />
+        <AutocompleteField label={words.pick} data-key={`song-${screenKey}`} value={chosen} options={options} onChange={(id) => onSong(screenKey, id || null)} />
       )}
     </section>
   );

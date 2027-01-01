@@ -1,7 +1,7 @@
 import { faTrash } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Button, IconButton } from "@sito/ui";
-import { FieldGroup, GameText, NumberField, SelectField, TextField } from "@/shared/components";
+import { AutocompleteField, FieldGroup, GameText, NumberField, TextField } from "@/shared/components";
 import { useDraft, type Commit } from "@/shared/components/core";
 import { DiceField } from "@/features/things/components/DiceField";
 import { WORDS } from "@/lang";
@@ -77,7 +77,7 @@ export function EnemyAttacks(props: FormProps) {
             <DiceField label={words.damage} data-key="attack.damage" isRequired value={attack.damage ?? ""} onCommit={(dice) => actions.set(id, ["attack", "damage"], dice, words.damage)} />
             <NumberIn {...props} path={["attack", "bonus"]} label={words.toHit} hint={words.toHitHint} />
             {(types.length > 0 || attack.damageType !== undefined) && (
-              <SelectField label={words.attackType} data-key="attack.damageType" value={attack.damageType ?? ""} options={typeOptions(attack.damageType)} onChange={(next) => void actions.set(id, ["attack", "damageType"], next || null, words.attackType)} />
+              <AutocompleteField label={words.attackType} data-key="attack.damageType" value={attack.damageType ?? ""} options={typeOptions(attack.damageType)} onChange={(next) => void actions.set(id, ["attack", "damageType"], next || null, words.attackType)} />
             )}
           </div>
           {hitLine(attack.name)}
@@ -117,7 +117,7 @@ export function EnemyAttacks(props: FormProps) {
                   onCommit={(bonus) => setOthers(others.map((other, i) => (i === index ? withoutUndefined({ ...other, bonus: bonus ?? undefined }) : other)), words.toHit)}
                 />
                 {(types.length > 0 || one.damageType !== undefined) && (
-                  <SelectField
+                  <AutocompleteField
                     label={words.attackType}
                     data-key={`attack.or.${index}.damageType`}
                     value={one.damageType ?? ""}

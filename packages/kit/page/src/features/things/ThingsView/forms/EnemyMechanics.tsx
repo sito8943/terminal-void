@@ -1,7 +1,7 @@
 import { faTrash } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Button } from "@sito/ui";
-import { FieldGroup, NumberField, SelectField, Switch } from "@/shared/components";
+import { AutocompleteField, FieldGroup, NumberField, SelectField, Switch } from "@/shared/components";
 import { WORDS } from "@/lang";
 import {
   idsOf,
@@ -68,7 +68,7 @@ export function EnemyMechanics({ id, project, actions }: FormProps) {
                 <p className="hint">{words.when[key].hint}</p>
               </div>
             ))}
-            <SelectField
+            <AutocompleteField
               label={words.trigger}
               data-key={`${index}.trigger`}
               value={trigger}

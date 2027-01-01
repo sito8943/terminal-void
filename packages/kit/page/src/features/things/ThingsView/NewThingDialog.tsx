@@ -1,6 +1,6 @@
 import { Dialog } from "@sito/ui";
 import { useState } from "react";
-import { CLOSE_ICON, FormActions, Note, SelectField, TextField } from "@/shared/components";
+import { AutocompleteField, CLOSE_ICON, FormActions, Note, SelectField, TextField } from "@/shared/components";
 import type { ThingActions } from "@/features/things/hooks/useThings";
 import { langName, WORDS } from "@/lang";
 import { roomOptions } from "@/features/things/ThingsView/utils";
@@ -83,12 +83,12 @@ export function NewThingDialog({ project: { editing }, actions, like: open, onCl
           onChange={(event) => setWritten(event.target.value)}
         />
         {isAbility && <TextField label={WORDS.map.fields.short} hint={words.stat.shortHint} lang={lang ?? undefined} required value={short} onChange={(event) => setShort(event.target.value)} />}
-        {isScenario && area !== undefined && <SelectField label={words.scenario.area} hint={words.scenario.areaHint} data-key="area" value={area} options={areas.map((value) => ({ value, label: actions.nameOf(value, "areas") }))} onChange={setArea} />}
+        {isScenario && area !== undefined && <AutocompleteField label={words.scenario.area} hint={words.scenario.areaHint} data-key="area" value={area} options={areas.map((value) => ({ value, label: actions.nameOf(value, "areas") }))} onChange={setArea} />}
         {isScenario && area === undefined && <Note tone="error">{words.scenario.noArea}</Note>}
-        {isNpc && room !== undefined && <SelectField label={words.npc.room} hint={words.npc.roomHint} data-key="room" value={room} options={roomOptions(data, rooms, actions.nameOf)} onChange={setRoom} />}
+        {isNpc && room !== undefined && <AutocompleteField label={words.npc.room} hint={words.npc.roomHint} data-key="room" value={room} options={roomOptions(data, rooms, actions.nameOf)} onChange={setRoom} />}
         {isNpc && room === undefined && <Note tone="error">{words.npc.noRooms}</Note>}
         {ids.length > 0 && (
-          <SelectField
+          <AutocompleteField
             label={words.like}
             hint={words.likeHint}
             data-key="like"

@@ -1,4 +1,4 @@
-import { SelectField } from "@/shared/components";
+import { AutocompleteField } from "@/shared/components";
 import { WORDS } from "@/lang";
 import { groupOf, idsOf, typesInGroup, usersOfDamage } from "@/shared/lib";
 import type { FormProps } from "@/features/things/ThingsView/types";
@@ -31,7 +31,7 @@ export function DamageTypeForm({ id, project, actions, part }: FormProps & { par
         (members.length > 0 ? (
           <p className="hint">{words.isGroup(members.map(nameOf).join(", "))}</p>
         ) : (
-          <SelectField
+          <AutocompleteField
             label={words.group}
             hint={words.groupHint}
             data-key="of"

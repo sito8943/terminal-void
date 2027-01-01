@@ -3,7 +3,7 @@ import { partsWithoutFoe, withoutFoeInBlocks, withoutForm, withoutSharing, witho
 import { BUILT_IN_CONDITIONS, skillsWith, spellsWith, withoutCondition } from "./conditions";
 import { changesSomething, dataEdit, GAME, idsOf, listOf, tableOf, textsOf, valueAt } from "./data";
 import { isTable } from "./menus";
-import { firstObjectives, questsAbout, questsRewarding, withoutQuest, withoutTalker } from "./quests";
+import { firstObjectives, questsAbout, questsFor, questsRewarding, withoutQuest, withoutTalker } from "./quests";
 import { textsFile, withoutWords } from "./texts";
 import type { CheckData, CheckLevel, StatData, AreaData, ClassData, ConditionData, DamagePartData, DamageTypeData, OtherAttack, Defense, DefensesData, DropData, Edit, EnemyData, MechanicCost, MechanicData, MechanicWhen, MoveTable, EnemyTypeData, GameTables, GroupData, ItemData, ItemType, NpcData, QuestData, RaceData, ScenarioData, SkillCost, SkillData, SpellData, TextRow, ThingTable } from "./types";
 
@@ -610,11 +610,13 @@ export function blockersOf(data: GameTables, table: ThingTable, id: string): Blo
     races: () => [
       { why: "default", ids: inGame(data, "defaultRace") === id && idsOf(data.races).length > 1 ? [id] : [] },
       { why: "subraces", ids: subracesIn(data, id) },
+      { why: "quests", ids: questsFor(data, "races", id) },
     ],
     genders: () => [{ why: "default", ids: inGame(data, "defaultGender") === id && idsOf(data.genders).length > 1 ? [id] : [] }],
     classes: () => [
       { why: "last", ids: idsOf(data.classes).length === 1 ? [id] : [] },
       { why: "checks", ids: rowsWith(data.checks, (check) => check.expert === id) },
+      { why: "quests", ids: questsFor(data, "classes", id) },
     ],
   };
   return found[table]().filter(({ ids }) => ids.length > 0);

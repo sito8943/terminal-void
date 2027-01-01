@@ -1,4 +1,5 @@
 /** Nothing here knows about games: these can become a package other apps share (not @sito/ui: it takes no form inputs). Only who uses them has words. */
+export { AutocompleteField } from "./AutocompleteField";
 export { Card } from "./Card";
 export { CLOSE_ICON } from "./CloseIcon";
 export { ChoiceField } from "./ChoiceField";

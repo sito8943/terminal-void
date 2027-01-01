@@ -1,4 +1,4 @@
-import { FieldGroup, NumberField, RemovableList, SelectField } from "@/shared/components";
+import { AutocompleteField, FieldGroup, NumberField, RemovableList } from "@/shared/components";
 import { WORDS } from "@/lang";
 import { dropsOf, idsOf, setDrops, shareOf, percentOf, type DropData } from "@/shared/lib";
 import type { FormProps } from "@/features/things/ThingsView/types";
@@ -37,7 +37,7 @@ export function EnemyDrops({ id, project, actions }: FormProps) {
     <FieldGroup label={words.drops}>
       <p className="hint">{words.dropsHint}</p>
       <RemovableList items={items} removeLabel={words.undrop} onRemove={(_, index) => void change(drops.filter((__, i) => i !== index))} />
-      <SelectField
+      <AutocompleteField
         label={words.drop}
         isLabelHidden
         data-key="drop"
