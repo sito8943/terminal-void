@@ -73,6 +73,12 @@ describe("checkGame", () => {
     one({ objectives: [{ go: "hall" }], after: ["nope"] }, "quests.rats.after[0]", 'There is no quest "nope"');
     one({ objectives: [{ go: "hall" }], deliver: "yes" }, "quests.rats.deliver", "true or false");
     one({ objectives: [{ go: "hall" }], declinable: "no" }, "quests.rats.declinable", "true or false");
+    one({ objectives: [{ go: "hall" }], classes: "mage" }, "quests.rats.classes", "list of ids");
+    one({ objectives: [{ go: "hall" }], classes: ["nope"] }, "quests.rats.classes[0]", 'There is no class "nope"');
+    one({ objectives: [{ go: "hall" }], races: ["nope"] }, "quests.rats.races[0]", 'There is no race "nope"');
+    one({ objectives: [{ go: "hall" }], minLevel: 0 }, "quests.rats.minLevel", "whole number");
+    const apart = { rats: { objectives: [{ go: "hall" }], classes: ["a"] }, report: { objectives: [{ go: "gate" }], classes: ["b"], after: ["rats"] } };
+    expectOne({ npcs, quests: apart }, "warning", "quests.report.after", "No class");
     one({ objectives: [{ go: "hall" }], rewards: [{ do: "fly" }] }, "quests.rats.rewards[0].do", 'There is no reward "fly"');
     one({ objectives: [{ go: "hall" }], rewards: [{ do: "loot", item: "nope", itemFrom: 1, gold: { count: 1, sides: 6, bonus: 0 } }] }, "quests.rats.rewards", 'There is no item "nope"');
     one({ objectives: [{ go: "hall" }], after: ["report"] }, "quests.rats.after", "wait for each other");

@@ -21,12 +21,40 @@ export const activeQuests = (state: GameState): string[] => Object.keys(state.qu
 /** The quests the hero completed, in the order they were completed. */
 export const doneQuests = (state: GameState): readonly string[] => state.questsDone ?? [];
 
-/** It can be offered: not accepted, not done, and every quest it comes `after` is done. */
+/** The quest is for heroes like this one, whatever their level: their class and their race (a subrace counts as its race too). */
+function isForHero(game: GameData, c: Character, { classes, races }: QuestData): boolean {
+  const race = c.race ?? game.defaultRace ?? "";
+  const parent = entryOf(game.races ?? {}, race)?.of;
+  return (!classes || classes.includes(c.stats.id)) && (!races || races.includes(race) || (parent !== undefined && races.includes(parent)));
+}
+
+/** The hero can have done it, now or later: it is for them, and so is every quest it comes `after`. */
+function canEverTake(game: GameData, state: GameState, c: Character, id: string, seen: readonly string[] = []): boolean {
+  if (doneQuests(state).includes(id)) return true;
+  const quest = questOf(game, id);
+  return quest !== undefined && !seen.includes(id) && isForHero(game, c, quest) && (quest.after ?? []).every((before) => canEverTake(game, state, c, before, [...seen, id]));
+}
+
+/** Every quest of this NPC the hero can ever take is done, and there is one. */
+export function allDone(game: GameData, state: GameState, c: Character, npc: string): boolean {
+  const own = questsOf(game, npc).filter((id) => canEverTake(game, state, c, id));
+  return own.length > 0 && own.every((id) => doneQuests(state).includes(id));
+}
+
+/** It can be offered: not accepted, not done, the hero is of its classes, races and level, and and the quests it comes `after` are done (see `afterDone`). */
 export function isQuestAvailable(game: GameData, state: GameState, id: string): boolean {
   const quest = questOf(game, id);
-  if (!quest || entryOf(state.quests ?? {}, id)) return false;
+  const c = state.character;
+  if (!quest || !c || entryOf(state.quests ?? {}, id)) return false;
+  if (!isForHero(game, c, quest) || c.level < (quest.minLevel ?? 1)) return false;
   const done = doneQuests(state);
-  return !done.includes(id) && (quest.after ?? []).every((before) => done.includes(before));
+  return !done.includes(id) && afterDone(game, state, c, quest.after ?? []);
+}
+
+/** The quests before it are done: those this hero can ever take, and there must be one unless the list is empty (one quest per class, then one for all). */
+function afterDone(game: GameData, state: GameState, c: Character, after: readonly string[]): boolean {
+  const theirs = after.filter((before) => canEverTake(game, state, c, before));
+  return (after.length === 0 || theirs.length > 0) && theirs.every((before) => doneQuests(state).includes(before));
 }
 
 /** Each objective of a quest, for this hero: all met in a done one, none in one not accepted. */

@@ -3,7 +3,7 @@ import type { GameData } from "../game-data";
 import { entryOf } from "../game-data";
 import { fail, line, msg, ref } from "../messages";
 import { nameFor } from "../names";
-import { advanceQuests, doneQuests, handIn, nextOffer, offerQuest, questsOf } from "../quests/quests";
+import { advanceQuests, allDone, handIn, nextOffer, offerQuest, questsOf } from "../quests/quests";
 import { createRng, randInt, type Rng } from "../rng";
 import type { StepResult } from "../step/types";
 import type { Character, GameState } from "../types";
@@ -24,7 +24,7 @@ export function npcName(game: GameData, id: string): string | undefined {
   return npc && nameFor(game, npc.race, npc.gender, createRng(hashOf(id)));
 }
 
-/** What the NPC says about quests, or else its usual line (`after`, once every quest it gives is done). */
+/** What the NPC says about quests, or else its usual line (`after`, once every quest it gives to this hero is done). */
 function answer(game: GameData, state: GameState, c: Character, rng: Rng, id: string, quiet: boolean): StepResult {
   const who = ref("npc", id);
   const offered = nextOffer(game, state, id);
@@ -34,8 +34,7 @@ function answer(game: GameData, state: GameState, c: Character, rng: Rng, id: st
   const own = questsOf(game, id);
   const active = own.find((quest) => entryOf(state.quests ?? {}, quest));
   if (active !== undefined) return { state, messages: [msg("quest.reminder", { npc: who, quest: ref("quest", active) }, "info")] };
-  const done = own.length > 0 && own.every((quest) => doneQuests(state).includes(quest));
-  return { state, messages: [msg(done ? "npc.after" : "npc.talk", { npc: who, roll: randInt(rng, 0, 999999) }, "info")] };
+  return { state, messages: [msg(allDone(game, state, c, id) ? "npc.after" : "npc.talk", { npc: who, roll: randInt(rng, 0, 999999) }, "info")] };
 }
 
 /**

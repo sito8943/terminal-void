@@ -27,7 +27,13 @@ function shapeProblems(id: string, quest: Obj): Problem[] {
   const switches = ["inOrder", "deliver", "declinable"].flatMap((key) => (quest[key] === undefined || typeof quest[key] === "boolean" ? [] : [error(`${where}.${key}`, "This is true or false.")]));
   const before = after === undefined || (Array.isArray(after) && after.every((other) => str(other) !== undefined)) ? [] : [error(`${where}.after`, "This is a list of quest ids, the ones to complete first.")];
   const given = rewards === undefined || (Array.isArray(rewards) && rewards.every(isObj)) ? [] : [error(`${where}.rewards`, `This is a list of rewards, like the "rewards" of a room feature.`)];
-  return [...asked, ...switches, ...before, ...given];
+  const conditions = ["classes", "races"].flatMap((key) => {
+    const value = quest[key];
+    return value === undefined || (Array.isArray(value) && value.length > 0 && value.every((other) => str(other) !== undefined)) ? [] : [error(`${where}.${key}`, `This is a list of ids: who is offered it. Without "${key}", anyone.`)];
+  });
+  const level = quest.minLevel === undefined ? undefined : num(quest.minLevel);
+  const from = quest.minLevel === undefined || (level !== undefined && Number.isInteger(level) && level > 0) ? [] : [error(`${where}.minLevel`, "This is the hero's level it is offered from: a whole number, 1 or more.")];
+  return [...asked, ...switches, ...before, ...conditions, ...from, ...given];
 }
 
 /** A quest has one giver at most; without one it is never offered. */
@@ -68,4 +74,17 @@ function cycles(game: Obj): Problem[] {
   return found;
 }
 
-export const quests = (game: Obj): Problem[] => [...rowsOf(game.quests).flatMap(([id, quest]) => shapeProblems(id, quest)), ...giverProblems(game), ...cycles(game)];
+/** A hero has one class: a quest and those it comes after (and theirs) need one in common, or nobody gets it. */
+function noClass(game: Obj): Problem[] {
+  const rows = new Map(rowsOf(game.quests));
+  return [...rows.keys()].flatMap((id) => {
+    const chain = new Set([id]);
+    for (const each of chain) for (const { id: before } of textsOf(rows.get(each)?.after, "")) chain.add(String(before));
+    const lists = [...chain].map((each) => list(rows.get(each)?.classes)).filter((classes) => classes.length > 0);
+    const [first, ...rest] = lists;
+    if (!first || first.some((cls) => rest.every((classes) => classes.includes(cls)))) return [];
+    return [warning(`quests.${id}.after`, "No class can take it and every quest before it, so it is never offered.")];
+  });
+}
+
+export const quests = (game: Obj): Problem[] => [...rowsOf(game.quests).flatMap(([id, quest]) => shapeProblems(id, quest)), ...giverProblems(game), ...cycles(game), ...noClass(game)];

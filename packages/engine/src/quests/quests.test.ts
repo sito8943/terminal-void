@@ -218,3 +218,54 @@ describe("talks that move a quest on", () => {
     expect(doneQuests(talked.state)).toEqual(["errand"]);
   });
 });
+
+/** A quest limited like this, and one after it. */
+const questsFor = (conditions: object) => ({ lesson: { objectives: [{ go: "splash_screen" }], ...conditions }, sequel: { objectives: [{ go: "splash_screen" }], after: ["lesson"] } });
+
+describe("who a quest is for", () => {
+  const races = { elf: { id: "elf" }, high_elf: { id: "high_elf", of: "elf" }, dwarf: { id: "dwarf" } };
+  const teacher = { chief: { room: "prompt_plaza", quests: ["lesson", "sequel"] } };
+  /** What talking to the chief says, with the lesson limited like this, for a hunter like this. */
+  const told = (conditions: object, hero: Parameters<typeof withHero>[0] = {}, over: Partial<GameState> = {}) => {
+    const limited = createEngine({ ...data, races: races as GameData["races"], defaultRace: "dwarf", npcs: teacher, quests: questsFor(conditions) as GameData["quests"] });
+    return limited.step(deepFreeze({ ...withHero(hero), room: "prompt_plaza", ...over }), talk("chief"), seq(0.5)).messages.map((m) => m.key);
+  };
+
+  it("is offered only to its classes", () => {
+    expect(told({ classes: ["hunter", "mage"] })).toEqual(["quest.offer"]);
+    expect(told({ classes: ["mage"] })).toEqual(["npc.talk"]);
+  });
+
+  it("is offered to its races, a subrace counting as its race", () => {
+    expect(told({ races: ["elf"] }, { race: "elf" })).toEqual(["quest.offer"]);
+    expect(told({ races: ["elf"] }, { race: "high_elf" })).toEqual(["quest.offer"]);
+    expect(told({ races: ["high_elf"] }, { race: "elf" })).toEqual(["npc.talk"]);
+    expect(told({ races: ["elf"] }, { race: "dwarf" })).toEqual(["npc.talk"]);
+  });
+
+  it("is offered from its level on", () => {
+    expect(told({ minLevel: 3 }, { level: 2 })).toEqual(["npc.talk"]);
+    expect(told({ minLevel: 3 }, { level: 3 })).toEqual(["quest.offer"]);
+  });
+
+  it("comes after the one of several quests this hero can take, never after none", () => {
+    const lessons = {
+      melee: { objectives: [{ go: "splash_screen" }], classes: ["hunter"] },
+      magic: { objectives: [{ go: "splash_screen" }], classes: ["mage"] },
+      woods: { objectives: [{ go: "splash_screen" }], after: ["melee", "magic"] },
+      spells: { objectives: [{ go: "splash_screen" }], after: ["magic"] },
+    };
+    const limited = createEngine({ ...data, npcs: { chief: { room: "prompt_plaza", quests: ["woods", "spells"] } }, quests: lessons as GameData["quests"] });
+    const offers = (questsDone: string[]) => limited.step(deepFreeze(at("prompt_plaza", { questsDone })), talk("chief"), seq(0.5)).messages.map((m) => m.key);
+    expect(offers([])).toEqual(["npc.talk"]);
+    expect(offers(["melee"])).toEqual(["quest.offer"]);
+  });
+
+  it("says the after lines once the quests for this hero are done, not before a level lets one in", () => {
+    const other = { objectives: [{ go: "splash_screen" }] };
+    const limited = createEngine({ ...data, npcs: { chief: { room: "prompt_plaza", quests: ["lesson", "sequel", "other"] } }, quests: { ...questsFor({ classes: ["mage"] }), other } as GameData["quests"] });
+    const said = limited.step(deepFreeze(at("prompt_plaza", { questsDone: ["other"] })), talk("chief"), seq(0.5));
+    expect(said.messages.map((m) => m.key)).toEqual(["npc.after"]);
+    expect(told({ minLevel: 9 }, {}, { questsDone: [] })).toEqual(["npc.talk"]);
+  });
+});

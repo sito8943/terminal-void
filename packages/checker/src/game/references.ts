@@ -30,6 +30,7 @@ const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) =>
       ...rowsOf(g.items).flatMap(([k, i]) => (i.class === undefined ? [] : [{ where: `items.${k}.class`, id: i.class }])),
       ...rowsOf(g.checks).flatMap(([k, c]) => (c.expert === undefined ? [] : [{ where: `checks.${k}.expert`, id: c.expert }])),
       ...rowsOf(g.npcs).flatMap(([k, n]) => (n.class === undefined ? [] : [{ where: `npcs.${k}.class`, id: n.class }])),
+      ...rowsOf(g.quests).flatMap(([k, q]) => listed(q.classes, `quests.${k}.classes`)),
     ],
   },
   // A game with races says which one older heroes get.
@@ -37,6 +38,7 @@ const REFERENCES: readonly { to: TableName | OptionalTable; find: (game: Obj) =>
   // A subrace names its race.
   { to: "races", find: (g) => rowsOf(g.races).flatMap(([k, r]) => (r.of === undefined ? [] : [{ where: `races.${k}.of`, id: r.of }])) },
   { to: "races", find: (g) => rowsOf(g.npcs).flatMap(([k, n]) => (n.race === undefined ? [] : [{ where: `npcs.${k}.race`, id: n.race }])) },
+  { to: "races", find: (g) => rowsOf(g.quests).flatMap(([k, q]) => listed(q.races, `quests.${k}.races`)) },
   { to: "genders", find: (g) => rowsOf(g.npcs).flatMap(([k, n]) => (n.gender === undefined ? [] : [{ where: `npcs.${k}.gender`, id: n.gender }])) },
   { to: "genders", find: (g) => (g.genders === undefined && g.defaultGender === undefined ? [] : [{ where: "defaultGender", id: g.defaultGender }]) },
   {
