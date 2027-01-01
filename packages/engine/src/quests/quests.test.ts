@@ -35,7 +35,7 @@ describe("offers", () => {
     expect(offered.state.offer).toEqual({ npc: "chief", quest: "patrol" });
     const taken = run(offered.state, accept);
     // Its second objective is the room they are in.
-    expect(keysOf(taken)).toEqual(["quest.start", "quest.objective"]);
+    expect(keysOf(taken)).toEqual(["quest.start", "quest.objective", "quest.next"]);
     expect(activeQuests(taken.state)).toEqual(["patrol"]);
     expect(taken.state.offer).toBeUndefined();
   });
@@ -55,7 +55,7 @@ describe("offers", () => {
     const sworn = createEngine({ ...data, quests: { ...data.quests, patrol: { ...quests.patrol, declinable: false } } as GameData["quests"] });
     const told = sworn.step(deepFreeze(at("prompt_plaza", { declined: ["patrol", "cleanup"] })), talk("chief"), seq(0.5));
     // Its second objective is the room they are in.
-    expect(told.messages.map((m) => m.key)).toEqual(["quest.offer", "quest.start", "quest.objective"]);
+    expect(told.messages.map((m) => m.key)).toEqual(["quest.offer", "quest.start", "quest.objective", "quest.next"]);
     expect(activeQuests(told.state)).toEqual(["patrol"]);
     expect(told.state.offer).toBeUndefined();
     expect(told.state.declined).toEqual(["cleanup"]);
@@ -99,7 +99,7 @@ describe("objectives", () => {
   it("in any order: each counts when it happens, and a delivered one waits for its giver", () => {
     const state = at("splash_screen", { quests: { patrol: progress([false, false]) } });
     const talked = run(state, talk("scout"));
-    expect(keysOf(talked)).toEqual(["quest.talk", "quest.objective"]);
+    expect(keysOf(talked)).toEqual(["quest.talk", "quest.objective", "quest.next"]);
     expect(talked.messages[1]?.params).toEqual({ quest: { ref: "quest", id: "patrol" }, index: 0 });
     const back = run(talked.state, { type: "move", to: "prompt_plaza" });
     expect(keysOf(back)).toEqual(expect.arrayContaining(["quest.objective", "quest.ready"]));
@@ -115,7 +115,7 @@ describe("objectives", () => {
 
   it("meets a go at once when accepted in that room", () => {
     const taken = run(at("prompt_plaza", { declined: ["patrol"] }), talk("chief"), accept);
-    expect(keysOf(taken)).toEqual(["quest.start", "quest.objective"]);
+    expect(keysOf(taken)).toEqual(["quest.start", "quest.objective", "quest.next"]);
     expect(taken.state.quests?.cleanup).toEqual(progress([true, false]));
   });
 
@@ -267,5 +267,40 @@ describe("who a quest is for", () => {
     const said = limited.step(deepFreeze(at("prompt_plaza", { questsDone: ["other"] })), talk("chief"), seq(0.5));
     expect(said.messages.map((m) => m.key)).toEqual(["npc.after"]);
     expect(told({ minLevel: 9 }, {}, { questsDone: [] })).toEqual(["npc.talk"]);
+  });
+});
+
+const named = (key: string, result: ReturnType<typeof run>) => result.messages.find((m) => m.key === key)?.params;
+const quest = (id: string) => ({ ref: "quest", id });
+
+describe("what to do next", () => {
+  it("with inOrder, names the next objective after the ones met", () => {
+    const taken = run(at("prompt_plaza", { declined: ["patrol"] }), talk("chief"), accept);
+    expect(keysOf(taken)).toEqual(["quest.start", "quest.objective", "quest.next"]);
+    expect(named("quest.next", taken)).toEqual({ quest: quest("cleanup"), indexes: [1] });
+  });
+
+  it("in any order, one line with all that are open", () => {
+    const three = { patrol: { objectives: [{ talk: "scout" }, { go: "prompt_plaza" }, { defeat: "goblin" }] } };
+    const engine = createEngine({ ...data, quests: three as GameData["quests"] });
+    const talked = engine.step(deepFreeze(at("splash_screen", { quests: { patrol: progress([false, false, false]) } })), talk("scout"), seq(0.5));
+    expect(talked.messages.map((m) => m.key)).toEqual(["quest.talk", "quest.objective", "quest.next"]);
+    expect(talked.messages.at(-1)?.params).toEqual({ quest: quest("patrol"), indexes: [1, 2] });
+  });
+
+  it("with all met and one to hand in, says to whom and where", () => {
+    const back = run(at("splash_screen", { quests: { patrol: progress([true, false]) } }), { type: "move", to: "prompt_plaza" });
+    expect(keysOf(back)).not.toContain("quest.next");
+    expect(named("quest.ready", back)).toEqual({ quest: quest("patrol"), npc: { ref: "npc", id: "chief" }, room: { ref: "room", id: "prompt_plaza" } });
+  });
+
+  it("says neither for one that ends by itself, nor when talking to the giver hands it in", () => {
+    const won = run({ ...inBattle("goblin", { weapon: { id: "bow", type: "weapon", damage: flat(99) } }), quests: { cleanup: progress([true, false], [0, 1]) } }, { type: "attack" });
+    expect(keysOf(won)).toContain("quest.done");
+    const own = { patrol: { objectives: [{ talk: "chief" }], deliver: true } };
+    const engine = createEngine({ ...data, quests: own as GameData["quests"] });
+    const talked = engine.step(deepFreeze(at("prompt_plaza", { quests: { patrol: progress([false]) } })), talk("chief"), seq(0.5));
+    expect(talked.messages.map((m) => m.key)).toEqual(expect.arrayContaining(["quest.objective", "quest.done"]));
+    for (const result of [won, talked]) expect(result.messages.filter((m) => m.key === "quest.next" || m.key === "quest.ready")).toEqual([]);
   });
 });

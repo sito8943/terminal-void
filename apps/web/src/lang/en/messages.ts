@@ -98,7 +98,8 @@ export const messages: GenericMessageTexts = {
   "quest.start": ({ quest }) => `New quest: ${quest}.`,
   "quest.declined": ({ quest }) => `Not now: ${quest} can wait.`,
   "quest.objective": ({ quest }, _show, { quest: words }) => `Objective complete: ${words?.objective ?? quest}.`,
-  "quest.ready": ({ quest, npc }) => `${quest}: go back to ${npc}.`,
+  "quest.next": ({ quest }, _show, { quest: words }) => (words?.next?.length === 1 ? `Next objective: ${words.next[0]}.` : `Still to do: ${words?.next?.join(", ") || quest}.`),
+  "quest.ready": ({ quest, npc, room }) => `Next: go back to ${npc} in ${room} to hand in ${quest}.`,
   "quest.done": ({ quest }, _show, { quest: words }) => {
     const said = words?.done && (words.giver === undefined ? words.done : `${words.giver}: “${words.done}”`);
     return [said, `Quest completed: ${quest}.`].filter(Boolean).join("\n");

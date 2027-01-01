@@ -109,14 +109,22 @@ function advanceQuest(game: GameData, state: GameState, c: Character, id: string
   const talked = event.kind === "talk" && met.length > 0 ? [msg("quest.talk", { npc: ref("npc", event.npc), quest: who }, "info")] : [];
   const said: Message[] = [...talked, ...met.map((index) => msg("quest.objective", { quest: who, index }, "good"))];
   const next = after === before ? state : withProgress(state, id, after);
-  if (!after.met.every(Boolean)) return { state: next, messages: said };
+  if (!after.met.every(Boolean)) {
+    // One line after all that was met, with what can be done now.
+    const indexes = quest.objectives.flatMap((_, i) => (isOpen(quest, after, i) ? [i] : []));
+    if (met.length > 0) said.push(msg("quest.next", { quest: who, indexes }, "info"));
+    return { state: next, messages: said };
+  }
   if (quest.deliver !== true) {
     const done = completeQuest(game, next, c, id, rng);
     return { state: done.state, messages: [...said, ...done.messages] };
   }
   const giver = questGiver(game, id);
   // Talking to the giver hands it in right away: no need to say where to go.
-  if (met.length > 0 && giver !== undefined && !(event.kind === "talk" && event.npc === giver)) said.push(msg("quest.ready", { quest: who, npc: ref("npc", giver) }, "warn"));
+  const room = giver === undefined ? undefined : entryOf(game.npcs ?? {}, giver)?.room;
+  if (met.length > 0 && giver !== undefined && room !== undefined && !(event.kind === "talk" && event.npc === giver)) {
+    said.push(msg("quest.ready", { quest: who, npc: ref("npc", giver), room: ref("room", room) }, "warn"));
+  }
   return { state: next, messages: said };
 }
 
