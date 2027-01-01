@@ -218,3 +218,49 @@ describe("saves", () => {
     expect(engine.deserialize(JSON.stringify(old))).not.toBeNull();
   });
 });
+
+const quests = { practice: { objectives: [{ defeat: "goblin" }] } };
+const dummy = (spar: RoomSpar, extra: object = {}) => gameWith(spar, { quests, ...extra });
+const start = (engine: ReturnType<typeof gameWith>, rng = seq(0), over: Partial<GameState> = {}) => engine.step({ ...withHero(), room: ROOM, ...over }, { type: "spar" }, rng);
+/** The opponent at 1 HP on the hero's turn, then an attack that hits. */
+const win = (engine: ReturnType<typeof gameWith>, state: GameState) => {
+  const phase = battle(state);
+  const ready: GameState = { ...state, phase: { ...phase, order: ["hero", 0], enemies: phase.enemies.map((e) => ({ ...e, hp: 1 })) } };
+  return engine.step(ready, { type: "attack" }, seq(d(20), 0.5));
+};
+
+describe("sparring against named enemies", () => {
+  it("picks the opponent from the list with the rng, as a normal fight builds it", () => {
+    const engine = dummy({ enemies: ["goblin", "wraith"] });
+    const [first] = battle(start(engine, seq(0)).state).enemies;
+    expect(first).toMatchObject({ id: "goblin", maxHp: TERMINAL_VOID.enemies.goblin!.hp });
+    expect(first!.hero).toBeUndefined();
+    const [other] = battle(start(engine, seq(0.99)).state).enemies;
+    expect(other!.id).toBe("wraith");
+    expect([other!.boss, other!.final]).toEqual([undefined, undefined]);
+  });
+
+  it("needs no classes to make an opponent from", () => expect(dummy({ enemies: ["goblin"] }, { classes: {} }).sparRules(ROOM)?.enemies).toEqual(["goblin"]));
+
+  it("a win gives the XP share, no gold and no drops, and counts for a defeat quest", () => {
+    const engine = dummy({ enemies: ["goblin"], xpShare: 0.5 });
+    const { state } = start(engine, seq(0), { quests: { practice: { met: [false], kills: [0] } } });
+    const before = state.character!;
+    const result = win(engine, state);
+    const after = result.state.character!;
+    expect(keysOf(result)).toContain("spar.won");
+    expect(keysOf(result)).toContain("quest.done");
+    expect(keysOf(result)).not.toContain("battle.rewards");
+    expect(after.xp).toBeGreaterThan(before.xp);
+    expect([after.gold, after.inventory.length, after.defeatedEnemies]).toEqual([before.gold, before.inventory.length, before.defeatedEnemies]);
+    expect(result.state.questsDone).toEqual(["practice"]);
+  });
+
+  it("a made-up hero never counts for a defeat quest", () => {
+    const engine = dummy({}, { quests: { practice: { objectives: [{ defeat: "spar" }] } } });
+    const { state } = start(engine, seq(0), { quests: { practice: { met: [false], kills: [0] } } });
+    const result = win(engine, state);
+    expect(keysOf(result)).toContain("spar.won");
+    expect(result.state.quests?.practice?.met).toEqual([false]);
+  });
+});

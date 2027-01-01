@@ -2,7 +2,7 @@ import type { Direction } from "@terminal-void/engine";
 import { AutocompleteField, FieldGroup, GameText, ProblemNote, RemovableList } from "@/shared/components";
 import { Switch } from "@/shared/components/core";
 import { WORDS } from "@/lang";
-import { directionsOf, exitsOf, nameIn, problemsAt, rowAt, type GameMap, type Project, type SparData } from "@/shared/lib";
+import { directionsOf, exitsOf, idsOf, nameIn, problemsAt, rowAt, type GameMap, type Project, type SparData } from "@/shared/lib";
 import { DirectionField } from "./DirectionField";
 import { ScenarioPicker } from "./ScenarioPicker";
 import { SparFields } from "./SparFields";
@@ -61,7 +61,7 @@ export function RoomFields({ id, project, map, onSet, onConnect, onDisconnect, o
       <Switch label={words.canCamp} data-key="canCamp" isOn={room.canCamp !== false} onChange={(can) => onSet("canCamp", can ? null : false)} />
       <Switch label={words.quiet} info={words.quietInfo} data-key="quiet" isOn={room.quiet === true} onChange={(on) => onSet("quiet", on ? true : null)} />
       <Switch label={words.spar.on} data-key="spar" isOn={room.spar !== undefined} onChange={(on) => onSet("spar", on ? {} : null)} />
-      {room.spar !== undefined && <SparFields spar={room.spar} onChange={(spar) => onSet("spar", spar)} />}
+      {room.spar !== undefined && <SparFields spar={room.spar} enemies={idsOf(project.editing.data.enemies)} nameOf={(enemy) => nameIn(texts, lang, "enemies", enemy)} onChange={(spar) => onSet("spar", spar)} />}
       <FieldGroup label={words.fields.paths} info={words.pathsInfo}>
         {exits.length === 0 && <p className="hint">{words.noPaths}</p>}
         <RemovableList items={exits.map((to) => ({ id: to, name: roomName(to), field: <DirectionField name={roomName(to)} to={to} directions={directions} roomName={roomName} onChange={(direction) => onDirection(to, direction)} /> }))} removeLabel={words.removePath} onRemove={(to) => onDisconnect(to)} />

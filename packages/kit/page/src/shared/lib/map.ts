@@ -201,7 +201,7 @@ export function setDirection(map: GameMap, from: string, to: string, direction: 
 export const setInRoom = (map: GameMap, id: string, key: "scenario" | "feature" | "boss" | "canCamp" | "quiet" | "spar", value: string | boolean | SparData | null): Edit[] => [roomEdit(map, id, key, value)];
 
 /** What a room's sparring says when it leaves a field out: the same as the engine's `SPAR_DEFAULTS`. */
-export const SPAR_DEFAULTS = { levels: [0, 0], onLoss: "keep", xpShare: 0.1 } as const;
+export const SPAR_DEFAULTS = { levels: [0, 0], enemies: [], onLoss: "keep", xpShare: 0.1 } as const;
 
 /** The sparring a room has once one of its fields is `value`: a field that says what the default says is left out. */
 export function sparWith<K extends keyof SparData>(spar: SparData, key: K, value: SparData[K]): SparData {

@@ -48,6 +48,8 @@ const enemiesOf = (group: GroupData) => textsOf(group.enemies);
 export const areasWith = (data: GameTables, enemy: string): string[] => idsOf(data.areas).filter((area) => enemyGroupsOf(data, area).some((group) => enemiesOf(group).includes(enemy)));
 export const roomsWith = (data: GameTables, boss: string): string[] => idsOf(data.rooms).filter((room) => valueAt(data.rooms, [room, "boss"]) === boss);
 /** The rooms with no boss yet, where one can wait. */
+/** The rooms where heroes spar against this enemy. */
+export const roomsSparring = (data: GameTables, enemy: string): string[] => idsOf(data.rooms).filter((room) => listOf(valueAt(data.rooms, [room, "spar", "enemies"])).includes(enemy));
 export const roomsWithoutBoss = (data: GameTables): string[] => idsOf(data.rooms).filter((room) => valueAt(data.rooms, [room, "boss"]) === undefined);
 /** Puts the boss in that room, or (with `null`) takes the room's boss away. */
 export const setBossOf = (data: GameTables, room: string, boss: string | null): Edit[] => [dataEdit(data, "rooms", [room, "boss"], boss)];
@@ -556,7 +558,7 @@ function builtInsWith(data: GameTables, table: ThingTable, id: string, names: Re
 
 /** What needs it, so it can't go yet. */
 export interface Blocker {
-  why: "starts" | "default" | "carried" | "found" | "last" | "checks" | "scenarios" | "rooms" | "subraces" | "shoves" | "leaves" | "quests";
+  why: "starts" | "default" | "carried" | "found" | "last" | "checks" | "scenarios" | "rooms" | "subraces" | "shoves" | "leaves" | "quests" | "spars";
   ids: readonly string[];
 }
 
@@ -589,7 +591,10 @@ export function blockersOf(data: GameTables, table: ThingTable, id: string): Blo
     scenarios: () => [{ why: "rooms", ids: roomsIn(data, id) }],
     npcs: () => [{ why: "quests", ids: questsAbout(data, "talk", id) }],
     quests: () => [],
-    enemies: () => [{ why: "quests", ids: questsAbout(data, "defeat", id) }],
+    enemies: () => [
+      { why: "quests", ids: questsAbout(data, "defeat", id) },
+      { why: "spars", ids: roomsSparring(data, id) },
+    ],
     skills: () => [],
     spells: () => [],
     damageTypes: () => [],

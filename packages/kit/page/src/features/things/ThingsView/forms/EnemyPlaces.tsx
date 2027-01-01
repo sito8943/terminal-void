@@ -1,6 +1,6 @@
 import { AutocompleteField, FieldGroup, Link, RemovableList } from "@/shared/components";
 import { WORDS } from "@/lang";
-import { addressOf, areasWith, callersOf, idsOf, joinArea, leaveArea, roomsWith, roomsWithoutBoss, scenariosIn, scenariosOfEnemy, setBossOf, setScenariosOf, thingAt } from "@/shared/lib";
+import { addressOf, areasWith, callersOf, idsOf, joinArea, leaveArea, roomsSparring, roomsWith, roomsWithoutBoss, scenariosIn, scenariosOfEnemy, setBossOf, setScenariosOf, thingAt } from "@/shared/lib";
 import type { FormProps } from "@/features/things/ThingsView/types";
 
 /** Where players meet an enemy: a boss in the one room it waits in; the others in some areas (in all their scenarios, or only some). Either may also come because a skill calls it. */
@@ -11,6 +11,7 @@ export function EnemyPlaces({ id, project, actions }: FormProps) {
   const areas = areasWith(data, id);
   const rooms = roomsWith(data, id);
   const callers = callersOf(data, id);
+  const sparring = roomsSparring(data, id);
   const others = idsOf(data.areas).filter((area) => !areas.includes(area));
   const scenarios = scenariosOfEnemy(data, id);
   // Those of its areas, and any it lists from elsewhere (the checker says so), so none hides.
@@ -22,6 +23,15 @@ export function EnemyPlaces({ id, project, actions }: FormProps) {
       {callers.map((caller) => (
         <Link key={caller} className="link" href={addressOf("skills", caller)}>
           {words.calledBy(actions.nameOf(caller, "skills"))}
+        </Link>
+      ))}
+    </FieldGroup>
+  );
+  const sparLinks = sparring.length > 0 && (
+    <FieldGroup label={words.sparsIn}>
+      {sparring.map((room) => (
+        <Link key={room} className="link" href={addressOf("map", room)}>
+          {actions.nameOf(room, "rooms")}
         </Link>
       ))}
     </FieldGroup>
@@ -45,6 +55,7 @@ export function EnemyPlaces({ id, project, actions }: FormProps) {
           )}
         </FieldGroup>
         {callerLinks}
+        {sparLinks}
       </>
     );
   return (
@@ -78,6 +89,7 @@ export function EnemyPlaces({ id, project, actions }: FormProps) {
         )}
       </FieldGroup>
       {callerLinks}
+      {sparLinks}
     </>
   );
 }

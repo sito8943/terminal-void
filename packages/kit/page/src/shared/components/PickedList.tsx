@@ -1,4 +1,4 @@
-import { AutocompleteField, FieldGroup, RemovableList } from "@/shared/components";
+import { AutocompleteField, FieldGroup, RemovableList } from "./core";
 
 interface PickedListProps {
   label: string;

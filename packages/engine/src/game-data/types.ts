@@ -47,13 +47,15 @@ export interface RoomData {
   canCamp?: boolean;
   /** true: nothing happens here: no explore roll, no fights, no treasure. A boss still waits. */
   quiet?: boolean;
-  /** The hero may spar here: fight another hero, made up for each fight. */
+  /** The hero may spar here: fight another hero, made up for each fight, or one of the enemies it names. */
   spar?: RoomSpar;
 }
 
 /** How sparring goes in a room; what is left out is `SPAR_DEFAULTS`. */
 export interface RoomSpar {
-  /** The opponent's level relative to the hero's, from and to, both included (default: [0, 0], the same level). */
+  /** Ids of `enemies` to spar against, one picked with the battle's rng, in place of a made-up hero (default: a made-up hero). */
+  enemies?: readonly string[];
+  /** A made-up hero's level relative to the hero's, from and to, both included (default: [0, 0], the same level). */
   levels?: readonly [number, number];
   /** At 0 HP: `keep` ends the fight, the hero stays here with 1 HP and keeps everything (default); `respawn` is a normal defeat. */
   onLoss?: "keep" | "respawn";

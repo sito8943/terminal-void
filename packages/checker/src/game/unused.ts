@@ -17,6 +17,7 @@ export function unused(game: Obj): Problem[] {
     ...rowsOf(game.areas).flatMap(([, a]) => list(a.groups).flatMap((g) => list(obj(g).enemies))),
     ...effectsIn(game).flatMap(({ b }) => [...list(b.enemies), ...formsOf(b).map(([, id]) => id)]),
     ...rooms.map((r) => r.boss),
+    ...rooms.flatMap((r) => list(obj(r.spar).enemies)),
   ];
   const items = [
     ...((num(game.starterPotions) ?? 0) > 0 ? [game.potionItem] : []),
@@ -41,7 +42,7 @@ export function unused(game: Obj): Problem[] {
     ...rowsOf(game.skills).flatMap(([, s]) => blocksOf(s).map((b) => b.spell)),
   ]);
   return [
-    ...left(game, "enemies", enemies, "Nobody can meet it. Add it to a group of an area, to a boss room or to a skill or spell that calls others."),
+    ...left(game, "enemies", enemies, "Nobody can meet it. Add it to a group of an area, to a boss room, to the sparring of a room or to a skill or spell that calls others."),
     ...rowsOf(game.skills)
       .filter(([id, s]) => learnersOf(s).length === 0 && !known.has(id))
       .map(([id]) => warning(`skills.${id}`, "Nobody knows it: no class learns it and no enemy has it. Give it \"classes\" or add it to the \"skills\" or the \"mechanics\" of an enemy.")),

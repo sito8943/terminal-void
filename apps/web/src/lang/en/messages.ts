@@ -110,7 +110,7 @@ export const messages: GenericMessageTexts = {
     return lines?.length ? `${npc}: “${lines[roll % lines.length]}”` : `${npc} has nothing to say.`;
   },
 
-  "spar.start": ({ enemy }) => `You square up to ${enemy} for a practice fight, rested and ready.`,
+  "spar.start": ({ enemy }) => `Practice fight against ${enemy}. You go in rested and ready.`,
   "spar.won": ({ enemy, xp }) => `${enemy} yields: you win the bout${xp > 0 ? ` and learn from it (+${xp} XP)` : ""}.`,
   "spar.lost": ({ enemy }) => `${enemy} wins the bout. You catch your breath, rested again, and keep everything you had.`,
 

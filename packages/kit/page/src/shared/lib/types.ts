@@ -129,6 +129,8 @@ export interface RoomData {
 export interface SparData {
   /** The opponent's level compared with the hero's, from and to. */
   levels?: readonly [number, number];
+  /** Enemies to spar against, one picked each fight, instead of a made-up hero; `levels` then doesn't count. */
+  enemies?: readonly string[];
   onLoss?: "keep" | "respawn";
   /** Share of the XP to the next level a win gives. */
   xpShare?: number;
