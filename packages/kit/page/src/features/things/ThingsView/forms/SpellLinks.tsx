@@ -1,4 +1,4 @@
-import { SelectField } from "@/shared/components";
+import { AutocompleteField } from "@/shared/components";
 import { idsOf } from "@/shared/lib";
 import type { FormProps } from "@/features/things/ThingsView/types";
 import { ThingLinks } from "./UsedBy";
@@ -18,7 +18,7 @@ export function SpellLinks({ spells, dataKey, words, detailOf, project, actions,
     <>
       <ThingLinks groups={[{ label: "", table: "spells", ids: [...spells], detailOf }]} project={project} actions={actions} removeLabel={words.remove} onRemove={(spell) => onChange(spells.filter((one) => one !== spell))} />
       {others.length > 0 && (
-        <SelectField
+        <AutocompleteField
           label={words.add}
           isLabelHidden
           data-key={dataKey}

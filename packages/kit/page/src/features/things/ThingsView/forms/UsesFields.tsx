@@ -1,4 +1,4 @@
-import { InfoTip, NumberField, SelectField, Switch } from "@/shared/components";
+import { AutocompleteField, InfoTip, NumberField, Switch } from "@/shared/components";
 import { WORDS } from "@/lang";
 import { dataEdit, poolsFor, savesIn, setSharedUses, thingAt, withUse } from "@/shared/lib";
 import type { FormProps } from "@/features/things/ThingsView/types";
@@ -27,7 +27,7 @@ export function UsesFields({ id, project, actions }: FormProps) {
       )}
       <div className="numbers">
         {(pools.length > 0 || sharesUses !== undefined) && (
-          <SelectField
+          <AutocompleteField
             label={words.shares}
             info={words.sharesInfo}
             data-key="sharesUses"
@@ -51,7 +51,7 @@ export function UsesFields({ id, project, actions }: FormProps) {
               invalidText={WORDS.number(1, MOST_PER_LEVEL)}
               onCommit={(next) => void actions.run(id, [dataEdit(data, "skills", [id, "uses"], withUse(uses, "perLevel", next))], words.usesPerLevel)}
             />
-            <SelectField
+            <AutocompleteField
               label={words.usesStat}
               data-key="uses.stat"
               value={growing.stat ?? ""}

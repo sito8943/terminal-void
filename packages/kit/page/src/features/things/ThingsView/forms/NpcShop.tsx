@@ -3,7 +3,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { IconButton } from "@sito/ui";
 import { WORDS } from "@/lang";
 import { addressOf, idsOf, inGame, setShop, shopOf } from "@/shared/lib";
-import { FieldGroup, Link, Note, SelectField } from "@/shared/components";
+import { AutocompleteField, FieldGroup, Link, Note } from "@/shared/components";
 import type { FormProps } from "@/features/things/ThingsView/types";
 import { portraitsOf } from "@/features/things/ThingsView/utils";
 
@@ -49,7 +49,7 @@ export function NpcShop({ id, project, actions }: FormProps) {
           </ul>
         )}
         {addable.length > 0 && (
-          <SelectField
+          <AutocompleteField
             label={words.shopAdd}
             isLabelHidden
             data-key="shop.add"

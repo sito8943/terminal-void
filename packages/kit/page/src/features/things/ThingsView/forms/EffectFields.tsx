@@ -1,7 +1,7 @@
 import { Button } from "@sito/ui";
 import { MAIN_STAT, type EffectKind, type EffectMoment, type EffectTarget } from "@terminal-void/engine";
 import { useState, type ReactNode } from "react";
-import { ChoiceField, InfoTip, NumberField, SelectField, Switch } from "@/shared/components";
+import { AutocompleteField, ChoiceField, InfoTip, NumberField, Switch, SelectField } from "@/shared/components";
 import { DiceField } from "@/features/things/components/DiceField";
 import { WORDS } from "@/lang";
 import { dealtTypesIn, DOES, doesOf, idsOf, kindOf, landingOf, maxLevelOf, momentOf, percentOf, ruleOf, setPool, shareOf, textsOf, withDice, withDoes, withField, withHitSpell, withLanding, withMoment, withOwnDamage, withSaves, withTarget, type BlockChoices, type BlockData, type Landing, type MoveTable } from "@/shared/lib";
@@ -48,6 +48,9 @@ export function EffectFields({ table, id, block, index, choices, moments, projec
   /** Dice that are all of the effect; or, with `isOptional`, that a stat or the level can do without. */
   const dice = (isOptional = false) => <DiceField key="dice" label={words.fields.dice} data-key={key("dice")} isRequired={!isOptional} value={block.dice ?? ""} onCommit={(next) => (next !== null || isOptional) && onChange(withDice(block, next))} />;
   const select = (name: string, label: string, options: readonly { value: string; label: string }[], info?: string, change: (value: string) => void = set(name)) => (
+    <AutocompleteField key={name} label={label} info={info} data-key={key(name)} value={text(values[name])} options={optionsOf(options.map(({ value }) => value), values[name], (value) => options.find((one) => one.value === value)?.label ?? value)} onChange={change} />
+  );
+  const fixed = (name: string, label: string, options: readonly { value: string; label: string }[], info?: string, change: (value: string) => void = set(name)) => (
     <SelectField key={name} label={label} info={info} data-key={key(name)} value={text(values[name])} options={optionsOf(options.map(({ value }) => value), values[name], (value) => options.find((one) => one.value === value)?.label ?? value)} onChange={change} />
   );
   const statOptions = stats.map((stat) => ({ value: stat, label: saveName(data, stat, actions.nameOf) }));
@@ -94,7 +97,7 @@ export function EffectFields({ table, id, block, index, choices, moments, projec
     />
   );
   const damageType = (info?: string, none = words.fields.hitType) => (
-    <SelectField
+    <AutocompleteField
       key="damageType"
       label={WORDS.things.damageType.label}
       info={info}
@@ -143,7 +146,7 @@ export function EffectFields({ table, id, block, index, choices, moments, projec
   };
   const hitDamage = () => {
     const onHitsOf = choices.spells.length > 0 && (
-      <SelectField
+      <AutocompleteField
         key="spell"
         label={words.fields.onHitsOf}
         data-key={key("spell")}
@@ -154,7 +157,7 @@ export function EffectFields({ table, id, block, index, choices, moments, projec
     );
     if (block.spell !== undefined) return [[onHitsOf, select("stat", words.fields.healStat, withMain)], [perLevel(words.fields.perLevelDamage)]] as const;
     return [
-      [dice(true), select("if", words.fields.if, [{ value: "", label: words.fields.anyHit }, ...IF.map((one) => ({ value: one, label: words.when[one] }))]), damageType(words.fields.damageTypeInfo)],
+      [dice(true), fixed("if", words.fields.if, [{ value: "", label: words.fields.anyHit }, ...IF.map((one) => ({ value: one, label: words.when[one] }))]), damageType(words.fields.damageTypeInfo)],
       [
         optionalStat(words.fields.healStat),
         select("while", words.fields.while, [{ value: "", label: words.fields.whileAny }, ...conditionOptions(data, actions.nameOf)], words.fields.whileInfo),
@@ -262,7 +265,7 @@ export function EffectFields({ table, id, block, index, choices, moments, projec
           isRequired
           dataKey={key("forms")}
           field={(value, level, pick) => (
-            <SelectField label={words.fields.form} isLabelHidden data-key={key(`forms.${level}`)} value={value} options={optionsOf(choices.enemies, value, (enemy) => actions.nameOf(enemy, "enemies"))} onChange={pick} />
+            <AutocompleteField label={words.fields.form} isLabelHidden data-key={key(`forms.${level}`)} value={value} options={optionsOf(choices.enemies, value, (enemy) => actions.nameOf(enemy, "enemies"))} onChange={pick} />
           )}
           onChange={set("forms")}
         />,

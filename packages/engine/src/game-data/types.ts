@@ -116,6 +116,12 @@ export interface QuestData {
   declinable?: boolean;
   /** Quests to complete before this one is offered. */
   after?: readonly string[];
+  /** Only heroes of these classes are offered it (default: any). */
+  classes?: readonly string[];
+  /** Only heroes of these races are offered it; a subrace counts as its race too (default: any). */
+  races?: readonly string[];
+  /** The hero's level from which it is offered (default: 1). */
+  minLevel?: number;
   /** Given on completion, like what an NPC gives. */
   rewards?: readonly FeatureReward[];
 }

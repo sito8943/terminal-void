@@ -592,6 +592,9 @@ Optional. `data/quests.json`: what NPCs ask for. An NPC gives the ones in its `q
 - `inOrder` (default `false`): only the first objective not met yet can progress.
 - `deliver` (default `false`): the quest ends by talking to its giver. Else it ends when its last objective is met.
 - `after`: quests to complete before this one is offered.
+- `classes`, `races`, `minLevel` (optional): who is offered it. `classes` and `races` are lists of ids (a subrace counts as its race
+  too); `minLevel` is the level it is offered from (default 1). A hero who doesn't match never sees it nor hears its lines. In
+  `after`, only the quests this hero can take count, and at least one must: after one lesson per class, one quest for all. The checker warns when no class can take a quest and every one before it.
 - `declinable` (default `true`): with `false` it can't be turned down, so it starts as soon as the giver tells it.
 - `rewards`: like a [room feature](#room-features)'s (`loot`, `mana`, `xp`, `only`).
 - When a quest is offered, the panel is titled with who offers it, says its `offer` lines under its picture (`pictures/npcs/`) and

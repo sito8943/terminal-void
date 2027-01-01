@@ -3,7 +3,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { IconButton } from "@sito/ui";
 import { WORDS } from "@/lang";
 import { addressOf, type ThingTable } from "@/shared/lib";
-import { Link, NumberField, SelectField } from "@/shared/components";
+import { AutocompleteField, Link, NumberField } from "@/shared/components";
 import type { FormProps } from "@/features/things/ThingsView/types";
 import { portraitsOf } from "@/features/things/ThingsView/utils";
 
@@ -60,7 +60,7 @@ export function NumberedLinks({ table, rows, addable, min, max, dataKey, words, 
         </ul>
       )}
       {addable.length > 0 && (
-        <SelectField
+        <AutocompleteField
           label={words.add}
           isLabelHidden
           data-key={`${dataKey}.add`}

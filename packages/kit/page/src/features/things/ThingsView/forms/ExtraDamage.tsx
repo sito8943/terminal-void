@@ -1,4 +1,4 @@
-import { FieldGroup, InfoTip, RemovableList, SelectField, Switch } from "@/shared/components";
+import { AutocompleteField, FieldGroup, InfoTip, RemovableList, Switch } from "@/shared/components";
 import { DiceField } from "@/features/things/components/DiceField";
 import { WORDS } from "@/lang";
 import { dealtTypesIn, idsOf, type DamagePartData, type GameTables } from "@/shared/lib";
@@ -67,7 +67,7 @@ export function ExtraDamage({ data, parts = [], nameOf, foeName, dataKey, onChan
           </div>
         ))}
       {others.length > 0 && (
-        <SelectField
+        <AutocompleteField
           label={words.extraAdd}
           isLabelHidden
           data-key={dataKey}

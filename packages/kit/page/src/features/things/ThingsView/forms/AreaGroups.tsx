@@ -1,6 +1,6 @@
 import { Tooltip } from "@sito/ui";
 import { useState } from "react";
-import { FieldGroup, InfoTip, SelectField } from "@/shared/components";
+import { AutocompleteField, FieldGroup, InfoTip, SelectField } from "@/shared/components";
 import { WORDS } from "@/lang";
 import { chancesAt, enemyGroupsOf, groupIn, groupsByPlace, idsOf, maxLevelOf, roomsIn, scenariosIn, setGroups, thingAt, type GroupData } from "@/shared/lib";
 import type { FormProps } from "@/features/things/ThingsView/types";
@@ -81,7 +81,7 @@ export function AreaGroups({ id, project, actions }: FormProps) {
                   );
                 })}
                 <span className="groups__add">
-                  <SelectField label={words.newGroupIn(label)} isLabelHidden data-key="new-group-here" value="" options={[{ value: "", label: words.newGroupHere }, ...enemies]} onChange={(enemy) => enemy && add(enemy, scenarios, rooms)} />
+                  <AutocompleteField label={words.newGroupIn(label)} isLabelHidden data-key="new-group-here" value="" options={[{ value: "", label: words.newGroupHere }, ...enemies]} onChange={(enemy) => enemy && add(enemy, scenarios, rooms)} />
                 </span>
               </section>
             );
@@ -89,7 +89,7 @@ export function AreaGroups({ id, project, actions }: FormProps) {
         </div>
       )}
       <span className="groups__add">
-        <SelectField label={words.newGroup} isLabelHidden data-key="new-group" value="" options={[{ value: "", label: words.newGroup }, ...enemies]} onChange={(enemy) => enemy && add(enemy)} />
+        <AutocompleteField label={words.newGroup} isLabelHidden data-key="new-group" value="" options={[{ value: "", label: words.newGroup }, ...enemies]} onChange={(enemy) => enemy && add(enemy)} />
       </span>
     </FieldGroup>
   );

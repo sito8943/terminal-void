@@ -1,4 +1,4 @@
-import { NumberField, SelectField, Switch } from "@/shared/components";
+import { AutocompleteField, NumberField, Switch } from "@/shared/components";
 import { WORDS } from "@/lang";
 import { savesIn, type AttackRiders as Riders, type GameTables, type OnHitData } from "@/shared/lib";
 import { conditionOptions, saveName } from "@/features/things/ThingsView/utils";
@@ -26,7 +26,7 @@ export function AttackRiders({ data, nameOf, attack, dataKey, onChange }: Attack
     <>
     <div className="attack__fields">
         <Switch label={words.ranged} data-key={`${dataKey}.ranged`} isOn={attack.ranged === true} onChange={(next) => void onChange({ ranged: next || undefined })} />
-        <SelectField
+        <AutocompleteField
           label={words.onHit}
           info={words.onHitInfo}
           data-key={`${dataKey}.onHit.condition`}
@@ -36,7 +36,7 @@ export function AttackRiders({ data, nameOf, attack, dataKey, onChange }: Attack
         />
         {onHit && (
           <>
-            <SelectField label={words.onHitSave} data-key={`${dataKey}.onHit.save`} value={onHit.save ?? ""} options={saves.map((save) => ({ value: save, label: saveName(data, save, nameOf) }))} onChange={(save) => void setHit({ save })} />
+            <AutocompleteField label={words.onHitSave} data-key={`${dataKey}.onHit.save`} value={onHit.save ?? ""} options={saves.map((save) => ({ value: save, label: saveName(data, save, nameOf) }))} onChange={(save) => void setHit({ save })} />
             <NumberField
               label={words.onHitDc}
               info={words.onHitDcInfo}

@@ -11,7 +11,7 @@ import { SHARED_BACKGROUNDS } from "@/features/screens/constants";
 import { usePicture } from "@/features/things/hooks/usePicture";
 import { WORDS } from "@/lang";
 import { Tabs, UndoTools, type Tab } from "@/shared/components";
-import { InfoTip, Note, SelectField } from "@/shared/components/core";
+import { AutocompleteField, InfoTip, Note } from "@/shared/components/core";
 import { useStudio } from "@/shared/hooks";
 import { isMissing, keyOf, problemsAt, rowAt, setTabInAddress, tabInAddress, type Menus, type Project } from "@/shared/lib";
 import { appPanelOf } from "./appPanel";
@@ -174,7 +174,7 @@ export function ScreenBuilder({ screen, project, menus, actions, onBack }: Scree
         </div>
         {steps.length > 1 && (
           <div className="builder__step">
-            <SelectField label={words.step} isLabelHidden data-key="step" value={step ?? ""} options={steps.map((id) => ({ value: id, label: screenWords.backgroundNames[id] ?? id }))} onChange={setStep} />
+            <AutocompleteField label={words.step} isLabelHidden data-key="step" value={step ?? ""} options={steps.map((id) => ({ value: id, label: screenWords.backgroundNames[id] ?? id }))} onChange={setStep} />
           </div>
         )}
         <div className="builder__tools">

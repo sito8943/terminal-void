@@ -1,4 +1,4 @@
-import { FieldGroup, NumberField, RemovableList, SelectField } from "@/shared/components";
+import { AutocompleteField, FieldGroup, NumberField, RemovableList, SelectField } from "@/shared/components";
 import { WORDS } from "@/lang";
 import { idsOf, percentOf, shareOf } from "@/shared/lib";
 import { DiceField } from "@/features/things/components/DiceField";
@@ -29,7 +29,7 @@ export function RewardRows({ project, actions, rewards, label, info, empty, addL
       <div className="numbers">
         {reward.do === "loot" && (
           <>
-            <SelectField label={words.item} data-key={`${index}.item`} value={typeof reward.item === "string" ? reward.item : ""} options={items.map((item) => ({ value: item, label: actions.nameOf(item, "items") }))} onChange={(item) => void edit(index, { item })} />
+            <AutocompleteField label={words.item} data-key={`${index}.item`} value={typeof reward.item === "string" ? reward.item : ""} options={items.map((item) => ({ value: item, label: actions.nameOf(item, "items") }))} onChange={(item) => void edit(index, { item })} />
             <NumberField label={words.itemFrom} hint={words.itemFromHint} data-key={`${index}.itemFrom`} value={numberOf(reward.itemFrom)} min={1} max={20} isRequired invalidText={WORDS.number(1, 20)} onCommit={(next) => next !== null && void edit(index, { itemFrom: next })} />
             <DiceField label={words.gold} data-key={`${index}.gold`} isRequired value={typeof reward.gold === "string" ? reward.gold : ""} onCommit={(next) => next !== null && void edit(index, { gold: next })} />
           </>

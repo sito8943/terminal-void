@@ -1,4 +1,4 @@
-import { FieldGroup, InfoTip, SelectField, Switch } from "@/shared/components";
+import { AutocompleteField, FieldGroup, InfoTip, Switch } from "@/shared/components";
 import { DiceField } from "@/features/things/components/DiceField";
 import { WORDS } from "@/lang";
 import { firstSendsBack, maxLevelOf, poolsFor, withField, type BlockData, type SendsBackData } from "@/shared/lib";
@@ -22,7 +22,7 @@ export function SendsBackFields({ id, block: { sendsBack }, dataKey, project, ac
   const set = (name: keyof SendsBackData) => (value: unknown) => sendsBack && onChange(withField(sendsBack, name, value));
   const nothing = { value: "", label: words.noStat };
   const stat = (name: "stat" | "save" | "dcStat", label: string, isRequired: boolean, info?: string) => (
-    <SelectField
+    <AutocompleteField
       label={label}
       info={info}
       data-key={`${dataKey}.${name}`}
@@ -45,7 +45,7 @@ export function SendsBackFields({ id, block: { sendsBack }, dataKey, project, ac
             {stat("stat", words.healStat, false)}
             {stat("save", words.backSave, true)}
             {stat("dcStat", words.backDc, true, words.backDcInfo)}
-            <SelectField
+            <AutocompleteField
               label={words.backSpends}
               info={words.backSpendsInfo}
               data-key={`${dataKey}.spends`}

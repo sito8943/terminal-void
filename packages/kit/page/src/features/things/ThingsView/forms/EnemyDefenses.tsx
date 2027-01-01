@@ -1,4 +1,4 @@
-import { FieldGroup, RemovableList, SelectField } from "@/shared/components";
+import { AutocompleteField, FieldGroup, RemovableList } from "@/shared/components";
 import { WORDS } from "@/lang";
 import { idsOf, setStoppedBy, stoppedByOf, thingAt } from "@/shared/lib";
 import type { FormProps } from "@/features/things/ThingsView/types";
@@ -21,7 +21,7 @@ export function EnemyDefenses(props: FormProps) {
   return (
     <>
       {(enemyTypes.length > 0 || type !== undefined) && (
-        <SelectField label={words.type} data-key="type" value={type ?? ""} options={[{ value: "", label: words.noType }, ...optionsOf(enemyTypes, type, (one) => actions.nameOf(one, "enemyTypes"))]} onChange={(next) => void actions.set(id, ["type"], next || null, words.type)} />
+        <AutocompleteField label={words.type} data-key="type" value={type ?? ""} options={[{ value: "", label: words.noType }, ...optionsOf(enemyTypes, type, (one) => actions.nameOf(one, "enemyTypes"))]} onChange={(next) => void actions.set(id, ["type"], next || null, words.type)} />
       )}
       <FieldGroup label={words.defenses}>
         <p className="hint">{words.defensesHint}</p>
@@ -32,7 +32,7 @@ export function EnemyDefenses(props: FormProps) {
         <FieldGroup label={words.stoppedBy}>
           <p className="hint">{words.stoppedByHint}</p>
           <RemovableList items={stopped.map((one) => ({ id: one, name: nameOf(one) }))} removeLabel={words.unstop} onRemove={(one) => change(stopped.filter((kept) => kept !== one))} />
-          {others.length > 0 && <SelectField label={words.stoppedByAdd} isLabelHidden data-key="stoppedBy" value="" options={[{ value: "", label: words.stoppedByAdd }, ...others.map((one) => ({ value: one, label: nameOf(one) }))]} onChange={(one) => one && change([...stopped, one])} />}
+          {others.length > 0 && <AutocompleteField label={words.stoppedByAdd} isLabelHidden data-key="stoppedBy" value="" options={[{ value: "", label: words.stoppedByAdd }, ...others.map((one) => ({ value: one, label: nameOf(one) }))]} onChange={(one) => one && change([...stopped, one])} />}
         </FieldGroup>
       )}
     </>

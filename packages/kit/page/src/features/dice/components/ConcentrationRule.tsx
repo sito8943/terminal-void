@@ -1,4 +1,4 @@
-import { ProblemNote, SelectField } from "@/shared/components";
+import { AutocompleteField, ProblemNote } from "@/shared/components";
 import { useChange } from "@/shared/hooks";
 import { WORDS } from "@/lang";
 import { dataEdit, idsOf, nameIn, problemsAt, savesIn, valueAt, type Project } from "@/shared/lib";
@@ -17,7 +17,7 @@ export function ConcentrationRule({ project: { editing, problems } }: { project:
   const nameOf = (id: string) => (idsOf(editing.data.stats).length > 0 ? nameIn(editing.texts, editing.lang, "stats", id) : (plain[id] ?? id));
   return (
     <>
-      <SelectField
+      <AutocompleteField
         label={words.save}
         info={words.info}
         data-key="concentration.save"

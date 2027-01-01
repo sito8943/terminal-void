@@ -471,6 +471,12 @@ export interface QuestData {
   deliver?: boolean;
   declinable?: boolean;
   after?: readonly string[];
+  /** Only heroes of these classes are offered it; none: any. */
+  classes?: readonly string[];
+  /** Only heroes of these races (a subrace counts as its race); none: any. */
+  races?: readonly string[];
+  /** Offered from this level; none: from the first. */
+  minLevel?: number;
   rewards?: readonly unknown[];
 }
 /** Kinds of pictures: the folders of `pictures/`. Those of things are their tables. */

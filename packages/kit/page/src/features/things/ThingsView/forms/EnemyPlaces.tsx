@@ -1,4 +1,4 @@
-import { FieldGroup, Link, RemovableList, SelectField } from "@/shared/components";
+import { AutocompleteField, FieldGroup, Link, RemovableList } from "@/shared/components";
 import { WORDS } from "@/lang";
 import { addressOf, areasWith, callersOf, idsOf, joinArea, leaveArea, roomsWith, roomsWithoutBoss, scenariosIn, scenariosOfEnemy, setBossOf, setScenariosOf, thingAt } from "@/shared/lib";
 import type { FormProps } from "@/features/things/ThingsView/types";
@@ -33,7 +33,7 @@ export function EnemyPlaces({ id, project, actions }: FormProps) {
           <p className="hint">{rooms.length + callers.length === 0 ? words.bossNowhere : words.roomHint}</p>
           <RemovableList items={rooms.map((room) => ({ id: room, name: actions.nameOf(room, "rooms") }))} removeLabel={words.unwait} onRemove={(room) => void actions.run(id, setBossOf(data, room, null), words.rooms)} />
           {free.length > 0 && (
-            <SelectField
+            <AutocompleteField
               label={rooms.length > 0 ? words.moveTo : words.waitIn}
               isLabelHidden
               data-key="room"
@@ -53,7 +53,7 @@ export function EnemyPlaces({ id, project, actions }: FormProps) {
         {areas.length + callers.length === 0 && <p className="hint">{words.nowhere}</p>}
         <RemovableList items={areas.map((area) => ({ id: area, name: actions.nameOf(area, "areas") }))} removeLabel={words.leave} onRemove={(area) => void actions.run(id, leaveArea(data, id, area), words.areas)} />
         {others.length > 0 && (
-          <SelectField
+          <AutocompleteField
             label={words.join}
             isLabelHidden
             data-key="join"
@@ -67,7 +67,7 @@ export function EnemyPlaces({ id, project, actions }: FormProps) {
         <p className="hint">{areas.length === 0 && scenarios.length === 0 ? words.noAreaScenarios : words.scenariosHint}</p>
         <RemovableList items={scenarios.map((scenario) => ({ id: scenario, name: actions.nameOf(scenario, "scenarios") }))} removeLabel={words.unscenario} onRemove={(scenario) => setScenarios(scenarios.filter((one) => one !== scenario))} />
         {offered.length > 0 && (
-          <SelectField
+          <AutocompleteField
             label={words.addScenario}
             isLabelHidden
             data-key="scenario"

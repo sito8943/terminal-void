@@ -1,4 +1,4 @@
-import { SelectField } from "@/shared/components";
+import { AutocompleteField } from "@/shared/components";
 import { WORDS } from "@/lang";
 import { nameIn, type GameMap, type Project } from "@/shared/lib";
 
@@ -16,5 +16,5 @@ export function ScenarioPicker({ project: { editing }, map, value, onPick }: Sce
   // One the game doesn't have stays in the list, or it would look like another one.
   const own = Object.hasOwn(map.scenarios, value) ? [] : [{ value, label: value }];
   const groups = byArea.map(([area, ids]) => ({ label: name("areas", area), options: ids.map((id) => ({ value: id, label: name("scenarios", id) })) }));
-  return <SelectField label={WORDS.map.fields.scenario} data-key="scenario" value={value} options={[...own, ...groups]} onChange={onPick} />;
+  return <AutocompleteField label={WORDS.map.fields.scenario} data-key="scenario" value={value} options={[...own, ...groups]} onChange={onPick} />;
 }

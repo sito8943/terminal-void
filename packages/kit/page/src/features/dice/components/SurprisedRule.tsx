@@ -1,4 +1,4 @@
-import { ProblemNote, SelectField } from "@/shared/components";
+import { AutocompleteField, ProblemNote } from "@/shared/components";
 import { useChange } from "@/shared/hooks";
 import { WORDS } from "@/lang";
 import { dataEdit, nameIn, problemsAt, valueAt, type Project } from "@/shared/lib";
@@ -15,7 +15,7 @@ export function SurprisedRule({ project: { editing, problems } }: { project: Pro
   const options = conditionOptions(editing.data, (id, table = "conditions") => nameIn(editing.texts, editing.lang, table, id));
   return (
     <>
-      <SelectField
+      <AutocompleteField
         label={words.condition}
         info={words.info}
         data-key={RULE}

@@ -36,6 +36,15 @@ export const giverOf = (data: GameTables, quest: string): string | undefined => 
 /** The quests to complete before this one. */
 export const questsBefore = (data: GameTables, quest: string): readonly string[] => textsOf(questAt(data, quest).after);
 export const setQuestsBefore = (data: GameTables, quest: string, before: readonly string[]): Edit[] => [dataEdit(data, "quests", [quest, "after"], before.length > 0 ? before : null)];
+
+/** The classes or races a quest is only for; none: for any. */
+export const questFor = (data: GameTables, quest: string, key: "classes" | "races"): readonly string[] => textsOf(questAt(data, quest)[key]);
+export const setQuestFor = (data: GameTables, quest: string, key: "classes" | "races", ids: readonly string[]): Edit[] => [dataEdit(data, "quests", [quest, key], ids.length > 0 ? ids : null)];
+/** The level a quest is offered from, if it says one. */
+export const questLevel = (data: GameTables, quest: string): number | null => questAt(data, quest).minLevel ?? null;
+/** The first level is what no level means, so it isn't written. */
+export const setQuestLevel = (data: GameTables, quest: string, level: number | null): Edit[] => [dataEdit(data, "quests", [quest, "minLevel"], level === null || level <= 1 ? null : level)];
+
 export const setQuestSwitch = (data: GameTables, quest: string, key: QuestSwitch, isOn: boolean): Edit[] => [dataEdit(data, "quests", [quest, key], isOn === QUEST_SWITCH_DEFAULTS[key] ? null : isOn)];
 
 /** A switch of a quest, as the game reads it. */
@@ -86,6 +95,9 @@ export const withoutQuest = (data: GameTables, quest: string): Edit[] => [
     .filter((other) => other !== quest && questsBefore(data, other).includes(quest))
     .flatMap((other) => setQuestsBefore(data, other, questsBefore(data, other).filter((one) => one !== quest))),
 ];
+
+/** The quests only for this class or race. */
+export const questsFor = (data: GameTables, key: "classes" | "races", id: string): string[] => idsOf(data.quests).filter((quest) => questFor(data, quest, key).includes(id));
 
 /** The lines quests have for a person who is not there any more. */
 export const withoutTalker = (data: GameTables, texts: readonly TextRow[], langs: readonly string[], npc: string): Edit[] =>

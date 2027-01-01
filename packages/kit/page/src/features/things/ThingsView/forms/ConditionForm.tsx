@@ -1,4 +1,4 @@
-import { FieldGroup, GameText, NumberField, SelectField, Switch } from "@/shared/components";
+import { AutocompleteField, FieldGroup, GameText, NumberField, SelectField, Switch } from "@/shared/components";
 import { WORDS } from "@/lang";
 import { dealtTypesIn, conditionAt, rowAt, savesIn, usersOfCondition, type ConditionData, type ConditionEnd, type Edge } from "@/shared/lib";
 import { DiceField } from "@/features/things/components/DiceField";
@@ -78,7 +78,7 @@ function ConditionEffects({ id, project, actions }: PartProps) {
             invalidText={WORDS.number(-MOST_BONUS, MOST_BONUS)}
             onCommit={(next) => set(["damageBonus"], next || null, words.damageBonus)}
           />
-          <SelectField
+          <AutocompleteField
             label={words.attackStat}
             info={words.attackStatInfo}
             data-key="attackStat"
@@ -181,7 +181,7 @@ function HurtsFields({ condition, types, nameOf, onSet }: HurtsProps) {
         <div className="numbers">
           <DiceField label={words.hurtsDice} data-key="hurts.dice" isRequired value={hurts.dice ?? ""} onCommit={(next) => next !== null && onSet(["hurts", "dice"], next, words.hurtsDice)} />
           {types.length > 0 && (
-            <SelectField
+            <AutocompleteField
               label={words.hurtsType}
               data-key="hurts.damageType"
               value={hurts.damageType ?? ""}

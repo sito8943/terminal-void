@@ -1,4 +1,4 @@
-import { FieldGroup, NumberField, RemovableList, SelectField } from "@/shared/components";
+import { AutocompleteField, FieldGroup, NumberField, RemovableList } from "@/shared/components";
 import { WORDS } from "@/lang";
 import { DEFENSES, type Defense, defensesOf, idsOf, takenPercentOf, typesInGroup, defensePercentOf, isAmount, rulePercentOf, setDefenses, setPercent, type Defended } from "@/shared/lib";
 import type { FormProps } from "@/features/things/ThingsView/types";
@@ -55,7 +55,7 @@ export function DefenseLists({ id, project, actions, table, kinds = DEFENSES }: 
             <p className="hint">{isAmount(kind) ? words.percentHint[kind](rulePercentOf(data, kind)) : words.hints[kind]}</p>
             <RemovableList items={own.map((type) => ({ id: type, name: nameOf(type), field: percentField(type) }))} removeLabel={words.remove} onRemove={(type) => change(own.filter((one) => one !== type))} />
             {others.length > 0 && (
-              <SelectField
+              <AutocompleteField
                 label={words.add}
                 isLabelHidden
                 data-key={kind}
