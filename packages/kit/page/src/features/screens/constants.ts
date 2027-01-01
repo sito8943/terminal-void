@@ -34,7 +34,7 @@ export const SCREENS: readonly Screen[] = [
       { to: "credits", by: "credits" },
     ],
   },
-  { id: "heroes", flow: "start", backgrounds: ["heroes", "deleteHero", "confirmDelete"], at: [2, 0], texts: [], labels: ["newHero", "deleteHero", "confirmYes", "confirmNo", "back"], options: ["delete", "back"], goes: [{ to: "home", by: "back" }] },
+  { id: "heroes", flow: "start", backgrounds: ["heroes", "deleteHero", "confirmDelete"], at: [2, 0], texts: [], labels: ["newHero", "deleteHero", "confirmYes", "confirmNo", "back"], options: ["delete", "accept", "decline", "back"], goes: [{ to: "home", by: "back" }] },
   { id: "settings", flow: "start", backgrounds: ["settings", "diceDetails"], at: [2, 1], texts: ["words.ui.settings.kinds."], labels: ["back"], options: ["back"], goes: [{ to: "home", by: "back" }] },
   { id: "credits", flow: "start", backgrounds: ["credits"], at: [2, 2], texts: [], labels: ["back"], options: ["back"], goes: [{ to: "home", by: "back" }] },
 
@@ -66,7 +66,7 @@ export const SCREENS: readonly Screen[] = [
     ],
     things: ["map", "areas", "scenarios"],
   },
-  { id: "shop", flow: "adventure", backgrounds: ["shop", "bought"], at: [4, 0], texts: [], labels: ["equipYes", "equipNo", "back"], options: ["back"], goes: [{ to: "explore", by: "back" }], things: ["items"] },
+  { id: "shop", flow: "adventure", backgrounds: ["shop", "bought"], at: [4, 0], texts: [], labels: ["equipYes", "equipNo", "back"], options: ["accept", "decline", "back"], goes: [{ to: "explore", by: "back" }], things: ["items"] },
   { id: "camp", flow: "adventure", backgrounds: [], at: [4, 2], texts: ["story.camp."], labels: ["rest", "breakCamp", "character", "inventory", "quests", "log", "save"], options: ["rest", "character", "inventory", "quests", "log", "save", "back"], goes: [{ to: "explore", by: "back" }] },
   {
     id: "encounter",

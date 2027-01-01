@@ -17,8 +17,8 @@ export function boughtView(t: Locale, c: Character, room?: string): ScreenView {
     lines: [sheet.inBag(weaponLabel(t, weapon)), sheet.equipped(weaponLabel(t, c.weapon)), compareWeapon(t, c, weapon)],
     question: lines.equipNow,
     options: [
-      { label: options.equipYes, effect: { kind: "action", action: { type: "equip", id: weapon.id }, next: SCREENS.shop } },
-      { ...backOption(t, SCREENS.shop), icon: undefined, label: options.equipNo },
+      { label: options.equipYes, icon: "accept", effect: { kind: "action", action: { type: "equip", id: weapon.id }, next: SCREENS.shop } },
+      { ...backOption(t, SCREENS.shop), icon: "decline", label: options.equipNo },
     ],
   };
 }

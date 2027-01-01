@@ -49,8 +49,8 @@ export function confirmDeleteView(t: Locale, { slot, game }: Hero): ScreenView {
     portrait: heroPortrait(c),
     lines: c ? [t.ui.lines.willBeLost(c.name, c.level), t.ui.lines.areYouSure] : [],
     options: [
-      { label: t.ui.options.confirmYes, effect: { kind: "deleteHero", slot } },
-      { label: t.ui.options.confirmNo, effect: { kind: "go", screen: SCREENS.heroes } },
+      { label: t.ui.options.confirmYes, icon: "accept", effect: { kind: "deleteHero", slot } },
+      { label: t.ui.options.confirmNo, icon: "decline", effect: { kind: "go", screen: SCREENS.heroes } },
     ],
     startAt: 1,
   };
