@@ -82,6 +82,8 @@ describe("checkGame", () => {
     one({ objectives: [{ go: "hall" }], minLevel: 0 }, "quests.rats.minLevel", "whole number");
     const apart = { rats: { objectives: [{ go: "hall" }], classes: ["a"] }, report: { objectives: [{ go: "gate" }], classes: ["b"], after: ["rats"] } };
     expectOne({ npcs, quests: apart }, "warning", "quests.report.after", "No class");
+    const split = { rats: { objectives: [{ go: "hall" }], classes: ["knight"] }, bats: { objectives: [{ go: "hall" }], classes: ["witch"] }, report: { objectives: [{ go: "gate" }], after: ["rats", "bats"] } };
+    expect(found({ npcs: { clerk: { room: "gate", quests: ["rats", "bats", "report"] } }, quests: split }).filter((line) => line.includes("No class"))).toEqual([]);
     one({ objectives: [{ go: "hall" }], rewards: [{ do: "fly" }] }, "quests.rats.rewards[0].do", 'There is no reward "fly"');
     one({ objectives: [{ go: "hall" }], rewards: [{ do: "loot", item: "nope", itemFrom: 1, gold: { count: 1, sides: 6, bonus: 0 } }] }, "quests.rats.rewards", 'There is no item "nope"');
     one({ objectives: [{ go: "hall" }], after: ["report"] }, "quests.rats.after", "wait for each other");
